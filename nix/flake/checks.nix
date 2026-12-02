@@ -41,10 +41,14 @@
                     bash ${../../tools/shell-load/run.sh} ${config.packages.default.spectra-shell-files} 10
                     touch $out
                 '';
+            # Runs of blank lines are squeezed: the renderer emits extra ones on some
+            # machines (GitHub's runners), which Markdown ignores.
             docs-in-sync = pkgs.runCommand "docs-in-sync" {nativeBuildInputs = [pkgs.diffutils];} ''
-                if ! cmp -s ${config.packages.docs}/options.md ${../../docs/options.md}; then
+                cat -s ${config.packages.docs}/options.md >built.md
+                cat -s ${../../docs/options.md} >committed.md
+                if ! cmp -s built.md committed.md; then
                   echo "docs/options.md is stale: run tools/nix-options/gen" >&2
-                  diff -u ${../../docs/options.md} ${config.packages.docs}/options.md | head -80 >&2 || true
+                  diff -u committed.md built.md | head -80 >&2 || true
                   exit 1
                 fi
                 touch $out
