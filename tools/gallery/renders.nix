@@ -20,6 +20,12 @@
             mode = s.mode or "dark";
             colours = removeAttrs s ["mode"];
         });
+    # Seconds for one job's qs run: a shared CI runner (llvmpipe, a build beside it)
+    # took ~13 s a page with its cells; a page at scale 2 costs ~4 times that.
+    timeoutFor = job: let
+        s = job.scale or 1;
+    in
+        120 + 60 * s * s * lib.length job.pages;
 in
     {
         jobs,
@@ -38,6 +44,7 @@ in
             ${lib.concatMapStrings (scheme:
                 lib.concatMapStrings (job: ''
                     GALLERY_CELLS=1 GALLERY_THEME=${themeFile scheme} SPECTRA_FONT_DIR=${fonts} GALLERY_SCALE=${toString (job.scale or 1)} \
+                      GALLERY_TIMEOUT=${toString (timeoutFor job)} \
                       bash ${src}/tools/gallery/render.sh $out/${scheme} ${job.style} ${lib.concatStringsSep "," job.pages}
                 '')
                 jobs)

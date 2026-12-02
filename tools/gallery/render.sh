@@ -11,6 +11,8 @@
 # QT_QPA_PLATFORM=offscreen (software renderer: shader effects draw nothing).
 # GALLERY_CELLS=1 also writes each labelled cell as its own PNG (shell.qml).
 # GALLERY_SCALE=2 renders at that device pixel ratio (QT_SCALE_FACTOR).
+# GALLERY_TIMEOUT: seconds one style's qs run may take (default 120; a slow
+# machine or many pages need more).
 # Needs qs (Quickshell) on PATH or $QS, e.g. nix develop -c tools/gallery/render.sh out
 set -euo pipefail
 
@@ -49,6 +51,7 @@ for s in $styles; do
     else
         display=(QT_QPA_PLATFORM=offscreen)
     fi
+    rc=0
     log=$(env -i HOME="$HOME" PATH="$PATH" LANG="${LANG:-C.UTF-8}" \
         XDG_RUNTIME_DIR="$rt" XDG_CACHE_HOME="$rt/cache" XDG_STATE_HOME="$rt/state" "${display[@]}" \
         SPECTRA_SOCKET="$rt/no-daemon.sock" SPECTRA_FONT_DIR="$fonts" SPECTRA_LOCK_PREVIEW=1 \
@@ -57,7 +60,9 @@ for s in $styles; do
         ${FONTCONFIG_FILE:+FONTCONFIG_FILE=$FONTCONFIG_FILE} ${LD_LIBRARY_PATH:+LD_LIBRARY_PATH=$LD_LIBRARY_PATH} \
         ${LIBGL_DRIVERS_PATH:+LIBGL_DRIVERS_PATH=$LIBGL_DRIVERS_PATH} \
         ${__EGL_VENDOR_LIBRARY_DIRS:+__EGL_VENDOR_LIBRARY_DIRS=$__EGL_VENDOR_LIBRARY_DIRS} \
-        timeout 120 "$qs" -p "$here/shell.qml" 2>&1) || status=$?
+        timeout "${GALLERY_TIMEOUT:-120}" "$qs" -p "$here/shell.qml" 2>&1) || rc=$?
+    [ "$rc" = 0 ] || status=$rc
+    [ "$rc" != 124 ] || echo "render.sh: $s: qs stopped after ${GALLERY_TIMEOUT:-120} s (GALLERY_TIMEOUT)" >&2
     if [ -n "$xpid" ]; then
         kill "$xpid" 2>/dev/null || true
         wait "$xpid" 2>/dev/null || true
