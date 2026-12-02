@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music: accounts and sync (MA, MR, AA)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainerLow #181926, surfaceContainer #1e2030, surface #24273a, surfaceContainerHigh #363a4f,
+   surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926,
+   primaryContainer #424f72, error #ed8796, errorContainer #5a3a48, green #a6da95, yellow #eed49f, peach #f5a97f */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500;color:#cad3f5}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1300px}
+.intro b{font-weight:500;color:#cad3f5}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0 28px;font:400 13px/1.6 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:16px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:12px}
+.vtxt{display:flex;flex-direction:column;gap:6px;max-width:1100px;padding:0 28px}
+.cap{white-space:nowrap;height:20px;display:flex;align-items:center;margin:0 0 8px;font:500 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.cap>i{margin-left:4px;font-style:normal;color:#6e738d;font-weight:400}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:1000px;background:#ed8796;color:#181926;font:500 11px Rubik,sans-serif;flex:none}
+.flist{margin:0;padding:0 28px;list-style:none;display:flex;flex-direction:column;gap:4px}
+.flist li{display:flex;gap:8px;align-items:flex-start;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flist li b{font-weight:500;color:#cad3f5}
+.row{display:flex;gap:20px;align-items:flex-start;padding:0 20px}
+
+/* covers (invented art in palette roles, as the other music boards) */
+.cv{flex:none;display:block;border-radius:12px;position:relative}
+.c1{background:radial-gradient(14% 14% at 70% 30%,#eed49f 97%,transparent 100%),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.c2{background:radial-gradient(22% 22% at 38% 36%,#f5bde6 97%,transparent 100%),radial-gradient(8% 8% at 72% 70%,#181926 95%,transparent 100%),linear-gradient(160deg,#c6a0f6,#554b72)}
+.c3{background:radial-gradient(circle at 50% 50%,#24273a 0 24%,#eed49f 25% 33%,transparent 34%),linear-gradient(160deg,#f5a97f,#ed8796)}
+.c4{background:radial-gradient(12% 12% at 50% 50%,#24273a 95%,transparent 100%),conic-gradient(#a6da95 0 25%,#eed49f 0 50%,#a6da95 0 75%,#eed49f 0)}
+.c5{background:linear-gradient(#91d7e3,#5b8a8a 70%,#3d5c63)}
+.c6{background:radial-gradient(circle at 50% 100%,#91d7e3 0 22%,#8aadf4 23% 44%,transparent 45%),radial-gradient(3% 3% at 78% 22%,#cad3f5 90%,transparent 100%),#181926}
+.c7{background:radial-gradient(24% 24% at 66% 40%,#c6a0f6 97%,transparent 100%),radial-gradient(20% 20% at 36% 62%,#ed8796 97%,transparent 100%),#494d64}
+.c8{background:radial-gradient(circle at 50% 50%,transparent 0 22%,#181926 23% 25%,transparent 26%),linear-gradient(90deg,#8aadf4 0 33%,#f5bde6 33% 66%,#b7bdf8 66%)}
+
+/* ---- window (077), 1400 x 900, filled style, nav = sidebar (SB1), now_playing = "bar+panel" (your layout.json) ---- */
+.app{position:relative;width:1400px;height:900px;box-sizing:border-box;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #494d64,0 16px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5;flex:none;margin:0 20px}
+.body{flex:1;min-height:0;display:flex;gap:12px;padding:12px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;overflow:hidden;padding:4px 4px 0 8px;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.npp{width:300px;flex:none;background:#24273a;border-radius:17px;display:flex;flex-direction:column;gap:12px;padding:12px;box-sizing:border-box;overflow:hidden}
+.npp>b{font:500 15px Rubik,sans-serif;height:32px;display:flex;align-items:center}
+.npp .qx{display:flex;align-items:center;gap:10px;height:48px}
+.npp .qx>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.npp .qx b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npp .qx i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.ib{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none;position:relative;box-sizing:border-box}
+.ib>.ms{font-size:22px;color:#cad3f5}
+.ib.hi{background:#363a4f}
+.ib.pri{background:#8aadf4}.ib.pri>.ms{color:#181926}
+.ib.s{width:32px;height:32px}
+.ib.s>.ms{font-size:18px;color:#a5adcb}
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;border-radius:1000px;background:#363a4f;font:500 13px Rubik,sans-serif;color:#cad3f5;flex:none;white-space:nowrap;box-sizing:border-box}
+.btn>.ms{font-size:20px}
+.btn.pri{background:#8aadf4;color:#181926}
+.btn.pri>.ms{color:#181926}
+.btn.ton{background:#424f72}
+.btn.sm{height:32px;padding:0 14px;font-size:12px}
+.btn.sm>.ms{font-size:18px}
+.btn.txt{background:none;padding:0 10px;color:#8aadf4}
+.btn.err{background:#ed8796;color:#181926}.btn.err>.ms{color:#181926}
+.btn.dis{background:#2b2e42;color:#6e738d}
+.top{display:flex;align-items:center;gap:8px;flex:none;height:40px}
+.top>.h{flex:1;font:500 24px Rubik,sans-serif}
+.srch{width:280px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;font:400 13px Rubik,sans-serif;color:#a5adcb;flex:none}
+.srch>.ms{font-size:20px;color:#a5adcb}
+/* the header's sync button and its states */
+.ib .dotx{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:1000px;background:#ed8796;box-shadow:0 0 0 2px #363a4f}
+.ib .ringx{position:absolute;inset:2px;border-radius:1000px;background:conic-gradient(#8aadf4 0 36%,transparent 36%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.ib.on{background:#424f72}
+/* sidebar (SB1) */
+.sb{width:240px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;position:relative}
+.nv{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none;position:relative}
+.nv>.ms{font-size:20px;color:#cad3f5}
+.nv>b{flex:1;font:500 13px Rubik,sans-serif;white-space:nowrap}
+.nv.on{background:#424f72}
+.nv>em{font:400 11px Rubik,sans-serif;font-style:normal;color:#ed8796}
+.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px Rubik,sans-serif}
+.sec{flex:none;margin-top:8px;padding-top:8px;border-top:1px solid #363a4f;display:flex;align-items:center;height:32px;padding-left:14px;padding-right:2px}
+.sec>span:first-child{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em}
+.sec>.ms{font-size:20px;color:#a5adcb;width:32px;text-align:center}
+.pls{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.pl{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px;border-radius:12px;flex:none}
+.pl .cv{border-radius:8px}
+.pl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pl b{font:500 13px Rubik,sans-serif;white-space:nowrap}
+.pl i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.sbf{display:flex;justify-content:space-between;align-items:center;padding-top:6px;flex:none}
+/* home content (placeholder shelves) */
+.sh{display:flex;align-items:center;gap:8px;flex:none}
+.sh>b{flex:1;font:500 17px Rubik,sans-serif}
+.sh>span{font:500 12px Rubik,sans-serif;color:#a5adcb}
+.shelf{display:flex;gap:16px;flex:none}
+.card{display:flex;flex-direction:column;gap:4px;width:140px;flex:none}
+.card>.cv{width:140px;height:140px;margin-bottom:4px}
+.card b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+/* bottom player bar (PN3) */
+.pbar{flex:none;height:80px;margin:0 12px 12px;border-radius:17px;background:#24273a;display:flex;align-items:center;padding:0 12px;gap:16px}
+.pbl{width:330px;display:flex;align-items:center;gap:12px;flex:none}
+.pbl .cv{border-radius:8px}
+.pbl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pbl b{font:500 13px Rubik,sans-serif}
+.pbl i{font:400 12px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.pbc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:520px;margin:0 auto}
+.ct{display:flex;align-items:center;gap:10px}
+.ct .ms{font-size:24px;color:#cad3f5}
+.pp{width:52px;height:40px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.pp>.ms{color:#181926;font-size:26px}
+.sk{display:flex;align-items:center;gap:10px;width:100%;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.sk>u{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,#8aadf4 38%,#494d64 38%)}
+.pbr{width:330px;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none}
+.pbr .ms{font-size:20px;color:#cad3f5}
+.pbr .vs{width:100px;height:6px;border-radius:1000px;background:linear-gradient(90deg,#8aadf4 64%,#494d64 64%);display:block}
+
+/* ---- popover / menu ---- */
+.pop{position:absolute;background:#24273a;border-radius:17px;box-shadow:0 0 0 1px #363a4f,0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column;padding:8px;box-sizing:border-box;z-index:5;font-family:Rubik,sans-serif;color:#cad3f5}
+.poph{display:flex;align-items:center;gap:8px;height:40px;padding:0 4px 0 12px;flex:none}
+.poph>b{flex:1;font:500 15px Rubik,sans-serif}
+.poph>i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.popf{display:flex;align-items:center;gap:8px;padding:8px 4px 2px;margin-top:6px;border-top:1px solid #363a4f;flex:none}
+.popf>.sp{flex:1}
+/* account row (compact): kind avatar, name + line, sync button */
+.ar{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 6px 6px 10px;border-radius:12px;box-sizing:border-box;flex:none;position:relative}
+.ar.hov{background:#2b2e42}
+.ar.open{background:#2b2e42;border-radius:12px 12px 0 0}
+.av{width:40px;height:40px;border-radius:12px;background:#424f72;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.av>.ms{font-size:22px;color:#cad3f5}
+.av.abs{background:#4a3f5e}
+.av.jf{background:#3a4a52}
+.av.off{background:#363a4f}.av.off>.ms{color:#6e738d}
+.av>.st{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:1000px;box-shadow:0 0 0 3px #24273a}
+.st.ok{background:#a6da95}.st.sy{background:#8aadf4}.st.er{background:#ed8796}.st.of{background:#6e738d}.st.pa{background:#eed49f}
+.ar>.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ar .nm{display:flex;align-items:center;gap:8px;font:500 14px Rubik,sans-serif;white-space:nowrap}
+.ar .nm>small{font:400 12px Rubik,sans-serif;color:#6e738d}
+.ar .ln{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.ln.er{color:#ed8796}.ln.sy{color:#8aadf4}.ln.of{color:#a5adcb}.ln.pa{color:#eed49f}
+.ln>.ms{font-size:15px}
+.pg{display:block;height:4px;border-radius:2px;background:#494d64;overflow:hidden;width:100%}
+.pg>u{display:block;height:100%;background:#8aadf4;border-radius:2px}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:1000px;background:#363a4f;color:#a5adcb;font:500 10px Rubik,sans-serif;flex:none;letter-spacing:.02em}
+.tag.app{background:#424f72;color:#cad3f5}
+.tag.nb{background:#2b2e42;color:#6e738d}
+.spin{display:inline-block;transform:rotate(-30deg)}
+/* expanded detail under a row */
+.det{background:#2b2e42;border-radius:0 0 12px 12px;padding:4px 12px 12px 62px;display:flex;flex-direction:column;gap:10px;flex:none}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;font:400 12px/1.5 Rubik,sans-serif}
+.kv>span:nth-child(odd){color:#6e738d}
+.kv>span:nth-child(even){color:#cad3f5}
+.gh{font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.gh>i{flex:1;font-style:normal}
+.lib{display:flex;align-items:center;gap:10px;height:40px}
+.lib>.ms{font-size:18px;color:#a5adcb;width:20px;text-align:center}
+.lib>span:not(.seg):not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.lib b{font:500 13px Rubik,sans-serif;display:flex;align-items:center;gap:6px}
+.lib i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.lib.hid b,.lib.hid>.ms{color:#6e738d}
+/* three-way segment: In the mix | Apart | Hidden */
+.seg{display:inline-flex;height:28px;border-radius:1000px;background:#363a4f;padding:2px;box-sizing:border-box;flex:none}
+.seg>span{display:flex;align-items:center;gap:4px;padding:0 10px;border-radius:1000px;font:500 11px Rubik,sans-serif;color:#a5adcb}
+.seg>span.on{background:#8aadf4;color:#181926}
+.seg>span>.ms{font-size:14px}
+.chg{width:6px;height:6px;border-radius:1000px;background:#eed49f;flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.banner{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#4a3440;font:400 12px/1.4 Rubik,sans-serif;color:#cad3f5}
+.banner>.ms{font-size:20px;color:#ed8796}
+.banner>span:not(.ms):not(.btn){flex:1}
+.banner.note{background:#363a4f}.banner.note>.ms{color:#eed49f}
+.counts{display:flex;gap:6px;flex-wrap:wrap}
+.counts>span{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:1000px;background:#363a4f;font:400 12px Rubik,sans-serif;color:#cad3f5}
+.counts>span>.ms{font-size:15px;color:#a5adcb}
+.counts>span>b{font-weight:500}
+/* switch */
+.sw{width:40px;height:24px;border-radius:1000px;background:#494d64;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#a5adcb}
+.sw.on{background:#8aadf4}.sw.on::after{left:20px;background:#181926}
+
+/* ---- sheet (Q2/Q3): 880 x 720 over the dimmed window ---- */
+.scrim{position:absolute;inset:0;background:rgba(17,17,27,.6);z-index:4}
+.sheet{position:absolute;left:260px;top:110px;width:880px;height:720px;background:#24273a;border-radius:17px;box-shadow:0 0 0 1px #363a4f,0 20px 48px rgba(0,0,0,.55);z-index:5;display:flex;flex-direction:column;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5}
+.solo{position:relative;width:880px;height:720px;flex:none;margin:0 20px}
+.solo>.sheet{left:0;top:0}
+.shh{display:flex;align-items:center;gap:8px;height:64px;padding:0 12px 0 24px;flex:none;border-bottom:1px solid #363a4f}
+.shh>b{font:500 20px Rubik,sans-serif;flex:1}
+.shb{flex:1;min-height:0;display:flex;overflow:hidden}
+.scol{flex:1;min-width:0;padding:16px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}
+.lst{width:260px;flex:none;border-right:1px solid #363a4f;padding:12px;display:flex;flex-direction:column;gap:2px;box-sizing:border-box}
+.lst .ar{min-height:56px}
+.lst .ar.sel{background:#424f72}
+.pane{flex:1;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:12px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}
+.ph{display:flex;align-items:center;gap:14px}
+.ph>.av{width:56px;height:56px;border-radius:17px}
+.ph>.av>.ms{font-size:30px}
+.ph>span:not(.av):not(.ib){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ph b{font:500 20px Rubik,sans-serif}
+.ph i{font:400 13px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.hr{height:1px;background:#363a4f;flex:none}
+/* MR2 cards */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acard{background:#2b2e42;border-radius:17px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.acard.er{box-shadow:inset 0 0 0 2px #6b4250}
+/* add flow */
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:17px;background:#2b2e42;box-sizing:border-box;min-height:72px}
+.kt.sel{box-shadow:inset 0 0 0 2px #8aadf4;background:#2f3550}
+.kt>span:not(.av){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.kt b{font:500 14px Rubik,sans-serif;display:flex;gap:6px;align-items:center}
+.kt i{font:400 12px/1.4 Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.kt.nb{opacity:.55}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>label{font:500 12px Rubik,sans-serif;color:#a5adcb}
+.fld>div{height:44px;border-radius:12px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 14px;font:400 14px Rubik,sans-serif;color:#cad3f5;box-sizing:border-box}
+.fld>div.ph0{color:#6e738d}
+.fld>div.foc{box-shadow:inset 0 0 0 2px #8aadf4}
+.fld>div>.ms{font-size:18px;color:#a5adcb}
+.fld>small{font:400 11px/1.4 Rubik,sans-serif;color:#6e738d}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.steps{display:flex;align-items:center;gap:8px;font:500 12px Rubik,sans-serif;color:#6e738d}
+.steps>span{display:flex;align-items:center;gap:6px}
+.steps>span>u{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:1000px;background:#363a4f;text-decoration:none;font-size:11px;color:#a5adcb}
+.steps>span.on{color:#cad3f5}.steps>span.on>u{background:#8aadf4;color:#181926}
+.steps>span.dn>u{background:#424f72;color:#cad3f5}
+.steps>.ln2{width:24px;height:1px;background:#494d64}
+.okline{display:flex;align-items:center;gap:8px;font:400 12px Rubik,sans-serif;color:#a6da95}
+.okline>.ms{font-size:18px}
+.cmd{font:400 13px/1.6 ui-monospace,monospace;color:#cad3f5;background:#181926;border-radius:12px;padding:12px 14px;white-space:pre}
+.segw{display:inline-flex;height:40px;border-radius:1000px;background:#363a4f;padding:3px;box-sizing:border-box}
+.segw>span{display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:1000px;font:500 13px Rubik,sans-serif;color:#a5adcb}
+.segw>span.on{background:#8aadf4;color:#181926}
+.segw>span.nb{color:#6e738d}
+.segw .ms{font-size:18px}
+/* states strip */
+.strip{display:flex;gap:16px;padding:0 20px;flex-wrap:wrap}
+.tile{background:#1e2030;border-radius:17px;box-shadow:0 0 0 2px #494d64;padding:12px;width:430px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;color:#cad3f5;font-family:Rubik,sans-serif}
+.tile>p{margin:0;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.hb{display:flex;gap:28px;padding:16px 20px;background:#1e2030;border-radius:17px;box-shadow:0 0 0 2px #494d64;margin:0 20px;width:max-content}
+.hb>div{display:flex;flex-direction:column;align-items:center;gap:8px;font:400 12px Rubik,sans-serif;color:#a5adcb;width:120px;text-align:center}
+</style>
+</helmet>
+
+<div style="width:1440px;box-sizing:border-box;padding:40px 0;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div class="intro">
+<h1>Music app: accounts and sync (100)</h1>
+<p>You (2026-11-23): "give me a kind of sync manager in the music app: a sync button and a little menu that lists all the providers — Subsonic, Audiobookshelf and other stuff in future — where I can manage them." Then: "no not built yet rows, just stuff we have": only built kinds and your configured accounts are listed. Same window as the audiobooks board (1400 × 900, filled, SB1 sidebar, your <code>now_playing = "bar+panel"</code>), real size. Two accounts shaped like yours (<b>navidrome</b>, Subsonic behind a Basic-auth proxy; <b>books</b>, Audiobookshelf with OpenID sign-in, Hypno kept apart); hosts, numbers and libraries invented.</p>
+</div>
+<p class="lab" style="padding:0 28px"><b>What the app has today</b> (074, 086)</p>
+<ul class="flist">
+<li><span class="mk">a</span><span><b>One status for everything:</b> <code>state.music.library</code> is the whole store (status, synced_at, albums, artists, tracks); the header chip (MusicLibraryHint) shows only "syncing" or "offline", nothing when all is well, and nothing about which account. Books, shows and episodes are not counted at all.</span></li>
+<li><span class="mk">b</span><span><b>Per-account state is there but unseen:</b> <code>state.music.accounts</code> has status, error kind, media, features and libraries per account; no view shows it. An expired Audiobookshelf sign-in shows as books silently missing.</span></li>
+<li><span class="mk">c</span><span><b>Sync is all or nothing:</b> one <code>sync</code> action, one task over every account (the store already keeps <code>synced_at:&lt;account&gt;</code>); no progress beyond the counts so far, no phase.</span></li>
+<li><span class="mk">d</span><span><b>Everything else is CLI or config:</b> <code>spectra-music login/logout</code>, <code>libraries</code>, <code>hide_libraries</code> / <code>separate_libraries</code> in music.toml. Your music.toml may be written by home-manager (a read-only store link), so the app cannot simply write it.</span></li>
+</ul>
+<div class="decide"><b>What to decide (3 questions)</b>
+<span>1. <b>Where it lives:</b> MA1 a sync button in the header whose menu does everything, MA2 an Accounts page at the foot of the sidebar, MA3 the sync button and a small menu for status and sync, "Manage accounts" opens a sheet (recommended).</span>
+<span>2. <b>The manage view</b> (the sheet of MA3, or MA2's page): MR1 rows that open in place, MR2 a card per account, MR3 a list with a detail pane (recommended).</span>
+<span>3. <b>Adding an account:</b> AA1 guided steps: kind, then server, then sign in (recommended), AA2 one form, AA3 no form: the CLI line to copy.</span>
+<span>And one non-visual: <b>what the app may change</b>. Recommended: it never writes music.toml; its changes go to <code>music/accounts.json</code> (like layout.json), shown with a dot, with Reset and Copy config (decision 100).</span>
+</div>
+
+<!-- ================= Q1 ================= -->
+<div class="qh"><b>1 · Where it lives</b><span>Each variant: the full window on Home, the manager open. Same moment in all three: navidrome syncing (albums, 1 240 of 3 410), books' sign-in expired.</span></div>
+
+<!-- MA1 -->
+<div class="var">
+<div class="vtxt"><p class="lab"><b>MA1 · Sync button, its menu does everything</b></p></div>
+<div class="app">
+<div class="body">
+<div class="sb">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">4</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Hörbücher</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<div class="main">
+<div class="top"><span class="h">Home</span><div class="srch"><span class="ms">search</span>Search your library</div><span class="ib on"><span class="ms">sync</span><span class="ringx"></span><span class="dotx" style="box-shadow:0 0 0 2px #424f72"></span></span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sh"><b>Recently played</b><span>All</span></div>
+<div class="shelf"><div class="card"><i class="cv c1"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card"><i class="cv c2"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card"><i class="cv c6"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card"><i class="cv c7"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card"><i class="cv c3"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div></div>
+<div class="sh"><b>Newest albums</b><span>All</span></div>
+<div class="shelf"><div class="card"><i class="cv c4"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card"><i class="cv c8"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card"><i class="cv c5"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card"><i class="cv c2"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card"><i class="cv c1"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div></div>
+</div>
+<div class="npp"><b>Up next</b>
+<div class="qx"><i class="cv c1" style="width:40px;height:40px;border-radius:8px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span></div>
+<div class="qx"><i class="cv c2" style="width:40px;height:40px;border-radius:8px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span></div>
+<div class="qx"><i class="cv c6" style="width:40px;height:40px;border-radius:8px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span></div>
+</div>
+</div>
+<div class="pbar">
+<div class="pbl"><i class="cv c1" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span></div>
+<div class="pbc"><div class="ct"><span class="ms">skip_previous</span><span class="pp"><span class="ms">pause</span></span><span class="ms">skip_next</span></div><div class="sk"><span>1:49</span><u></u><span>4:47</span></div></div>
+<div class="pbr"><span class="ms">volume_up</span><i class="vs"></i></div>
+</div>
+<!-- the menu: 440 wide, under the sync button -->
+<div class="pop" style="top:64px;right:376px;width:440px">
+<div class="poph"><b>Accounts</b><i>last full sync 12 min ago</i><span class="ib s"><span class="ms o">add</span></span></div>
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st sy"></span></span><span class="tx"><span class="nm">navidrome<small>Subsonic · music.example.net</small></span><span class="ln sy"><span class="ms">sync</span>Albums · 1 240 of 3 410</span><span class="pg"><u style="width:36%"></u></span></span><span class="ib s"><span class="ms">stop_circle</span></span></div>
+<div class="ar open"><span class="av abs"><span class="ms">auto_stories</span><span class="st er"></span></span><span class="tx"><span class="nm">books<small>Audiobookshelf · abs.example.net</small></span><span class="ln er"><span class="ms">error</span>Sign-in expired · since 09:14</span></span><span class="ib s"><span class="ms">expand_less</span></span></div>
+<div class="det" style="padding-left:62px">
+<div class="acts"><span class="btn sm pri"><span class="ms">login</span>Sign in again</span><span class="btn sm"><span class="ms o">open_in_new</span>Open server</span></div>
+<div class="counts"><span><span class="ms o">auto_stories</span><b>38</b> books</span><span><span class="ms o">podcasts</span><b>4</b> shows</span><span><span class="ms o">mic</span><b>212</b> episodes</span></div>
+<div class="gh"><i>Libraries</i></div>
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hörbücher</b><i>34 books</i></span><span class="seg"><span class="on">Mixed</span><span>Apart</span><span>Hidden</span></span></div>
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hypno <span class="tag">config</span></b><i>4 books</i></span><span class="seg"><span>Mixed</span><span class="on">Apart</span><span>Hidden</span></span></div>
+<div class="lib hid"><span class="ms o">podcasts</span><span><b>Kinder <span class="chg"></span></b><i>hidden here · not synced</i></span><span class="seg"><span>Mixed</span><span>Apart</span><span class="on">Hidden</span></span></div>
+<div class="acts"><span class="btn sm txt">Pause sync</span><span class="btn sm txt">Turn off</span><span class="btn sm txt" style="color:#ed8796">Sign out</span></div>
+</div>
+<div class="popf"><span class="btn sm"><span class="ms">sync</span>Sync all</span><span class="sp"></span><span class="btn sm txt"><span class="ms">add</span>Add account</span></div>
+</div>
+</div>
+<div class="vtxt"><p class="vnote">The <b>sync button</b> replaces today's header chip and is always there (states below in Q2's strip): the arrows turn with a ring of the progress while anything syncs, a red dot on any account error. Its <b>menu</b> lists every account as a 60 px row (kind avatar with a status dot, name, kind · host, one state line, a sync or stop button); a click opens the row in place: actions, counts per media kind, libraries as a three-way switch (Mixed in the merged pages, Apart = 086's separate, Hidden), Pause sync, Turn off, Sign out. Footer: Sync all, Add account (the form opens in the menu too).</p>
+<p class="flaw"><b>Flaws:</b> literally what you asked, but a menu is the wrong size for managing: one open account already fills 900 px; the add form and the browser sign-in wait don't fit; Esc or a click outside throws away a half-typed form.</p></div>
+</div>
+
+<!-- MA2 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>MA2 · An Accounts page at the foot of the sidebar</b></p></div>
+<div class="app">
+<div class="body">
+<div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">4</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Hörbücher</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+</div>
+<div class="nv on" style="margin-top:4px"><span class="ms">cloud_sync</span><b>Accounts</b><em>1 problem</em></div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<div class="main">
+<div class="top"><span class="h">Accounts</span><span class="btn"><span class="ms">sync</span>Sync all</span><span class="btn pri"><span class="ms">add</span>Add account</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div class="ar" style="background:#24273a;border-radius:17px;padding:10px 12px"><span class="av"><span class="ms">library_music</span><span class="st sy"></span></span><span class="tx"><span class="nm">navidrome<small>Subsonic · music.example.net</small></span><span class="ln sy"><span class="ms">sync</span>Syncing albums · 1 240 of 3 410 · about 2 min left</span><span class="pg" style="width:60%"><u style="width:36%"></u></span></span><span class="tag">music</span><span class="btn sm"><span class="ms">stop_circle</span>Stop</span><span class="ib s"><span class="ms">expand_more</span></span></div>
+<div class="ar open" style="background:#24273a;border-radius:17px 17px 0 0;padding:10px 12px"><span class="av abs"><span class="ms">auto_stories</span><span class="st er"></span></span><span class="tx"><span class="nm">books<small>Audiobookshelf · abs.example.net</small></span><span class="ln er"><span class="ms">error</span>Sign-in expired · since 09:14 · the stored copy is shown</span></span><span class="tag">books</span><span class="tag">podcasts</span><span class="btn sm pri"><span class="ms">login</span>Sign in again</span><span class="ib s"><span class="ms">expand_less</span></span></div>
+<div class="det" style="background:#24273a;border-radius:0 0 17px 17px;padding:6px 16px 16px 64px;flex-direction:row;gap:32px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;gap:10px;width:320px;flex:none">
+<div class="kv"><span>Server</span><span>https://abs.example.net</span><span>Sign-in</span><span>Browser (OpenID) · keyring</span><span>Last sync</span><span>today 08:50 · 41 s</span><span>Every</span><span>60 min</span><span>From</span><span>music.toml</span></div>
+<div class="counts"><span><span class="ms o">auto_stories</span><b>38</b> books</span><span><span class="ms o">podcasts</span><b>4</b> shows</span><span><span class="ms o">mic</span><b>212</b> episodes</span></div>
+<div class="acts"><span class="btn sm"><span class="ms o">open_in_new</span>Open server</span><span class="btn sm"><span class="ms o">pause</span>Pause sync</span><span class="btn sm"><span class="ms o">power_settings_new</span>Turn off</span><span class="btn sm txt" style="color:#ed8796">Sign out</span></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px">
+<div class="gh"><i>Libraries</i><span class="btn sm txt">Reset</span></div>
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hörbücher</b><i>34 books</i></span><span class="seg"><span class="on">Mixed</span><span>Apart</span><span>Hidden</span></span></div>
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hypno <span class="tag">config</span></b><i>4 books · own sidebar section</i></span><span class="seg"><span>Mixed</span><span class="on">Apart</span><span>Hidden</span></span></div>
+<div class="lib"><span class="ms o">podcasts</span><span><b>Podcasts</b><i>4 shows</i></span><span class="seg"><span class="on">Mixed</span><span>Apart</span><span>Hidden</span></span></div>
+<div class="lib hid"><span class="ms o">podcasts</span><span><b>Kinder <span class="chg"></span></b><i>hidden here · not synced</i></span><span class="seg"><span>Mixed</span><span>Apart</span><span class="on">Hidden</span></span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="npp"><b>Up next</b>
+<div class="qx"><i class="cv c1" style="width:40px;height:40px;border-radius:8px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span></div>
+<div class="qx"><i class="cv c2" style="width:40px;height:40px;border-radius:8px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span></div>
+<div class="qx"><i class="cv c6" style="width:40px;height:40px;border-radius:8px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span></div>
+</div>
+</div>
+<div class="pbar">
+<div class="pbl"><i class="cv c1" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span></div>
+<div class="pbc"><div class="ct"><span class="ms">skip_previous</span><span class="pp"><span class="ms">pause</span></span><span class="ms">skip_next</span></div><div class="sk"><span>1:49</span><u></u><span>4:47</span></div></div>
+<div class="pbr"><span class="ms">volume_up</span><i class="vs"></i></div>
+</div>
+</div>
+<div class="vtxt"><p class="vnote">An <b>Accounts</b> row pinned to the foot of the sidebar (above its footer buttons), with the state in words when something is wrong ("1 problem", "syncing"); a page like any other (back, Ctrl+number). Rows open in place; there is room for everything, add opens on the page. The header keeps today's small chip (syncing / offline).</p>
+<p class="flaw"><b>Flaws:</b> no sync button: a sync is two clicks and takes you off the page you are on; a page you visit once a month costs a permanent sidebar row; in narrow places (NAV4 bottom bar, tabs) it has no natural spot.</p></div>
+</div>
+
+<!-- MA3 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>MA3 · Sync button + small menu; "Manage accounts" opens a sheet</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p></div>
+<div class="app">
+<div class="body">
+<div class="sb">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">4</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Hörbücher</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<div class="main">
+<div class="top"><span class="h">Home</span><div class="srch"><span class="ms">search</span>Search your library</div><span class="ib on"><span class="ms">sync</span><span class="ringx"></span><span class="dotx" style="box-shadow:0 0 0 2px #424f72"></span></span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sh"><b>Recently played</b><span>All</span></div>
+<div class="shelf"><div class="card"><i class="cv c1"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card"><i class="cv c2"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card"><i class="cv c6"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card"><i class="cv c7"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card"><i class="cv c3"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div></div>
+<div class="sh"><b>Newest albums</b><span>All</span></div>
+<div class="shelf"><div class="card"><i class="cv c4"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card"><i class="cv c8"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card"><i class="cv c5"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card"><i class="cv c2"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card"><i class="cv c1"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div></div>
+</div>
+<div class="npp"><b>Up next</b>
+<div class="qx"><i class="cv c1" style="width:40px;height:40px;border-radius:8px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span></div>
+<div class="qx"><i class="cv c2" style="width:40px;height:40px;border-radius:8px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span></div>
+<div class="qx"><i class="cv c6" style="width:40px;height:40px;border-radius:8px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span></div>
+</div>
+</div>
+<div class="pbar">
+<div class="pbl"><i class="cv c1" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span></div>
+<div class="pbc"><div class="ct"><span class="ms">skip_previous</span><span class="pp"><span class="ms">pause</span></span><span class="ms">skip_next</span></div><div class="sk"><span>1:49</span><u></u><span>4:47</span></div></div>
+<div class="pbr"><span class="ms">volume_up</span><i class="vs"></i></div>
+</div>
+<div class="pop" style="top:64px;right:376px;width:400px">
+<div class="poph"><b>Sync</b><i>last full sync 12 min ago</i></div>
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st sy"></span></span><span class="tx"><span class="nm">navidrome<small>music.example.net</small></span><span class="ln sy"><span class="ms">sync</span>Albums · 1 240 of 3 410</span><span class="pg"><u style="width:36%"></u></span></span><span class="ib s"><span class="ms">stop_circle</span></span></div>
+<div class="ar hov"><span class="av abs"><span class="ms">auto_stories</span><span class="st er"></span></span><span class="tx"><span class="nm">books<small>abs.example.net</small></span><span class="ln er"><span class="ms">error</span>Sign-in expired</span></span><span class="btn sm pri"><span class="ms">login</span>Sign in</span></div>
+<div class="popf"><span class="btn sm"><span class="ms">sync</span>Sync all</span><span class="sp"></span><span class="btn sm txt"><span class="ms o">manage_accounts</span>Manage accounts</span></div>
+</div>
+</div>
+<div class="vtxt"><p class="vnote">The <b>button and the little menu</b> as you asked, kept little: one row per account (state line, a progress bar while syncing, one action: sync, stop or the fix "Sign in"), Sync all, and <b>Manage accounts</b>, which opens the sheet of question 2 (details, libraries, sign out, turn off, add). The sheet is a modal over the app (880 × 720, Esc closes, nothing typed is lost to a stray click: a click outside does nothing while a form is dirty). In narrow places (MU1) the button sits beside the search button, as today's chip does. Shortcut (inferred): <code>Ctrl+Shift+S</code> syncs all; the menu also lists Sync now per account on right-click of the button.</p>
+<p class="flaw"><b>Flaws:</b> two surfaces for one feature (menu and sheet); the error fix ("Sign in") lives in both, so the two must stay in step; the header gets a permanent button (today the chip shows only when something is off).</p></div>
+</div>
+
+<!-- ================= Q2 ================= -->
+<div class="qh"><b>2 · The manage view</b><span>The sheet (MA3; MA2's page uses the same inside). Each variant: books selected or open, with its expired sign-in and four libraries (Hypno apart from your config, Kinder hidden here).</span></div>
+
+<!-- MR1 -->
+<div class="var">
+<div class="vtxt"><p class="lab"><b>MR1 · Rows that open in place</b></p></div>
+<div class="solo"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="btn sm"><span class="ms">sync</span>Sync all</span><span class="btn sm pri"><span class="ms">add</span>Add account</span><span class="ib s"><span class="ms">close</span></span></div>
+<div class="scol">
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st ok"></span></span><span class="tx"><span class="nm">navidrome<small>Subsonic · music.example.net</small></span><span class="ln">Synced 3 min ago · 3 410 albums · 41 870 songs · 38 playlists</span></span><span class="ib s"><span class="ms">sync</span></span><span class="ib s"><span class="ms">expand_more</span></span></div>
+<div class="ar open"><span class="av abs"><span class="ms">auto_stories</span><span class="st er"></span></span><span class="tx"><span class="nm">books<small>Audiobookshelf · abs.example.net</small></span><span class="ln er"><span class="ms">error</span>Sign-in expired · since 09:14 · the stored copy is shown</span></span><span class="btn sm pri"><span class="ms">login</span>Sign in again</span><span class="ib s"><span class="ms">expand_less</span></span></div>
+<div class="det">
+<div class="kv"><span>Server</span><span>https://abs.example.net</span><span>Sign-in</span><span>Browser (OpenID) · token in the keyring</span><span>Last sync</span><span>today 08:50 · took 41 s · 38 books, 4 shows, 212 episodes</span></div>
+<div class="gh"><i>Libraries</i><span class="btn sm txt">Reset</span></div>
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hörbücher</b><i>34 books</i></span><span class="seg"><span class="on">Mixed</span><span>Apart</span><span>Hidden</span></span></div>
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hypno <span class="tag">config</span></b><i>4 books · own sidebar section</i></span><span class="seg"><span>Mixed</span><span class="on">Apart</span><span>Hidden</span></span></div>
+<div class="lib hid"><span class="ms o">podcasts</span><span><b>Kinder <span class="chg"></span></b><i>hidden here · not synced</i></span><span class="seg"><span>Mixed</span><span>Apart</span><span class="on">Hidden</span></span></div>
+<div class="acts"><span class="btn sm"><span class="ms o">open_in_new</span>Open server</span><span class="btn sm"><span class="ms o">content_copy</span>Copy config</span><span class="btn sm txt">Pause sync</span><span class="btn sm txt">Turn off</span><span class="btn sm txt" style="color:#ed8796">Sign out</span></div>
+</div>
+</div>
+</div></div>
+<div class="vtxt"><p class="vnote">One list; a click opens an account under its row (one open at a time). The fix for a problem sits on the row itself, so it is reachable closed.</p>
+<p class="flaw"><b>Flaws:</b> an open account pushes the others down; with three or more accounts and one open, the list scrolls; add has to replace the whole list or open as a row at the end.</p></div>
+</div>
+
+<!-- MR2 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>MR2 · A card per account</b></p></div>
+<div class="solo"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="btn sm"><span class="ms">sync</span>Sync all</span><span class="btn sm pri"><span class="ms">add</span>Add account</span><span class="ib s"><span class="ms">close</span></span></div>
+<div class="scol"><div class="cards">
+<div class="acard">
+<div class="ph"><span class="av" style="width:48px;height:48px"><span class="ms">library_music</span><span class="st sy"></span></span><span><b style="font-size:16px">navidrome</b><i>Subsonic · music.example.net</i></span><span class="ib s"><span class="ms">more_vert</span></span></div>
+<span class="ln sy" style="display:flex;gap:6px;align-items:center;font:400 12px Rubik,sans-serif;color:#8aadf4"><span class="ms" style="font-size:15px">sync</span>Syncing albums · 1 240 of 3 410</span><span class="pg"><u style="width:36%"></u></span>
+<div class="counts"><span><span class="ms o">album</span><b>3 410</b></span><span><span class="ms o">person</span><b>1 022</b></span><span><span class="ms o">music_note</span><b>41 870</b></span><span><span class="ms o">queue_music</span><b>38</b></span></div>
+<div class="kv"><span>Sign-in</span><span>Password + proxy (same) · keyring</span><span>Features</span><span>lyrics, similar, star, scrobble</span></div>
+<div class="acts"><span class="btn sm"><span class="ms">stop_circle</span>Stop</span><span class="btn sm"><span class="ms o">open_in_new</span>Open</span></div>
+</div>
+<div class="acard er">
+<div class="ph"><span class="av abs" style="width:48px;height:48px"><span class="ms">auto_stories</span><span class="st er"></span></span><span><b style="font-size:16px">books</b><i>Audiobookshelf · abs.example.net</i></span><span class="ib s"><span class="ms">more_vert</span></span></div>
+<div class="banner"><span class="ms">error</span><span>Sign-in expired at 09:14. The stored copy is shown.</span></div>
+<div class="counts"><span><span class="ms o">auto_stories</span><b>38</b></span><span><span class="ms o">podcasts</span><b>4</b></span><span><span class="ms o">mic</span><b>212</b></span></div>
+<div class="gh"><i>Libraries</i></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span class="tag" style="height:26px;padding:0 10px;font-size:12px;background:#424f72;color:#cad3f5">Hörbücher</span><span class="tag" style="height:26px;padding:0 10px;font-size:12px;background:#424f72;color:#cad3f5">Podcasts</span><span class="tag" style="height:26px;padding:0 10px;font-size:12px"><span class="ms" style="font-size:14px;margin-right:4px">call_split</span>Hypno</span><span class="tag" style="height:26px;padding:0 10px;font-size:12px;color:#6e738d;text-decoration:line-through">Kinder</span></div>
+<div class="acts"><span class="btn sm pri"><span class="ms">login</span>Sign in again</span><span class="btn sm"><span class="ms o">open_in_new</span>Open</span></div>
+</div>
+</div></div>
+</div></div>
+<div class="vtxt"><p class="vnote">Two columns of cards, everything at a glance: state, counts as glyph chips, sign-in, libraries as chips (a click cycles Mixed → Apart → Hidden; Apart has a split glyph, Hidden is struck through). Less used actions (Pause, Turn off, Sign out, Copy config) in the ⋮ menu.</p>
+<p class="flaw"><b>Flaws:</b> uneven card heights with two different providers; the library chips hide the three-way choice behind a cycle; the busiest view for something mostly fine.</p></div>
+</div>
+
+<!-- MR3 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>MR3 · A list with a detail pane</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p></div>
+<div class="solo"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="btn sm"><span class="ms">sync</span>Sync all</span><span class="ib s"><span class="ms">close</span></span></div>
+<div class="shb">
+<div class="lst">
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st sy"></span></span><span class="tx"><span class="nm">navidrome</span><span class="ln sy">Syncing · 36 %</span></span></div>
+<div class="ar sel"><span class="av abs"><span class="ms">auto_stories</span><span class="st er"></span></span><span class="tx"><span class="nm">books</span><span class="ln er">Sign-in expired</span></span></div>
+<div style="flex:1"></div>
+<div class="ar"><span class="av off"><span class="ms">add</span></span><span class="tx"><span class="nm">Add account</span><span class="ln">Subsonic, Audiobookshelf</span></span></div>
+</div>
+<div class="pane">
+<div class="ph"><span class="av abs"><span class="ms">auto_stories</span></span><span><b>books</b><i>Audiobookshelf · abs.example.net</i></span><span class="ib s"><span class="ms o">open_in_new</span></span><span class="ib s"><span class="ms o">content_copy</span></span></div>
+<div class="banner"><span class="ms">error</span><span>Sign-in expired at 09:14 (the server refused the refresh token). Books and podcasts show the stored copy; nothing syncs or plays from this server.</span><span class="btn sm pri"><span class="ms">login</span>Sign in again</span></div>
+<div class="kv"><span>Server</span><span>https://abs.example.net</span><span>Sign-in</span><span>Browser (OpenID) · token in the keyring</span><span>Last sync</span><span>today 08:50 · took 41 s</span><span>Holds</span><span>38 books · 4 shows · 212 episodes</span><span>From</span><span>music.toml (server and sign-in: change them there)</span></div>
+<div class="hr"></div>
+<div class="gh"><i>Libraries</i><span class="btn sm txt">Reset</span></div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hörbücher</b><i>34 books</i></span><span class="seg"><span class="on">Mixed</span><span>Apart</span><span>Hidden</span></span></div>
+<div class="lib"><span class="ms o">auto_stories</span><span><b>Hypno <span class="tag">config</span></b><i>4 books · own sidebar section</i></span><span class="seg"><span>Mixed</span><span class="on">Apart</span><span>Hidden</span></span></div>
+<div class="lib"><span class="ms o">podcasts</span><span><b>Podcasts</b><i>4 shows</i></span><span class="seg"><span class="on">Mixed</span><span>Apart</span><span>Hidden</span></span></div>
+<div class="lib hid"><span class="ms o">podcasts</span><span><b>Kinder <span class="chg"></span></b><i>hidden here · not synced</i></span><span class="seg"><span>Mixed</span><span>Apart</span><span class="on">Hidden</span></span></div>
+</div>
+<div class="hr"></div>
+<div style="display:flex;align-items:center;gap:12px;font:400 13px Rubik,sans-serif"><span style="flex:1">Sync automatically <i style="font-style:normal;color:#6e738d">every 60 min</i></span><span class="sw on"></span></div>
+<div style="display:flex;align-items:center;gap:12px;font:400 13px Rubik,sans-serif"><span style="flex:1">Use this account</span><span class="sw on"></span></div>
+<div class="acts"><span class="btn sm txt" style="color:#ed8796;padding-left:0">Sign out (removes the token from the keyring)</span></div>
+</div>
+</div>
+</div></div>
+<div class="vtxt"><p class="vnote">Accounts on the left (state in one word or a percent), <b>Add account</b> at the foot of the list, the selected account's detail on the right: the problem as a banner with its fix first, then server and sign-in (read-only when they come from music.toml: "change them there", Copy config gives the lines), counts, libraries as the three-way switch, the two switches (Sync automatically = pause, Use this account = turn off), Sign out last. The add flow (question 3) fills the same pane. Opens on the first account with a problem, else the first.</p>
+<p class="flaw"><b>Flaws:</b> one account at a time (no side-by-side); the list column is mostly empty with two accounts; needs the sheet's width (in MU1 narrow places: list and detail become two steps).</p></div>
+</div>
+
+<!-- states strip -->
+<p class="lab" style="padding:12px 28px 0"><b>States</b> (every variant): the header button, then a menu row per account state</p>
+<div class="hb">
+<div><span class="ib hi"><span class="ms o">cloud_done</span></span>all synced<br>(hover: "Synced 3 min ago")</div>
+<div><span class="ib on"><span class="ms">sync</span><span class="ringx"></span></span>syncing<br>ring = progress</div>
+<div><span class="ib hi"><span class="ms o">cloud</span><span class="dotx"></span></span>an account has a problem</div>
+<div><span class="ib hi"><span class="ms o">cloud_off</span></span>every account offline<br>(the stored copy)</div>
+<div><span class="ib hi"><span class="ms o">cloud_off</span><span class="dotx" style="background:#eed49f"></span></span>one offline,<br>others fine</div>
+</div>
+<div class="strip">
+<div class="tile"><p>ok</p><div class="ar"><span class="av"><span class="ms">library_music</span><span class="st ok"></span></span><span class="tx"><span class="nm">navidrome<small>music.example.net</small></span><span class="ln">Synced 3 min ago · 3 410 albums</span></span><span class="ib s"><span class="ms">sync</span></span></div></div>
+<div class="tile"><p>syncing: phase and progress (Subsonic: artists → albums → playlists → starred)</p><div class="ar"><span class="av"><span class="ms">library_music</span><span class="st sy"></span></span><span class="tx"><span class="nm">navidrome<small>music.example.net</small></span><span class="ln sy"><span class="ms">sync</span>Albums · 1 240 of 3 410 · 2 of 4</span><span class="pg"><u style="width:36%"></u></span></span><span class="ib s"><span class="ms">stop_circle</span></span></div></div>
+<div class="tile"><p>syncing (Audiobookshelf: libraries → items → progress)</p><div class="ar"><span class="av abs"><span class="ms">auto_stories</span><span class="st sy"></span></span><span class="tx"><span class="nm">books<small>abs.example.net</small></span><span class="ln sy"><span class="ms">sync</span>Hörbücher · 22 of 34 books</span><span class="pg"><u style="width:65%"></u></span></span><span class="ib s"><span class="ms">stop_circle</span></span></div></div>
+<div class="tile"><p>error: sign-in expired (ABS refresh refused; Subsonic 40/41: "Wrong password")</p><div class="ar"><span class="av abs"><span class="ms">auto_stories</span><span class="st er"></span></span><span class="tx"><span class="nm">books<small>abs.example.net</small></span><span class="ln er"><span class="ms">error</span>Sign-in expired</span></span><span class="btn sm pri"><span class="ms">login</span>Sign in</span></div></div>
+<div class="tile"><p>error: the proxy refused (proxy_auth)</p><div class="ar"><span class="av"><span class="ms">library_music</span><span class="st er"></span></span><span class="tx"><span class="nm">navidrome<small>music.example.net</small></span><span class="ln er"><span class="ms">error</span>The proxy in front refused the password</span></span><span class="btn sm pri"><span class="ms">key</span>Fix</span></div></div>
+<div class="tile"><p>offline (unreachable; retried 30 s → 5 min)</p><div class="ar"><span class="av"><span class="ms">library_music</span><span class="st of"></span></span><span class="tx"><span class="nm">navidrome<small>music.example.net</small></span><span class="ln of"><span class="ms">cloud_off</span>Offline · trying again in 2 min · stored copy</span></span><span class="ib s"><span class="ms">refresh</span></span></div></div>
+<div class="tile"><p>sync paused (Sync automatically off; Sync now still works)</p><div class="ar"><span class="av"><span class="ms">library_music</span><span class="st pa"></span></span><span class="tx"><span class="nm">navidrome<small>music.example.net</small></span><span class="ln pa"><span class="ms">pause_circle</span>Sync paused · last 2 days ago</span></span><span class="ib s"><span class="ms">sync</span></span></div></div>
+<div class="tile"><p>turned off (its items leave every list; the store keeps them)</p><div class="ar"><span class="av off"><span class="ms">auto_stories</span></span><span class="tx"><span class="nm" style="color:#a5adcb">books<small>abs.example.net</small></span><span class="ln">Turned off in the app <span class="chg"></span></span></span><span class="btn sm">Turn on</span></div></div>
+</div>
+
+<!-- ================= Q3 ================= -->
+<div class="qh"><b>3 · Adding an account</b><span>Shown in MR3's pane. Secrets go to the keyring exactly as <code>spectra-music login</code> does; the account itself goes to music/accounts.json (decision 100).</span></div>
+
+<!-- AA1 -->
+<div class="var">
+<div class="vtxt"><p class="lab"><b>AA1 · Guided: kind, then server, then sign in</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p></div>
+<div class="row">
+<div><p class="cap">Step 1 · kind</p><div class="solo" style="margin:0"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="ib s"><span class="ms">close</span></span></div>
+<div class="shb">
+<div class="lst">
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st ok"></span></span><span class="tx"><span class="nm">navidrome</span><span class="ln">Synced 3 min ago</span></span></div>
+<div class="ar"><span class="av abs"><span class="ms">auto_stories</span><span class="st ok"></span></span><span class="tx"><span class="nm">books</span><span class="ln">Synced 1 h ago</span></span></div>
+<div style="flex:1"></div>
+<div class="ar sel"><span class="av off" style="background:#8aadf4"><span class="ms" style="color:#181926">add</span></span><span class="tx"><span class="nm">Add account</span><span class="ln">Subsonic, Audiobookshelf</span></span></div>
+</div>
+<div class="pane">
+<div class="steps"><span class="on"><u>1</u>Kind</span><span class="ln2"></span><span><u>2</u>Server</span><span class="ln2"></span><span><u>3</u>Sign in</span></div>
+<div class="kinds">
+<div class="kt sel"><span class="av"><span class="ms">library_music</span></span><span><b>Subsonic</b><i>Navidrome, Gonic, Airsonic, Ampache… Music, playlists, lyrics.</i></span></div>
+<div class="kt"><span class="av abs"><span class="ms">auto_stories</span></span><span><b>Audiobookshelf</b><i>Audiobooks and podcasts with progress sync.</i></span></div>
+</div>
+<div style="flex:1"></div>
+<div class="acts" style="justify-content:flex-end"><span class="btn txt">Cancel</span><span class="btn pri">Next</span></div>
+</div>
+</div>
+</div></div></div>
+</div>
+<div class="row" style="margin-top:12px">
+<div><p class="cap">Step 2 · Subsonic server <i>(the address is checked as you type: https, or http only to localhost)</i></p><div class="solo" style="margin:0"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="ib s"><span class="ms">close</span></span></div>
+<div class="shb">
+<div class="lst">
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st ok"></span></span><span class="tx"><span class="nm">navidrome</span><span class="ln">Synced 3 min ago</span></span></div>
+<div class="ar"><span class="av abs"><span class="ms">auto_stories</span><span class="st ok"></span></span><span class="tx"><span class="nm">books</span><span class="ln">Synced 1 h ago</span></span></div>
+<div style="flex:1"></div>
+<div class="ar sel"><span class="av off" style="background:#8aadf4"><span class="ms" style="color:#181926">add</span></span><span class="tx"><span class="nm">Add account</span><span class="ln">Subsonic</span></span></div>
+</div>
+<div class="pane">
+<div class="steps"><span class="dn"><u>1</u>Subsonic</span><span class="ln2"></span><span class="on"><u>2</u>Server</span><span class="ln2"></span><span><u>3</u>Done</span></div>
+<div class="fld"><label>Server address</label><div class="foc">https://music2.example.net</div></div>
+<div class="f2"><div class="fld"><label>User</label><div>alice</div></div><div class="fld"><label>Password</label><div>••••••••••••<span style="flex:1"></span><span class="ms o">visibility</span></div><small>Goes to the keyring as music/&lt;name&gt;, never to a file.</small></div></div>
+<div class="f2"><div class="fld"><label>Name</label><div>music2</div><small>Short, used in ids; can't change later.</small></div><div class="fld"><label>A login page in front (Authelia, Basic auth)</label><div style="background:none;padding:0;gap:12px"><span class="sw on"></span><span style="font-size:13px;color:#a5adcb">Same user and password</span></div></div></div>
+<div class="okline"><span class="ms">check_circle</span>Navidrome 0.55 answered · OpenSubsonic · 2 812 albums</div>
+<div style="flex:1"></div>
+<div class="acts" style="justify-content:flex-end"><span class="btn txt">Back</span><span class="btn">Test again</span><span class="btn pri">Add</span></div>
+</div>
+</div>
+</div></div></div>
+</div>
+<div class="row" style="margin-top:12px">
+<div><p class="cap">Step 2 · Audiobookshelf <i>(browser sign-in, as <code>spectra-music login --kind audiobookshelf</code>)</i></p><div class="solo" style="margin:0"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="ib s"><span class="ms">close</span></span></div>
+<div class="shb">
+<div class="lst">
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st ok"></span></span><span class="tx"><span class="nm">navidrome</span><span class="ln">Synced 3 min ago</span></span></div>
+<div style="flex:1"></div>
+<div class="ar sel"><span class="av off" style="background:#8aadf4"><span class="ms" style="color:#181926">add</span></span><span class="tx"><span class="nm">Add account</span><span class="ln">Audiobookshelf</span></span></div>
+</div>
+<div class="pane">
+<div class="steps"><span class="dn"><u>1</u>Audiobookshelf</span><span class="ln2"></span><span class="dn"><u>2</u>Server</span><span class="ln2"></span><span class="on"><u>3</u>Sign in</span></div>
+<div class="f2"><div class="fld"><label>Server address</label><div>https://abs.example.net</div></div><div class="fld"><label>Name</label><div>books</div></div></div>
+<div class="segw"><span class="on"><span class="ms">open_in_browser</span>Sign in with the browser</span><span>Paste an API token</span></div>
+<div class="banner note"><span class="ms">hourglass_top</span><span><b>Finish signing in in your browser.</b> Your Audiobookshelf must allow <code>spectramusic://oauth</code> under Settings › Authentication › OpenID Connect › Allowed Mobile Redirect URIs. Waiting… (no answer after 5 min: cancelled)</span></div>
+<div class="fld"><label>Browser sent you to a page instead? Paste its address</label><div class="ph0">http://localhost/spectra-music?code=…</div></div>
+<div style="flex:1"></div>
+<div class="acts" style="justify-content:flex-end"><span class="btn txt">Back</span><span class="btn">Open the browser again</span><span class="btn dis">Add</span></div>
+</div>
+</div>
+</div></div></div>
+</div>
+<div class="vtxt"><p class="vnote">Three steps in the pane: <b>kind</b> (only what is built: Subsonic, Audiobookshelf; you, 2026-11-23: "no not built yet rows, just stuff we have"), <b>server</b> (address, user, password, name, proxy switch; a test runs on Add and shows what answered), <b>sign in</b> for Audiobookshelf (the browser flow the CLI has, with the paste fallback, or an API token). Re-sign-in ("Sign in again") jumps straight to step 3 for that account.</p>
+<p class="flaw"><b>Flaws:</b> the most to build (the service must run the browser flow and the ping itself, not only the CLI); one more click than a form for Subsonic; passwords pass over the local socket once (0600, never logged, never in state).</p></div>
+</div>
+
+<!-- AA2 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>AA2 · One form</b></p></div>
+<div class="solo"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="ib s"><span class="ms">close</span></span></div>
+<div class="shb">
+<div class="lst">
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st ok"></span></span><span class="tx"><span class="nm">navidrome</span><span class="ln">Synced 3 min ago</span></span></div>
+<div class="ar"><span class="av abs"><span class="ms">auto_stories</span><span class="st ok"></span></span><span class="tx"><span class="nm">books</span><span class="ln">Synced 1 h ago</span></span></div>
+<div style="flex:1"></div>
+<div class="ar sel"><span class="av off" style="background:#8aadf4"><span class="ms" style="color:#181926">add</span></span><span class="tx"><span class="nm">Add account</span></span></div>
+</div>
+<div class="pane">
+<div class="segw"><span class="on"><span class="ms">library_music</span>Subsonic</span><span><span class="ms">auto_stories</span>Audiobookshelf</span></div>
+<div class="f2"><div class="fld"><label>Server address</label><div class="foc">https://music2.example.net</div></div><div class="fld"><label>Name</label><div>music2</div></div></div>
+<div class="f2"><div class="fld"><label>User</label><div>alice</div></div><div class="fld"><label>Password</label><div>••••••••••••</div></div></div>
+<div class="f2"><div class="fld"><label>Login page in front</label><div>Basic auth · same password<span style="flex:1"></span><span class="ms">expand_more</span></div></div><div class="fld"><label>Stream format</label><div class="ph0">As stored<span style="flex:1"></span><span class="ms">expand_more</span></div></div></div>
+<div style="flex:1"></div>
+<div class="acts" style="justify-content:flex-end"><span class="btn">Test</span><span class="btn pri">Add</span></div>
+</div>
+</div>
+</div></div>
+<div class="vtxt"><p class="vnote">The kind as a segment on top, every field of that kind at once (also the rarer ones: stream format, max bit rate); Audiobookshelf swaps the user/password rows for the two sign-in buttons.</p>
+<p class="flaw"><b>Flaws:</b> fastest for Subsonic, but the Audiobookshelf browser wait has no place of its own; rare fields add noise for a first-time add.</p></div>
+</div>
+
+<!-- AA3 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>AA3 · No form: the CLI line to copy</b></p></div>
+<div class="solo"><div class="sheet">
+<div class="shh"><b>Accounts</b><span class="ib s"><span class="ms">close</span></span></div>
+<div class="shb">
+<div class="lst">
+<div class="ar"><span class="av"><span class="ms">library_music</span><span class="st ok"></span></span><span class="tx"><span class="nm">navidrome</span><span class="ln">Synced 3 min ago</span></span></div>
+<div class="ar"><span class="av abs"><span class="ms">auto_stories</span><span class="st ok"></span></span><span class="tx"><span class="nm">books</span><span class="ln">Synced 1 h ago</span></span></div>
+<div style="flex:1"></div>
+<div class="ar sel"><span class="av off" style="background:#8aadf4"><span class="ms" style="color:#181926">add</span></span><span class="tx"><span class="nm">Add account</span></span></div>
+</div>
+<div class="pane">
+<div class="segw"><span class="on">Subsonic</span><span>Audiobookshelf</span></div>
+<p class="vnote" style="font-size:13px">Run this in a terminal; it asks for the password, checks it and stores it in the keyring:</p>
+<div class="cmd">spectra-music login https://music2.example.net --user alice --name music2</div>
+<p class="vnote" style="font-size:13px">Then add what it prints to music.toml (or <code>programs.spectra.music.settings</code>). The app picks the account up when the config changes.</p>
+<div class="acts"><span class="btn"><span class="ms o">content_copy</span>Copy command</span></div>
+</div>
+</div>
+</div></div>
+<div class="vtxt"><p class="vnote">The app only shows and fixes; adding stays where it is today. Nothing new in the service.</p>
+<p class="flaw"><b>Flaws:</b> not what you asked ("manage them"); a terminal round trip; "Sign in again" for an expired Audiobookshelf token would still need the browser flow in the app (or another command to copy).</p></div>
+</div>
+
+<div class="var" style="margin-top:20px">
+<p class="verdict"><b>Recommendation: MA3, MR3, AA1.</b> The button and its little menu answer the everyday question (is it synced, sync now, what broke and the one click that fixes it) without leaving the page; everything rarer (libraries, sign out, turn off, add) gets a sheet with room, laid out as a list and a detail pane that takes a third provider without changing shape, and the add flow fills that same pane step by step, with the Audiobookshelf browser wait as its own step. The others stay as options (inferred keys): <code>[music.accounts_view] place = "sheet" | "menu" | "page"</code> (MA3, MA1, MA2), <code>look = "detail" | "rows" | "cards"</code> (MR3, MR1, MR2); AA2 and AA3 are build choices, not config. <b>Config:</b> the app never writes music.toml (it may be a home-manager store link); server, user and sign-in method of a config account are read-only in the app (Copy config for the lines to change); toggles and app-added accounts live in <code>music/accounts.json</code>, which wins over the config and shows a dot with Reset and Copy config, as layout.json does (078).</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":11600}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'MA1', q: 1, title: 'Sync button, its menu does everything', note: 'A permanent header sync button (turning arrows with a progress ring, red dot on errors) opens a 440 px menu: a row per account (kind avatar with status dot, name, kind and host, a state line, sync/stop); a click opens the row in place with actions, counts, libraries (Mixed / Apart / Hidden), pause, turn off, sign out; footer Sync all, Add account.' },
+  { id: 'MA2', q: 1, title: 'An Accounts page at the foot of the sidebar', note: 'A sidebar row "Accounts" pinned above the footer with the state in words; a full page with Sync all and Add account in the header and rows that open in place; the header keeps today\'s small chip.' },
+  { id: 'MA3', q: 1, title: 'Sync button + small menu; Manage accounts opens a sheet', recommended: true, note: 'The header button and a 400 px menu: one row per account with one action (sync, stop or the fix), Sync all, Manage accounts; the sheet (880 x 720, modal) holds details, libraries, sign out, turn off and add.' },
+  { id: 'MR1', q: 2, title: 'Rows that open in place', note: 'One list in the sheet, one account open at a time under its row; the fix on the row itself.' },
+  { id: 'MR2', q: 2, title: 'A card per account', note: 'Two columns of cards with state, counts, sign-in, libraries as chips that cycle Mixed / Apart / Hidden; rarer actions in a menu.' },
+  { id: 'MR3', q: 2, title: 'A list with a detail pane', recommended: true, note: 'Accounts left (state in a word or percent), Add account at the foot; the detail right: problem banner with its fix, server and sign-in (read-only from music.toml), counts, libraries, Sync automatically and Use this account switches, Sign out.' },
+  { id: 'AA1', q: 3, title: 'Guided: kind, server, sign in', recommended: true, note: 'Kind tiles (only the built kinds: Subsonic, Audiobookshelf), then the server form with a test on Add, then the Audiobookshelf browser sign-in (paste fallback, or an API token). Sign in again jumps to step 3.' },
+  { id: 'AA2', q: 3, title: 'One form', note: 'Kind segment on top, every field at once.' },
+  { id: 'AA3', q: 3, title: 'No form: the CLI line to copy', note: 'Shows spectra-music login with the fields filled; the user adds the printed lines to music.toml.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music: podcasts and audiobooks (LIB, SP, CL)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainer #1e2030, surface #24273a, surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64,
+   onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926, primaryContainer #424f72, yellow #eed49f */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500;color:#cad3f5}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb}
+.intro b{font-weight:500;color:#cad3f5}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0 28px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:16px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:12px}
+.vtxt{display:flex;flex-direction:column;gap:6px;max-width:1100px;padding:0 28px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.cap{margin:0;font:500 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.cap>i{font-style:normal;color:#6e738d;font-weight:400}
+
+/* ---- the app window (077): an xdg toplevel, Hyprland draws border and rounding ---- */
+.app{position:relative;width:1400px;height:900px;box-sizing:border-box;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #494d64,0 16px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5;flex:none}
+.app.narrow{width:560px;height:880px}
+.body{flex:1;min-height:0;display:flex;gap:12px;padding:12px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:20px;overflow:hidden;padding:4px 4px 0 8px;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.main.nar{padding:16px 16px 0;gap:18px}
+.nar .songs>.song:nth-child(n+4){display:none}
+.ib{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:22px;color:#cad3f5}
+.ib.hi{background:#363a4f}
+.ib.on{background:#424f72}
+.ib.s{width:32px;height:32px}
+.ib.s>.ms{font-size:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none;white-space:nowrap}
+.btn>.ms{font-size:18px}
+.btn.pri{background:#8aadf4;color:#181926}
+.btn.pri>.ms{color:#181926}
+.tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#363a4f;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.dr{color:#6e738d;font-size:18px}
+
+/* covers: invented art in palette roles */
+.cv{flex:none;display:block;border-radius:12px}
+.c1{background:radial-gradient(14% 14% at 70% 30%,#eed49f 97%,transparent 100%),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.c2{background:radial-gradient(22% 22% at 38% 36%,#f5bde6 97%,transparent 100%),radial-gradient(8% 8% at 72% 70%,#181926 95%,transparent 100%),linear-gradient(160deg,#c6a0f6,#554b72)}
+.c3{background:radial-gradient(circle at 50% 50%,#24273a 0 24%,#eed49f 25% 33%,transparent 34%),linear-gradient(160deg,#f5a97f,#ed8796)}
+.c4{background:radial-gradient(12% 12% at 50% 50%,#24273a 95%,transparent 100%),conic-gradient(#a6da95 0 25%,#eed49f 0 50%,#a6da95 0 75%,#eed49f 0)}
+.c5{background:linear-gradient(#91d7e3,#5b8a8a 70%,#3d5c63)}
+.c6{background:radial-gradient(circle at 50% 100%,#91d7e3 0 22%,#8aadf4 23% 44%,transparent 45%),radial-gradient(3% 3% at 78% 22%,#cad3f5 90%,transparent 100%),#181926}
+.c7{background:radial-gradient(24% 24% at 66% 40%,#c6a0f6 97%,transparent 100%),radial-gradient(20% 20% at 36% 62%,#ed8796 97%,transparent 100%),#494d64}
+.c8{background:radial-gradient(circle at 50% 50%,transparent 0 22%,#181926 23% 25%,transparent 26%),linear-gradient(90deg,#8aadf4 0 33%,#f5bde6 33% 66%,#b7bdf8 66%)}
+.mos{flex:none;display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden}
+.mos>i{display:block}
+
+/* ---- NAV1 rail ---- */
+.rail{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}
+.rail>.it{width:48px;height:48px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.rail>.it>.ms{font-size:24px;color:#cad3f5}
+.rail>.it.on{background:#8aadf4}
+.rail>.it.on>.ms{color:#181926}
+/* ---- NAV2 sidebar ---- */
+.sb{width:240px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.nv{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none}
+.nv>.ms{font-size:20px;color:#cad3f5}
+.nv>b{flex:1;font:500 13px Rubik,sans-serif}
+.nv.on{background:#424f72}
+.nv>.dr{margin:0 -6px 0 -8px}
+.nv>.ms.o:last-child:not(:first-child){font-size:18px;color:#a5adcb}
+.nv.hid>b,.nv.hid>.ms{opacity:.45}
+.sbh{display:flex;align-items:center;gap:4px;height:40px;padding:0 6px 0 14px;margin-top:10px;border-top:1px solid #363a4f;flex:none}
+.sbh>span:first-child{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.sbh>.ms{font-size:20px;color:#cad3f5;width:32px;text-align:center}
+.pls{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.pl{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px;border-radius:12px;flex:none}
+.pl .cv,.pl .mos{border-radius:8px}
+.pl>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pl b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.pl.on{background:#363a4f}
+.pl.on b{color:#8aadf4}
+.pl>.ms{font-size:18px;color:#8aadf4}
+.sbf{display:flex;justify-content:space-between;padding-top:6px;flex:none}
+/* ---- NAV3 tabs ---- */
+.tb{display:flex;align-items:center;gap:8px;flex:none}
+.tabs{display:flex;gap:4px;height:32px;background:#1e2030;border-radius:1000px;padding:4px;flex:none}
+.tabs>span{flex:1;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.tabs>span>.ms{font-size:16px}
+.tabs>span.on{background:#8aadf4;color:#181926}
+.tabs.top{flex:1;height:40px;background:#363a4f}
+.tabs.top>span{font-size:13px;color:#cad3f5}
+.tabs.top>span.on{color:#181926}
+/* ---- NAV4 narrow ---- */
+.mini{flex:none;margin:0 12px;height:60px;border-radius:17px;background:#363a4f;display:flex;align-items:center;gap:8px;padding:0 10px;position:relative;overflow:hidden}
+.mini .cv{border-radius:8px}
+.mini>span:not(.ms):not(.cb):not(.pp){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;margin-left:4px}
+.mini b{font:500 13px Rubik,sans-serif}
+.mini i:not(.cv):not(.mt){font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.mini>.mt{position:absolute;left:0;bottom:0;height:3px;width:38%;background:#8aadf4}
+.cb{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.cb>.ms{font-size:22px;color:#cad3f5}
+.pp{width:60px;height:48px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center;flex:none}
+.pp>.ms{font-size:26px;color:#181926}
+.pp.sm{width:48px;height:40px}
+.bnav{flex:none;height:72px;display:flex;padding:4px 8px 8px}
+.bnav>span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 11px Rubik,sans-serif;color:#a5adcb}
+.bnav>span>i{width:56px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.bnav>span>i>.ms{font-size:22px;color:#cad3f5}
+.bnav>span.on{color:#cad3f5}
+.bnav>span.on>i{background:#424f72}
+
+/* ---- home ---- */
+.hdr{display:flex;align-items:center;gap:8px;height:44px;flex:none}
+.hdr>b{flex:1;font:500 22px Rubik,sans-serif}
+.sf{width:260px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;font:400 13px Rubik,sans-serif;color:#a5adcb}
+.sf>.ms{font-size:20px;color:#a5adcb}
+.sec{display:flex;flex-direction:column;gap:10px;flex:none}
+.sh{display:flex;align-items:center;gap:8px;height:28px}
+.sh>b{font:500 15px Rubik,sans-serif}
+.sh>.all{margin-left:auto;height:28px;padding:0 12px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;display:flex;align-items:center}
+.shelf{display:flex;gap:12px;overflow:hidden}
+.grid{display:flex;flex-wrap:wrap;gap:12px 12px;overflow:hidden}
+.grid.g1{height:146px}
+.card{flex:none;display:flex;flex-direction:column;gap:2px}
+.card>.cv{margin-bottom:6px}
+.card>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songs{display:grid;gap:4px 12px}
+.song,.qr,.pr{display:flex;align-items:center;gap:12px;height:52px;padding:0 10px;border-radius:12px;min-width:0}
+.song .cv,.qr .cv{border-radius:8px}
+.song>span,.qr>span:not(.ms),.pr>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.song b,.qr b,.pr b{font:400 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song i,.qr i,.pr i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song small,.qr small,.pr small{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.song.on{background:#363a4f}
+.song.on b{color:#8aadf4;font-weight:500}
+.plsec{display:flex;gap:16px;align-items:stretch}
+.hero{width:180px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative}
+.hero>span:not(.pb){display:flex;flex-direction:column;gap:2px}
+.hero b{font:500 13px Rubik,sans-serif}
+.hero i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.hero>.pb{position:absolute;right:16px;top:100px;width:40px;height:40px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.hero>.pb>.ms{font-size:24px;color:#181926}
+.prs{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pr{height:44px}
+.pr>em{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;width:16px;text-align:right}
+
+/* ---- now playing panel (PN1 = NP2 + 076 tabs) ---- */
+.pn{width:340px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pn>.cv{border-radius:17px}
+.tt{display:flex;align-items:center;gap:8px;flex:none}
+.tt>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tt>span>b{font:500 15px Rubik,sans-serif}
+.tt>span>i{font:400 13px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.tt>.ms{font-size:22px;color:#eed49f;width:40px;text-align:center}
+.sk{display:flex;flex-direction:column;gap:6px;flex:none}
+.sk .tr{height:6px;border-radius:1000px;background:#494d64;position:relative;display:block}
+.sk .tr>b{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:1000px;background:#8aadf4}
+.sk>.tm{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#cad3f5}
+.sk.row{flex-direction:row;align-items:center;gap:10px;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.sk.row>.tr{flex:1}
+.ct{display:flex;justify-content:center;align-items:center;gap:8px;height:48px;flex:none}
+.ct>.gl{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ct>.gl>.ms{font-size:22px;color:#cad3f5}
+.ct>.cb{background:#363a4f}
+.vol{display:flex;align-items:center;gap:8px;padding:0 8px;flex:none}
+.vol>.ms{font-size:20px;color:#cad3f5}
+.vol>i{flex:1;height:6px;border-radius:1000px;background:linear-gradient(90deg,#8aadf4 64%,#494d64 64%)}
+.ql{display:flex;flex-direction:column;gap:2px;overflow:hidden;flex:1;min-height:0;margin:0 -8px;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.qr{padding:0 8px;gap:10px}
+.qr>.ms{font-size:18px;color:#6e738d}
+.ly{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent);padding-top:6px}
+.ly>p{margin:0;font:500 17px/1.3 Rubik,sans-serif;color:#cad3f5}
+.ly>p.pa{color:#6e738d}
+.ly>p.cu{color:#8aadf4}
+.pnh{display:flex;align-items:center;gap:8px;height:40px;flex:none}
+.pnh>b{flex:1;font:500 15px Rubik,sans-serif}
+.pn3{width:320px}
+/* ---- bottom player bar ---- */
+.pbar{flex:none;height:80px;margin:0 12px 12px;border-radius:17px;background:#24273a;display:flex;align-items:center;padding:0 12px;gap:16px}
+.pbl{width:330px;display:flex;align-items:center;gap:12px;flex:none}
+.pbl .cv{border-radius:8px}
+.pbl>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pbl b{font:500 13px Rubik,sans-serif}
+.pbl i{font:400 12px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.pbl>.ms{font-size:20px;color:#eed49f}
+.pbc{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:520px;margin:0 auto}
+.pbc>.ct{height:44px}
+.pbc>.ct .pp{width:52px;height:40px}
+.pbc>.ct .cb{width:36px;height:36px}
+.pbc>.sk{width:100%}
+.pbr{width:330px;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none}
+.pbr>.ms{font-size:20px;color:#cad3f5;margin-left:6px}
+.pbr>.vs{width:100px;height:6px;border-radius:1000px;background:linear-gradient(90deg,#8aadf4 64%,#494d64 64%);display:block}
+.pbr>.ib.on>.ms{color:#8aadf4}
+/* PN2 full screen, half scale */
+.half{width:700px;height:450px;flex:none;position:relative}
+.half>.app{transform:scale(.5);transform-origin:0 0;position:absolute;left:0;top:0}
+.fs{background:linear-gradient(180deg,#363a4f 0,#24273a 40%,#1e2030 100%);padding:24px 40px;gap:20px}
+.fsh{display:flex;align-items:center;justify-content:space-between;height:40px;font:400 15px Rubik,sans-serif;flex:none}
+.fsb{flex:1;min-height:0;display:flex;gap:48px;align-items:flex-start;padding:0 40px}
+.fsb>.cv{border-radius:25px}
+.fsr{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;gap:16px}
+.fsr .tt>span>b{font-size:26px}
+.fsr .tt>span>i{font-size:17px}
+.fsr .ly>p{font-size:24px}
+
+/* ---- edit mode ---- */
+.ebar{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:12px 16px 0}
+.echip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:1000px;background:#424f72;font:500 13px Rubik,sans-serif}
+.echip>.ms{font-size:20px;color:#8aadf4}
+.ehint{flex:1;font:400 12px Rubik,sans-serif;color:#a5adcb;margin-left:8px}
+.main.ed{gap:14px;-webkit-mask-image:none;mask-image:none;padding-top:0}
+.ef{position:relative;border:1.5px dashed #6e738d;border-radius:17px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;flex:none}
+.ef.sel{border:2px solid #8aadf4}
+.eh{display:flex;align-items:center;gap:8px;height:32px}
+.eh>b{font:500 15px Rubik,sans-serif;margin-right:4px}
+.eh>.dr{font-size:20px;color:#a5adcb}
+.eh>.chip:nth-of-type(1){margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.chip>.ms{font-size:16px}
+.chip.hi{background:#424f72}
+.pop{position:absolute;right:-6px;top:44px;width:300px;box-sizing:border-box;background:#363a4f;border-radius:17px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:2}
+.pop>b{font:500 13px Rubik,sans-serif}
+.pf{display:flex;flex-direction:column;gap:6px}
+.pf>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.pf.sw{flex-direction:row;align-items:center;justify-content:space-between}
+.dd{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:12px;background:#494d64;font:400 13px Rubik,sans-serif}
+.dd>.ms{font-size:18px}
+.dd>.ms:last-child{margin-left:auto}
+.pf.sw>.dd{height:32px;font-size:12px}
+.seg{display:flex;gap:2px;height:32px;background:#1e2030;border-radius:1000px;padding:3px}
+.seg>span{flex:1;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg>span.on{background:#8aadf4;color:#181926}
+.swi{width:44px;height:24px;border-radius:1000px;background:#494d64;position:relative;flex:none;display:block}
+.swi>b{position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#a5adcb}
+.swi.on{background:#8aadf4}
+.swi.on>b{left:24px;background:#181926}
+.add{flex:none;height:56px;border:1.5px dashed #8aadf4;border-radius:17px;display:flex;align-items:center;gap:10px;padding:0 16px;font:500 13px Rubik,sans-serif;color:#8aadf4}
+.add>.ms{font-size:22px}
+.add>span:not(.ms){font:400 11px Rubik,sans-serif;color:#a5adcb;margin-left:8px}
+.add.sm{height:44px;justify-content:center;margin-top:4px}
+.pnwrap{position:relative;display:flex;flex:none}
+.pnwrap>.pn{opacity:.55}
+.pnedit{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pnedit>.chip{height:32px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+/* ED2 sheet */
+.sheet{width:420px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.sheet>.tabs{background:#1e2030}
+.shint{margin:4px 0;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.sr{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 8px 0 4px;border-radius:12px;background:#1e2030;flex-wrap:wrap;flex:none}
+.sr>.ms.o{font-size:20px;color:#cad3f5}
+.sr>.dr{font-size:20px}
+.sr>span:not(.ms):not(.swi){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sr b{font:500 13px Rubik,sans-serif}
+.sr i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.sr>.ms:last-child{font-size:20px;color:#a5adcb}
+.sr:has(.swi:not(.on)) > span > b{color:#a5adcb}
+.sr.open{background:#363a4f;padding-bottom:12px}
+.sr>.sro{flex-basis:100%;display:flex;flex-direction:column;gap:10px;padding:0 8px 0 34px}
+.sr.open .seg{background:#1e2030}
+.sr.open .dd{background:#494d64}
+.sheet>.sbf{margin-top:auto;justify-content:flex-start}
+
+/* ---- 086 phase 2: podcasts and audiobooks ---- */
+.sbg{height:30px;display:flex;align-items:flex-end;padding:0 14px 6px;margin-top:6px;border-top:1px solid #363a4f;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em;flex:none}
+.cnt{height:20px;padding:0 8px;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px Rubik,sans-serif;display:flex;align-items:center;flex:none}
+.sb>.tabs{margin:8px 0 6px;height:36px;background:#1e2030}
+.pl .mbar{display:block;height:3px;border-radius:1000px;background:#494d64;margin-top:3px;position:relative;width:100%}
+.pl .mbar>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.pl>.nd{width:8px;height:8px}
+/* show / book hero */
+.shw{display:flex;gap:20px;align-items:flex-start;flex:none}
+.shw>.cv{border-radius:17px}
+.shi{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.kind{display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.kind>.ms{font-size:16px;color:#a5adcb}
+.shi>b{font:500 24px Rubik,sans-serif}
+.shi>i{font:400 14px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.shi>em{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.shi>p,.desc{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.acts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.bp{display:flex;align-items:center;gap:10px;margin-top:4px}
+.bp>.tr,.mt2{flex:1;height:6px;border-radius:1000px;background:#494d64;position:relative;display:block}
+.bp>.tr>b,.mt2>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.bp>small{font:400 12px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+/* episode rows */
+.eps{display:flex;flex-direction:column;gap:2px;flex:none}
+.ep{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 12px 6px 8px;border-radius:12px;box-sizing:border-box}
+.ep>.st{width:16px;flex:none;display:flex;justify-content:center}
+.nd{display:block;width:8px;height:8px;border-radius:1000px;background:#8aadf4;flex:none}
+.ep>.st>.ms{font-size:16px;color:#6e738d}
+.ep>span:not(.st):not(.epb):not(.es){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ep b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.ep p{margin:0;font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.es{width:120px;flex:none;display:flex;flex-direction:column;gap:5px;align-items:flex-end;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.es>.mt2{width:100%;flex:none;height:4px}
+.epb{width:36px;height:36px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.epb>.ms{font-size:20px;color:#cad3f5}
+.ep.done b,.ep.done p{color:#6e738d}
+.ep.on{background:#363a4f}
+.ep.on b{color:#8aadf4}
+.ep.on .epb{background:#8aadf4}
+.ep.on .epb>.ms{color:#181926}
+/* cards with progress */
+.cw{position:relative;display:block;flex:none;margin-bottom:6px}
+.cw>.cv{display:block}
+.cw>.pg{position:absolute;left:8px;right:8px;bottom:8px;height:4px;border-radius:1000px;background:rgba(24,25,38,.7)}
+.cw>.pg>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.cw>.kb{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:1000px;background:rgba(24,25,38,.78);display:flex;align-items:center;justify-content:center}
+.cw>.kb>.ms{font-size:15px;color:#cad3f5}
+.cw>.dn{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:1000px;background:#a6da95;display:flex;align-items:center;justify-content:center}
+.cw>.dn>.ms{font-size:16px;color:#181926}
+.cw>.nw{position:absolute;right:8px;top:8px;height:18px;padding:0 7px;border-radius:1000px;background:#8aadf4;color:#181926;font:500 10px Rubik,sans-serif;display:flex;align-items:center}
+.card>em{font:400 11px Rubik,sans-serif;font-style:normal;color:#8aadf4;white-space:nowrap}
+.card>em.q{color:#6e738d}
+.chiprow{display:flex;gap:8px;align-items:center;flex:none}
+.chip.on{background:#8aadf4;color:#181926}
+/* chapters */
+.chs{display:flex;flex-direction:column;gap:2px;flex:none}
+.chr{display:flex;align-items:center;gap:12px;height:44px;padding:0 10px;border-radius:12px}
+.chr>em{width:20px;text-align:right;font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;flex:none}
+.chr>b{flex:1;min-width:0;font:400 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chr>small{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.chr>.ms{font-size:16px;color:#6e738d;width:16px}
+.chr.done>b{color:#6e738d}
+.chr.on{background:#363a4f}
+.chr.on>b{color:#8aadf4;font-weight:500}
+.chr.on>.ms{color:#8aadf4}
+.chr>.mt2{flex:none;width:60px;height:4px}
+.pn .chr{height:40px;padding:0 8px}
+/* spoken-word controls */
+.sg{position:relative;display:flex;align-items:center;justify-content:center}
+.sg>.ms{font-size:28px!important}
+.sg>i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 9px Rubik,sans-serif;font-style:normal;color:#cad3f5;padding-top:1px}
+.sg.f>.ms{transform:scaleX(-1)}
+.gl>small{font:500 13px Rubik,sans-serif;color:#cad3f5}
+.gl.bd{position:relative}
+.gl.bd>i{position:absolute;right:0;bottom:2px;height:16px;padding:0 4px;border-radius:1000px;background:#8aadf4;color:#181926;font:500 10px Rubik,sans-serif;font-style:normal;display:flex;align-items:center}
+.pn{position:relative}
+.pn>.cv.bk{align-self:center;width:232px;height:232px}
+.tt>.ms.bm{color:#cad3f5}
+.bkl{display:flex;align-items:center;gap:8px;font:400 11px Rubik,sans-serif;color:#a5adcb;flex:none;white-space:nowrap}
+.bkl>.ms{font-size:16px;color:#a5adcb}
+.bkl>.mt2{height:3px}
+.chips{display:flex;justify-content:center;gap:8px;flex:none}
+.chips>.chip{height:32px;padding:0 12px}
+.chips>.chip.hi>.ms{color:#8aadf4}
+.chlab{font:500 12px Rubik,sans-serif;color:#a5adcb;display:flex;justify-content:space-between;flex:none}
+.chlab>b{font-weight:500;color:#cad3f5}
+.sk .tr>.tk{position:absolute;top:-2px;bottom:-2px;width:2px;background:#1e2030;border-radius:1px}
+.sk.bk .tr{height:8px}
+/* menus over the panel */
+.menu{position:absolute;width:268px;box-sizing:border-box;background:#363a4f;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:3}
+.menu>b{font:500 13px Rubik,sans-serif;padding:2px 8px 8px}
+.mi{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:12px;font:400 13px Rubik,sans-serif}
+.mi>.ms{font-size:18px;color:#a5adcb}
+.mi>small{margin-left:auto;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.mi.on{background:#424f72}
+.mi.on>.ms,.mi.on>small{color:#8aadf4}
+.msep{height:1px;background:#494d64;margin:6px 4px}
+.spv{font:500 28px Rubik,sans-serif;text-align:center;padding:4px 0 8px}
+.sld{position:relative;height:6px;border-radius:1000px;background:#494d64;margin:8px 8px 4px}
+.sld>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.sld>i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:1000px;background:#cad3f5}
+.sll{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#a5adcb;padding:4px 8px 8px}
+.pre{display:flex;gap:4px;padding:0 4px 6px}
+.pre>span{flex:1;height:30px;border-radius:1000px;background:#494d64;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif}
+.pre>span.on{background:#8aadf4;color:#181926}
+.msw{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;font:400 12px Rubik,sans-serif;color:#cad3f5}
+/* dock media widget (068, 073), scoped */
+.dock{position:relative;width:384px;box-sizing:border-box;padding:12px;background:#1e2030;border-radius:25px 0 0 25px;font-family:Rubik,sans-serif;color:#cad3f5;flex:none}
+.dock::after{content:"";position:absolute;right:-2px;top:-16px;bottom:-16px;border-right:2px dashed #494d64}
+.dsec{width:360px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+.dock .mh{display:flex;gap:16px;align-items:center}
+.dock .mh>.cv{width:76px;height:76px;border-radius:12px}
+.dock .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dock .tx>b{font:500 15px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .tx>span{font:400 13px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .tx>em{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dock .tx>em>.ms{font-size:16px;color:#6e738d}
+.dock .star{font-size:22px;color:#eed49f;flex:none}
+.dock .bmk{font-size:22px;color:#cad3f5;flex:none}
+.dock .sk{gap:6px}
+.dock .ct{height:40px;position:relative}
+.dock .ct>.gl>.ms{font-size:24px}
+.dock .ct>.pp{width:52px;height:40px}
+.dock .ct>.pp>.ms{font-size:24px}
+.vb{position:absolute;right:0;top:0;width:32px;height:40px;display:flex;align-items:center;justify-content:center}
+.vb>.ms{font-size:20px;color:#a5adcb}
+.pc{display:flex;gap:6px;height:32px}
+.pc>span{flex:1;min-width:0;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;gap:5px;font:500 12px Rubik,sans-serif;color:#cad3f5;padding:0 6px}
+.pc>span>.ms{font-size:16px;color:#a5adcb}
+.pc>span>.ms.s{font-size:14px;color:#8aadf4}
+.pc>span.on{background:#8aadf4;color:#181926}
+.pc>span.on>.ms{color:#181926}
+.un{height:48px;border-radius:12px;background:#363a4f;display:flex;align-items:center;padding:0 12px;gap:8px;box-sizing:border-box}
+.un>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.un>span>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.un>span>b{font:400 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.un>.ms{font-size:20px;color:#cad3f5}
+.desk{border-radius:17px;padding:32px;display:flex;gap:40px;align-items:flex-start;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926);margin:0 0}
+.wst{display:flex;flex-direction:column;gap:8px}
+/* home crops */
+.crop{width:796px;box-sizing:border-box;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #494d64;padding:16px 12px 16px 12px;display:flex;flex-direction:column;gap:20px;overflow:hidden;flex:none;font-family:Rubik,sans-serif;color:#cad3f5}
+.crop .sec.cut{height:28px;overflow:hidden;opacity:.6}
+.chero{display:flex;gap:20px;background:#24273a;border-radius:17px;padding:16px;align-items:center}
+.chero>.cv{border-radius:12px}
+.chero>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.chero b.t{font:500 20px Rubik,sans-serif}
+.chero i{font:400 13px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.mini3{display:flex;gap:12px}
+.mini3>div{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#24273a;border-radius:12px;padding:8px}
+.mini3 .cv{border-radius:8px}
+.mini3>div>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mini3 b{font:500 12px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini3 i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap}
+.mini3 .mt2{height:3px;flex:none}
+/* accounts sketch */
+.acc{width:640px;box-sizing:border-box;background:#24273a;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:10px;font-family:Rubik,sans-serif;color:#cad3f5;flex:none}
+.acc>.pnh>b{font-size:17px}
+.ar{display:flex;gap:14px;align-items:flex-start;background:#1e2030;border-radius:12px;padding:14px}
+.ar>.ai{width:40px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ar>.ai>.ms{font-size:22px;color:#8aadf4}
+.ar>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ar b{font:500 14px Rubik,sans-serif}
+.ar i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.ar .fe{font:400 11px Rubik,sans-serif;color:#6e738d}
+.sts{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:1000px;background:#363a4f;font:500 11px Rubik,sans-serif;white-space:nowrap;flex:none}
+.sts>i{width:8px;height:8px;border-radius:1000px;background:#a6da95;display:block}
+.sts.w>i{background:#eed49f}
+.sts.w{color:#eed49f}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px 20px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div class="intro">
+<h1>Music app: podcasts and audiobooks (086 phase 2)</h1>
+<p>An Audiobookshelf account brings two new kinds beside music: <b>podcasts</b> (shows, episodes: new, in progress, played) and <b>audiobooks</b> (author, narrator, series, chapters, progress synced with the server). Streaming only, no downloads. Same window as 078 (1400 × 900, sidebar NAV2, panel PN1, filled style), real size. Invented names and covers.</p>
+</div>
+<div class="decide"><b>What to decide (3 questions)</b>
+<span>1. <b>Where podcasts and books live:</b> LIB1 groups in the sidebar, LIB2 a Music | Podcasts | Books switcher in the sidebar (recommended), LIB3 one mixed library with filter chips.</span>
+<span>2. <b>The spoken-word player:</b> SP1 seek over the chapter, book progress under it, speed and sleep as chips (recommended), SP2 seek over the whole book with chapter ticks, speed and sleep in the controls row. Both shown in the panel and in the docked media widget.</span>
+<span>3. <b>Continue listening on Home:</b> CL1 one mixed shelf (recommended), CL2 a shelf per kind, CL3 a hero card for the last one.</span>
+</div>
+
+<!-- ================= Q1 ================= -->
+<div class="qh"><b>1 · Where podcasts and audiobooks live</b><span>The pages are the same in every variant (show page, book grid, book page); only how you reach them changes. Each window shows a different page.</span></div>
+
+<div class="var">
+<div class="vtxt"><p class="lab"><b>LIB1 · Groups in the sidebar</b></p><p class="vnote">Home and Search on top (all kinds), then a group per kind present: <b>Music</b> (Albums, Artists, Songs, Playlists), <b>Podcasts</b> (Shows with a "3 new" count, Latest episodes), <b>Audiobooks</b> (Library, Authors, Series). A group is hidden when no account serves it. Shown: a podcast show page.</p><p class="flaw"><b>Flaws:</b> the list gets long (13 entries), so Your playlists no longer fit in the sidebar and become a page; with one more kind later it overflows.</p></div>
+<div class="app"><div class="body"><div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sbg">Music</div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">queue_music</span><b>Playlists</b></div>
+<div class="sbg">Podcasts</div>
+<div class="nv on"><span class="ms">podcasts</span><b>Shows</b><span class="cnt">3 new</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sbg">Audiobooks</div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div style="flex:1"></div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><span class="ib hi"><span class="ms">arrow_back</span></span><b></b><span class="sf"><span class="ms o">search</span>Search this show</span></div>
+<div class="shw"><i class="cv c6" style="width:180px;height:180px"></i><div class="shi"><span class="kind"><span class="ms">podcasts</span>Podcast · 148 episodes · weekly</span><b>The Slow Harbour Hour</b><i>Ferris Quay &amp; Nell Amundsen</i><p>Two retired harbour pilots talk about tides, ships, weather and the people who keep ports running. New episodes every Thursday.</p><div class="acts"><span class="btn pri"><span class="ms">play_arrow</span>Play newest</span><span class="btn"><span class="ms o">done_all</span>Mark all played</span><span class="btn"><span class="ms o">rss_feed</span>Following</span></div></div></div>
+<div class="tb"><div class="tabs" style="width:340px"><span class="on">All</span><span>Unplayed · 3</span><span>In progress · 1</span></div><span style="flex:1"></span><span class="btn"><span class="ms o">sort</span>Newest first</span></div>
+<div class="eps">
+<div class="ep"><span class="st"><i class="nd"></i></span><span><b>148 · Fog season at the mouth of the river</b><i>Thu 19 Nov · 58 min</i><p>Radar, horns and the old trick of listening for the breakwater.</p></span><span class="es">58 min</span><span class="epb"><span class="ms">play_arrow</span></span></div>
+<div class="ep"><span class="st"><i class="nd"></i></span><span><b>147 · Letters from a lighthouse relief keeper</b><i>Thu 12 Nov · 1 h 04 min</i><p>A listener reads her grandmother's logbook from the winter of 1961.</p></span><span class="es">1 h 04 min</span><span class="epb"><span class="ms">play_arrow</span></span></div>
+<div class="ep on"><span class="st"><span class="ms" style="color:#8aadf4">graphic_eq</span></span><span><b>146 · Why container ships sound like whales</b><i>Thu 5 Nov · 52 min</i><p>Hull noise, propeller cavitation and a marine biologist who records both.</p></span><span class="es"><i class="mt2"><b style="width:56%"></b></i>23 min left</span><span class="epb"><span class="ms">pause</span></span></div>
+<div class="ep"><span class="st"><i class="nd"></i></span><span><b>145 · Bonus: questions from the quay</b><i>Sat 31 Oct · 21 min</i><p>Your questions about knots, buoys and what a pilot ladder really is.</p></span><span class="es">21 min</span><span class="epb"><span class="ms">play_arrow</span></span></div>
+<div class="ep done"><span class="st"><span class="ms">check</span></span><span><b>144 · The tug that saved a cathedral</b><i>Thu 29 Oct · 47 min</i><p>A story from 1953, told by the tug master's son.</p></span><span class="es">Played</span><span class="epb"><span class="ms">replay</span></span></div>
+<div class="ep done"><span class="st"><span class="ms">check</span></span><span><b>143 · Salt, rust and paint</b><i>Thu 22 Oct · 55 min</i><p>Why every harbour has its own colour.</p></span><span class="es">Played</span><span class="epb"><span class="ms">replay</span></span></div>
+</div>
+</div><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=" on"><span class="ms">queue_music</span>Up next · 8</span><span class=""><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div></div>
+</div></div></div>
+</div>
+
+<div class="var">
+<div class="vtxt"><p class="lab"><b>LIB2 · Media switcher in the sidebar</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p><p class="vnote">Home and Search stay on top for every kind. Under them a <b>Music | Podcasts | Books</b> switch (only the kinds your accounts serve; none shown with music only) swaps the pages below it and the list at the bottom: Music shows Your playlists (as today), Podcasts your shows with new-episode dots, Books the ones in progress. Remembered. Shown: Books, the audiobook library.</p><p class="flaw"><b>Flaws:</b> one more click to go from a book to an album; the sidebar changes under you when you switch; Home is the only place that shows all kinds at once.</p></div>
+<div class="app"><div class="body"><div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="tabs"><span>Music</span><span>Podcasts</span><span class="on">Books</span></div>
+<div class="nv on"><span class="ms">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="nv"><span class="ms o">record_voice_over</span><b>Narrators</b></div>
+<div class="sbh"><span>In progress</span><span class="ms o">sort</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>The Cartographer's Daughter</b><i>6 h 51 min left</i><i class="mbar"><b style="width:42%"></b></i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>A Field Guide to Small Gods</b><i>9 h 02 min left</i><i class="mbar"><b style="width:12%"></b></i></span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Winter at Kessel Station</b><i>1 h 05 min left</i><i class="mbar"><b style="width:91%"></b></i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>The Clockmaker's Ledger</b><i>4 h 40 min left</i><i class="mbar"><b style="width:33%"></b></i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><b>Audiobooks</b><span class="sf"><span class="ms o">search</span>Title, author, narrator</span></div>
+<div class="chiprow"><span class="chip on">All · 64</span><span class="chip">In progress · 4</span><span class="chip">Not started</span><span class="chip">Finished</span><span style="flex:1"></span><span class="chip"><span class="ms o">sort</span>Recently added</span><span class="chip"><span class="ms o">grid_view</span></span></div>
+<div class="grid">
+<div class="card" style="width:140px"><span class="cw"><i class="cv c3" style="width:140px;height:140px"></i><span class="pg"><b style="width:42%"></b></span></span><b>The Cartographer's Daughter</b><i>Elsbeth Marrow</i><em>6 h 51 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c8" style="width:140px;height:140px"></i></span><b>Iron Bells of Ostrava</b><i>Pavel Lind</i><em class="q">13 h 20 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c7" style="width:140px;height:140px"></i><span class="pg"><b style="width:12%"></b></span></span><b>A Field Guide to Small Gods</b><i>Ruth Okafor-Lane</i><em>9 h 02 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c2" style="width:140px;height:140px"></i><span class="dn"><span class="ms">check</span></span></span><b>Moths of the Upper Valley</b><i>Henrik Sæther</i><em class="q">Finished</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c5" style="width:140px;height:140px"></i><span class="pg"><b style="width:91%"></b></span></span><b>Winter at Kessel Station</b><i>Dana Whitcombe</i><em>1 h 05 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c4" style="width:140px;height:140px"></i><span class="pg"><b style="width:33%"></b></span></span><b>The Clockmaker's Ledger</b><i>Ana Ferreira</i><em>4 h 40 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c1" style="width:140px;height:140px"></i></span><b>Saltmarsh, Book 3: The Tidewright</b><i>Elsbeth Marrow</i><em class="q">12 h 08 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c6" style="width:140px;height:140px"></i></span><b>Nine Nights on the Night Train</b><i>Theo Brannigan</i><em class="q">7 h 44 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c8" style="width:140px;height:140px"></i><span class="dn"><span class="ms">check</span></span></span><b>The Quiet Arithmetic</b><i>Mei Sato-Hughes</i><em class="q">Finished</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c2" style="width:140px;height:140px"></i></span><b>Glasshouse Summer</b><i>Lotte Vries</i><em class="q">8 h 15 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c3" style="width:140px;height:140px"></i></span><b>Saltmarsh, Book 1: The Pilot's Map</b><i>Elsbeth Marrow</i><em class="q">10 h 52 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c7" style="width:140px;height:140px"></i></span><b>Under the Weir</b><i>Callum Reid</i><em class="q">6 h 30 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c5" style="width:140px;height:140px"></i></span><b>A Short History of Rope</b><i>Ines Moreau</i><em class="q">5 h 12 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c1" style="width:140px;height:140px"></i></span><b>The Lantern Census</b><i>Ola Brekke</i><em class="q">9 h 48 min</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c4" style="width:140px;height:140px"></i></span><b>Paper Boats</b><i>Yusuf Demir</i><em class="q">4 h 03 min</em></div>
+</div>
+</div><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=" on"><span class="ms">queue_music</span>Up next · 8</span><span class=""><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div></div>
+</div></div></div>
+</div>
+
+<div class="var">
+<div class="vtxt"><p class="lab"><b>LIB3 · One library, filter chips</b></p><p class="vnote">No new navigation: the sidebar stays as today (Home, Library, Search, Your playlists). <b>Library</b> holds everything, with chips <b>All · Music · Podcasts · Books</b> and a kind badge on each cover; Search uses the same chips. Shown: Library on All, recently added.</p><p class="flaw"><b>Flaws:</b> All mixes albums, shows and books in one grid, which says little; each kind's own lists (authors, series, narrators, latest episodes) need a second row of chips; Albums, Artists and Songs merge into Library tabs, so music gets one level deeper.</p></div>
+<div class="app"><div class="body"><div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv on"><span class="ms">library_music</span><b>Library</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sbh"><span>Your playlists</span><span class="ms o">sort</span><span class="ms">add</span></div>
+<div class="pls">
+<div class="pl"><i class="mos" style="width:40px;height:40px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>Playlist · 32 songs</i></span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Focus, no words</b><i>Playlist · 58 songs</i></span></div>
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Sunday Kitchen</b><i>Playlist · 21 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist · 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Old Favourites</b><i>Playlist · 112 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Rainy Train</b><i>Playlist · 17 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><b>Library</b><span class="sf"><span class="ms o">search</span>Search your library</span></div>
+<div class="chiprow"><span class="chip on">All</span><span class="chip"><span class="ms o">music_note</span>Music</span><span class="chip"><span class="ms o">podcasts</span>Podcasts</span><span class="chip"><span class="ms o">auto_stories</span>Books</span><span style="flex:1"></span><span class="chip"><span class="ms o">sort</span>Recently added</span></div>
+<div class="grid">
+<div class="card" style="width:140px"><span class="cw"><i class="cv c4" style="width:140px;height:140px"></i><span class="kb"><span class="ms">album</span></span></span><b>Velvet Arithmetic</b><i>Album · Juno &amp; the Fathoms</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c6" style="width:140px;height:140px"></i><span class="kb"><span class="ms">podcasts</span></span><span class="nw">3 new</span></span><b>The Slow Harbour Hour</b><i>Podcast · Ferris Quay</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c3" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span><span class="pg"><b style="width:42%"></b></span></span><b>The Cartographer's Daughter</b><i>Book · Elsbeth Marrow</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c8" style="width:140px;height:140px"></i><span class="kb"><span class="ms">album</span></span></span><b>Afterimage</b><i>Album · Kalle Brandt</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c2" style="width:140px;height:140px"></i><span class="kb"><span class="ms">podcasts</span></span></span><b>Loose Bolts</b><i>Podcast · Mara &amp; Dev</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c7" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span><span class="pg"><b style="width:12%"></b></span></span><b>A Field Guide to Small Gods</b><i>Book · Ruth Okafor-Lane</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c3" style="width:140px;height:140px"></i><span class="kb"><span class="ms">album</span></span></span><b>Hollow Orchard</b><i>Album · Saskia Ren</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c5" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span><span class="pg"><b style="width:91%"></b></span></span><b>Winter at Kessel Station</b><i>Book · Dana Whitcombe</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c1" style="width:140px;height:140px"></i><span class="kb"><span class="ms">podcasts</span></span><span class="nw">1 new</span></span><b>Field Notes from Nowhere</b><i>Podcast · Ana Ruiz</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c7" style="width:140px;height:140px"></i><span class="kb"><span class="ms">album</span></span></span><b>Concrete Bloom</b><i>Album · Pale Cartographers</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c8" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span></span><b>Iron Bells of Ostrava</b><i>Book · Pavel Lind</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c4" style="width:140px;height:140px"></i><span class="kb"><span class="ms">album</span></span></span><b>Undertow</b><i>Album · Low Tide Choir</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c6" style="width:140px;height:140px"></i><span class="kb"><span class="ms">album</span></span></span><b>Copper Sun Motel</b><i>Album · The Dunewalkers</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c2" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span></span><b>Glasshouse Summer</b><i>Book · Lotte Vries</i></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c5" style="width:140px;height:140px"></i><span class="kb"><span class="ms">podcasts</span></span></span><b>Slow Kitchen Radio</b><i>Podcast · Ivo Marek</i></div>
+</div>
+</div><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=" on"><span class="ms">queue_music</span>Up next · 8</span><span class=""><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div></div>
+</div></div></div>
+</div>
+
+<!-- ================= Q2 ================= -->
+<div class="qh"><b>2 · The spoken-word player</b><span>Book page beside the panel (LIB2 sidebar). Both: skip back 15 s / forward 30 s replace previous/next (configurable per kind), no shuffle or repeat, speed 0.5–3× pitch-corrected, sleep timer by minutes or end of chapter, a bookmark instead of the star.</span></div>
+
+<div class="var">
+<div class="vtxt"><p class="lab"><b>SP1 · Chapter seek, book line, chips</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p><p class="vnote">The title is the <b>chapter</b>; the seek bar covers only the chapter (fine control in a 12 h book). Under it a thin <b>book line</b>: 42 %, 6 h 51 min left. Controls: chapter back, −15, play, +30, chapter next. Under them two chips: <b>speed</b> and <b>sleep</b> (shows the time left while set). The tabs become <b>Chapters | Up next</b>. Shown: the sleep menu open.</p><p class="flaw"><b>Flaws:</b> two progress lines to read; jumping far in the book goes through the chapter list; the chips add a row (the cover shrinks to 232 px).</p></div>
+<div class="app"><div class="body"><div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="tabs"><span>Music</span><span>Podcasts</span><span class="on">Books</span></div>
+<div class="nv on"><span class="ms">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="nv"><span class="ms o">record_voice_over</span><b>Narrators</b></div>
+<div class="sbh"><span>In progress</span><span class="ms o">sort</span></div>
+<div class="pls">
+<div class="pl on"><i class="cv c3" style="width:40px;height:40px"></i><span><b>The Cartographer's Daughter</b><i>6 h 51 min left</i><i class="mbar"><b style="width:42%"></b></i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>A Field Guide to Small Gods</b><i>9 h 02 min left</i><i class="mbar"><b style="width:12%"></b></i></span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Winter at Kessel Station</b><i>1 h 05 min left</i><i class="mbar"><b style="width:91%"></b></i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>The Clockmaker's Ledger</b><i>4 h 40 min left</i><i class="mbar"><b style="width:33%"></b></i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><span class="ib hi"><span class="ms">arrow_back</span></span><b></b></div>
+<div class="shw"><i class="cv c3" style="width:200px;height:200px"></i><div class="shi"><span class="kind"><span class="ms">auto_stories</span>Audiobook · Saltmarsh Chronicles, book 2</span><b>The Cartographer's Daughter</b><i>Elsbeth Marrow</i><em>Read by Tom Avery · 11 h 48 min · 24 chapters · 2024</em><div class="bp"><span class="tr"><b style="width:42%"></b></span><small>42 % · 6 h 51 min left</small></div><div class="acts"><span class="btn pri"><span class="ms">pause</span>Playing · Chapter 7</span><span class="btn"><span class="ms o">check_circle</span>Mark finished</span><span class="btn"><span class="ms o">restart_alt</span>Start over</span></div></div></div>
+<p class="desc">Ysolde Penhale inherits her father's unfinished chart of the Saltmarsh coast, and with it a debt to the harbour guild. To pay it she must sail the channels he never came back from.</p>
+<div class="sh"><b>Chapters</b><span class="tag">24</span></div>
+<div class="chs">
+<div class="chr done"><span class="ms">check</span><em>4</em><b>The Guild Hall</b><small>28:10</small></div>
+<div class="chr done"><span class="ms">check</span><em>5</em><b>A Debt in Ink</b><small>33:47</small></div>
+<div class="chr done"><span class="ms">check</span><em>6</em><b>Leaving Penmarrow</b><small>26:02</small></div>
+<div class="chr on"><span class="ms">graphic_eq</span><em>7</em><b>The Lighthouse Keeper</b><i class="mt2"><b style="width:38%"></b></i><small>19:36 left</small></div>
+<div class="chr"><span class="ms"></span><em>8</em><b>Low Water at Saltmarsh</b><small>35:12</small></div>
+<div class="chr"><span class="ms"></span><em>9</em><b>What the Soundings Said</b><small>29:55</small></div>
+<div class="chr"><span class="ms"></span><em>10</em><b>The Drowned Beacon</b><small>31:08</small></div>
+</div>
+</div><div class="pn" style="overflow:visible">
+<i class="cv c3 bk"></i>
+<div class="tt"><span><b>7 · The Lighthouse Keeper</b><i>The Cartographer's Daughter</i></span><span class="ms o bm">bookmark_add</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>12:04</span><span>−19:36</span></span></div>
+<div class="bkl"><span class="ms o">auto_stories</span>Book 42 %<i class="mt2"><b style="width:42%"></b></i>6 h 51 min left</div>
+<div class="ct"><span class="gl"><span class="ms">skip_previous</span></span><span class="cb"><span class="sg"><span class="ms">replay</span><i>15</i></span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="sg f"><span class="ms">replay</span><i>30</i></span></span><span class="gl"><span class="ms">skip_next</span></span></div>
+<div class="chips"><span class="chip"><span class="ms o">speed</span>1.25×</span><span class="chip hi"><span class="ms o">bedtime</span>28 min</span><span class="chip"><span class="ms o">bookmarks</span>3</span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class="on"><span class="ms">format_list_numbered</span>Chapters · 24</span><span><span class="ms">queue_music</span>Up next</span></div>
+<div class="ql">
+<div class="chr on"><span class="ms">graphic_eq</span><em>7</em><b>The Lighthouse Keeper</b><small>31:40</small></div>
+<div class="chr"><span class="ms"></span><em>8</em><b>Low Water at Saltmarsh</b><small>35:12</small></div>
+<div class="chr"><span class="ms"></span><em>9</em><b>What the Soundings Said</b><small>29:55</small></div>
+<div class="chr"><span class="ms"></span><em>10</em><b>The Drowned Beacon</b><small>31:08</small></div>
+</div>
+<div class="menu" style="right:328px;top:300px"><b>Sleep timer</b>
+<div class="mi"><span class="ms o">timer_off</span>Off</div>
+<div class="mi"><span class="ms o">timer</span>10 min</div>
+<div class="mi"><span class="ms o">timer</span>20 min</div>
+<div class="mi on"><span class="ms">timer</span>30 min<small>28:14 left</small></div>
+<div class="mi"><span class="ms o">timer</span>60 min</div>
+<div class="mi"><span class="ms o">last_page</span>End of chapter<small>19:36</small></div>
+<div class="msep"></div>
+<div class="msw">Fade out the last 30 s<span class="swi on"><b></b></span></div>
+</div>
+</div></div></div>
+<div class="vtxt"><p class="cap">Docked media widget for a book, beside today's music widget: <i>same height (073): the extras row becomes the book line and the next chapter; speed and sleep take the shuffle and library places.</i></p></div>
+<div class="desk">
+<div class="wst"><p class="cap">(a) book, sleep set</p><div class="dock"><div class="dsec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">pause</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">graphic_eq</span></span></div><div class="mh"><i class="cv c3"></i><div class="tx"><b>7 · The Lighthouse Keeper</b><span>The Cartographer's Daughter</span><em><span class="ms o">auto_stories</span>Spectra · Elsbeth Marrow</em></div><span class="ms o bmk">bookmark_add</span></div><div class="sk"><span class="tr"><b></b></span><span class="tm"><span>12:04</span><span>−19:36</span></span></div><div class="ct"><span class="gl"><small>1.25×</small></span><span class="cb"><span class="sg"><span class="ms">replay</span><i>15</i></span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="sg f"><span class="ms">replay</span><i>30</i></span></span><span class="gl bd"><span class="ms o">bedtime</span><i>28</i></span><span class="vb"><span class="ms">volume_down</span></span></div><div class="un"><span><i>Book 42 % · 6 h 51 min left</i><b>Next: 8 · Low Water at Saltmarsh</b></span><span class="ms">chevron_right</span></div></div></div></div>
+<div class="wst"><p class="cap">(b) music, for the height <i>(as built)</i></p><div class="dock"><div class="dsec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">pause</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">graphic_eq</span></span></div><div class="mh"><i class="cv c1"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span><span class="vb"><span class="ms">volume_down</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+</div>
+
+<div class="var">
+<div class="vtxt"><p class="lab"><b>SP2 · Book seek with chapter ticks, speed and sleep in the row</b></p><p class="vnote">Audible-like: the seek bar covers the <b>whole book</b>, with a tick per chapter; the chapter name and its time left sit above it. Speed (as text) and sleep (with its minutes) take the shuffle and repeat places in the controls row, so no extra row: the cover stays bigger. Chapter back/next only from the list or keys. Shown: the speed menu open.</p><p class="flaw"><b>Flaws:</b> in a 12 h book one pixel of the seek bar is about 2 minutes, so dragging is coarse; 24 ticks get dense on long books; no chapter buttons.</p></div>
+<div class="app"><div class="body"><div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="tabs"><span>Music</span><span>Podcasts</span><span class="on">Books</span></div>
+<div class="nv on"><span class="ms">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="nv"><span class="ms o">record_voice_over</span><b>Narrators</b></div>
+<div class="sbh"><span>In progress</span><span class="ms o">sort</span></div>
+<div class="pls">
+<div class="pl on"><i class="cv c3" style="width:40px;height:40px"></i><span><b>The Cartographer's Daughter</b><i>6 h 51 min left</i><i class="mbar"><b style="width:42%"></b></i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>A Field Guide to Small Gods</b><i>9 h 02 min left</i><i class="mbar"><b style="width:12%"></b></i></span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Winter at Kessel Station</b><i>1 h 05 min left</i><i class="mbar"><b style="width:91%"></b></i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>The Clockmaker's Ledger</b><i>4 h 40 min left</i><i class="mbar"><b style="width:33%"></b></i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><span class="ib hi"><span class="ms">arrow_back</span></span><b></b></div>
+<div class="shw"><i class="cv c3" style="width:200px;height:200px"></i><div class="shi"><span class="kind"><span class="ms">auto_stories</span>Audiobook · Saltmarsh Chronicles, book 2</span><b>The Cartographer's Daughter</b><i>Elsbeth Marrow</i><em>Read by Tom Avery · 11 h 48 min · 24 chapters · 2024</em><div class="bp"><span class="tr"><b style="width:42%"></b></span><small>42 % · 6 h 51 min left</small></div><div class="acts"><span class="btn pri"><span class="ms">pause</span>Playing · Chapter 7</span><span class="btn"><span class="ms o">check_circle</span>Mark finished</span><span class="btn"><span class="ms o">restart_alt</span>Start over</span></div></div></div>
+<p class="desc">Ysolde Penhale inherits her father's unfinished chart of the Saltmarsh coast, and with it a debt to the harbour guild. To pay it she must sail the channels he never came back from.</p>
+<div class="sh"><b>Chapters</b><span class="tag">24</span></div>
+<div class="chs">
+<div class="chr done"><span class="ms">check</span><em>4</em><b>The Guild Hall</b><small>28:10</small></div>
+<div class="chr done"><span class="ms">check</span><em>5</em><b>A Debt in Ink</b><small>33:47</small></div>
+<div class="chr done"><span class="ms">check</span><em>6</em><b>Leaving Penmarrow</b><small>26:02</small></div>
+<div class="chr on"><span class="ms">graphic_eq</span><em>7</em><b>The Lighthouse Keeper</b><i class="mt2"><b style="width:38%"></b></i><small>19:36 left</small></div>
+<div class="chr"><span class="ms"></span><em>8</em><b>Low Water at Saltmarsh</b><small>35:12</small></div>
+<div class="chr"><span class="ms"></span><em>9</em><b>What the Soundings Said</b><small>29:55</small></div>
+<div class="chr"><span class="ms"></span><em>10</em><b>The Drowned Beacon</b><small>31:08</small></div>
+</div>
+</div><div class="pn" style="overflow:visible">
+<i class="cv c3" style="width:280px;height:280px;align-self:center"></i>
+<div class="tt"><span><b>The Cartographer's Daughter</b><i>Elsbeth Marrow · read by Tom Avery</i></span><span class="ms o bm">bookmark_add</span></div>
+<div class="chlab"><b>Ch 7 · The Lighthouse Keeper</b><span>19:36 left</span></div>
+<div class="sk bk"><span class="tr"><b style="width:42%"></b><i class="tk" style="left:4%"></i><i class="tk" style="left:8%"></i><i class="tk" style="left:13%"></i><i class="tk" style="left:17%"></i><i class="tk" style="left:21%"></i><i class="tk" style="left:26%"></i><i class="tk" style="left:30%"></i><i class="tk" style="left:34%"></i><i class="tk" style="left:39%"></i><i class="tk" style="left:44%"></i><i class="tk" style="left:48%"></i><i class="tk" style="left:52%"></i><i class="tk" style="left:57%"></i><i class="tk" style="left:61%"></i><i class="tk" style="left:65%"></i><i class="tk" style="left:69%"></i><i class="tk" style="left:73%"></i><i class="tk" style="left:78%"></i><i class="tk" style="left:82%"></i><i class="tk" style="left:86%"></i><i class="tk" style="left:90%"></i><i class="tk" style="left:94%"></i><i class="tk" style="left:97%"></i></span><span class="tm"><span>4 h 57 min</span><span>−6 h 51 min</span></span></div>
+<div class="ct"><span class="gl" style="width:52px"><small style="color:#8aadf4">1.25×</small></span><span class="cb"><span class="sg"><span class="ms">replay</span><i>15</i></span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="sg f"><span class="ms">replay</span><i>30</i></span></span><span class="gl bd" style="width:52px"><span class="ms o">bedtime</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class="on"><span class="ms">format_list_numbered</span>Chapters · 24</span><span><span class="ms">queue_music</span>Up next</span></div>
+<div class="ql">
+<div class="chr on"><span class="ms">graphic_eq</span><em>7</em><b>The Lighthouse Keeper</b><small>31:40</small></div>
+<div class="chr"><span class="ms"></span><em>8</em><b>Low Water at Saltmarsh</b><small>35:12</small></div>
+<div class="chr"><span class="ms"></span><em>9</em><b>What the Soundings Said</b><small>29:55</small></div>
+<div class="chr"><span class="ms"></span><em>10</em><b>The Drowned Beacon</b><small>31:08</small></div>
+</div>
+<div class="menu" style="right:328px;top:250px"><b>Speed</b>
+<div class="spv">1.25×</div>
+<div class="sld"><b style="width:30%"></b><i style="left:30%"></i></div>
+<div class="sll"><span>0.5×</span><span>3×</span></div>
+<div class="pre"><span>0.8</span><span>1.0</span><span class="on">1.25</span><span>1.5</span><span>2.0</span></div>
+<div class="msep"></div>
+<div class="msw">Remember for this book<span class="swi on"><b></b></span></div>
+</div>
+</div></div></div>
+<div class="vtxt"><p class="cap">Docked media widget for a book: <i>same height as music; the seek bar covers the book, the row under it names the chapter.</i></p></div>
+<div class="desk">
+<div class="wst"><p class="cap">(a) book, no sleep timer</p><div class="dock"><div class="dsec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">pause</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">graphic_eq</span></span></div><div class="mh"><i class="cv c3"></i><div class="tx"><b>The Cartographer's Daughter</b><span>Elsbeth Marrow</span><em><span class="ms o">auto_stories</span>Spectra · read by Tom Avery</em></div><span class="ms o bmk">bookmark_add</span></div><div class="sk bk"><span class="tr"><b style="width:42%"></b><i class="tk" style="left:8%"></i><i class="tk" style="left:17%"></i><i class="tk" style="left:26%"></i><i class="tk" style="left:34%"></i><i class="tk" style="left:44%"></i><i class="tk" style="left:52%"></i><i class="tk" style="left:61%"></i><i class="tk" style="left:69%"></i><i class="tk" style="left:78%"></i><i class="tk" style="left:86%"></i><i class="tk" style="left:94%"></i></span><span class="tm"><span>4 h 57 min</span><span>−6 h 51 min</span></span></div><div class="ct"><span class="gl"><small>1.25×</small></span><span class="cb"><span class="sg"><span class="ms">replay</span><i>15</i></span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="sg f"><span class="ms">replay</span><i>30</i></span></span><span class="gl"><span class="ms o">bedtime</span></span><span class="vb"><span class="ms">volume_down</span></span></div><div class="un"><span><i>Chapter 7 of 24 · 19:36 left</i><b>The Lighthouse Keeper</b></span><span class="ms">format_list_numbered</span></div></div></div></div>
+<div class="wst"><p class="cap">(b) a podcast episode <i>(same in SP1 and SP2: no chapters, the row shows the show)</i></p><div class="dock"><div class="dsec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">pause</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">graphic_eq</span></span></div><div class="mh"><i class="cv c6"></i><div class="tx"><b>Why container ships sound like whales</b><span>The Slow Harbour Hour</span><em><span class="ms o">podcasts</span>Spectra · Thu 5 Nov</em></div><span class="ms o bmk">bookmark_add</span></div><div class="sk"><span class="tr"><b style="width:56%"></b></span><span class="tm"><span>29:10</span><span>−23:02</span></span></div><div class="ct"><span class="gl"><small>1.0×</small></span><span class="cb"><span class="sg"><span class="ms">replay</span><i>15</i></span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="sg f"><span class="ms">replay</span><i>30</i></span></span><span class="gl"><span class="ms o">bedtime</span></span><span class="vb"><span class="ms">volume_down</span></span></div><div class="un"><span><i>Up next</i><b>148 · Fog season at the mouth of the river</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+</div>
+
+<!-- ================= Q3 ================= -->
+<div class="qh"><b>3 · Continue listening on Home</b><span>The Home column of the window (772 px), real size. A section kind like 078's: look, size and count stay configurable in edit mode.</span></div>
+
+<div class="var"><div class="row" style="padding:0 28px;gap:28px">
+<div class="crop">
+<div class="sec"><div class="sh"><b>Continue listening</b><span class="all">All</span></div>
+<div class="shelf">
+<div class="card" style="width:140px"><span class="cw"><i class="cv c3" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span><span class="pg"><b style="width:42%"></b></span></span><b>The Cartographer's Daughter</b><i>Ch 7 · The Lighthouse Keeper</i><em>6 h 51 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c6" style="width:140px;height:140px"></i><span class="kb"><span class="ms">podcasts</span></span><span class="pg"><b style="width:56%"></b></span></span><b>Why container ships sound like whales</b><i>The Slow Harbour Hour</i><em>23 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c2" style="width:140px;height:140px"></i><span class="kb"><span class="ms">podcasts</span></span><span class="nw">new</span></span><b>Bridges that hum in the wind</b><i>Loose Bolts</i><em class="q">41 min · Tue</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c5" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span><span class="pg"><b style="width:91%"></b></span></span><b>Winter at Kessel Station</b><i>Ch 22 · The Thaw</i><em>1 h 05 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c7" style="width:140px;height:140px"></i><span class="kb"><span class="ms">auto_stories</span></span><span class="pg"><b style="width:12%"></b></span></span><b>A Field Guide to Small Gods</b><i>Ch 3 · Household Spirits</i><em>9 h 02 min left</em></div>
+</div></div>
+<div class="sec cut"><div class="sh"><b>Recently played</b><span class="all">All</span></div></div>
+</div>
+<div class="vtxt" style="padding:0;width:520px"><p class="lab"><b>CL1 · One mixed shelf</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p><p class="vnote">Books and episodes in progress, plus <b>new episodes</b> of shows you follow, newest activity first. A kind badge on the cover, the progress bar on it, chapter or show under the title, time left in the accent. A click resumes where you stopped; the cover opens the book or show.</p><p class="flaw"><b>Flaws:</b> a busy podcast week can push a book off the visible cards; new episodes and half-heard ones look alike except for the badge.</p></div>
+</div></div>
+
+<div class="var"><div class="row" style="padding:0 28px;gap:28px">
+<div class="crop">
+<div class="sec"><div class="sh"><b>Your audiobooks</b><span class="tag">in progress</span><span class="all">All</span></div>
+<div class="shelf">
+<div class="card" style="width:140px"><span class="cw"><i class="cv c3" style="width:140px;height:140px"></i><span class="pg"><b style="width:42%"></b></span></span><b>The Cartographer's Daughter</b><i>Ch 7 · The Lighthouse Keeper</i><em>6 h 51 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c5" style="width:140px;height:140px"></i><span class="pg"><b style="width:91%"></b></span></span><b>Winter at Kessel Station</b><i>Ch 22 · The Thaw</i><em>1 h 05 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c7" style="width:140px;height:140px"></i><span class="pg"><b style="width:12%"></b></span></span><b>A Field Guide to Small Gods</b><i>Ch 3 · Household Spirits</i><em>9 h 02 min left</em></div>
+<div class="card" style="width:140px"><span class="cw"><i class="cv c4" style="width:140px;height:140px"></i><span class="pg"><b style="width:33%"></b></span></span><b>The Clockmaker's Ledger</b><i>Ch 11 · Escapements</i><em>4 h 40 min left</em></div>
+</div></div>
+<div class="sec"><div class="sh"><b>Podcasts</b><span class="tag">new and unfinished</span><span class="all">All</span></div>
+<div class="eps">
+<div class="ep"><span class="st"><span class="ms" style="color:#8aadf4">graphic_eq</span></span><i class="cv c6" style="width:44px;height:44px;border-radius:8px"></i><span><b>Why container ships sound like whales</b><i>The Slow Harbour Hour · Thu 5 Nov</i></span><span class="es"><i class="mt2"><b style="width:56%"></b></i>23 min left</span><span class="epb"><span class="ms">play_arrow</span></span></div>
+<div class="ep"><span class="st"><i class="nd"></i></span><i class="cv c2" style="width:44px;height:44px;border-radius:8px"></i><span><b>Bridges that hum in the wind</b><i>Loose Bolts · Tue 17 Nov</i></span><span class="es">41 min</span><span class="epb"><span class="ms">play_arrow</span></span></div>
+</div></div>
+</div>
+<div class="vtxt" style="padding:0;width:520px"><p class="lab"><b>CL2 · A section per kind</b></p><p class="vnote">Two sections: <b>Your audiobooks</b> (a shelf, books in progress) and <b>Podcasts</b> (a short list: unfinished, then new episodes, with the show's cover). Each is its own section kind, so you can move, resize or remove them separately in edit mode.</p><p class="flaw"><b>Flaws:</b> takes about twice the height of CL1; what you heard last is not first unless you order the sections by hand.</p></div>
+</div></div>
+
+<div class="var"><div class="row" style="padding:0 28px;gap:28px">
+<div class="crop">
+<div class="chero"><i class="cv c3" style="width:150px;height:150px"></i><div><span class="kind"><span class="ms">auto_stories</span>Audiobook · last heard yesterday 23:40</span><b class="t">The Cartographer's Daughter</b><i>Chapter 7 · The Lighthouse Keeper</i><div class="bp"><span class="tr"><b style="width:42%"></b></span><small>42 % · 6 h 51 min left</small></div><div class="acts"><span class="btn pri"><span class="ms">play_arrow</span>Resume</span><span class="btn"><span class="ms o">speed</span>1.25×</span><span class="btn"><span class="ms o">format_list_numbered</span>Chapters</span></div></div></div>
+<div class="mini3">
+<div><i class="cv c6" style="width:44px;height:44px"></i><span><b>Why container ships sound…</b><i>Slow Harbour Hour · 23 min left</i><i class="mt2"><b style="width:56%"></b></i></span></div>
+<div><i class="cv c5" style="width:44px;height:44px"></i><span><b>Winter at Kessel Station</b><i>1 h 05 min left</i><i class="mt2"><b style="width:91%"></b></i></span></div>
+<div><i class="cv c7" style="width:44px;height:44px"></i><span><b>A Field Guide to Small Gods</b><i>9 h 02 min left</i><i class="mt2"><b style="width:12%"></b></i></span></div>
+</div>
+<div class="sec cut"><div class="sh"><b>Recently played</b><span class="all">All</span></div></div>
+</div>
+<div class="vtxt" style="padding:0;width:520px"><p class="lab"><b>CL3 · A hero for the last one</b></p><p class="vnote">The last thing you listened to (any kind) as a large card with Resume, speed and chapters; the next three in progress as small rows under it. Opening the app is one click from carrying on.</p><p class="flaw"><b>Flaws:</b> while music is what you play most, the hero shows a book you paused days ago (inferred rule: only if heard in the last 7 days); new episodes have no place here.</p></div>
+</div></div>
+
+<!-- ================= Accounts sketch ================= -->
+<div class="qh"><b>Sketch · Accounts</b><span>No question here. Where accounts show: a sheet from the sidebar footer (and <code>spectra-music status</code>); every account with its state and media kinds.</span></div>
+<div class="var"><div class="row" style="padding:0 28px;gap:28px">
+<div class="acc">
+<div class="pnh"><b>Accounts</b><span class="btn"><span class="ms">add</span>Add account</span></div>
+<div class="ar"><span class="ai"><span class="ms">library_music</span></span><div><span style="display:flex;align-items:center;gap:8px"><b>home</b><i>Subsonic · music.home.example</i><span style="flex:1"></span><span class="sts"><i></i>Online · synced 4 min ago</span></span><span style="display:flex;gap:6px"><span class="tag"><span class="ms o" style="font-size:14px">music_note</span>Music · 1 284 albums</span></span><span class="fe">search · playlists · stars · scrobbles · lyrics · similar · covers</span></div></div>
+<div class="ar"><span class="ai"><span class="ms">auto_stories</span></span><div><span style="display:flex;align-items:center;gap:8px"><b>shelf</b><i>Audiobookshelf · books.home.example</i><span style="flex:1"></span><span class="sts"><i></i>Signed in as alice · OIDC</span></span><span style="display:flex;gap:6px"><span class="tag"><span class="ms o" style="font-size:14px">podcasts</span>Podcasts · 12 shows</span><span class="tag"><span class="ms o" style="font-size:14px">auto_stories</span>Audiobooks · 64</span></span><span class="fe">progress sync · chapters · bookmarks · search · covers</span></div></div>
+<div class="ar"><span class="ai"><span class="ms">auto_stories</span></span><div><span style="display:flex;align-items:center;gap:8px"><b>shelf</b><i>Audiobookshelf · books.home.example</i><span style="flex:1"></span><span class="sts w"><i></i>Sign-in expired</span></span><span style="display:flex;gap:8px;align-items:center"><span class="btn pri"><span class="ms">login</span>Sign in again</span><i>opens the browser (Authelia), then comes back</i></span></div></div>
+</div>
+<div class="vtxt" style="padding:0;width:560px"><p class="vnote"><b>Login</b> (inferred): <code>spectra-music login https://books.home.example --kind audiobookshelf</code> opens the browser on ABS's OpenID sign-in (Authelia), gets the token back on a localhost redirect and keeps it in the keyring as <code>music/shelf</code>; prints the <code>[[music.accounts]]</code> lines, never writes the config. The third row is the same account when the token has expired: playback of what is cached goes on, that account's items grey out.</p><p class="flaw"><b>Flaws:</b> ABS must allow the app's redirect URL in its OpenID settings (one admin step); fallback without it: an ABS API token via <code>api_key_file</code>. If Authelia also guards the whole host with forward auth, the 086 <code>proxy_auth</code> path has to carry a session for it (to check on your setup).</p></div>
+</div></div>
+
+<p class="verdict"><b>Recommendation: LIB2, SP1, CL1.</b> LIB2 keeps the sidebar as short as today and gives each kind its own pages and bottom list; Home and Search stay shared, and with music only nothing changes. SP1 keeps the seek bar useful in long books and shows the book's progress at a glance; speed and sleep are one click away. CL1 puts what you were in the middle of first, whatever its kind. The others stay as options (inferred keys): <code>[music.layout] kinds = "switch" | "groups" | "chips"</code>, <code>[music.spoken] seek = "chapter" | "book"</code>, a Home section <code>kind = "continue"</code> with <code>split = true</code> (CL2) or <code>look = "hero"</code> (CL3).</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":8420}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'LIB1', q: 1, title: 'Groups in the sidebar', note: 'Home and Search on top, then a Music, Podcasts and Audiobooks group (hidden without a provider). Trade-off: 13 entries, playlists leave the sidebar.' },
+  { id: 'LIB2', q: 1, title: 'Music | Podcasts | Books switcher in the sidebar', recommended: true, note: 'Home and Search shared; the switch swaps the pages and the bottom list (playlists, shows with new dots, books in progress). Trade-off: one click to change kind.' },
+  { id: 'LIB3', q: 1, title: 'One library with filter chips', note: 'Library holds every kind, chips All / Music / Podcasts / Books, a kind badge per cover. Trade-off: the mixed grid says little; per-kind lists need a second chip row.' },
+  { id: 'SP1', q: 2, title: 'Chapter seek, book line, speed and sleep chips', recommended: true, note: 'Seek over the chapter, a thin book progress line, chapter back / -15 / play / +30 / chapter next, chips for speed and sleep, Chapters | Up next tabs. Widget: speed and sleep in the shuffle and library places, the extras row shows book progress and the next chapter.' },
+  { id: 'SP2', q: 2, title: 'Book seek with chapter ticks, speed and sleep in the controls row', note: 'Seek over the whole book with a tick per chapter, chapter name above, no chapter buttons. Trade-off: coarse dragging in long books.' },
+  { id: 'CL1', q: 3, title: 'One mixed Continue listening shelf', recommended: true, note: 'Books and episodes in progress plus new episodes, newest activity first, kind badge and progress on the cover, time left.' },
+  { id: 'CL2', q: 3, title: 'A section per kind', note: 'Your audiobooks shelf and a Podcasts list, each its own section. Trade-off: twice the height.' },
+  { id: 'CL3', q: 3, title: 'A hero card for the last one', note: 'The last thing heard as a big card with Resume, speed and chapters, three more as small rows. Trade-off: new episodes have no place.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

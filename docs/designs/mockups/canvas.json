@@ -1,0 +1,1100 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AppIcons2.dc.html": {
+      "h": 5960,
+      "page": "appicons2",
+      "title": "App icon redesign: round 1 IR1-IR3, round 2 IR4-IR7 (+ today)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BarBits.dc.html": {
+      "h": 520,
+      "page": "more",
+      "title": "Bar clock, tray, volume: C1 to C4, Y1 to Y3, V1 to V3",
+      "w": 1440,
+      "x": 0,
+      "y": 2540
+    },
+    "Buttons.dc.html": {
+      "h": 400,
+      "page": "details",
+      "title": "Buttons: K1 to K5",
+      "w": 1440,
+      "x": 0,
+      "y": 1480
+    },
+    "Critical.dc.html": {
+      "h": 520,
+      "page": "details",
+      "title": "Critical notifications: N7a to N7d",
+      "w": 1440,
+      "x": 3040,
+      "y": 2000
+    },
+    "FlatQuiet.dc.html": {
+      "h": 900,
+      "page": "directions",
+      "title": "C · Flat and quiet",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "FloatingOutlined.dc.html": {
+      "h": 900,
+      "page": "directions",
+      "title": "B · Floating, outlined",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "History.dc.html": {
+      "h": 640,
+      "page": "more",
+      "title": "Notification history: H1 to H3",
+      "w": 1440,
+      "x": 0,
+      "y": 3860
+    },
+    "Inputs.dc.html": {
+      "h": 780,
+      "page": "details",
+      "title": "Text fields: I1 to I6",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Launcher.dc.html": {
+      "h": 600,
+      "page": "more",
+      "title": "Launcher results: L1 to L4",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "LockPassword.dc.html": {
+      "h": 460,
+      "page": "more",
+      "title": "Lock password: P1 to P5",
+      "w": 1440,
+      "x": 0,
+      "y": 1960
+    },
+    "LockScreens.dc.html": {
+      "h": 420,
+      "page": "directions",
+      "title": "Lock screen in A, B and C",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "Main.dc.html": {
+      "h": 900,
+      "page": "directions",
+      "title": "A · Caelestia, lighter",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Media.dc.html": {
+      "h": 520,
+      "page": "more",
+      "title": "Media: M1 to M4",
+      "w": 1440,
+      "x": 0,
+      "y": 720
+    },
+    "Notifications.dc.html": {
+      "h": 460,
+      "page": "details",
+      "title": "Notification cards: N1 to N4",
+      "w": 1440,
+      "x": 0,
+      "y": 2000
+    },
+    "Notifications2.dc.html": {
+      "h": 520,
+      "page": "details",
+      "title": "Complete notifications: N5 to N8",
+      "w": 1440,
+      "x": 1520,
+      "y": 2000
+    },
+    "Osd.dc.html": {
+      "h": 440,
+      "page": "details",
+      "title": "OSD: O1 to O5",
+      "w": 1440,
+      "x": 0,
+      "y": 2580
+    },
+    "OsdOrientation.dc.html": {
+      "h": 520,
+      "page": "details",
+      "title": "OSD both ways: vertical and horizontal",
+      "w": 1440,
+      "x": 1520,
+      "y": 2640
+    },
+    "Placement.dc.html": {
+      "h": 640,
+      "page": "more",
+      "title": "Where things live and how they are arranged",
+      "w": 1440,
+      "x": 0,
+      "y": 5960
+    },
+    "Privacy.dc.html": {
+      "h": 520,
+      "page": "more",
+      "title": "Privacy indicator in the bar: PR1 to PR3",
+      "w": 1440,
+      "x": 1520,
+      "y": 5320
+    },
+    "PrivacyToggles.dc.html": {
+      "h": 640,
+      "page": "more",
+      "title": "PR1 as toggles, and the wallpaper monitor switch",
+      "w": 1440,
+      "x": 1520,
+      "y": 5960
+    },
+    "PrivacyChips2.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6900,
+      "page": "privacychips2",
+      "title": "Privacy chips round 2: PC1 to PC4 in the bar, idle/used/blocked, cards, dark and light"
+    },
+    "Sharing.dc.html": {
+      "h": 400,
+      "page": "more",
+      "title": "Sharing indicator: SH1 to SH4",
+      "w": 1440,
+      "x": 0,
+      "y": 5320
+    },
+    "Stats.dc.html": {
+      "h": 580,
+      "page": "more",
+      "title": "Gaming stats: S1 to S3",
+      "w": 1440,
+      "x": 0,
+      "y": 4620
+    },
+    "TrayGroups.dc.html": {
+      "h": 620,
+      "page": "tray",
+      "title": "Tray groups: TG1 to TG5",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "TrayPopout.dc.html": {
+      "h": 620,
+      "page": "tray",
+      "title": "Tray popout attached to the bar",
+      "w": 1440,
+      "x": 0,
+      "y": 740
+    },
+    "Type.dc.html": {
+      "h": 600,
+      "page": "details",
+      "title": "Fonts: T1 to T4, with fixed-width clock digits",
+      "w": 1440,
+      "x": 0,
+      "y": 3240
+    },
+    "WallpaperPicker.dc.html": {
+      "h": 560,
+      "page": "more",
+      "title": "Wallpaper picker: WP1 to WP3",
+      "w": 1440,
+      "x": 0,
+      "y": 3180
+    },
+    "WallpaperPicker2.dc.html": {
+      "h": 560,
+      "page": "more",
+      "title": "More wallpaper pickers: WP4 to WP6",
+      "w": 1440,
+      "x": 1520,
+      "y": 3180
+    },
+    "Weather.dc.html": {
+      "h": 480,
+      "page": "more",
+      "title": "Weather: X1 to X4",
+      "w": 1440,
+      "x": 0,
+      "y": 1360
+    },
+    "WorkspaceIcons.dc.html": {
+      "h": 520,
+      "page": "details",
+      "title": "Workspaces with window icons: W1i, W3i, W4i to W4l",
+      "w": 1440,
+      "x": 1520,
+      "y": 900
+    },
+    "Workspaces.dc.html": {
+      "h": 460,
+      "page": "details",
+      "title": "Workspace indicators: W1 to W6",
+      "w": 1440,
+      "x": 0,
+      "y": 900
+    },
+    "TrayMove.dc.html": {
+      "x": 0,
+      "y": 2120,
+      "w": 1440,
+      "h": 600,
+      "title": "Move a tray icon to a group: TM1, TM2",
+      "page": "tray"
+    },
+    "TrayTint.dc.html": {
+      "x": 0,
+      "y": 2780,
+      "w": 1440,
+      "h": 720,
+      "title": "Tray tint spread: TT1 by hue, TT1b by app, TT2, TT3",
+      "page": "tray"
+    },
+    "TraySubmenu.dc.html": {
+      "x": 0,
+      "y": 1480,
+      "w": 1440,
+      "h": 560,
+      "title": "Submenu options: SM1 to SM3",
+      "page": "tray"
+    },
+    "WsLayout.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 640,
+      "title": "Workspaces, Caelestia layout: WS1 to WS4",
+      "page": "ws"
+    },
+    "LauncherLook.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 760,
+      "title": "Launcher, Caelestia style: rows, sliding selection, empty state",
+      "page": "launcher"
+    },
+    "LauncherPlace.dc.html": {
+      "x": 0,
+      "y": 880,
+      "w": 1440,
+      "h": 720,
+      "title": "Where the launcher opens: LP1 to LP5",
+      "page": "launcher"
+    },
+    "AudioBar.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 680,
+      "title": "Bar audio: output indicator and switch, AU1 to AU4",
+      "page": "audio"
+    },
+    "OsdRings.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 640,
+      "title": "OSD rings: OR1 to OR3, and O1 without the oval",
+      "page": "osd"
+    },
+    "SpecialWorkspaces.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1240,
+      "h": 640,
+      "page": "special",
+      "title": "Special workspace: SP0 to SP4"
+    },
+    "SpecialWorkspaces2.dc.html": {
+      "x": 0,
+      "y": 760,
+      "w": 1360,
+      "h": 760,
+      "page": "special",
+      "title": "Special workspaces round 2: SP5 to SP9"
+    },
+    "CalendarWidget.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "page": "calendar",
+      "title": "Calendar widget: CW1 to CW4"
+    },
+    "CalendarDetails.dc.html": {
+      "x": 0,
+      "y": 1300,
+      "w": 1440,
+      "h": 800,
+      "page": "calendar",
+      "title": "Calendar details: E1 to E3, T1, T2, P1, P2, popover"
+    },
+    "CalendarLock.dc.html": {
+      "x": 0,
+      "y": 2220,
+      "w": 1440,
+      "h": 560,
+      "page": "calendar",
+      "title": "Calendar on the lock screen: L1 to L4"
+    },
+    "CalendarWidget2.dc.html": {
+      "x": 0,
+      "y": 2980,
+      "w": 1440,
+      "h": 1900,
+      "page": "calendar",
+      "title": "Round 2: calendar widget, CW5 one widget in three sizes, CW6 expands, CW7 week strip"
+    },
+    "CalendarDetails2.dc.html": {
+      "x": 0,
+      "y": 5000,
+      "w": 1440,
+      "h": 1920,
+      "page": "calendar",
+      "title": "Round 2: calendar details, D1 to D3 whole looks, privacy, popover"
+    },
+    "CalendarLock2.dc.html": {
+      "x": 0,
+      "y": 7040,
+      "w": 1440,
+      "h": 560,
+      "page": "calendar",
+      "title": "Round 2: calendar on the lock screen, L1b, L2b, L4b, L5, empty"
+    },
+    "CalendarToggles.dc.html": {
+      "x": 0,
+      "y": 7720,
+      "w": 1440,
+      "h": 1320,
+      "page": "calendar",
+      "title": "Calendar toggles: CT1 to CT4, show and hide calendars"
+    },
+    "DockedWidgets.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1720,
+      "page": "widgets",
+      "title": "Docked widgets: DK1 to DK5, widgets joined to a screen edge"
+    },
+    "DockSections.dc.html": {
+      "x": 0,
+      "y": 1840,
+      "w": 1440,
+      "h": 1480,
+      "page": "widgets",
+      "title": "Dock sections: SEP1 to SEP6, separating widgets in one dock"
+    },
+    "CalendarMonthDay.dc.html": {
+      "x": 0,
+      "y": 9160,
+      "w": 1440,
+      "h": 2780,
+      "page": "calendar",
+      "title": "Calendar month and day: MO1 to MO3, DV1, DV2, Week at M"
+    },
+    "CalendarToggles2.dc.html": {
+      "x": 0,
+      "y": 12060,
+      "w": 1440,
+      "h": 3080,
+      "page": "calendar",
+      "title": "Calendar toggles, round 2: CT5 to CT9, show and hide calendars"
+    },
+    "CalendarEdit.dc.html": {
+      "x": 0,
+      "y": 15260,
+      "w": 1440,
+      "h": 3300,
+      "page": "calendar",
+      "title": "Calendar editing: ED1 to ED4, add, change and delete events"
+    },
+    "CalendarShareMark.dc.html": {
+      "x": 0,
+      "y": 18680,
+      "w": 1440,
+      "h": 4160,
+      "page": "calendar",
+      "title": "Calendar share mark: SM1 to SM6, where the share symbol sits"
+    },
+    "Music.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 7280,
+      "page": "music",
+      "title": "Music: MU1 to MU4 panel, NP1 to NP3 now playing, MP1 to MP3 mini player, H1 and H2 home"
+    },
+    "MediaSwitch.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1960,
+      "page": "mediaswitch",
+      "title": "Media switch: PS1 to PS4, player switcher in the media widget (steady height)"
+    },
+    "MediaVolume.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1920,
+      "page": "mediavolume",
+      "title": "Media volume: VO1 to VO4, the app stream volume in the media widget"
+    },
+    "MusicLyrics.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4060,
+      "page": "musiclyrics",
+      "title": "Music lyrics: LY1 to LY3, where the own player shows lyrics; media widget line yes/no"
+    },
+    "MusicApp.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 10300,
+      "page": "musicapp",
+      "title": "Music app: NAV1 to NAV4 navigation, PN1 to PN3 now playing, ED1 and ED2 edit mode"
+    },
+    "MusicSpoken.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 8420,
+      "page": "musicspoken",
+      "title": "Podcasts and audiobooks: LIB1 to LIB3 where they live, SP1 and SP2 player, CL1 to CL3 continue listening, accounts sketch"
+    },
+    "MusicPodcasts.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 11000,
+      "page": "musicpodcasts",
+      "title": "Podcasts view and sidebar: SB1 to SB3 section style, SX1 to SX3 spaces, EX1 to EX3 explicit filter, PV1 to PV3 podcast pages"
+    },
+    "MusicAudiobooks.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 12400,
+      "page": "musicaudiobooks",
+      "title": "Audiobooks view: AB1 to AB3 library, authors and series, BP1 to BP3 book page, PH1 to PH3 no-cover placeholders"
+    },
+    "AudiobookWidget.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1420,
+      "page": "audiobookwidget",
+      "title": "Media widget for audiobooks: AW0 today, AW1 to AW4 calmer seek bars"
+    },
+    "Lockscreen2.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 11000,
+      "page": "lockscreen2",
+      "title": "Lockscreen round 2: LK1 to LK5 layout, LE1 to LE3 entries and privacy, LM1 to LM3 motion (animated), states"
+    },
+    "HomeAssistant.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3880,
+      "page": "home",
+      "title": "Home Assistant: HM1 to HM3 bar, HL1 to HL3 light controls, HD1 and HD2 dock card (today and later)"
+    },
+    "HomeOverview.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4380,
+      "page": "homeoverview",
+      "title": "Home overview: RS1 to RS3 room switch, HO1 to HO3 overview (window, float panel, drawer)"
+    },
+    "HomeDashboards.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6340,
+      "page": "homedashboards",
+      "title": "Home dashboards: DB1 to DB3 where they live, DR1 to DR3 how they render (Garden, Music), generated Lights"
+    },
+    "NotificationHistory2.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2900,
+      "page": "notifhistory",
+      "title": "Notification history, round 2: NH1 to NH3 look, NI1 to NI3 mouse-first use"
+    },
+    "NotificationHistory3.dc.html": {
+      "x": 0,
+      "y": 3000,
+      "w": 1440,
+      "h": 5760,
+      "page": "notifhistory",
+      "title": "Notification history, round 3: NC1 Caelestia-faithful, NC2 notification center, NC3 stacks, NC4 split view"
+    },
+    "LauncherModes.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6000,
+      "page": "launchermodes",
+      "title": "Launcher modes: LX1 to LX3 switching, LP1 to LP3 power and confirm, LW1 to LW3 wallpapers, calculator"
+    },
+    "GameOverlay2.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3900,
+      "page": "gameoverlay",
+      "title": "Game overlay redo: GO1 to GO3 placement, GD1 to GD3 data"
+    },
+    "WidgetsRedo.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1960,
+      "h": 7400,
+      "page": "widgetsredo",
+      "title": "Widgets redo: WW1 to WW3 weather look, WH1 to WH3 hours and days, MW1 to MW3 media look, MS1 to MS3 switcher and up next"
+    },
+    "ShareIndicator.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6400,
+      "page": "shareindicator",
+      "title": "Share indicator: SI1 to SI4 look (SH1 strip kept), SC1 to SC3 monitors, WS-R1 to WS-R3 workspace mark"
+    },
+    "MusicAccounts.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 11600,
+      "page": "musicaccounts",
+      "title": "Music accounts and sync: MA1 to MA3 where, MR1 to MR3 manage view, AA1 to AA3 add account"
+    },
+    "CalendarWindow.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1860,
+      "h": 12600,
+      "page": "calendarwindow",
+      "title": "Calendar window: CW1 to CW3 layout, CE1 to CE2 editor, views (Month, Agenda, Search, Day, Year, sharing)"
+    },
+    "DynamicScheme.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 3880,
+      "h": 4350,
+      "page": "dynamicscheme",
+      "title": "Dynamic scheme: DV1 to DV4 variant on four wallpapers next to Catppuccin, DM1 to DM3 which wallpaper drives it"
+    },
+    "Vault.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2700,
+      "page": "vault",
+      "title": "Vault: VL1 to VL2 launcher list, VU1 to VU2 unlock, VS1 SSH confirm"
+    },
+    "VaultSheets.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6700,
+      "page": "vaultsheets",
+      "title": "Vault sheets: VK1 to VK2 unlock, PK1 to PK2 passkey, PN1 to PN2 save passkey, WL1 to WL2 which login, SS1 to SS2 SSH, VA1 accounts"
+    },
+    "Passwords.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1860,
+      "h": 11600,
+      "page": "passwords",
+      "title": "Passwords: PA1 to PA3 app layout, PD1 to PD2 item detail and edit, AF1 to AF3 autofill at the field"
+    },
+    "SharePicker.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 5950,
+      "page": "sharepicker",
+      "title": "Share picker: SP1 to SP4 the picker, SR1 the region step, states"
+    },
+    "ThemedIcons.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "page": "themedicons",
+      "title": "Themed app icons: IC1a primary-led, IC1b tonal"
+    },
+    "VaultScopes.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2600,
+      "page": "vaultscopes",
+      "title": "Vault scopes: VS1 to VS3 which accounts an app sees, SG1 to SG2 the learned suggestion"
+    },
+    "MusicDiscs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "page": "musicdiscs",
+      "title": "Album discs: DS1 disc headers, DS2 compact numbers"
+    },
+    "SaveLogin.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2900,
+      "page": "savelogin",
+      "title": "Save login: SV1 to SV3 save or update a login after a sign-in"
+    },
+    "HomeArea.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2200,
+      "page": "homearea",
+      "title": "Home area: HA1 to HA2 where the computer's room is chosen"
+    },
+    "MonitorPick.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "page": "runtimechoices",
+      "title": "Monitor pick: MP1 menu, MP2 map (a widget's monitor at runtime)"
+    },
+    "WallpaperChoices.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2100,
+      "page": "runtimechoices",
+      "title": "Wallpaper choices: WP1 footer chips, WP2 right-click menu, the missing private folder warning"
+    },
+    "WallpaperSets.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3920,
+      "page": "wallpapersets",
+      "title": "Wallpaper sets: WSET1 to WSET3 the picker's set view, WSAVE1 to WSAVE2 save current as set"
+    },
+    "SharePrivacy.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4900,
+      "page": "shareprivacy",
+      "title": "Share privacy: PV1 to PV3 the quick control for one share, PB1 to PB3 the chip, CLI"
+    },
+    "SharePickerMonitors.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4170,
+      "page": "sharepickermonitors",
+      "title": "Share picker workspaces by monitor: SPM1 to SPM4"
+    },
+    "DocsSite.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 49000,
+      "page": "docssite",
+      "title": "Docs site: round 4 (version picker VP1 to VP3 beside SW3, the banner on master and older versions), round 3 (settings SP1 to SP3 on lock and notifications, scheme switch SW1 to SW3), DS4 (built, round 2: DS1 navigation, one big picture), DS3+ (first pick), DS1 to DS3, desktop and phone, dark and light"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-18T20:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "head": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "directions",
+      "text": "Pick a direction (same layout, same colours, different style)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "head2": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "details",
+      "text": "Details: pick per piece (each style A, B, C can use a different one)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "head3": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "more",
+      "text": "More: the pieces without options yet",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "head4": {
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "tray",
+      "text": "Tray: how groups look, and the hover popout",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "head5": {
+      "x": 0,
+      "y": -300,
+      "text": "Workspaces: same-size slots, one pill, sliding indicator",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "ws"
+    },
+    "head6": {
+      "x": 0,
+      "y": -300,
+      "text": "Launcher: Caelestia look, and where it opens",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "launcher"
+    },
+    "head7": {
+      "x": 0,
+      "y": -300,
+      "text": "Audio in the bar: headphones or speaker, click to switch",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "audio"
+    },
+    "head8": {
+      "x": 0,
+      "y": -300,
+      "text": "OSD: rings by default, no oval pill",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "osd"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "FloatingOutlined.dc.html",
+    "FlatQuiet.dc.html",
+    "LockScreens.dc.html",
+    "Inputs.dc.html",
+    "Workspaces.dc.html",
+    "WorkspaceIcons.dc.html",
+    "Buttons.dc.html",
+    "Notifications.dc.html",
+    "Notifications2.dc.html",
+    "Osd.dc.html",
+    "OsdOrientation.dc.html",
+    "Type.dc.html",
+    "Launcher.dc.html",
+    "Media.dc.html",
+    "Weather.dc.html",
+    "LockPassword.dc.html",
+    "BarBits.dc.html",
+    "WallpaperPicker.dc.html",
+    "History.dc.html",
+    "Stats.dc.html",
+    "Sharing.dc.html",
+    "WallpaperPicker2.dc.html",
+    "Critical.dc.html",
+    "Privacy.dc.html",
+    "Placement.dc.html",
+    "PrivacyToggles.dc.html",
+    "PrivacyChips2.dc.html",
+    "TrayGroups.dc.html",
+    "TrayPopout.dc.html",
+    "TraySubmenu.dc.html",
+    "TrayMove.dc.html",
+    "TrayTint.dc.html",
+    "WsLayout.dc.html",
+    "LauncherLook.dc.html",
+    "LauncherPlace.dc.html",
+    "AudioBar.dc.html",
+    "OsdRings.dc.html",
+    "SpecialWorkspaces.dc.html",
+    "SpecialWorkspaces2.dc.html",
+    "CalendarWidget.dc.html",
+    "CalendarDetails.dc.html",
+    "CalendarLock.dc.html",
+    "CalendarWidget2.dc.html",
+    "CalendarDetails2.dc.html",
+    "CalendarLock2.dc.html",
+    "CalendarToggles.dc.html",
+    "CalendarMonthDay.dc.html",
+    "CalendarToggles2.dc.html",
+    "CalendarEdit.dc.html",
+    "CalendarShareMark.dc.html",
+    "DockedWidgets.dc.html",
+    "DockSections.dc.html",
+    "Music.dc.html",
+    "MediaSwitch.dc.html",
+    "MediaVolume.dc.html",
+    "MusicLyrics.dc.html",
+    "MusicApp.dc.html",
+    "MusicSpoken.dc.html",
+    "MusicPodcasts.dc.html",
+    "MusicAudiobooks.dc.html",
+    "AudiobookWidget.dc.html",
+    "HomeAssistant.dc.html",
+    "HomeOverview.dc.html",
+    "HomeDashboards.dc.html",
+    "NotificationHistory2.dc.html",
+    "NotificationHistory3.dc.html",
+    "GameOverlay2.dc.html",
+    "Lockscreen2.dc.html",
+    "LauncherModes.dc.html",
+    "WidgetsRedo.dc.html",
+    "ShareIndicator.dc.html",
+    "MusicAccounts.dc.html",
+    "CalendarWindow.dc.html",
+    "DynamicScheme.dc.html",
+    "Vault.dc.html",
+    "VaultSheets.dc.html",
+    "Passwords.dc.html",
+    "MusicDiscs.dc.html",
+    "VaultScopes.dc.html",
+    "SaveLogin.dc.html",
+    "HomeArea.dc.html",
+    "MonitorPick.dc.html",
+    "WallpaperChoices.dc.html",
+    "SharePicker.dc.html",
+    "ThemedIcons.dc.html",
+    "WallpaperSets.dc.html",
+    "SharePrivacy.dc.html",
+    "SharePickerMonitors.dc.html",
+    "AppIcons2.dc.html",
+    "DocsSite.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "directions",
+      "name": "Directions"
+    },
+    {
+      "id": "details",
+      "name": "Details"
+    },
+    {
+      "id": "more",
+      "name": "More"
+    },
+    {
+      "id": "tray",
+      "name": "Tray"
+    },
+    {
+      "id": "ws",
+      "name": "Workspaces"
+    },
+    {
+      "id": "launcher",
+      "name": "Launcher"
+    },
+    {
+      "id": "audio",
+      "name": "Audio"
+    },
+    {
+      "id": "osd",
+      "name": "OSD"
+    },
+    {
+      "id": "special",
+      "name": "Special workspaces"
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar"
+    },
+    {
+      "id": "widgets",
+      "name": "Widgets"
+    },
+    {
+      "id": "music",
+      "name": "Music"
+    },
+    {
+      "id": "mediaswitch",
+      "name": "Media switch"
+    },
+    {
+      "id": "mediavolume",
+      "name": "Media volume"
+    },
+    {
+      "id": "musiclyrics",
+      "name": "Music lyrics"
+    },
+    {
+      "id": "musicapp",
+      "name": "Music app"
+    },
+    {
+      "id": "musicspoken",
+      "name": "Podcasts and books"
+    },
+    {
+      "id": "musicpodcasts",
+      "name": "Podcasts view and sidebar"
+    },
+    {
+      "id": "musicaudiobooks",
+      "name": "Audiobooks view"
+    },
+    {
+      "id": "audiobookwidget",
+      "name": "Audiobook widget"
+    },
+    {
+      "id": "lockscreen2",
+      "name": "Lockscreen round 2"
+    },
+    {
+      "id": "home",
+      "name": "Home"
+    },
+    {
+      "id": "homeoverview",
+      "name": "Home overview"
+    },
+    {
+      "id": "homedashboards",
+      "name": "Home dashboards"
+    },
+    {
+      "id": "notifhistory",
+      "name": "Notification history 2"
+    },
+    {
+      "id": "gameoverlay",
+      "name": "Game overlay"
+    },
+    {
+      "id": "launchermodes",
+      "name": "Launcher modes"
+    },
+    {
+      "id": "widgetsredo",
+      "name": "Widgets redo"
+    },
+    {
+      "id": "shareindicator",
+      "name": "Share indicator"
+    },
+    {
+      "id": "musicaccounts",
+      "name": "Music accounts"
+    },
+    {
+      "id": "calendarwindow",
+      "name": "Calendar window"
+    },
+    {
+      "id": "dynamicscheme",
+      "name": "Dynamic scheme"
+    },
+    {
+      "id": "vault",
+      "name": "Vault"
+    },
+    {
+      "id": "vaultsheets",
+      "name": "Vault sheets"
+    },
+    {
+      "id": "passwords",
+      "name": "Passwords"
+    },
+    {
+      "id": "musicdiscs",
+      "name": "Album discs"
+    },
+    {
+      "id": "vaultscopes",
+      "name": "Vault scopes"
+    },
+    {
+      "id": "savelogin",
+      "name": "Save login"
+    },
+    {
+      "id": "homearea",
+      "name": "Home area"
+    },
+    {
+      "id": "runtimechoices",
+      "name": "Runtime choices"
+    },
+    {
+      "id": "sharepicker",
+      "name": "Share picker"
+    },
+    {
+      "id": "themedicons",
+      "name": "Themed icons"
+    },
+    {
+      "id": "wallpapersets",
+      "name": "Wallpaper sets"
+    },
+    {
+      "id": "shareprivacy",
+      "name": "Share privacy"
+    },
+    {
+      "id": "sharepickermonitors",
+      "name": "Share picker by monitor"
+    },
+    {
+      "id": "appicons2",
+      "name": "App icons 2"
+    },
+    {
+      "id": "privacychips2",
+      "name": "Privacy chips 2"
+    },
+    {
+      "id": "docssite",
+      "name": "Docs site"
+    }
+  ],
+  "title": "spectra look options"
+}

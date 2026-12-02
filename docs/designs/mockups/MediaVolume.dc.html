@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media volume: VO1 to VO4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.desk{border-radius:17px;padding:32px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.decide{border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.5 Rubik,sans-serif;color:#cad3f5}
+/* one variant: text left, two states right */
+.vrow{display:flex;gap:40px;align-items:flex-start}
+.vtxt{width:392px;flex:none;display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.st{display:flex;flex-direction:column;gap:8px;flex:none}
+.cap{margin:0;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.cap>i{font-style:normal;color:#6e738d;font-weight:400}
+/* a dock section joined to the right screen edge (068), real size */
+.dock{position:relative;width:384px;box-sizing:border-box;padding:12px;background:#1e2030;border-radius:25px 0 0 25px;font-family:Rubik,sans-serif;color:#cad3f5}
+.dock::after{content:"";position:absolute;right:-2px;top:-16px;bottom:-16px;border-right:2px dashed #494d64}
+.sec{width:360px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+/* media card (MediaCard.qml): cover 76, title 15, artist 13, player line 12 */
+.mh{display:flex;gap:16px;align-items:center;position:relative}
+.cv{width:76px;height:76px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center}
+.cv.own{background:radial-gradient(circle at 68% 34%,#eed49f 0 11px,transparent 11.5px),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.cv.vid{background:radial-gradient(ellipse at 30% 110%,rgba(139,213,202,.9),transparent 60%),radial-gradient(ellipse at 90% 0,rgba(198,160,246,.7),transparent 55%),#363a4f}
+.cv.vid>.ms{font-size:30px;color:#cad3f5;opacity:.85}
+.cv.spo{background:#494d64}
+.cv.spo>.ms{font-size:32px;color:#a5adcb}
+.mh .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mh .tx>b{font:500 15px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .tx>span{font:400 13px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .tx>em{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;display:flex;align-items:center;gap:4px}
+.mh .tx>em>.ms{font-size:16px;color:#6e738d}
+.star{font-size:22px;color:#eed49f;flex:none}
+.sk{display:flex;flex-direction:column;gap:6px}
+.sk>.tr{height:6px;border-radius:1000px;background:#494d64;position:relative}
+.sk>.tr>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.sk>.tm{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#cad3f5}
+.ct{display:flex;justify-content:center;align-items:center;gap:8px;height:40px}
+.ct>.gl{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ct>.gl>.ms{font-size:24px;color:#cad3f5}
+.ct>.cb{width:40px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.ct>.cb>.ms{font-size:22px;color:#cad3f5}
+.ct>.pp{width:52px;height:40px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.ct>.pp>.ms{font-size:24px;color:#181926}
+.un{height:48px;border-radius:12px;background:#363a4f;display:flex;align-items:center;padding:0 12px;gap:8px;box-sizing:border-box}
+.un>span{flex:1;display:flex;flex-direction:column;gap:2px}
+.un>span>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.un>span>b{font:400 13px Rubik,sans-serif;color:#cad3f5}
+.un>.ms{font-size:20px;color:#cad3f5}
+/* the free space a browser leaves (steady height); the dashed outline is a mockup note only */
+.rsv{height:48px;border-radius:12px;border:1.5px dashed rgba(238,212,159,.5);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:400 11px Rubik,sans-serif;color:rgba(238,212,159,.8)}
+/* PS1 chips */
+.pc{display:flex;gap:6px;height:32px}
+.pc>span{flex:1;min-width:0;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;gap:5px;font:500 12px Rubik,sans-serif;color:#cad3f5;padding:0 6px}
+.pc>span>.ms{font-size:16px;color:#a5adcb}
+.pc>span>.ms.s{font-size:14px;color:#8aadf4}
+.pc>span.on{background:#8aadf4;color:#181926}
+.pc>span.on>.ms{color:#181926}
+.ann{display:inline-flex;align-items:center;gap:6px;font:500 11px Rubik,sans-serif;color:#181926;background:#eed49f;border-radius:1000px;height:22px;padding:0 10px;white-space:nowrap}
+.ann>.ms{font-size:14px;color:#181926}
+.ct{position:relative}
+.kn{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:1000px;background:#cad3f5}
+/* VO1 glyph at the end of the controls row, pops a slider over the row */
+.vb{position:absolute;right:0;top:0;width:32px;height:40px;display:flex;align-items:center;justify-content:center}
+.vb>.ms{font-size:20px;color:#a5adcb}
+.vpop{position:absolute;inset:0;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 14px 0 12px;box-shadow:0 8px 24px rgba(24,25,38,.55)}
+.vpop>.ms{font-size:20px;color:#cad3f5}
+.vpop>.tr{flex:1;height:6px;border-radius:1000px;background:#494d64;position:relative}
+.vpop>.tr>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.vpop>small{font:500 12px Rubik,sans-serif;color:#cad3f5;width:30px;text-align:right}
+/* VO2 a short volume track beside the seek bar */
+.sv{display:flex;gap:14px;align-items:flex-start}
+.sv>.sk{flex:1}
+.vm{width:90px;flex:none;display:flex;flex-direction:column;gap:6px}
+.vm>.tr{height:6px;display:flex;align-items:center;gap:6px}
+.vm>.tr>.ms{font-size:18px;color:#cad3f5;margin:-6px 0}
+.vm>.tr>.vt{flex:1;height:6px;border-radius:1000px;background:#494d64;position:relative}
+.vm>.tr>.vt>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#a5adcb}
+.vm.hot>.tr>span>b{background:#8aadf4}
+.vm>.tm{font:400 11px Rubik,sans-serif;color:#cad3f5;text-align:right}
+/* VO3 ring around the cover */
+.cv{position:relative}
+.ring{position:absolute;left:-4px;top:-4px;width:84px;height:84px;pointer-events:none}
+.bdg{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);height:22px;padding:0 8px 0 6px;border-radius:1000px;background:#181926;display:flex;align-items:center;gap:3px;font:500 11px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.bdg>.ms{font-size:14px;color:#8aadf4}
+/* VO4 level inside the player chip */
+.pc>span{position:relative;overflow:hidden}
+.pc>span>i.lv{position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:1000px;background:rgba(202,211,245,.12)}
+.pc>span>i.lv>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.pc>span.on>i.lv{background:rgba(24,25,38,.22)}
+.pc>span.on>i.lv>b{background:#181926}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Media volume: VO1 to VO4</h1>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#a5adcb">073, volume round 2: the media widget as a dock section on the right edge (068), real size, filled style, PS1 chips on top. The volume moves the <b style="color:#cad3f5;font-weight:500">app's own PipeWire stream</b> (like pavucontrol's Playback tab or YouTube's slider), for every player. <b style="color:#cad3f5;font-weight:500">The volume row under the controls is gone in every variant</b>, so the card is one row shorter; the height stays steady (the own player's, with its extras; a browser leaves that space free, dashed yellow = mockup note). No stream found: the control is dimmed (not shown).</p>
+</div>
+<div class="decide"><b>What to decide</b>
+<span>Which volume control: <b style="font-weight:500">VO1</b> glyph that pops a slider over the controls, <b style="font-weight:500">VO2</b> short track beside the seek bar (recommended), <b style="font-weight:500">VO3</b> ring around the cover, <b style="font-weight:500">VO4</b> level inside the player chip.</span>
+<span>The ones you don't pick stay as config options (<code>[media.widget] volume = "pop" | "seek" | "ring" | "chip"</code>, inferred); the media panel gets the same.</span>
+</div>
+<div class="desk">
+
+<!-- VO1 -->
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>VO1 · Glyph that pops a slider</b></p>
+<p class="vnote"><b>How:</b> a volume glyph at the right end of the controls row; it shows the level (volume_mute / volume_down / volume_up, volume_off when muted). Wheel on it steps 5 %; a click (or the first wheel step) pops a slider pill over the controls row with the percent; it closes 1.5 s after the pointer leaves. Middle click mutes the stream. +0 px.</p>
+<p class="flaw"><b>Flaws:</b> the level is only a glyph until you touch it; the pill covers play/pause while open; on the own player the glyph sits close to the library button.</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing <i>· slider popped (wheel on the glyph)</i></p><div class="dock"><div class="sec"><div class="pc"><span class="on"><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv vid"><span class="ms">play_circle</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><em><span class="ms">language</span>Firefox</em></div></div><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span><span class="vpop"><span class="ms">volume_up</span><span class="tr"><b style="width:70%"></b><i class="kn" style="left:70%"></i></span><small>70 %</small></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· closed, glyph at 35 %</i></p><div class="dock"><div class="sec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span><span class="vb"><span class="ms">volume_down</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+
+<!-- VO2 -->
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>VO2 · Short track beside the seek bar</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<p class="vnote"><b>How:</b> the seek bar gives up 104 px; a volume glyph and a 66 px track sit on the same line, the percent under it where the times are (like YouTube's player). Always visible, drag or wheel, a click on the glyph mutes. Accent while hovered or dragged, quiet otherwise. +0 px.</p>
+<p class="flaw"><b>Flaws:</b> a short track (about 1 % per px, the wheel is finer); the seek bar is shorter; two tracks on one line could be mixed up (the glyph and the quieter colour tell them apart).</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing <i>· volume hovered, 70 %</i></p><div class="dock"><div class="sec"><div class="pc"><span class="on"><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv vid"><span class="ms">play_circle</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><em><span class="ms">language</span>Firefox</em></div></div><div class="sv"><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="vm hot"><span class="tr"><span class="ms">volume_up</span><span class="vt"><b style="width:70%"></b><i class="kn" style="left:70%;width:12px;height:12px;margin:-6px 0 0 -6px"></i></span></span><span class="tm">70 %</span></div></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· idle, 35 %</i></p><div class="dock"><div class="sec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sv"><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="vm"><span class="tr"><span class="ms">volume_down</span><span class="vt"><b style="width:35%"></b></span></span><span class="tm">35 %</span></div></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+
+<!-- VO3 -->
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>VO3 · Ring around the cover</b></p>
+<p class="vnote"><b>How:</b> wheel over the cover changes the volume; while it changes (and 1.5 s after) a ring around the cover fills clockwise from the top with the level and a percent badge sits on its bottom edge. Middle click on the cover mutes. Nothing shows when idle. +0 px, no extra control at all.</p>
+<p class="flaw"><b>Flaws:</b> invisible until you know it (no hint when idle, a tooltip at most); wheel only, no drag; a touchpad's scroll is coarse; the badge covers the cover's bottom.</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing <i>· wheel over the cover, 70 %</i></p><div class="dock"><div class="sec"><div class="pc"><span class="on"><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv vid"><span class="ms">play_circle</span><svg class="ring" viewBox="1 1 84 84"><path d="M43 1.5H68.5A16 16 0 0 1 84.5 17.5V68.5A16 16 0 0 1 68.5 84.5H17.5A16 16 0 0 1 1.5 68.5V17.5A16 16 0 0 1 17.5 1.5Z" fill="none" stroke="#494d64" stroke-width="3"/><path d="M43 1.5H68.5A16 16 0 0 1 84.5 17.5V68.5A16 16 0 0 1 68.5 84.5H17.5A16 16 0 0 1 1.5 68.5V17.5A16 16 0 0 1 17.5 1.5Z" pathLength="100" stroke-dasharray="70 100" stroke-linecap="round" fill="none" stroke="#8aadf4" stroke-width="3"/></svg><span class="bdg"><span class="ms">volume_up</span>70 %</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><em><span class="ms">language</span>Firefox</em></div></div><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· idle: nothing shows</i></p><div class="dock"><div class="sec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+
+<!-- VO4 -->
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>VO4 · Level inside the player chip</b></p>
+<p class="vnote"><b>How:</b> every PS1 chip carries a 3 px level line of its own app's stream; wheel over a chip changes that player's volume (also one not shown), the chip then shows the glyph and percent for 1.5 s. Middle click on a chip mutes it. +0 px, and a mixer for all players at once.</p>
+<p class="flaw"><b>Flaws:</b> wheel only, no drag; a 3 px line is hard to read; needs the chip row even with one player (else no place); mixes "switch player" and "volume" on one control.</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing <i>· wheel over its chip, 70 %</i></p><div class="dock"><div class="sec"><div class="pc"><span class="on"><span class="ms">volume_up</span>70 %<i class="lv"><b style="width:70%"></b></i></span><span><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span><i class="lv"><b style="width:35%"></b></i></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span><i class="lv"><b style="width:100%"></b></i></span></div><div class="mh"><i class="cv vid"><span class="ms">play_circle</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><em><span class="ms">language</span>Firefox</em></div></div><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· idle, each chip its own level</i></p><div class="dock"><div class="sec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span><i class="lv"><b style="width:70%"></b></i></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span><i class="lv"><b style="width:35%"></b></i></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span><i class="lv"><b style="width:100%"></b></i></span></div><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+
+<p class="verdict"><b>Recommendation: VO2.</b> It frees the row you disliked, stays visible and draggable like YouTube's slider, needs no popup and no hidden gesture, and reads the same for a browser and the own player. VO1 is the tidier look if you rarely change volume here; VO3 and VO4 are extras (they could also be added on top of VO2 as wheel shortcuts).</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1920}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'VO1', title: 'Glyph that pops a slider', note: 'A level glyph at the end of the controls row; wheel steps 5 %, a click pops a slider pill over the controls (closes 1.5 s after leaving). +0 px. Trade-off: level only as a glyph; the pill covers play/pause.' },
+  { id: 'VO2', title: 'Short track beside the seek bar', recommended: true, note: 'Glyph + 66 px track on the seek line, percent under it; drag or wheel, click on the glyph mutes. +0 px. Trade-off: short track, shorter seek bar.' },
+  { id: 'VO3', title: 'Ring around the cover', note: 'Wheel over the cover; a ring fills with the level and a percent badge shows while changing. +0 px. Trade-off: invisible when idle, wheel only.' },
+  { id: 'VO4', title: 'Level inside the player chip', note: 'Each PS1 chip has a 3 px level line of its app; wheel over a chip changes that player. +0 px, a mini mixer. Trade-off: wheel only, hard to read, chips needed even with one player.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

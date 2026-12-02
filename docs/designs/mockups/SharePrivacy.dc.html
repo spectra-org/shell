@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share privacy: PV1 to PV3 quick control, PB1 to PB3 chip</title>
+<!-- Static HTML: open it in any browser (the small script only repeats rows). 130: what a share hides, declared in
+     [privacy.share], changed live for one share only. Real scale from Look.qml: bar 48 (filled, surfaceContainer),
+     share chip 32 (errorContainer, dot 8 + ring), bar popout 200-320 wide with padding 16, joined to the bar with
+     fillets of radiusNormal 17, rows radiusSmall 12 on surfaceContainerHigh, switch 40x24, icons 20/16, Rubik.
+     Your setup: bar on the left of every monitor, [sharing.indicator] frame = true. Catppuccin Macchiato. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles: crust #181926 (surfaceContainerLowest), surfaceContainer #1e2030 (bar, popout), surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, onPrimary #181926, error #ed8796, errorContainer #604456, yellow #eed49f. */
+:root{--low:#181926;--bar:#1e2030;--base:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--err:#ed8796;--errc:#604456;--yellow:#eed49f;--green:#a6da95}
+body{margin:0;background:var(--base);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;white-space:nowrap}
+.board{width:1440px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.intro b{color:var(--tx);font-weight:500}
+code{font:400 12px ui-monospace,monospace;background:var(--hi);border-radius:6px;padding:1px 5px}
+.decide{border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:var(--bar)}
+.decide>b{font:500 15px Rubik;color:var(--yellow)}
+.decide>span{font:400 13px/1.6 Rubik;color:var(--tx)}
+.decide b{font-weight:500}
+.qh{display:flex;gap:12px;align-items:baseline;padding-top:24px;border-top:1px solid var(--hi2)}
+.qh>b{font:500 20px Rubik;color:var(--yellow)}
+.qh span{font-size:13px;color:var(--tx2)}
+.lab{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.lab>b:first-child{color:var(--pri);font-size:18px;font-weight:500;margin-right:6px}
+.lab b{color:var(--tx);font-weight:500}
+.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.today{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--tx2);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.flaw{margin:0;font-size:12px;line-height:1.5;color:var(--tx2);max-width:1300px}.flaw b{color:#ee99a0;font-weight:500}
+.cap{font-size:12px;color:var(--tx3);margin-top:8px;line-height:1.5}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:6px}
+kbd,.kbd{font:500 11px Rubik;background:var(--hi);border:1px solid var(--hi2);border-radius:6px;padding:0 5px;color:var(--tx2);display:inline-flex;align-items:center;height:18px;box-sizing:border-box}
+
+/* a corner of a monitor: wallpaper, the bar on the left, the popout joined to it */
+.scene{position:relative;border-radius:10px;overflow:hidden;outline:1px solid var(--hi2);background:radial-gradient(ellipse at 80% 15%,#c6a0f655 0 10%,transparent 40%),linear-gradient(160deg,#363a4f 0%,#2b2845 45%,#1b1d2b 100%);flex:none}
+.scene .bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--bar)}
+.scene{display:flex;flex-direction:column;justify-content:flex-end;padding:72px 0 24px 48px;box-sizing:border-box}
+.chip{position:absolute;left:8px;width:32px;height:32px;border-radius:999px;background:var(--errc);display:grid;place-items:center}
+.chip .ms{color:var(--err);font-size:20px}
+.chip i{position:absolute;right:-1px;top:-1px;width:8px;height:8px;border-radius:50%;background:var(--err);border:2px solid var(--bar)}
+.chip.pb1 i{background:var(--yellow)}
+.baricons{position:absolute;left:0;width:48px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.baricons .ms{color:var(--tx);font-size:20px}
+.clock{font:500 14px/1.15 Rubik;text-align:center}
+
+/* the popout (bar popout: padding 16, fillets 17 into the bar) */
+.pop{position:relative;width:320px;background:var(--bar);border-radius:0 17px 17px 0;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.pop::before,.pop::after{content:"";position:absolute;left:0;width:17px;height:17px}
+.pop::before{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--bar) 17.5px)}
+.pop::after{bottom:-17px;background:radial-gradient(circle at 100% 100%,transparent 17px,var(--bar) 17.5px)}
+.pop .t{display:flex;align-items:center;gap:8px;font:500 16px Rubik;height:32px}
+.pop .t .ms{color:var(--err)}
+.pop .t .end{margin-left:auto;display:flex;gap:4px;align-items:center}
+.ibtn{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--tx2)}
+.ibtn .ms{font-size:20px;color:var(--tx2)}
+.what{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;background:var(--hi);font-size:13px}
+.what .ms{font-size:16px;color:var(--tx2)}
+.note{font-size:12px;line-height:1.4;color:var(--tx2)}
+.sec{display:flex;align-items:center;gap:8px;font:500 12px Rubik;color:var(--tx2);margin-top:4px;height:20px}
+.sec .ms{font-size:16px;color:var(--tx2)}
+.sec .end{margin-left:auto;font-weight:400;color:var(--tx3)}
+.it{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;border-radius:12px;background:var(--hi);box-sizing:border-box}
+.it>.ms{font-size:20px;color:var(--tx2);flex:none}
+.it .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.it .tx b{font:500 13px Rubik}
+.it .tx small{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.shown{background:transparent;box-shadow:inset 0 0 0 1px var(--yellow)}
+.it.shown .tx small{color:var(--yellow)}
+.it.shown>.ms{color:var(--yellow)}
+.it.locked{background:transparent;box-shadow:inset 0 0 0 1px var(--hi2)}
+.it.locked .tx b{color:var(--tx2)}
+.it.dim{opacity:.38}
+.it .k{flex:none}
+.sw{position:relative;width:40px;height:24px;border-radius:999px;background:var(--pri);flex:none;box-sizing:border-box}
+.sw::after{content:"";position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--onpri)}
+.sw.off{background:transparent;border:1px solid var(--tx3)}
+.sw.off::after{left:3px;right:auto;top:3px;background:var(--tx3)}
+.sw.dis{opacity:.38}
+.lk{font-size:16px !important;color:var(--tx3) !important}
+.acts{display:flex;gap:8px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;font:500 13px Rubik;color:var(--tx);background:var(--hi);white-space:nowrap}
+.btn .ms{font-size:16px}
+.btn.pri{background:var(--pri);color:var(--onpri)}
+.btn.out{background:transparent;box-shadow:inset 0 0 0 1px var(--hi2);color:var(--tx2)}
+.hold{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:12px;background:var(--errc);font-size:12px;color:#f4dbd6}
+.hold .ms{font-size:16px;color:var(--err)}
+.hints{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--tx3);margin-top:2px}
+.hints span{display:inline-flex;gap:4px;align-items:center}
+/* PV2 levels */
+.seg{display:flex;background:var(--hi);border-radius:999px;padding:4px;gap:4px}
+.seg span{flex:1;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--tx2)}
+.seg span .ms{font-size:16px}
+.seg span.on{background:var(--pri);color:var(--onpri);font-weight:500}
+.seg span.on.ov{background:var(--yellow)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px 0 8px;border-radius:999px;background:var(--hi);font-size:12px;color:var(--tx)}
+.tag .ms{font-size:14px;color:var(--tx2)}
+.tag.off{background:transparent;box-shadow:inset 0 0 0 1px var(--hi2);color:var(--tx3);text-decoration:line-through}
+.tag.off .ms{color:var(--tx3)}
+.more{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:12px;font-size:13px;color:var(--tx2)}
+.more .ms{margin-left:auto;font-size:18px;color:var(--tx2)}
+/* PV3 picker (SP1 sheet, 760 wide) */
+.desk{position:relative;border-radius:10px;overflow:hidden;outline:1px solid var(--hi2);background:linear-gradient(135deg,#363a4f,#24273a 60%,#2b2845)}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.sheet{position:relative;width:760px;background:var(--bar);border-radius:25px;box-shadow:0 16px 48px rgba(0,0,0,.45);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.sh-head{display:flex;align-items:center;gap:12px}
+.sh-head .ic{width:40px;height:40px;border-radius:50%;background:#2e3d5c;display:grid;place-items:center}
+.sh-head .ic .ms{color:var(--pri)}
+.sh-head .t{font-size:17px;font-weight:500}.sh-head .s{font-size:12px;color:var(--tx2)}
+.tabs{display:flex;background:var(--hi);border-radius:999px;padding:4px;gap:4px}
+.tabs>span{flex:1;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--tx2)}
+.tabs>span .ms{font-size:18px}
+.tabs>span.on{background:var(--pri);color:var(--onpri);font-weight:500}
+.map{position:relative;height:200px;background:var(--base);border-radius:17px}
+.mon{position:absolute;display:flex;flex-direction:column;gap:6px}
+.mon .th{flex:1;border-radius:8px;background:linear-gradient(135deg,#4a4f72,#2c2f45 55%,#5a4a6e)}
+.mon .nm{font-size:12px;color:var(--tx2)}.mon .nm b{color:var(--tx);font-weight:500;margin-right:6px}
+.mon.sel .th{outline:2px solid var(--pri);outline-offset:3px}
+.mon.sel .nm b{color:var(--pri)}
+.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hrow .l{font:500 13px Rubik;margin-right:4px;display:flex;align-items:center;gap:6px}
+.hrow .l .ms{font-size:18px;color:var(--tx2)}
+.fc{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:999px;font-size:13px;background:var(--hi);color:var(--tx)}
+.fc .ms{font-size:16px;color:var(--tx2)}
+.fc.off{background:transparent;box-shadow:inset 0 0 0 1px var(--yellow);color:var(--yellow)}
+.fc.off .ms{color:var(--yellow)}
+.fc.lock{background:transparent;box-shadow:inset 0 0 0 1px var(--hi2);color:var(--tx3)}
+.fc.lock .ms{color:var(--tx3)}
+.foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--hi);padding-top:16px}
+.foot .rs{flex:1;display:flex;align-items:center;gap:12px;font-size:13px}
+.foot .rs small{display:block;font-size:11px;color:var(--tx3)}
+/* terminal */
+.term{background:var(--low);border-radius:12px;padding:16px 18px;font:400 12.5px/1.6 ui-monospace,'JetBrains Mono',monospace;color:var(--tx);white-space:pre;flex:none}
+.term .p{color:var(--green)}.term .d{color:var(--tx3)}.term .y{color:var(--yellow)}.term .r{color:var(--err)}
+</style>
+</head>
+<body>
+<div class="board">
+<div class="intro">
+  <h1>Share privacy: one place, quick control (130)</h1>
+  <p>What a share hides is declared once: <code>[privacy.share] hide = [...]</code> (sugar over 127's sharing preset). During a share you can change it <b>for this share only</b>: nothing is saved, it ends with the share, it is logged and the chip shows it. The indicator (101 SI1 chip) stays in every variant and is the way in. The first-moment hold always stays: no change applies before the share is confirmed.</p>
+</div>
+<div class="decide"><b>Two questions</b><span><b>PV</b> where the quick control lives: PV1 a switch per item in the share card (recommended) · PV2 named levels from config · PV3 chips in the share picker. <b>PB</b> how the chip says something is shown: PB1 a yellow dot (recommended) · PB2 an eye glyph · PB3 nothing. Items: Notifications (popups and DND), Music, Calendar, Wallpaper (private folders, the share wallpaper), Lock screen, Passwords. Lock screen and Passwords are not in <code>live</code> by default: shown locked, changed only in config.</span></div>
+
+<div class="qh"><b>Today</b><span>the share card is read-only; showing anything means <code>spectra mode sharing off</code> (the chip goes too) or one preset key per feature.</span></div>
+<div class="row" id="today"></div>
+
+<div class="qh"><b>PV</b><span>the quick control. Hover opens the card (as today); a click pins it so the switches can be used.</span></div>
+<p class="lab"><b>PV1</b><span class="rec">recommended</span><b>A switch per item in the share card.</b> Under what is shared: "Hidden from this share", one row per item (icon, name, what it hides, a switch: on = hidden). A changed row turns yellow and says "Shown for this share". Show all / Hide all below; "Back to config" once anything changed. Same list from the key (<kbd>1</kbd>–<kbd>6</kbd>) and the CLI. 320 wide (the popout's max).</p>
+<div class="row" id="pv1"></div>
+<p class="flaw"><b>Flaw:</b> six rows make the card tall (~560 px); fine next to a 1440 px bar, but it is no longer a glance. The rows could fold behind "Hidden: 6 of 6 ›" (one more click).</p>
+
+<p class="lab"><b>PV2</b><b>Named levels from config.</b> <code>[privacy.share.levels]</code> names a few lists, e.g. <b>Private</b> (= <code>hide</code>, default), <b>Meeting</b> (shows calendar and music), <b>Open</b> (only <code>live</code> items shown). The card offers them as a segment and lists what the current one hides; "Details" opens PV1's rows. The most declarative: every state a share can be in is written in config.</p>
+<div class="row" id="pv2"></div>
+<p class="flaw"><b>Flaw:</b> one more thing to declare and name; a one-off ("just my music") still needs Details. Could be added on top of PV1 later.</p>
+
+<p class="lab"><b>PV3</b><b>Choose in the share picker.</b> SP1 (123) gets a "Hide" row above its footer: a chip per item, filled = hidden (from config), outlined yellow = shown for this share. Applied once the share it starts is confirmed. The card keeps PV1's rows for changes during the share.</p>
+<div class="row" id="pv3"></div>
+<p class="flaw"><b>Flaw:</b> a restored share (xdph token) never shows the picker; other apps' own pickers neither; the picker's answer reaches the daemon before the share exists, so it must be held for "the next share" (a race with the hold). Recommended later, not first.</p>
+
+<div class="qh"><b>PB</b><span>the chip while something is shown for this share (here: Music). Bottom of your bar, real scale.</span></div>
+<div class="row" id="pb"></div>
+
+<div class="qh"><b>CLI and explain</b><span>the same session from a terminal; outside a share it refuses and points at the config.</span></div>
+<div class="row">
+<div class="term"><span class="p">$</span> spectra privacy
+<span class="d">Sharing DP-1 (whole screen) since 14:01:52</span>
+  notifications  hidden   config
+  music          <span class="y">shown    override (card, 14:02:11)</span>
+  calendar       hidden   config
+  wallpaper      hidden   config
+  lock           hidden   config  <span class="d">(not live)</span>
+  passwords      hidden   config  <span class="d">(not live)</span>
+<span class="p">$</span> spectra privacy show passwords
+<span class="r">passwords is not live: add it to [privacy.share] live in config</span>
+<span class="p">$</span> spectra privacy reset
+<span class="d">back to config: music hidden</span></div>
+<div class="term"><span class="p">$</span> spectra rules explain privacy.music
+privacy.music = <span class="y">false</span>
+  <span class="y">share-override</span>  false   override (card, 14:02:11)   <span class="d">in force</span>
+  privacy         true    preset sharing ← [privacy.share] hide   <span class="d">outranked</span>
+  feature default false
+<span class="d">log: privacy: music shown for this share (card)</span>
+
+<span class="p">$</span> spectra privacy
+<span class="r">no share; the defaults are [privacy.share] in config.toml</span></div>
+<div class="col" style="max-width:420px">
+<p class="cap" style="margin:0"><b style="color:var(--tx)">Config</b> (Nix: <code>programs.spectra.settings.privacy.share</code>):</p>
+<div class="term" style="white-space:pre-wrap">[privacy.share]
+hide = ["notifications", "music", "calendar",
+        "wallpaper", "lock", "passwords"]
+live = ["notifications", "music", "calendar",
+        "wallpaper"]
+window_shares = "same"   # or "relaxed"
+hide_for_window = ["passwords"]</div>
+<p class="cap" style="margin:0"><b style="color:var(--tx)">Key:</b> <code>hl.bind("SUPER + SHIFT + P", (hl.dsp.global("spectra:sharePrivacy")))</code> pins the card on the focused monitor with the keyboard.</p>
+</div>
+</div>
+</div>
+
+<script>
+const ITEMS = [
+  ['notifications', 'Notifications', 'Popups and do not disturb'],
+  ['music_note', 'Music', 'What plays, bar and widgets'],
+  ['calendar_month', 'Calendar', 'Busy blocks, no event names'],
+  ['wallpaper', 'Wallpaper', 'Private folders, share wallpaper'],
+  ['lock', 'Lock screen', 'Cards on the lock screen'],
+  ['key', 'Passwords', 'Vault sheets and autofill'],
+];
+const LIVE = 4;
+// st: per item 'h' hidden, 's' shown for this share, 'l' locked, 'x' not in this share kind; o.dis, o.keys
+function items(st, o = {}) {
+  return ITEMS.map(([ic, name, what], i) => {
+    const s = st[i];
+    const cls = s === 's' ? 'shown' : s === 'l' ? 'locked' : s === 'x' ? 'dim' : '';
+    const sub = s === 's' ? 'Shown for this share' : s === 'l' ? 'Hidden · set in config' : s === 'x' ? 'Not in a window share' : what;
+    const end = s === 'l' ? '<span class="ms lk">lock</span>' : `<span class="sw ${s === 's' || s === 'x' ? 'off' : ''} ${o.dis ? 'dis' : ''}"></span>`;
+    const k = o.keys ? `<span class="kbd k">${i + 1}</span>` : '';
+    return `<div class="it ${cls}">${k}<span class="ms">${ic}</span><div class="tx"><b>${name}</b><small>${sub}</small></div>${end}</div>`;
+  }).join('');
+}
+function head(o = {}) {
+  return `<div class="t"><span class="ms">screen_share</span>Sharing<span class="end">${o.pinned ? '<span class="ibtn"><span class="ms">close</span></span>' : ''}</span></div>
+  <div class="what"><span class="ms">${o.kindIcon || 'monitor'}</span>${o.what || 'DP-1 · the whole screen'}</div>`;
+}
+function scene(pop, o = {}) {
+  const h = o.h ? `height:${o.h}px` : '';
+  const chipCls = o.pb || '';
+  const glyph = o.glyph || 'screen_share';
+  return `<div class="col" style="width:${o.w || 400}px"><div class="scene" style="width:${o.w || 400}px;${h}">
+    <div class="bar"></div>
+    <div class="baricons" style="bottom:${o.chipBottom || 40}px">
+      <span class="ms">volume_up</span>
+      <div style="position:relative;width:32px;height:32px"><div class="chip ${chipCls}" style="left:0;top:0"><span class="ms">${glyph}</span><i></i></div></div>
+    </div>
+    <div class="baricons" style="top:16px"><div class="clock">14<br>02</div></div>
+    ${pop || ''}
+  </div><div class="cap">${o.cap || ''}</div></div>`;
+}
+const pop = (inner) => `<div class="pop">${inner}</div>`;
+const sec = (end) => `<div class="sec"><span class="ms">visibility_off</span>Hidden from this share<span class="end">${end || ''}</span></div>`;
+
+document.getElementById('today').innerHTML =
+  scene(pop(head() + '<div class="note">Stop it in the app that shares. Widgets show less while sharing.</div>'), {h: 300, cap: '<span class="today">today</span>SI1 card: what is shared, nothing to change.'});
+
+document.getElementById('pv1').innerHTML = [
+  scene(pop(head() + sec('6 of 6') + items('hhhhll') + '<div class="acts"><span class="btn">Show all</span><span class="btn">Hide all</span></div>'),
+    {cap: 'a · as config: all hidden; Lock screen and Passwords not live.'}),
+  scene(pop(head() + sec('5 of 6') + items('hshhll') + '<div class="acts"><span class="btn">Show all</span><span class="btn">Hide all</span></div><div class="acts"><span class="btn pri" style="flex:1"><span class="ms">undo</span>Back to config</span></div>'),
+    {pb: 'pb1', cap: 'b · Music shown for this share; the chip\'s dot turns yellow (PB1).'}),
+  scene(pop(head() + '<div class="hold"><span class="ms">hourglass_top</span>Starting: everything stays hidden</div>' + sec('6 of 6') + items('hhhhll', {dis: true})),
+    {cap: 'c · the first moment (hold): switches off-limits until the share is confirmed.'}),
+].join('') + [
+  scene(pop(head({pinned: true}) + sec('6 of 6') + items('hhhhll', {keys: true}) + '<div class="hints"><span><span class="kbd">1-6</span>toggle</span><span><span class="kbd">A</span>show all</span><span><span class="kbd">H</span>hide all</span><span><span class="kbd">R</span>config</span><span><span class="kbd">Esc</span>close</span></div>'),
+    {cap: 'd · from the key (spectra:sharePrivacy): pinned, with the keyboard.'}),
+  scene(pop(head({kindIcon: 'select_window', what: 'A window'}) + sec('1 of 6') + items('xxxxxl') + '<div class="note">Popups and widgets are not part of a window share (window_shares = "relaxed").</div>'),
+    {cap: 'e · a window share with window_shares = "relaxed": only Passwords hidden.'}),
+].join('');
+
+const tags = (st) => ITEMS.map(([ic, name], i) => `<span class="tag ${st[i] === 's' ? 'off' : ''}"><span class="ms">${ic}</span>${name}</span>`).join('');
+document.getElementById('pv2').innerHTML = [
+  scene(pop(head() + '<div class="seg"><span class="on">Private</span><span>Meeting</span><span>Open</span></div><div class="sec" style="margin-top:4px">Hides</div><div class="tags">' + tags('hhhhhh') + '</div><div class="more">Details<span class="ms">chevron_right</span></div>'),
+    {cap: 'a · Private (the config default, = hide).'}),
+  scene(pop(head() + '<div class="seg"><span>Private</span><span class="on ov">Meeting</span><span>Open</span></div><div class="sec" style="margin-top:4px">Hides<span class="end">for this share</span></div><div class="tags">' + tags('hsshhh') + '</div><div class="more">Details<span class="ms">chevron_right</span></div><div class="acts"><span class="btn pri" style="flex:1"><span class="ms">undo</span>Back to Private</span></div>'),
+    {pb: 'pb1', cap: 'b · Meeting picked for this share (yellow: not the default).'}),
+  `<div class="col" style="max-width:360px"><div class="term" style="white-space:pre-wrap">[privacy.share]
+hide = [...]          # = level "private"
+
+[privacy.share.levels.meeting]
+label = "Meeting"
+icon = "groups"
+show = ["music", "calendar"]
+
+[privacy.share.levels.open]
+label = "Open"
+show = "live"</div><p class="cap">Levels may only show <code>live</code> items; one marked <code>default = true</code> replaces Private at the start of every share.</p></div>`,
+].join('');
+
+const fcs = (st) => ITEMS.map(([ic, name], i) => {
+  const c = st[i] === 's' ? 'off' : st[i] === 'l' ? 'lock' : '';
+  const g = st[i] === 'l' ? 'lock' : st[i] === 's' ? 'visibility' : ic;
+  return `<span class="fc ${c}"><span class="ms">${g}</span>${name}</span>`;
+}).join('');
+document.getElementById('pv3').innerHTML = `<div class="col"><div class="desk" style="width:860px;height:640px"><div class="scrim"></div>
+  <div style="position:absolute;inset:0;display:grid;place-items:center"><div class="sheet">
+    <div class="sh-head"><div class="ic"><span class="ms">cast</span></div><div style="flex:1"><div class="t">Share your screen</div><div class="s">Choose what the app will see</div></div><span class="kbd">Esc</span></div>
+    <div class="tabs"><span class="on"><span class="ms">monitor</span>Screens</span><span><span class="ms">select_window</span>Windows</span><span><span class="ms">space_dashboard</span>Workspaces</span><span><span class="ms">crop_free</span>Region</span></div>
+    <div class="map">
+      <div class="mon" style="left:24px;top:52px;width:192px;height:108px"><div class="th"></div><div class="nm"><b>DP-2</b>2560×1440</div></div>
+      <div class="mon sel" style="left:228px;top:52px;width:258px;height:108px"><div class="th"></div><div class="nm"><b>DP-1</b>3440×1440 · main</div></div>
+      <div class="mon" style="left:498px;top:52px;width:192px;height:108px"><div class="th"></div><div class="nm"><b>DP-3</b>2560×1440</div></div>
+    </div>
+    <div class="hrow"><span class="l"><span class="ms">visibility_off</span>Hide<span class="kbd">H</span></span>${fcs('hshhll')}</div>
+    <div class="foot"><div class="rs"><span class="sw"></span><div>Allow restore<small>The app may share DP-1 again without asking</small></div></div><span class="btn out">Cancel</span><span class="btn pri"><span class="ms">cast</span>Share DP-1</span></div>
+  </div></div></div><div class="cap">SP1 at real scale with the Hide row: Music shown (yellow) for the share this starts; Lock screen and Passwords locked. <kbd>H</kbd> focuses the row, <kbd>←</kbd><kbd>→</kbd> and <kbd>Space</kbd> toggle.</div></div>`;
+
+document.getElementById('pb').innerHTML = [
+  scene(null, {w: 220, h: 200, pb: 'pb1', chipBottom: 24, cap: '<b style="color:var(--pri)">PB1</b> <span class="rec">recommended</span>the pulsing dot turns yellow while anything is shown. Small, stays the share chip.'}),
+  scene(null, {w: 220, h: 200, glyph: 'visibility', chipBottom: 24, cap: '<b style="color:var(--pri)">PB2</b> the glyph turns into an eye while anything is shown. Clearer, but the chip no longer says "sharing" at a glance.'}),
+  scene(null, {w: 220, h: 200, chipBottom: 24, cap: '<b style="color:var(--pri)">PB3</b> nothing on the chip; only the card and <code>spectra privacy</code> tell.'}),
+].join('');
+</script>
+</body>
+</html>

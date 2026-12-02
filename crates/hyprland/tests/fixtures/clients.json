@@ -1,0 +1,6 @@
+[
+ {"address":"0x1001","focusHistoryID":0,"class":"kitty","pid":1001,"contentType":"none","mapped":true,"hidden":false,"workspace":{"id":1,"name":"1"},"monitor":0},
+ {"address":"0x1002","class":"steam_app_570","pid":1002,"contentType":"none","mapped":true,"hidden":false,"workspace":{"id":1,"name":"1"},"monitor":0},
+ {"address":"0x1003","focusHistoryID":1,"class":"vesktop","pid":1003,"contentType":"none","mapped":true,"hidden":false,"workspace":{"id":3,"name":"3"},"monitor":2},
+ {"address":"0x1004","class":"ghost","pid":1004,"contentType":"none","mapped":false,"hidden":false,"workspace":{"id":2,"name":"2"},"monitor":1}
+]

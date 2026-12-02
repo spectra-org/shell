@@ -1,0 +1,3 @@
+singleton Picker Picker.qml
+singleton PickerLink PickerLink.qml
+singleton ClaimLink ClaimLink.qml

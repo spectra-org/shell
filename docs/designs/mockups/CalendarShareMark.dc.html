@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar share mark: SM1 to SM6</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.desk{border-radius:17px;padding:32px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),radial-gradient(circle at 60% 40%,rgba(139,213,202,.08),transparent 40%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.row{display:flex;gap:40px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:8px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5}
+.sz{margin:0;font:400 12px/1.4 Rubik,sans-serif;color:#6e738d}
+.sz b{font-weight:500;color:#a5adcb}
+.card{background:#1e2030;border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(24,25,38,.55);font-family:Rubik,sans-serif;color:#cad3f5}
+.hdr{display:flex;align-items:center;gap:8px;min-height:32px}
+.mon{flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.mon small{font:400 13px Rubik,sans-serif;color:#6e738d;margin-left:6px}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ib .ms{font-size:20px;color:#cad3f5}
+.tb{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none}
+.tb .ms{font-size:16px;color:#8aadf4}
+.seg{display:flex;background:#363a4f;border-radius:1000px;padding:4px;gap:4px}
+.seg>span{flex:1;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg>span>.ms{font-size:16px;color:#a5adcb}
+.seg>.on{background:#8aadf4;color:#181926}
+.seg>.on>.ms{color:#181926}
+.seg.hd{width:280px;flex:none}
+.wk{display:grid;grid-template-columns:repeat(7,1fr)}
+.wk>span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:38px}
+.c{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:3px}
+.n{width:26px;height:26px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.out .n{color:#6e738d}
+.out .dots{opacity:.45}
+.today .n{background:#8aadf4;color:#181926;font-weight:500}
+.dots{display:flex;gap:3px;height:5px;align-items:center}
+.d{width:5px;height:5px;border-radius:1000px;display:block}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}.s{background:#91d7e3}
+.more{font:500 9px Rubik,sans-serif;color:#a5adcb;line-height:5px}
+.span{align-self:stretch;height:4px;background:#f5a97f;display:block}
+.sl{margin-left:14px;border-radius:2px 0 0 2px}
+.sr{margin-right:14px;border-radius:0 2px 2px 0}
+.foot{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.foot>.ms{font-size:14px;color:#6e738d}
+.foot>.gap{flex:1}
+.dayh{display:flex;align-items:baseline;gap:8px}
+.dayh>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.dayh>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.list{display:flex;flex-direction:column;gap:4px}
+.allday{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:12px;font:500 12px Rubik,sans-serif}
+.allday>.ms{font-size:16px}
+.allday>em{font-style:normal;font-weight:400;margin-left:auto;font-size:11px;opacity:.8}
+.adm{background:rgba(198,160,246,.16);color:#c6a0f6}
+.adp{background:rgba(245,169,127,.16);color:#f5a97f}
+.ev{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 6px;border-radius:12px;background:#363a4f}
+.ev>.bar{width:4px;height:26px;border-radius:2px;display:block}
+.tm{width:38px;display:flex;flex-direction:column;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.tm>i{font-style:normal;font-weight:400;font-size:11px;color:#6e738d}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tt{font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.tt>.ms{font-size:13px;color:#a5adcb}
+.sub{font:400 11px Rubik,sans-serif;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.past{opacity:.45}
+.now{display:flex;align-items:center;gap:6px;height:12px;font:500 10px Rubik,sans-serif;color:#ed8796}
+.now>.ln{flex:1;height:2px;background:#ed8796;border-radius:1px;display:block}
+.now>.dt{width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.wh{display:grid;grid-template-columns:44px repeat(7,97px)}
+.wh>.h{display:flex;flex-direction:column;align-items:center;gap:2px;height:40px}
+.wh>.h>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.wh>.h>b{width:22px;height:22px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.wh>.h.t>b{background:#8aadf4;color:#181926}
+.wh>.h.t>span{color:#8aadf4}
+.adrow{display:grid;grid-template-columns:44px repeat(7,97px);height:26px;align-items:center;border-bottom:1px solid #363a4f}
+.adrow>.cap{font:400 10px Rubik,sans-serif;color:#6e738d}
+.chip{margin:0 2px;height:20px;border-radius:6px;padding:0 6px;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#181926;white-space:nowrap;overflow:hidden}
+.chip>.ms{font-size:13px;color:#181926}
+.scroll{position:relative;height:312px;overflow:hidden}
+.hl{position:absolute;left:44px;right:0;height:1px;background:#363a4f;display:block}
+.hlab{position:absolute;left:0;width:36px;text-align:right;font:400 10px Rubik,sans-serif;color:#6e738d;margin-top:-6px}
+.vl{position:absolute;top:0;bottom:0;width:1px;background:rgba(54,58,79,.6);display:block}
+.blk{position:absolute;border-radius:6px;padding:3px 6px;box-sizing:border-box;overflow:hidden;font:500 11px/1.25 Rubik,sans-serif;color:#181926;display:flex;flex-direction:column;border:1px solid #1e2030;white-space:nowrap}
+.blk>i{font-style:normal;font-weight:400;font-size:10px;opacity:.8}
+.blk .ms{font-size:12px;color:#181926}
+.bg{background:#a6da95}.bp{background:#f5a97f}.bm{background:#c6a0f6}
+.nowl{position:absolute;left:44px;right:0;height:1px;background:rgba(237,135,150,.35);display:block}
+.nowt{position:absolute;height:2px;background:#ed8796;display:block}
+.nowd{position:absolute;width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.thumb{position:absolute;right:0;width:3px;border-radius:2px;background:#494d64;display:block}
+.grp{display:flex;flex-direction:column;gap:4px}
+.gh{display:flex;align-items:baseline;gap:6px;padding:4px 2px 2px}
+.gh>b{font:500 12px Rubik,sans-serif;color:#cad3f5}
+.gh>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.gh.t>b{color:#8aadf4}
+.ar{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:12px;background:#363a4f}
+.ar>.tm2{width:38px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.ar>.tt{flex:1;font-size:13px}
+.ar>.d{width:8px;height:8px}
+.ar>.in{font:400 11px Rubik,sans-serif;color:#8aadf4}
+.earlier{display:flex;align-items:center;gap:4px;height:22px;padding:0 10px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.earlier>.ms{font-size:14px;color:#6e738d}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 8px;border-radius:17px}
+.sd>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.sd>b{width:30px;height:30px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 14px Rubik,sans-serif;color:#cad3f5}
+.sd.t{background:#363a4f}
+.sd.t>span{color:#8aadf4}
+.sd.t>b{background:#8aadf4;color:#181926}
+.sd.pastd>b{color:#6e738d}
+.sd.pastd>.dots{opacity:.45}
+.stage{position:relative}
+.ghost{position:absolute;left:0;top:0;width:340px;height:440px;border:2px dashed rgba(138,173,244,.55);border-radius:25px;box-sizing:border-box;display:block}
+.growtag{position:absolute;left:300px;top:196px;display:flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 6px;border-radius:1000px;background:#8aadf4;font:500 11px Rubik,sans-serif;color:#181926}
+.growtag>.ms{font-size:18px;color:#181926}
+.anchor{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:1000px;background:#8aadf4;box-shadow:0 0 0 3px rgba(138,173,244,.3);display:block}
+.flow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:56px;align-self:center}
+.flow>.ms{font-size:32px;color:#8aadf4}
+.flow>span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center}
+.notebox{width:460px;box-sizing:border-box;padding:20px;border-radius:17px;background:rgba(30,32,48,.7);display:flex;flex-direction:column;gap:10px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.notebox>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.notebox>p{margin:0}
+.notebox code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.tbl{display:grid;grid-template-columns:40px 70px 1fr;gap:6px 12px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.tbl>b{font-weight:500;color:#cad3f5}
+.off>.ms{color:#eed49f}
+.chips{display:flex;align-items:center;gap:4px}
+.chips>.gap{flex:1}
+.chips>.ms{font-size:14px;color:#6e738d}
+.cc{height:24px;padding:0 8px 0 6px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:5px;font:500 11px Rubik,sans-serif;color:#cad3f5;flex:none}
+.cc>.dt{width:8px;height:8px;border-radius:1000px;display:block}
+.cc.hid{background:transparent;box-shadow:inset 0 0 0 1px #494d64;color:#6e738d}
+.cc.hid>.dt{background:transparent;opacity:.7}
+.ib.act{background:#8aadf4}
+.ib.act>.ms{color:#181926}
+.stage{position:relative}
+.menu{position:absolute;width:268px;background:#1e2030;border-radius:17px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;box-shadow:0 14px 36px rgba(24,25,38,.7);border:1px solid #363a4f}
+.menu>.acct{display:flex;align-items:baseline;gap:6px;padding:6px 6px 2px}
+.menu>.acct>b{font:500 12px Rubik,sans-serif;color:#cad3f5}
+.menu>.acct>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.mr{display:flex;align-items:center;gap:10px;height:34px;padding:0 6px 0 8px;border-radius:12px}
+.mr>.dt{width:10px;height:10px;border-radius:1000px;display:block;flex:none}
+.mr>.nm{flex:1;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.mr>.ct{font:400 11px Rubik,sans-serif;color:#6e738d}
+.mr.hid>.nm{color:#6e738d}
+.mr.hid>.dt{background:transparent;opacity:.7}
+.sw{position:relative;width:36px;height:20px;border-radius:1000px;background:#8aadf4;display:block;flex:none}
+.sw>i{position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:1000px;background:#181926;display:block}
+.sw.off{background:#494d64}
+.sw.off>i{left:3px;right:auto;background:#a5adcb}
+.menu>.mfoot{display:flex;align-items:center;gap:6px;padding:8px 6px 2px;border-top:1px solid #363a4f;margin-top:4px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.menu>.mfoot>.ms{font-size:14px;color:#6e738d}
+.side{width:156px;flex:none;display:flex;flex-direction:column;gap:2px;padding-right:12px;border-right:1px solid #363a4f}
+.side>.sh{font:500 11px Rubik,sans-serif;color:#6e738d;padding:6px 4px 4px;text-transform:uppercase;letter-spacing:.06em}
+.side>.sa{font:400 11px Rubik,sans-serif;color:#6e738d;padding:8px 4px 2px}
+.ck{display:flex;align-items:center;gap:8px;height:30px;padding:0 6px;border-radius:10px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.ck>.bx{width:16px;height:16px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none}
+.ck>.bx>.ms{font-size:14px;color:#181926}
+.ck.hid{color:#6e738d}
+.ck.hid>.bx{background:transparent}
+.pop{position:absolute;width:300px;background:#1e2030;border-radius:17px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 36px rgba(24,25,38,.7);border:1px solid #363a4f}
+.pop>.arrow{position:absolute;top:-7px;left:40px;width:12px;height:12px;background:#1e2030;border-left:1px solid #363a4f;border-top:1px solid #363a4f;transform:rotate(45deg);display:block}
+.pr{display:flex;gap:12px;align-items:flex-start;font:400 13px/1.4 Rubik,sans-serif;color:#cad3f5}
+.pr>.ms{font-size:18px;color:#a5adcb;margin-top:1px}
+.pr small{display:block;font-size:11px;color:#6e738d}
+.pact{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;align-self:flex-start}
+.pact>.ms{font-size:16px;color:#f5a97f}
+.hint{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.hint>.ms{font-size:14px;color:#6e738d}
+.showb{height:22px;padding:0 8px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#cad3f5}
+.showb>.ms{font-size:14px;color:#8aadf4}
+.rec{width:460px;box-sizing:border-box;padding:20px;border-radius:17px;background:rgba(30,32,48,.7);display:flex;flex-direction:column;gap:10px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.rec>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.rec>p{margin:0}
+.rec code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.scrn{position:relative;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #363a4f;background:radial-gradient(circle at 20% 30%,rgba(198,160,246,.22),transparent 45%),radial-gradient(circle at 70% 85%,rgba(138,173,244,.18),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.scrn>.win{position:absolute;box-sizing:border-box;border-radius:10px;border:2px solid #494d64;background:#24273a;display:block}
+.dock{position:absolute;right:0;top:0;bottom:0;width:480px;background:#1e2030;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px;font-family:Rubik,sans-serif;color:#cad3f5}
+.dfil{position:absolute;width:25px;height:25px;display:block}
+.dfil.t{top:0;background:radial-gradient(circle at 0 100%,transparent 25px,#1e2030 25.5px)}
+.dfil.b{bottom:0;background:radial-gradient(circle at 0 0,transparent 25px,#1e2030 25.5px)}
+.dsep{height:1px;background:#363a4f;display:block;margin:12px 0;flex:none}
+.cap2{display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.cap2>.ms{font-size:16px;color:#a5adcb}
+.dim{opacity:.35}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.recb{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:middle}
+.recb>.ms{font-size:14px;color:#181926}
+.cnt{height:32px;padding:0 10px 0 8px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none}
+.cnt>.ms{font-size:18px;color:#cad3f5}
+.cnt.act{background:#8aadf4;color:#181926}
+.cnt.act>.ms{color:#181926}
+.cnt>em{font-style:normal;font-weight:400;color:#a5adcb}
+.cnt.act>em{color:#181926;opacity:.75}
+.sheet{background:#24273a;border-radius:17px;border:1px solid #363a4f;padding:8px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 30px rgba(24,25,38,.55)}
+.shh{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px}
+.shh>b{flex:1;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.tbtn{height:26px;padding:0 10px;border-radius:1000px;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#8aadf4}
+.tbtn>.ms{font-size:15px;color:#8aadf4}
+.tbtn.fill{background:#8aadf4;color:#181926}
+.tbtn.fill>.ms{color:#181926}
+.tbtn.ton{background:#363a4f;color:#cad3f5}
+.tbtn.ton>.ms{color:#cad3f5}
+.tbtn.red{color:#ed8796}.tbtn.red>.ms{color:#ed8796}
+.acc{display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.acc>b{font-weight:500;color:#a5adcb}
+.acc>.ms{font-size:14px;color:#6e738d}
+.crow{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 10px;border-radius:12px}
+.crow.hov{background:rgba(202,211,245,.08)}
+.crow>.sq{width:14px;height:14px;border-radius:4px;display:block;flex:none}
+.crow>.nt{flex:1;min-width:0;display:flex;flex-direction:column}
+.crow>.nt>b{font:500 13px Rubik,sans-serif;color:#cad3f5;display:flex;align-items:center;gap:4px}
+.crow>.nt>b>.ms{font-size:13px;color:#6e738d}
+.crow>.nt>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.crow.hid>.nt>b{color:#6e738d}
+.crow.hid>.sq{background:transparent !important}
+.shf{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;border-top:1px solid #363a4f;margin-top:4px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.shf>.ms{font-size:14px;color:#6e738d}
+.ctx{position:absolute;width:176px;background:#1e2030;border:1px solid #363a4f;border-radius:12px;padding:4px;box-shadow:0 12px 30px rgba(24,25,38,.7);display:flex;flex-direction:column}
+.ctx>span{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:8px;font:400 12px Rubik,sans-serif;color:#cad3f5}
+.ctx>span>.ms{font-size:16px;color:#a5adcb}
+.ctx>span.h{background:rgba(202,211,245,.08)}
+.hdots{display:flex;align-items:center;gap:2px}
+.hd{width:24px;height:24px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.hd>i{width:10px;height:10px;border-radius:1000px;display:block}
+.hd.hov{background:rgba(202,211,245,.1)}
+.tip{position:absolute;padding:6px 10px;border-radius:8px;background:#363a4f;font:400 11px/1.4 Rubik,sans-serif;color:#cad3f5;white-space:nowrap;box-shadow:0 8px 20px rgba(24,25,38,.6)}
+.tip>b{font-weight:500}
+.tip>span{color:#a5adcb}
+.mini{display:flex;flex-direction:column;gap:6px}
+.mini>.c2{background:#1e2030;border-radius:17px;padding:12px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(24,25,38,.55)}
+.mini>.c2>.mon{font-size:15px}
+.focus{display:flex;gap:6px;align-items:center}
+.fc{height:28px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.fc>.ms{font-size:16px;color:#a5adcb}
+.fc.on{background:#8aadf4;color:#181926}
+.fc.on>.ms{color:#181926}
+.fc>.dd{display:flex;gap:2px}
+.fc>.dd>i{width:6px;height:6px;border-radius:1000px;display:block}
+.drawer{position:absolute;top:0;bottom:0;background:#1e2030;box-sizing:border-box;padding:24px 12px 24px 16px;display:flex;flex-direction:column;gap:2px;font-family:Rubik,sans-serif}
+.shade{position:absolute;inset:0;background:rgba(24,25,38,.5);border-radius:inherit;display:block}
+.flip{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.flip>.ms{font-size:28px;color:#8aadf4}
+.sel{height:32px;padding:0 10px 0 12px;border-radius:12px;background:#363a4f;display:flex;align-items:center;gap:8px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.sel>.ms{font-size:18px;color:#a5adcb;margin-left:auto}
+.sel>i{width:10px;height:10px;border-radius:1000px;display:block}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>label{font:400 11px Rubik,sans-serif;color:#6e738d}
+.inp{height:36px;padding:0 12px;border-radius:12px;background:#363a4f;display:flex;align-items:center;gap:8px;font:400 13px Rubik,sans-serif;color:#cad3f5;box-sizing:border-box}
+.inp>.ms{font-size:18px;color:#a5adcb}
+.inp.foc{box-shadow:inset 0 0 0 2px #8aadf4}
+.inp>.ph{color:#6e738d}
+.inp>.car{width:2px;height:18px;background:#8aadf4;display:block;margin-left:-6px}
+.tok{color:#8aadf4;border-bottom:1.5px solid #8aadf4}
+
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pc{height:26px;padding:0 10px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:5px;font:500 11px Rubik,sans-serif;color:#cad3f5}
+.pc>.ms{font-size:14px;color:#a5adcb}
+.pc>i{width:8px;height:8px;border-radius:1000px;display:block}
+.ghostev{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 6px;border-radius:12px;border:1.5px dashed #a6da95;background:rgba(166,218,149,.08);box-sizing:border-box}
+.ghostev>.bar{width:4px;height:26px;border-radius:2px;display:block;background:#a6da95}
+.snack{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border-radius:12px;background:#cad3f5;color:#181926;font:400 12px Rubik,sans-serif;box-shadow:0 10px 24px rgba(24,25,38,.6)}
+.snack>b{font-weight:500}
+.snack>.gap{flex:1}
+.snack>.ub{height:28px;padding:0 10px;border-radius:1000px;font:500 12px Rubik,sans-serif;color:#1e66f5;display:flex;align-items:center}
+.ring{width:18px;height:18px;border-radius:1000px;background:conic-gradient(#181926 0 62%,rgba(24,25,38,.2) 62% 100%);-webkit-mask:radial-gradient(circle,transparent 6px,#000 6.5px);mask:radial-gradient(circle,transparent 6px,#000 6.5px);display:block}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font:400 12px/1.45 Rubik,sans-serif}
+.banner>.ms{font-size:18px}
+.banner.info{background:rgba(138,173,244,.12);color:#cad3f5}.banner.info>.ms{color:#8aadf4}
+.banner.warn{background:rgba(238,212,159,.12);color:#cad3f5}.banner.warn>.ms{color:#eed49f}
+.banner b{font-weight:500}
+.acts{display:flex;gap:6px;align-items:center}
+.acts>.gap{flex:1}
+.iconb{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.iconb>.ms{font-size:18px;color:#cad3f5}
+.iconb.red>.ms{color:#ed8796}
+.wg{position:relative}
+.wgcol{position:absolute;top:0;bottom:0;width:1px;background:rgba(54,58,79,.6);display:block}
+.sel3{position:absolute;border-radius:6px;background:rgba(166,218,149,.22);border:1.5px dashed #a6da95;box-sizing:border-box;padding:3px 5px;font:500 10px/1.3 Rubik,sans-serif;color:#a6da95}
+.handle{position:absolute;left:50%;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:#a6da95;display:block}
+.cursor{position:absolute;font-size:20px;color:#cad3f5;text-shadow:0 1px 3px #181926}
+.ro{display:inline-flex;align-items:center;gap:3px;font:400 10px Rubik,sans-serif;color:#6e738d}
+.ro>.ms{font-size:12px;color:#6e738d}
+/* share mark board (070) */
+.vh{display:flex;flex-direction:column;gap:4px}
+.srow{display:flex;gap:24px;align-items:flex-start}
+.spc{display:flex;flex-direction:column;gap:6px;flex:none}
+.spc>.cap{font:500 11px Rubik,sans-serif;color:#6e738d}
+.sc{background:#1e2030;border-radius:17px;padding:10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(24,25,38,.45);box-sizing:border-box}
+.mk{color:#a5adcb}
+.tt>.t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ar>.ad{font:400 11px Rubik,sans-serif;color:#6e738d}
+.ar>.ms,.ev>.ms{font-size:14px;color:#a5adcb;flex:none}
+.ar>.slot{width:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ar>.slot>.ms{font-size:14px}
+.ev>.slot{width:16px;align-self:stretch;display:flex;align-items:center;justify-content:center;flex:none}
+.ev>.slot>.ms{font-size:16px}
+.sub>.ms{font-size:12px;color:#6e738d;vertical-align:-2px;margin-right:2px}
+.tm.w{width:56px}.tm2.w{width:56px !important}
+.tm>i>.ms,.tm2>.ms{font-size:12px;color:#a5adcb;vertical-align:-2px;margin-left:3px}
+.wkb{position:relative;width:250px;height:236px}
+.wkb>.ch{position:absolute;top:0;font:400 10px Rubik,sans-serif;color:#6e738d}
+.wkb>.hl2{position:absolute;left:32px;right:0;height:1px;background:#363a4f;display:block}
+.wkb>.hla{position:absolute;left:0;width:28px;text-align:right;font:400 10px Rubik,sans-serif;color:#6e738d;margin-top:-6px}
+.achip{position:absolute;height:20px;border-radius:6px;padding:0 6px;display:flex;align-items:center;gap:3px;font:500 11px Rubik,sans-serif;color:#181926;white-space:nowrap;overflow:visible;box-sizing:border-box}
+.achip>.t,.blk .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.achip>.ms{font-size:12px;color:#181926;flex:none}
+.blk>.l1{display:flex;align-items:center;gap:3px;min-width:0}
+.blk>.l1>.ms{flex:none}
+.blk{overflow:visible}
+.cut{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none}
+.mgr{display:grid;grid-template-columns:repeat(3,86px);gap:0 3px}
+.mc{display:flex;flex-direction:column;gap:2px}
+.mc>.n2{height:20px;display:flex;align-items:center;justify-content:center;font:400 12px Rubik,sans-serif;color:#cad3f5}
+.mc>.n2.t>b{width:22px;height:20px;border-radius:1000px;background:#8aadf4;color:#181926;font-weight:500;display:flex;align-items:center;justify-content:center}
+.mb{position:relative;height:16px;border-radius:4px;padding:0 4px;display:flex;align-items:center;gap:2px;font:500 10px Rubik,sans-serif;white-space:nowrap;box-sizing:border-box}
+.mb>.t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mb>.ms{font-size:11px;flex:none}
+.mbg{background:rgba(166,218,149,.2);color:#a6da95}.mbp{background:rgba(245,169,127,.2);color:#f5a97f}.mbm{background:rgba(198,160,246,.22);color:#c6a0f6}
+.mbm>.ms{color:#c6a0f6}.mbp>.ms{color:#f5a97f}
+.crow>.ms.sqg{font-size:16px;width:16px;flex:none}
+.crow>.nt>span>.ms{font-size:12px;color:#6e738d;vertical-align:-2px;margin-right:2px}
+.crow>.ms.end{font-size:14px;color:#a5adcb}
+.lg{display:flex;gap:6px;flex-wrap:nowrap}
+.lc{position:relative;height:26px;padding:0 10px 0 8px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.lc>.d{width:8px;height:8px}
+.lc>.ms{font-size:14px;color:#a5adcb}
+.pbox{border:1px solid #363a4f;border-radius:17px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:#1e2030;box-shadow:0 14px 36px rgba(24,25,38,.6)}
+.pt{display:flex;align-items:center;gap:10px;font:500 15px Rubik,sans-serif;color:#cad3f5}
+.pt>i{width:12px;height:12px;border-radius:4px;display:block}
+.pli{display:flex;gap:12px;align-items:flex-start}
+.pli>.ms{font-size:20px;color:#a5adcb;width:20px;flex:none}
+.pli>.sqc{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.pli>.sqc>i{width:12px;height:12px;border-radius:4px;display:block}
+.pli>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pli>div>b{font:400 13px Rubik,sans-serif;color:#cad3f5;display:flex;align-items:center;gap:4px}
+.pli>div>b>.ms{font-size:14px;color:#a5adcb}
+.pli>div>b>.r{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;color:#a5adcb}
+.pli>div>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.pli>div>span>.ms{font-size:12px;vertical-align:-2px;margin-right:2px}
+.dw{position:relative;width:8px;height:8px;flex:none;margin-right:4px}
+.dw>.d{width:8px;height:8px}
+.bdg{position:absolute;width:13px;height:13px;border-radius:1000px;display:flex;align-items:center;justify-content:center;background:#494d64}
+.bdg>.ms{font-size:9px;color:#cad3f5}
+.bdg.cm{background:#c6a0f6}.bdg.cp{background:#f5a97f}
+.bdg.cm>.ms,.bdg.cp>.ms{color:#181926}
+.bdg.rg{box-shadow:0 0 0 2px #1e2030}
+.bdg.rg2{box-shadow:0 0 0 2px #363a4f}
+.bw{position:relative;flex:none}
+.legendk{display:flex;gap:16px;flex-wrap:wrap;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.legendk>span{display:flex;align-items:center;gap:6px}
+.legendk .ms{font-size:16px;color:#cad3f5}
+.slot>.bar,.bw>.bar{width:4px;height:26px;border-radius:2px;display:block}
+.bw>.sq{width:14px;height:14px;border-radius:4px;display:block}
+.bw>.d{width:8px;height:8px}
+.dimk{color:#6e738d !important}
+</style>
+</helmet>
+<div style="width:1440px;height:4160px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Calendar share mark: SM1 to SM6, where the share symbol sits</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">070 is built with the mark right after the title (SM1); it crowds the title and shortens it. Each variant below is shown in the same eight places. Friday 20 November 2026, 13:40. <span style="color:#c6a0f6">Family</span> is Anna's calendar (shared with you), <span style="color:#f5a97f">Work</span> is yours (shared with 3), <span style="color:#a6da95">Personal</span> and <span style="color:#91d7e3">Holidays</span> are not shared. Real scale; rows at the S width (340 px card; M and L only make them longer), week columns at L (126 px) and M (64 px).</p>
+<div class="legendk"><span><span class="ms">group</span>group: shared with you (someone else owns it)</span><span><span class="ms">share</span>share: shared by you (sharees or a public link)</span><span>none while busy (P1) or with shared_mark = false</span></div>
+</div>
+<div class="desk" style="gap:16px">
+<div class="vh">
+<p class="lab"><b>SM1 · After the title</b> · as built (070), for reference</p>
+<p class="vnote">The glyph follows the title text in rows, blocks of 80 px and wider, all-day chips and month bars where the whole title still fits; after the name in the sheet; between dot and name in the legend; it replaces the calendar icon in the popover.</p>
+<p class="flaw"><b>Flaws:</b> sits in the title, so a long title loses ~18 px and the glyph jumps around with the title length; reads as part of the name ("Design review share"); comes and goes in month bars and narrow blocks by width, so the same event shows it in one place and not another.</p>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">agenda</span><div class="sc">
+<div class="ar"><i class="d m"></i><span class="tt"><span class="t">Mum's birthday</span><span class="ms">group</span></span><span class="ad">all day</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">14:00</span><span class="tt"><span class="t">Design review</span><span class="ms">share</span></span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">16:00</span><span class="tt"><span class="t">Christmas market with the cousins</span><span class="ms">group</span></span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">19:00</span><span class="tt"><span class="t">Climbing</span></span></div>
+</div></div>
+<div class="spc" style="width:330px"><span class="cap">day list · MO3</span><div class="sc">
+<div class="ev"><i class="bar p"></i><span class="tm">14:00<i>15:00</i></span><span class="tx"><span class="tt"><span class="t">Design review</span><span class="ms">share</span></span><span class="sub">Work · video call</span></span></div>
+<div class="ev"><i class="bar m"></i><span class="tm">16:00<i>19:00</i></span><span class="tx"><span class="tt"><span class="t">Christmas market with the cousins</span><span class="ms">group</span></span><span class="sub">Family · Spittelberg</span></span></div>
+<div class="ev"><i class="bar g"></i><span class="tm">19:00<i>21:00</i></span><span class="tx"><span class="tt"><span class="t">Climbing</span></span><span class="sub">Personal</span></span></div>
+</div></div>
+<div class="spc" style="width:250px"><span class="cap">week · all-day chip and blocks</span><div class="sc" style="padding:8px"><div class="wkb">
+<span class="ch" style="left:36px">L · 126 px</span><span class="ch" style="left:170px">M · 64 px</span>
+<i class="hl2" style="top:44px"></i><span class="hla" style="top:44px">14:00</span>
+<i class="hl2" style="top:92px"></i><span class="hla" style="top:92px">15:00</span>
+<i class="hl2" style="top:140px"></i><span class="hla" style="top:140px">16:00</span>
+<i class="hl2" style="top:188px"></i><span class="hla" style="top:188px">17:00</span>
+<span class="achip bm" style="left:36px;top:16px;width:126px"><span class="t">Mum's birthday</span><span class="ms">group</span></span>
+<span class="achip bm" style="left:170px;top:16px;width:64px"><span class="t">Mum's birthday</span></span>
+<div class="blk bp" style="left:36px;top:45px;width:126px;height:47px"><span class="l1"><span class="t">Design review</span><span class="ms">share</span></span><i>14:00 – 15:00</i></div>
+<div class="blk bp" style="left:170px;top:45px;width:64px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00</i></div>
+<div class="blk bm cut" style="left:36px;top:141px;width:126px;height:95px"><span class="l1"><span class="t">Christmas market</span><span class="ms">group</span></span><i>16:00 – 19:00</i></div>
+<div class="blk bm cut" style="left:170px;top:141px;width:64px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00</i></div>
+</div></div></div>
+<div class="spc" style="width:264px"><span class="cap">month bars · MO1 (L, 86 px cells)</span><div class="sc" style="padding:8px 0"><div class="mgr">
+<div class="mc"><span class="n2">19</span><span class="mb mbp"><span class="t">Vendor call</span><span class="ms">share</span></span><span class="mb mbg"><span class="t">Climbing</span></span></div>
+<div class="mc"><span class="n2 t"><b>20</b></span><span class="mb mbm"><span class="t">Mum's birthday</span></span><span class="mb mbp"><span class="t">Design review</span></span></div>
+<div class="mc"><span class="n2">21</span><span class="mb mbm"><span class="t">Kids' party</span><span class="ms">group</span></span><span class="mb mbg"><span class="t">Hike</span></span></div>
+</div></div></div>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">calendars sheet · CT5</span><div class="sheet">
+<div class="crow"><i class="sq" style="background:#a6da95"></i><span class="nt"><b>Personal</b><span>10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#f5a97f"></i><span class="nt"><b>Work<span class="ms">share</span></b><span>shared with 3 · 10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#c6a0f6"></i><span class="nt"><b>Family<span class="ms">group</span></b><span>shared by Anna · 7 this month</span></span><i class="sw"><i></i></i></div>
+</div></div>
+<div class="spc" style="width:400px"><span class="cap">legend chips · CT1 footer</span><div class="sc"><div class="lg">
+<span class="lc"><i class="d g"></i>Personal</span><span class="lc"><i class="d p"></i><span class="ms">share</span>Work</span><span class="lc"><i class="d m"></i><span class="ms">group</span>Family</span><span class="lc"><i class="d s"></i>Holidays</span>
+</div></div></div>
+<div class="spc" style="width:330px"><span class="cap">event popover · calendar line</span><div class="pbox">
+<div class="pt"><i style="background:#c6a0f6"></i>Christmas market</div>
+<div class="pli"><span class="ms">schedule</span><div><b>Friday 20 November, 16:00 – 19:00</b><span>in 2 h 20 min · 3 h long</span></div></div>
+<div class="pli"><span class="ms">group</span><div><b>Family · shared by Anna</b><span>cloud</span></div></div>
+</div></div>
+</div>
+</div>
+<div class="desk" style="gap:16px">
+<div class="vh">
+<p class="lab"><b>SM2 · The glyph is the colour marker</b> · dot, stripe and swatch become the glyph in the calendar colour</p>
+<p class="vnote">Where a calendar has a colour marker (agenda dot, day-list stripe, sheet swatch, legend dot, popover icon) a shared calendar shows the glyph there instead, in its colour. Titles stay clean in lists. Blocks, chips and bars have no marker, so the glyph leads the title there.</p>
+<p class="flaw"><b>Flaws:</b> a thin glyph carries much less colour than a dot or stripe, so Work and Family are harder to tell apart (peach and mauve both look grey-ish at 14 px); mixed rows look uneven (dot, glyph, dot); in week, chips and bars it still costs title width, now at the front.</p>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">agenda</span><div class="sc">
+<div class="ar"><span class="slot"><span class="ms" style="color:#c6a0f6">group</span></span><span class="tt"><span class="t">Mum's birthday</span></span><span class="ad">all day</span></div>
+<div class="ar"><span class="slot"><span class="ms" style="color:#f5a97f">share</span></span><span class="tm2">14:00</span><span class="tt"><span class="t">Design review</span></span><span class="in">in 20 min</span></div>
+<div class="ar"><span class="slot"><span class="ms" style="color:#c6a0f6">group</span></span><span class="tm2">16:00</span><span class="tt"><span class="t">Christmas market with the cousins</span></span></div>
+<div class="ar"><span class="slot"><i class="d g"></i></span><span class="tm2">19:00</span><span class="tt"><span class="t">Climbing</span></span></div>
+</div></div>
+<div class="spc" style="width:330px"><span class="cap">day list · MO3</span><div class="sc">
+<div class="ev"><span class="slot"><span class="ms" style="color:#f5a97f">share</span></span><span class="tm">14:00<i>15:00</i></span><span class="tx"><span class="tt"><span class="t">Design review</span></span><span class="sub">Work · video call</span></span></div>
+<div class="ev"><span class="slot"><span class="ms" style="color:#c6a0f6">group</span></span><span class="tm">16:00<i>19:00</i></span><span class="tx"><span class="tt"><span class="t">Christmas market with the cousins</span></span><span class="sub">Family · Spittelberg</span></span></div>
+<div class="ev"><span class="slot"><i class="bar g"></i></span><span class="tm">19:00<i>21:00</i></span><span class="tx"><span class="tt"><span class="t">Climbing</span></span><span class="sub">Personal</span></span></div>
+</div></div>
+<div class="spc" style="width:250px"><span class="cap">week · all-day chip and blocks</span><div class="sc" style="padding:8px"><div class="wkb">
+<span class="ch" style="left:36px">L · 126 px</span><span class="ch" style="left:170px">M · 64 px</span>
+<i class="hl2" style="top:44px"></i><span class="hla" style="top:44px">14:00</span>
+<i class="hl2" style="top:92px"></i><span class="hla" style="top:92px">15:00</span>
+<i class="hl2" style="top:140px"></i><span class="hla" style="top:140px">16:00</span>
+<i class="hl2" style="top:188px"></i><span class="hla" style="top:188px">17:00</span>
+<span class="achip bm" style="left:36px;top:16px;width:126px"><span class="ms">group</span><span class="t">Mum's birthday</span></span>
+<span class="achip bm" style="left:170px;top:16px;width:64px"><span class="t">Mum's birthday</span></span>
+<div class="blk bp" style="left:36px;top:45px;width:126px;height:47px"><span class="l1"><span class="ms">share</span><span class="t">Design review</span></span><i>14:00 – 15:00</i></div>
+<div class="blk bp" style="left:170px;top:45px;width:64px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00</i></div>
+<div class="blk bm cut" style="left:36px;top:141px;width:126px;height:95px"><span class="l1"><span class="ms">group</span><span class="t">Christmas market</span></span><i>16:00 – 19:00</i></div>
+<div class="blk bm cut" style="left:170px;top:141px;width:64px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00</i></div>
+</div></div></div>
+<div class="spc" style="width:264px"><span class="cap">month bars · MO1 (L, 86 px cells)</span><div class="sc" style="padding:8px 0"><div class="mgr">
+<div class="mc"><span class="n2">19</span><span class="mb mbp"><span class="ms">share</span><span class="t">Vendor call</span></span><span class="mb mbg"><span class="t">Climbing</span></span></div>
+<div class="mc"><span class="n2 t"><b>20</b></span><span class="mb mbm"><span class="ms">group</span><span class="t">Mum's birthday</span></span><span class="mb mbp"><span class="ms">share</span><span class="t">Design review</span></span></div>
+<div class="mc"><span class="n2">21</span><span class="mb mbm"><span class="ms">group</span><span class="t">Kids' party</span></span><span class="mb mbg"><span class="t">Hike</span></span></div>
+</div></div></div>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">calendars sheet · CT5</span><div class="sheet">
+<div class="crow"><i class="sq" style="background:#a6da95"></i><span class="nt"><b>Personal</b><span>10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><span class="ms sqg" style="color:#f5a97f">share</span><span class="nt"><b>Work</b><span>shared with 3 · 10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><span class="ms sqg" style="color:#c6a0f6">group</span><span class="nt"><b>Family</b><span>shared by Anna · 7 this month</span></span><i class="sw"><i></i></i></div>
+</div></div>
+<div class="spc" style="width:400px"><span class="cap">legend chips · CT1 footer</span><div class="sc"><div class="lg">
+<span class="lc"><i class="d g"></i>Personal</span><span class="lc"><span class="ms" style="color:#f5a97f">share</span>Work</span><span class="lc"><span class="ms" style="color:#c6a0f6">group</span>Family</span><span class="lc"><i class="d s"></i>Holidays</span>
+</div></div></div>
+<div class="spc" style="width:330px"><span class="cap">event popover · calendar line</span><div class="pbox">
+<div class="pt"><i style="background:#c6a0f6"></i>Christmas market</div>
+<div class="pli"><span class="ms">schedule</span><div><b>Friday 20 November, 16:00 – 19:00</b><span>in 2 h 20 min · 3 h long</span></div></div>
+<div class="pli"><span class="ms" style="color:#c6a0f6">group</span><div><b>Family · shared by Anna</b><span>cloud</span></div></div>
+</div></div>
+</div>
+</div>
+<div class="desk" style="gap:16px">
+<div class="vh">
+<p class="lab"><b>SM3 · At the row's end</b> · a fixed end column, after "in 20 min" / "all day"</p>
+<p class="vnote">Titles start and end clean; the glyph lines up in one column at the right edge of rows (the column only exists in a list that has a shared row), top-right corner of week blocks and chips, right end of month bars. The sheet puts it before the switch, the legend after the name, the popover at the end of the calendar line with the owner.</p>
+<p class="flaw"><b>Flaws:</b> on an M row (508 px) the glyph sits up to ~350 px from a short title, so it reads as a status of the row (like "in 20 min") more than of the calendar; it still takes width in blocks and bars (end instead of middle; bars truncate "Mum's birthd…" to make room); the corner in a 1 h block collides with a long title.</p>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">agenda</span><div class="sc">
+<div class="ar"><i class="d m"></i><span class="tt"><span class="t">Mum's birthday</span></span><span class="ad">all day</span><span class="slot"><span class="ms">group</span></span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">14:00</span><span class="tt"><span class="t">Design review</span></span><span class="in">in 20 min</span><span class="slot"><span class="ms">share</span></span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">16:00</span><span class="tt"><span class="t">Christmas market with the cousins</span></span><span class="slot"><span class="ms">group</span></span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">19:00</span><span class="tt"><span class="t">Climbing</span></span><span class="slot"></span></div>
+</div></div>
+<div class="spc" style="width:330px"><span class="cap">day list · MO3</span><div class="sc">
+<div class="ev"><i class="bar p"></i><span class="tm">14:00<i>15:00</i></span><span class="tx"><span class="tt"><span class="t">Design review</span></span><span class="sub">Work · video call</span></span><span class="ms">share</span></div>
+<div class="ev"><i class="bar m"></i><span class="tm">16:00<i>19:00</i></span><span class="tx"><span class="tt"><span class="t">Christmas market with the cousins</span></span><span class="sub">Family · Spittelberg</span></span><span class="ms">group</span></div>
+<div class="ev"><i class="bar g"></i><span class="tm">19:00<i>21:00</i></span><span class="tx"><span class="tt"><span class="t">Climbing</span></span><span class="sub">Personal</span></span><span class="ms" style="visibility:hidden">group</span></div>
+</div></div>
+<div class="spc" style="width:250px"><span class="cap">week · all-day chip and blocks</span><div class="sc" style="padding:8px"><div class="wkb">
+<span class="ch" style="left:36px">L · 126 px</span><span class="ch" style="left:170px">M · 64 px</span>
+<i class="hl2" style="top:44px"></i><span class="hla" style="top:44px">14:00</span>
+<i class="hl2" style="top:92px"></i><span class="hla" style="top:92px">15:00</span>
+<i class="hl2" style="top:140px"></i><span class="hla" style="top:140px">16:00</span>
+<i class="hl2" style="top:188px"></i><span class="hla" style="top:188px">17:00</span>
+<span class="achip bm" style="left:36px;top:16px;width:126px"><span class="t">Mum's birthday</span><span class="ms" style="margin-left:auto">group</span></span>
+<span class="achip bm" style="left:170px;top:16px;width:64px"><span class="t">Mum's birthday</span></span>
+<div class="blk bp" style="left:36px;top:45px;width:126px;height:47px;padding-right:20px"><span class="l1"><span class="t">Design review</span></span><i>14:00 – 15:00</i><span class="ms" style="position:absolute;right:5px;top:4px">share</span></div>
+<div class="blk bp" style="left:170px;top:45px;width:64px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00</i></div>
+<div class="blk bm cut" style="left:36px;top:141px;width:126px;height:95px;padding-right:20px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00 – 19:00</i><span class="ms" style="position:absolute;right:5px;top:4px">group</span></div>
+<div class="blk bm cut" style="left:170px;top:141px;width:64px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00</i></div>
+</div></div></div>
+<div class="spc" style="width:264px"><span class="cap">month bars · MO1 (L, 86 px cells)</span><div class="sc" style="padding:8px 0"><div class="mgr">
+<div class="mc"><span class="n2">19</span><span class="mb mbp"><span class="t">Vendor call</span><span class="ms" style="margin-left:auto">share</span></span><span class="mb mbg"><span class="t">Climbing</span></span></div>
+<div class="mc"><span class="n2 t"><b>20</b></span><span class="mb mbm"><span class="t">Mum's birthday</span><span class="ms" style="margin-left:auto">group</span></span><span class="mb mbp"><span class="t">Design review</span><span class="ms" style="margin-left:auto">share</span></span></div>
+<div class="mc"><span class="n2">21</span><span class="mb mbm"><span class="t">Kids' party</span><span class="ms" style="margin-left:auto">group</span></span><span class="mb mbg"><span class="t">Hike</span></span></div>
+</div></div></div>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">calendars sheet · CT5</span><div class="sheet">
+<div class="crow"><i class="sq" style="background:#a6da95"></i><span class="nt"><b>Personal</b><span>10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#f5a97f"></i><span class="nt"><b>Work</b><span>shared with 3 · 10 this month</span></span><span class="ms end">share</span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#c6a0f6"></i><span class="nt"><b>Family</b><span>shared by Anna · 7 this month</span></span><span class="ms end">group</span><i class="sw"><i></i></i></div>
+</div></div>
+<div class="spc" style="width:400px"><span class="cap">legend chips · CT1 footer</span><div class="sc"><div class="lg">
+<span class="lc"><i class="d g"></i>Personal</span><span class="lc"><i class="d p"></i>Work<span class="ms">share</span></span><span class="lc"><i class="d m"></i>Family<span class="ms">group</span></span><span class="lc"><i class="d s"></i>Holidays</span>
+</div></div></div>
+<div class="spc" style="width:330px"><span class="cap">event popover · calendar line</span><div class="pbox">
+<div class="pt"><i style="background:#c6a0f6"></i>Christmas market</div>
+<div class="pli"><span class="ms">schedule</span><div><b>Friday 20 November, 16:00 – 19:00</b><span>in 2 h 20 min · 3 h long</span></div></div>
+<div class="pli"><span class="ms">calendar_today</span><div><b>Family<span class="r"><span class="ms">group</span>Anna</span></b><span>cloud</span></div></div>
+</div></div>
+</div>
+</div>
+<div class="desk" style="gap:16px">
+<div class="vh">
+<p class="lab"><b>SM4 · In the second line, with who</b><span class="recb"><span class="ms">thumb_up</span>recommended</span> · nothing on the title line</p>
+<p class="vnote">Where an event has a second line, the mark goes there next to the calendar: <b>"Family · group Anna"</b>, <b>"Work · share 3"</b> (day list), the time line of week blocks (fits even at 64 px). The sheet subtitle starts with it; the popover's calendar line gets it on its second line with the owner. One-line agenda rows put it at the very end, dim, after "in 20 min" / "all day". Month bars and all-day chips: none (too small; the popover says it).</p>
+<p class="flaw"><b>Flaws:</b> quiet by design, so easy to miss at a glance; no mark at all on month bars and all-day chips (070 said "on its events too"); the agenda row still needs the end slot (so not a pure second-line rule); 12 px glyph in 11 px text is a step below Look.icon.sm (16).</p>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">agenda</span><div class="sc">
+<div class="ar"><i class="d m"></i><span class="tt"><span class="t">Mum's birthday</span></span><span class="ad">all day</span><span class="ms dimk">group</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">14:00</span><span class="tt"><span class="t">Design review</span></span><span class="in">in 20 min</span><span class="ms dimk">share</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">16:00</span><span class="tt"><span class="t">Christmas market with the cousins</span></span><span class="ms dimk">group</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">19:00</span><span class="tt"><span class="t">Climbing</span></span></div>
+</div></div>
+<div class="spc" style="width:330px"><span class="cap">day list · MO3</span><div class="sc">
+<div class="ev"><i class="bar p"></i><span class="tm">14:00<i>15:00</i></span><span class="tx"><span class="tt"><span class="t">Design review</span></span><span class="sub">Work · <span class="ms">share</span>3 · video call</span></span></div>
+<div class="ev"><i class="bar m"></i><span class="tm">16:00<i>19:00</i></span><span class="tx"><span class="tt"><span class="t">Christmas market with the cousins</span></span><span class="sub">Family · <span class="ms">group</span>Anna · Spittelberg</span></span></div>
+<div class="ev"><i class="bar g"></i><span class="tm">19:00<i>21:00</i></span><span class="tx"><span class="tt"><span class="t">Climbing</span></span><span class="sub">Personal</span></span></div>
+</div></div>
+<div class="spc" style="width:250px"><span class="cap">week · all-day chip and blocks</span><div class="sc" style="padding:8px"><div class="wkb">
+<span class="ch" style="left:36px">L · 126 px</span><span class="ch" style="left:170px">M · 64 px</span>
+<i class="hl2" style="top:44px"></i><span class="hla" style="top:44px">14:00</span>
+<i class="hl2" style="top:92px"></i><span class="hla" style="top:92px">15:00</span>
+<i class="hl2" style="top:140px"></i><span class="hla" style="top:140px">16:00</span>
+<i class="hl2" style="top:188px"></i><span class="hla" style="top:188px">17:00</span>
+<span class="achip bm" style="left:36px;top:16px;width:126px"><span class="t">Mum's birthday</span></span>
+<span class="achip bm" style="left:170px;top:16px;width:64px"><span class="t">Mum's birthday</span></span>
+<div class="blk bp" style="left:36px;top:45px;width:126px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00 – 15:00 · <span class="ms" style="vertical-align:-2px">share</span></i></div>
+<div class="blk bp" style="left:170px;top:45px;width:64px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00 <span class="ms" style="vertical-align:-2px">share</span></i></div>
+<div class="blk bm cut" style="left:36px;top:141px;width:126px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00 – 19:00 · <span class="ms" style="vertical-align:-2px">group</span></i></div>
+<div class="blk bm cut" style="left:170px;top:141px;width:64px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00 <span class="ms" style="vertical-align:-2px">group</span></i></div>
+</div></div></div>
+<div class="spc" style="width:264px"><span class="cap">month bars · MO1 (L, 86 px cells)</span><div class="sc" style="padding:8px 0"><div class="mgr">
+<div class="mc"><span class="n2">19</span><span class="mb mbp"><span class="t">Vendor call</span></span><span class="mb mbg"><span class="t">Climbing</span></span></div>
+<div class="mc"><span class="n2 t"><b>20</b></span><span class="mb mbm"><span class="t">Mum's birthday</span></span><span class="mb mbp"><span class="t">Design review</span></span></div>
+<div class="mc"><span class="n2">21</span><span class="mb mbm"><span class="t">Kids' party</span></span><span class="mb mbg"><span class="t">Hike</span></span></div>
+</div></div></div>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">calendars sheet · CT5</span><div class="sheet">
+<div class="crow"><i class="sq" style="background:#a6da95"></i><span class="nt"><b>Personal</b><span>10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#f5a97f"></i><span class="nt"><b>Work</b><span><span class="ms">share</span>shared with 3 · 10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#c6a0f6"></i><span class="nt"><b>Family</b><span><span class="ms">group</span>shared by Anna · 7 this month</span></span><i class="sw"><i></i></i></div>
+</div></div>
+<div class="spc" style="width:400px"><span class="cap">legend chips · CT1 footer</span><div class="sc"><div class="lg">
+<span class="lc"><i class="d g"></i>Personal</span><span class="lc"><i class="d p"></i>Work<span class="ms dimk">share</span></span><span class="lc"><i class="d m"></i>Family<span class="ms dimk">group</span></span><span class="lc"><i class="d s"></i>Holidays</span>
+</div></div></div>
+<div class="spc" style="width:330px"><span class="cap">event popover · calendar line</span><div class="pbox">
+<div class="pt"><i style="background:#c6a0f6"></i>Christmas market</div>
+<div class="pli"><span class="ms">schedule</span><div><b>Friday 20 November, 16:00 – 19:00</b><span>in 2 h 20 min · 3 h long</span></div></div>
+<div class="pli"><span class="sqc"><i style="background:#c6a0f6"></i></span><div><b>Family</b><span><span class="ms">group</span>shared by Anna · cloud</span></div></div>
+</div></div>
+</div>
+</div>
+<div class="desk" style="gap:16px">
+<div class="vh">
+<p class="lab"><b>SM5 · A badge on the colour marker</b> · a small disc on the dot, stripe, swatch or block corner</p>
+<p class="vnote">The colour marker stays; a 13 px disc in the calendar colour with the glyph sits on its corner (on the stripe's foot in the day list). Week blocks and chips get the disc on their top-right corner, half outside, so no title loses width, not even at 64 px; month bars get a tiny one on their corner.</p>
+<p class="flaw"><b>Flaws:</b> the glyph is 8–9 px, far below the scale's smallest icon (16): a blob, not a symbol; reads like an unread-count badge; badges on blocks and bars overlap neighbours and the grid lines; four different badge positions to keep consistent.</p>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">agenda</span><div class="sc">
+<div class="ar"><span class="dw"><i class="d m"></i><span class="bdg cm rg2" style="right:-6px;bottom:-6px"><span class="ms">group</span></span></span><span class="tt"><span class="t">Mum's birthday</span></span><span class="ad">all day</span></div>
+<div class="ar"><span class="dw"><i class="d p"></i><span class="bdg cp rg2" style="right:-6px;bottom:-6px"><span class="ms">share</span></span></span><span class="tm2">14:00</span><span class="tt"><span class="t">Design review</span></span><span class="in">in 20 min</span></div>
+<div class="ar"><span class="dw"><i class="d m"></i><span class="bdg cm rg2" style="right:-6px;bottom:-6px"><span class="ms">group</span></span></span><span class="tm2">16:00</span><span class="tt"><span class="t">Christmas market with the cousins</span></span></div>
+<div class="ar"><span class="dw"><i class="d g"></i></span><span class="tm2">19:00</span><span class="tt"><span class="t">Climbing</span></span></div>
+</div></div>
+<div class="spc" style="width:330px"><span class="cap">day list · MO3</span><div class="sc">
+<div class="ev"><span class="bw"><i class="bar p"></i><span class="bdg cp rg2" style="left:-5px;bottom:-5px"><span class="ms">share</span></span></span><span class="tm">14:00<i>15:00</i></span><span class="tx"><span class="tt"><span class="t">Design review</span></span><span class="sub">Work · video call</span></span></div>
+<div class="ev"><span class="bw"><i class="bar m"></i><span class="bdg cm rg2" style="left:-5px;bottom:-5px"><span class="ms">group</span></span></span><span class="tm">16:00<i>19:00</i></span><span class="tx"><span class="tt"><span class="t">Christmas market with the cousins</span></span><span class="sub">Family · Spittelberg</span></span></div>
+<div class="ev"><i class="bar g"></i><span class="tm">19:00<i>21:00</i></span><span class="tx"><span class="tt"><span class="t">Climbing</span></span><span class="sub">Personal</span></span></div>
+</div></div>
+<div class="spc" style="width:250px"><span class="cap">week · all-day chip and blocks</span><div class="sc" style="padding:8px"><div class="wkb">
+<span class="ch" style="left:36px">L · 126 px</span><span class="ch" style="left:170px">M · 64 px</span>
+<i class="hl2" style="top:44px"></i><span class="hla" style="top:44px">14:00</span>
+<i class="hl2" style="top:92px"></i><span class="hla" style="top:92px">15:00</span>
+<i class="hl2" style="top:140px"></i><span class="hla" style="top:140px">16:00</span>
+<i class="hl2" style="top:188px"></i><span class="hla" style="top:188px">17:00</span>
+<span class="achip bm" style="left:36px;top:16px;width:126px"><span class="t">Mum's birthday</span><span class="bdg rg" style="right:-5px;top:-5px;background:#c6a0f6"><span class="ms" style="color:#181926">group</span></span></span>
+<span class="achip bm" style="left:170px;top:16px;width:64px"><span class="t">Mum's birthday</span><span class="bdg rg" style="right:-5px;top:-5px;background:#c6a0f6"><span class="ms" style="color:#181926">group</span></span></span>
+<div class="blk bp" style="left:36px;top:45px;width:126px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00 – 15:00</i><span class="bdg rg" style="right:-5px;top:-5px;background:#1e2030"><span class="ms" style="color:#f5a97f">share</span></span></div>
+<div class="blk bp" style="left:170px;top:45px;width:64px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00</i><span class="bdg rg" style="right:-5px;top:-5px;background:#1e2030"><span class="ms" style="color:#f5a97f">share</span></span></div>
+<div class="blk bm cut" style="left:36px;top:141px;width:126px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00 – 19:00</i><span class="bdg rg" style="right:-5px;top:-5px;background:#1e2030"><span class="ms" style="color:#c6a0f6">group</span></span></div>
+<div class="blk bm cut" style="left:170px;top:141px;width:64px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00</i><span class="bdg rg" style="right:-5px;top:-5px;background:#1e2030"><span class="ms" style="color:#c6a0f6">group</span></span></div>
+</div></div></div>
+<div class="spc" style="width:264px"><span class="cap">month bars · MO1 (L, 86 px cells)</span><div class="sc" style="padding:8px 0"><div class="mgr">
+<div class="mc"><span class="n2">19</span><span class="mb mbp"><span class="t">Vendor call</span><span class="bdg cp rg" style="right:-4px;top:-5px;width:11px;height:11px"><span class="ms" style="font-size:8px">share</span></span></span><span class="mb mbg"><span class="t">Climbing</span></span></div>
+<div class="mc"><span class="n2 t"><b>20</b></span><span class="mb mbm"><span class="t">Mum's birthday</span><span class="bdg cm rg" style="right:-4px;top:-5px;width:11px;height:11px"><span class="ms" style="font-size:8px">group</span></span></span><span class="mb mbp"><span class="t">Design review</span><span class="bdg cp rg" style="right:-4px;top:-5px;width:11px;height:11px"><span class="ms" style="font-size:8px">share</span></span></span></div>
+<div class="mc"><span class="n2">21</span><span class="mb mbm"><span class="t">Kids' party</span><span class="bdg cm rg" style="right:-4px;top:-5px;width:11px;height:11px"><span class="ms" style="font-size:8px">group</span></span></span><span class="mb mbg"><span class="t">Hike</span></span></div>
+</div></div></div>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">calendars sheet · CT5</span><div class="sheet">
+<div class="crow"><i class="sq" style="background:#a6da95"></i><span class="nt"><b>Personal</b><span>10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><span class="bw"><i class="sq" style="background:#f5a97f"></i><span class="bdg cp" style="right:-7px;bottom:-7px;box-shadow:0 0 0 2px #24273a"><span class="ms">share</span></span></span><span class="nt"><b>Work</b><span>shared with 3 · 10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><span class="bw"><i class="sq" style="background:#c6a0f6"></i><span class="bdg cm" style="right:-7px;bottom:-7px;box-shadow:0 0 0 2px #24273a"><span class="ms">group</span></span></span><span class="nt"><b>Family</b><span>shared by Anna · 7 this month</span></span><i class="sw"><i></i></i></div>
+</div></div>
+<div class="spc" style="width:400px"><span class="cap">legend chips · CT1 footer</span><div class="sc"><div class="lg">
+<span class="lc" style="padding-left:10px"><span class="dw"><i class="d g"></i></span><span style="margin-left:4px">Personal</span></span><span class="lc" style="padding-left:10px"><span class="dw"><i class="d p"></i><span class="bdg cp rg2" style="right:-6px;bottom:-6px"><span class="ms">share</span></span></span><span style="margin-left:4px">Work</span></span><span class="lc" style="padding-left:10px"><span class="dw"><i class="d m"></i><span class="bdg cm rg2" style="right:-6px;bottom:-6px"><span class="ms">group</span></span></span><span style="margin-left:4px">Family</span></span><span class="lc"><i class="d s"></i>Holidays</span>
+</div></div></div>
+<div class="spc" style="width:330px"><span class="cap">event popover · calendar line</span><div class="pbox">
+<div class="pt"><i style="background:#c6a0f6"></i>Christmas market</div>
+<div class="pli"><span class="ms">schedule</span><div><b>Friday 20 November, 16:00 – 19:00</b><span>in 2 h 20 min · 3 h long</span></div></div>
+<div class="pli"><span class="sqc"><i style="background:#c6a0f6"></i><span class="bdg cm rg" style="right:-3px;bottom:-3px"><span class="ms">group</span></span></span><div><b>Family · shared by Anna</b><span>cloud</span></div></div>
+</div></div>
+</div>
+</div>
+<div class="desk" style="gap:16px">
+<div class="vh">
+<p class="lab"><b>SM6 · In the time column</b> · next to the start time in agenda, under it (with the end time) in the day list</p>
+<p class="vnote">The time column grows from 38 to 56 px on every row, and the glyph sits after the time (agenda) or after the end time (day list, week blocks' time line). All-day rows put it where the time would be. Month bars and all-day chips have no time: none. Sheet, legend and popover keep SM1.</p>
+<p class="flaw"><b>Flaws:</b> every title loses 18 px, shared or not; mixes "who" into "when"; all-day rows shift their title right; differs per view (time column here, title elsewhere), so the least consistent.</p>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">agenda</span><div class="sc">
+<div class="ar"><i class="d m"></i><span class="tm2 w"><span class="ms" style="margin-left:0">group</span></span><span class="tt"><span class="t">Mum's birthday</span></span><span class="ad">all day</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2 w">14:00<span class="ms">share</span></span><span class="tt"><span class="t">Design review</span></span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2 w">16:00<span class="ms">group</span></span><span class="tt"><span class="t">Christmas market with the cousins</span></span></div>
+<div class="ar"><i class="d g"></i><span class="tm2 w">19:00</span><span class="tt"><span class="t">Climbing</span></span></div>
+</div></div>
+<div class="spc" style="width:330px"><span class="cap">day list · MO3</span><div class="sc">
+<div class="ev"><i class="bar p"></i><span class="tm w">14:00<i>15:00<span class="ms">share</span></i></span><span class="tx"><span class="tt"><span class="t">Design review</span></span><span class="sub">Work · video call</span></span></div>
+<div class="ev"><i class="bar m"></i><span class="tm w">16:00<i>19:00<span class="ms">group</span></i></span><span class="tx"><span class="tt"><span class="t">Christmas market with the cousins</span></span><span class="sub">Family · Spittelberg</span></span></div>
+<div class="ev"><i class="bar g"></i><span class="tm w">19:00<i>21:00</i></span><span class="tx"><span class="tt"><span class="t">Climbing</span></span><span class="sub">Personal</span></span></div>
+</div></div>
+<div class="spc" style="width:250px"><span class="cap">week · all-day chip and blocks</span><div class="sc" style="padding:8px"><div class="wkb">
+<span class="ch" style="left:36px">L · 126 px</span><span class="ch" style="left:170px">M · 64 px</span>
+<i class="hl2" style="top:44px"></i><span class="hla" style="top:44px">14:00</span>
+<i class="hl2" style="top:92px"></i><span class="hla" style="top:92px">15:00</span>
+<i class="hl2" style="top:140px"></i><span class="hla" style="top:140px">16:00</span>
+<i class="hl2" style="top:188px"></i><span class="hla" style="top:188px">17:00</span>
+<span class="achip bm" style="left:36px;top:16px;width:126px"><span class="t">Mum's birthday</span></span>
+<span class="achip bm" style="left:170px;top:16px;width:64px"><span class="t">Mum's birthday</span></span>
+<div class="blk bp" style="left:36px;top:45px;width:126px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00 – 15:00 <span class="ms" style="vertical-align:-2px">share</span></i></div>
+<div class="blk bp" style="left:170px;top:45px;width:64px;height:47px"><span class="l1"><span class="t">Design review</span></span><i>14:00 <span class="ms" style="vertical-align:-2px">share</span></i></div>
+<div class="blk bm cut" style="left:36px;top:141px;width:126px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00 – 19:00 <span class="ms" style="vertical-align:-2px">group</span></i></div>
+<div class="blk bm cut" style="left:170px;top:141px;width:64px;height:95px"><span class="l1"><span class="t">Christmas market</span></span><i>16:00 <span class="ms" style="vertical-align:-2px">group</span></i></div>
+</div></div></div>
+<div class="spc" style="width:264px"><span class="cap">month bars · MO1 (L, 86 px cells)</span><div class="sc" style="padding:8px 0"><div class="mgr">
+<div class="mc"><span class="n2">19</span><span class="mb mbp"><span class="t">Vendor call</span></span><span class="mb mbg"><span class="t">Climbing</span></span></div>
+<div class="mc"><span class="n2 t"><b>20</b></span><span class="mb mbm"><span class="t">Mum's birthday</span></span><span class="mb mbp"><span class="t">Design review</span></span></div>
+<div class="mc"><span class="n2">21</span><span class="mb mbm"><span class="t">Kids' party</span></span><span class="mb mbg"><span class="t">Hike</span></span></div>
+</div></div></div>
+</div>
+<div class="srow">
+<div class="spc" style="width:330px"><span class="cap">calendars sheet · CT5 (as SM1)</span><div class="sheet">
+<div class="crow"><i class="sq" style="background:#a6da95"></i><span class="nt"><b>Personal</b><span>10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#f5a97f"></i><span class="nt"><b>Work<span class="ms">share</span></b><span>shared with 3 · 10 this month</span></span><i class="sw"><i></i></i></div>
+<div class="crow"><i class="sq" style="background:#c6a0f6"></i><span class="nt"><b>Family<span class="ms">group</span></b><span>shared by Anna · 7 this month</span></span><i class="sw"><i></i></i></div>
+</div></div>
+<div class="spc" style="width:400px"><span class="cap">legend chips · CT1 footer (as SM1)</span><div class="sc"><div class="lg">
+<span class="lc"><i class="d g"></i>Personal</span><span class="lc"><i class="d p"></i><span class="ms">share</span>Work</span><span class="lc"><i class="d m"></i><span class="ms">group</span>Family</span><span class="lc"><i class="d s"></i>Holidays</span>
+</div></div></div>
+<div class="spc" style="width:330px"><span class="cap">event popover · calendar line (as SM1)</span><div class="pbox">
+<div class="pt"><i style="background:#c6a0f6"></i>Christmas market</div>
+<div class="pli"><span class="ms">schedule</span><div><b>Friday 20 November, 16:00 – 19:00</b><span>in 2 h 20 min · 3 h long</span></div></div>
+<div class="pli"><span class="ms">group</span><div><b>Family · shared by Anna</b><span>cloud</span></div></div>
+</div></div>
+</div>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#a5adcb"><b style="color:#cad3f5;font-weight:500">Recommendation: SM4.</b> The title line stays exactly as for an unshared calendar, so nothing ever shortens a title or jumps with its length; the mark sits next to the calendar name it describes, together with who ("Anna", "3"), which is the useful part. Runner-up SM3 (clean titles, one aligned column) if the mark should be visible in month bars and chips too. Unchanged in all: no mark while busy (P1) or with shared_mark = false, none in the lock entry.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4160}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Preset "locked": follows the lock screen; never by hand (127).
+# media.pause comes from [media] pause_on_lock.
+
+[modes.locked]
+label = "Locked"
+icon = "lock"
+priority = 90
+manual = false
+active_while = "lock.locked"

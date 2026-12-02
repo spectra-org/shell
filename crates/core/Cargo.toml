@@ -1,0 +1,20 @@
+[package]
+name = "spectra-core"
+version = "0.7.4"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1.0.104"
+serde = { version = "1.0.229", features = ["derive", "rc"] }
+schemars = "1.2.3"
+serde_json = "1.0.154"
+spectra-rt = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-macros = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-music-core = { git = "https://github.com/spectra-org/music", tag = "v0.4.2" }
+spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.3.2" }
+spectra-servicekit = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0", default-features = false }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+toml = "1.1.8"

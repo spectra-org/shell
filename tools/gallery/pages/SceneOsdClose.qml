@@ -1,0 +1,78 @@
+import QtQuick
+import "../shell/designs/minimal"
+import "../shell/designs/minimal/blocks"
+
+// The OSD on the hero desk, one close-up per look (the docs site, 147): the
+// right edge, vertically centred, as OsdPanel puts it; the drawer joined to
+// the edge, the others Look.osdEdge off it. Volume, mic and brightness;
+// no window, so the close-up shows the desktop round it.
+Page {
+    id: page
+
+    readonly property var crop: ({
+            x: 960,
+            y: 270,
+            w: 960,
+            h: 540
+        })
+
+    Grid {
+        columns: 3
+        spacing: Look.space.xl
+
+        Repeater {
+            model: ["drawer", "discs", "card", "bare", "sliders"]
+
+            SceneCase {
+                id: c
+                required property string modelData
+                readonly property bool drawer: modelData === "drawer"
+                label: modelData
+                crop: page.crop
+
+                SceneDesk {
+                    id: desk
+                    dock: false
+
+                    overlay: Item {
+                        anchors.fill: parent
+
+                        EdgeDrawer {
+                            visible: c.drawer
+                            edge: "right"
+                            shown: true
+                            boxWidth: inDrawer.width
+                            boxHeight: inDrawer.height
+                            width: implicitWidth
+                            height: implicitHeight
+                            x: desk.width - width
+                            y: Math.round((desk.height - height) / 2)
+
+                            Osd {
+                                id: inDrawer
+                                look: "drawer"
+                            }
+                        }
+
+                        Osd {
+                            visible: !c.drawer
+                            look: c.modelData
+                            x: desk.width - width - Look.osdEdge
+                            y: Math.round((desk.height - height) / 2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    component Osd: OsdPanelContent {
+        vertical: true
+        rows: ["volume", "mic", "brightness"]
+        volume: 0.54
+        muted: false
+        micVolume: 0.8
+        micMuted: false
+        brightness: 70
+    }
+}

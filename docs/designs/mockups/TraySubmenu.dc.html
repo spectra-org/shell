@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Submenu options SM1 to SM3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 560px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 24px; background: #1e2030; font-family: Rubik, sans-serif; color: #cad3f5">
+
+  <!-- SM1 cascade -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">SM1 · Cascade</span><span style="font-size: 12px; color: #a5adcb">The submenu grows out of the first popout's side, next to its row, joined the same way. The first stays open.</span></div>
+    <div aria-hidden="true" style="height: 430px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45"></div>
+      <div style="position: absolute; left: 48px; top: 64px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #2c2f45 16.5px)"></div>
+      <div style="position: absolute; left: 48px; top: 80px; width: 210px; padding: 12px; box-sizing: border-box; background: #2c2f45; border-radius: 0 17px 17px 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 500; padding: 0 8px 6px">Nextcloud</span>
+        <sc-for list="{{main}}" as="m" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px; background: {{m.bg}}"><span class="ms" style="font-size: 18px">{{m.i}}</span><span style="font-size: 13px; flex-grow: 1">{{m.t}}</span><sc-if value="{{m.sub}}" hint-placeholder-val="{{false}}"><span class="ms" style="font-size: 18px">chevron_right</span></sc-if></div></sc-for>
+      </div>
+      <div style="position: absolute; left: 258px; top: 158px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #2c2f45 16.5px)"></div>
+      <div style="position: absolute; left: 258px; top: 174px; width: 180px; padding: 12px; box-sizing: border-box; background: #2c2f45; border-radius: 0 17px 17px 0; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{sub}}" as="m" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px"><span class="ms" style="font-size: 18px">{{m.i}}</span><span style="font-size: 13px">{{m.t}}</span></div></sc-for>
+      </div>
+      <div style="position: absolute; left: 258px; top: 302px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 100%, transparent 16px, #2c2f45 16.5px)"></div>
+    </div>
+  </div>
+
+  <!-- SM2 inline -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">SM2 · Opens inline</span><span style="font-size: 12px; color: #a5adcb">The row unfolds its entries underneath, indented on a tinted strip; the chevron turns down.</span></div>
+    <div aria-hidden="true" style="height: 430px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45"></div>
+      <div style="position: absolute; left: 48px; top: 44px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #2c2f45 16.5px)"></div>
+      <div style="position: absolute; left: 48px; top: 60px; width: 230px; padding: 12px; box-sizing: border-box; background: #2c2f45; border-radius: 0 17px 17px 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 500; padding: 0 8px 6px">Nextcloud</span>
+        <sc-for list="{{before}}" as="m" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px"><span class="ms" style="font-size: 18px">{{m.i}}</span><span style="font-size: 13px">{{m.t}}</span></div></sc-for>
+        <div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px; background: #363a4f"><span class="ms" style="font-size: 18px">settings</span><span style="font-size: 13px; flex-grow: 1">Settings</span><span class="ms" style="font-size: 18px">expand_more</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 2px 14px; padding: 4px 0 4px 10px; box-shadow: inset 2px 0 0 #494d64">
+          <sc-for list="{{sub}}" as="m" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 1000px; color: #a5adcb"><span class="ms" style="font-size: 17px">{{m.i}}</span><span style="font-size: 13px">{{m.t}}</span></div></sc-for>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px"><span class="ms" style="font-size: 18px">logout</span><span style="font-size: 13px">Quit Nextcloud</span></div>
+      </div>
+      <div style="position: absolute; left: 48px; top: 382px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 100%, transparent 16px, #2c2f45 16.5px)"></div>
+    </div>
+  </div>
+
+  <!-- SM3 title -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">SM3 · Title with back arrow</span><span style="font-size: 12px; color: #a5adcb">The list slides over; the header becomes the submenu's name with a small back arrow in front.</span></div>
+    <div aria-hidden="true" style="height: 430px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45"></div>
+      <div style="position: absolute; left: 48px; top: 104px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #2c2f45 16.5px)"></div>
+      <div style="position: absolute; left: 48px; top: 120px; width: 230px; padding: 12px; box-sizing: border-box; background: #2c2f45; border-radius: 0 17px 17px 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 6px"><span class="ms" style="font-size: 20px; color: #8aadf4">arrow_back</span><span style="font-size: 13px; font-weight: 500">Settings</span></div>
+        <sc-for list="{{sub}}" as="m" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px"><span class="ms" style="font-size: 18px">{{m.i}}</span><span style="font-size: 13px">{{m.t}}</span></div></sc-for>
+      </div>
+      <div style="position: absolute; left: 48px; top: 270px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 100%, transparent 16px, #2c2f45 16.5px)"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const main = [
+      { i: 'folder_open', t: 'Open folder', bg: 'transparent' },
+      { i: 'language', t: 'Open in browser', bg: 'transparent' },
+      { i: 'settings', t: 'Settings', sub: true, bg: '#363a4f' },
+      { i: 'logout', t: 'Quit Nextcloud', bg: 'transparent' },
+    ].map((m) => ({ ...m, sub: !!m.sub }));
+    const before = [{ i: 'folder_open', t: 'Open folder' }, { i: 'language', t: 'Open in browser' }];
+    const sub = [{ i: 'tune', t: 'General' }, { i: 'account_circle', t: 'Account' }, { i: 'info', t: 'About' }];
+    return { main, before, sub };
+  }
+}
+</script>
+</body>
+</html>

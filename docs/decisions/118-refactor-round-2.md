@@ -1,0 +1,46 @@
+# 118 Refactor round 2: features register themselves, then units
+Status: round 2 done (phases 5–7 and the CLI split, merged 2026-11-25); phases 8–11 continue as round 3 (125) · Source: you (2026-11-24: "go for the cool refactor") + inferred (the order, the names, the checks)
+
+**Decision:** the later phases of 112 (079 R1–R9, Q1–Q6) plus 117's unit rules, in this order. Each phase is pure refactor (same tests, same wire, a shell load check after it), on its own branch or commit series, and ends with a check in `crates/spectra/tests/` that keeps it done.
+
+| # | Phase | Done when | Check added |
+|---|---|---|---|
+| 5 | **Feature trait + registry** (R2): `spectra_core::feature::{Feature, Ctx, Dirs, Task}`; each feature crate has `src/feature.rs` with one `<Name>Feature`; the daemon's one list is `crates/spectra/src/features.rs` | `main.rs` builds no module and is under 500 lines (its allowlist line goes) | `units.rs`: every feature crate implements `Feature`; `main.rs`, `daemon.rs`, `server.rs` name no feature crate |
+| 6 | **Kit READMEs** (117): one README per kit crate (what, API in a line each, who uses it) | every kit crate has one | `units.rs`: every kit crate has README.md |
+| 7 | **Routing by registry** (R4): `Feature::types()` + a handler; `server/dispatch.rs` loses its match arms one feature per commit; feature-private bus events become the feature's channel | dispatch names no feature | dispatch.rs names no feature crate |
+| 8 | **State slices** (R3): `Event::Slice(name, Value)`, `State` = context + flattened map; wire golden test first | no `*InfoChanged` per feature in `bus.rs` | golden JSON byte-equal |
+| 9 | **Config and CLI per feature** (R5, R6): `Feature::parse` on its TOML table; subcommands from the crate's `cli/` | `config.rs` names only core keys | config.rs names no feature crate |
+| 10 | **Types out of core** (R7), then **Cargo features** (R9) | `core/src` has no feature names; `--no-default-features` builds | core names no feature (hard rule) |
+| 11 | **QML** Q1 (generic `Daemon.qml` + `DaemonChannel`), Q2 (QML kit as one tree, 117; `platform/` with the only `Quickshell.Hyprland`), Q3 (nested design), Q4 (slots/parts), Q5 (big files split), Q6 (design inheritance + a probe design) | per 079 §3 | per 079 §2 Rules, allowlists shrink |
+
+**Layout, before → after phase 5:**
+```
+before                                   after
+crates/spectra/src/main.rs  (1134)       crates/spectra/src/main.rs   CLI only
+  modules(): 27 features built by hand   crates/spectra/src/features.rs  the one list:
+  music_client(), home_client() …          vec![Box::new(BarFeature::new(cfg.bar)), …]
+  upower_probe(), power_avail()          crates/core/src/feature.rs   trait Feature, Ctx, Dirs
+  state_path(), cache_dir() …            crates/<f>/src/feature.rs    <F>Feature: its tasks,
+crates/spectra/src/installed.rs            paths and env checks
+                                         crates/*-client/src/feature.rs  Opts from the env
+                                         crates/servicekit/src/installed.rs
+```
+
+**Avoided now (branches about to merge):** `apps/theming`, `crates/theme-file`, `apps/browser`, `apps/vault/crates/vault-service/src/browser/`, and no big moves of the vault, music or theme crates (phase 5 only adds a small `feature.rs` to `crates/theme` and the clients). **Redo after `theming` merges:** the theming service gets a client `Feature` like the other apps if the daemon starts it; its `File` config entry joins phase 9; merge its `architecture.rs` README/package check with `units.rs` (one place for unit rules). **After `browser-ext-2`:** nothing in phases 5–6; phase 7 must leave the vault client's relay as is.
+
+**Flaws:**
+- Cross-feature wiring stays in `features.rs` (the launcher's power probe uses lock's logind; capture's monitors come from Hyprland; theme holds the sharing wallpaper): explicit, but the registry is not just a list.
+- Phase 5 keeps the central typed `Config` (phase 9 removes it); a feature is still named in `config.rs`, `server/dispatch.rs`, `cli.rs` until 7 and 9.
+- Task order inside the daemon changes slightly (a feature's tasks are created together); every task still subscribes before any is spawned.
+
+**Built (branch `refactor-2`): phases 5, 6 and 7 (with Q1).**
+- 5: `crates/core/src/feature.rs`; a `feature.rs` in 21 feature and client crates (`ModesFeature` in core); `crates/spectra/src/features.rs` (the list, `CoreFeature` for the core keys and the state cache, the launcher's power probe); `installed` moved to the service kit; `main.rs` 1134 → 702 lines (out of the size allowlist), the apps' commands share one `exec_app`. Checked: 1961 → 1966 tests pass; a shell load check (private bus, fake Hyprland, Xvfb, temp socket/config/state) gives the same state JSON and the same qs log as before the change, the daemon log differs only in the order of two lines.
+- 6: READMEs for `rt`, `macros`, `secret`, `accounts`, `qsapp`, `build`, `servicekit`.
+- 7 (you, 2026-11-24: "go on", goal: less code): client requests reach the features as `Event::Client(ClientMsg)`; 21 bus events that only copied a client message and their dispatch arms are gone; the server keeps only what it answers or checks (game queries, calc, keyring wake, own capture, brightness, the lock, focus, the pushed lists). Q1: `Daemon.qml` knows hello, state and error; every other message is `message(msg)`, a lost daemon `reset()`; the launcher, notifications, wallpaper and weather modules keep their own reply state; the dead music signals are gone. Net −120 lines (+447/−567). Same 1967 tests; shell load check: the same state JSON and qs log as before; launcher-test keys/shell/e2e OK; the weather gallery page renders. Not done: per-feature `ClientMsg` enums (phase 10) and a reply handle in `Event::Client` (calc and game would then leave the server; `dispatch.rs` still names `spectra_launcher` for calc). Touched in `crates/theme`: two match patterns in `dynamic/run.rs` and `tests.rs` (`WallpaperPreview`).
+- CLI (you, 2026-11-24, so new commands fit the size rule; 120 adds monitor and wallpaper commands): `crates/spectra/src/cli.rs` holds the commands and their dispatch, `cli/` one file per group (`notifications`, `wallpaper`, `brightness`, `capture` (record, lock), `game` (+ `game/fps`), `apps`, `config`, `daemon` (daemon, shell)); `main.rs` is 14 lines. `config` takes `schema::File` as a clap `ValueEnum`, the same lines as on `theming`, so that merge only adds its `Theming` variant (the `FileArg` hunk in `main.rs` is gone here: drop theming's version of it). `--help` output is the same except `config schema|nix|check`, which now lists each file with its description (as on theming). +26 lines. Same tests; shell load check identical.
+- 8 (state slices): not built. Not behaviour-neutral as planned: `State::default()` carries every feature's default (the shell relies on it, e.g. the bar before the bar feature publishes), so slices need a per-feature default registered with the registry first; the 1,100 lines of `protocol.rs` tests are written against the typed fields; and the JSON key order would change. Do it with phase 10 (types out of core), when each feature owns its slice type and default.
+- Decided here (inferred): the struct names `<Name>Feature`; capture is one feature (screenshot, record, clips share the recorder); the core keys and the state cache are a `core` feature inside the binary; `theme-file` is listed as a kit in `units.rs` ahead of the `theming` merge.
+
+**After the merges (branch `refactor-2-merge`, 2026-11-25, inferred):** `refactor-2` merged onto master (theming 116, share picker 123, the multi-wallpaper scheme 122, themed icons 124, tray 119, runtime choices 120/121, browser 115). Master's behaviour kept: 120's client messages (`wallpaper_mode`, `wallpaper_private`, `widget_monitor`) reach the wallpaper and monitors features as `Event::Client` (the bus events `WallpaperModeSet`, `WallpaperPrivateSet`, `WidgetMonitorPick` are gone); `own_capture` keeps its windows check in the server; the monitors feature opens `monitors.json`, the theme feature passes no hold paths (120: the wallpaper list names the sharing wallpaper); the `wallpapers` push (with `modes`, `private`, `private_config`, `choices`) lives in `Wallpaper.list`, not `Daemon.qml`. No new daemon feature on master: the daemon never starts `spectra-theming` (its own user unit), so it gets no client `Feature`; the share picker is a binary xdph runs. `units.rs` now holds the unit lists (`KITS`, `APPS`, `OWN_BINARIES`) and the app README/package rule from `architecture.rs`, which takes its kit list from there; READMEs for `theme-file` and `share-picker`. Theming's `File` config entry waits for phase 9. **Not built:** 120's deferred CLI (`spectra wallpaper mode|private`, `spectra widget monitor`): with the runtime choices off by default (`picker_choices`, `widget_menu`) they would be ignored, and the config keys (`[wallpaper.modes]`, `private`, each widget's `monitor`) already say it declaratively (AGENTS.md "declarative over click-to-configure"). Checked: 2159 tests, clippy, a shell load check, `nix flake check`, `nix build .#default`.
+
+**Open:** whether phases 7–10 run before Q1–Q6 or interleave (recommended: 7 and Q1 together, they are the two halves of routing).

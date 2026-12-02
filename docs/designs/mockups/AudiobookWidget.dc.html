@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media widget: audiobooks (AW1 to AW4)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Catppuccin Macchiato roles, the widget look "app" with the bubbles switcher (097), real size (360 px). */
+#board{--surface:#24273a;--cont:#1e2030;--high:#363a4f;--highest:#494d64;--on:#cad3f5;--onv:#a5adcb;--outline:#6e738d;--outv:#494d64;--primary:#8aadf4;--onprimary:#181926;--tertiary:#c6a0f6;color:var(--on)}
+.ms{font-family:'Material Symbols Rounded';font-size:22px;line-height:1;font-variation-settings:'FILL' 0,'wght' 400;display:inline-block}
+.intro h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.intro p,.decide span,.verdict{font-size:14px;line-height:1.5;color:var(--onv);margin:0}
+.decide{display:flex;flex-direction:column;gap:4px;background:var(--cont);border-radius:16px;padding:14px 18px;font-size:14px}
+.decide b{color:var(--on)}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px;width:360px}
+.lab{font-size:14px;font-weight:500;margin:0}
+.lab .rec{color:var(--primary);font-weight:500}
+.vnote{font-size:13px;line-height:1.45;color:var(--onv);margin:0}
+.flaw{font-size:13px;line-height:1.45;color:#ed8796;margin:0}
+.card{width:360px;box-sizing:border-box;background:var(--cont);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.bub{display:flex;gap:6px}
+.bub>span{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--high);font-size:12px;color:var(--onv)}
+.bub>span.on{background:var(--primary);color:var(--onprimary)}
+.bub .ms{font-size:16px}
+.head{display:flex;gap:14px;align-items:flex-start}
+.cv{width:88px;height:88px;border-radius:14px;flex:none;background:radial-gradient(circle at 50% 120%,#8bd5ca 0 30%,#8aadf4 31% 52%,#181926 53%)}
+.tx{display:flex;flex-direction:column;gap:3px;min-width:0;padding-top:4px}
+.tx b{font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx span{font-size:13px;color:var(--onv)}
+.tx em{font-style:normal;font-size:12px;color:var(--outline);display:flex;gap:4px;align-items:center}
+.tx em .ms{font-size:15px}
+.seek{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--onv);font-variant-numeric:tabular-nums}
+.seek .t{flex:none;min-width:44px}
+.seek .t.r{text-align:right}
+.track{flex:1;height:6px;border-radius:3px;background:var(--highest);position:relative}
+.track b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--primary)}
+.track i{position:absolute;top:-3px;width:12px;height:12px;border-radius:6px;background:var(--primary);margin-left:-6px}
+.ticks{flex:1;display:flex;gap:1px;height:6px}
+.ticks u{flex:1;border-radius:1px;background:var(--highest)}
+.ticks u.d{background:var(--primary)}
+.ticks u.c{background:linear-gradient(90deg,var(--primary) 0 59%,var(--highest) 59%)}
+.book{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--outline);margin-top:-6px}
+.book .thin{flex:1;height:2px;border-radius:1px;background:var(--outv);position:relative}
+.book .thin b{position:absolute;left:0;top:0;bottom:0;background:var(--onv);border-radius:1px}
+.window{position:absolute;top:-2px;bottom:-2px;border-radius:3px;background:rgba(138,173,244,.28);outline:1px solid rgba(138,173,244,.55)}
+.ctl{display:flex;align-items:center;gap:14px}
+.ctl .ms{color:var(--on)}
+.pp{width:64px;height:48px;border-radius:24px;background:var(--primary);display:flex;align-items:center;justify-content:center}
+.pp .ms{color:var(--onprimary);font-variation-settings:'FILL' 1}
+.vol{flex:1;display:flex;align-items:center;gap:8px}
+.vol .bar{flex:1;height:5px;border-radius:3px;background:var(--highest);position:relative}
+.vol .bar b{position:absolute;left:0;top:0;bottom:0;width:62%;background:var(--primary);border-radius:3px}
+.chap{display:flex;align-items:center;justify-content:space-between;background:var(--high);border-radius:22px;padding:9px 14px 9px 14px}
+.chap div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.chap small{font-size:11px;color:var(--onv)}
+.chap span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verdict b{color:var(--on)}
+code{font-size:12px;color:var(--tertiary)}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px 20px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div class="intro">
+<h1>Media widget: audiobooks, calmer (086 addendum, round after SP2)</h1>
+<p>You (2026-11-24): "just too much with all the chapters at once". Today (AW0, the built SP2) the seek bar draws one tick per chapter over the whole book: 66 ticks in a 66-chapter book. Real size, the current widget look (<code>look = "app"</code>, bubbles switcher), the same book everywhere: 5:30:25 long, at 17:45, chapter 5 of 66 ("CD 1 – Part 05", 5:00 long, 2:04 left). Controls, volume and the chapter row with its list button stay as built.</p>
+</div>
+<div class="decide"><b>What to decide (1 question): how the seek bar shows a long book</b>
+<span>AW1 the seek bar covers the <b>current chapter</b>, a thin book line under it (recommended) · AW2 no ticks, a plain book bar · AW3 ticks only up to 20 chapters, else AW1 · AW4 a plain book bar with the current chapter's span marked. AW0 (today) stays as an option either way.</span>
+</div>
+
+<div class="row">
+
+<div class="col">
+<p class="lab">AW0 · today (SP2): whole book, a tick per chapter</p>
+<div class="card">
+<div class="bub"><span><span class="ms">language</span>Firefox</span><span class="on"><span class="ms">headphones</span>Spectra</span></div>
+<div class="head"><i class="cv"></i><div class="tx"><b>The Cartographer's Daughter</b><span>Elsbeth Marrow</span><em><span class="ms">headphones</span>Spectra</em></div></div>
+<div class="seek"><span class="t">17:45</span><span class="ticks" id="t66"></span><span class="t r">−5:12:40</span></div>
+<div class="ctl"><span class="ms">replay_30</span><span class="pp"><span class="ms">pause</span></span><span class="ms">forward_30</span><span class="ms">library_music</span><span class="vol"><span class="ms">volume_up</span><span class="bar"><b></b></span></span></div>
+<div class="chap"><div><small>Chapter 5 of 66 · 2:04 left</small><span>CD 1 – Part 05</span></div><span class="ms">format_list_numbered</span></div>
+</div>
+<p class="vnote">As built. 66 one-pixel-gap segments, each about 5 px; the current one half filled.</p>
+<p class="flaw"><b>Flaws:</b> busy; at 5.5 h one pixel is ~1 minute, dragging inside a chapter is guesswork.</p>
+</div>
+
+<div class="col">
+<p class="lab">AW1 · chapter seek + book line <span class="rec">(recommended)</span></p>
+<div class="card">
+<div class="bub"><span><span class="ms">language</span>Firefox</span><span class="on"><span class="ms">headphones</span>Spectra</span></div>
+<div class="head"><i class="cv"></i><div class="tx"><b>The Cartographer's Daughter</b><span>Elsbeth Marrow</span><em><span class="ms">headphones</span>Spectra</em></div></div>
+<div class="seek"><span class="t">2:56</span><span class="track"><b style="width:59%"></b><i style="left:59%"></i></span><span class="t r">−2:04</span></div>
+<div class="book"><span>Book 5%</span><span class="thin"><b style="width:5.4%"></b></span><span>5:12:40 left</span></div>
+<div class="ctl"><span class="ms">replay_30</span><span class="pp"><span class="ms">pause</span></span><span class="ms">forward_30</span><span class="ms">library_music</span><span class="vol"><span class="ms">volume_up</span><span class="bar"><b></b></span></span></div>
+<div class="chap"><div><small>Chapter 5 of 66</small><span>CD 1 – Part 05</span></div><span class="ms">format_list_numbered</span></div>
+</div>
+<p class="vnote">The seek bar is the chapter: times are chapter elapsed and left, dragging is fine (5 min over ~230 px). A 2 px book line under it with "Book 5% · 5:12:40 left" (not draggable). The chapter row loses its "2:04 left" (the seek says it). Same as the app's SP1 layout you picked, so widget and app agree. Episodes and books without chapters: the seek covers the whole item, no book line.</p>
+<p class="flaw"><b>Flaws:</b> one row taller (~14 px); no jump across chapters by dragging (the list button and keys do it); the bar refills at every chapter start.</p>
+</div>
+
+<div class="col">
+<p class="lab">AW2 · plain book bar, no ticks</p>
+<div class="card">
+<div class="bub"><span><span class="ms">language</span>Firefox</span><span class="on"><span class="ms">headphones</span>Spectra</span></div>
+<div class="head"><i class="cv"></i><div class="tx"><b>The Cartographer's Daughter</b><span>Elsbeth Marrow</span><em><span class="ms">headphones</span>Spectra</em></div></div>
+<div class="seek"><span class="t">17:45</span><span class="track"><b style="width:5.4%"></b><i style="left:5.4%"></i></span><span class="t r">−5:12:40</span></div>
+<div class="ctl"><span class="ms">replay_30</span><span class="pp"><span class="ms">pause</span></span><span class="ms">forward_30</span><span class="ms">library_music</span><span class="vol"><span class="ms">volume_up</span><span class="bar"><b></b></span></span></div>
+<div class="chap"><div><small>Chapter 5 of 66 · 2:04 left</small><span>CD 1 – Part 05</span></div><span class="ms">format_list_numbered</span></div>
+</div>
+<p class="vnote">The music bar, over the whole book; the chapter lives only in the row below. Smallest change, same height as today.</p>
+<p class="flaw"><b>Flaws:</b> the coarse dragging of AW0 stays; where the chapter ends is not visible on the bar.</p>
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col">
+<p class="lab">AW3 · ticks up to 20 chapters (a 12-chapter book)</p>
+<div class="card">
+<div class="bub"><span><span class="ms">language</span>Firefox</span><span class="on"><span class="ms">headphones</span>Spectra</span></div>
+<div class="head"><i class="cv" style="background:radial-gradient(circle at 30% 30%,#f5a97f 0 22%,#c6a0f6 23% 60%,#181926 61%)"></i><div class="tx"><b>Salt and Lanterns</b><span>Ines Varga</span><em><span class="ms">headphones</span>Spectra</em></div></div>
+<div class="seek"><span class="t">1:21:04</span><span class="ticks" id="t12"></span><span class="t r">−2:48:10</span></div>
+<div class="ctl"><span class="ms">replay_30</span><span class="pp"><span class="ms">pause</span></span><span class="ms">forward_30</span><span class="ms">library_music</span><span class="vol"><span class="ms">volume_up</span><span class="bar"><b></b></span></span></div>
+<div class="chap"><div><small>Chapter 4 of 12 · 9:31 left</small><span>The Lamplighter's Ledger</span></div><span class="ms">format_list_numbered</span></div>
+</div>
+<p class="vnote">Up to 20 chapters (inferred limit; a config key) the ticks read well and show where you are in the book; above it (the 66-chapter book) the widget looks exactly like AW1.</p>
+<p class="flaw"><b>Flaws:</b> two looks for one widget; a book switches look when its chapter count crosses the limit; short books keep the coarse drag.</p>
+</div>
+
+<div class="col">
+<p class="lab">AW4 · plain book bar, current chapter marked</p>
+<div class="card">
+<div class="bub"><span><span class="ms">language</span>Firefox</span><span class="on"><span class="ms">headphones</span>Spectra</span></div>
+<div class="head"><i class="cv"></i><div class="tx"><b>The Cartographer's Daughter</b><span>Elsbeth Marrow</span><em><span class="ms">headphones</span>Spectra</em></div></div>
+<div class="seek"><span class="t">17:45</span><span class="track"><span class="window" style="left:4.4%;width:2%;min-width:8px"></span><b style="width:5.4%"></b><i style="left:5.4%"></i></span><span class="t r">−5:12:40</span></div>
+<div class="ctl"><span class="ms">replay_30</span><span class="pp"><span class="ms">pause</span></span><span class="ms">forward_30</span><span class="ms">library_music</span><span class="vol"><span class="ms">volume_up</span><span class="bar"><b></b></span></span></div>
+<div class="chap"><div><small>Chapter 5 of 66 · 2:04 left</small><span>CD 1 – Part 05</span></div><span class="ms">format_list_numbered</span></div>
+</div>
+<p class="vnote">AW2 plus one soft band behind the knob for the current chapter (at least 8 px wide), so you see where it ends without 66 ticks.</p>
+<p class="flaw"><b>Flaws:</b> in long books the band is a few pixels, little more than the knob; dragging stays coarse.</p>
+</div>
+
+</div>
+
+<p class="verdict"><b>Recommendation: AW1.</b> It fixes both problems (the clutter and the coarse drag), matches the app's spoken player (SP1 layout) and needs no limit. Every other variant stays a config option, e.g. <code>[media.widget] spoken_seek = "chapter" | "ticks" | "book" | "auto" | "window"</code> (AW1, AW0, AW2, AW3, AW4; name inferred).</p>
+</div>
+</x-dc>
+<script>
+// Static ticks: one per chapter, 66 and 12.
+(function(){
+  function fill(id,n,cur,f){var e=document.getElementById(id);if(!e)return;for(var i=0;i<n;i++){var u=document.createElement('u');if(i<cur)u.className='d';else if(i===cur)u.className='c';e.appendChild(u);}}
+  fill('t66',66,4);fill('t12',12,3);
+})();
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'AW0', title: 'Today (SP2): whole book, a tick per chapter', note: 'As built; busy with many chapters, coarse drag.' },
+  { id: 'AW1', title: 'Chapter seek + thin book line', recommended: true, note: 'Seek over the current chapter (chapter elapsed / left), a 2 px book line with percent and time left under it; the chapter row drops its time left.' },
+  { id: 'AW2', title: 'Plain book bar, no ticks', note: 'The music bar over the whole book; the chapter only in the row.' },
+  { id: 'AW3', title: 'Ticks up to 20 chapters, else AW1', note: 'Short books keep ticks; long ones look like AW1.' },
+  { id: 'AW4', title: 'Plain book bar, current chapter marked', note: 'AW2 plus a soft band for the current chapter behind the knob.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

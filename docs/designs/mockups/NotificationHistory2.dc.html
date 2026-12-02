@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification history, round 2: NH1 to NH3, NI1 to NI3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainer #1e2030 (drawer), surface #24273a, surfaceContainerHigh #363a4f,
+   surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926,
+   primaryContainer #424f72, tertiary #eed49f, red #ed8796, green #a6da95, mauve #c6a0f6, peach #f5a97f, teal #8bd5ca.
+   Sizes from Look.qml: historyWidth 420, padding 16, spacing 12, radii 12/17/25, controls 32/40, fillet 25. */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.board{width:1440px;box-sizing:border-box;padding:40px 28px 56px;display:flex;flex-direction:column;gap:36px;font-family:Rubik,sans-serif;color:#cad3f5}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1300px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.q{display:flex;flex-direction:column;gap:16px}
+.q h2{margin:0;font-size:17px;font-weight:500;color:#eed49f}
+.q h2>span{color:#a5adcb;font-weight:400;font-size:14px;margin-left:8px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:10px;width:445px;flex:none}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab>b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px/18px Rubik,sans-serif}
+.note{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.note>b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw>b{font-weight:500;color:#ee99a0}
+.verdict{margin:0;font:400 13px/1.6 Rubik,sans-serif;color:#a5adcb;max-width:1360px}
+.verdict b{font-weight:500;color:#cad3f5}
+
+/* the drawer on the right screen edge: 25 px of desktop, the fillets, 420 px panel */
+.desk{position:relative;width:445px;height:860px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 20% 30%,rgba(198,160,246,.18),transparent 55%),linear-gradient(160deg,#2b2f48,#1e2030 60%,#181926);flex:none}
+.dr{position:absolute;right:0;top:0;bottom:0;width:420px;background:#1e2030;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.dr.fade{-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}
+.fil{position:absolute;right:420px;width:25px;height:25px;display:block}
+.fil.t{top:0;background:radial-gradient(circle at 0 100%,transparent 25px,#1e2030 25.5px)}
+.fil.b{bottom:0;background:radial-gradient(circle at 0 0,transparent 25px,#1e2030 25.5px)}
+
+/* header */
+.hd{display:flex;align-items:center;gap:8px;flex:none;padding-left:4px}
+.hd>b{font:500 20px Rubik,sans-serif}
+.hd>.sp{flex:1}
+.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px Rubik,sans-serif}
+.cnt.q{background:#494d64;color:#cad3f5}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:18px;color:#cad3f5}
+.ib.on{background:#8aadf4}
+.ib.on>.ms{color:#181926}
+.ib.t{background:transparent}
+.ib.t>.ms{color:#a5adcb}
+.ib.s{width:28px;height:28px}
+.ib.s>.ms{font-size:16px}
+.tb{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;flex:none}
+.tb>.ms{font-size:16px}
+.tb.on{background:#8aadf4;color:#181926}
+.tb.txt{background:transparent;color:#8aadf4;padding:0 8px}
+.dndl{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border-radius:1000px;background:#363a4f;flex:none}
+.dndl>.ms{font-size:18px;color:#a5adcb}
+.dndl>span:not(.ms):not(.sw){flex:1;font:500 13px Rubik,sans-serif}
+.sw{width:40px;height:24px;border-radius:1000px;background:#8aadf4;position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#181926}
+.sw.no{background:#494d64}
+.sw.no::after{right:auto;left:4px;background:#a5adcb}
+
+/* app glyphs (app icons stand-ins) */
+.ap{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ap>.ms{font-size:18px;color:#181926}
+.ap.s{width:24px;height:24px}
+.ap.s>.ms{font-size:14px}
+.av{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none;font:500 15px Rubik,sans-serif;color:#181926}
+
+/* NH1: a card per app (HL1 cards) */
+.gc{background:#363a4f;border-radius:17px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:none}
+.gh{display:flex;align-items:center;gap:10px;height:32px}
+.gh>b{flex:1;font:500 13px Rubik,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.gh>.ms{font-size:20px;color:#a5adcb}
+.nt{display:flex;gap:10px;align-items:flex-start;padding:8px 8px 8px 0;border-radius:12px;position:relative}
+.nt>.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tx>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx>span{font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tx>em{font:400 11px Rubik,sans-serif;font-style:normal;color:#6e738d}
+.nt>.tm{font:400 11px Rubik,sans-serif;color:#a5adcb;flex:none;padding-top:2px}
+.thumb{width:56px;height:56px;border-radius:12px;flex:none;display:block}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:28px;padding:0 12px;border-radius:1000px;background:#494d64;display:inline-flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.chip>.ms{font-size:16px}
+.chip.p{background:#8aadf4;color:#181926}
+.more{font:500 12px Rubik,sans-serif;color:#8aadf4;padding:2px 0 0 42px}
+.hov{background:#494d64}
+.cur{position:absolute;width:14px;height:20px;display:block;background:linear-gradient(135deg,#cad3f5 50%,transparent 50%);clip-path:polygon(0 0,0 100%,30% 72%,52% 100%,64% 94%,44% 66%,82% 66%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.crit{background:#5a3f55;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 2px #ed8796;flex:none}
+.crit .gh>b{color:#f4dbd6}
+.crit .gh>.ms{color:#ed8796}
+.crit .chip.p{background:#f4dbd6;color:#181926}
+
+/* NH2: SB1 sections, flat 64 px rows (PV1 rows) */
+.sec{flex:none;margin-top:6px;padding-top:8px;border-top:1px solid #363a4f;display:flex;align-items:center;height:32px;padding-left:8px;gap:8px}
+.sec.first{border-top:none;margin-top:0;padding-top:0}
+.sec>span.l{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em}
+.sec>.ms{font-size:20px;color:#a5adcb}
+.fr{display:flex;gap:12px;align-items:center;min-height:64px;padding:8px 10px;box-sizing:border-box;border-radius:12px;flex:none;position:relative}
+.fr>.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fr>.tm{font:400 11px Rubik,sans-serif;color:#a5adcb;flex:none;align-self:flex-start;padding-top:4px}
+.dot{width:8px;height:8px;border-radius:1000px;background:#8aadf4;display:block;flex:none}
+
+/* NH3: filter chips + timeline cards */
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.fc{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:inline-flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif}
+.fc>em{font-style:normal;color:#a5adcb;font-weight:400}
+.fc.on{background:#8aadf4;color:#181926}
+.fc.on>em{color:#181926}
+.tc{background:#24273a;border-radius:17px;padding:12px;display:flex;gap:12px;align-items:flex-start;flex:none;position:relative}
+.tc>.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tc .meta{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#a5adcb}
+
+/* empty state */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#a5adcb;font:400 13px Rubik,sans-serif}
+.empty>.big{width:72px;height:72px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.empty>.big>.ms{font-size:36px;color:#8aadf4}
+.empty>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+
+/* interaction close-ups (question 2): 420 px strips of the panel */
+.strip{width:445px;box-sizing:border-box;background:#1e2030;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:10px;flex:none;position:relative;overflow:hidden}
+.step{font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em;padding-left:4px}
+.x{position:absolute;right:8px;top:8px}
+.swipe{position:relative;border-radius:17px;overflow:hidden;background:#ed8796;flex:none}
+.swipe>.bg{position:absolute;left:18px;top:0;bottom:0;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#181926}
+.swipe>.bg>.ms{font-size:20px;color:#181926}
+.swipe>.gc{transform:translateX(150px);box-shadow:-6px 0 16px rgba(0,0,0,.35)}
+.snack{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 16px;border-radius:1000px;background:#cad3f5;color:#181926;font:500 13px Rubik,sans-serif;flex:none}
+.snack>span{flex:1}
+.snack>.u{color:#1e66f5;font-weight:500;padding:0 12px}
+.kbd{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:6px;background:#363a4f;font:500 11px Rubik,sans-serif;color:#cad3f5;box-shadow:inset 0 -1px 0 #494d64}
+.klist{display:flex;flex-direction:column;gap:6px;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.klist b{font-weight:500;color:#cad3f5}
+
+/* invented pictures in palette roles */
+.p1{background:radial-gradient(14% 14% at 70% 30%,#eed49f 97%,transparent 100%),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.p2{background:linear-gradient(160deg,#363a4f 0 40%,#24273a 40%),repeating-linear-gradient(#494d64 0 4px,transparent 4px 10px)}
+.p3{background:radial-gradient(22% 22% at 38% 36%,#f5bde6 97%,transparent 100%),linear-gradient(160deg,#c6a0f6,#554b72)}
+</style>
+</helmet>
+
+<div class="board">
+
+<div class="intro">
+<h1>Notification history, round 2 (091): NH1 to NH3 look, NI1 to NI3 use</h1>
+<p>You (2026-11-22): "the scroll through with arrows and del for deleting stuff" and "the design is somewhat outdated compared to the rest of our new apps/bars". Today's panel (061, H1 grouped) is a list of quiet header rows with rows under them, a selection ring driven by the arrow keys and Delete. These boards bring it to the newer pieces: <b>HL1 cards</b> (the home popout), <b>SB1 section headers</b> (music sidebar), <b>PV1 rows</b> (podcast pages). Drawer at real size: 420 px on the right edge, joined with 25 px fillets, the same fake data in every variant. Already built in 091 and not part of this: a click outside closes the panel; the wheel glides (StyledListView).</p>
+</div>
+
+<div class="decide">
+<b>Two questions</b>
+<span>1. <b>The panel's look</b>: NH1 a card per app (recommended), NH2 flat rows under SB1 section headers, NH3 filter chips and a timeline of cards. Each shows the header (do not disturb, clear all), a critical one, actions and an image.</span>
+<span>2. <b>Using it without arrow keys and Delete</b>: NI1 hover reveals × and the actions (recommended), NI2 swipe a row away, NI3 click expands, × always there. What stays on the keyboard is listed per variant.</span>
+</div>
+
+<!-- =============================== Q1 =============================== -->
+<div class="q">
+<h2>1 · The panel's look <span>NH1 to NH3, the drawer at 420 x 860</span></h2>
+<div class="row">
+
+<!-- NH1 -->
+<div class="var">
+<p class="lab"><b>NH1 · A card per app</b><span class="rec">recommended</span></p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr fade">
+<div class="hd"><b>Notifications</b><span class="cnt">14</span><span class="sp"></span><span class="ib"><span class="ms o">notifications_paused</span></span><span class="ib"><span class="ms">clear_all</span></span></div>
+
+<div class="crit">
+<div class="gh"><span class="ms">warning</span><b>Mouse battery at 5%</b><i>now</i><span class="ib s t"><span class="ms">close</span></span></div>
+<div class="tx" style="display:flex;flex-direction:column;gap:2px;padding-left:30px"><span style="font:400 12px/1.45 Rubik,sans-serif;color:#f4dbd6">G Pro turns off in about 10 minutes. · System</span></div>
+<div class="acts" style="padding-left:30px"><span class="chip p">Got it</span></div>
+</div>
+
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#b7bdf8"><span class="ms">forum</span></span><b>Vesktop</b><span class="cnt q">5</span><i>2m</i><span class="ms">expand_less</span></div>
+<div class="nt"><span class="av" style="background:#f5a97f;width:32px;height:32px;font-size:13px">A</span><span class="tx"><b>Alex</b><span>Are we still on for tonight? I can bring the second controller.</span></span><span class="tm">13:24</span></div>
+<div class="nt"><span class="av" style="background:#a6da95;width:32px;height:32px;font-size:13px">S</span><span class="tx"><b>Sam</b><span>Patch notes are out, the new map looks great.</span></span><span class="thumb p1"></span></div>
+<div class="acts" style="padding-left:42px"><span class="chip">Reply</span><span class="chip">Mark read</span></div>
+<span class="more">Show 3 more</span>
+</div>
+
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#f5a97f"><span class="ms">public</span></span><b style="flex:none">Proton Mail</b><i style="color:#6e738d">· Zen</i><span style="flex:1"></span><span class="cnt q">2</span><i>45m</i><span class="ms">expand_less</span></div>
+<div class="nt"><span class="tx" style="padding-left:42px"><b>New message from Proton</b><span>Your invoice for November is ready.</span></span><span class="tm">12:41</span></div>
+</div>
+
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#8bd5ca"><span class="ms">chat</span></span><b>Signal</b><span class="cnt q">2</span><i>15m</i><span class="ms">expand_more</span></div>
+</div>
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#91d7e3"><span class="ms">cloud</span></span><b>Nextcloud</b><span class="cnt q">2</span><i>50m</i><span class="ms">expand_more</span></div>
+</div>
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#eed49f"><span class="ms">download</span></span><b>Firefox</b><span class="cnt q">1</span><i>40m</i><span class="ms">expand_more</span></div>
+</div>
+</div></div>
+<p class="note">Header: title with the count pill, do not disturb and clear all as icon buttons (labels on hover). Every app is one HL1 card (surface high, 17 px): its icon, name, count, last time, a chevron; open cards show the newest 2 with sender avatars, images as a 56 px thumb on the right, actions as chips under the newest. Browsers split per site keep the site's name with "· Zen" quiet. Critical: the red-edged card on top, outside the groups.</p>
+<p class="flaw"><b>Flaw:</b> closed cards still take a 52 px row each; many apps = a long list of closed cards.</p>
+</div>
+
+<!-- NH2 -->
+<div class="var">
+<p class="lab"><b>NH2 · Sections and flat rows</b></p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr fade" style="gap:4px">
+<div class="hd" style="margin-bottom:8px"><b>Notifications</b><span class="sp"></span><span class="tb txt">Clear all</span></div>
+<div class="dndl" style="margin-bottom:8px"><span class="ms o">notifications_paused</span><span>Do not disturb</span><span class="sw no"></span></div>
+
+<div class="fr" style="background:#5a3f55;box-shadow:inset 0 0 0 2px #ed8796"><span class="av" style="background:#ed8796"><span class="ms" style="font-size:20px;color:#181926">battery_alert</span></span><span class="tx"><b style="color:#f4dbd6">Mouse battery at 5%</b><span style="color:#f4dbd6">G Pro turns off in about 10 minutes.</span></span><span class="chip p" style="background:#f4dbd6;color:#181926">Got it</span></div>
+
+<div class="sec"><span class="ap s" style="background:#b7bdf8"><span class="ms">forum</span></span><span class="l">Vesktop · 5</span><span class="ms">close</span><span class="ms">expand_less</span></div>
+<div class="fr"><span class="dot"></span><span class="av" style="background:#f5a97f">A</span><span class="tx"><b>Alex</b><span>Are we still on for tonight? I can bring the second controller.</span></span><span class="tm">13:24</span></div>
+<div class="fr"><span class="dot"></span><span class="av" style="background:#a6da95">S</span><span class="tx"><b>Sam</b><span>Patch notes are out, the new map looks great.</span></span><span class="thumb p1" style="width:44px;height:44px"></span></div>
+<div class="fr"><span class="dot" style="background:transparent"></span><span class="av" style="background:#f5a97f">A</span><span class="tx"><b>Alex</b><span>Lobby is open whenever you are ready.</span></span><span class="tm">12:31</span></div>
+
+<div class="sec"><span class="ap s" style="background:#f5a97f"><span class="ms">public</span></span><span class="l">Proton Mail (Zen) · 2</span><span class="ms">close</span><span class="ms">expand_less</span></div>
+<div class="fr"><span class="dot" style="background:transparent"></span><span class="av" style="background:#494d64;color:#cad3f5"><span class="ms" style="font-size:20px;color:#cad3f5">mail</span></span><span class="tx"><b>New message from Proton</b><span>Your invoice for November is ready.</span></span><span class="tm">12:41</span></div>
+
+<div class="sec"><span class="ap s" style="background:#8bd5ca"><span class="ms">chat</span></span><span class="l">Signal · 2</span><span class="ms">close</span><span class="ms">expand_more</span></div>
+<div class="sec"><span class="ap s" style="background:#91d7e3"><span class="ms">cloud</span></span><span class="l">Nextcloud · 2</span><span class="ms">close</span><span class="ms">expand_more</span></div>
+<div class="sec"><span class="ap s" style="background:#eed49f"><span class="ms">download</span></span><span class="l">Firefox · 1</span><span class="ms">close</span><span class="ms">expand_more</span></div>
+</div></div>
+<p class="note">The music sidebar's rule (SB1): a hairline and an uppercase 11 px header per app with its count, × (clear the app) and the chevron; PV1-like 64 px rows: an unseen dot, the avatar, title and two lines, time or image on the right. Do not disturb as a switch row under the title (as the home popout's toggles). Densest: ~9 rows on screen.</p>
+<p class="flaw"><b>Flaw:</b> the least "card" of the three; rows only read as separate on hover. Actions only on hover (NI1) or expanded (NI3).</p>
+</div>
+
+<!-- NH3 -->
+<div class="var">
+<p class="lab"><b>NH3 · Filter chips and a timeline</b></p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr fade">
+<div class="hd"><b>Notifications</b><span class="sp"></span><span class="ib on"><span class="ms">notifications_paused</span></span><span class="ib"><span class="ms">clear_all</span></span></div>
+<div class="chips"><span class="fc on">All <em>14</em></span><span class="fc">Vesktop <em>5</em></span><span class="fc">Proton <em>2</em></span><span class="fc">Signal <em>2</em></span><span class="fc">Nextcloud <em>2</em></span><span class="fc">+2</span></div>
+<div class="sec first"><span class="l">Today</span></div>
+<div class="crit" style="flex-direction:row;align-items:flex-start;gap:12px"><span class="av" style="background:#ed8796"><span class="ms" style="font-size:20px;color:#181926">battery_alert</span></span><span class="tx" style="flex:1;display:flex;flex-direction:column;gap:3px"><b style="font:500 13px Rubik,sans-serif;color:#f4dbd6">Mouse battery at 5%</b><span style="font:400 12px Rubik,sans-serif;color:#f4dbd6">G Pro turns off in about 10 minutes.</span><span class="acts" style="padding-top:4px"><span class="chip p">Got it</span></span></span></div>
+<div class="tc"><span class="av" style="background:#f5a97f">A</span><span class="tx"><span class="meta"><span class="ap s" style="background:#b7bdf8;width:16px;height:16px"><span class="ms" style="font-size:11px">forum</span></span>Vesktop · 13:24</span><b style="font:500 13px Rubik,sans-serif">Alex</b><span style="font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb">Are we still on for tonight? I can bring the second controller.</span><span class="acts" style="padding-top:4px"><span class="chip">Reply</span><span class="chip">Mark read</span></span></span></div>
+<div class="tc"><span class="av" style="background:#a6da95">S</span><span class="tx"><span class="meta"><span class="ap s" style="background:#b7bdf8;width:16px;height:16px"><span class="ms" style="font-size:11px">forum</span></span>Vesktop · 13:01</span><b style="font:500 13px Rubik,sans-serif">Sam</b><span style="font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb">Patch notes are out, the new map looks great.</span><span class="thumb p1" style="width:100%;height:120px;margin-top:6px"></span></span></div>
+<div class="tc"><span class="av" style="background:#494d64"><span class="ms" style="font-size:20px;color:#cad3f5">mail</span></span><span class="tx"><span class="meta"><span class="ap s" style="background:#f5a97f;width:16px;height:16px"><span class="ms" style="font-size:11px">public</span></span>Proton Mail · Zen · 12:41</span><b style="font:500 13px Rubik,sans-serif">New message from Proton</b><span style="font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb">Your invoice for November is ready.</span></span></div>
+<div class="sec"><span class="l">Yesterday</span></div>
+<div class="tc"><span class="av" style="background:#a6da95">S</span><span class="tx"><span class="meta">Vesktop · 22:00</span><b style="font:500 13px Rubik,sans-serif">Sam</b><span style="font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb">gg</span></span></div>
+</div></div>
+<p class="note">Newest first under SB1 section headers (Today / Yesterday / Older); one card per notification (surface on the drawer), the app as a small line above the title; images large (full width, 120 px). Chips filter by app (H3's idea, now on top of a timeline); DND on shown as the filled bell.</p>
+<p class="flaw"><b>Flaw:</b> no grouping, so a chatty app fills the screen; tallest per notification. Search (H2) would need a third row.</p>
+</div>
+
+</div>
+
+<div class="row">
+<div class="var">
+<p class="lab"><b>NH1 · empty, do not disturb on</b></p>
+<div class="desk" style="height:360px"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="hd"><b>Notifications</b><span class="sp"></span><span class="tb on"><span class="ms">notifications_paused</span>Do not disturb</span></div>
+<div class="empty"><span class="big"><span class="ms o">notifications_off</span></span><b>All caught up</b><span>Popups are paused; critical ones still show.</span></div>
+</div></div>
+<p class="note">Same empty state in every look: a 72 px glyph disc, one line, one hint. With DND on the bell grows into a labelled pill so the state is readable; off it stays an icon. Server off: <code>cloud_off</code>, "Notification server off".</p>
+</div>
+<div class="var" style="width:890px">
+<p class="lab"><b>Today (061 H1), for comparison</b></p>
+<p class="note">The panel as built: a 26 px header row per app (initial in a circle, name, time, count, chevron) with no surface; rows as small cards under it; a selection ring that the arrow keys move; Delete removes, Shift+Delete clears; the critical card inside its app group. <b>What changes in every new look:</b> one surface per unit (card or row with hover), app icons instead of initials, sender avatars and images, actions visible without selecting, the critical one pulled out of its group, no selection ring (hover instead), a real empty state.</p>
+<p class="note">Kept from 061 in every look: grouping per app with browsers split per site, critical cards in the N7a style, Clear all, do not disturb, the drawer and float places, the three <code>look</code> values (the new ones would replace grouped / timeline / filters one for one: NH1 ↔ grouped, NH3 ↔ timeline + filters; NH2 as a fourth).</p>
+</div>
+</div>
+</div>
+
+<!-- =============================== Q2 =============================== -->
+<div class="q">
+<h2>2 · Using it without arrow keys and Delete <span>NI1 to NI3, close-ups of the NH1 panel (420 px)</span></h2>
+<div class="row">
+
+<!-- NI1 -->
+<div class="var">
+<p class="lab"><b>NI1 · Hover reveals</b><span class="rec">recommended</span></p>
+<div class="strip">
+<span class="step">Pointer over a notification</span>
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#b7bdf8"><span class="ms">forum</span></span><b>Vesktop</b><span class="cnt q">5</span><span class="tb txt" style="height:28px">Clear</span><span class="ms">expand_less</span></div>
+<div class="nt hov" style="padding-left:8px"><span class="av" style="background:#f5a97f;width:32px;height:32px;font-size:13px">A</span><span class="tx"><b>Alex</b><span>Are we still on for tonight? I can bring the second controller.</span></span><span class="ib s" style="background:#363a4f"><span class="ms">close</span></span><i class="cur" style="left:250px;top:30px"></i></div>
+<div class="acts" style="padding-left:50px"><span class="chip p">Open</span><span class="chip">Reply</span><span class="chip">Mark read</span></div>
+<div class="nt" style="padding-left:8px"><span class="av" style="background:#a6da95;width:32px;height:32px;font-size:13px">S</span><span class="tx"><b>Sam</b><span>Patch notes are out, the new map looks great.</span></span><span class="tm">13:01</span></div>
+</div>
+<span class="step">After Clear on the header</span>
+<div class="snack"><span>Vesktop cleared (5)</span><span class="u">Undo</span></div>
+<div class="klist">
+<span><b>Click</b> a notification: its default action, it leaves history, the panel closes (as today). <b>×</b> (replaces the time on hover): delete. <b>Clear</b> on the hovered header: the app's group, with Undo for 6 s. <b>Middle click</b>: delete. <b>Right click</b>: a menu (open, the actions, delete, clear app, mute app later).</span>
+<span><b>Keyboard that stays:</b> <span class="kbd">Esc</span> closes, <span class="kbd">Ctrl</span>+<span class="kbd">Delete</span> clears all, typing searches (H2 look), <span class="kbd">Tab</span> moves the hover ring for keyboard-only use. Arrows and Delete go.</span>
+</div>
+</div>
+<p class="note">The pattern the music app and the popouts already use: nothing to aim at until you point; the time gives way to ×, the actions show as chips under the hovered one. Undo on group clears and Clear all (a snackbar at the panel bottom).</p>
+</div>
+
+<!-- NI2 -->
+<div class="var">
+<p class="lab"><b>NI2 · Swipe away</b></p>
+<div class="strip">
+<span class="step">Drag a card sideways (Caelestia's way)</span>
+<div class="swipe"><span class="bg"><span class="ms">delete</span>Delete</span>
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#8bd5ca"><span class="ms">chat</span></span><b>Signal</b><span class="cnt q">2</span><i>15m</i><span class="ms">expand_less</span></div>
+<div class="nt"><span class="av" style="background:#c6a0f6;width:32px;height:32px;font-size:13px">M</span><span class="tx"><b>Mum</b><span>Call me when you have a minute.</span></span></div>
+</div></div>
+<span class="step">A single notification, then let go past 40 %</span>
+<div class="swipe" style="background:#ed8796"><span class="bg"><span class="ms">delete</span></span>
+<div class="nt" style="background:#363a4f;transform:translateX(90px);padding:10px 12px;border-radius:12px"><span class="av" style="background:#f5a97f;width:32px;height:32px;font-size:13px">A</span><span class="tx"><b>Alex</b><span>Lobby is open whenever you are ready.</span></span></div></div>
+<div class="snack"><span>Deleted</span><span class="u">Undo</span></div>
+<div class="klist">
+<span><b>Drag right</b> on a row: delete it; on a card header: the whole app. A wheel or touchpad swipe sideways does the same. <b>Click</b>: default action (as NI1). × only on hover, small.</span>
+<span><b>Keyboard that stays:</b> <span class="kbd">Esc</span>, <span class="kbd">Ctrl</span>+<span class="kbd">Delete</span>. Nothing else.</span>
+</div>
+</div>
+<p class="note">Fast with a touchpad, natural on a drawer that slides from the same edge. A drag must start 8 px sideways before it counts, so vertical scrolling stays vertical.</p>
+<p class="flaw"><b>Flaw:</b> with a mouse a drag is slower than a click on ×; easy to delete by accident (Undo covers it). Needs the most code (drag, rubber band, Undo).</p>
+</div>
+
+<!-- NI3 -->
+<div class="var">
+<p class="lab"><b>NI3 · Click expands</b></p>
+<div class="strip">
+<span class="step">Collapsed: one line each, × always there</span>
+<div class="gc" style="gap:2px">
+<div class="gh"><span class="ap" style="background:#b7bdf8"><span class="ms">forum</span></span><b>Vesktop</b><span class="cnt q">5</span><span class="ms">clear_all</span><span class="ms">expand_less</span></div>
+<div class="nt" style="padding:6px 0 6px 0;align-items:center"><span class="tx" style="padding-left:42px"><b style="font-weight:400"><b>Alex</b> · Are we still on for tonight? I can…</b></span><span class="tm" style="padding:0">13:24</span><span class="ms" style="font-size:16px;color:#6e738d">close</span></div>
+<div class="nt" style="padding:6px 0 6px 0;align-items:center"><span class="tx" style="padding-left:42px"><b style="font-weight:400"><b>Sam</b> · Patch notes are out, the new map…</b></span><span class="tm" style="padding:0">13:01</span><span class="ms" style="font-size:16px;color:#6e738d">close</span></div>
+</div>
+<span class="step">Clicked: the whole notification</span>
+<div class="gc">
+<div class="gh"><span class="ap" style="background:#b7bdf8"><span class="ms">forum</span></span><b>Vesktop</b><span class="cnt q">5</span><span class="ms">clear_all</span><span class="ms">expand_less</span></div>
+<div class="nt" style="padding-left:0"><span class="av" style="background:#a6da95;width:32px;height:32px;font-size:13px">S</span><span class="tx"><b>Sam</b><span style="-webkit-line-clamp:6">Patch notes are out, the new map looks great. They also changed the respawn timer and the shop prices, have a look before tonight.</span><em>13:01 · today</em></span><span class="ms" style="font-size:16px;color:#6e738d">close</span></div>
+<span class="thumb p1" style="width:auto;height:140px;margin-left:42px"></span>
+<div class="acts" style="padding-left:42px"><span class="chip p">Open</span><span class="chip">Reply</span></div>
+</div>
+<div class="klist">
+<span><b>Click</b>: expand (full body, image, actions); <b>Open</b> runs the default action. <b>×</b> always visible, quiet; <b>clear_all</b> in each header clears that app.</span>
+<span><b>Keyboard that stays:</b> <span class="kbd">Esc</span>, <span class="kbd">Ctrl</span>+<span class="kbd">Delete</span>, <span class="kbd">Tab</span> / <span class="kbd">Enter</span> to expand.</span>
+</div>
+</div>
+<p class="note">Densest when collapsed (one line per notification), everything visible without hover; nothing happens by a stray click.</p>
+<p class="flaw"><b>Flaw:</b> two clicks to act (today: one); × on every row is visual noise.</p>
+</div>
+
+</div>
+</div>
+
+<p class="verdict"><b>Recommendation: NH1 + NI1.</b> NH1 is the home popout's card language (HL1) with the music sidebar's count pills, so the panel matches the newest pieces; grouping stays the default you already use, now with icons, avatars, images and actions you can see. NI1 is one click for the usual thing (open), hover for the rest, Undo for anything bulk, and no selection ring to drive with arrows. The others stay as options (inferred keys): <code>[notifications.history] look = "cards" | "rows" | "timeline"</code> (NH1, NH2, NH3; today's grouped / timeline / filters stay until you drop them), <code>[notifications.history] dismiss = "hover" | "swipe" | "expand"</code> (NI1, NI2, NI3; swipe also works on top of hover). Open: whether a group clear needs Undo or is direct; whether "mark read" (the unseen dot) is worth tracking at all.</p>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-kind="component">
+class Component {
+renderVals() {
+const variants = [
+  { id: 'NH1', q: 1, title: 'A card per app', recommended: true, note: 'HL1 cards per app: icon, name, count pill, time, chevron; newest 2 open with avatars, 56 px image thumbs, action chips; critical on top outside the groups; header: title + count, DND and clear all as icon buttons.' },
+  { id: 'NH2', q: 1, title: 'Sections and flat rows', note: 'SB1 uppercase section header per app (count, clear, chevron), PV1-like 64 px rows with an unseen dot; DND as a switch row; densest.' },
+  { id: 'NH3', q: 1, title: 'Filter chips and a timeline', note: 'App chips on top, Today / Yesterday / Older sections, one card per notification with large images; no grouping.' },
+  { id: 'NI1', q: 2, title: 'Hover reveals', recommended: true, note: 'Hover: × replaces the time, actions as chips, Clear on the group header; click runs the default action; middle click deletes; right click menu; Undo snackbar for bulk; keys: Esc, Ctrl+Delete, Tab.' },
+  { id: 'NI2', q: 2, title: 'Swipe away', note: 'Drag a row or a card sideways to delete (8 px threshold, 40 % to commit), Undo; keys: Esc, Ctrl+Delete.' },
+  { id: 'NI3', q: 2, title: 'Click expands', note: 'One line per notification, click expands body, image and actions; Open runs the default; × always visible; keys: Esc, Ctrl+Delete, Tab/Enter.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

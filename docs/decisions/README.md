@@ -1,0 +1,185 @@
+# Decisions
+
+One decision per file. Short. If it needs more than a screen, split it.
+
+## Status
+- `proposed` — written down, not confirmed by you
+- `accepted` — you said yes
+- `rejected` — kept so we don't re-argue it
+- `open` — needs your input, no default
+- `deferred` — decided later on purpose; nothing may depend on it
+- `researching` — checking whether it is possible at all; nothing designed or built
+- `done` — built and checked
+- `… superseded by NNN` — after the status: a later decision replaced that part; read the newer one for how it works now (each unit's README has the current state)
+
+## Source
+- `you` — your own words
+- `inferred` — Claude's reading, needs checking
+
+## Index
+| # | Decision | Status |
+|---|----------|--------|
+| 001 | [Platform: Hyprland + Quickshell (+ Rust daemon)](001-platform.md) | done |
+| 002 | [LCARS = one design](002-look.md) | accepted |
+| 003 | [Keyboard-first](003-keyboard-first.md) | done |
+| 004 | [Screen space: bar placement](004-screen-space.md) | deferred |
+| 005 | [Replaces Caelestia](005-caelestia.md) | accepted |
+| 006 | [Context-aware: react to what's happening](006-context-aware.md) | accepted |
+| 007 | [Where automations live: Rust daemon+CLI](007-automation-home.md) | accepted |
+| 008 | [Detecting "game": on screen; method in 057](008-detect-game.md) | done; method superseded by 057 |
+| 009 | [Detecting screen share: Hyprland screencast event](009-detect-screenshare.md) | done |
+| 010 | [Screen-share privacy](010-screenshare-privacy.md) | accepted |
+| 011 | [Alert = semantic state, look per design](011-red-alert-only.md) | proposed |
+| 012 | [Feature list: tier 1 + 2](012-features.md) | accepted |
+| 013 | [Existing code: dropped](013-drop-existing-code.md) | accepted |
+| 014 | [License: GPL-3.0](014-license.md) | accepted |
+| 015 | [Switchover: end goal, no rush](015-switchover.md) | accepted |
+| 016 | [Portability: Hyprland now, contained](016-portability.md) | accepted |
+| 017 | [IPC: Unix socket + JSON lines](017-shell-daemon-ipc.md) | accepted |
+| 018 | [Packaging: home-manager first](018-packaging.md) | done |
+| 019 | [Theming: roles + swappable themes](019-theming.md) | done |
+| 020 | [Reactions catalog + modes](020-reactions.md) | open (catalog); modes and conflicts decided in 127 |
+| 021 | [Core + swappable designs](021-designs.md) | accepted |
+| 022 | [Plugins](022-plugins.md) | rejected |
+| 023 | [Feature modules (modular monolith)](023-modules.md) | accepted |
+| 024 | [First milestone: thin path](024-first-milestone.md) | done |
+| 025 | [Monitor roles: main, comms, media](025-monitor-roles.md) | done |
+| 026 | [Notification server: daemon](026-notification-server.md) | done |
+| 027 | [Notification history: Caelestia + per-app rules](027-notification-history.md) | accepted (rules built; "make a rule" open); looks superseded by 061, 091 |
+| 028 | [GPU for stats: most VRAM](028-gpu-selection.md) | done |
+| 029 | [SHARING mode + indicator (2a)](029-sharing-mode.md) | done; strip superseded by 101 |
+| 030 | [Hide shell UI from screen shares](030-hide-from-share.md) | proposed |
+| 031 | [Autostart: home-manager module](031-autostart-module.md) | done |
+| 032 | [Monitor roles in the daemon](032-monitor-roles-in-state.md) | done |
+| 033 | [Notifications part 1: server, popups, history](033-notifications-2b1.md) | done |
+| 034 | [Notifications part 2: panel, rules, images](034-notifications-2b2.md) | done |
+| 035 | [Launcher: apps, fuzzy + frequency](035-launcher.md) | done |
+| 036 | [Bar: minimal design, all monitors, configurable](036-bar.md) | done; tray menu superseded by 050, audio by 052 |
+| 037 | [Wallpaper: per monitor, picker, modes, rotation](037-wallpaper.md) | done |
+| 038 | [Lockscreen: session lock, modular, PAM + keyring](038-lockscreen.md) | done; layout superseded by 093 |
+| 039 | [Idle: off, timer or context](039-idle.md) | done |
+| 040 | [Lock at session start](040-lock-at-start.md) | done |
+| 041 | [OSD: volume, brightness, mic](041-osd.md) | done; look superseded by 054 |
+| 042 | [Media: player, panel, desktop widget](042-media.md) | done (panel removed 2026-11-23); widget superseded by 073, 097 |
+| 043 | [Weather: Open-Meteo, widget, lock, bar (panel removed 2026-11-23)](043-weather.md) | done |
+| 044 | [Screenshot and recording: Caelestia's tools](044-screenshot-record.md) | done |
+| 045 | [Icon theme: follow GTK, like Caelestia](045-icon-theme.md) | done |
+| 046 | [Lock and unlock animation](046-lock-animation.md) | done; motion superseded by 093 |
+| 047 | [Theme: colour roles, one scheme](047-theme-roles.md) | done |
+| 048 | [Minimal design: styles, variants, placement](048-minimal-look.md) | done (step 1); steps 2 and 3 open |
+| 049 | [Privacy chips: share, microphone, camera](049-privacy-chips.md) | done (PR1 2026-11-27; round 2 PC2 merged 2026-11-29) |
+| 050 | [Tray: Caelestia-style groups and hover popouts](050-tray-popouts.md) | done |
+| 051 | [Launcher: Caelestia look, where it opens](051-launcher-look.md) | done |
+| 052 | [Bar audio: output indicator and switch](052-bar-audio-output.md) | done |
+| 053 | [Caelestia's shortcuts as a second name](053-caelestia-shortcuts.md) | done; `launcherInterrupt` amended by 140 |
+| 054 | [OSD: rings, no oval pill](054-osd-rings.md) | done; always-mapped window superseded by 148 |
+| 055 | [Bar corners rounded into the screen](055-bar-corners.md) | done |
+| 056 | [Desktop widgets move to where they are seen](056-widgets-follow.md) | done; amended by 063 |
+| 057 | [Game detection that finds games by itself](057-game-detection.md) | done |
+| 058 | [One command starts daemon and shell](058-one-command.md) | done |
+| 059 | [Hot reload: config and dev](059-hot-reload.md) | done |
+| 060 | [Game mode panel slides in, flush with the edge](060-stats-slide.md) | done; superseded by 092, always-mapped window by 148 |
+| 061 | [Notification history: three looks, do not disturb](061-history-looks.md) | done; default look superseded by 091, always-mapped drawer by 148 |
+| 062 | [Tray: theme the menu icons and the bar icons](062-tray-icon-theme.md) | done |
+| 063 | [Desktop widgets: none free, stay where they are](063-widgets-stay.md) | done |
+| 064 | [Bar: special workspaces as glyphs, every idea combinable](064-special-workspaces.md) | done |
+| 065 | [Bar popouts join the screen edge instead of a gap](065-popout-edge.md) | done |
+| 066 | [The project is called Spectra](066-name-spectra.md) | done |
+| 067 | [Calendar: CalDAV accounts, desktop widget, lock screen entry](067-calendar.md) | done; service and window superseded by 090, 103 |
+| 068 | [Desktop widgets can dock: part of the frame, by choice](068-docked-widgets.md) | done; dock windows on every screen superseded by 148 |
+| 069 | [Calendar: add, edit, delete in the shell; the calendars sheet](069-calendar-edit.md) | done |
+| 070 | [Shared calendars carry a share mark](070-shared-calendars.md) | done |
+| 071 | [Async runtime: smol instead of tokio](071-smol-runtime.md) | done |
+| 072 | [Music: an own Subsonic player for Navidrome](072-music.md) | done; process model superseded by 075, 082, 083 |
+| 073 | [Media widget: steady height, switch between players](073-media-switch.md) | done |
+| 074 | [Music: a local library cache, like Symfonium](074-music-cache.md) | done |
+| 075 | [Music: the player runs in its own process](075-music-player-process.md) | done; `spectra player` superseded by 083 |
+| 076 | [Music: lyrics](076-music-lyrics.md) | done |
+| 077 | [Panels as real app windows (like Caelestia's settings)](077-app-windows.md) | done |
+| 078 | [Music: a modular app, layouts you arrange live](078-music-app-layout.md) | done; addendum panel title and spoken panel (`panel_head`, `spoken_panel`) done |
+| 079 | [Modular architecture: features fully on their own, designs that inherit](079-modular-architecture.md) | accepted (phased in 112) |
+| 080 | [Rebuilds don't interrupt: the player and qs survive daemon restarts](080-dev-restarts-keep-playing.md) | done |
+| 081 | [Music: search history, search inside pages, singles and EPs apart](081-music-search-artist.md) | done |
+| 082 | [Music: the app window runs in its own process](082-music-app-process.md) | done |
+| 083 | [Music: a standalone app that works with or without the shell](083-music-standalone.md) | done |
+| 084 | [Music app: keyboard actions](084-music-keys.md) | done |
+| 085 | [Music: autoplay and instant mixes](085-music-autoplay.md) | done |
+| 086 | [Music: several providers at once, and media kinds beyond music](086-music-providers.md) | done (phase 3 later); addendum podcast order and continue listening done; addendum series order (rounds 1, 2) done; addendum smart rewind and following the provider's progress done, audiobook widget AW1 picked and built (spoken_bar) |
+| 087 | [Calendar: Agenda is the default view](087-calendar-agenda-default.md) | done |
+| 088 | [Home Assistant: the room the computer is in](088-home-assistant.md) | done |
+| 089 | [Music app: scrolling](089-music-scrolling.md) | done |
+| 090 | [Calendar: its own app, like music and home](090-calendar-app.md) | done |
+| 091 | [Notification history: redo (outside click, one scroll everywhere, a new look)](091-notification-history-redo.md) | done |
+| 092 | [Game overlay redo: sessions, FPS, a new panel](092-game-overlay-redo.md) | done |
+| 093 | [Lockscreen redo: motion (LM1 blur, LM3 push), LE3 cards, LK3 layout](093-lockscreen-redo.md) | done (motion, LE3, LK3) |
+| 094 | [Unknown entries are left out, not fatal](094-lenient-entries.md) | done |
+| 095 | [Launcher modes: commands, power, wallpapers, calculator](095-launcher-modes.md) | done; round 6 (one picker: the `>wall` mode, no picker window) built on one-picker |
+| 096 | [Fast start: no empty desktop while the shell waits for the daemon](096-fast-start.md) | done |
+| 097 | [Widgets redo: weather and media, docked and floating](097-widgets-redo.md) | done |
+| 098 | [Dynamic scheme: colours from the wallpaper](098-dynamic-scheme.md) | done |
+| 099 | [Quiet log: the runtime warnings of a normal session](099-quiet-log.md) | done |
+| 100 | [Music: accounts and sync manager](100-music-accounts.md) | done; storage superseded by 106 |
+| 101 | [Share indicator: a chip in the bar instead of the strip](101-share-indicator.md) | done |
+| 102 | [Spectra's own windows get their own glyphs](102-own-window-glyphs.md) | done |
+| 103 | [Calendar: a real window, like the music app](103-calendar-window.md) | done |
+| 104 | [A click on a notification takes you to it](104-notification-click.md) | done |
+| 105 | [Vault: password-manager app (Bitwarden first)](105-vault.md) | done (merged 2026-11-24; fixes and account scopes merged 2026-11-25) |
+| 106 | [Accounts live in the app: one accounts kit for every app](106-accounts-kit.md) | done |
+| 107 | [Nix and home-manager first-class: typed options generated from the Rust config](107-nix-first-class.md) | done |
+| 108 | [Updates take effect: stale services and app windows are replaced](108-stale-builds.md) | done (addendum 2026-11-24: switch stopped the music, on music-switch) |
+| 109 | [Build speed: one build for build and test, less debug info, mold, one Nix build](109-build-speed.md) | done (round 2, crane: merged 2026-11-24) |
+| 110 | [Dev tooling: flake-parts, direnv, treefmt, prek hooks, Forgejo CI](110-dev-tooling.md) | done |
+| 111 | [Keyring: never prompt on a read; wait for the unlock](111-keyring-wait.md) | done |
+| 112 | [Refactor: 079 in phases, starting with the service kit](112-refactor.md) | phases 1–4 done, later accepted; continued in 118 |
+| 113 | [Accounts steps: keys, focus and auto-advance](113-accounts-flow-keys.md) | done |
+| 114 | [Vault: which accounts each app sees](114-vault-app-scopes.md) | done |
+| 115 | [Vault: our own browser extension, talking to spectra-vault](115-vault-browser-extension.md) (its vault module; the extension in apps/browser, modular inside) | done (first slice; AMO signing later) |
+| 116 | [Live app theming: theme targets, Stylix includes, Zen live, fully revertable](116-live-app-theming.md) | done (all slices and addenda merged 2026-11-25; qutebrowser (config.py hook) too); Zen light-mode addendum (`zen-light-2`, 2026-11-26) awaiting your test; rule 1 amended by 132 (the dconf target's two keys) |
+| 117 | [Boundaries that keep every part separable into its own repo](117-multi-repo-boundaries.md) | accepted; built parts done; "no split now" superseded by 144 |
+| 118 | [Refactor round 2: features register themselves, then units](118-refactor-round-2.md) | round 2 done (phases 5–7, CLI split; merged 2026-11-25); phases 8–11 = round 3 |
+| 119 | [Tray: icons in the theme's primary, stable group entries, groups set by hand](119-tray-tint-primary.md) | done (spread tint by hue the default; "Move to group" off by default) |
+| 120 | [Runtime choices: remembered in state, config as defaults](120-runtime-choices.md) | done ("Show on" and the picker chips off by default) |
+| 121 | [Runtime choices: the home area and the fill key's hint](121-runtime-home-area-fill-key.md) | done |
+| 122 | [Scheme from several wallpapers](122-multi-wallpaper-scheme.md) | done (default `wallpapers = "main"`; "all" an option) |
+| 123 | [Own screen-share picker (xdph custom picker)](123-share-picker.md) | done (SP1) |
+| 124 | [App icons in the theme's colours](124-themed-app-icons.md) | done (IC1a default, IC1b option) |
+| 125 | [Refactor round 3: fewer lines, features own their parts, units stand alone](125-refactor-round-3.md) | done (round 3: −1144 lines without Markdown; branches refactor-3, -3b, -3c, -3d) |
+| 126 | [Keeping it maintainable: the unit map, per-unit notes, tiers, stricter design alternatives](126-maintainable.md) | accepted (1–4 built; the variant rule accepted, nothing parked yet) |
+| 127 | [Reactions: rules, triggers, actions, user modes](127-reactions-rules.md) | accepted; phases 1, 3 and parts of 2 and 4 built on `reactions` |
+| 128 | [Wallpaper sets](128-wallpaper-sets.md) | accepted, built on wallpaper-sets (WSET1 + WSAVE2; 127 wiring waits for reactions) |
+| 129 | [Versions and releases](129-versions-releases.md) | accepted (slice built: tools/release, per-unit 0.2.0, Nix versions) |
+| 130 | [Sharing privacy: one place, quick control](130-share-privacy-control.md) | accepted (PV1 + PB1; building) |
+| 131 | [Style unification: Stylix as the base only (config side)](131-style-unification-config.md) | done (merged 2026-11-27) |
+| 132 | [Live light/dark beyond GTK 4: dconf keys, icon variants, the portal without the service](132-style-unification-live.md) | done (merged 2026-11-27) |
+| 133 | [Style follow-ups: Kvantum, dconf after a switch, Dark Reader, Vesktop's splash, qutebrowser](133-style-followups.md) | done (merged 2026-11-27) |
+| 134 | [Electron apps' light/dark (Teams), and what a live switch reaches](134-electron-light-dark.md) | done (merged 2026-11-27) |
+| 135 | [Sites that change light/dark only on reload (YouTube)](135-site-light-dark.md) | done: a documented limit (B, the reload list, rejected) |
+| 136 | [Reaction schedules: time slots, sun times, random values](136-reaction-schedules.md) | done (merged 2026-11-27, spectra 0.3.0) |
+| 137 | [Tray groups by desktop category](137-tray-categories.md) | done (merged 2026-11-27, spectra 0.3.0) |
+| 138 | [Share picker: Workspaces grouped by monitor](138-picker-by-monitor.md) | done (merged 2026-11-27, spectra 0.3.0); addendum Windows too: built, live test open |
+| 139 | [App icon redesign: IR4, bold two-tone glyphs on the tile](139-app-icon-redesign.md) | done (merged 2026-11-27; IR4) |
+| 140 | [SUPER tap opens the launcher](140-super-tap-launcher.md) | done (merged 2026-11-29); amends 053 (`caelestia:launcherInterrupt` now interrupts) |
+| 141 | [App search matches descriptions and keywords](141-app-search-keywords.md) | done (merged 2026-11-30) |
+| 142 | [Nix module layout: one file per option subtree, full and partial imports](142-nix-module-layout.md) | done; option names amended by 143 |
+| 143 | [Nix option shape: `shell`, `advanced`, NixOS without `system`](143-nix-option-shape.md) | done |
+| 144 | [Open-source release: the `spectra-org` org with grouped repos](144-open-source-org.md) | accepted; phases 1–3 done, publish on hold (you); phase 4: 150 |
+| 145 | [The split: an export script, cross-repo pins and the dev workspace](145-export.md) | accepted (you, 2026-12-01: "fix the gaps now") |
+| 146 | [Performance budget: measured idle cost, a repeatable tool, budgets](146-performance-budget.md) | done |
+| 147 | [User docs site: Zola, generated from code, in Spectra's colours](147-user-docs-site.md) | done (DS3 + DS1 showcase; round 2: DS1 navigation, Overview scenes, Apps matrix (DS4); round 5: SP2 settings, SW3 switch; versioned docs (gh-pages, picker VP1–VP3 to pick); `spectra-org.github.io`) |
+| 148 | [Shell memory: fewer mapped windows, cheaper GPU contexts](148-shell-windows-memory.md) | done (phases 1, 2; phase 3 open) |
+| 149 | [Demo video: recorded from code in a sandbox](149-demo-video.md) | done; publishing superseded by 151 |
+| 150 | [The publish: order, the owner's script, the monorepo after](150-publish.md) | accepted (tooling merged; you run the publish) |
+| 151 | [Demo video: recorded by CI on bigger releases](151-demo-video-on-release.md) | done (workflows untested until a real release) |
+
+Gaps not yet covered by any decision: [gaps.md](gaps.md)
+
+## Template
+```
+# NNN Title
+Status: · Source:
+
+**Decision:** one line.
+**Why:** one or two lines.
+**Flaws:** what's weak about it.
+**Open:** what's still undecided.
+```

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vault sheets: VK1 to VK2 unlock, PK1 to PK2 passkey, PN1 to PN2 save passkey, WL1 to WL2 which login, SS1 to SS2 SSH, VA1 accounts</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 105 round 2. Made-up sites, items and accounts only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047), real scale. Sheets: 440 px wide (WL1 520), radius 25, padding 24,
+   rows 56 px (36 px icon), fields 48 px pills, buttons 36 px pills; a scrim (crust 55 %) over the focused monitor.
+   Same board structure as Vault.dc.html. */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.board{width:1440px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1240px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.var{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:0 28px;align-items:start}
+.vnote{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.vnote .id{display:flex;align-items:center;gap:8px}
+.vnote .id b{font:500 22px Rubik,sans-serif;color:#8aadf4}
+.vnote .id span{font:500 15px Rubik,sans-serif}
+.rec{white-space:nowrap;flex:none;font:500 11px Rubik,sans-serif;color:#181926;background:#a6da95;border-radius:1000px;padding:3px 8px;letter-spacing:.3px}
+.vnote p{margin:0;font:400 13px/1.55 Rubik,sans-serif;color:#a5adcb}
+.vnote p b{color:#cad3f5;font-weight:500}
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:28px;padding:48px 28px 32px;background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%)}
+.scene .tag{position:absolute;left:14px;top:12px;font:500 12px Rubik,sans-serif;color:#a5adcb;background:rgba(24,25,38,.6);padding:4px 10px;border-radius:1000px;z-index:2}
+.dim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.stack{position:relative;display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{font:500 12px Rubik,sans-serif;color:#a5adcb;background:rgba(24,25,38,.6);padding:3px 10px;border-radius:1000px}
+.sheet{position:relative;background:#1e2030;border-radius:25px;padding:24px;width:440px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.sheet.w{width:520px}
+.sheet.n{width:380px}
+.sheet.c{align-items:center;text-align:center}
+.sheet h2{margin:0;font:500 18px/1.35 Rubik,sans-serif}
+.sheet p{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.why{display:flex;align-items:center;gap:8px;font:400 12px Rubik,sans-serif;color:#a5adcb;background:#24273a;border-radius:1000px;padding:6px 12px;align-self:center}
+.why .ms{font-size:16px;color:#8aadf4}
+.why b{color:#cad3f5;font-weight:500}
+.lockic{width:48px;height:48px;border-radius:16px;background:#3b4261;display:flex;align-items:center;justify-content:center;flex:none}
+.lockic .ms{font-size:28px;color:#8aadf4}
+.avatar{width:64px;height:64px;border-radius:50%;background:#8aadf4;color:#181926;display:flex;align-items:center;justify-content:center;font:500 26px Rubik,sans-serif;flex:none;position:relative}
+.avatar.w{background:#c6a0f6}
+.avatar.s{width:36px;height:36px;font-size:15px}
+.avatar .badge{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#1e2030;display:flex;align-items:center;justify-content:center}
+.avatar .badge .ms{font-size:15px;color:#cad3f5}
+.who{display:flex;flex-direction:column;gap:2px}
+.who b{font:500 16px Rubik,sans-serif}
+.who span{font:400 12px Rubik,sans-serif;color:#6e738d}
+.field{height:48px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:12px;padding:0 16px;flex:none;box-sizing:border-box;align-self:stretch;text-align:left}
+.field.err{box-shadow:inset 0 0 0 2px #ed8796}
+.field.foc{box-shadow:inset 0 0 0 2px #8aadf4}
+.field .ms{font-size:20px;color:#a5adcb}
+.field .q{font-size:15px;flex:1}
+.field .q .ph{color:#6e738d}
+.field .q .pre{color:#8aadf4;font-weight:500}
+.caret{display:inline-block;width:2px;height:18px;background:#8aadf4;vertical-align:-3px;margin-left:1px}
+.pin{display:flex;gap:10px;justify-content:center}
+.pin span{width:44px;height:52px;border-radius:14px;background:#363a4f;display:flex;align-items:center;justify-content:center;font-size:20px}
+.pin span.f{box-shadow:inset 0 0 0 2px #8aadf4}
+.errl{display:flex;align-items:center;gap:6px;font:400 13px Rubik,sans-serif;color:#ed8796;align-self:stretch}
+.errl .ms{font-size:16px}
+.link{font:500 13px Rubik,sans-serif;color:#8aadf4}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btns.end{justify-content:flex-end;align-self:stretch}
+.btns.full{align-self:stretch}
+.btns.full .btn{flex:1;justify-content:center}
+.btn{height:36px;border-radius:1000px;padding:0 14px;display:flex;align-items:center;gap:6px;font:500 13px Rubik,sans-serif;background:#363a4f;color:#cad3f5;white-space:nowrap}
+.btn.p{background:#8aadf4;color:#181926}
+.btn.d{background:#3d2f3a;color:#ed8796}
+.btn .ms{font-size:18px}
+.sp{flex:1}
+.kbd{font:500 11px Rubik,sans-serif;color:#a5adcb;border:1px solid #494d64;border-radius:6px;padding:2px 6px;flex:none}
+.btn .kbd{border-color:rgba(24,25,38,.35);color:inherit;opacity:.75}
+.hints{display:flex;gap:14px;font:400 12px Rubik,sans-serif;color:#6e738d;flex-wrap:wrap;align-self:stretch}
+.hints span{display:flex;gap:6px;align-items:center}
+.list{display:flex;flex-direction:column;gap:4px;align-self:stretch;text-align:left}
+.row{position:relative;height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 12px;flex:none}
+.row.sel{background:rgba(202,211,245,.08)}
+.row.sel.ring{box-shadow:inset 0 0 0 2px #8aadf4}
+.row .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:#363a4f}
+.row .ic .ms{font-size:22px;color:#8aadf4}
+.row .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.row .tx .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx .d{font-size:12px;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ra{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px #6e738d;flex:none}
+.row .ra.on{box-shadow:inset 0 0 0 5px #8aadf4}
+.row .mini{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#363a4f;flex:none}
+.row .mini .ms{font-size:17px;color:#cad3f5}
+.acct{font:500 11px Rubik,sans-serif;border-radius:1000px;padding:3px 8px;background:#363a4f;color:#8aadf4;flex:none}
+.acct.w{background:#3b4261;color:#c6a0f6}
+.sect{font:500 12px Rubik,sans-serif;color:#a5adcb;padding:6px 12px 2px;letter-spacing:.3px;text-transform:uppercase}
+.totp{font:500 15px Rubik,sans-serif;letter-spacing:2px;color:#a6da95;flex:none}
+.pie{width:16px;height:16px;border-radius:50%;background:conic-gradient(#a6da95 0 62%,#363a4f 62%);flex:none}
+.ring30{width:40px;height:40px;border-radius:50%;background:conic-gradient(#eed49f 0 73%,#363a4f 73%);display:flex;align-items:center;justify-content:center;flex:none}
+.ring30 span{width:32px;height:32px;border-radius:50%;background:#1e2030;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif;color:#eed49f}
+.bar30{position:absolute;left:24px;right:24px;bottom:10px;height:3px;border-radius:2px;background:#363a4f;overflow:hidden}
+.bar30::after{content:"";position:absolute;left:0;top:0;bottom:0;width:73%;background:#eed49f}
+.facts{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;align-self:stretch;background:#24273a;border-radius:17px;padding:14px 16px;text-align:left}
+.facts .k{font:500 11px Rubik,sans-serif;color:#6e738d;text-transform:uppercase;letter-spacing:.3px;padding-top:2px}
+.facts .v{font:400 13px Rubik,sans-serif;display:flex;align-items:center;gap:6px}
+.mono{font-family:ui-monospace,monospace;font-size:12px;color:#a5adcb}
+.future{display:flex;align-items:center;gap:10px;border:1px dashed #494d64;border-radius:17px;padding:10px 14px;align-self:stretch;color:#6e738d;font:400 12px Rubik,sans-serif;text-align:left}
+.future .ms{font-size:28px;color:#6e738d}
+.seg{display:flex;background:#24273a;border-radius:1000px;padding:3px;gap:2px;align-self:stretch}
+.seg>span{flex:1;height:30px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 13px Rubik,sans-serif;color:#a5adcb}
+.seg>span.on{background:#363a4f;color:#cad3f5}
+.seg .dot{width:8px;height:8px;border-radius:50%;background:#8aadf4}
+.seg .dot.w{background:#c6a0f6}
+.sel2{height:44px;border-radius:14px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 14px;align-self:stretch;font:400 14px Rubik,sans-serif;text-align:left}
+.sel2 .ms{font-size:20px;color:#a5adcb}
+.lab{font:500 11px Rubik,sans-serif;color:#6e738d;text-transform:uppercase;letter-spacing:.3px;align-self:stretch;text-align:left;margin-bottom:-8px}
+/* VA1: the accounts kit page inside the vault window */
+.win{position:relative;width:100%;height:680px;background:#1e2030;border-radius:17px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:flex;overflow:hidden}
+.win .side{width:240px;background:#181926;padding:16px 12px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+.win .side h3{margin:4px 8px 10px;font:500 17px Rubik,sans-serif}
+.arow{height:64px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 10px}
+.arow.sel{background:rgba(202,211,245,.08)}
+.arow .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.arow .tx b{font:500 15px Rubik,sans-serif}
+.arow .tx span{font:400 12px Rubik,sans-serif}
+.ok{color:#a6da95}.warn{color:#eed49f}.bad{color:#ed8796}.quiet{color:#6e738d}
+.win .main{flex:1;padding:28px 32px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box}
+.dh{display:flex;align-items:center;gap:14px}
+.dh .who b{font-size:20px}
+.kv2{display:grid;grid-template-columns:160px 1fr;gap:12px 16px;background:#24273a;border-radius:17px;padding:18px 20px}
+.kv2 .k{font:500 12px Rubik,sans-serif;color:#6e738d;text-transform:uppercase;letter-spacing:.3px;padding-top:2px}
+.kv2 .v{font:400 14px Rubik,sans-serif;display:flex;align-items:center;gap:8px}
+.sw{width:40px;height:22px;border-radius:1000px;background:#363a4f;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#6e738d}
+.sw.on{background:#8aadf4}
+.sw.on::after{left:21px;background:#181926}
+.steps{display:flex;align-items:center;gap:6px;font:400 13px Rubik,sans-serif;color:#6e738d}
+.steps .st{display:flex;align-items:center;gap:8px}
+.steps .num{width:24px;height:24px;border-radius:50%;background:#363a4f;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.steps .st.on{color:#cad3f5}.steps .st.on .num{background:#8aadf4;color:#181926}
+.steps .st.dn .num{background:#a6da95;color:#181926}
+.steps .ln{width:10px;height:2px;background:#363a4f}
+.addgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%}
+.pane{background:#1e2030;border-radius:17px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);min-height:340px;box-sizing:border-box}
+.pane h4{margin:0;font:500 15px Rubik,sans-serif}
+.pane .field{height:44px;font-size:14px}
+.pane .field .q{font-size:14px}
+.tile{border-radius:14px;background:#24273a;padding:10px 12px;display:flex;align-items:center;gap:10px;font:400 13px Rubik,sans-serif}
+.tile.on{box-shadow:inset 0 0 0 2px #8aadf4}
+.tile .ms{font-size:20px;color:#8aadf4}
+.tile .tx{display:flex;flex-direction:column;gap:2px}
+.tile .tx span{font-size:11px;color:#6e738d}
+.foot{padding:20px 28px 0;font:400 12px/1.5 Rubik,sans-serif;color:#6e738d;border-top:1px solid #494d64;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Vault system sheets (105, round 2)</h1>
+    <p>Prompts the vault service shows itself: <b>spectra-vault</b> runs its own small Quickshell process that puts one sheet, centred on the focused monitor, over a dim scrim (a layer surface with the keyboard). The shell never sees a secret. Inspired by macOS (the Safari passkey and password sheets, the Touch ID prompt), drawn in the minimal look: Theme roles, Look scale, pills. Each sheet says <b>who asks</b> in a line on top. Two made-up accounts: <b>personal</b> (alice@example.org on vault.example.org, Vaultwarden) and <b>work</b> (alice@work.example.org on bitwarden.eu). Enter = the blue button, Esc = Cancel, everywhere.</p>
+  </div>
+  <div class="decide"><b>Pick one per question (recommendations built as defaults, the others stay options):</b>
+    <span><b>Q1 unlock:</b> VK1 centred sheet with avatar (recommended) · VK2 compact side-by-side sheet. <b>Q2 passkey sign-in:</b> PK1 list of passkeys (recommended) · PK2 one passkey + "other passkeys". <b>Q3 save passkey:</b> PN1 targets as a list per account (recommended) · PN2 account switch + one picker. <b>Q4 which login:</b> WL1 list + action buttons (recommended) · WL2 actions on each row. <b>Q5 SSH:</b> SS1 facts sheet with a countdown ring (recommended) · SS2 the VS1 card centred. <b>Q6 accounts page:</b> VA1 (one variant).</span></div>
+
+  <!-- Q1 -->
+  <div class="qh"><b>Q1</b><span>Unlock. Shown whenever something needs a locked account: the launcher, a passkey request, autofill, the SSH agent. The master password or the PIN (set in the account's detail) goes straight to the service. A wrong one: the field shakes, the error line says so; after 5 wrong PINs the PIN is dropped and the master password is asked.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VK1</b><span>Centred, avatar on top</span><span class="rec">RECOMMENDED</span></div>
+      <p>Like the macOS password prompt: the account's avatar (its colour, the account chip's), name and server, then the reason line, the field and the buttons. With a PIN set it opens on the PIN (6 boxes), <b>Use master password</b> switches. Tab switches too. Calm and readable at a glance; each sheet is for one account (the reason names it).</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">focused monitor, scrim</span>
+      <div class="stack"><span class="cap">master password, wrong once</span>
+        <div class="sheet c">
+          <div class="avatar">P<span class="badge"><span class="ms">lock</span></span></div>
+          <div class="who"><b>Unlock personal</b><span>alice@example.org · vault.example.org</span></div>
+          <span class="why"><span class="ms">rocket_launch</span><span><b>Spectra launcher</b> wants to unlock personal</span></span>
+          <div class="field err"><span class="ms">password</span><span class="q">●●●●●●●●●●●<span class="caret"></span></span><span class="ms">visibility</span></div>
+          <div class="errl"><span class="ms">error</span>Wrong master password. Try again.</div>
+          <div class="btns full"><span class="btn">Cancel</span><span class="btn p">Unlock</span></div>
+        </div></div>
+      <div class="stack"><span class="cap">PIN set (opens on it)</span>
+        <div class="sheet c">
+          <div class="avatar w">W<span class="badge"><span class="ms">lock</span></span></div>
+          <div class="who"><b>Unlock work</b><span>alice@work.example.org · bitwarden.eu</span></div>
+          <span class="why"><span class="ms">key</span><span><b>login.microsoft.com</b> needs a passkey</span></span>
+          <div class="pin"><span>●</span><span>●</span><span>●</span><span class="f"><span class="caret" style="margin:0"></span></span><span></span><span></span></div>
+          <span class="link">Use master password</span>
+          <div class="btns full"><span class="btn">Cancel</span><span class="btn p">Unlock</span></div>
+        </div></div>
+    </div>
+  </div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VK2</b><span>Compact, side by side</span></div>
+      <p>Like a polkit prompt: a small avatar on the left, everything else in one column. Lower and wider-reading; the PIN is a normal field with a <b>PIN | Master password</b> switch. When more than one account is locked and the asker doesn't care which (the launcher), a row of account chips picks it.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">focused monitor, scrim</span>
+      <div class="stack"><span class="cap">launcher, both locked</span>
+        <div class="sheet">
+          <div style="display:flex;gap:14px;align-items:center"><div class="avatar s">P</div><div class="who"><b>Unlock the vault</b><span>Spectra launcher wants your logins</span></div></div>
+          <div class="btns"><span class="acct" style="font-size:12px;padding:5px 12px;box-shadow:inset 0 0 0 2px #8aadf4">personal · vault.example.org</span><span class="acct w" style="font-size:12px;padding:5px 12px">work · bitwarden.eu</span></div>
+          <div class="seg"><span class="on">PIN</span><span>Master password</span></div>
+          <div class="field foc"><span class="ms">pin</span><span class="q">●●●●<span class="caret"></span></span></div>
+          <div class="btns end"><span class="btn">Cancel</span><span class="btn p">Unlock</span></div>
+        </div></div>
+      <div class="stack"><span class="cap">error</span>
+        <div class="sheet">
+          <div style="display:flex;gap:14px;align-items:center"><div class="avatar s w">W</div><div class="who"><b>Unlock work</b><span>login.microsoft.com needs a passkey</span></div></div>
+          <div class="seg"><span>PIN</span><span class="on">Master password</span></div>
+          <div class="field err"><span class="ms">password</span><span class="q">●●●●●●●●<span class="caret"></span></span></div>
+          <div class="errl"><span class="ms">error</span>Wrong master password.</div>
+          <div class="btns end"><span class="btn">Cancel</span><span class="btn p">Unlock</span></div>
+        </div></div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="qh"><b>Q2</b><span>Passkey sign-in (a WebAuthn request from the browser). The vault unlocked: a click on Continue is the user verification, unless <b>[vault.passkeys] verify = "always"</b> (then the PIN or master password inline). Locked: Q1's sheet first, then this. Only passkeys whose relying party matches the asking site are listed.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>PK1</b><span>List of passkeys</span><span class="rec">RECOMMENDED</span></div>
+      <p>Like Safari: the site's icon, the question, every matching passkey as a row (user name, display name, the item's name, account chip), the last used one selected. ↑/↓ choose, Enter continues. The fingerprint glyph is drawn as a <b>later option</b> (fprintd), dashed, not built. Right: the same sheet with <b>verify = "always"</b>, and the "none found" state.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">came from: firefox</span>
+      <div class="stack"><span class="cap">unlocked, a click verifies</span>
+        <div class="sheet">
+          <div style="display:flex;gap:14px;align-items:center"><div class="lockic"><span class="ms">passkey</span></div><h2>Sign in to login.microsoft.com with a passkey?</h2></div>
+          <div class="list">
+            <div class="row sel"><span class="ra on"></span><div class="tx"><span class="n">alice@example.org</span><span class="d">Alice · item "Microsoft"</span></div><span class="acct">personal</span></div>
+            <div class="row"><span class="ra"></span><div class="tx"><span class="n">alice@work.example.org</span><span class="d">Alice (Work) · item "Microsoft 365"</span></div><span class="acct w">work</span></div>
+          </div>
+          <div class="future"><span class="ms">fingerprint</span><span>Later: touch the fingerprint reader to continue (fprintd). Not built.</span></div>
+          <div class="btns end"><span class="btn">Cancel</span><span class="btn p">Continue</span></div>
+        </div></div>
+      <div class="stack"><span class="cap">verify = "always"</span>
+        <div class="sheet">
+          <div style="display:flex;gap:14px;align-items:center"><div class="lockic"><span class="ms">passkey</span></div><h2>Sign in to login.microsoft.com with a passkey?</h2></div>
+          <div class="list">
+            <div class="row sel"><span class="ra on"></span><div class="tx"><span class="n">alice@example.org</span><span class="d">Alice · item "Microsoft"</span></div><span class="acct">personal</span></div>
+            <div class="row"><span class="ra"></span><div class="tx"><span class="n">alice@work.example.org</span><span class="d">Alice (Work) · item "Microsoft 365"</span></div><span class="acct w">work</span></div>
+          </div>
+          <div class="field foc"><span class="ms">pin</span><span class="q"><span class="ph">PIN for personal</span><span class="caret"></span></span><span class="link">Master password</span></div>
+          <div class="btns end"><span class="btn">Cancel</span><span class="btn p">Continue</span></div>
+        </div>
+        <span class="cap" style="margin-top:12px">no matching passkey</span>
+        <div class="sheet c">
+          <div class="lockic"><span class="ms">key_off</span></div>
+          <h2>No passkey for login.microsoft.com in your vault</h2>
+          <p>Searched personal and work. Sign in another way on the site, or save a passkey there next time.</p>
+          <div class="btns full"><span class="btn p">Cancel</span></div>
+        </div></div>
+    </div>
+  </div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>PK2</b><span>One passkey, others folded</span></div>
+      <p>Like the macOS Touch ID sheet: the best match big in the middle (avatar, user name, account), <b>Other passkeys (1)</b> unfolds the rest. Fastest for the usual single passkey; a second one is one click away and less obvious.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">came from: firefox</span>
+      <div class="stack">
+        <div class="sheet n c">
+          <div class="lockic"><span class="ms">passkey</span></div>
+          <h2>Sign in to login.microsoft.com</h2>
+          <div style="display:flex;gap:12px;align-items:center;background:#24273a;border-radius:17px;padding:12px 14px;align-self:stretch;text-align:left"><div class="avatar s">A</div><div class="who" style="flex:1"><b style="font-size:15px">alice@example.org</b><span>Alice · Microsoft</span></div><span class="acct">personal</span></div>
+          <span class="link" style="display:flex;align-items:center;gap:4px">Other passkeys (1)<span class="ms" style="font-size:18px">expand_more</span></span>
+          <div class="btns full"><span class="btn">Cancel</span><span class="btn p">Continue</span></div>
+        </div></div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="qh"><b>Q3</b><span>Save a new passkey (the site creates one). Where it goes: into an existing login for that site (the usual case: the passkey sits beside the password) or a new login in an account. Read-only accounts or collections are not offered.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>PN1</b><span>Targets as a list</span><span class="rec">RECOMMENDED</span></div>
+      <p>Every login for the site, grouped by account, then <b>New login</b> with an account picker. The login whose user name matches is selected. A login that already has a passkey for this user says "replaces the passkey". One look shows every choice.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">came from: firefox</span>
+      <div class="stack">
+        <div class="sheet">
+          <div style="display:flex;gap:14px;align-items:center"><div class="lockic"><span class="ms">passkey</span></div><div class="who"><b style="font-size:18px">Save a passkey for login.microsoft.com?</b><span>for alice@example.org</span></div></div>
+          <div class="list">
+            <div class="sect">personal</div>
+            <div class="row sel"><span class="ra on"></span><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Microsoft</span><span class="d">alice@example.org · password, no passkey</span></div></div>
+            <div class="sect">work</div>
+            <div class="row"><span class="ra"></span><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Microsoft 365</span><span class="d">alice@work.example.org · replaces the passkey</span></div></div>
+            <div class="row"><span class="ra"></span><div class="ic"><span class="ms">add</span></div><div class="tx"><span class="n">New login</span><span class="d">"login.microsoft.com"</span></div><span class="acct" style="display:flex;align-items:center;gap:2px">personal<span class="ms" style="font-size:14px">expand_more</span></span></div>
+          </div>
+          <div class="btns end"><span class="btn">Cancel</span><span class="btn p">Save</span></div>
+        </div></div>
+    </div>
+  </div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>PN2</b><span>Account switch + one picker</span></div>
+      <p>Simpler at first sight: the user name, an account switch (personal | work), then <b>Save to</b>, a drop-down of that account's logins for the site plus "New login". Smaller, but the other account's matching login is hidden until you switch.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">came from: firefox</span>
+      <div class="stack">
+        <div class="sheet">
+          <div style="display:flex;gap:14px;align-items:center"><div class="lockic"><span class="ms">passkey</span></div><h2>Save a passkey for login.microsoft.com?</h2></div>
+          <span class="lab">User name</span><div class="sel2"><span class="ms">person</span>alice@example.org</div>
+          <span class="lab">Account</span><div class="seg"><span class="on"><span class="dot"></span>personal</span><span><span class="dot w"></span>work</span></div>
+          <span class="lab">Save to</span><div class="sel2"><span class="ms">key</span><span style="flex:1">Microsoft · alice@example.org</span><span class="ms">expand_more</span></div>
+          <div class="btns end"><span class="btn">Cancel</span><span class="btn p">Save</span></div>
+        </div></div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="qh"><b>Q4</b><span>Which login? Asked from a focused field (a bind, e.g. SUPER + P): the window's class and, for browsers, the site the vault can learn (the window's app id only; the site from the browser's own request when there is one). Type = username, Tab, password (only with <b>[vault.type] enable = true</b>); copies clear after 30 s.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>WL1</b><span>List + action buttons</span><span class="rec">RECOMMENDED</span></div>
+      <p>The matching logins as rows (live TOTP when the item has one), the actions as buttons with their keys under the list. One selection, one set of buttons: the same keys as the launcher's vault mode (Enter = Type here, because you came from a field).</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">focused field in firefox</span>
+      <div class="stack">
+        <div class="sheet w">
+          <div style="display:flex;gap:14px;align-items:center"><div class="lockic"><span class="ms">password</span></div><div class="who"><b style="font-size:18px">Fill a login in Firefox</b><span>github.com</span></div></div>
+          <div class="list">
+            <div class="row sel"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">GitHub</span><span class="d">alice · github.com</span></div><span class="totp">482 913</span><span class="pie"></span><span class="acct">personal</span></div>
+            <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">GitHub (work)</span><span class="d">alice-work · github.com</span></div><span class="totp">071 554</span><span class="pie"></span><span class="acct w">work</span></div>
+            <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">GitHub test bot</span><span class="d">test-bot · github.com</span></div><span class="acct">personal</span></div>
+          </div>
+          <div class="btns end"><span class="btn">Copy code <span class="kbd">Ctrl ↵</span></span><span class="btn">Copy password <span class="kbd">⇧ ↵</span></span><span class="btn p"><span class="ms">keyboard</span>Type <span class="kbd">↵</span></span></div>
+          <div class="hints"><span><span class="kbd">↑ ↓</span>choose</span><span><span class="kbd">Ctrl U</span>copy username</span><span><span class="kbd">Esc</span>cancel</span></div>
+        </div></div>
+    </div>
+  </div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>WL2</b><span>Actions on each row</span></div>
+      <p>Each row carries round buttons (type, password, code) for the mouse; Enter types the selected one. No footer, so the sheet is lower; the buttons repeat per row and their keys are only in the hint line.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">focused field in firefox</span>
+      <div class="stack">
+        <div class="sheet w">
+          <div class="who"><b style="font-size:18px">Fill a login in Firefox · github.com</b></div>
+          <div class="list">
+            <div class="row sel"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">GitHub</span><span class="d">alice · personal</span></div><span class="mini" style="background:#8aadf4"><span class="ms" style="color:#181926">keyboard</span></span><span class="mini"><span class="ms">password</span></span><span class="mini"><span class="ms">pin</span></span></div>
+            <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">GitHub (work)</span><span class="d">alice-work · work</span></div><span class="mini"><span class="ms">keyboard</span></span><span class="mini"><span class="ms">password</span></span><span class="mini"><span class="ms">pin</span></span></div>
+            <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">GitHub test bot</span><span class="d">test-bot · personal</span></div><span class="mini"><span class="ms">keyboard</span></span><span class="mini"><span class="ms">password</span></span></div>
+          </div>
+          <div class="hints"><span><span class="kbd">↵</span>type</span><span><span class="kbd">⇧ ↵</span>password</span><span><span class="kbd">Ctrl ↵</span>code</span><span><span class="kbd">Esc</span>cancel</span></div>
+        </div></div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="qh"><b>Q5</b><span>SSH confirm (the agent, off by default). Only what the agent knows: the key, the asking program (process name), and the host key's fingerprint when ssh sends it. Deny after 30 s. VS1 (Vault.dc.html) drew this as a card at the top; here as a sheet.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>SS1</b><span>Facts sheet, countdown ring</span><span class="rec">RECOMMENDED</span></div>
+      <p>VS1's content as a centred sheet: a question, the facts in a table (key, account, fingerprint, program, host key), three buttons. The ring in the corner counts the 30 s. Enter = Allow once, Shift+Enter = for this session (until the vault locks), Esc = Deny. Locked: Q1 first.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">focused monitor, scrim</span>
+      <div class="stack">
+        <div class="sheet">
+          <div style="display:flex;gap:14px;align-items:center"><div class="lockic"><span class="ms">terminal</span></div><h2 style="flex:1">ssh wants to use git signing key</h2><div class="ring30"><span>22</span></div></div>
+          <div class="facts">
+            <span class="k">Key</span><span class="v">git signing key · ED25519</span>
+            <span class="k">Account</span><span class="v"><span class="acct">personal</span></span>
+            <span class="k">Fingerprint</span><span class="v mono">SHA256:x1Fq…9Lk</span>
+            <span class="k">Program</span><span class="v">ssh (via git)</span>
+            <span class="k">Host key</span><span class="v mono">SHA256:4Zt…aQ0</span>
+          </div>
+          <div class="btns end"><span class="btn d">Deny</span><span class="sp"></span><span class="btn">Allow for this session</span><span class="btn p">Allow once</span></div>
+        </div></div>
+    </div>
+  </div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>SS2</b><span>VS1 card, centred</span></div>
+      <p>The VS1 card unchanged in content, just centred with the scrim: one line of facts, the fingerprints in small mono, the countdown as a thin bar along the bottom. Smaller and quicker to read; the program and account are less prominent.</p></div>
+    <div class="scene"><div class="dim"></div><span class="tag">focused monitor, scrim</span>
+      <div class="stack">
+        <div class="sheet" style="width:480px;flex-direction:row;gap:14px;align-items:flex-start;padding-bottom:28px">
+          <div class="lockic" style="width:40px;height:40px;border-radius:13px"><span class="ms" style="font-size:22px">terminal</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px"><b style="font:500 15px Rubik,sans-serif">ssh wants "git signing key"</b><span style="font:400 13px Rubik,sans-serif;color:#a5adcb">ED25519 · SHA256:x1Fq…9Lk · personal</span><span class="mono">host key SHA256:4Zt…aQ0</span>
+            <div class="btns" style="margin-top:8px"><span class="btn">Deny</span><span class="btn">This session</span><span class="btn p">Allow once</span></div></div>
+          <div class="bar30"></div>
+        </div></div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="qh"><b>Q6</b><span>Accounts page in the vault window: the shared accounts kit (106: list on the left, detail on the right, Add account at the list's foot, numbered steps), with Bitwarden-compatible accounts. One variant.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VA1</b><span>Accounts kit, vault flavour</span><span class="rec">ONLY VARIANT</span></div>
+      <p>Rows: name, state in a word (<b>unlocked</b> green, <b>locked</b> quiet, <b>sign-in needed</b> red). Detail: server, email, state, PIN switch (set or remove a PIN; asks the master password), keyring switch (keep the unlock key in the keyring: unlock at login, off by default), last sync, <b>Lock</b>, <b>Sync now</b>, <b>Sign out</b> (removes the local copy). Below: the add steps.</p></div>
+    <div class="scene" style="padding:48px 28px 32px"><span class="tag">vault window (here 984 × 680), the add steps below</span>
+      <div class="win">
+        <div class="side"><h3>Accounts</h3>
+          <div class="arow sel"><div class="avatar s">P</div><div class="tx"><b>personal</b><span class="ok">unlocked</span></div></div>
+          <div class="arow"><div class="avatar s w">W</div><div class="tx"><b>work</b><span class="quiet">locked</span></div></div>
+          <div class="arow"><div class="avatar s" style="background:#f5a97f">O</div><div class="tx"><b>old</b><span class="bad">sign-in needed</span></div></div>
+          <div class="sp"></div>
+          <div class="arow"><div class="row" style="padding:0;height:auto"><div class="ic"><span class="ms">add</span></div></div><div class="tx"><b>Add account</b><span class="quiet">Bitwarden, Vaultwarden</span></div></div>
+        </div>
+        <div class="main">
+          <div class="dh"><div class="avatar">P</div><div class="who" style="flex:1"><b>personal</b><span>Vaultwarden · vault.example.org</span></div><span class="btn"><span class="ms">sync</span>Sync now</span><span class="btn"><span class="ms">lock</span>Lock</span></div>
+          <div class="kv2">
+            <span class="k">Server</span><span class="v">https://vault.example.org</span>
+            <span class="k">Email</span><span class="v">alice@example.org</span>
+            <span class="k">State</span><span class="v ok"><span class="ms" style="font-size:18px">lock_open</span>unlocked · locks after 15 min idle</span>
+            <span class="k">Last sync</span><span class="v">2 min ago · 214 items</span>
+            <span class="k">PIN unlock</span><span class="v"><span class="sw on"></span>on · 6 digits <span class="link" style="margin-left:8px">Change</span></span>
+            <span class="k">Keyring</span><span class="v"><span class="sw"></span><span class="quiet">off · unlock with the master password or PIN</span></span>
+            <span class="k">Two-step</span><span class="v">authenticator app</span>
+          </div>
+          <div class="sp"></div>
+          <div class="btns"><span class="sp"></span><span class="btn d"><span class="ms">logout</span>Sign out</span></div>
+        </div>
+      </div>
+      <div class="addgrid">
+        <div class="pane"><div class="steps"><span class="st on"><span class="num">1</span>Server</span></div><h4>Where is your vault?</h4>
+          <div class="tile on"><span class="ms">cloud</span><div class="tx">bitwarden.com<span>US cloud</span></div></div>
+          <div class="tile"><span class="ms">cloud</span><div class="tx">bitwarden.eu<span>EU cloud</span></div></div>
+          <div class="tile"><span class="ms">dns</span><div class="tx">Self-hosted<span>Vaultwarden or Bitwarden</span></div></div>
+          <div class="field"><span class="q"><span class="ph">https://vault.example.org</span></span></div>
+          <div class="sp"></div><div class="btns end"><span class="btn p">Next</span></div></div>
+        <div class="pane"><div class="steps"><span class="st dn"><span class="num">✓</span></span><span class="ln"></span><span class="st on"><span class="num">2</span>Sign in</span></div><h4>Sign in to vault.example.org</h4>
+          <div class="field"><span class="ms">mail</span><span class="q">alice@example.org</span></div>
+          <div class="field foc"><span class="ms">password</span><span class="q">●●●●●●●●●<span class="caret"></span></span></div>
+          <div class="field"><span class="ms">badge</span><span class="q">personal</span></div>
+          <p style="margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#6e738d">The master password never leaves the service; only the derived key is sent.</p>
+          <div class="sp"></div><div class="btns end"><span class="btn">Back</span><span class="btn p">Sign in</span></div></div>
+        <div class="pane"><div class="steps"><span class="st dn"><span class="num">✓</span></span><span class="ln"></span><span class="st dn"><span class="num">✓</span></span><span class="ln"></span><span class="st on"><span class="num">3</span>Verify</span></div><h4>Two-step login</h4>
+          <div class="seg"><span class="on">Authenticator</span><span>Email code</span></div>
+          <div class="pin" style="gap:6px"><span style="width:28px;height:40px">4</span><span style="width:28px;height:40px">8</span><span style="width:28px;height:40px" class="f"><span class="caret" style="margin:0"></span></span><span style="width:28px;height:40px"></span><span style="width:28px;height:40px"></span><span style="width:28px;height:40px"></span></div>
+          <p style="margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#6e738d">New device: the server may mail a code to alice@example.org instead (same field, "Send again").</p>
+          <div class="sp"></div><div class="btns end"><span class="btn">Back</span><span class="btn p">Verify</span></div></div>
+        <div class="pane" style="align-items:center;text-align:center"><div class="steps" style="align-self:flex-start"><span class="st dn"><span class="num">✓</span></span><span class="ln"></span><span class="st dn"><span class="num">✓</span></span><span class="ln"></span><span class="st dn"><span class="num">✓</span></span><span class="ln"></span><span class="st on"><span class="num">4</span>Done</span></div>
+          <div class="sp"></div><div class="lockic" style="background:#2f3d39"><span class="ms" style="color:#a6da95">check_circle</span></div><h4>personal is ready</h4>
+          <p style="margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb">214 items synced. Set a PIN for quicker unlocks?</p>
+          <div class="sp"></div><div class="btns"><span class="btn">Later</span><span class="btn p">Set a PIN</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Not drawn: the scrim covers only the focused monitor; other monitors stay as they are. While sharing (screen share mode) the sheets keep the same layout but hide user names and item names until hovered (inferred). A second request while a sheet is open waits in line; requests older than 60 s are denied.</div>
+</div>
+</body>
+</html>

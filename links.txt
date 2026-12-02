@@ -1,0 +1,26 @@
+# Links into other Spectra repos (145): <path> <repo> <path in that repo>.
+# tools/kit-link makes them from checkouts side by side; the packages copy the files in.
+shell/core/Paths.qml kit qml/core/Paths.qml
+shell/core/ServiceLink.qml kit qml/core/ServiceLink.qml
+shell/core/SessionEnv.qml kit qml/core/SessionEnv.qml
+shell/core/Theme.qml kit qml/core/Theme.qml
+shell/core/ThemeFile.qml kit qml/core/ThemeFile.qml
+shell/designs/minimal/AppWindow.qml kit qml/designs/minimal/AppWindow.qml
+shell/designs/minimal/CalendarMenu.qml kit qml/designs/minimal/CalendarMenu.qml
+shell/designs/minimal/Look.qml kit qml/designs/minimal/Look.qml
+shell/designs/minimal/SelectionRing.qml kit qml/designs/minimal/SelectionRing.qml
+shell/designs/minimal/accounts kit qml/designs/minimal/accounts
+shell/designs/minimal/blocks kit qml/designs/minimal/blocks
+shell/designs/minimal/calendar calendar shell/designs/minimal/calendar
+shell/designs/minimal/home home shell/designs/minimal/home
+shell/designs/minimal/motion kit qml/designs/minimal/motion
+shell/designs/minimal/music music shell/designs/minimal/music
+shell/designs/minimal/vault vault shell/designs/minimal/vault
+shell/modules/accounts kit qml/modules/accounts
+shell/modules/calendar calendar shell/modules/calendar
+shell/modules/home home shell/modules/home
+shell/modules/music music shell/modules/music
+shell/modules/vault vault shell/modules/vault
+shell/modules/windows kit qml/modules/windows
+tools/accounts-keys-test/music music shell
+tools/accounts-keys-test/vault vault shell

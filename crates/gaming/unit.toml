@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "Finds the game on screen (rules, desktop files, Steam, launchers, your marks) and keeps a game session."
+decisions = [8, 57, 92]
+options = ["programs.spectra.shell.settings.gaming", "programs.spectra.gaming"]
+config = "config.toml [gaming]"
+live = [
+  "nix develop -c cargo test -p spectra-gaming",
+  "with a temp SPECTRA_SOCKET/SPECTRA_CONFIG/XDG_STATE_HOME daemon: spectra game windows, spectra game why <class>",
+  "each window says game or not and which rule decided it; marks land in the temp games.json",
+]

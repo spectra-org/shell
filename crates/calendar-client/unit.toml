@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "client"
+tier = "stable"
+what = "The daemon's client of the calendar service: keeps it running, mirrors state.calendar (no events), sends shares."
+decisions = [90, 106, 108]
+options = []
+config = "calendar.toml or config.toml [calendar] (read as the service reads it)"
+live = [
+  "cargo test -p spectra-calendar-client (a fake service socket: mirroring, shares, starts, missing binary, quit hold, restart)",
+  "the daemon with a temp SPECTRA_SOCKET, SPECTRA_CONFIG, XDG_STATE_HOME, short XDG_RUNTIME_DIR, fake Hyprland sockets, the service copied beside it, a local radicale",
+  "spectra status shows state.calendar with monitors and follow_targets and no account addresses; never the user's Nextcloud or keyring",
+]

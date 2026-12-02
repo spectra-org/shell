@@ -1,0 +1,104 @@
+{
+    inputs,
+    self,
+    ...
+}: {
+    # clippy, the tests, this repo's packages (the apps' are checked in their
+    # repos), the module checks and the music switch VM.
+    perSystem = {
+        config,
+        inputs',
+        pkgs,
+        system,
+        ...
+    }: {
+        checks = {
+            workspace-clippy = config.packages.spectra-workspace.clippy;
+            workspace-tests = config.packages.spectra-workspace.tests;
+            # The kit's tree checks on this repo (its cargo tests run most of them too; this adds the pins).
+            lint = pkgs.runCommand "spectra-lint-check" {} ''
+                ${inputs'.kit.packages.spectra-lint}/bin/spectra-lint ${../..}
+                touch $out
+            '';
+            package-default = config.packages.default;
+            package-spectra-workspace = config.packages.spectra-workspace;
+            package-spectra-shell-files = config.packages.spectra-shell-files;
+            package-docs = config.packages.docs;
+            hm-module = import ../tests/hm-module {inherit pkgs;};
+            theming-stylix = import ../tests/theming-stylix.nix {inherit pkgs;};
+            # A home-manager switch while music plays, in a NixOS VM (the full module's music unit).
+            vm-music-switch = import ../vm/music-switch.nix {
+                inherit pkgs;
+                inherit (inputs'.music.packages) spectra-music;
+            };
+            # The installed shell tree loads in qs on a headless sway without a QML error.
+            shell-load =
+                pkgs.runCommand "shell-load" {
+                    nativeBuildInputs = with pkgs; [bash coreutils gnugrep gnused dbus sway quickshell];
+                    LANG = "C.UTF-8";
+                    FONTCONFIG_FILE = pkgs.makeFontsConf {fontDirectories = [];};
+                } ''
+                    bash ${../../tools/shell-load/run.sh} ${config.packages.default.spectra-shell-files} 10
+                    touch $out
+                '';
+            docs-in-sync = pkgs.runCommand "docs-in-sync" {} ''
+                if ! cmp -s ${config.packages.docs}/options.md ${../../docs/options.md}; then
+                  echo "docs/options.md is stale: run tools/nix-options/gen" >&2
+                  exit 1
+                fi
+                touch $out
+            '';
+            # `users` derived from config.users.users must not recurse (brightness and passkeys).
+            nixos-brightness-users = let
+                sys = inputs.nixpkgs.lib.nixosSystem {
+                    inherit system;
+                    modules = [
+                        self.nixosModules.default
+                        ({
+                            config,
+                            lib,
+                            ...
+                        }: {
+                            users.users.me = {
+                                isNormalUser = true;
+                                group = "users";
+                            };
+                            users.users.other = {
+                                isNormalUser = true;
+                                group = "users";
+                            };
+                            programs.spectra = {
+                                users = lib.attrNames (lib.filterAttrs (_: u: u.isNormalUser) config.users.users);
+                                brightness.enable = true;
+                                vault.passkeys.enable = true;
+                            };
+                        })
+                    ];
+                };
+                members = sys.config.users.groups.i2c.members;
+                fido = sys.config.users.groups.spectra-fido.members;
+            in
+                assert pkgs.lib.assertMsg (members == ["me" "other"]) "i2c members: ${toString members}";
+                assert pkgs.lib.assertMsg (fido == ["me" "other"]) "spectra-fido members: ${toString fido}";
+                    pkgs.runCommand "nixos-brightness-users" {} "touch $out";
+            # The example's files pass `spectra config check` (builds spectra).
+            example-config = let
+                ex =
+                    (pkgs.lib.evalModules {
+                        modules = [
+                            (import ../stubs.nix {inherit (pkgs) lib;}).hm
+                            ../modules/home
+                            ../../docs/examples/home.nix
+                            ../../docs/examples/meeting.nix
+                            {_module.args.pkgs = pkgs;}
+                        ];
+                    }).config;
+            in
+                pkgs.linkFarm "example-config" (pkgs.lib.mapAttrsToList (n: f: {
+                        name = n;
+                        path = f.source;
+                    })
+                    (pkgs.lib.filterAttrs (n: _: pkgs.lib.hasSuffix ".toml" n) ex.xdg.configFile));
+        };
+    };
+}

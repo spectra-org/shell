@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music app: NAV, PN, ED</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainer #1e2030, surface #24273a, surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64,
+   onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926, primaryContainer #424f72, yellow #eed49f */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500;color:#cad3f5}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb}
+.intro b{font-weight:500;color:#cad3f5}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0 28px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:16px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:12px}
+.vtxt{display:flex;flex-direction:column;gap:6px;max-width:1100px;padding:0 28px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.cap{margin:0;font:500 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.cap>i{font-style:normal;color:#6e738d;font-weight:400}
+
+/* ---- the app window (077): an xdg toplevel, Hyprland draws border and rounding ---- */
+.app{position:relative;width:1400px;height:900px;box-sizing:border-box;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #494d64,0 16px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5;flex:none}
+.app.narrow{width:560px;height:880px}
+.body{flex:1;min-height:0;display:flex;gap:12px;padding:12px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:20px;overflow:hidden;padding:4px 4px 0 8px;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.main.nar{padding:16px 16px 0;gap:18px}
+.nar .songs>.song:nth-child(n+4){display:none}
+.ib{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:22px;color:#cad3f5}
+.ib.hi{background:#363a4f}
+.ib.on{background:#424f72}
+.ib.s{width:32px;height:32px}
+.ib.s>.ms{font-size:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none;white-space:nowrap}
+.btn>.ms{font-size:18px}
+.btn.pri{background:#8aadf4;color:#181926}
+.btn.pri>.ms{color:#181926}
+.tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#363a4f;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.dr{color:#6e738d;font-size:18px}
+
+/* covers: invented art in palette roles */
+.cv{flex:none;display:block;border-radius:12px}
+.c1{background:radial-gradient(14% 14% at 70% 30%,#eed49f 97%,transparent 100%),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.c2{background:radial-gradient(22% 22% at 38% 36%,#f5bde6 97%,transparent 100%),radial-gradient(8% 8% at 72% 70%,#181926 95%,transparent 100%),linear-gradient(160deg,#c6a0f6,#554b72)}
+.c3{background:radial-gradient(circle at 50% 50%,#24273a 0 24%,#eed49f 25% 33%,transparent 34%),linear-gradient(160deg,#f5a97f,#ed8796)}
+.c4{background:radial-gradient(12% 12% at 50% 50%,#24273a 95%,transparent 100%),conic-gradient(#a6da95 0 25%,#eed49f 0 50%,#a6da95 0 75%,#eed49f 0)}
+.c5{background:linear-gradient(#91d7e3,#5b8a8a 70%,#3d5c63)}
+.c6{background:radial-gradient(circle at 50% 100%,#91d7e3 0 22%,#8aadf4 23% 44%,transparent 45%),radial-gradient(3% 3% at 78% 22%,#cad3f5 90%,transparent 100%),#181926}
+.c7{background:radial-gradient(24% 24% at 66% 40%,#c6a0f6 97%,transparent 100%),radial-gradient(20% 20% at 36% 62%,#ed8796 97%,transparent 100%),#494d64}
+.c8{background:radial-gradient(circle at 50% 50%,transparent 0 22%,#181926 23% 25%,transparent 26%),linear-gradient(90deg,#8aadf4 0 33%,#f5bde6 33% 66%,#b7bdf8 66%)}
+.mos{flex:none;display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden}
+.mos>i{display:block}
+
+/* ---- NAV1 rail ---- */
+.rail{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}
+.rail>.it{width:48px;height:48px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.rail>.it>.ms{font-size:24px;color:#cad3f5}
+.rail>.it.on{background:#8aadf4}
+.rail>.it.on>.ms{color:#181926}
+/* ---- NAV2 sidebar ---- */
+.sb{width:240px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.nv{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none}
+.nv>.ms{font-size:20px;color:#cad3f5}
+.nv>b{flex:1;font:500 13px Rubik,sans-serif}
+.nv.on{background:#424f72}
+.nv>.dr{margin:0 -6px 0 -8px}
+.nv>.ms.o:last-child:not(:first-child){font-size:18px;color:#a5adcb}
+.nv.hid>b,.nv.hid>.ms{opacity:.45}
+.sbh{display:flex;align-items:center;gap:4px;height:40px;padding:0 6px 0 14px;margin-top:10px;border-top:1px solid #363a4f;flex:none}
+.sbh>span:first-child{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.sbh>.ms{font-size:20px;color:#cad3f5;width:32px;text-align:center}
+.pls{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.pl{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px;border-radius:12px;flex:none}
+.pl .cv,.pl .mos{border-radius:8px}
+.pl>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pl b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.pl.on{background:#363a4f}
+.pl.on b{color:#8aadf4}
+.pl>.ms{font-size:18px;color:#8aadf4}
+.sbf{display:flex;justify-content:space-between;padding-top:6px;flex:none}
+/* ---- NAV3 tabs ---- */
+.tb{display:flex;align-items:center;gap:8px;flex:none}
+.tabs{display:flex;gap:4px;height:32px;background:#1e2030;border-radius:1000px;padding:4px;flex:none}
+.tabs>span{flex:1;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.tabs>span>.ms{font-size:16px}
+.tabs>span.on{background:#8aadf4;color:#181926}
+.tabs.top{flex:1;height:40px;background:#363a4f}
+.tabs.top>span{font-size:13px;color:#cad3f5}
+.tabs.top>span.on{color:#181926}
+/* ---- NAV4 narrow ---- */
+.mini{flex:none;margin:0 12px;height:60px;border-radius:17px;background:#363a4f;display:flex;align-items:center;gap:8px;padding:0 10px;position:relative;overflow:hidden}
+.mini .cv{border-radius:8px}
+.mini>span:not(.ms):not(.cb):not(.pp){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;margin-left:4px}
+.mini b{font:500 13px Rubik,sans-serif}
+.mini i:not(.cv):not(.mt){font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.mini>.mt{position:absolute;left:0;bottom:0;height:3px;width:38%;background:#8aadf4}
+.cb{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.cb>.ms{font-size:22px;color:#cad3f5}
+.pp{width:60px;height:48px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center;flex:none}
+.pp>.ms{font-size:26px;color:#181926}
+.pp.sm{width:48px;height:40px}
+.bnav{flex:none;height:72px;display:flex;padding:4px 8px 8px}
+.bnav>span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 11px Rubik,sans-serif;color:#a5adcb}
+.bnav>span>i{width:56px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.bnav>span>i>.ms{font-size:22px;color:#cad3f5}
+.bnav>span.on{color:#cad3f5}
+.bnav>span.on>i{background:#424f72}
+
+/* ---- home ---- */
+.hdr{display:flex;align-items:center;gap:8px;height:44px;flex:none}
+.hdr>b{flex:1;font:500 22px Rubik,sans-serif}
+.sf{width:260px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;font:400 13px Rubik,sans-serif;color:#a5adcb}
+.sf>.ms{font-size:20px;color:#a5adcb}
+.sec{display:flex;flex-direction:column;gap:10px;flex:none}
+.sh{display:flex;align-items:center;gap:8px;height:28px}
+.sh>b{font:500 15px Rubik,sans-serif}
+.sh>.all{margin-left:auto;height:28px;padding:0 12px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;display:flex;align-items:center}
+.shelf{display:flex;gap:12px;overflow:hidden}
+.grid{display:flex;flex-wrap:wrap;gap:12px 12px;overflow:hidden}
+.grid.g1{height:146px}
+.card{flex:none;display:flex;flex-direction:column;gap:2px}
+.card>.cv{margin-bottom:6px}
+.card>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songs{display:grid;gap:4px 12px}
+.song,.qr,.pr{display:flex;align-items:center;gap:12px;height:52px;padding:0 10px;border-radius:12px;min-width:0}
+.song .cv,.qr .cv{border-radius:8px}
+.song>span,.qr>span:not(.ms),.pr>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.song b,.qr b,.pr b{font:400 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song i,.qr i,.pr i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song small,.qr small,.pr small{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.song.on{background:#363a4f}
+.song.on b{color:#8aadf4;font-weight:500}
+.plsec{display:flex;gap:16px;align-items:stretch}
+.hero{width:180px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative}
+.hero>span:not(.pb){display:flex;flex-direction:column;gap:2px}
+.hero b{font:500 13px Rubik,sans-serif}
+.hero i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.hero>.pb{position:absolute;right:16px;top:100px;width:40px;height:40px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.hero>.pb>.ms{font-size:24px;color:#181926}
+.prs{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pr{height:44px}
+.pr>em{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;width:16px;text-align:right}
+
+/* ---- now playing panel (PN1 = NP2 + 076 tabs) ---- */
+.pn{width:340px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pn>.cv{border-radius:17px}
+.tt{display:flex;align-items:center;gap:8px;flex:none}
+.tt>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tt>span>b{font:500 15px Rubik,sans-serif}
+.tt>span>i{font:400 13px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.tt>.ms{font-size:22px;color:#eed49f;width:40px;text-align:center}
+.sk{display:flex;flex-direction:column;gap:6px;flex:none}
+.sk .tr{height:6px;border-radius:1000px;background:#494d64;position:relative;display:block}
+.sk .tr>b{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:1000px;background:#8aadf4}
+.sk>.tm{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#cad3f5}
+.sk.row{flex-direction:row;align-items:center;gap:10px;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.sk.row>.tr{flex:1}
+.ct{display:flex;justify-content:center;align-items:center;gap:8px;height:48px;flex:none}
+.ct>.gl{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ct>.gl>.ms{font-size:22px;color:#cad3f5}
+.ct>.cb{background:#363a4f}
+.vol{display:flex;align-items:center;gap:8px;padding:0 8px;flex:none}
+.vol>.ms{font-size:20px;color:#cad3f5}
+.vol>i{flex:1;height:6px;border-radius:1000px;background:linear-gradient(90deg,#8aadf4 64%,#494d64 64%)}
+.ql{display:flex;flex-direction:column;gap:2px;overflow:hidden;flex:1;min-height:0;margin:0 -8px;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.qr{padding:0 8px;gap:10px}
+.qr>.ms{font-size:18px;color:#6e738d}
+.ly{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent);padding-top:6px}
+.ly>p{margin:0;font:500 17px/1.3 Rubik,sans-serif;color:#cad3f5}
+.ly>p.pa{color:#6e738d}
+.ly>p.cu{color:#8aadf4}
+.pnh{display:flex;align-items:center;gap:8px;height:40px;flex:none}
+.pnh>b{flex:1;font:500 15px Rubik,sans-serif}
+.pn3{width:320px}
+/* ---- bottom player bar ---- */
+.pbar{flex:none;height:80px;margin:0 12px 12px;border-radius:17px;background:#24273a;display:flex;align-items:center;padding:0 12px;gap:16px}
+.pbl{width:330px;display:flex;align-items:center;gap:12px;flex:none}
+.pbl .cv{border-radius:8px}
+.pbl>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pbl b{font:500 13px Rubik,sans-serif}
+.pbl i{font:400 12px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.pbl>.ms{font-size:20px;color:#eed49f}
+.pbc{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:520px;margin:0 auto}
+.pbc>.ct{height:44px}
+.pbc>.ct .pp{width:52px;height:40px}
+.pbc>.ct .cb{width:36px;height:36px}
+.pbc>.sk{width:100%}
+.pbr{width:330px;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none}
+.pbr>.ms{font-size:20px;color:#cad3f5;margin-left:6px}
+.pbr>.vs{width:100px;height:6px;border-radius:1000px;background:linear-gradient(90deg,#8aadf4 64%,#494d64 64%);display:block}
+.pbr>.ib.on>.ms{color:#8aadf4}
+/* PN2 full screen, half scale */
+.half{width:700px;height:450px;flex:none;position:relative}
+.half>.app{transform:scale(.5);transform-origin:0 0;position:absolute;left:0;top:0}
+.fs{background:linear-gradient(180deg,#363a4f 0,#24273a 40%,#1e2030 100%);padding:24px 40px;gap:20px}
+.fsh{display:flex;align-items:center;justify-content:space-between;height:40px;font:400 15px Rubik,sans-serif;flex:none}
+.fsb{flex:1;min-height:0;display:flex;gap:48px;align-items:flex-start;padding:0 40px}
+.fsb>.cv{border-radius:25px}
+.fsr{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;gap:16px}
+.fsr .tt>span>b{font-size:26px}
+.fsr .tt>span>i{font-size:17px}
+.fsr .ly>p{font-size:24px}
+
+/* ---- edit mode ---- */
+.ebar{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:12px 16px 0}
+.echip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:1000px;background:#424f72;font:500 13px Rubik,sans-serif}
+.echip>.ms{font-size:20px;color:#8aadf4}
+.ehint{flex:1;font:400 12px Rubik,sans-serif;color:#a5adcb;margin-left:8px}
+.main.ed{gap:14px;-webkit-mask-image:none;mask-image:none;padding-top:0}
+.ef{position:relative;border:1.5px dashed #6e738d;border-radius:17px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;flex:none}
+.ef.sel{border:2px solid #8aadf4}
+.eh{display:flex;align-items:center;gap:8px;height:32px}
+.eh>b{font:500 15px Rubik,sans-serif;margin-right:4px}
+.eh>.dr{font-size:20px;color:#a5adcb}
+.eh>.chip:nth-of-type(1){margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.chip>.ms{font-size:16px}
+.chip.hi{background:#424f72}
+.pop{position:absolute;right:-6px;top:44px;width:300px;box-sizing:border-box;background:#363a4f;border-radius:17px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:2}
+.pop>b{font:500 13px Rubik,sans-serif}
+.pf{display:flex;flex-direction:column;gap:6px}
+.pf>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.pf.sw{flex-direction:row;align-items:center;justify-content:space-between}
+.dd{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:12px;background:#494d64;font:400 13px Rubik,sans-serif}
+.dd>.ms{font-size:18px}
+.dd>.ms:last-child{margin-left:auto}
+.pf.sw>.dd{height:32px;font-size:12px}
+.seg{display:flex;gap:2px;height:32px;background:#1e2030;border-radius:1000px;padding:3px}
+.seg>span{flex:1;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg>span.on{background:#8aadf4;color:#181926}
+.swi{width:44px;height:24px;border-radius:1000px;background:#494d64;position:relative;flex:none;display:block}
+.swi>b{position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#a5adcb}
+.swi.on{background:#8aadf4}
+.swi.on>b{left:24px;background:#181926}
+.add{flex:none;height:56px;border:1.5px dashed #8aadf4;border-radius:17px;display:flex;align-items:center;gap:10px;padding:0 16px;font:500 13px Rubik,sans-serif;color:#8aadf4}
+.add>.ms{font-size:22px}
+.add>span:not(.ms){font:400 11px Rubik,sans-serif;color:#a5adcb;margin-left:8px}
+.add.sm{height:44px;justify-content:center;margin-top:4px}
+.pnwrap{position:relative;display:flex;flex:none}
+.pnwrap>.pn{opacity:.55}
+.pnedit{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pnedit>.chip{height:32px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+/* ED2 sheet */
+.sheet{width:420px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.sheet>.tabs{background:#1e2030}
+.shint{margin:4px 0;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.sr{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 8px 0 4px;border-radius:12px;background:#1e2030;flex-wrap:wrap;flex:none}
+.sr>.ms.o{font-size:20px;color:#cad3f5}
+.sr>.dr{font-size:20px}
+.sr>span:not(.ms):not(.swi){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sr b{font:500 13px Rubik,sans-serif}
+.sr i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.sr>.ms:last-child{font-size:20px;color:#a5adcb}
+.sr:has(.swi:not(.on)) > span > b{color:#a5adcb}
+.sr.open{background:#363a4f;padding-bottom:12px}
+.sr>.sro{flex-basis:100%;display:flex;flex-direction:column;gap:10px;padding:0 8px 0 34px}
+.sr.open .seg{background:#1e2030}
+.sr.open .dd{background:#494d64}
+.sheet>.sbf{margin-top:auto;justify-content:flex-start}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px 20px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div class="intro">
+<h1>Music app: NAV, PN, ED</h1>
+<p>078: the music app as a modular app. Everything here becomes a setting you can switch live in the app; this board only picks the <b>defaults</b>. Every window is at <b>real size</b>: the app window of 077 (1400 × 900, floating, filled style, Look.qml scale), NAV4 the narrow places (560 × 880: drawer, dock, widget, a half-width tile). Home is made of sections (Symfonium-style): a <b>shelf</b> (Recently played), a <b>list of songs</b> (Most played), a <b>playlist</b> section (Late Night Drive) and a <b>grid</b> (Newest albums), cut off at the bottom where it scrolls. Invented names.</p>
+</div>
+<div class="decide"><b>What to decide</b>
+<span>1. <b>Navigation</b> in the wide window: NAV1 slim icon rail (today), NAV2 sidebar with your playlists (recommended), NAV3 top tabs. NAV4 bottom bar is shown for the narrow places. <code>[music.layout] nav</code></span>
+<span>2. <b>Now playing</b> in the wide window: PN1 right panel with Up next | Lyrics tabs (recommended), PN2 bottom player bar + full-screen now playing on click, PN3 bottom bar and a right panel. <code>[music.layout] now_playing</code></span>
+<span>3. <b>Edit mode</b> look: ED1 in place (recommended), ED2 a side sheet listing pages and sections.</span>
+</div>
+<div class="qh"><b>1 · Navigation</b><span>Now playing is PN1 in all three wide windows, so only the navigation changes.</span></div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>NAV1 · Slim icon rail (today)</b></p><p class="vnote">A 56 px column of icon buttons: Home, Albums, Artists, Songs, Playlists, Genres, Search; the layout button at the bottom. Pages and order configurable. The content gets the most width (about 950 px here).</p><p class="flaw"><b>Flaws:</b> no labels (tooltips only) and no playlists at a glance: a playlist is always two clicks away (Playlists, then the one).</p></div>
+<div class="app">
+<div class="body"><div class="rail">
+<span class="it on"><span class="ms">home</span></span><span class="it"><span class="ms o">album</span></span><span class="it"><span class="ms o">person</span></span><span class="it"><span class="ms o">music_note</span></span><span class="it"><span class="ms o">queue_music</span></span><span class="it"><span class="ms o">category</span></span><span class="it"><span class="ms o">search</span></span>
+<span class="it" style="margin-top:auto"><span class="ms o">dashboard_customize</span></span>
+</div><div class="main">
+<div class="hdr"><b>Home</b><span class="sf"><span class="ms o">search</span>Search your library</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:140px"><i class="cv c1" style="width:140px;height:140px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:140px"><i class="cv c2" style="width:140px;height:140px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:140px"><i class="cv c6" style="width:140px;height:140px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:140px"><i class="cv c7" style="width:140px;height:140px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:140px"><i class="cv c3" style="width:140px;height:140px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:140px"><i class="cv c8" style="width:140px;height:140px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:140px"><i class="cv c4" style="width:140px;height:140px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:140px"><i class="cv c5" style="width:140px;height:140px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(2,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div>
+<div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div><div class="pr"><em>4</em><span><b>Exit 14</b><i>Fennel Lake</i></span><small>5:10</small></div></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Newest albums</b><span class="all">All</span></div>
+<div class="grid"><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:108px"><i class="cv c7" style="width:108px;height:108px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:108px"><i class="cv c5" style="width:108px;height:108px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card" style="width:108px"><i class="cv c1" style="width:108px;height:108px"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div><div class="card" style="width:108px"><i class="cv c6" style="width:108px;height:108px"></i><b>Copper Sun Motel</b><i>The Dunewalkers</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Northbound Static</b><i>The Quiet Engines</i></div><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Undertow</b><i>Low Tide Choir</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Ferry Lights</b><i>Otis Varga Trio</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Moth Season</b><i>Mira Calder</i></div></div>
+</div>
+</div><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=" on"><span class="ms">queue_music</span>Up next · 8</span><span class=""><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div></div>
+</div></div>
+</div>
+</div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>NAV2 · Sidebar with your playlists</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p><p class="vnote">Spotify-like: a 240 px card with the pages (icon + label) on top and <b>Your playlists</b> under them (sort, + new), the playing one marked. <b>left_panel_close</b> collapses it to NAV1's rail, remembered. Pages, order and whether playlists show are configurable.</p><p class="flaw"><b>Flaws:</b> takes about 250 px from the content (here about 760 px: 4–5 shelf cards); a long playlist list scrolls on its own; Subsonic users with no playlists get an empty half (it then shows Starred / Recently added).</p></div>
+<div class="app">
+<div class="body"><div class="sb">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sbh"><span>Your playlists</span><span class="ms o">sort</span><span class="ms">add</span></div>
+<div class="pls">
+<div class="pl on"><i class="mos" style="width:40px;height:40px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>Playlist · 32 songs</i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Focus, no words</b><i>Playlist · 58 songs</i></span></div>
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Sunday Kitchen</b><i>Playlist · 21 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist · 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Old Favourites</b><i>Playlist · 112 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Rainy Train</b><i>Playlist · 17 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Workshop</b><i>Playlist · 36 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Heard on the Radio</b><i>Playlist · 9 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><b>Home</b><span class="sf"><span class="ms o">search</span>Search your library</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:140px"><i class="cv c1" style="width:140px;height:140px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:140px"><i class="cv c2" style="width:140px;height:140px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:140px"><i class="cv c6" style="width:140px;height:140px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:140px"><i class="cv c7" style="width:140px;height:140px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:140px"><i class="cv c3" style="width:140px;height:140px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:140px"><i class="cv c8" style="width:140px;height:140px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:140px"><i class="cv c4" style="width:140px;height:140px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:140px"><i class="cv c5" style="width:140px;height:140px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(2,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div>
+<div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div><div class="pr"><em>4</em><span><b>Exit 14</b><i>Fennel Lake</i></span><small>5:10</small></div></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Newest albums</b><span class="all">All</span></div>
+<div class="grid"><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:108px"><i class="cv c7" style="width:108px;height:108px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:108px"><i class="cv c5" style="width:108px;height:108px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card" style="width:108px"><i class="cv c1" style="width:108px;height:108px"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div><div class="card" style="width:108px"><i class="cv c6" style="width:108px;height:108px"></i><b>Copper Sun Motel</b><i>The Dunewalkers</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Northbound Static</b><i>The Quiet Engines</i></div><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Undertow</b><i>Low Tide Choir</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Ferry Lights</b><i>Otis Varga Trio</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Moth Season</b><i>Mira Calder</i></div></div>
+</div>
+</div><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=" on"><span class="ms">queue_music</span>Up next · 8</span><span class=""><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div></div>
+</div></div>
+</div>
+</div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>NAV3 · Top tabs</b></p><p class="vnote">The narrow layout's tab pill (MU1) stretched across the content: Home, Albums, Artists, Songs, Playlists, Genres; search and layout buttons at the end. No column at all, so content and panel get the full height.</p><p class="flaw"><b>Flaws:</b> six tabs fill the row; more pages (Search as a page, Queue) do not fit and go to a ⋯ menu; playlists two clicks away as in NAV1.</p></div>
+<div class="app">
+<div class="body"><div class="col"><div class="tb"><div class="tabs top"><span class="on"><span class="ms">home</span>Home</span><span><span class="ms o">album</span>Albums</span><span><span class="ms o">person</span>Artists</span><span><span class="ms o">music_note</span>Songs</span><span><span class="ms o">queue_music</span>Playlists</span><span><span class="ms o">category</span>Genres</span></div><span class="ib hi"><span class="ms o">search</span></span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div><div class="main">
+
+<div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:140px"><i class="cv c1" style="width:140px;height:140px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:140px"><i class="cv c2" style="width:140px;height:140px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:140px"><i class="cv c6" style="width:140px;height:140px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:140px"><i class="cv c7" style="width:140px;height:140px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:140px"><i class="cv c3" style="width:140px;height:140px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:140px"><i class="cv c8" style="width:140px;height:140px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:140px"><i class="cv c4" style="width:140px;height:140px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:140px"><i class="cv c5" style="width:140px;height:140px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(2,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div>
+<div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div><div class="pr"><em>4</em><span><b>Exit 14</b><i>Fennel Lake</i></span><small>5:10</small></div></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Newest albums</b><span class="all">All</span></div>
+<div class="grid"><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:108px"><i class="cv c7" style="width:108px;height:108px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:108px"><i class="cv c5" style="width:108px;height:108px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card" style="width:108px"><i class="cv c1" style="width:108px;height:108px"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div><div class="card" style="width:108px"><i class="cv c6" style="width:108px;height:108px"></i><b>Copper Sun Motel</b><i>The Dunewalkers</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Northbound Static</b><i>The Quiet Engines</i></div><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Undertow</b><i>Low Tide Choir</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Ferry Lights</b><i>Otis Varga Trio</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Moth Season</b><i>Mira Calder</i></div></div>
+</div>
+</div></div><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=" on"><span class="ms">queue_music</span>Up next · 8</span><span class=""><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div></div>
+</div></div>
+</div>
+</div>
+<div class="var"><div class="row">
+<div class="app narrow">
+<div class="main nar"><div class="hdr"><b>Home</b><span class="ib hi"><span class="ms o">search</span></span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div><div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:120px"><i class="cv c1" style="width:120px;height:120px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:120px"><i class="cv c2" style="width:120px;height:120px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:120px"><i class="cv c6" style="width:120px;height:120px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:120px"><i class="cv c7" style="width:120px;height:120px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:120px"><i class="cv c3" style="width:120px;height:120px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:120px"><i class="cv c8" style="width:120px;height:120px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:120px"><i class="cv c4" style="width:120px;height:120px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:120px"><i class="cv c5" style="width:120px;height:120px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div><div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(1,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div><div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div></div></div>
+</div></div><div class="mini"><i class="cv c1" style="width:44px;height:44px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp sm"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><i class="mt"></i></div><div class="bnav"><span class="on"><i><span class="ms">home</span></i>Home</span><span><i><span class="ms o">library_music</span></i>Library</span><span><i><span class="ms o">search</span></i>Search</span><span><i><span class="ms o">queue_music</span></i>Playlists</span><span><i><span class="ms o">playlist_play</span></i>Queue</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;max-width:560px;padding-top:8px">
+<div class="vtxt"><p class="lab"><b>NAV4 · Bottom bar (narrow places)</b></p><p class="vnote">For drawer, dock and widget places and a window tiled narrower than about 900 px: a mini player over a five-slot bottom bar (Symfonium/phone style: Home, Library, Search, Playlists, Queue); Library holds Albums, Artists, Songs and Genres as tabs. The wide window switches to this by itself when it gets narrow, whatever NAV1–NAV3 says. Slots configurable. Tap the mini player for now playing (NP1).</p><p class="flaw"><b>Flaws:</b> two rows of chrome at the bottom (about 140 px); five slots is the limit; Library is one more level than tabs. Replaces today's top tabs in the narrow places (MU1), which stay as NAV3.</p></div>
+</div></div></div>
+<div class="qh"><b>2 · Where now playing lives (wide window)</b><span>Navigation is NAV2 here; Home stays the same.</span></div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>PN1 · Right panel with Up next | Lyrics tabs</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p><p class="vnote">Today's NP2 column plus the tabs of 076 (shown on Lyrics): cover, title, seek, controls, volume, then the tab. One set of controls, always visible. The panel can be hidden (it then shrinks to PN2's bar), its width dragged.</p><p class="flaw"><b>Flaws:</b> the content loses 350 px for good; the cover and controls take half the panel, so Up next or lyrics get about 300 px of height in 900.</p></div>
+<div class="app">
+<div class="body"><div class="sb">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sbh"><span>Your playlists</span><span class="ms o">sort</span><span class="ms">add</span></div>
+<div class="pls">
+<div class="pl on"><i class="mos" style="width:40px;height:40px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>Playlist · 32 songs</i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Focus, no words</b><i>Playlist · 58 songs</i></span></div>
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Sunday Kitchen</b><i>Playlist · 21 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist · 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Old Favourites</b><i>Playlist · 112 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Rainy Train</b><i>Playlist · 17 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Workshop</b><i>Playlist · 36 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Heard on the Radio</b><i>Playlist · 9 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><b>Home</b><span class="sf"><span class="ms o">search</span>Search your library</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:140px"><i class="cv c1" style="width:140px;height:140px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:140px"><i class="cv c2" style="width:140px;height:140px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:140px"><i class="cv c6" style="width:140px;height:140px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:140px"><i class="cv c7" style="width:140px;height:140px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:140px"><i class="cv c3" style="width:140px;height:140px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:140px"><i class="cv c8" style="width:140px;height:140px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:140px"><i class="cv c4" style="width:140px;height:140px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:140px"><i class="cv c5" style="width:140px;height:140px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(2,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div>
+<div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div><div class="pr"><em>4</em><span><b>Exit 14</b><i>Fennel Lake</i></span><small>5:10</small></div></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Newest albums</b><span class="all">All</span></div>
+<div class="grid"><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:108px"><i class="cv c7" style="width:108px;height:108px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:108px"><i class="cv c5" style="width:108px;height:108px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card" style="width:108px"><i class="cv c1" style="width:108px;height:108px"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div><div class="card" style="width:108px"><i class="cv c6" style="width:108px;height:108px"></i><b>Copper Sun Motel</b><i>The Dunewalkers</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Northbound Static</b><i>The Quiet Engines</i></div><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Undertow</b><i>Low Tide Choir</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Ferry Lights</b><i>Otis Varga Trio</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Moth Season</b><i>Mira Calder</i></div></div>
+</div>
+</div><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=""><span class="ms">queue_music</span>Up next · 8</span><span class=" on"><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ly">
+<p class="pa">The tide came in without a sound</p>
+<p class="pa">It took the light but not the flames</p>
+<p class="cu">Hold the rope, the boat is drifting</p>
+<p>Every harbour knows the way</p>
+<p>Low and slow, the shallows shifting</p>
+<p>Carry what the night won't say</p>
+<p>We were young and salt-eyed, singing</p>
+</div>
+</div></div>
+</div>
+</div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>PN2 · Bottom player bar, full screen on click</b></p><p class="vnote">Spotify's classic: an 80 px bar under everything (track left, controls and seek centred, lyrics, queue, volume and full screen right). A click on the track or full screen opens now playing over the whole window (right, half scale), with Up next | Lyrics beside a big cover; Esc goes back. Content gets the full width.</p><p class="flaw"><b>Flaws:</b> queue and lyrics are never visible while browsing; a full-screen view is one more place to leave; the bar is a second now-playing look to keep in step with the panel.</p></div>
+<div class="row">
+<div class="app">
+<div class="body"><div class="sb">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sbh"><span>Your playlists</span><span class="ms o">sort</span><span class="ms">add</span></div>
+<div class="pls">
+<div class="pl on"><i class="mos" style="width:40px;height:40px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>Playlist · 32 songs</i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Focus, no words</b><i>Playlist · 58 songs</i></span></div>
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Sunday Kitchen</b><i>Playlist · 21 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist · 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Old Favourites</b><i>Playlist · 112 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Rainy Train</b><i>Playlist · 17 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Workshop</b><i>Playlist · 36 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Heard on the Radio</b><i>Playlist · 9 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><b>Home</b><span class="sf"><span class="ms o">search</span>Search your library</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:150px"><i class="cv c1" style="width:150px;height:150px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:150px"><i class="cv c2" style="width:150px;height:150px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:150px"><i class="cv c6" style="width:150px;height:150px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:150px"><i class="cv c7" style="width:150px;height:150px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:150px"><i class="cv c3" style="width:150px;height:150px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:150px"><i class="cv c8" style="width:150px;height:150px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:150px"><i class="cv c4" style="width:150px;height:150px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:150px"><i class="cv c5" style="width:150px;height:150px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(2,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div>
+<div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div><div class="pr"><em>4</em><span><b>Exit 14</b><i>Fennel Lake</i></span><small>5:10</small></div></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Newest albums</b><span class="all">All</span></div>
+<div class="grid"><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:108px"><i class="cv c7" style="width:108px;height:108px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:108px"><i class="cv c5" style="width:108px;height:108px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card" style="width:108px"><i class="cv c1" style="width:108px;height:108px"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div><div class="card" style="width:108px"><i class="cv c6" style="width:108px;height:108px"></i><b>Copper Sun Motel</b><i>The Dunewalkers</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Northbound Static</b><i>The Quiet Engines</i></div><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Undertow</b><i>Low Tide Choir</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Ferry Lights</b><i>Otis Varga Trio</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Moth Season</b><i>Mira Calder</i></div></div>
+</div>
+</div></div><div class="pbar">
+<div class="pbl"><i class="cv c1" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><span class="ms o">star</span></div>
+<div class="pbc"><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div><div class="sk row"><span>1:49</span><span class="tr"><b></b></span><span>4:47</span></div></div>
+<div class="pbr"><span class="ib"><span class="ms o">lyrics</span></span><span class="ib"><span class="ms o">queue_music</span></span><span class="ms">volume_up</span><i class="vs"></i><span class="ib"><span class="ms o">open_in_full</span></span></div>
+</div>
+</div>
+</div>
+<div class="row" style="align-items:flex-start;gap:24px"><p class="cap" style="width:220px;padding-top:8px">(b) after a click on the bar: now playing full screen, <i>half scale (700 × 450 for 1400 × 900)</i></p>
+<div class="half"><div class="app fs">
+<div class="fsh"><span class="ib"><span class="ms">expand_more</span></span><span>Playing from Late Night Drive</span><span class="ib"><span class="ms o">more_vert</span></span></div>
+<div class="fsb"><i class="cv c1" style="width:600px;height:600px"></i><div class="fsr"><div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div><div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div><div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div><div class="tabs"><span><span class="ms">queue_music</span>Up next · 8</span><span class="on"><span class="ms">lyrics</span>Lyrics</span></div><div class="ly">
+<p class="pa">The tide came in without a sound</p>
+<p class="pa">It took the light but not the flames</p>
+<p class="cu">Hold the rope, the boat is drifting</p>
+<p>Every harbour knows the way</p>
+<p>Low and slow, the shallows shifting</p>
+<p>Carry what the night won't say</p>
+<p>We were young and salt-eyed, singing</p>
+</div></div></div>
+</div></div></div>
+</div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>PN3 · Bottom bar and a right panel</b></p><p class="vnote">Spotify today: the controls live in the bottom bar; the right panel shows the cover, title and Up next | Lyrics with no controls, so the list gets more room. The lyrics and queue buttons in the bar open the panel on that tab, again closes it (then it is PN2 without full screen).</p><p class="flaw"><b>Flaws:</b> the most chrome: content gets both the bar and the panel taken away (here about 760 × 790); two places show the same track.</p></div>
+<div class="app">
+<div class="body"><div class="sb">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sbh"><span>Your playlists</span><span class="ms o">sort</span><span class="ms">add</span></div>
+<div class="pls">
+<div class="pl on"><i class="mos" style="width:40px;height:40px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>Playlist · 32 songs</i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Focus, no words</b><i>Playlist · 58 songs</i></span></div>
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Sunday Kitchen</b><i>Playlist · 21 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist · 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Old Favourites</b><i>Playlist · 112 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Rainy Train</b><i>Playlist · 17 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Workshop</b><i>Playlist · 36 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Heard on the Radio</b><i>Playlist · 9 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><b>Home</b><span class="sf"><span class="ms o">search</span>Search your library</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:140px"><i class="cv c1" style="width:140px;height:140px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:140px"><i class="cv c2" style="width:140px;height:140px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:140px"><i class="cv c6" style="width:140px;height:140px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:140px"><i class="cv c7" style="width:140px;height:140px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:140px"><i class="cv c3" style="width:140px;height:140px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:140px"><i class="cv c8" style="width:140px;height:140px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:140px"><i class="cv c4" style="width:140px;height:140px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:140px"><i class="cv c5" style="width:140px;height:140px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(2,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div>
+<div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div><div class="pr"><em>4</em><span><b>Exit 14</b><i>Fennel Lake</i></span><small>5:10</small></div></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Newest albums</b><span class="all">All</span></div>
+<div class="grid"><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:108px"><i class="cv c7" style="width:108px;height:108px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:108px"><i class="cv c5" style="width:108px;height:108px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card" style="width:108px"><i class="cv c1" style="width:108px;height:108px"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div><div class="card" style="width:108px"><i class="cv c6" style="width:108px;height:108px"></i><b>Copper Sun Motel</b><i>The Dunewalkers</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Northbound Static</b><i>The Quiet Engines</i></div><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Undertow</b><i>Low Tide Choir</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Ferry Lights</b><i>Otis Varga Trio</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Moth Season</b><i>Mira Calder</i></div></div>
+</div>
+</div><div class="pn pn3">
+<div class="pnh"><b>Now playing</b><span class="ib"><span class="ms o">close</span></span></div>
+<i class="cv c1" style="width:288px;height:288px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="tabs"><span class="on"><span class="ms">queue_music</span>Up next · 8</span><span><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div></div>
+</div></div><div class="pbar">
+<div class="pbl"><i class="cv c1" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><span class="ms o">star</span></div>
+<div class="pbc"><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div><div class="sk row"><span>1:49</span><span class="tr"><b></b></span><span>4:47</span></div></div>
+<div class="pbr"><span class="ib on"><span class="ms o">lyrics</span></span><span class="ib on"><span class="ms o">queue_music</span></span><span class="ms">volume_up</span><i class="vs"></i><span class="ib"><span class="ms o">open_in_full</span></span></div>
+</div>
+</div>
+</div>
+<div class="qh"><b>3 · Edit mode</b><span>The layout button (dashboard_customize) opens it; both show Home, scrolled down a little. Saved per place in music/layout.json; Copy config gives the [music.layout] lines.</span></div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>ED1 · In place</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p><p class="vnote">The page itself becomes editable: a bar on top (Done, Copy config, Reset), every section gets a frame with a drag handle, its look chip (Shelf / Grid / List), size, ⚙ options and ×; ⚙ opens a small popover (source, look, size, rows, the All button). A <b>+ Add section</b> row ends the page (sources: recently played, newest, most played, starred, random, a playlist, a genre, top artists, recently added songs). The sidebar pages get handles and an eye; the panel gets a chip for its place and tabs.</p><p class="flaw"><b>Flaws:</b> frames and handles crowd the page while editing; small targets (handles) need care; sections far down need scrolling to reach.</p></div>
+<div class="app">
+<div class="ebar"><span class="echip"><span class="ms">dashboard_customize</span>Editing layout · Home</span><span class="ehint">Drag sections and pages. ⚙ for options.</span><span class="btn"><span class="ms o">content_copy</span>Copy config</span><span class="btn"><span class="ms o">restart_alt</span>Reset</span><span class="btn pri"><span class="ms">check</span>Done</span></div><div class="body"><div class="sb">
+<div class="nv on"><span class="ms dr">drag_indicator</span><span class="ms">home</span><b>Home</b><span class="ms o">visibility</span></div>
+<div class="nv"><span class="ms dr">drag_indicator</span><span class="ms o">album</span><b>Albums</b><span class="ms o">visibility</span></div>
+<div class="nv"><span class="ms dr">drag_indicator</span><span class="ms o">person</span><b>Artists</b><span class="ms o">visibility</span></div>
+<div class="nv"><span class="ms dr">drag_indicator</span><span class="ms o">music_note</span><b>Songs</b><span class="ms o">visibility</span></div>
+<div class="nv hid"><span class="ms dr">drag_indicator</span><span class="ms o">category</span><b>Genres</b><span class="ms o">visibility_off</span></div>
+<div class="nv"><span class="ms dr">drag_indicator</span><span class="ms o">search</span><b>Search</b><span class="ms o">visibility</span></div>
+<div class="sbh"><span>Your playlists</span><span class="ms o">sort</span><span class="ms">add</span></div>
+<div class="pls">
+<div class="pl on"><i class="mos" style="width:40px;height:40px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>Playlist · 32 songs</i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Focus, no words</b><i>Playlist · 58 songs</i></span></div>
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Sunday Kitchen</b><i>Playlist · 21 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist · 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Old Favourites</b><i>Playlist · 112 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Rainy Train</b><i>Playlist · 17 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Workshop</b><i>Playlist · 36 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Heard on the Radio</b><i>Playlist · 9 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main ed">
+<div class="ef"><div class="eh"><span class="ms dr">drag_indicator</span><b>Most played songs</b><span class="chip"><span class="ms o">list</span>List ▾</span><span class="chip">2 columns</span><span class="chip">6 songs</span><span class="ib s"><span class="ms o">settings</span></span><span class="ib s"><span class="ms o">close</span></span></div><div class="songs" style="grid-template-columns:1fr 1fr"><div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div><div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div><div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div><div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div></div></div>
+<div class="ef sel"><div class="eh"><span class="ms dr">drag_indicator</span><b>Late Night Drive</b><span class="chip"><span class="ms o">queue_music</span>Playlist ▾</span><span class="chip">M</span><span class="ib s on"><span class="ms">settings</span></span><span class="ib s"><span class="ms o">close</span></span></div><div class="plsec"><div class="hero"><i class="mos" style="width:112px;height:112px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div></div></div>
+<div class="pop"><b>Section options</b>
+<div class="pf"><i>Source</i><span class="dd"><span class="ms o">queue_music</span>Playlist · Late Night Drive<span class="ms o">expand_more</span></span></div>
+<div class="pf"><i>Look</i><span class="seg"><span>Shelf</span><span>Grid</span><span>List</span><span class="on">Playlist</span></span></div>
+<div class="pf"><i>Size</i><span class="seg"><span>S</span><span class="on">M</span><span>L</span></span></div>
+<div class="pf"><i>Songs shown</i><span class="seg"><span>3</span><span class="on">5</span><span>10</span></span></div>
+<div class="pf sw"><i>"All" button</i><span class="swi on"><b></b></span></div>
+<div class="pf sw"><i>Title</i><span class="dd">Late Night Drive<span class="ms o">edit</span></span></div>
+</div></div>
+<div class="ef"><div class="eh"><span class="ms dr">drag_indicator</span><b>Newest albums</b><span class="chip"><span class="ms o">grid_view</span>Grid ▾</span><span class="chip">S</span><span class="chip">2 rows</span><span class="ib s"><span class="ms o">settings</span></span><span class="ib s"><span class="ms o">close</span></span></div><div class="grid g1"><div class="card" style="width:92px"><i class="cv c4" style="width:92px;height:92px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:92px"><i class="cv c3" style="width:92px;height:92px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:92px"><i class="cv c8" style="width:92px;height:92px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:92px"><i class="cv c7" style="width:92px;height:92px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:92px"><i class="cv c5" style="width:92px;height:92px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:92px"><i class="cv c2" style="width:92px;height:92px"></i><b>Lumen Drift</b><i>Northern Arc</i></div></div></div>
+<div class="add"><span class="ms">add</span>Add section<span>recently played · newest · most played · starred · random · playlist · genre · top artists · recently added</span></div>
+</div><div class="pnwrap"><div class="pn">
+<i class="cv c1" style="width:308px;height:308px"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="tabs"><span class=" on"><span class="ms">queue_music</span>Up next · 8</span><span class=""><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="ql"><div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c1" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div></div>
+</div><div class="pnedit"><span class="chip hi"><span class="ms o">side_navigation</span>Now playing: Right panel ▾</span><span class="chip hi">Tabs: Up next, Lyrics ▾</span></div></div></div>
+</div>
+</div>
+<div class="var">
+<div class="vtxt"><p class="lab"><b>ED2 · Side sheet with lists</b></p><p class="vnote">Like Symfonium's settings: the layout button opens a 420 px sheet in place of the panel, with Pages | Home | Now playing tabs. Home lists every section as a row (drag handle, kind, source and size, on/off switch); a row opens its options inline. + Add section and Copy config at the bottom. The page beside it updates live.</p><p class="flaw"><b>Flaws:</b> you arrange a list, not the page: the link between a row and the section on screen is by name only; one more panel that covers the now playing panel while open.</p></div>
+<div class="app">
+<div class="body"><div class="sb">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sbh"><span>Your playlists</span><span class="ms o">sort</span><span class="ms">add</span></div>
+<div class="pls">
+<div class="pl on"><i class="mos" style="width:40px;height:40px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>Playlist · 32 songs</i></span><span class="ms">volume_up</span></div>
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Focus, no words</b><i>Playlist · 58 songs</i></span></div>
+<div class="pl"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Sunday Kitchen</b><i>Playlist · 21 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist · 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Old Favourites</b><i>Playlist · 112 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Rainy Train</b><i>Playlist · 17 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Workshop</b><i>Playlist · 36 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Heard on the Radio</b><i>Playlist · 9 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib"><span class="ms o">left_panel_close</span></span><span class="ib"><span class="ms o">dashboard_customize</span></span></div>
+</div><div class="main">
+<div class="hdr"><b>Home</b><span class="sf"><span class="ms o">search</span>Search your library</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="sec"><div class="sh"><b>Recently played</b><span class="all">All</span></div>
+<div class="shelf"><div class="card" style="width:140px"><i class="cv c1" style="width:140px;height:140px"></i><b>Glass Harbour</b><i>Low Tide Choir</i></div><div class="card" style="width:140px"><i class="cv c2" style="width:140px;height:140px"></i><b>Paper Satellites</b><i>Mira Calder</i></div><div class="card" style="width:140px"><i class="cv c6" style="width:140px;height:140px"></i><b>Small Hours Radio</b><i>Otis Varga Trio</i></div><div class="card" style="width:140px"><i class="cv c7" style="width:140px;height:140px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:140px"><i class="cv c3" style="width:140px;height:140px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:140px"><i class="cv c8" style="width:140px;height:140px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:140px"><i class="cv c4" style="width:140px;height:140px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:140px"><i class="cv c5" style="width:140px;height:140px"></i><b>Slow Weather</b><i>Ida Morrow</i></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Most played songs</b><span class="tag">this month</span><span class="all">All</span></div>
+<div class="songs" style="grid-template-columns:repeat(2,1fr)">
+<div class="song on"><i class="cv c1" style="width:40px;height:40px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir</i></span><small>4:47</small></div>
+<div class="song"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Orbit for Two</b><i>Mira Calder</i></span><small>3:55</small></div>
+<div class="song"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Pilots</b><i>Otis Varga Trio</i></span><small>3:40</small></div>
+<div class="song"><i class="cv c3" style="width:40px;height:40px"></i><span><b>Cider Light</b><i>Saskia Ren</i></span><small>4:12</small></div>
+<div class="song"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Second Exposure</b><i>Kalle Brandt</i></span><small>3:28</small></div>
+<div class="song"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Long Division</b><i>Juno &amp; the Fathoms</i></span><small>5:06</small></div>
+</div></div>
+<div class="sec"><div class="sh"><b>From your playlists</b><span class="tag">Late Night Drive</span><span class="all">All</span></div>
+<div class="plsec"><div class="hero"><i class="mos" style="width:132px;height:132px"><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c5"></i></i><span><b>Late Night Drive</b><i>32 songs · 2 h 4 min</i></span><span class="pb"><span class="ms">play_arrow</span></span></div><div class="prs"><div class="pr"><em>1</em><span><b>Undertow Bells</b><i>Low Tide Choir</i></span><small>3:58</small></div><div class="pr"><em>2</em><span><b>Motorway Psalm</b><i>The Dunewalkers</i></span><small>4:21</small></div><div class="pr"><em>3</em><span><b>Sodium Lights</b><i>Northern Arc</i></span><small>3:33</small></div><div class="pr"><em>4</em><span><b>Exit 14</b><i>Fennel Lake</i></span><small>5:10</small></div></div></div>
+</div>
+<div class="sec"><div class="sh"><b>Newest albums</b><span class="all">All</span></div>
+<div class="grid"><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Velvet Arithmetic</b><i>Juno &amp; the Fathoms</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Hollow Orchard</b><i>Saskia Ren</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Afterimage</b><i>Kalle Brandt</i></div><div class="card" style="width:108px"><i class="cv c7" style="width:108px;height:108px"></i><b>Concrete Bloom</b><i>Pale Cartographers</i></div><div class="card" style="width:108px"><i class="cv c5" style="width:108px;height:108px"></i><b>Slow Weather</b><i>Ida Morrow</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Lumen Drift</b><i>Northern Arc</i></div><div class="card" style="width:108px"><i class="cv c1" style="width:108px;height:108px"></i><b>Kites Over Linz</b><i>Fennel Lake</i></div><div class="card" style="width:108px"><i class="cv c6" style="width:108px;height:108px"></i><b>Copper Sun Motel</b><i>The Dunewalkers</i></div><div class="card" style="width:108px"><i class="cv c3" style="width:108px;height:108px"></i><b>Northbound Static</b><i>The Quiet Engines</i></div><div class="card" style="width:108px"><i class="cv c4" style="width:108px;height:108px"></i><b>Undertow</b><i>Low Tide Choir</i></div><div class="card" style="width:108px"><i class="cv c8" style="width:108px;height:108px"></i><b>Ferry Lights</b><i>Otis Varga Trio</i></div><div class="card" style="width:108px"><i class="cv c2" style="width:108px;height:108px"></i><b>Moth Season</b><i>Mira Calder</i></div></div>
+</div>
+</div><div class="sheet">
+<div class="pnh"><b>Layout</b><span class="btn"><span class="ms o">content_copy</span>Copy config</span><span class="ib"><span class="ms o">close</span></span></div>
+<div class="tabs"><span><span class="ms o">side_navigation</span>Pages</span><span class="on"><span class="ms">home</span>Home</span><span><span class="ms o">lyrics</span>Now playing</span></div>
+<p class="shint">Drag to reorder. Off hides a section without losing its settings.</p>
+<div class="sr"><span class="ms dr">drag_indicator</span><span class="ms o">view_carousel</span><span><b>Recently played</b><i>Shelf · M · 1 row</i></span><span class="swi on"><b></b></span><span class="ms o">chevron_right</span></div>
+<div class="sr"><span class="ms dr">drag_indicator</span><span class="ms o">list</span><span><b>Most played songs</b><i>List · this month · 6 songs</i></span><span class="swi on"><b></b></span><span class="ms o">chevron_right</span></div>
+<div class="sr open"><span class="ms dr">drag_indicator</span><span class="ms o">queue_music</span><span><b>Late Night Drive</b><i>Playlist · M · 5 songs</i></span><span class="swi on"><b></b></span><span class="ms o">expand_more</span>
+<div class="sro"><div class="pf"><i>Look</i><span class="seg"><span>Shelf</span><span>Grid</span><span>List</span><span class="on">Playlist</span></span></div><div class="pf"><i>Size</i><span class="seg"><span>S</span><span class="on">M</span><span>L</span></span></div><div class="pf"><i>Source</i><span class="dd">Playlist · Late Night Drive<span class="ms o">expand_more</span></span></div></div></div>
+<div class="sr"><span class="ms dr">drag_indicator</span><span class="ms o">grid_view</span><span><b>Newest albums</b><i>Grid · S · 2 rows</i></span><span class="swi on"><b></b></span><span class="ms o">chevron_right</span></div>
+<div class="sr"><span class="ms dr">drag_indicator</span><span class="ms o">star</span><span><b>Starred</b><i>Shelf · M · 1 row</i></span><span class="swi"><b></b></span><span class="ms o">chevron_right</span></div>
+<div class="sr"><span class="ms dr">drag_indicator</span><span class="ms o">person</span><span><b>Top artists</b><i>Shelf · S · circles</i></span><span class="swi"><b></b></span><span class="ms o">chevron_right</span></div>
+<div class="sr"><span class="ms dr">drag_indicator</span><span class="ms o">shuffle</span><span><b>Random albums</b><i>Grid · S · 1 row</i></span><span class="swi"><b></b></span><span class="ms o">chevron_right</span></div>
+<div class="add sm"><span class="ms">add</span>Add section</div>
+<div class="sbf"><span class="btn"><span class="ms o">restart_alt</span>Reset Home</span></div>
+</div></div>
+</div>
+</div>
+<p class="verdict"><b>Recommendation: NAV2, PN1, ED1.</b> NAV2 puts your playlists one click away and collapses to NAV1 when you want the width; NAV4 takes over by itself in narrow places. PN1 is what the wide window already has (NP2), with one set of controls and queue or lyrics always beside the content; hiding it gives PN2's bar, so nothing is lost. ED1 matches 078's "arrange in place": you drag the thing you see. The others stay as options: <code>nav = "rail" | "sidebar" | "tabs" | "bottom"</code>, <code>now_playing = "panel" | "bar" | "bar+panel"</code>, <code>edit = "inplace" | "sheet"</code>.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":10300}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'NAV1', q: 1, title: 'Slim icon rail (today)', note: '56 px icon column; most content width. Trade-off: no labels, playlists two clicks away.' },
+  { id: 'NAV2', q: 1, title: 'Sidebar with your playlists', recommended: true, note: '240 px card: pages with labels, then Your playlists (sort, new, playing one marked); collapses to NAV1. Trade-off: about 250 px less content.' },
+  { id: 'NAV3', q: 1, title: 'Top tabs', note: 'Tab pill across the content (MU1 stretched), search and layout at the end. Trade-off: six tabs fill the row; playlists two clicks away.' },
+  { id: 'NAV4', q: 1, title: 'Bottom bar (narrow places)', note: 'Mini player over a five-slot bottom bar; the wide window switches to it under about 900 px. Trade-off: two chrome rows, five slots max.' },
+  { id: 'PN1', q: 2, title: 'Right panel, Up next | Lyrics tabs', recommended: true, note: 'Today NP2 plus 076 tabs; hide it and it becomes PN2 bar. Trade-off: 350 px of width for good.' },
+  { id: 'PN2', q: 2, title: 'Bottom bar + full screen on click', note: '80 px bar; click opens now playing over the window with a big cover and Up next | Lyrics. Trade-off: queue and lyrics hidden while browsing.' },
+  { id: 'PN3', q: 2, title: 'Bottom bar and right panel', note: 'Controls in the bar, the panel lists cover, title and Up next | Lyrics. Trade-off: most chrome, the track shown twice.' },
+  { id: 'ED1', q: 3, title: 'Edit in place', recommended: true, note: 'Edit bar on top, frames with handle, look chip, size, options popover and remove per section, + Add section at the end, page handles and eyes in the sidebar, panel chips. Trade-off: crowded while editing.' },
+  { id: 'ED2', q: 3, title: 'Side sheet', note: 'Pages | Home | Now playing tabs, a row per section with switch, inline options, + Add section, Copy config. Trade-off: arranging a list, not the page.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

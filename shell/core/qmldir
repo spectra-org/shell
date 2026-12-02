@@ -1,0 +1,8 @@
+singleton AppIcons AppIcons.qml
+singleton Daemon Daemon.qml
+singleton Paths Paths.qml
+ServiceLink ServiceLink.qml
+singleton SessionEnv SessionEnv.qml
+singleton Theme Theme.qml
+singleton ThemeFile ThemeFile.qml
+StateCache StateCache.qml

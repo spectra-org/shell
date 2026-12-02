@@ -1,0 +1,95 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/audio",
+  "crates/bar",
+  "crates/brightness",
+  "crates/calendar-client",
+  "crates/capture",
+  "crates/core",
+  "crates/gaming",
+  "crates/home-client",
+  "crates/hyprland",
+  "crates/idle",
+  "crates/launcher",
+  "crates/lock",
+  "crates/media",
+  "crates/monitors",
+  "crates/music-client",
+  "crates/notifications",
+  "crates/osd",
+  "crates/rules",
+  "crates/share-picker",
+  "crates/sharing",
+  "crates/spectra",
+  "crates/stats",
+  "crates/theme",
+  "crates/vault-client",
+  "crates/wallpaper",
+  "crates/weather",
+]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-3.0-only"
+
+# Build speed (109): line tables are enough for backtraces with file:line;
+# full debug info made the debug binaries 140-300 MB each and the links slow.
+# Dependencies carry none. Set `debug = true` locally to step through code.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# A proc-macro member is built with the dev profile by `cargo build` but as a
+# host dependency (no debug info) by `cargo test`: two builds of it, and of every
+# crate above it. One setting for both keeps one build (109).
+[profile.dev.package.spectra-macros]
+debug = false
+
+# The wallpaper thumbnails (095 round 4) decode 4K pictures: optimised even in
+# dev builds (tools/dev), or a cold cache takes minutes instead of seconds.
+[profile.dev.package.image]
+opt-level = 3
+
+# The scaling is generic code, compiled in the crate that calls it.
+[profile.dev.package.spectra-wallpaper]
+opt-level = 3
+# Its incremental cache broke twice after branch switches (undefined
+# precondition_check / anon.*.llvm.* symbols at link time; 2026-11-23).
+incremental = false
+
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.image-webp]
+opt-level = 3
+
+[profile.dev.package.zune-core]
+opt-level = 3
+
+[profile.dev.package.moxcms]
+opt-level = 3
+
+[profile.dev.package.pxfm]
+opt-level = 3
+
+[profile.dev.package.bytemuck]
+opt-level = 3
+
+# The vault's KDFs (105): PBKDF2 600k / Argon2id take seconds unoptimised.
+[profile.dev.package.pbkdf2]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.hmac]
+opt-level = 3

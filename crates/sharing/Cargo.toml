@@ -1,0 +1,13 @@
+[package]
+name = "spectra-sharing"
+version = "0.7.4"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1.0.104"
+spectra-core = { path = "../core" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[dev-dependencies]

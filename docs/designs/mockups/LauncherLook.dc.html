@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launcher in Caelestia's style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 760px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: 640px 1fr 1fr; gap: 24px; background: #1e2030; font-family: Rubik, sans-serif; color: #cad3f5">
+  <sc-for list="{{panels}}" as="p" hint-placeholder-count="3">
+    <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">{{p.title}}</span><span style="font-size: 12px; color: #a5adcb; line-height: 1.4">{{p.note}}</span></div>
+      <div aria-hidden="true" style="flex: 1; border-radius: 14px; background: #24273a; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: flex-end">
+        <!-- the drawer, joined to the bottom edge with concave fillets -->
+        <div style="position: relative; width: {{p.w}}; background: #2c2f45; border-radius: 24px 24px 0 0; box-sizing: border-box; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 4px">
+          <span style="position: absolute; bottom: 0; left: -24px; width: 24px; height: 24px; background: radial-gradient(circle at 0 0, transparent 24px, #2c2f45 24.5px)"></span>
+          <span style="position: absolute; bottom: 0; right: -24px; width: 24px; height: 24px; background: radial-gradient(circle at 100% 0, transparent 24px, #2c2f45 24.5px)"></span>
+          <sc-if value="{{p.empty}}" hint-placeholder-val="{{false}}">
+            <div style="height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #a5adcb">
+              <span class="ms" style="font-size: 40px; font-variation-settings: 'FILL' 0">manage_search</span>
+              <span style="font-size: 15px; font-weight: 500; color: #cad3f5">No results</span>
+              <span style="font-size: 12px">Try searching for something else</span>
+            </div>
+          </sc-if>
+          <sc-for list="{{p.rows}}" as="r" hint-placeholder-count="6">
+            <div style="position: relative; height: 56px; border-radius: 16px; background: {{r.bg}}; display: flex; align-items: center; gap: 12px; padding: 0 12px">
+              <span style="width: 36px; height: 36px; border-radius: 10px; background: {{r.c}}; display: flex; align-items: center; justify-content: center; color: #181926; flex: none"><span class="ms" style="font-size: 22px">{{r.i}}</span></span>
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+                <span style="font-size: 15px; font-weight: 500; color: {{r.fg}}">{{r.n}}</span>
+                <span style="font-size: 12px; color: {{r.fg2}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.d}}</span>
+              </div>
+              <sc-if value="{{r.fav}}" hint-placeholder-val="{{false}}"><span class="ms" style="font-size: 20px; color: #8aadf4">favorite</span></sc-if>
+            </div>
+          </sc-for>
+          <!-- search field at the bottom, nearest the edge -->
+          <div style="margin-top: 8px; height: 48px; border-radius: 1000px; background: #363a4f; display: flex; align-items: center; gap: 12px; padding: 0 16px">
+            <span class="ms" style="font-size: 20px; color: #a5adcb; font-variation-settings: 'FILL' 0">search</span>
+            <span style="font-size: 15px; color: {{p.qc}}">{{p.q}}</span><sc-if value="{{p.caret}}" hint-placeholder-val="{{true}}"><span style="width: 2px; height: 20px; background: #8aadf4; margin-left: -10px"></span></sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const apps = [
+      { n: 'Firefox', d: 'Web browser', i: 'public', c: '#f5a97f', fav: true },
+      { n: 'Files', d: 'Access and organize files', i: 'folder', c: '#8aadf4' },
+      { n: 'Figma', d: 'Collaborative interface design tool', i: 'draw', c: '#c6a0f6' },
+      { n: 'Flatseal', d: 'Manage Flatpak permissions', i: 'shield', c: '#8bd5ca' },
+      { n: 'FreeCAD', d: 'Feature based parametric modeler', i: 'deployed_code', c: '#eed49f' },
+      { n: 'foot', d: 'Fast, lightweight and minimalistic Wayland terminal emulator', i: 'terminal', c: '#a6da95' },
+    ];
+    const rows = (sel, style) => apps.map((a, k) => {
+      const on = k === sel;
+      const filled = style === 'filled' && on;
+      return { ...a, fav: !!a.fav,
+        bg: !on ? 'transparent' : filled ? '#414560' : 'rgba(202,211,245,0.08)',
+        fg: filled ? '#cad3f5' : '#cad3f5',
+        fg2: filled ? '#cad3f5' : '#6e738d' };
+    });
+    const panels = [
+      { title: 'LS1 · Caelestia: tint selection (default)', note: 'Drawer from the bottom edge, search at the bottom, list grows up (max 8 rows). Rows 56 px, 36 px icons, name + muted description, heart for favourites. The light tint slides between rows; rows fade and move as you type.',
+        w: '600px', rows: rows(1, 'tint'), q: 'f', qc: '#cad3f5', caret: true, empty: false },
+      { title: 'LS2 · Filled selection', note: 'Same, but the selected row is a filled pill (secondary container) like the other lists in the minimal look.',
+        w: '340px', rows: rows(1, 'filled').slice(0, 4), q: 'f', qc: '#cad3f5', caret: true, empty: false },
+      { title: 'No results', note: 'Caelestia’s empty state: a big symbol, a line, a hint.',
+        w: '340px', rows: [], q: 'xyzzy', qc: '#cad3f5', caret: true, empty: true },
+    ];
+    return { panels };
+  }
+}
+</script>
+</body>
+</html>

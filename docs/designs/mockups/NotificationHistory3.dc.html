@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification history, round 3: NC1 to NC4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainerLow #181926, surfaceContainer #1e2030 (drawer), surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d,
+   primary #8aadf4, onPrimary #181926, primaryContainer #424f72, tertiary #eed49f, red #ed8796, green #a6da95, mauve #c6a0f6,
+   peach #f5a97f, teal #8bd5ca, pink #f5bde6, sky #91d7e3, sapphire #7dc4e4, yellow #eed49f.
+   Sizes from Look.qml: historyWidth 420, padding 16, spacing 12, radii 12/17/25, controls 32/40/48, fillet 25.
+   App discs stand in for real app icons; avatars and pictures are what the notification's image would be. */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.board{width:1440px;box-sizing:border-box;padding:40px 28px 56px;display:flex;flex-direction:column;gap:40px;font-family:Rubik,sans-serif;color:#cad3f5}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1340px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.ref{border-radius:17px;padding:16px 20px;background:#1e2030;display:flex;flex-direction:column;gap:6px}
+.ref>b{font:500 15px Rubik,sans-serif}
+.ref>span{font:400 13px/1.6 Rubik,sans-serif;color:#a5adcb}
+.ref>span>b{color:#cad3f5;font-weight:500}
+.q{display:flex;flex-direction:column;gap:14px}
+.q h2{margin:0;font-size:20px;font-weight:500;color:#cad3f5}
+.q h2>em{font-style:normal;color:#eed49f;margin-right:8px}
+.q h2>span:not(.rec){color:#a5adcb;font-weight:400;font-size:14px;margin-left:8px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:24px}
+.var{display:flex;flex-direction:column;gap:8px;flex:none}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab>b{font-weight:500;color:#cad3f5}
+.rec{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px/18px Rubik,sans-serif;vertical-align:3px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1384px}
+.note{margin:0;font:400 12px/1.55 Rubik,sans-serif;color:#a5adcb}
+.note>b{font-weight:500;color:#cad3f5}
+.note>b.f{color:#ee99a0}
+.verdict{margin:0;padding:16px 20px;border-radius:17px;background:#1e2030;font:400 13px/1.6 Rubik,sans-serif;color:#a5adcb;max-width:1344px}
+.verdict b{font-weight:500;color:#cad3f5}
+
+/* the drawer on the right screen edge: 25 px of desktop, the fillets, the panel */
+.desk{position:relative;width:445px;height:860px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 20% 30%,rgba(198,160,246,.18),transparent 55%),linear-gradient(160deg,#2b2f48,#1e2030 60%,#181926);flex:none}
+.desk.half{height:418px}
+.desk.w{width:785px}
+.desk.w.crop{height:560px}
+.desk.short{height:380px}
+.dr{position:absolute;right:0;top:0;bottom:0;width:420px;background:#1e2030;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.desk.w .dr{width:760px}
+.dr.fade{-webkit-mask-image:linear-gradient(#000 93%,transparent);mask-image:linear-gradient(#000 93%,transparent)}
+.fil{position:absolute;right:420px;width:25px;height:25px;display:block}
+.desk.w .fil{right:760px}
+.fil.t{top:0;background:radial-gradient(circle at 0 100%,transparent 25px,#1e2030 25.5px)}
+.fil.b{bottom:0;background:radial-gradient(circle at 0 0,transparent 25px,#1e2030 25.5px)}
+.cut{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(36,39,58,.9) 6px 8px);display:block;z-index:5}
+
+/* shared bits */
+.ap{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ap>.ms{font-size:18px;color:#181926}
+.ap.s{width:20px;height:20px}.ap.s>.ms{font-size:13px}
+.ap.m{width:28px;height:28px}.ap.m>.ms{font-size:16px}
+.ap.l{width:40px;height:40px}.ap.l>.ms{font-size:22px}
+.ap.xl{width:64px;height:64px;border-radius:20px}.ap.xl>.ms{font-size:34px}
+.av{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none;font:500 15px Rubik,sans-serif;color:#181926}
+.av.s{width:32px;height:32px;font-size:13px}
+.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px Rubik,sans-serif;flex:none}
+.cnt.dim{background:#494d64;color:#cad3f5}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:18px;color:#cad3f5}
+.ib.t{background:transparent}.ib.t>.ms{color:#a5adcb}
+.ib.on{background:#eed49f}.ib.on>.ms{color:#181926}
+.ib.s{width:28px;height:28px}.ib.s>.ms{font-size:16px}
+.tb{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;flex:none;white-space:nowrap;box-sizing:border-box}
+.tb>.ms{font-size:16px}
+.tb.p{background:#8aadf4;color:#181926}
+.tb.tn{background:#424f72}
+.tb.txt{background:transparent;color:#8aadf4;padding:0 8px}
+.chip{height:28px;padding:0 12px;border-radius:1000px;background:#494d64;display:inline-flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none;white-space:nowrap;box-sizing:border-box}
+.chip>.ms{font-size:16px}
+.chip.p{background:#8aadf4;color:#181926}
+.chip.dim{background:#363a4f}
+.sw{width:40px;height:24px;border-radius:1000px;background:#8aadf4;position:relative;flex:none;display:block}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#181926}
+.sw.no{background:#494d64}
+.sw.no::after{right:auto;left:4px;background:#a5adcb}
+.sw.y{background:#eed49f}
+.cap{font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+.cur{position:absolute;width:13px;height:19px;display:block;background:#cad3f5;clip-path:polygon(0 0,0 100%,28% 74%,50% 100%,64% 93%,42% 67%,84% 67%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.7));z-index:6}
+.call{position:absolute;z-index:6;height:20px;padding:0 8px;border-radius:1000px;background:#eed49f;color:#181926;font:500 11px/20px Rubik,sans-serif;white-space:nowrap}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* pictures */
+.cover{background:linear-gradient(135deg,#f5a97f,#c6a0f6 55%,#363a4f)}
+.shot{background:linear-gradient(#181926,#181926) 0 0/100% 7% no-repeat,linear-gradient(#363a4f,#363a4f) 7% 22%/42% 58% no-repeat,linear-gradient(#494d64,#494d64) 56% 30%/36% 46% no-repeat,linear-gradient(#8aadf4,#8aadf4) 58% 34%/14% 6% no-repeat,radial-gradient(circle at 25% 40%,rgba(198,160,246,.45),transparent 60%),linear-gradient(160deg,#2b2f48,#181926)}
+.sunset{background:linear-gradient(180deg,#f5a97f 0%,#ee99a0 34%,#c6a0f6 58%,#363a4f 59%,#24273a 100%)}
+.yt{background:radial-gradient(circle at 70% 40%,rgba(238,212,159,.6),transparent 40%),linear-gradient(135deg,#363a4f,#181926)}
+
+/* ---------- NC1: Caelestia-faithful ---------- */
+.c1hd{display:flex;align-items:center;gap:6px;padding:4px 4px 0;font:500 14px Rubik,sans-serif;color:#6e738d;flex:none;height:24px}
+.c1hd>b{font-weight:500;color:#6e738d}
+.c1hd>.sp{flex:1}
+.c1hd>.dn{display:flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:1000px;background:#eed49f;color:#181926;font:500 11px Rubik,sans-serif}
+.c1hd>.dn>.ms{font-size:14px}
+.c1box{flex:1;min-height:0;background:#181926;border-radius:25px;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden;position:relative}
+.c1g{background:#24273a;border-radius:20px;padding:12px;display:flex;gap:12px;flex:none;position:relative}
+.c1g.hv{background:#2e3248}
+.c1i{width:40px;height:40px;position:relative;flex:none}
+.c1i>.im{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.c1i>.im>.ms{font-size:22px;color:#cad3f5}
+.c1i>.im.tn{background:#424f72}
+.c1i>.im.cr{background:#ed8796}.c1i>.im.cr>.ms{color:#181926}
+.c1i>.im.lo{background:#363a4f}
+.c1i>.bd{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:1000px;background:#424f72;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #24273a}
+.c1i>.bd>.ms{font-size:12px;color:#cad3f5}
+.c1c{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.c1c.x{gap:6px}
+.c1h{display:flex;align-items:center;gap:8px;height:22px}
+.c1h>span{flex:1;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.c1h>i{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d}
+.c1p{display:flex;align-items:center;gap:2px;height:22px;padding:0 4px 0 9px;border-radius:1000px;background:#363a4f;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.c1p>.ms{font-size:18px;color:#a5adcb}
+.c1p.cr{background:#ed8796;color:#181926}.c1p.cr>.ms{color:#181926}
+.c1l{display:flex;align-items:baseline;gap:6px;height:20px;padding:0 6px;margin:0 -6px;border-radius:8px;font:400 13px/20px Rubik,sans-serif}
+.c1l>b{font-weight:400;color:#cad3f5;white-space:nowrap;flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+.c1l>span{color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.c1l.hv{background:#363a4f}
+.c1n{background:#363a4f;border-radius:12px;padding:10px 12px 12px;margin:2px -6px;display:flex;flex-direction:column;gap:8px}
+.c1n.cr{background:#424f72}
+.c1n .t{display:flex;gap:8px;align-items:baseline}
+.c1n .t>b{flex:1;font:400 13px/1.45 Rubik,sans-serif;color:#cad3f5}
+.c1n .t>i{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d}
+.c1n>p{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.c1a{display:flex;gap:6px}
+.c1a>span{flex:1;height:32px;border-radius:12px;background:#494d64;display:flex;align-items:center;justify-content:center;gap:4px;font:400 13px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.c1a>span.i{flex:0 0 44px}
+.c1a>span>.ms{font-size:18px;color:#a5adcb}
+.c1fab{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:1000px;background:#424f72;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);z-index:4}
+.c1fab>.ms{font-size:26px;color:#cad3f5}
+.c1foot{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border-radius:1000px;background:#24273a;flex:none}
+.c1foot>.ms{font-size:18px;color:#a5adcb}
+.c1foot>span:not(.ms):not(.sw){flex:1;font:500 13px Rubik,sans-serif}
+.c1foot.on{background:#424f72}
+.c1foot.on>.ms{color:#eed49f}
+.c1e{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.c1e>.ms{font-size:120px;color:#363a4f;font-variation-settings:'FILL' 0,'wght' 200}
+.c1e>b{font:500 22px Rubik,sans-serif;color:#494d64;letter-spacing:.01em}
+.c1swipe{transform:translateX(140px);opacity:.55}
+
+/* ---------- NC2: notification center + rail timeline ---------- */
+.c2top{display:flex;flex-direction:column;gap:2px;padding:0 4px;flex:none}
+.c2top>span{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.c2top>b{font:500 20px Rubik,sans-serif}
+.c2tiles{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;flex:none}
+.c2t{height:60px;border-radius:17px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 12px;box-sizing:border-box}
+.c2t>.ms{font-size:22px;color:#cad3f5}
+.c2t>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.c2t>div>b{font:500 13px Rubik,sans-serif;white-space:nowrap}
+.c2t>div>span{font:400 11px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.c2t.on{background:#eed49f;color:#181926}.c2t.on>.ms{color:#181926}.c2t.on>div>span{color:#363a4f}
+.c2t.hv{background:#494d64}
+.c2f{display:flex;gap:6px;flex:none}
+.c2np{display:flex;align-items:center;gap:10px;height:56px;padding:0 8px;border-radius:17px;background:#24273a;flex:none}
+.c2np>.cv{width:40px;height:40px;border-radius:10px;flex:none}
+.c2np>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.c2np>div>b{font:500 13px Rubik,sans-serif}
+.c2np>div>span{font:400 11px Rubik,sans-serif;color:#a5adcb}
+.c2np .pb{height:3px;border-radius:2px;background:#494d64;margin-top:3px;position:relative;overflow:hidden}
+.c2np .pb>i{position:absolute;left:0;top:0;bottom:0;width:38%;background:#f5bde6}
+.c2tl{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;position:relative}
+.c2sec{display:flex;align-items:center;gap:8px;height:28px;padding-left:44px}
+.c2sec>.cap{padding:0}
+.c2sec>i{flex:1;height:1px;background:#363a4f;display:block}
+.c2run{display:flex;gap:10px;position:relative}
+.c2rail{width:32px;flex:none;display:flex;justify-content:center;position:relative}
+.c2rail::before{content:"";position:absolute;top:0;bottom:-2px;left:15px;width:2px;background:#363a4f}
+.c2run.last .c2rail::before{bottom:auto;height:20px}
+.c2rail>.ap{position:relative;margin-top:8px;box-shadow:0 0 0 4px #1e2030}
+.c2rows{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.c2r{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:12px;position:relative}
+.c2r>.a{display:flex;align-items:baseline;gap:6px}
+.c2r>.a>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.c2r>.a>em{font:400 11px Rubik,sans-serif;font-style:normal;color:#6e738d;white-space:nowrap;flex:1}
+.c2r>.a>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;flex:none}
+.c2r>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c2r.hv{background:#363a4f}
+.c2r.hv>.a>i{visibility:hidden}
+.c2r>.x{position:absolute;right:6px;top:50%;margin-top:-14px;display:flex;gap:4px}
+.c2r.cr{background:#5a3f55;box-shadow:inset 0 0 0 1.5px #ed8796}
+.c2r.cr>.a>b{color:#f4dbd6}
+.c2r.open{background:#363a4f;padding:10px 12px 12px;gap:8px}
+.c2r.open>p{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#cad3f5}
+.c2r.open>.pic{height:186px;border-radius:12px}
+.c2r.open>.acts{display:flex;gap:6px;flex-wrap:wrap}
+.c2more{font:500 12px Rubik,sans-serif;color:#8aadf4;padding:4px 10px}
+
+/* ---------- NC3: stacks ---------- */
+.c3hd{display:flex;align-items:center;gap:8px;flex:none;padding-left:4px;height:32px}
+.c3hd>b{font:500 20px Rubik,sans-serif}
+.c3hd>.sp{flex:1}
+.c3list{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.c3crit{background:#5a3f55;border-radius:25px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 2px #ed8796;flex:none}
+.c3crit .h{display:flex;gap:12px;align-items:center}
+.c3crit .h>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.c3crit .h>div>b{font:500 15px Rubik,sans-serif;color:#f4dbd6}
+.c3crit .h>div>span{font:400 12px Rubik,sans-serif;color:#f4dbd6;opacity:.85}
+.c3crit .btn{height:32px;border-radius:1000px;background:#f4dbd6;color:#181926;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif}
+.c3media{background:#363a4f;border-radius:25px;padding:14px;display:flex;flex-direction:column;gap:10px;flex:none}
+.c3media .h{display:flex;gap:12px;align-items:center}
+.c3media .cv{width:64px;height:64px;border-radius:12px;flex:none}
+.c3media .h>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.c3media .h>div>em{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;display:flex;align-items:center;gap:4px}
+.c3media .h>div>em>.ms{font-size:13px;color:#f5bde6}
+.c3media .h>div>b{font:500 15px Rubik,sans-serif}
+.c3media .h>div>span{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.c3media .pr{display:flex;align-items:center;gap:8px;font:400 11px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums}
+.c3media .pr>i{flex:1;height:4px;border-radius:2px;background:#494d64;position:relative;overflow:hidden;display:block}
+.c3media .pr>i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;background:#8aadf4;border-radius:2px}
+.c3media .ctl{display:flex;align-items:center;justify-content:center;gap:16px}
+.c3media .ctl>.ms{font-size:24px;color:#cad3f5}
+.c3media .ctl>.pp{width:44px;height:44px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.c3media .ctl>.pp>.ms{font-size:26px;color:#181926}
+.c3st{display:flex;flex-direction:column;align-items:stretch;flex:none;position:relative}
+.c3c{background:#363a4f;border-radius:25px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:2}
+.c3c.hv{background:#41455c}
+.c3c .h{display:flex;align-items:center;gap:8px;height:20px}
+.c3c .h>b{font:500 12px Rubik,sans-serif;color:#a5adcb}
+.c3c .h>span:not(.ap):not(.c3more){flex:1;font:400 12px Rubik,sans-serif;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c3c .h>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.c3c .m{display:flex;gap:12px;align-items:flex-start}
+.c3c .m>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.c3c .m>div>b{font:500 14px Rubik,sans-serif}
+.c3c .m>div>span{font:400 13px/1.45 Rubik,sans-serif;color:#a5adcb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c3c .pic{height:202px;border-radius:17px}
+.c3c .acts{display:flex;gap:6px}
+.c3c .xc{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:1000px;background:#494d64;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #1e2030}
+.c3c .xc>.ms{font-size:16px;color:#cad3f5}
+.c3sl{height:10px;border-radius:0 0 20px 20px;margin:0 14px;background:#2e3247;position:relative;z-index:1}
+.c3sl.b{margin:0 28px;background:#272a3d;height:8px;z-index:0}
+.c3more{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:1000px;background:#494d64;font:500 11px Rubik,sans-serif;color:#cad3f5}
+.c3gh{display:flex;align-items:center;gap:8px;height:32px;padding-left:4px;flex:none}
+.c3gh>b{font:500 15px Rubik,sans-serif;flex:1}
+.c3fan{display:flex;flex-direction:column;gap:3px;flex:none}
+.c3fan>.c3c{border-radius:8px}
+.c3fan>.c3c:first-child{border-radius:25px 25px 8px 8px}
+.c3fan>.c3c:last-child{border-radius:8px 8px 25px 25px}
+.c3fan .pic{height:150px}
+
+/* ---------- NC4: split view ---------- */
+.c4{display:flex;gap:12px;flex:1;min-height:0}
+.c4l{width:262px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}
+.c4hd{display:flex;align-items:center;gap:8px;height:36px;padding-left:4px;flex:none}
+.c4hd>b{font:500 20px Rubik,sans-serif;flex:1}
+.c4dnd{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 12px;border-radius:1000px;background:#363a4f;flex:none;margin-bottom:6px}
+.c4dnd>.ms{font-size:18px;color:#a5adcb}
+.c4dnd>span:not(.ms):not(.sw){flex:1;font:500 13px Rubik,sans-serif}
+.c4dnd.on{background:#424f72}.c4dnd.on>.ms{color:#eed49f}
+.c4r{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 8px;border-radius:17px;flex:none}
+.c4r>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.c4r>div>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c4r>div>span{font:400 11px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c4r>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#6e738d;align-self:flex-start;margin-top:9px}
+.c4r.sel{background:#424f72}
+.c4r.sel>div>span{color:#cad3f5}
+.c4r.hv{background:#363a4f}
+.c4r.cr{background:#5a3f55;box-shadow:inset 0 0 0 1.5px #ed8796}
+.c4r.cr>div>b{color:#f4dbd6}
+.c4r.sm{height:36px}
+.c4cap{margin:8px 0 2px}
+.c4p{flex:1;min-width:0;background:#24273a;border-radius:25px;padding:20px;display:flex;flex-direction:column;gap:16px;overflow:hidden;position:relative}
+.c4hero{display:flex;gap:16px;align-items:center;flex:none}
+.c4hero>div{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.c4hero>div>em{font:500 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em}
+.c4hero>div>b{font:500 24px Rubik,sans-serif}
+.c4hero>div>span{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.c4btns{display:flex;gap:8px;flex:none}
+.c4day{display:flex;align-items:center;gap:10px;font:500 11px Rubik,sans-serif;color:#6e738d;text-transform:uppercase;letter-spacing:.06em}
+.c4day>i{flex:1;height:1px;background:#363a4f;display:block}
+.c4m{display:flex;gap:10px;align-items:flex-start}
+.c4m>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.c4m .who{display:flex;gap:8px;align-items:baseline;font:500 13px Rubik,sans-serif}
+.c4m .who>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.c4b{background:#363a4f;border-radius:4px 17px 17px 17px;padding:8px 12px;font:400 13px/1.45 Rubik,sans-serif;max-width:360px;position:relative}
+.c4b+.c4b{border-radius:4px 17px 17px 4px}
+.c4b.hv{background:#494d64}
+.c4b.img{padding:4px;background:#363a4f}
+.c4b.img>i{display:block;width:240px;height:150px;border-radius:14px}
+.c4tool{position:absolute;right:8px;top:-22px;display:flex;gap:2px;padding:3px;border-radius:1000px;background:#1e2030;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.c4tool>span{width:28px;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.c4tool>span>.ms{font-size:16px;color:#cad3f5}
+.c4tool>span.hv{background:#363a4f}
+.c4site{display:flex;flex-direction:column;gap:6px}
+.c4site>.sh{display:flex;align-items:center;gap:8px;height:24px}
+.c4site>.sh>b{font:500 12px Rubik,sans-serif;color:#a5adcb;flex:1}
+.c4card{display:flex;gap:12px;padding:10px 12px;border-radius:17px;background:#363a4f;align-items:center}
+.c4card>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.c4card>div>b{font:500 13px Rubik,sans-serif}
+.c4card>div>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c4card>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#6e738d}
+.c4card>.th{width:72px;height:44px;border-radius:8px;flex:none}
+.c4empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.c4empty>.d{width:72px;height:72px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.c4empty>.d>.ms{font-size:34px;color:#eed49f}
+.c4empty>b{font:500 16px Rubik,sans-serif}
+.c4empty>span{font:400 12px Rubik,sans-serif;color:#a5adcb}
+
+/* shared empty (NC2, NC3) */
+.emp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.emp>.d{width:72px;height:72px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.emp>.d>.ms{font-size:34px;color:#a5adcb}
+.emp>b{font:500 16px Rubik,sans-serif}
+.emp>span{font:400 12px Rubik,sans-serif;color:#a5adcb;text-align:center}
+</style>
+</helmet>
+
+<div class="board">
+
+<div class="intro">
+<h1>Notification history, round 3: four different concepts (NC1 to NC4)</h1>
+<p>You (2026-11-22): the cards look (NH1, built) is <b>"not so cool"</b>; the old grouped look is <b>"a little better … but ugly"</b>, and the panel looks <b>outdated</b> next to the music app (SB1 headers, heroes, PV1 rows), the home popout (HL1 cards), the game overlay (GD1) and the media widget. So this round is not a variation of NH1: four structures, each a full 420 px drawer on the right edge at real size (860 px tall, a 1080 p monitor), with the same 17 notifications: a critical mouse battery, Spectra Music now playing, Vesktop (5, avatars, a picture), a screenshot with its preview, a calendar reminder, Firefox per site (3), Steam (2), Signal (2), Nextcloud. All mouse first (a click expands, as NI3); hover states are drawn (the arrow cursor), and each concept has its empty and do-not-disturb state. Keys stay as built: Esc closes, Ctrl+Delete clears all.</p>
+</div>
+
+<div class="decide">
+<b>One question: which concept becomes the default? NC1, NC2, NC3 or NC4</b>
+<span>Recommended: <b>NC1</b> (Caelestia's structure in our tokens). Sub-choice only if you pick NC1: where do not disturb lives, <b>a</b> a switch row at the bottom of the drawer (recommended, drawn) or <b>b</b> a bell in the header. Whichever wins becomes <code>[notifications.history] look = "…"</code> default; the others stay unbuilt options (as NH2/NH3 did), and today's cards / grouped / timeline / filters stay until you say to drop them.</span>
+</div>
+
+<div class="ref">
+<b>What Caelestia's notification sidebar does (modules/sidebar, read 2026-11-22), the reference for NC1</b>
+<span><b>Frame:</b> a sidebar drawer on the right edge; inside it a <b>surfaceContainerLow box with large radius</b> holds everything. <b>Title:</b> not a heading but a quiet label in the outline colour: "<b>15</b> notifications" (the number slides away when empty: "Notifications"). <b>No header buttons:</b> clear all is a <b>floating round icon button</b> (clear_all, elevated) in the bottom right corner, which clears app by app with a short stagger; DND is not in this panel at all (Caelestia has it in its utilities).</span>
+<span><b>One rounded group per app</b> (surfaceContainer, large radius, medium padding): on the left a <b>40 px circle</b>, the newest picture when there is one (an avatar, a screenshot, a cover, cropped round) with the <b>app icon as a small badge</b> bottom right, else the app icon on secondaryContainer (critical: error red, low: a quiet surface). On the right: a header row with the app name (small, onSurfaceVariant), the time of the newest (outline) and a <b>count + expand_more pill</b> (red when critical). Under it <b>one line per notification</b>: summary in onSurface, then the body on the <b>same line</b> in outline, cut off; collapsed groups show the newest few (groupPreviewNum), expanded all.</span>
+<span><b>Expanded notification</b> (a click, or dragging down): the line becomes a <b>tinted block</b> (surfaceContainerHigh; critical: secondaryContainer), summary wraps, time moves to the right, the full body (markdown, links open), and a <b>row of equal-width action chips</b> (medium radius, surfaceContainerHighest): close ×, the app's actions, copy body. <b>Mouse:</b> drag a line sideways past a threshold to dismiss, middle click dismisses, right click expands or collapses the group, drag down expands. <b>Empty:</b> a large picture tinted outlineVariant and "All up to date!" in a headline font, centred. Motion: heights animate, lines scale in and out (0.7).</span>
+</div>
+
+<!-- ======================= NC1 ======================= -->
+<div class="q">
+<h2><em>NC1</em>Caelestia-faithful<span>its structure in our tokens: picture-led app groups in one dark well, a line per notification, tinted blocks when opened</span><span class="rec">recommended</span></h2>
+<div class="row">
+
+<div class="var">
+<p class="lab"><b>Main</b> · hover on the Steam group</p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c1hd"><b>17</b> notifications</div>
+<div class="c1box">
+  <div class="c1g">
+    <div class="c1i"><div class="im cr"><span class="ms">battery_alert</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>System</span><i>now</i><span class="c1p cr" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Mouse battery at 5%</b><span>G Pro turns off in about 10 minutes.</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im cover"></div><div class="bd" style="background:#f5bde6"><span class="ms" style="color:#181926">music_note</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Spectra Music</span><i>1m</i><span class="c1p" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Glass Harbour</b><span>Night Pilots · Low Tide Choir</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im av" style="background:#8aadf4">A</div><div class="bd" style="background:#c6a0f6"><span class="ms" style="color:#181926">forum</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Vesktop</span><i>2m</i><span class="c1p" style="flex:none">5<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Alex</b><span>Are we still on for tonight? I can bring the second controller.</span></div>
+      <div class="c1l"><b>Mira</b><span>sent a picture</span></div>
+      <div class="c1l"><b>Sam</b><span>Patch notes are out, the new map looks great.</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im shot"></div><div class="bd" style="background:#8bd5ca"><span class="ms" style="color:#181926">screenshot_region</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Screenshot</span><i>4m</i><span class="c1p" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Screenshot saved</b><span>Copied to the clipboard · 2560×1440</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im tn"><span class="ms">event</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Calendar</span><i>12m</i><span class="c1p" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Dentist in 15 min</b><span>15:30–16:00 · Mariahilfer Str. 88</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im tn"><span class="ms">public</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Firefox · github.com</span><i>25m</i><span class="c1p" style="flex:none">2<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Pull request merged</b><span>spectra #61: history looks</span></div>
+      <div class="c1l"><b>Review requested</b><span>spectra #64: special workspaces</span></div>
+    </div>
+  </div>
+  <div class="c1g hv">
+    <div class="c1i"><div class="im tn"><span class="ms">sports_esports</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Steam</span><i>40m</i><span class="c1p" style="flex:none">2<span class="ms">expand_more</span></span></div>
+      <div class="c1l hv"><b>Jo is now playing</b><span>Deep Rock Galactic</span></div>
+      <div class="c1l"><b>Download complete</b><span>Baldur's Gate 3 is ready to play</span></div>
+    </div>
+    <i class="cur" style="left:170px;top:40px"></i>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im av" style="background:#8bd5ca">M</div><div class="bd" style="background:#91d7e3"><span class="ms" style="color:#181926">chat</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Signal</span><i>1h</i><span class="c1p" style="flex:none">2<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Mum</b><span>Call me when you have a minute.</span></div>
+      <div class="c1l"><b>Jo</b><span>Thanks for the photos!</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im lo"><span class="ms">cloud_done</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Nextcloud</span><i>2h</i><span class="c1p" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>All files synced</b><span>12 files updated in Documents</span></div>
+    </div>
+  </div>
+  <div class="c1fab"><span class="ms">clear_all</span></div>
+</div>
+<div class="c1foot"><span class="ms o">do_not_disturb_on</span><span>Do not disturb</span><span class="sw no"></span></div>
+</div></div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Opened</b> · Vesktop expanded, Alex's message open, a Steam line mid-swipe</p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c1hd"><b>17</b> notifications</div>
+<div class="c1box">
+  <div class="c1g">
+    <div class="c1i"><div class="im cr"><span class="ms">battery_alert</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>System</span><i>now</i><span class="c1p cr" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Mouse battery at 5%</b><span>G Pro turns off in about 10 minutes.</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im av" style="background:#8aadf4">A</div><div class="bd" style="background:#c6a0f6"><span class="ms" style="color:#181926">forum</span></div></div>
+    <div class="c1c x">
+      <div class="c1h"><span>Vesktop</span><i>2m</i><span class="c1p" style="flex:none">5<span class="ms">expand_less</span></span></div>
+      <div class="c1n">
+        <div class="t"><b>Alex</b><i>14:08</i></div>
+        <p>Are we still on for tonight? I can bring the second controller. Lobby opens at 20:00, same server as last week.</p>
+        <div class="c1a"><span class="i"><span class="ms">close</span></span><span>Reply</span><span>Mark as read</span><span class="i"><span class="ms o">content_copy</span></span></div>
+      </div>
+      <div class="c1l"><b>Mira</b><span>sent a picture</span></div>
+      <div class="c1l hv"><b>Sam</b><span>Patch notes are out, the new map looks great.</span></div>
+      <div class="c1l"><b>Alex</b><span>Lobby is open whenever you are ready.</span></div>
+      <div class="c1l"><b>Sam</b><span>gg</span></div>
+    </div>
+    <i class="cur" style="left:120px;top:226px"></i>
+    
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im shot"></div><div class="bd" style="background:#8bd5ca"><span class="ms" style="color:#181926">screenshot_region</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Screenshot</span><i>4m</i><span class="c1p" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Screenshot saved</b><span>Copied to the clipboard · 2560×1440</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im tn"><span class="ms">event</span></div></div>
+    <div class="c1c x">
+      <div class="c1h"><span>Calendar</span><i>12m</i><span class="c1p" style="flex:none">1<span class="ms">expand_less</span></span></div>
+      <div class="c1n">
+        <div class="t"><b>Dentist in 15 min</b><i>15:15</i></div>
+        <p>15:30–16:00 · Mariahilfer Str. 88<br>Bring the insurance card.</p>
+        <div class="c1a"><span class="i"><span class="ms">close</span></span><span>Snooze 10 min</span><span>Open</span><span class="i"><span class="ms o">content_copy</span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="c1g" style="overflow:hidden">
+    <div class="c1i"><div class="im tn"><span class="ms">sports_esports</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Steam</span><i>40m</i><span class="c1p" style="flex:none">2<span class="ms">expand_more</span></span></div>
+      <div class="c1l c1swipe"><b>Jo is now playing</b><span>Deep Rock Galactic</span></div>
+      <div class="c1l"><b>Download complete</b><span>Baldur's Gate 3 is ready to play</span></div>
+    </div>
+    <span class="call" style="left:64px;top:38px">drag → dismiss</span>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im av" style="background:#8bd5ca">M</div><div class="bd" style="background:#91d7e3"><span class="ms" style="color:#181926">chat</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Signal</span><i>1h</i><span class="c1p" style="flex:none">2<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Mum</b><span>Call me when you have a minute.</span></div>
+      <div class="c1l"><b>Jo</b><span>Thanks for the photos!</span></div>
+    </div>
+  </div>
+  <div class="c1fab"><span class="ms">clear_all</span></div>
+</div>
+<div class="c1foot"><span class="ms o">do_not_disturb_on</span><span>Do not disturb</span><span class="sw no"></span></div>
+</div></div>
+</div>
+
+<div class="col">
+<div class="var">
+<p class="lab"><b>Empty</b> (cut to half height)</p>
+<div class="desk half"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c1hd">Notifications</div>
+<div class="c1box"><div class="c1e"><span class="ms">inbox</span><b>All up to date!</b></div></div>
+<div class="c1foot"><span class="ms o">do_not_disturb_on</span><span>Do not disturb</span><span class="sw no"></span></div>
+</div></div>
+</div>
+<div class="var">
+<p class="lab"><b>Do not disturb on</b> (cut): a chip in the title line, the row turns tonal</p>
+<div class="desk half"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c1hd"><b>3</b> notifications<span class="sp"></span><span class="dn"><span class="ms">do_not_disturb_on</span>Popups paused</span></div>
+<div class="c1box">
+  <div class="c1g">
+    <div class="c1i"><div class="im av" style="background:#8aadf4">A</div><div class="bd" style="background:#c6a0f6"><span class="ms" style="color:#181926">forum</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Vesktop</span><i>2m</i><span class="c1p" style="flex:none">2<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Alex</b><span>Are we still on for tonight?</span></div>
+      <div class="c1l"><b>Sam</b><span>gg</span></div>
+    </div>
+  </div>
+  <div class="c1g">
+    <div class="c1i"><div class="im tn"><span class="ms">event</span></div></div>
+    <div class="c1c">
+      <div class="c1h"><span>Calendar</span><i>12m</i><span class="c1p" style="flex:none">1<span class="ms">expand_more</span></span></div>
+      <div class="c1l"><b>Dentist in 15 min</b><span>15:30–16:00</span></div>
+    </div>
+  </div>
+  <div class="c1fab"><span class="ms">clear_all</span></div>
+</div>
+<div class="c1foot on"><span class="ms">do_not_disturb_on</span><span>Do not disturb</span><span class="sw y"></span></div>
+</div></div>
+</div>
+</div>
+
+</div>
+<div class="notes">
+<p class="note"><b>Look:</b> one dark well (surfaceContainerLow, 25 radius) inside the drawer, the title a quiet outline-coloured label, one 20-radius group per app led by a 40 px round picture with the app badge (avatar, screenshot, cover), a count + chevron pill, one line per notification (summary bright, body dim on the same line). Opened lines become tinted blocks with equal-width action chips (×, actions, copy). Browsers still split per site (061). Critical stays a group (red disc, red pill), sorted first, not a separate card.</p>
+<p class="note"><b>Mouse (Caelestia's):</b> click a line opens or closes it; the pill opens or closes the group (all lines); drag a line sideways dismisses; middle click dismisses; right click toggles the group. Hover: the group lightens, the line under the cursor gets a state layer. Clear all is the floating round button (staggered, app by app). Sub-choice: DND as the bottom switch row (<b>a</b>, drawn) or a bell in the title line (<b>b</b>).</p>
+<p class="note"><b class="f">Flaws:</b> no × on a line: dismiss is swipe, middle click or the × chip inside an opened line (discoverable only by trying). The well-in-a-drawer costs 8 px a side. Group = app means a chatty app takes one group, so a single important message can hide in line 4 (collapsed shows the newest 3). The 40 px round crop loses most of a screenshot (it only becomes visible as a picture when opened, which NC1 does not do: Caelestia shows no large image).</p>
+</div>
+</div>
+
+<!-- ======================= NC2 ======================= -->
+<div class="q">
+<h2><em>NC2</em>Notification center<span>a quick-settings header (DND, silence for 1 h, clear) and a compact timeline with app icons on a rail</span></h2>
+<div class="row">
+
+<div class="var">
+<p class="lab"><b>Main</b> · hover on Sam's message</p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr fade">
+<div class="c2top"><span>Sunday, 22 November</span><b>Notifications</b></div>
+<div class="c2tiles">
+  <div class="c2t"><span class="ms o">do_not_disturb_on</span><div><b>Do not disturb</b><span>Off</span></div></div>
+  <div class="c2t"><span class="ms o">timer</span><div><b>Silence</b><span>for 1 h</span></div></div>
+  <div class="c2t"><span class="ms">clear_all</span><div><b>Clear</b><span>all 17</span></div></div>
+</div>
+<div class="c2f"><span class="chip p">All 17</span><span class="chip dim">Messages 7</span><span class="chip dim">Apps 6</span><span class="chip dim">System 4</span></div>
+<div class="c2np"><i class="cv cover"></i><div><b>Glass Harbour</b><span>Night Pilots · Spectra Music</span><span class="pb"><i></i></span></div><span class="ib t"><span class="ms">pause</span></span><span class="ib t"><span class="ms">skip_next</span></span></div>
+<div class="c2tl">
+  <div class="c2sec"><span class="cap">Now</span><i></i></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#ed8796"><span class="ms">battery_alert</span></span></div>
+    <div class="c2rows"><div class="c2r cr"><div class="a"><b>Mouse battery at 5%</b><em>System</em><i>now</i></div><span style="color:#f4dbd6">G Pro turns off in about 10 minutes.</span></div></div></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#c6a0f6"><span class="ms">forum</span></span></div>
+    <div class="c2rows">
+      <div class="c2r"><div class="a"><b>Alex</b><em>Vesktop · #general</em><i>2m</i></div><span>Are we still on for tonight? I can bring the second controller.</span></div>
+      <div class="c2r"><div class="a"><b>Mira</b><em>Vesktop · #general</em><i>3m</i></div><span>sent a picture</span></div>
+      <div class="c2r hv"><div class="a"><b>Sam</b><em>Vesktop · #general</em><i>5m</i></div><span>Patch notes are out, the new map looks great.</span><div class="x"><span class="ib s"><span class="ms">open_in_new</span></span><span class="ib s"><span class="ms">close</span></span></div><i class="cur" style="left:150px;top:22px"></i></div>
+    </div></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#8bd5ca"><span class="ms">screenshot_region</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>Screenshot saved</b><em>Screenshot</em><i>4m</i></div><span>Copied to the clipboard · 2560×1440</span></div></div></div>
+  <div class="c2sec"><span class="cap">Earlier today</span><i></i></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#a6da95"><span class="ms">event</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>Dentist in 15 min</b><em>Calendar</em><i>15:15</i></div><span>15:30–16:00 · Mariahilfer Str. 88</span></div></div></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#f5a97f"><span class="ms">public</span></span></div>
+    <div class="c2rows">
+      <div class="c2r"><div class="a"><b>Pull request merged</b><em>github.com</em><i>14:50</i></div><span>spectra #61: history looks</span></div>
+      <div class="c2r"><div class="a"><b>New message from Proton</b><em>mail.proton.me</em><i>14:41</i></div><span>Your invoice for November is ready.</span></div>
+    </div></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#8aadf4"><span class="ms">sports_esports</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>Jo is now playing</b><em>Steam</em><i>14:30</i></div><span>Deep Rock Galactic</span></div><div class="c2more">+1 more from Steam</div></div></div>
+  <div class="c2run last"><div class="c2rail"><span class="ap m" style="background:#91d7e3"><span class="ms">chat</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>Mum</b><em>Signal</em><i>13:55</i></div><span>Call me when you have a minute.</span></div></div></div>
+</div>
+</div></div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Opened</b> · the screenshot opened (preview, actions), hover on the Silence tile</p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr fade">
+<div class="c2top"><span>Sunday, 22 November</span><b>Notifications</b></div>
+<div class="c2tiles" style="position:relative">
+  <div class="c2t"><span class="ms o">do_not_disturb_on</span><div><b>Do not disturb</b><span>Off</span></div></div>
+  <div class="c2t hv"><span class="ms o">timer</span><div><b>Silence</b><span>for 1 h</span></div></div>
+  <div class="c2t"><span class="ms">clear_all</span><div><b>Clear</b><span>all 17</span></div></div>
+  <i class="cur" style="left:240px;top:30px"></i>
+</div>
+<div class="c2f"><span class="chip p">All 17</span><span class="chip dim">Messages 7</span><span class="chip dim">Apps 6</span><span class="chip dim">System 4</span></div>
+<div class="c2tl">
+  <div class="c2sec"><span class="cap">Now</span><i></i></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#c6a0f6"><span class="ms">forum</span></span></div>
+    <div class="c2rows">
+      <div class="c2r"><div class="a"><b>Alex</b><em>Vesktop · #general</em><i>2m</i></div><span>Are we still on for tonight? I can bring the second controller.</span></div>
+      <div class="c2more">+4 more from Vesktop</div>
+    </div></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#8bd5ca"><span class="ms">screenshot_region</span></span></div>
+    <div class="c2rows"><div class="c2r open"><div class="a"><b>Screenshot saved</b><em>Screenshot</em><i>4m</i></div>
+      <p>Copied to the clipboard · 2560×1440<br>~/Pictures/Screenshots/2026-11-22_14-58.png</p>
+      <i class="pic shot"></i>
+      <div class="acts"><span class="chip p"><span class="ms">open_in_new</span>Open</span><span class="chip"><span class="ms">edit</span>Edit</span><span class="chip"><span class="ms">folder_open</span>Folder</span><span style="flex:1"></span><span class="ib s" style="background:#494d64"><span class="ms">close</span></span></div>
+    </div></div></div>
+  <div class="c2sec"><span class="cap">Earlier today</span><i></i></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#a6da95"><span class="ms">event</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>Dentist in 15 min</b><em>Calendar</em><i>15:15</i></div><span>15:30–16:00 · Mariahilfer Str. 88</span></div></div></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#f5a97f"><span class="ms">public</span></span></div>
+    <div class="c2rows">
+      <div class="c2r"><div class="a"><b>Pull request merged</b><em>github.com</em><i>14:50</i></div><span>spectra #61: history looks</span></div>
+      <div class="c2r"><div class="a"><b>New message from Proton</b><em>mail.proton.me</em><i>14:41</i></div><span>Your invoice for November is ready.</span></div>
+    </div></div>
+  <div class="c2sec"><span class="cap">Yesterday</span><i></i></div>
+  <div class="c2run last"><div class="c2rail"><span class="ap m" style="background:#7dc4e4"><span class="ms">cloud_done</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>All files synced</b><em>Nextcloud</em><i>21:40</i></div><span>12 files updated in Documents</span></div></div></div>
+</div>
+</div></div>
+</div>
+
+<div class="col">
+<div class="var">
+<p class="lab"><b>Empty</b> (cut to half height)</p>
+<div class="desk half"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c2top"><span>Sunday, 22 November</span><b>Notifications</b></div>
+<div class="c2tiles">
+  <div class="c2t"><span class="ms o">do_not_disturb_on</span><div><b>Do not disturb</b><span>Off</span></div></div>
+  <div class="c2t"><span class="ms o">timer</span><div><b>Silence</b><span>for 1 h</span></div></div>
+  <div class="c2t" style="opacity:.4"><span class="ms">clear_all</span><div><b>Clear</b><span>nothing</span></div></div>
+</div>
+<div class="emp"><span class="d"><span class="ms">notifications</span></span><b>All caught up</b><span>New notifications land on the timeline.</span></div>
+</div></div>
+</div>
+<div class="var">
+<p class="lab"><b>Do not disturb on</b> (cut): the tile turns yellow and says until when</p>
+<div class="desk half"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c2top"><span>Sunday, 22 November</span><b>Notifications</b></div>
+<div class="c2tiles">
+  <div class="c2t on"><span class="ms">do_not_disturb_on</span><div><b>Do not disturb</b><span>On · until you turn it off</span></div></div>
+  <div class="c2t"><span class="ms o">timer</span><div><b>Silence</b><span>for 1 h</span></div></div>
+  <div class="c2t"><span class="ms">clear_all</span><div><b>Clear</b><span>all 3</span></div></div>
+</div>
+<div class="c2tl">
+  <div class="c2sec"><span class="cap">Now · popups paused</span><i></i></div>
+  <div class="c2run"><div class="c2rail"><span class="ap m" style="background:#c6a0f6"><span class="ms">forum</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>Alex</b><em>Vesktop</em><i>2m</i></div><span>Are we still on for tonight?</span></div><div class="c2r"><div class="a"><b>Sam</b><em>Vesktop</em><i>3m</i></div><span>gg</span></div></div></div>
+  <div class="c2run last"><div class="c2rail"><span class="ap m" style="background:#a6da95"><span class="ms">event</span></span></div>
+    <div class="c2rows"><div class="c2r"><div class="a"><b>Dentist in 15 min</b><em>Calendar</em><i>15:15</i></div><span>15:30–16:00</span></div></div></div>
+</div>
+</div></div>
+</div>
+</div>
+
+</div>
+<div class="notes">
+<p class="note"><b>Look:</b> a date line and a big title, three quick tiles (DND, silence for 1 h = DND that ends by itself, clear all) like a phone's quick settings, filter chips by kind (Messages = apps in the chat categories, System = Spectra's own and urgency critical), the now-playing strip pinned above the list (media widget language). The list is one timeline: Now / Earlier today / Yesterday, a rail of app icons; runs of the same app share one node, long runs fold into "+N more".</p>
+<p class="note"><b>Mouse:</b> click a row opens it in place (full body, a full-width picture, actions with Open first, ×); click again closes. Hover: the row lightens, its time gives way to open_in_new and ×. Tiles toggle on click; chips filter. Silence 1 h needs a timer in the DND store (new: <code>dnd until</code>), the rest exists.</p>
+<p class="note"><b class="f">Flaws:</b> the tiles and chips eat ~170 px before the first notification; DND twice (tile and timer) may be one too many. Time order breaks a conversation into runs when apps interleave. "Messages / Apps / System" is a guess from desktop categories and will misfile some apps. The now-playing strip duplicates the media widget.</p>
+</div>
+</div>
+
+<!-- ======================= NC3 ======================= -->
+<div class="q">
+<h2><em>NC3</em>Stacks<span>one big card per app, the rest stacked behind it; a click fans the stack out (iOS / Android 14)</span></h2>
+<div class="row">
+
+<div class="var">
+<p class="lab"><b>Main</b> · hover on the screenshot card</p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr fade">
+<div class="c3hd"><b>Notifications</b><span class="cnt">17</span><span class="sp"></span><span class="ib"><span class="ms o">do_not_disturb_on</span></span><span class="tb">Clear all</span></div>
+<div class="c3list">
+  <div class="c3crit"><div class="h"><span class="ap l" style="background:#ed8796"><span class="ms">battery_alert</span></span><div><b>Mouse battery at 5%</b><span>G Pro turns off in about 10 minutes.</span></div></div><div class="btn">Got it</div></div>
+  <div class="c3media"><div class="h"><i class="cv cover"></i><div><em><span class="ms">music_note</span>Spectra Music · now playing</em><b>Glass Harbour</b><span>Night Pilots · Low Tide Choir</span></div></div>
+    <div class="pr">1:24<i></i>3:52</div>
+    <div class="ctl"><span class="ms">skip_previous</span><span class="pp"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div>
+  <div class="c3st">
+    <div class="c3c"><div class="h"><span class="ap s" style="background:#c6a0f6"><span class="ms">forum</span></span><b>Vesktop</b><span>#general</span><i>2m</i><span class="c3more">+4</span></div>
+      <div class="m"><span class="av" style="background:#8aadf4">A</span><div><b>Alex</b><span>Are we still on for tonight? I can bring the second controller.</span></div></div></div>
+    <i class="c3sl"></i><i class="c3sl b"></i>
+  </div>
+  <div class="c3st">
+    <div class="c3c hv"><div class="h"><span class="ap s" style="background:#8bd5ca"><span class="ms">screenshot_region</span></span><b>Screenshot</b><span></span><i>4m</i></div>
+      <i class="pic shot"></i>
+      <div class="m"><div><b>Screenshot saved</b><span>Copied to the clipboard · 2560×1440</span></div></div>
+      <div class="acts"><span class="chip p"><span class="ms">open_in_new</span>Open</span><span class="chip"><span class="ms">edit</span>Edit</span><span class="chip"><span class="ms">folder_open</span>Folder</span></div>
+      <span class="xc"><span class="ms">close</span></span>
+      <i class="cur" style="left:230px;top:120px"></i>
+    </div>
+  </div>
+  <div class="c3st">
+    <div class="c3c"><div class="h"><span class="ap s" style="background:#a6da95"><span class="ms">event</span></span><b>Calendar</b><span></span><i>12m</i></div>
+      <div class="m"><div><b>Dentist in 15 min</b><span>15:30–16:00 · Mariahilfer Str. 88</span></div></div></div>
+  </div>
+  <div class="c3st">
+    <div class="c3c"><div class="h"><span class="ap s" style="background:#f5a97f"><span class="ms">public</span></span><b>Firefox</b><span>github.com</span><i>25m</i><span class="c3more">+2</span></div>
+      <div class="m"><div><b>Pull request merged</b><span>spectra #61: history looks</span></div></div></div>
+    <i class="c3sl"></i><i class="c3sl b"></i>
+  </div>
+</div>
+</div></div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Fanned out</b> · Vesktop open (joined cards), hover on Sam's card</p>
+<div class="desk"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr fade">
+<div class="c3hd"><b>Notifications</b><span class="cnt">17</span><span class="sp"></span><span class="ib"><span class="ms o">do_not_disturb_on</span></span><span class="tb">Clear all</span></div>
+<div class="c3list">
+  <div class="c3gh"><span class="ap m" style="background:#c6a0f6"><span class="ms">forum</span></span><b>Vesktop</b><span class="chip dim"><span class="ms">expand_less</span>Show less</span><span class="chip dim"><span class="ms">clear_all</span>Clear</span></div>
+  <div class="c3fan">
+    <div class="c3c"><div class="h"><b>#general</b><span></span><i>2m</i></div>
+      <div class="m"><span class="av" style="background:#8aadf4">A</span><div><b>Alex</b><span>Are we still on for tonight? I can bring the second controller.</span></div></div></div>
+    <div class="c3c"><div class="h"><b>#general</b><span></span><i>3m</i></div>
+      <div class="m"><span class="av" style="background:#f5bde6">M</span><div><b>Mira</b><span>sent a picture</span></div></div>
+      <i class="pic sunset"></i></div>
+    <div class="c3c hv"><div class="h"><b>#general</b><span></span><i>5m</i></div>
+      <div class="m"><span class="av" style="background:#a6da95">S</span><div><b>Sam</b><span>Patch notes are out, the new map looks great.</span></div></div>
+      <div class="acts"><span class="chip p"><span class="ms">open_in_new</span>Open</span><span class="chip"><span class="ms">reply</span>Reply</span><span class="chip"><span class="ms">done_all</span>Mark read</span></div>
+      <span class="xc"><span class="ms">close</span></span>
+      <i class="cur" style="left:250px;top:40px"></i></div>
+    <div class="c3c"><div class="h"><b>#general</b><span></span><i>14:15</i></div>
+      <div class="m"><span class="av" style="background:#8aadf4">A</span><div><b>Alex</b><span>Lobby is open whenever you are ready.</span></div></div></div>
+    <div class="c3c"><div class="h"><b>Jo · direct message</b><span></span><i>yesterday</i></div>
+      <div class="m"><span class="av" style="background:#eed49f">J</span><div><b>Jo</b><span>gg, same time tomorrow?</span></div></div></div>
+  </div>
+  <div class="c3st">
+    <div class="c3c"><div class="h"><span class="ap s" style="background:#8bd5ca"><span class="ms">screenshot_region</span></span><b>Screenshot</b><span></span><i>4m</i></div>
+      <i class="pic shot" style="height:120px"></i></div>
+  </div>
+</div>
+</div></div>
+</div>
+
+<div class="col">
+<div class="var">
+<p class="lab"><b>Empty</b> (cut to half height)</p>
+<div class="desk half"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c3hd"><b>Notifications</b><span class="sp"></span><span class="ib"><span class="ms o">do_not_disturb_on</span></span></div>
+<div class="emp"><span class="d"><span class="ms">notifications</span></span><b>All caught up</b><span>Nothing new since 14:58.</span></div>
+</div></div>
+</div>
+<div class="var">
+<p class="lab"><b>Do not disturb on</b> (cut): the bell turns yellow, a quiet banner</p>
+<div class="desk half"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c3hd"><b>Notifications</b><span class="cnt">3</span><span class="sp"></span><span class="ib on"><span class="ms">do_not_disturb_on</span></span><span class="tb">Clear all</span></div>
+<div class="c3list">
+  <div class="c2np" style="background:#424f72;height:44px;padding:0 14px"><span class="ms" style="font-size:18px;color:#eed49f">do_not_disturb_on</span><div><b style="font-weight:400;font-size:12px">Popups are paused; critical ones still show.</b></div></div>
+  <div class="c3st">
+    <div class="c3c"><div class="h"><span class="ap s" style="background:#c6a0f6"><span class="ms">forum</span></span><b>Vesktop</b><span>#general</span><i>2m</i><span class="c3more">+1</span></div>
+      <div class="m"><span class="av" style="background:#8aadf4">A</span><div><b>Alex</b><span>Are we still on for tonight?</span></div></div></div>
+    <i class="c3sl"></i>
+  </div>
+  <div class="c3st">
+    <div class="c3c"><div class="h"><span class="ap s" style="background:#a6da95"><span class="ms">event</span></span><b>Calendar</b><span></span><i>12m</i></div>
+      <div class="m"><div><b>Dentist in 15 min</b><span>15:30–16:00</span></div></div></div>
+  </div>
+</div>
+</div></div>
+</div>
+</div>
+
+</div>
+<div class="notes">
+<p class="note"><b>Look:</b> big 25-radius cards, the newest per app on top of a stack (two slivers behind it, "+N" in the header), critical as the N7a card, the now-playing notification becomes a media card (media widget: cover, seek, controls), pictures shown large (screenshot preview, a picture sent in Vesktop). Opened stacks become Android 14 joined cards (big outer, small inner radius, 3 px gaps) under a group header with Show less and Clear.</p>
+<p class="note"><b>Mouse:</b> click a stack fans it out (cards slide down from under the top one); click a card in an open stack opens it (whole body, actions); Show less folds it back. Hover a card: it lightens, a round × sits on its corner (iOS), its actions slide in. Clear on the group header, Clear all in the header. Sub-choice if picked: fan out in place (drawn) or open the app's stack as its own page.</p>
+<p class="note"><b class="f">Flaws:</b> least dense: about 5 apps fit on one screen, so older ones need scrolling; most of what is in a stack is hidden until a click. The media card is not a notification (it would need MPRIS in the history, or the music service's "now playing" notification kept live). Large pictures need the notification's <code>image</code> at full size (today: cached small; and often only an avatar).</p>
+</div>
+</div>
+
+<!-- ======================= NC4 ======================= -->
+<div class="q">
+<h2><em>NC4</em>Split view<span>a wider drawer (760 px): app list left (SB1 sections), the selected app as a hero and a conversation-like thread right</span></h2>
+<div class="row">
+
+<div class="var">
+<p class="lab"><b>Main</b> · Vesktop selected, hover on Sam's message (a floating action bar)</p>
+<div class="desk w"><i class="fil t"></i><i class="fil b"></i>
+<div class="dr">
+<div class="c4">
+<div class="c4l">
+  <div class="c4hd"><b>Notifications</b><span class="cnt">17</span></div>
+  <div class="c4dnd"><span class="ms o">do_not_disturb_on</span><span>Do not disturb</span><span class="sw no"></span></div>
+  <div class="c4r cr sm"><span class="ap s" style="background:#ed8796"><span class="ms">battery_alert</span></span><div><b>Mouse battery at 5%</b></div><i style="margin-top:0;align-self:center;color:#f4dbd6">now</i></div>
+  <div class="c4r sm"><span class="ap s" style="background:#494d64"><span class="ms" style="color:#cad3f5">inbox</span></span><div><b>All</b></div><span class="cnt dim">17</span></div>
+  <span class="cap c4cap">Messages</span>
+  <div class="c4r sel"><span class="ap" style="background:#c6a0f6"><span class="ms">forum</span></span><div><b>Vesktop</b><span>Alex: Are we still on for tonight?</span></div><span class="cnt">5</span></div>
+  <div class="c4r"><span class="ap" style="background:#91d7e3"><span class="ms">chat</span></span><div><b>Signal</b><span>Mum: Call me when you have a minute.</span></div><span class="cnt dim">2</span></div>
+  <span class="cap c4cap">Apps</span>
+  <div class="c4r"><span class="ap" style="background:#f5bde6"><span class="ms">music_note</span></span><div><b>Spectra Music</b><span>Glass Harbour · Night Pilots</span></div><span class="cnt dim">1</span></div>
+  <div class="c4r hv"><span class="ap" style="background:#f5a97f"><span class="ms">public</span></span><div><b>Firefox</b><span>3 sites · Pull request merged</span></div><span class="cnt dim">3</span></div>
+  <div class="c4r"><span class="ap" style="background:#8aadf4"><span class="ms">sports_esports</span></span><div><b>Steam</b><span>Jo is now playing</span></div><span class="cnt dim">2</span></div>
+  <span class="cap c4cap">System</span>
+  <div class="c4r"><span class="ap" style="background:#8bd5ca"><span class="ms">screenshot_region</span></span><div><b>Screenshot</b><span>Screenshot saved</span></div><span class="cnt dim">1</span></div>
+  <div class="c4r"><span class="ap" style="background:#a6da95"><span class="ms">event</span></span><div><b>Calendar</b><span>Dentist in 15 min</span></div><span class="cnt dim">1</span></div>
+  <div class="c4r"><span class="ap" style="background:#7dc4e4"><span class="ms">cloud_done</span></span><div><b>Nextcloud</b><span>All files synced</span></div><span class="cnt dim">1</span></div>
+  <span style="flex:1"></span>
+  <span class="tb txt" style="align-self:flex-start"><span class="ms">clear_all</span>Clear all</span>
+</div>
+<div class="c4p">
+  <div class="c4hero"><span class="ap xl" style="background:#c6a0f6"><span class="ms">forum</span></span><div><em>App</em><b>Vesktop</b><span>5 notifications · newest 2 min ago</span></div></div>
+  <div class="c4btns"><span class="tb p"><span class="ms">open_in_new</span>Open Vesktop</span><span class="tb tn"><span class="ms o">notifications_off</span>Mute app</span><span class="tb tn"><span class="ms">clear_all</span>Clear</span></div>
+  <div class="c4day">Today<i></i></div>
+  <div class="c4m"><span class="av s" style="background:#8aadf4">A</span><div><div class="who">Alex<span>#general · Friends · 14:08</span></div>
+    <div class="c4b">Are we still on for tonight? I can bring the second controller.</div>
+    <div class="c4b">Lobby is open whenever you are ready.</div></div></div>
+  <div class="c4m"><span class="av s" style="background:#f5bde6">M</span><div><div class="who">Mira<span>#general · 14:05</span></div>
+    <div class="c4b img"><i class="sunset"></i></div></div></div>
+  <div class="c4m"><span class="av s" style="background:#a6da95">S</span><div><div class="who">Sam<span>#general · 14:03</span></div>
+    <div class="c4b hv">Patch notes are out, the new map looks great.<span class="c4tool"><span><span class="ms">reply</span></span><span><span class="ms">open_in_new</span></span><span class="hv"><span class="ms">close</span></span></span><i class="cur" style="left:250px;top:14px"></i></div></div></div>
+  <div class="c4day">Yesterday<i></i></div>
+  <div class="c4m"><span class="av s" style="background:#eed49f">J</span><div><div class="who">Jo<span>direct message · 22:00</span></div>
+    <div class="c4b">gg, same time tomorrow?</div></div></div>
+</div>
+</div>
+</div></div>
+</div>
+
+<div class="col" style="width:575px">
+<p class="note"><b>Look:</b> the music app's layout in a drawer: a sidebar with SB1 section captions (Messages / Apps / System, the same guess as NC2), each app a 48 px row with its newest line and a count (primary when unseen), critical pinned on top, "All" for one mixed list. The right pane is the selected app as a hero (64 px icon, name, count, Open app / Mute app / Clear) and its notifications as a thread: grouped by sender with avatars, bubbles, pictures inline, day dividers. Browsers show per-site sections (below).</p>
+<p class="note"><b>Mouse:</b> click an app on the left shows it on the right; hover a bubble lifts it and shows a floating bar (reply, open, ×); click a bubble opens it (the app's actions as chips under it). "Mute app" adds a rule (popups off for that app, history keeps it). Esc closes; the selection is remembered.</p>
+<p class="note"><b class="f">Flaws:</b> 760 px is wide for a drawer (on a 1440 p screen it covers a third); a narrow place needs a different layout (list first, then the thread as a page). Bubbles suit chat apps and look odd for Steam or Nextcloud (those get cards, as Firefox below). Reply needs the notification's inline-reply hint (Spectra's server does not offer it yet), so "Reply" opens the app until then. Two clicks to see a message from another app.</p>
+</div>
+</div>
+
+<div class="row">
+<div class="var">
+<p class="lab"><b>Firefox selected</b> (cut): per-site sections, cards with thumbnails</p>
+<div class="desk w crop"><i class="fil t"></i>
+<div class="dr" style="bottom:0">
+<div class="c4">
+<div class="c4l">
+  <div class="c4hd"><b>Notifications</b><span class="cnt">17</span></div>
+  <div class="c4dnd"><span class="ms o">do_not_disturb_on</span><span>Do not disturb</span><span class="sw no"></span></div>
+  <div class="c4r sm"><span class="ap s" style="background:#494d64"><span class="ms" style="color:#cad3f5">inbox</span></span><div><b>All</b></div><span class="cnt dim">17</span></div>
+  <span class="cap c4cap">Messages</span>
+  <div class="c4r"><span class="ap" style="background:#c6a0f6"><span class="ms">forum</span></span><div><b>Vesktop</b><span>Alex: Are we still on for tonight?</span></div><span class="cnt dim">5</span></div>
+  <div class="c4r"><span class="ap" style="background:#91d7e3"><span class="ms">chat</span></span><div><b>Signal</b><span>Mum: Call me when you have a minute.</span></div><span class="cnt dim">2</span></div>
+  <span class="cap c4cap">Apps</span>
+  <div class="c4r sel"><span class="ap" style="background:#f5a97f"><span class="ms">public</span></span><div><b>Firefox</b><span>3 sites · Pull request merged</span></div><span class="cnt">3</span></div>
+  <div class="c4r"><span class="ap" style="background:#8aadf4"><span class="ms">sports_esports</span></span><div><b>Steam</b><span>Jo is now playing</span></div><span class="cnt dim">2</span></div>
+</div>
+<div class="c4p">
+  <div class="c4hero"><span class="ap xl" style="background:#f5a97f"><span class="ms">public</span></span><div><em>Browser</em><b>Firefox</b><span>3 notifications from 3 sites · newest 25 min ago</span></div></div>
+  <div class="c4site"><div class="sh"><span class="ap s" style="background:#494d64"><span class="ms" style="color:#cad3f5">code</span></span><b>github.com</b><span class="ib s t"><span class="ms">clear_all</span></span></div>
+    <div class="c4card"><div><b>Pull request merged</b><span>spectra #61: history looks</span></div><i>14:50</i></div></div>
+  <div class="c4site"><div class="sh"><span class="ap s" style="background:#494d64"><span class="ms" style="color:#cad3f5">mail</span></span><b>mail.proton.me</b><span class="ib s t"><span class="ms">clear_all</span></span></div>
+    <div class="c4card"><div><b>New message from Proton</b><span>Your invoice for November is ready.</span></div><i>14:41</i></div></div>
+  <div class="c4site"><div class="sh"><span class="ap s" style="background:#494d64"><span class="ms" style="color:#cad3f5">smart_display</span></span><b>youtube.com</b><span class="ib s t"><span class="ms">clear_all</span></span></div>
+    <div class="c4card"><i class="th yt"></i><div><b>Night Pilots uploaded</b><span>Live at Harbour Hall (full set)</span></div><i>13:10</i></div></div>
+</div>
+</div>
+</div>
+<i class="cut"></i></div>
+</div>
+<div class="col" style="width:575px">
+<div class="var">
+<p class="lab"><b>Empty, do not disturb on</b> (cut)</p>
+<div class="desk short" style="width:575px"><i class="fil t" style="right:550px"></i>
+<div class="dr" style="width:550px">
+<div class="c4">
+<div class="c4l" style="width:220px">
+  <div class="c4hd"><b>Notifications</b></div>
+  <div class="c4dnd on"><span class="ms">do_not_disturb_on</span><span>Do not disturb</span><span class="sw y"></span></div>
+  <div class="c4r sel sm"><span class="ap s" style="background:#494d64"><span class="ms" style="color:#cad3f5">inbox</span></span><div><b>All</b></div><span class="cnt dim">0</span></div>
+</div>
+<div class="c4p"><div class="c4empty"><span class="d"><span class="ms">do_not_disturb_on</span></span><b>All caught up</b><span>Popups are paused; critical ones still show.</span></div></div>
+</div>
+</div>
+<i class="cut"></i></div>
+<p class="note" style="margin-top:4px">(drawn narrower to fit the board; the real one is 760 px like the others)</p>
+</div>
+</div>
+</div>
+</div>
+
+<p class="verdict"><b>Recommendation: NC1.</b> Caelestia is the reference you named, and its panel is the one structure here that is proven in daily use: dense (one line per notification, ~9 apps on one screen), picture-led (avatars and covers make apps recognisable at a glance, which our letter discs never did), and it opens in place without a separate card language. In our tokens it sits right next to the music app (dark well, 20/25 radii, count pills) and the HL1 cards. <b>NC3</b> is the boldest and closest to the media widget, but it hides most of the history behind stacks; worth it only if you mostly glance at the newest. <b>NC2</b> is the "control center" option if you want DND and a 1 h silence one click away. <b>NC4</b> is the best for chats but needs a wide drawer and two clicks per app. Whatever is picked: the 40 px picture with app badge and the per-site browser split carry over to every concept. Not decided here (open in 091): Undo for Clear, keyboard for the new look.</p>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-kind="component">
+class Component {
+renderVals() {
+const variants = [
+  { id: 'NC1', title: 'Caelestia-faithful', recommended: true, note: 'One dark well; one group per app led by a 40 px round picture (avatar, screenshot, cover) with the app icon as a badge; count + chevron pill; one line per notification (summary bright, body dim on the same line); click opens a line into a tinted block with equal-width action chips (×, actions, copy); swipe or middle click dismisses; right click toggles the group; floating round clear-all button; DND as a bottom switch row (sub-choice a) or a bell in the title line (b). Empty: big outline glyph, "All up to date!".' },
+  { id: 'NC2', title: 'Notification center', note: 'Date + title, three quick tiles (Do not disturb, Silence for 1 h, Clear all), filter chips All / Messages / Apps / System, now-playing strip pinned, then a timeline (Now / Earlier today / Yesterday) with app icons on a rail; same-app runs share a node, long runs fold into "+N more"; click opens a row in place (full picture, actions); hover shows open and ×.' },
+  { id: 'NC3', title: 'Stacks', note: 'Big 25-radius cards, newest per app on top of a stack with two slivers and "+N"; critical card N7a; now playing as a media card; large pictures; click fans a stack out into Android 14 joined cards under a header with Show less and Clear; hover: × on the corner and actions slide in. Sub-choice: fan out in place or as its own page.' },
+  { id: 'NC4', title: 'Split view', note: '760 px drawer: left an app list with SB1 captions (Messages / Apps / System), critical pinned, All; right the selected app as a hero (icon, name, count, Open app, Mute app, Clear) and a conversation-like thread (sender groups, avatars, bubbles, pictures, day dividers); browsers as per-site sections; hover a bubble shows reply / open / ×.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

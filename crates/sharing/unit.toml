@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "Knows when and what you share on screen, so the shell shows the indicator and hides private things."
+decisions = [9, 10, 29, 101, 130]
+options = ["programs.spectra.shell.settings.sharing"]
+config = "config.toml [sharing], [sharing.indicator]"
+live = [
+  "nix develop -c cargo test -p spectra-sharing; JS rules: nix develop -c tools/share-test/run.sh",
+  "temp-socket daemon (temp SPECTRA_CONFIG, XDG_STATE_HOME): spectra mode sharing on, then spectra status",
+  "the sharing mode is on and the shell (if run against it) shows the chip; gallery page ShareIndicator for the looks",
+]

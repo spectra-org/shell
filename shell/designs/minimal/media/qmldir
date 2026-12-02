@@ -1,0 +1,12 @@
+MediaArt 1.0 MediaArt.qml
+MediaBleed 1.0 MediaBleed.qml
+MediaBubbles 1.0 MediaBubbles.qml
+MediaHeaderLine 1.0 MediaHeaderLine.qml
+MediaNextLine 1.0 MediaNextLine.qml
+MediaOtherRow 1.0 MediaOtherRow.qml
+MediaSeekBar 1.0 MediaSeekBar.qml
+MediaTabs 1.0 MediaTabs.qml
+MediaTitles 1.0 MediaTitles.qml
+MediaTopApp 1.0 MediaTopApp.qml
+MediaTopCover 1.0 MediaTopCover.qml
+MediaTopLyrics 1.0 MediaTopLyrics.qml

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save login: SV1 to SV3 save or update a login after a sign-in</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 115 (the browser extension's save offer). Made-up sites and accounts only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047), real scale, Look's scale: space 4/8/12/16/24, controls 32/40/48,
+   radius 12/17/25, buttons 40 px pills. Same board structure as VaultSheets.dc.html and Passwords.dc.html. */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.board{width:1440px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1240px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.var{display:grid;grid-template-columns:300px 1fr;gap:24px;padding:0 28px;align-items:start}
+.vnote{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.vnote .id{display:flex;align-items:center;gap:8px}
+.vnote .id b{font:500 22px Rubik,sans-serif;color:#8aadf4}
+.vnote .id span{font:500 15px Rubik,sans-serif}
+.rec{white-space:nowrap;flex:none;font:500 11px Rubik,sans-serif;color:#181926;background:#a6da95;border-radius:1000px;padding:3px 8px;letter-spacing:.3px}
+.vnote p{margin:0;font:400 13px/1.55 Rubik,sans-serif;color:#a5adcb}
+.vnote p b{color:#cad3f5;font-weight:500}
+.scenes{display:flex;flex-direction:column;gap:20px}
+.cap{font:500 12px Rubik,sans-serif;color:#a5adcb;background:rgba(24,25,38,.6);padding:3px 10px;border-radius:1000px;align-self:flex-start}
+.stack{display:flex;flex-direction:column;gap:8px}
+/* the screen and the browser window (Zen-like) */
+.screen{position:relative;height:440px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%)}
+.bw{position:absolute;left:16px;top:16px;right:16px;bottom:16px;background:#181926;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #8aadf4}
+.bw.half{right:auto;width:700px}
+.tabs{height:36px;background:#11111b;display:flex;align-items:flex-end;gap:4px;padding:0 10px}
+.tab{height:28px;border-radius:8px 8px 0 0;background:#1e2030;padding:0 12px;display:flex;align-items:center;gap:8px;font:400 12px Rubik,sans-serif;color:#cad3f5}
+.tab.off{background:transparent;color:#6e738d}
+.tab .ms{font-size:14px}
+.tb{height:44px;background:#1e2030;display:flex;align-items:center;gap:10px;padding:0 10px}
+.tb .ms{font-size:20px;color:#a5adcb}
+.url{flex:1;height:30px;border-radius:1000px;background:#24273a;display:flex;align-items:center;gap:8px;padding:0 12px;font:400 13px Rubik,sans-serif;color:#a5adcb}
+.url b{color:#cad3f5;font-weight:400}
+.url .ms{font-size:16px;color:#a6da95}
+.page{position:absolute;left:0;right:0;top:80px;bottom:0;display:flex;justify-content:center;padding-top:40px;background:#24273a}
+.page.dim::after{content:"";position:absolute;inset:0;background:rgba(24,25,38,.25)}
+.form{width:300px;display:flex;flex-direction:column;gap:10px}
+.form h3{margin:0 0 6px;font:500 20px Rubik,sans-serif;text-align:center}
+.form .f{height:36px;border-radius:8px;background:#1e2030;border:1px solid #494d64;padding:0 10px;display:flex;align-items:center;font:400 13px Rubik,sans-serif;color:#a5adcb}
+.form .go{height:36px;border-radius:8px;background:#a6da95;color:#181926;display:flex;align-items:center;justify-content:center;font:500 13px Rubik,sans-serif}
+/* SV1 card */
+.card{position:absolute;width:360px;box-sizing:border-box;background:#1e2030;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);border:1px solid #363a4f;z-index:3}
+.hd{display:flex;align-items:center;gap:12px}
+.tile{width:40px;height:40px;border-radius:14px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.tile .ms{font-size:24px;color:#8aadf4}
+.words{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.words b{font:500 15px/1.3 Rubik,sans-serif}
+.words span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab{font:500 11px Rubik,sans-serif;color:#6e738d;text-transform:uppercase;letter-spacing:.3px}
+.seg{display:flex;background:#363a4f;border-radius:1000px;padding:4px;gap:4px;height:40px;box-sizing:border-box}
+.seg>span{flex:1;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:400 14px Rubik,sans-serif;color:#cad3f5}
+.seg>span.on{background:#8aadf4;color:#181926;font-weight:500}
+.seg .ms{font-size:16px}
+.acts{display:flex;align-items:center;gap:8px}
+.never{font:500 13px Rubik,sans-serif;color:#8aadf4;flex:1}
+.btn{height:40px;border-radius:1000px;padding:0 16px;display:flex;align-items:center;gap:6px;font:500 14px Rubik,sans-serif;background:#363a4f;color:#cad3f5;white-space:nowrap}
+.btn.p{background:#8aadf4;color:#181926}
+.btn.s{height:32px;padding:0 12px;font-size:13px}
+.x{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.x .ms{font-size:18px;color:#a5adcb}
+.errl{display:flex;align-items:center;gap:6px;font:400 13px Rubik,sans-serif;color:#ed8796}
+.errl .ms{font-size:16px}
+.acct{font:500 11px Rubik,sans-serif;border-radius:1000px;padding:3px 8px;background:#363a4f;color:#8aadf4;flex:none}
+.acct.w{background:#3b4261;color:#c6a0f6}
+/* SV2 bar */
+.bar2{position:absolute;left:0;right:0;top:80px;height:52px;background:#1e2030;border-bottom:1px solid #363a4f;display:flex;align-items:center;gap:12px;padding:0 12px;z-index:3}
+.bar2 .ms.k{font-size:22px;color:#8aadf4}
+.bar2 .t{font:500 14px Rubik,sans-serif;white-space:nowrap}
+.bar2 .u{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.bar2 .seg{height:32px;padding:3px;flex:none}
+.bar2 .seg>span{padding:0 12px;font-size:13px}
+.bar2 .page2{top:132px}
+/* SV3 corner card */
+.card3{position:absolute;right:12px;top:12px;width:380px;box-sizing:border-box;background:#1e2030;border-radius:25px;padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);z-index:3;overflow:hidden}
+.ring{width:32px;height:32px;border-radius:50%;background:conic-gradient(#8aadf4 0 64%,#363a4f 64%);display:flex;align-items:center;justify-content:center;flex:none}
+.ring span{width:26px;height:26px;border-radius:50%;background:#1e2030;display:flex;align-items:center;justify-content:center;font:500 11px Rubik,sans-serif;color:#8aadf4}
+.bar3{position:absolute;left:0;right:0;bottom:0;height:3px;background:#363a4f}
+.bar3::after{content:"";position:absolute;left:0;top:0;bottom:0;width:64%;background:#8aadf4}
+.src{font:400 11px Rubik,sans-serif;color:#6e738d;display:flex;align-items:center;gap:6px}
+.src .ms{font-size:14px}
+.foot{padding:20px 28px 0;font:400 12px/1.5 Rubik,sans-serif;color:#6e738d;border-top:1px solid #494d64;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Save login after a sign-in (115)</h1>
+    <p>The browser extension (115) catches a submitted sign-in and tells <b>spectra-vault</b>; the vault's sheets app then asks: <b>save it as a new login</b> (into which account, when there is more than one) or <b>update the password</b> of the login it already has for that site and user name. The sheet is <b>never modal and never takes the keyboard</b> (the page goes on under it, typing goes to the browser), and it goes away by itself after <code>timeout_s</code> (the same as "Not now"). The password is never shown and never reaches the sheet. Each variant in its two states, over a made-up Zen window: a new login on <b>github.com</b> (two accounts, <b>work</b> locked) and a changed password for <b>Nextcloud</b> on cloud.example.org.</p>
+  </div>
+  <div class="decide"><b>Pick one (the recommendation is built as the default; the others stay options):</b>
+    <span><b>Q1 the save offer:</b> SV1 a small card at the browser window's top right, under its toolbar (recommended) · SV2 a slim bar across the top of the page (Bitwarden's notification bar) · SV3 a card at the screen's top-right corner like a notification, with a countdown.</span></div>
+
+  <div class="qh"><b>Q1</b><span>Answers: Save (into the picked account) / Update, Not now (also the timeout), Never for this site (the service remembers the site). A locked account can be picked: the service asks for its unlock (VK1) first, then saves.</span></div>
+
+  <!-- SV1 -->
+  <div class="var">
+    <div class="vnote"><div class="id"><b>SV1</b><span>Card at the window's top right</span><span class="rec">RECOMMENDED</span></div>
+      <p>Like Safari, Bitwarden's popup and the macOS password save prompt: a 360 px card in the AF1 bubble's family (radius 17, padding 16), pinned inside the browser window at its top right, just under the toolbar, so it reads as "this window's" offer and never covers the form in the middle. Glyph tile, the question, the user name under it. <b>Save to</b> is a segmented switch only when there is more than one account; a locked one carries a lock glyph. Bottom row: the quiet <b>Never for this site</b> link, then <b>Not now</b> and <b>Save</b>. An unknown window (no geometry): the same card at the focused monitor's top right. The timer pauses while the pointer is on it (inferred).</p></div>
+    <div class="scenes">
+      <div class="stack"><span class="cap">new login, two accounts (work locked)</span>
+        <div class="screen"><div class="bw">
+          <div class="tabs"><span class="tab"><span class="ms">code</span>GitHub</span><span class="tab off">Inbox</span></div>
+          <div class="tb"><span class="ms">arrow_back</span><span class="ms">refresh</span><span class="url"><span class="ms">lock</span><b>github.com</b>/session</span><span class="ms">extension</span><span class="ms">more_vert</span></div>
+          <div class="page"><div class="form"><h3>Sign in to GitHub</h3><span class="f">alice-dev</span><span class="f">••••••••••</span><span class="go">Signing in…</span></div></div>
+          <div class="card" style="right:12px;top:88px">
+            <div class="hd"><div class="tile"><span class="ms">key</span></div><div class="words"><b>Save login for github.com?</b><span>alice-dev</span></div></div>
+            <span class="lab">Save to</span>
+            <div class="seg" style="margin-top:-6px"><span class="on">personal</span><span><span class="ms">lock</span>work</span></div>
+            <div class="acts"><span class="never">Never for this site</span><span class="btn">Not now</span><span class="btn p">Save</span></div>
+          </div>
+        </div></div></div>
+      <div class="stack"><span class="cap">update password (the login exists, the password changed)</span>
+        <div class="screen" style="height:360px"><div class="bw">
+          <div class="tabs"><span class="tab"><span class="ms">cloud</span>Nextcloud</span></div>
+          <div class="tb"><span class="ms">arrow_back</span><span class="ms">refresh</span><span class="url"><span class="ms">lock</span><b>cloud.example.org</b>/login</span><span class="ms">extension</span><span class="ms">more_vert</span></div>
+          <div class="page"><div class="form"><h3>Nextcloud</h3><span class="f">alice</span><span class="f">••••••••••••</span><span class="go">Log in</span></div></div>
+          <div class="card" style="right:12px;top:88px">
+            <div class="hd"><div class="tile"><span class="ms">password</span></div><div class="words"><b>Update password for Nextcloud?</b><span>alice · personal</span></div></div>
+            <div class="acts"><span class="never">Never for this site</span><span class="btn">Not now</span><span class="btn p">Update</span></div>
+          </div>
+        </div></div></div>
+    </div>
+  </div>
+
+  <!-- SV2 -->
+  <div class="var">
+    <div class="vnote"><div class="id"><b>SV2</b><span>Slim bar across the page</span></div>
+      <p>Bitwarden's notification bar: one 52 px row across the whole page under the toolbar, pushed over the page's top (it can cover a site's own header or cookie banner). Everything in one line: glyph, question, user name, the account switch (only with more than one), Never, Not now, Save, a close cross. Hard to miss, but wide: on a half-width window the words get cut, and it looks like part of the page, which a page could imitate.</p></div>
+    <div class="scenes">
+      <div class="stack"><span class="cap">new login, two accounts (work locked)</span>
+        <div class="screen" style="height:300px"><div class="bw">
+          <div class="tabs"><span class="tab"><span class="ms">code</span>GitHub</span><span class="tab off">Inbox</span></div>
+          <div class="tb"><span class="ms">arrow_back</span><span class="ms">refresh</span><span class="url"><span class="ms">lock</span><b>github.com</b>/session</span><span class="ms">extension</span><span class="ms">more_vert</span></div>
+          <div class="bar2"><span class="ms k">key</span><span class="t">Save login for github.com?</span><span class="u">alice-dev</span>
+            <div class="seg"><span class="on">personal</span><span><span class="ms">lock</span>work</span></div><span style="flex:1"></span>
+            <span class="never" style="flex:none">Never for this site</span><span class="btn s">Not now</span><span class="btn s p">Save</span><span class="x"><span class="ms">close</span></span></div>
+          <div class="page" style="top:132px"><div class="form"><h3>Sign in to GitHub</h3><span class="f">alice-dev</span><span class="f">••••••••••</span></div></div>
+        </div></div></div>
+      <div class="stack"><span class="cap">update password</span>
+        <div class="screen" style="height:300px"><div class="bw">
+          <div class="tabs"><span class="tab"><span class="ms">cloud</span>Nextcloud</span></div>
+          <div class="tb"><span class="ms">arrow_back</span><span class="ms">refresh</span><span class="url"><span class="ms">lock</span><b>cloud.example.org</b>/login</span><span class="ms">extension</span><span class="ms">more_vert</span></div>
+          <div class="bar2"><span class="ms k">password</span><span class="t">Update password for Nextcloud?</span><span class="u">alice · <span class="acct">personal</span></span><span style="flex:1"></span>
+            <span class="never" style="flex:none">Never for this site</span><span class="btn s">Not now</span><span class="btn s p">Update</span><span class="x"><span class="ms">close</span></span></div>
+          <div class="page" style="top:132px"><div class="form"><h3>Nextcloud</h3><span class="f">alice</span><span class="f">••••••••••••</span></div></div>
+        </div></div></div>
+    </div>
+  </div>
+
+  <!-- SV3 -->
+  <div class="var">
+    <div class="vnote"><div class="id"><b>SV3</b><span>Corner card, like a notification</span></div>
+      <p>The offer as a notification-like card at the focused monitor's top-right corner (radius 25), whatever the window's size or place: the same in every browser, works without the window's geometry. A small ring counts down the seconds (and a thin bar along the foot); a "Zen · github.com" source line says where it came from. Further from the form the user just used, and it can sit on top of real notifications (same corner).</p></div>
+    <div class="scenes">
+      <div class="stack"><span class="cap">new login, two accounts (work locked); a half-width window on the left</span>
+        <div class="screen"><div class="bw half">
+          <div class="tabs"><span class="tab"><span class="ms">code</span>GitHub</span></div>
+          <div class="tb"><span class="ms">arrow_back</span><span class="url"><span class="ms">lock</span><b>github.com</b>/session</span><span class="ms">more_vert</span></div>
+          <div class="page"><div class="form"><h3>Sign in to GitHub</h3><span class="f">alice-dev</span><span class="f">••••••••••</span><span class="go">Signing in…</span></div></div></div>
+          <div class="card3">
+            <span class="src"><span class="ms">public</span>Zen · github.com</span>
+            <div class="hd"><div class="tile"><span class="ms">key</span></div><div class="words"><b>Save login for github.com?</b><span>alice-dev</span></div><div class="ring"><span>13</span></div></div>
+            <div class="seg"><span class="on">personal</span><span><span class="ms">lock</span>work</span></div>
+            <div class="acts"><span class="never">Never for this site</span><span class="btn">Not now</span><span class="btn p">Save</span></div>
+            <div class="bar3"></div>
+          </div>
+        </div></div>
+      <div class="stack"><span class="cap">update password</span>
+        <div class="screen" style="height:300px"><div class="bw half">
+          <div class="tabs"><span class="tab"><span class="ms">cloud</span>Nextcloud</span></div>
+          <div class="tb"><span class="ms">arrow_back</span><span class="url"><span class="ms">lock</span><b>cloud.example.org</b>/login</span><span class="ms">more_vert</span></div>
+          <div class="page"><div class="form"><h3>Nextcloud</h3><span class="f">alice</span><span class="f">••••••••••••</span></div></div></div>
+          <div class="card3">
+            <span class="src"><span class="ms">public</span>Zen · cloud.example.org</span>
+            <div class="hd"><div class="tile"><span class="ms">password</span></div><div class="words"><b>Update password for Nextcloud?</b><span>alice · personal</span></div><div class="ring"><span>13</span></div></div>
+            <div class="acts"><span class="never">Never for this site</span><span class="btn">Not now</span><span class="btn p">Update</span></div>
+            <div class="bar3"></div>
+          </div>
+        </div></div>
+    </div>
+  </div>
+
+  <div class="foot">Not drawn: an error line (red, under the question) when the last save failed; while sharing (<code>[vault.modes] sharing = "hidden"</code>) no save offer shows at all (115). Several accounts: SV1's switch holds three comfortably; more would need a dropdown (later). The sheet sits on an overlay layer without the keyboard: clicks work, typing stays in the browser.</div>
+</div>
+</body>
+</html>

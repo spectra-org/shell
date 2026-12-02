@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tray: move to group TM1 and TM2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.row{display:flex;align-items:center;gap:10px;height:32px;padding:0 8px;border-radius:1000px;font-size:13px;white-space:nowrap}
+.ic{width:20px;height:20px;border-radius:6px;display:inline-block}
+</style>
+</helmet>
+<div style="width: 1440px; height: 600px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; background: #1e2030; font-family: Rubik, sans-serif; color: #cad3f5">
+
+  <!-- TM1: in the pinned menu -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">TM1 · "Move to group" in the pinned menu (built, recommended)</span><span style="font-size: 12px; color: #a5adcb">Right-click a tray icon: under the app's entries, Spectra's own row "Move to group" with the current group. It unfolds a radio list of the config's named groups and "No group" (like an inline submenu), plus "Use config" once moved by hand. Works by keyboard later, on collapsed groups, and needs no aiming.</span></div>
+    <div aria-hidden="true" style="height: 460px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45"></div>
+      <div style="position: absolute; left: 10px; top: 60px; width: 28px; padding: 6px 0; border-radius: 14px; background: #363a4f; display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span class="ic" style="background:#8aadf4"></span><span class="ic" style="background:#8aadf4"></span>
+      </div>
+      <div style="position: absolute; left: 10px; top: 140px; width: 28px; padding: 6px 0; border-radius: 14px; background: #363a4f; display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span class="ic" style="background:#8aadf4; outline: 2px solid #cad3f5"></span><span class="ic" style="background:#8aadf4"></span><span class="ic" style="background:#8aadf4"></span>
+      </div>
+      <div style="position: absolute; left: 48px; top: 40px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #2c2f45 16.5px)"></div>
+      <div style="position: absolute; left: 48px; top: 56px; width: 260px; padding: 12px; box-sizing: border-box; background: #2c2f45; border-radius: 0 17px 17px 0; display: flex; flex-direction: column; gap: 2px">
+        <div class="row"><span class="ms" style="font-size:18px">open_in_new</span>Open Signal</div>
+        <div class="row"><span class="ms" style="font-size:18px">logout</span>Quit</div>
+        <div style="height: 1px; background: #494d64; margin: 4px 8px"></div>
+        <div class="row" style="background:#363a4f"><span class="ms" style="font-size:18px">drive_file_move</span><span style="flex-grow:1">Move to group</span><span style="font-size:11px;color:#a5adcb">No group</span><span class="ms" style="font-size:18px; transform: rotate(90deg)">chevron_right</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 2px 14px; padding: 4px 0 4px 10px; box-shadow: inset 2px 0 0 #494d64; color: #a5adcb">
+          <div class="row"><span class="ms" style="font-size:18px">radio_button_unchecked</span>chat</div>
+          <div class="row"><span class="ms" style="font-size:18px">radio_button_unchecked</span>sync</div>
+          <div class="row"><span class="ms" style="font-size:18px; font-variation-settings:'FILL' 1">radio_button_checked</span>No group</div>
+        </div>
+        <div style="font-size: 11px; color: #a5adcb; padding: 8px 8px 2px">id: Signal_status_icon_1</div>
+      </div>
+      <div style="position: absolute; left: 48px; top: 392px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 100%, transparent 16px, #2c2f45 16.5px)"></div>
+    </div>
+  </div>
+
+  <!-- TM2: drag in the bar -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">TM2 · Drag between pills (option, not built)</span><span style="font-size: 12px; color: #a5adcb">Press and hold a tray icon, drag it into another group's pill: the target pill lights up and opens a gap where it lands; dropping outside every pill puts it back. Direct, but fiddly on a 48 px bar, and a collapsed group must open first.</span></div>
+    <div aria-hidden="true" style="height: 460px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45"></div>
+      <div style="position: absolute; left: 10px; top: 60px; width: 28px; padding: 6px 0; border-radius: 14px; background: #414560; box-shadow: 0 0 0 2px #8aadf4; display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span class="ic" style="background:#8aadf4"></span><span class="ic" style="background:#8aadf4"></span><span style="width:20px;height:20px;border-radius:6px;border:1.5px dashed #8aadf4;box-sizing:border-box"></span>
+      </div>
+      <div style="position: absolute; left: 10px; top: 170px; width: 28px; padding: 6px 0; border-radius: 14px; background: #363a4f; display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span class="ic" style="background:#8aadf4"></span><span class="ic" style="background:#8aadf4"></span>
+      </div>
+      <span class="ic" style="position:absolute; left: 30px; top: 104px; background:#8aadf4; box-shadow: 0 6px 14px rgba(0,0,0,.45); transform: scale(1.15)"></span>
+      <span class="ms" style="position:absolute; left: 44px; top: 112px; font-size: 20px; color:#cad3f5">pan_tool</span>
+      <div style="position: absolute; left: 80px; top: 70px; width: 230px; font-size: 12px; color: #a5adcb; line-height: 1.5">Dragging Signal from the rest into "chat": the chat pill is outlined and shows the landing gap; the rest closes up behind it.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

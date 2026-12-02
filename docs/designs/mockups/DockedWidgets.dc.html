@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docked widgets: DK1 to DK5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.desk{border-radius:17px;padding:32px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),radial-gradient(circle at 60% 40%,rgba(139,213,202,.08),transparent 40%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.row{display:flex;gap:40px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:8px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5}
+.sz{margin:0;font:400 12px/1.4 Rubik,sans-serif;color:#6e738d}
+.sz b{font-weight:500;color:#a5adcb}
+.card{background:#1e2030;border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(24,25,38,.55);font-family:Rubik,sans-serif;color:#cad3f5}
+.hdr{display:flex;align-items:center;gap:8px;min-height:32px}
+.mon{flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.mon small{font:400 13px Rubik,sans-serif;color:#6e738d;margin-left:6px}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ib .ms{font-size:20px;color:#cad3f5}
+.tb{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none}
+.tb .ms{font-size:16px;color:#8aadf4}
+.seg{display:flex;background:#363a4f;border-radius:1000px;padding:4px;gap:4px}
+.seg>span{flex:1;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg>span>.ms{font-size:16px;color:#a5adcb}
+.seg>.on{background:#8aadf4;color:#181926}
+.seg>.on>.ms{color:#181926}
+.seg.hd{width:280px;flex:none}
+.wk{display:grid;grid-template-columns:repeat(7,1fr)}
+.wk>span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:38px}
+.c{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:3px}
+.n{width:26px;height:26px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.out .n{color:#6e738d}
+.out .dots{opacity:.45}
+.today .n{background:#8aadf4;color:#181926;font-weight:500}
+.dots{display:flex;gap:3px;height:5px;align-items:center}
+.d{width:5px;height:5px;border-radius:1000px;display:block}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}.s{background:#91d7e3}
+.more{font:500 9px Rubik,sans-serif;color:#a5adcb;line-height:5px}
+.span{align-self:stretch;height:4px;background:#f5a97f;display:block}
+.sl{margin-left:14px;border-radius:2px 0 0 2px}
+.sr{margin-right:14px;border-radius:0 2px 2px 0}
+.foot{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.foot>.ms{font-size:14px;color:#6e738d}
+.foot>.gap{flex:1}
+.dayh{display:flex;align-items:baseline;gap:8px}
+.dayh>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.dayh>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.list{display:flex;flex-direction:column;gap:4px}
+.allday{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:12px;font:500 12px Rubik,sans-serif}
+.allday>.ms{font-size:16px}
+.allday>em{font-style:normal;font-weight:400;margin-left:auto;font-size:11px;opacity:.8}
+.adm{background:rgba(198,160,246,.16);color:#c6a0f6}
+.adp{background:rgba(245,169,127,.16);color:#f5a97f}
+.ev{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 6px;border-radius:12px;background:#363a4f}
+.ev>.bar{width:4px;height:26px;border-radius:2px;display:block}
+.tm{width:38px;display:flex;flex-direction:column;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.tm>i{font-style:normal;font-weight:400;font-size:11px;color:#6e738d}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tt{font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.tt>.ms{font-size:13px;color:#a5adcb}
+.sub{font:400 11px Rubik,sans-serif;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.past{opacity:.45}
+.now{display:flex;align-items:center;gap:6px;height:12px;font:500 10px Rubik,sans-serif;color:#ed8796}
+.now>.ln{flex:1;height:2px;background:#ed8796;border-radius:1px;display:block}
+.now>.dt{width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.wh{display:grid;grid-template-columns:44px repeat(7,97px)}
+.wh>.h{display:flex;flex-direction:column;align-items:center;gap:2px;height:40px}
+.wh>.h>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.wh>.h>b{width:22px;height:22px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.wh>.h.t>b{background:#8aadf4;color:#181926}
+.wh>.h.t>span{color:#8aadf4}
+.adrow{display:grid;grid-template-columns:44px repeat(7,97px);height:26px;align-items:center;border-bottom:1px solid #363a4f}
+.adrow>.cap{font:400 10px Rubik,sans-serif;color:#6e738d}
+.chip{margin:0 2px;height:20px;border-radius:6px;padding:0 6px;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#181926;white-space:nowrap;overflow:hidden}
+.chip>.ms{font-size:13px;color:#181926}
+.scroll{position:relative;height:312px;overflow:hidden}
+.hl{position:absolute;left:44px;right:0;height:1px;background:#363a4f;display:block}
+.hlab{position:absolute;left:0;width:36px;text-align:right;font:400 10px Rubik,sans-serif;color:#6e738d;margin-top:-6px}
+.vl{position:absolute;top:0;bottom:0;width:1px;background:rgba(54,58,79,.6);display:block}
+.blk{position:absolute;border-radius:6px;padding:3px 6px;box-sizing:border-box;overflow:hidden;font:500 11px/1.25 Rubik,sans-serif;color:#181926;display:flex;flex-direction:column;border:1px solid #1e2030;white-space:nowrap}
+.blk>i{font-style:normal;font-weight:400;font-size:10px;opacity:.8}
+.blk .ms{font-size:12px;color:#181926}
+.bg{background:#a6da95}.bp{background:#f5a97f}.bm{background:#c6a0f6}
+.nowl{position:absolute;left:44px;right:0;height:1px;background:rgba(237,135,150,.35);display:block}
+.nowt{position:absolute;height:2px;background:#ed8796;display:block}
+.nowd{position:absolute;width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.thumb{position:absolute;right:0;width:3px;border-radius:2px;background:#494d64;display:block}
+.grp{display:flex;flex-direction:column;gap:4px}
+.gh{display:flex;align-items:baseline;gap:6px;padding:4px 2px 2px}
+.gh>b{font:500 12px Rubik,sans-serif;color:#cad3f5}
+.gh>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.gh.t>b{color:#8aadf4}
+.ar{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:12px;background:#363a4f}
+.ar>.tm2{width:38px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.ar>.tt{flex:1;font-size:13px}
+.ar>.d{width:8px;height:8px}
+.ar>.in{font:400 11px Rubik,sans-serif;color:#8aadf4}
+.earlier{display:flex;align-items:center;gap:4px;height:22px;padding:0 10px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.earlier>.ms{font-size:14px;color:#6e738d}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 8px;border-radius:17px}
+.sd>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.sd>b{width:30px;height:30px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 14px Rubik,sans-serif;color:#cad3f5}
+.sd.t{background:#363a4f}
+.sd.t>span{color:#8aadf4}
+.sd.t>b{background:#8aadf4;color:#181926}
+.sd.pastd>b{color:#6e738d}
+.sd.pastd>.dots{opacity:.45}
+.stage{position:relative}
+.ghost{position:absolute;left:0;top:0;width:340px;height:440px;border:2px dashed rgba(138,173,244,.55);border-radius:25px;box-sizing:border-box;display:block}
+.growtag{position:absolute;left:300px;top:196px;display:flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 6px;border-radius:1000px;background:#8aadf4;font:500 11px Rubik,sans-serif;color:#181926}
+.growtag>.ms{font-size:18px;color:#181926}
+.anchor{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:1000px;background:#8aadf4;box-shadow:0 0 0 3px rgba(138,173,244,.3);display:block}
+.flow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:56px;align-self:center}
+.flow>.ms{font-size:32px;color:#8aadf4}
+.flow>span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center}
+.notebox{width:460px;box-sizing:border-box;padding:20px;border-radius:17px;background:rgba(30,32,48,.7);display:flex;flex-direction:column;gap:10px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.notebox>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.notebox>p{margin:0}
+.notebox code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.tbl{display:grid;grid-template-columns:40px 70px 1fr;gap:6px 12px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.tbl>b{font-weight:500;color:#cad3f5}
+.off>.ms{color:#eed49f}
+.scr{width:640px;height:360px;border-radius:12px;overflow:hidden;position:relative;flex:none;box-shadow:0 0 0 2px #363a4f}
+.full{position:absolute;left:0;top:0;width:2560px;height:1440px;transform:scale(.25);transform-origin:0 0;background:radial-gradient(circle at 30% 30%,rgba(198,160,246,.22),transparent 45%),radial-gradient(circle at 80% 80%,rgba(138,173,244,.20),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926);font-family:Rubik,sans-serif;color:#cad3f5}
+.abs{position:absolute;display:block}
+.surf{position:absolute;background:#1e2030}
+.fil{position:absolute;width:24px;height:24px;display:block}
+.sbar{position:absolute;left:0;top:0;width:48px;height:1440px;background:#1e2030;display:flex;flex-direction:column;align-items:center;padding:14px 0;box-sizing:border-box;gap:12px}
+.sbar>.ms{font-size:24px;color:#cad3f5}
+.sbar>.wsp{width:32px;border-radius:1000px;background:#363a4f;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0}
+.wsp>i{width:8px;height:8px;border-radius:1000px;background:#6e738d;display:block}
+.wsp>i.a{height:24px;background:#8aadf4}
+.sbar>.sp{flex:1}
+.sbar>.clk{font:500 15px/1.15 Rubik,sans-serif;color:#cad3f5;text-align:center}
+.win{position:absolute;box-sizing:border-box;border-radius:10px;border:2px solid #494d64;background:#24273a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.win.foc{border-color:#8aadf4}
+.win>.ms{font-size:160px;color:#494d64}
+.win>b{font:500 44px Rubik,sans-serif;color:#6e738d}
+.win.flt{box-shadow:0 30px 80px rgba(24,25,38,.8)}
+.resv{position:absolute;box-sizing:border-box;border:6px dashed rgba(237,135,150,.6);border-radius:10px;display:flex;align-items:center;justify-content:center;font:500 44px Rubik,sans-serif;color:rgba(237,135,150,.85);text-align:center;padding:30px}
+.tag{position:absolute;display:flex;align-items:center;gap:12px;height:72px;padding:0 28px 0 20px;border-radius:1000px;background:#8aadf4;font:500 36px Rubik,sans-serif;color:#181926;white-space:nowrap}
+.tag>.ms{font-size:44px;color:#181926}
+.tag.warn{background:#eed49f}
+.pn{position:absolute;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sep{height:1px;background:#363a4f;display:block;margin:6px 4px;flex:none}
+.wx{display:flex;align-items:center;gap:16px}
+.wx>.ms{font-size:64px;color:#eed49f}
+.wx>b{font:300 56px Rubik,sans-serif;color:#cad3f5}
+.wx>span{display:flex;flex-direction:column;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.wx>span>em{font-style:normal;font-weight:500;font-size:15px;color:#cad3f5}
+.wd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wd>span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:12px;background:#363a4f;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.wd>span>.ms{font-size:22px;color:#a5adcb}
+.wd>span>b{font-weight:500;font-size:12px;color:#cad3f5}
+.md{display:flex;align-items:center;gap:14px}
+.md>.art{width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,#c6a0f6,#8aadf4 60%,#24273a);display:block;flex:none}
+.md>span{display:flex;flex-direction:column;gap:3px;min-width:0;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.md>span>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.prog{height:4px;border-radius:2px;background:#363a4f;display:block;position:relative}
+.prog>i{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:2px;background:#8aadf4;display:block}
+.ctl{display:flex;justify-content:center;align-items:center;gap:18px}
+.ctl>.ms{font-size:28px;color:#cad3f5}
+.ctl>.pl{width:48px;height:48px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.ctl>.pl>.ms{font-size:28px;color:#181926}
+.st{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:17px;background:#363a4f}
+.st>.k{display:flex;align-items:baseline;gap:8px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.st>.k>b{font:500 22px Rubik,sans-serif;color:#cad3f5}
+.spark{display:flex;align-items:flex-end;gap:3px;height:40px}
+.spark>i{flex:1;border-radius:2px;background:#8aadf4;display:block}
+.vnote{width:640px;margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote>b{font-weight:500;color:#cad3f5}
+.srow{display:flex;gap:64px;align-items:flex-start}
+</style>
+</helmet>
+<div style="width:1440px;height:1720px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:28px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Docked widgets: DK1 to DK5, a widget as part of the frame, by choice</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">A 2560×1440 monitor at a quarter scale: the bar on the left, two tiled windows, the widgets. Docked = joined to a screen edge as one shape in the bar's surface, with fillets, reserving its space so tiles make room. Floating stays as it is. Config idea: <code style="font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">[calendar.widget] place = "float" | "dock"</code>, <code style="font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">dock = "panel" | "card" | "bar"</code>; widgets docked on the same edge share one column (DK3).</p>
+</div>
+<div class="srow">
+<div class="var">
+<p class="lab"><b>DK1 · Edge panel</b> · agenda docked to the right edge, full height</p>
+<div class="scr"><div class="full"><div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div><i class="fil" style="left:48px;top:0px;background:radial-gradient(circle at 100% 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:48px;top:1416px;background:radial-gradient(circle at 100% 0,transparent 24px,#1e2030 24.5px)"></i><div class="win foc" style="left:68px;top:20px;width:1021px;height:1400px"><span class="ms">terminal</span><b>kitty</b></div><div class="win" style="left:1099px;top:20px;width:1021px;height:1400px"><span class="ms">public</span><b>Firefox</b></div><div class="surf" style="left:2140px;top:0;width:420px;height:1440px"></div><i class="fil" style="left:2116px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:2116px;top:1416px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:2140px;top:0;width:420px;height:1440px"><div class="hdr"><span class="mon">November<small>2026</small></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div class="wk"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="grid">
+<div class="c out"><span class="n">26</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c out"><span class="n">27</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">28</span><span class="dots"></span></div>
+<div class="c out"><span class="n">29</span><span class="dots"></span></div>
+<div class="c out"><span class="n">30</span><span class="dots"></span></div>
+<div class="c out"><span class="n">31</span><span class="dots"></span></div>
+<div class="c"><span class="n">1</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">2</span><span class="dots"></span></div>
+<div class="c"><span class="n">3</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">4</span><span class="dots"></span></div>
+<div class="c"><span class="n">5</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">6</span><span class="dots"></span></div>
+<div class="c"><span class="n">7</span><span class="dots"></span></div>
+<div class="c"><span class="n">8</span><span class="dots"></span></div>
+<div class="c"><span class="n">9</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">10</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">11</span><span class="dots"></span></div>
+<div class="c"><span class="n">12</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">13</span><span class="dots"></span></div>
+<div class="c"><span class="n">14</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">15</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">16</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">17</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">18</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">19</span><span class="dots"><i class="d p"></i><i class="d m"></i></span></div>
+<div class="c today"><span class="n">20</span><span class="dots"><i class="d m"></i><i class="d p"></i><i class="d g"></i><span class="more">+</span></span></div>
+<div class="c"><span class="n">21</span><span class="dots"><i class="d g"></i><i class="d m"></i></span></div>
+<div class="c"><span class="n">22</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">23</span><span class="dots"></span></div>
+<div class="c"><span class="n">24</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">25</span><span class="span sl"></span></div>
+<div class="c"><span class="n">26</span><span class="span"></span></div>
+<div class="c"><span class="n">27</span><span class="span sr"></span></div>
+<div class="c"><span class="n">28</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">29</span><span class="dots"></span></div>
+<div class="c"><span class="n">30</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c out"><span class="n">1</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">2</span><span class="dots"></span></div>
+<div class="c out"><span class="n">3</span><span class="dots"></span></div>
+<div class="c out"><span class="n">4</span><span class="dots"></span></div>
+<div class="c out"><span class="n">5</span><span class="dots"></span></div>
+<div class="c out"><span class="n">6</span><span class="dots"></span></div>
+</div>
+</div>
+<span class="sep"></span>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Wednesday</b><span>Wed 25</span></div>
+<div class="allday adp"><span class="ms">flight</span>Berlin trip, until Fri<em>all day</em></div>
+<div class="ar"><i class="d p"></i><span class="tm2">07:10</span><span class="tt">Flight VIE to BER</span></div>
+</div><div style="flex:1"></div><div class="foot"><span class="ms">cloud_done</span>synced 2 min ago</div></div><span class="tag" style="left:1380px;top:640px"><span class="ms">east</span>windows end here</span></div></div>
+<p class="vnote"><b>Reserves</b> its width (420) down the right edge, like the game panel (060): one shape with the screen edge, fillets at top and bottom, windows tile up to it. Never covered, so no follow. Room for a month on top and the agenda below. <b>Game mode:</b> replaced (bottom right).</p>
+</div>
+<div class="var">
+<p class="lab"><b>DK2 · Edge card</b> · agenda docked top right, only as tall as its content</p>
+<div class="scr"><div class="full"><div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div><i class="fil" style="left:48px;top:0px;background:radial-gradient(circle at 100% 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:48px;top:1416px;background:radial-gradient(circle at 100% 0,transparent 24px,#1e2030 24.5px)"></i><div class="win foc" style="left:68px;top:20px;width:1021px;height:1400px"><span class="ms">terminal</span><b>kitty</b></div><div class="win" style="left:1099px;top:20px;width:1021px;height:1400px"><span class="ms">public</span><b>Firefox</b></div><div class="resv" style="left:2160px;top:510px;width:380px;height:910px">reserved but empty: Wayland reserves a whole edge strip</div><div class="surf" style="left:2140px;top:0;width:420px;height:470px;border-radius:0 0 0 25px"></div><i class="fil" style="left:2116px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:2536px;top:470px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:2140px;top:0;width:420px;height:470px"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div></div></div></div>
+<p class="vnote">Joined to the right edge and the screen top, fillets where it meets each (like the bar popouts, 065). <b>Flaw:</b> a layer can only reserve a whole edge strip, so the space under it is reserved but empty (dashed). Without reserving, windows cover it again. <b>Game mode:</b> replaced.</p>
+</div>
+</div>
+<div class="srow">
+<div class="var">
+<p class="lab"><b>DK3 · Stacked dock</b> · calendar, weather and media in one right-edge column</p>
+<div class="scr"><div class="full"><div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div><i class="fil" style="left:48px;top:0px;background:radial-gradient(circle at 100% 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:48px;top:1416px;background:radial-gradient(circle at 100% 0,transparent 24px,#1e2030 24.5px)"></i><div class="win foc" style="left:68px;top:20px;width:1021px;height:1400px"><span class="ms">terminal</span><b>kitty</b></div><div class="win" style="left:1099px;top:20px;width:1021px;height:1400px"><span class="ms">public</span><b>Firefox</b></div><div class="surf" style="left:2140px;top:0;width:420px;height:1440px"></div><i class="fil" style="left:2116px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:2116px;top:1416px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:2140px;top:0;width:420px;height:1440px">
+<div class="sec"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div></div>
+<div style="flex:1"></div>
+<span class="sep"></span>
+<div class="sec"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span><em>Vienna</em>Partly cloudy · 11° / 3°</span></div>
+<div class="wd"><span>Sat<span class="ms">sunny</span><b>10°</b></span><span>Sun<span class="ms">rainy</span><b>7°</b></span><span>Mon<span class="ms">cloud</span><b>6°</b></span><span>Tue<span class="ms">ac_unit</span><b>2°</b></span></div></div>
+<span class="sep"></span>
+<div class="sec"><div class="md"><i class="art"></i><span><b>Midnight City</b>M83 · Hurry Up, We're Dreaming</span></div>
+<i class="prog"><i></i></i>
+<div class="ctl"><span class="ms">skip_previous</span><span class="pl"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div>
+</div></div></div>
+<p class="vnote">One surface, one strip, sections divided by gaps with a hairline. <b>Reserves</b> one width for all three, so the full-height strip DK2 wastes is used. A section with nothing (no player) folds away; the column stays. <b>Game mode:</b> replaced as a whole.</p>
+</div>
+<div class="var">
+<p class="lab"><b>DK4 · Joined to the bar</b> · the month docked at the bar's edge, a permanent bar popout</p>
+<div class="scr"><div class="full"><div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div><i class="fil" style="left:48px;top:1416px;background:radial-gradient(circle at 100% 0,transparent 24px,#1e2030 24.5px)"></i><div class="win foc" style="left:488px;top:20px;width:1021px;height:1400px"><span class="ms">terminal</span><b>kitty</b></div><div class="win" style="left:1519px;top:20px;width:1021px;height:1400px"><span class="ms">public</span><b>Firefox</b></div><div class="resv" style="left:68px;top:400px;width:400px;height:1020px">reserved but empty: the left strip widens</div><div class="surf" style="left:48px;top:0;width:420px;height:360px;border-radius:0 0 25px 0"></div><i class="fil" style="left:468px;top:0px;background:radial-gradient(circle at 100% 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:48px;top:360px;background:radial-gradient(circle at 100% 100%,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:48px;top:0;width:420px;height:360px;padding:16px 24px"><div class="hdr"><span class="mon">November<small>2026</small></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div class="wk"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="grid">
+<div class="c out"><span class="n">26</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c out"><span class="n">27</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">28</span><span class="dots"></span></div>
+<div class="c out"><span class="n">29</span><span class="dots"></span></div>
+<div class="c out"><span class="n">30</span><span class="dots"></span></div>
+<div class="c out"><span class="n">31</span><span class="dots"></span></div>
+<div class="c"><span class="n">1</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">2</span><span class="dots"></span></div>
+<div class="c"><span class="n">3</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">4</span><span class="dots"></span></div>
+<div class="c"><span class="n">5</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">6</span><span class="dots"></span></div>
+<div class="c"><span class="n">7</span><span class="dots"></span></div>
+<div class="c"><span class="n">8</span><span class="dots"></span></div>
+<div class="c"><span class="n">9</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">10</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">11</span><span class="dots"></span></div>
+<div class="c"><span class="n">12</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">13</span><span class="dots"></span></div>
+<div class="c"><span class="n">14</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">15</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">16</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">17</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">18</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">19</span><span class="dots"><i class="d p"></i><i class="d m"></i></span></div>
+<div class="c today"><span class="n">20</span><span class="dots"><i class="d m"></i><i class="d p"></i><i class="d g"></i><span class="more">+</span></span></div>
+<div class="c"><span class="n">21</span><span class="dots"><i class="d g"></i><i class="d m"></i></span></div>
+<div class="c"><span class="n">22</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">23</span><span class="dots"></span></div>
+<div class="c"><span class="n">24</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">25</span><span class="span sl"></span></div>
+<div class="c"><span class="n">26</span><span class="span"></span></div>
+<div class="c"><span class="n">27</span><span class="span sr"></span></div>
+<div class="c"><span class="n">28</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">29</span><span class="dots"></span></div>
+<div class="c"><span class="n">30</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c out"><span class="n">1</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">2</span><span class="dots"></span></div>
+<div class="c out"><span class="n">3</span><span class="dots"></span></div>
+<div class="c out"><span class="n">4</span><span class="dots"></span></div>
+<div class="c out"><span class="n">5</span><span class="dots"></span></div>
+<div class="c out"><span class="n">6</span><span class="dots"></span></div>
+</div>
+</div></div></div></div>
+<p class="vnote">Shares the bar's surface; the bar's top fillet moves to the card's outer corner. <b>Reserves</b> the left strip widened by the card (420), down the whole edge, so the same empty space as DK2 (dashed). <b>Game mode:</b> stays, it is on the bar's edge, not the panel's.</p>
+</div>
+</div>
+<div class="srow">
+<div class="var">
+<p class="lab"><b>DK5 · Float</b> · today, for comparison</p>
+<div class="scr"><div class="full"><div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div><i class="fil" style="left:48px;top:0px;background:radial-gradient(circle at 100% 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:48px;top:1416px;background:radial-gradient(circle at 100% 0,transparent 24px,#1e2030 24.5px)"></i><div class="card" style="position:absolute;left:2200px;top:40px;width:340px;height:440px"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div></div><div class="win foc flt" style="left:1500px;top:260px;width:900px;height:760px;z-index:2"><span class="ms">folder</span><b>Files (floating)</b></div><div class="win" style="left:68px;top:20px;width:1340px;height:1400px"><span class="ms">terminal</span><b>kitty</b></div><span class="tag warn" style="left:1520px;top:1080px"><span class="ms">south_east</span>covered: follow (056) moves it</span></div></div>
+<p class="vnote">A card on the desktop, nothing reserved. Tiled windows and floating ones cover it; follow (056) slides it to a free spot. Game mode leaves it alone (the game covers it). Stays the default for anyone who doesn't dock.</p>
+</div>
+<div class="var">
+<p class="lab"><b>Game mode on a docked edge</b> · proposal: game mode replaces the dock</p>
+<div class="scr"><div class="full"><div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div><i class="fil" style="left:48px;top:0px;background:radial-gradient(circle at 100% 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:48px;top:1416px;background:radial-gradient(circle at 100% 0,transparent 24px,#1e2030 24.5px)"></i><div class="win foc" style="left:68px;top:20px;width:2252px;height:1400px"><span class="ms">sports_esports</span><b>Hades II</b></div><div class="surf" style="left:2340px;top:0;width:220px;height:1440px"></div><i class="fil" style="left:2316px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:2316px;top:1416px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:2340px;top:0;width:220px;height:1440px;padding:16px;justify-content:center">
+<div class="st"><span class="k"><b>144</b>fps</span><div class="spark"><i style="height:40%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:70%"></i><i style="height:65%"></i><i style="height:80%"></i><i style="height:75%"></i><i style="height:90%"></i><i style="height:72%"></i><i style="height:85%"></i><i style="height:78%"></i><i style="height:88%"></i></div></div>
+<div class="st"><span class="k"><b>78%</b>GPU · 64°</span><div class="spark"><i style="height:40%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:70%"></i><i style="height:65%"></i><i style="height:80%"></i><i style="height:75%"></i><i style="height:90%"></i><i style="height:72%"></i><i style="height:85%"></i><i style="height:78%"></i><i style="height:88%"></i></div></div>
+<div class="st"><span class="k"><b>41%</b>CPU · 58°</span><div class="spark"><i style="height:40%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:70%"></i><i style="height:65%"></i><i style="height:80%"></i><i style="height:75%"></i><i style="height:90%"></i><i style="height:72%"></i><i style="height:85%"></i><i style="height:78%"></i><i style="height:88%"></i></div></div>
+</div><span class="tag" style="left:1440px;top:640px"><span class="ms">swap_horiz</span>dock slid out, game panel in</span></div></div>
+<p class="vnote"><b>Proposal (inferred):</b> on the same edge, game mode's panel replaces any dock: the dock slides out, the stats panel (220) slides in, windows re-tile once; reversed when game mode ends. Stacking both would take 640 px from a game. Option <code style="font:400 11px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">in_game = "stack"</code> puts the stats on top of the DK3 column instead.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

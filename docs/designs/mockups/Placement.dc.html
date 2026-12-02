@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Placement options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 640px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- Where things live -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">Where things live (per monitor)</span><span style="font-size: 12px; color: #c6c5d1">Every floating piece picks a spot on a 3 × 3 grid plus a margin; the bar picks an edge. The OSD turns sideways by itself on the top and bottom edges, unless you fix its orientation.</span></div>
+    <div aria-hidden="true" style="height: 380px; border-radius: 14px; background: #24273a; position: relative">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: #1f1f23; border-radius: 14px 0 0 14px; box-shadow: inset -2px 0 0 #bac3ff"></div>
+      <div style="position: absolute; left: 30px; top: 8px; font-size: 11px; color: #bac3ff">bar: left · right · top · bottom</div>
+      <sc-for list="{{spots}}" as="s" hint-placeholder-count="9">
+        <div style="position: absolute; left: {{s.x}}; top: {{s.y}}; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px">
+          <span style="width: 14px; height: 14px; border-radius: 1000px; background: {{s.bg}}; box-shadow: 0 0 0 3px rgba(186,195,255,0.15)"></span>
+          <span style="font-size: 10px; color: #c6c5d1; white-space: nowrap">{{s.label}}</span>
+        </div>
+      </sc-for>
+      <div style="position: absolute; right: 14px; top: 104px; width: 14px; height: 70px; border-radius: 1000px; background: #bac3ff; opacity: 0.8"></div>
+      <div style="position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); width: 90px; height: 14px; border-radius: 1000px; background: #bac3ff; opacity: 0.8"></div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px; color: #c6c5d1">
+      <span><span style="color: #e4e1e7; font-weight: 500">Popups</span>: any corner or top/bottom centre; stack grows away from the edge</span>
+      <span><span style="color: #e4e1e7; font-weight: 500">OSD</span>: any of the 8 edge spots; vertical on sides, horizontal on top/bottom</span>
+      <span><span style="color: #e4e1e7; font-weight: 500">Widgets</span> (media, weather): any of the 9 spots, several per monitor</span>
+      <span><span style="color: #e4e1e7; font-weight: 500">Panels</span>: launcher centre or top; history, media, weather slide from a chosen edge</span>
+    </div>
+  </div>
+
+  <!-- Arranged inside -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">How parts are arranged inside</span><span style="font-size: 12px; color: #c6c5d1">Each piece has named parts you can reorder or turn off; the style only sets defaults.</span></div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 17px; background: #1b1b1f">
+      <span style="font-size: 12px; color: #c6c5d1">Notification: icon left · icon top · no icon; buttons below · inline</span>
+      <div style="display: flex; gap: 8px">
+        <div style="flex: 1 1 0; display: flex; gap: 8px; padding: 10px; border-radius: 12px; background: #2a2a2e"><span style="width: 24px; height: 24px; border-radius: 1000px; background: #42455c; flex-shrink: 0"></span><div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1"><span style="height: 7px; width: 60%; border-radius: 4px; background: #c6c5d1"></span><span style="height: 6px; width: 90%; border-radius: 4px; background: #46464f"></span><span style="height: 12px; width: 40%; border-radius: 1000px; background: #bac3ff; margin-top: 3px"></span></div></div>
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px; border-radius: 12px; background: #2a2a2e"><span style="width: 28px; height: 28px; border-radius: 1000px; background: #42455c"></span><span style="height: 7px; width: 55%; border-radius: 4px; background: #c6c5d1"></span><span style="height: 6px; width: 85%; border-radius: 4px; background: #46464f"></span></div>
+        <div style="flex: 1 1 0; display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; background: #2a2a2e"><div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1"><span style="height: 7px; width: 60%; border-radius: 4px; background: #c6c5d1"></span><span style="height: 6px; width: 90%; border-radius: 4px; background: #46464f"></span></div><span style="height: 14px; width: 30px; border-radius: 1000px; background: #bac3ff; flex-shrink: 0"></span></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 17px; background: #1b1b1f">
+      <span style="font-size: 12px; color: #c6c5d1">Media: cover left · cover top · cover behind</span>
+      <div style="display: flex; gap: 8px">
+        <div style="flex: 1 1 0; display: flex; gap: 8px; padding: 10px; border-radius: 12px; background: #2a2a2e"><span style="width: 34px; height: 34px; border-radius: 8px; background: #5b6078; flex-shrink: 0"></span><div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; justify-content: center"><span style="height: 7px; width: 70%; border-radius: 4px; background: #c6c5d1"></span><span style="height: 4px; width: 100%; border-radius: 4px; background: #bac3ff"></span></div></div>
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; background: #2a2a2e"><span style="height: 30px; border-radius: 8px; background: #5b6078"></span><span style="height: 7px; width: 70%; border-radius: 4px; background: #c6c5d1"></span></div>
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 10px; border-radius: 12px; background: #5b6078"><span style="height: 7px; width: 70%; border-radius: 4px; background: #e4e1e7"></span><span style="height: 4px; width: 100%; border-radius: 4px; background: #bac3ff"></span></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 17px; background: #1b1b1f">
+      <span style="font-size: 12px; color: #c6c5d1">Bar: entries in any order, per monitor (already in config today)</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px">
+        <sc-for list="{{entries}}" as="e" hint-placeholder-count="7"><span style="display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 1000px; background: #2a2a2e"><span class="ms" style="font-size: 14px; color: #90909a">drag_indicator</span>{{e}}</span></sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const xs = ['14%', '50%', '86%'];
+    const ys = ['16%', '50%', '84%'];
+    const names = [['top-left', 'top', 'top-right'], ['left', 'center', 'right'], ['bottom-left', 'bottom', 'bottom-right']];
+    const spots = [];
+    ys.forEach((y, r) => xs.forEach((x, c) => spots.push({ x, y, label: names[r][c], bg: r === 0 && c === 2 ? '#bac3ff' : '#46464f' })));
+    const entries = ['privacy', 'workspaces', 'spacer', 'tray', 'media', 'weather', 'clock', 'audio', 'modes'];
+    return { spots, entries };
+  }
+}
+</script>
+</body>
+</html>

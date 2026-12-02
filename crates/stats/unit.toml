@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "CPU, GPU, RAM and game FPS (from MangoHud's log) for the game overlay while a game session lives."
+decisions = [28, 60, 92]
+options = ["programs.spectra.shell.settings.stats", "programs.spectra.gaming"]
+config = "config.toml [stats]"
+live = [
+  "nix develop -c cargo test -p spectra-stats",
+  "nix develop -c tools/gallery/render.sh <out> all Stats,GameStrip, then look at the PNGs",
+  "the panel and strip show CPU/GPU/RAM sparklines; FPS only with a MangoHud log in the temp XDG_STATE_HOME",
+]

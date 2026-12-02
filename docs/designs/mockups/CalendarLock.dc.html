@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar on the lock screen: L1 to L4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.var{display:flex;flex-direction:column;gap:12px;min-width:0}
+.head{display:flex;flex-direction:column;gap:2px;min-height:52px}
+.title{margin:0;font:500 15px Rubik,sans-serif;color:#cad3f5}
+.note{margin:0;font:400 12px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lock{height:330px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 20% 15%,rgba(198,160,246,.16),transparent 45%),radial-gradient(circle at 85% 90%,rgba(138,173,244,.14),transparent 50%),linear-gradient(160deg,#262a40,#1e2030 60%,#181926);font-family:Rubik,sans-serif;color:#cad3f5}
+.clock{font:300 72px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;color:#cad3f5}
+.date{font:400 15px Rubik,sans-serif;color:#a5adcb}
+.pw{display:flex;align-items:center;gap:10px;margin-top:18px;width:240px;height:44px;padding:0 6px 0 16px;border-radius:1000px;background:#1e2030;box-sizing:border-box}
+.pw .ms{font-size:18px;color:#a5adcb}
+.pw .dots{display:flex;gap:6px;flex:1}
+.pw .dots i{width:8px;height:8px;border-radius:1000px;background:#cad3f5;display:block}
+.go{width:32px;height:32px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.go .ms{font-size:18px;color:#181926}
+.pill{display:flex;align-items:center;gap:8px;margin-top:8px;height:30px;padding:0 14px;border-radius:1000px;background:rgba(54,58,79,.85);font:400 13px Rubik,sans-serif;color:#cad3f5}
+.pill .ms{font-size:16px;color:#a6da95}
+.pill b{font-weight:500}
+.pill span.dim{color:#a5adcb}
+.mini{display:flex;flex-direction:column;gap:4px;margin-top:8px;width:220px;padding:8px;border-radius:17px;background:rgba(54,58,79,.85);box-sizing:border-box}
+.mr{display:flex;align-items:center;gap:8px;height:22px;padding:0 4px;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.mr .d{width:8px;height:8px;border-radius:1000px;display:block;flex:none}
+.mr .t{width:38px;font-weight:500;color:#a5adcb}
+.mr .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr .in{font-size:11px;color:#6e738d}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}
+.strip{margin-top:10px;width:240px;display:flex;flex-direction:column;gap:4px}
+.rail{position:relative;height:8px;border-radius:4px;background:rgba(73,77,100,.9)}
+.rail i{position:absolute;top:0;height:8px;border-radius:3px;display:block}
+.rail .past{opacity:.4}
+.rail .now{top:-4px;width:2px;height:16px;border-radius:1px;background:#ed8796}
+.ticks{display:flex;justify-content:space-between;font:400 10px Rubik,sans-serif;color:#6e738d}
+.cnt{display:flex;align-items:center;gap:6px;margin-top:8px;height:26px;padding:0 12px;border-radius:1000px;background:rgba(54,58,79,.85);font:500 12px Rubik,sans-serif;color:#cad3f5}
+.cnt .ms{font-size:15px;color:#8aadf4}
+</style>
+</helmet>
+<div style="width:1440px;height:560px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Calendar on the lock screen: L1 to L4</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">"calendar" in [lock] entries: tiny, read-only, under the clock where the weather chip sits. Friday 20 November, 13:40. Hidden while a screen share is on.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px">
+
+<!-- L1 -->
+<div class="var">
+<div class="head"><p class="title">L1 · Next event</p><p class="note">One line: the next event of today. Nothing left today: the line goes away.</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<span class="pill"><span class="ms">event</span><span class="dim">Next:</span><b>14:00</b>Dentist</span>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+<!-- L2 -->
+<div class="var">
+<div class="head"><p class="title">L2 · Next two</p><p class="note">A mini list of the next two events, with a relative time on the first.</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<div class="mini">
+<div class="mr"><i class="d g"></i><span class="t">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="mr"><i class="d p"></i><span class="t">16:00</span><span class="tt">Design review</span></div>
+</div>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+<!-- L3 -->
+<div class="var">
+<div class="head"><p class="title">L3 · Today strip</p><p class="note">A thin 08–22 timeline: blocks in the calendar colours, past ones faded, a now mark. No text.</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<div class="strip">
+<div class="rail">
+<i class="p past" style="left:26px;width:17px"></i>
+<i class="p past" style="left:34px;width:17px;opacity:.3"></i>
+<i class="g past" style="left:77px;width:17px"></i>
+<i class="g" style="left:103px;width:13px"></i>
+<i class="p" style="left:137px;width:17px"></i>
+<i class="m" style="left:189px;width:34px"></i>
+<i class="now" style="left:96px"></i>
+</div>
+<div class="ticks"><span>08</span><span>15</span><span>22</span></div>
+</div>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+<!-- L4 -->
+<div class="var">
+<div class="head"><p class="title">L4 · Count chip</p><p class="note">Just how many events are left today; the least revealing.</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<span class="cnt"><span class="ms">event</span>3 more events today</span>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

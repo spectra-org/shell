@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A · Caelestia, lighter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-variation-settings:'FILL' 0,'wght' 400,'opsz' 24;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.fill{font-variation-settings:'FILL' 1,'wght' 400,'opsz' 24}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+input{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px transparent inset!important;-webkit-text-fill-color:#e4e1e7;transition:background-color 99999s}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- Windows behind (stand-ins for apps) -->
+  <div aria-hidden="true" style="position: absolute; left: 64px; top: 16px; width: 820px; height: 868px; border-radius: 25px; background: #181926; border: 3px solid #6a73ac; box-sizing: border-box"></div>
+  <div aria-hidden="true" style="position: absolute; left: 900px; top: 16px; width: 524px; height: 868px; border-radius: 25px; background: #181926; border: 3px solid #46464f; box-sizing: border-box"></div>
+
+  <!-- Bar: flush to the left edge, filled -->
+  <nav aria-label="Bar" style="position: absolute; left: 0; top: 0; width: 48px; height: 900px; background: #1f1f23; display: flex; flex-direction: column; align-items: center; padding: 10px 0; box-sizing: border-box; gap: 12px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; width: 34px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="5">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}">
+          <div style="width: 26px; height: 40px; border-radius: 1000px; background: #bac3ff; color: #232c60; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{w.n}}</div>
+        </sc-if>
+        <sc-if value="{{w.idle}}" hint-placeholder-val="{{true}}">
+          <div style="width: 26px; height: 26px; border-radius: 1000px; color: #c6c5d1; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{w.n}}</div>
+        </sc-if>
+      </sc-for>
+    </div>
+    <div style="flex-grow: 1"></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; color: #c6c5d1">
+      <span class="ms" style="font-size: 20px">forum</span>
+      <span class="ms" style="font-size: 20px">cloud_done</span>
+      <span class="ms" style="font-size: 20px">shield_lock</span>
+      <span class="ms" style="font-size: 20px">smartphone</span>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; padding: 8px 0; width: 34px; border-radius: 1000px; background: #42455c; color: #dfe1fc; font-size: 15px; font-weight: 500; line-height: 1.15">
+      <span>18</span><span>33</span>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #c6c5d1; font-size: 11px; font-weight: 500">
+      <span class="ms fill" style="font-size: 20px; color: #bac3ff">volume_up</span>
+      <span>54%</span>
+    </div>
+    <span class="ms" style="font-size: 20px; color: #c6c5d1">sports_esports</span>
+  </nav>
+
+  <!-- Launcher -->
+  <section aria-label="Launcher" style="position: absolute; left: 440px; top: 220px; width: 560px; background: #1f1f23; border-radius: 25px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.45)">
+    <label style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1">
+      <span class="ms" style="font-size: 22px">search</span>
+      <input aria-label="Search apps" value="fir" style="flex-grow: 1; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 16px Rubik, sans-serif">
+    </label>
+    <sc-for list="{{apps}}" as="app" hint-placeholder-count="5">
+      <sc-if value="{{app.sel}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px; border-radius: 17px; background: #42455c">
+          <div style="width: 34px; height: 34px; border-radius: 12px; background: #6a73ac; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600">{{app.l}}</div>
+          <div style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500; color: #dfe1fc">{{app.name}}</span><span style="font-size: 12px; color: #b1b3ce">{{app.sub}}</span></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{app.rest}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px; border-radius: 17px">
+          <div style="width: 34px; height: 34px; border-radius: 12px; background: #353438; color: #c6c5d1; display: flex; align-items: center; justify-content: center; font-weight: 600">{{app.l}}</div>
+          <div style="display: flex; flex-direction: column"><span style="font-size: 15px; color: #e4e1e7">{{app.name}}</span><span style="font-size: 12px; color: #c6c5d1">{{app.sub}}</span></div>
+        </div>
+      </sc-if>
+    </sc-for>
+  </section>
+
+  <!-- Notification popup -->
+  <section aria-label="Notification" style="position: absolute; right: 16px; top: 16px; width: 360px; background: #1f1f23; border-radius: 17px; padding: 14px; box-sizing: border-box; display: flex; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.45)">
+    <div style="width: 40px; height: 40px; border-radius: 1000px; background: #42455c; color: #dfe1fc; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms fill" style="font-size: 22px">forum</span></div>
+    <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+      <div style="display: flex; justify-content: space-between; font-size: 12px; color: #c6c5d1"><span>Vesktop · now</span><span class="ms" style="font-size: 16px">close</span></div>
+      <span style="font-size: 15px; font-weight: 500">Alex</span>
+      <span style="font-size: 13px; color: #c6c5d1; line-height: 1.4">Are we still on for tonight? I can bring the second controller.</span>
+      <div style="display: flex; gap: 8px; margin-top: 6px">
+        <button style="height: 32px; padding: 0 14px; border: 0; border-radius: 1000px; background: #bac3ff; color: #232c60; font: 500 13px Rubik, sans-serif">Reply</button>
+        <button style="height: 32px; padding: 0 14px; border: 0; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7; font: 500 13px Rubik, sans-serif">Mark read</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OSD: right edge, vertical -->
+  <section aria-label="Volume and brightness" style="position: absolute; right: 16px; top: 330px; width: 72px; height: 240px; background: #1f1f23; border-radius: 1000px; display: flex; justify-content: center; gap: 10px; padding: 18px 0; box-sizing: border-box; box-shadow: 0 8px 24px rgba(0,0,0,0.45)">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <div style="width: 22px; flex-grow: 1; border-radius: 1000px; background: #353438; position: relative; overflow: hidden"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 54%; background: #bac3ff; border-radius: 1000px"></div></div>
+      <span class="ms fill" style="font-size: 18px; color: #bac3ff">volume_up</span>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <div style="width: 22px; flex-grow: 1; border-radius: 1000px; background: #353438; position: relative; overflow: hidden"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 80%; background: #c3c5e0; border-radius: 1000px"></div></div>
+      <span class="ms fill" style="font-size: 18px; color: #c3c5e0">light_mode</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ws = [1, 2, 3, 4, 5].map((n) => ({ n, active: n === 2, idle: n !== 2 }));
+    const apps = [
+      { l: 'F', name: 'Firefox', sub: 'Web browser', sel: true },
+      { l: 'F', name: 'Files', sub: 'Nautilus' },
+      { l: 'F', name: 'Fractal', sub: 'Matrix chat' },
+      { l: 'K', name: 'Kitty', sub: 'Terminal' },
+      { l: 'V', name: 'Vesktop', sub: 'Discord' },
+    ].map((a) => ({ ...a, sel: !!a.sel, rest: !a.sel }));
+    return { ws, apps };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "The bar on every monitor: workspaces, tray, clock, audio, modes, weather and home entries."
+decisions = [36, 50, 52, 55, 64, 119]
+options = ["programs.spectra.shell.settings.bar"]
+config = "config.toml [bar]"
+live = [
+  "nix develop -c cargo test -p spectra-bar (config, unknown entries, per-monitor overrides)",
+  "nix develop -c tools/gallery/render.sh <out> all Bar,Workspaces,TrayIcons,AudioLooks and look at the PNGs",
+  "shell load check (temp SPECTRA_SOCKET/CONFIG/XDG_STATE_HOME, SPECTRA_LOCK_PREVIEW=1, ~6 s): no QML errors from Bar*",
+]

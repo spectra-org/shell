@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock screen in A, B and C</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+input{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px transparent inset!important;-webkit-text-fill-color:#e4e1e7;transition:background-color 99999s}
+</style>
+</helmet>
+<div style="width: 1440px; height: 420px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- A: Caelestia, lighter -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 13px; color: #c6c5d1">A · Caelestia, lighter</span>
+    <div style="height: 300px; border-radius: 17px; background: #363a4f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+      <span style="font-size: 72px; font-weight: 300; line-height: 1">18:33</span>
+      <span style="font-size: 15px; color: #c6c5d1">Wednesday, 18 November</span>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 14px; border-radius: 1000px; background: #42455c; color: #dfe1fc; font-size: 13px"><span class="ms" style="font-size: 18px; font-variation-settings: 'FILL' 1">partly_cloudy_day</span>8°</div>
+      <label style="display: flex; align-items: center; gap: 10px; margin-top: 18px; width: 260px; height: 44px; padding: 0 8px 0 16px; border-radius: 1000px; background: #1f1f23; box-sizing: border-box">
+        <span class="ms" style="font-size: 18px; color: #c6c5d1">lock</span>
+        <input aria-label="Password" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 16px Rubik, sans-serif">
+        <span style="width: 30px; height: 30px; border-radius: 1000px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 18px">arrow_forward</span></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- B: Floating, outlined -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 13px; color: #c6c5d1">B · Floating, outlined</span>
+    <div style="height: 300px; border-radius: 17px; background: #363a4f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+      <span style="font-size: 80px; font-weight: 300; line-height: 1; letter-spacing: -2px">18:33</span>
+      <span style="font-size: 14px; color: #c6c5d1">Wednesday, 18 November · 8°</span>
+      <label style="display: flex; align-items: center; gap: 10px; margin-top: 26px; width: 240px; height: 42px; padding: 0 16px; border-radius: 1000px; border: 1px solid #90909a; box-sizing: border-box">
+        <input aria-label="Password" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; text-align: center; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 16px Rubik, sans-serif">
+      </label>
+    </div>
+  </div>
+
+  <!-- C: Flat and quiet -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 13px; color: #c6c5d1">C · Flat and quiet</span>
+    <div style="height: 300px; border-radius: 17px; background: #363a4f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+      <span style="font-size: 64px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums">18:33</span>
+      <span style="font-size: 14px; color: #c6c5d1">Wed 18 Nov · 8°</span>
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 20px; width: 240px; padding: 10px; border-radius: 12px; background: #1b1b1f; box-sizing: border-box">
+        <label style="display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 8px; background: #2a2a2e">
+          <input aria-label="Password" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+        </label>
+        <span style="font-size: 12px; color: #ffb4ab">Wrong password</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":420}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

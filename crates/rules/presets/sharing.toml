@@ -1,0 +1,81 @@
+# Preset "sharing" (127): the sharing mode and the privacy it holds.
+# idle.hold comes from [idle] except_modes. Weakening any of these
+# settings is a privacy warning in `spectra rules check`.
+
+[modes.sharing]
+label = "Sharing"
+icon = "screen_share"
+priority = 100
+active_while = "sharing.active"
+set = { "privacy.vault" = true, "privacy.share_wallpaper" = true }
+
+# On from the first moment a share starts (the hold before the share's
+# show delay) until it is over, and while sharing is on by hand. Do not
+# disturb is held too; after the share it is what the user had set.
+[modes.privacy]
+label = "Share privacy"
+icon = "visibility_off"
+priority = 100
+manual = false
+hidden = true
+active_while = { any = ["sharing.held", { mode = "sharing" }] }
+set = { "notifications.dnd" = true, "privacy.notifications" = true, "privacy.lock" = true, "privacy.wallpaper" = true, "privacy.music" = true, "privacy.calendar" = true }
+
+# What one share shows or hides for itself (130): `set` changes at run
+# time (the share card, the key, `spectra privacy`). On only while the
+# sharing mode is, so never during the hold before a share is confirmed.
+[modes.share-override]
+label = "Share override"
+icon = "visibility"
+priority = 200
+manual = false
+hidden = true
+active_while = { mode = "sharing" }
+
+# A window-only share with [privacy.share] window_shares = "relaxed": the
+# items not in hide_for_window are shown (the compiler fills `set`).
+[modes.share-window]
+label = "Window share"
+icon = "select_window"
+priority = 150
+manual = false
+hidden = true
+active_while = "sharing.window_only"
+
+# The items of [privacy.share] (130), in card order: the settings each
+# one holds (their values come from the modes above).
+[items.notifications]
+label = "Notifications"
+icon = "notifications"
+hides = "Popups, and quiet as do not disturb"
+keys = ["privacy.notifications", "notifications.dnd"]
+
+[items.music]
+label = "Music"
+icon = "music_note"
+hides = "Track, artist and cover"
+keys = ["privacy.music"]
+
+[items.calendar]
+label = "Calendar"
+icon = "calendar_month"
+hides = "Event names (busy only)"
+keys = ["privacy.calendar"]
+
+[items.wallpaper]
+label = "Wallpaper"
+icon = "wallpaper"
+hides = "Private wallpapers; a safe one instead"
+keys = ["privacy.wallpaper", "privacy.share_wallpaper"]
+
+[items.lock]
+label = "Lock screen"
+icon = "lock"
+hides = "Its entries at a glance"
+keys = ["privacy.lock"]
+
+[items.passwords]
+label = "Passwords"
+icon = "key"
+hides = "Vault rows and accounts"
+keys = ["privacy.vault"]

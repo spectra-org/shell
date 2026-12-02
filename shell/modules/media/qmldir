@@ -1,0 +1,4 @@
+singleton Media Media.qml
+PlayerClock PlayerClock.qml
+PlayerFocus PlayerFocus.qml
+MediaRule MediaRule.qml

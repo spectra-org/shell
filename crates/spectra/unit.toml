@@ -1,0 +1,19 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "core"
+tier = "stable"
+what = "The spectra binary: the daemon that runs every feature, the shell supervisor and the CLI."
+decisions = [7, 17, 58, 59, 96, 107, 118]
+options = [
+  "programs.spectra.shell.enable",
+  "programs.spectra.shell.package",
+  "programs.spectra.shell.settings",
+  "programs.spectra.shell.extraSettings",
+  "programs.spectra.advanced.checkConfig",
+  "programs.spectra.advanced.services",
+]
+config = "config.toml (every section; SPECTRA_CONFIG overrides the path)"
+live = [
+  "nix develop -c cargo test -p spectra (unit tests and the one integration binary tests/all.rs)",
+  "temp SPECTRA_SOCKET (/tmp/lcx/s), SPECTRA_CONFIG with the check config, XDG_STATE_HOME: spectra daemon in the background ($! recorded), then spectra status; spectra config check <file>",
+  "status prints the state, no config_error; edit the temp config and the log says config reloaded; kill only that $!",
+]

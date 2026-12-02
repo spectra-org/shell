@@ -1,0 +1,43 @@
+#!/bin/sh
+# spectra-mangohud: runs a game with MangoHud logging for Spectra's
+# game overlay (FPS, frame times). A command prefix for any launcher
+# (Vulkan and OpenGL):
+#   Steam launch options:              spectra-mangohud %command%
+#   Lutris System options > Command prefix, Prism Launcher Wrapper command:
+#                                      spectra-mangohud
+#   a .desktop game:                   Exec=spectra-mangohud vintagestory
+# --vulkan: only MangoHud's Vulkan layer (MANGOHUD=1), no
+# LD_PRELOAD of the OpenGL shim: for wrapping a whole launcher (Lutris),
+# whose Proton/DXVK games are Vulkan, without hooking the launcher's own UI.
+# The programs.spectra.gaming.packages and .vulkanPackages home-manager options use it.
+# The log goes to $XDG_STATE_HOME/spectra/mangohud (the daemon reads it and
+# deletes old logs); MangoHud draws nothing on the game (MangoHud.conf).
+# The package fills in the two placeholders below; from the repo it uses the
+# MangoHud.conf beside it and `mangohud` from PATH.
+set -eu
+vulkan=false
+if [ "${1-}" = --vulkan ]; then
+    vulkan=true
+    shift
+fi
+conf='@conf@'
+case "$conf" in @*) conf="$(dirname "$0")/MangoHud.conf" ;; esac
+bin='@mangohud@'
+case "$bin" in @*) bin=$(command -v mangohud) ;; esac
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/spectra/mangohud"
+mkdir -p "$dir"
+# The effective config: Spectra's settings plus this user's log folder.
+# MANGOHUD_CONFIG would replace the file's settings, so it is not used.
+eff="$dir/../mangohud.conf"
+{
+    cat "$conf"
+    printf 'output_folder=%s\n' "$dir"
+} >"$eff.$$" && mv "$eff.$$" "$eff"
+export MANGOHUD_CONFIGFILE="$eff"
+if $vulkan; then
+    # The layer's json is in MangoHud's share/vulkan/implicit_layer.d.
+    share="$(dirname "$(dirname "$(readlink -f "$bin")")")/share"
+    export MANGOHUD=1 XDG_DATA_DIRS="$share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+    exec "$@"
+fi
+exec "$bin" "$@"

@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "The media widget and media keys for any MPRIS player: looks, a player switcher, docked or floating."
+decisions = [42, 56, 68, 73, 97]
+options = ["programs.spectra.shell.settings.media"]
+config = "config.toml [media]"
+live = [
+  "nix develop -c cargo test -p spectra-media (config, widget monitors, mode visibility, pause flags)",
+  "nix develop -c tools/media-clock-test/run.sh (fake MPRIS on a private bus); stream match: nix develop -c tools/stream-test/run.sh",
+  "nix develop -c tools/gallery/render.sh <out> all MediaSwitch,MediaWidget,MediaSkeleton and look at the PNGs",
+]

@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music: MU1 to MU4, NP1 to NP3, MP1 to MP3, H1 and H2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.desk{border-radius:17px;padding:32px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),radial-gradient(circle at 60% 40%,rgba(139,213,202,.08),transparent 40%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+h2.bt{margin:0;font:500 20px Rubik,sans-serif;color:#cad3f5}
+.bsub{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.var{display:flex;flex-direction:column;gap:8px;width:min-content;min-width:360px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:600px}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:600px}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+/* screen frame, a quarter of 2560x1440 (as DockedWidgets) */
+.scr{width:614px;height:346px;border-radius:12px;overflow:hidden;position:relative;flex:none;box-shadow:0 0 0 2px #363a4f}
+.full{position:absolute;left:0;top:0;width:2560px;height:1440px;transform:scale(.24);transform-origin:0 0;background:radial-gradient(circle at 30% 30%,rgba(198,160,246,.22),transparent 45%),radial-gradient(circle at 80% 80%,rgba(138,173,244,.20),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926);font-family:Rubik,sans-serif;color:#cad3f5}
+.fil{position:absolute;width:25px;height:25px;display:block}
+.sbar{position:absolute;left:0;top:0;width:48px;height:1440px;background:#1e2030;display:flex;flex-direction:column;align-items:center;padding:14px 0;box-sizing:border-box;gap:12px}
+.sbar>.ms{font-size:24px;color:#cad3f5}
+.sbar>.wsp{width:32px;border-radius:1000px;background:#363a4f;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0}
+.wsp>i{width:8px;height:8px;border-radius:1000px;background:#6e738d;display:block}
+.wsp>i.a{height:24px;background:#8aadf4}
+.sbar>.sp{flex:1}
+.sbar>.clk{font:500 15px/1.15 Rubik,sans-serif;color:#cad3f5;text-align:center}
+.win{position:absolute;box-sizing:border-box;border-radius:10px;border:2px solid #494d64;background:#24273a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.win>.ms{font-size:160px;color:#494d64}
+.win>b{font:500 44px Rubik,sans-serif;color:#6e738d}
+.win.dim{opacity:.55}
+.tag{position:absolute;display:flex;align-items:center;gap:12px;height:72px;padding:0 28px 0 20px;border-radius:1000px;background:#8aadf4;font:500 36px Rubik,sans-serif;color:#181926;white-space:nowrap}
+.tag>.ms{font-size:44px;color:#181926}
+/* panel parts at real size */
+.pan{background:#1e2030;font-family:Rubik,sans-serif;color:#cad3f5;box-sizing:border-box;display:flex;flex-direction:column;position:relative}
+.drw{width:560px;height:880px;border-radius:25px 0 0 25px;padding:16px;gap:12px}
+.shadow{box-shadow:0 10px 30px rgba(24,25,38,.55)}
+.edge{position:relative;padding:25px 0;flex:none;width:max-content}
+.edge>.line{position:absolute;right:-1px;top:0;bottom:0;border-right:2px dashed #494d64}
+.edge>.capr{position:absolute;right:8px;top:0;font:500 11px Rubik,sans-serif;color:#6e738d}
+.ft{right:0;top:-25px;background:radial-gradient(circle at 0 0,transparent 25px,#1e2030 25.5px)}
+.fb{right:0;bottom:-25px;background:radial-gradient(circle at 0 100%,transparent 25px,#1e2030 25.5px)}
+.tabs{display:flex;gap:4px;background:#363a4f;border-radius:1000px;padding:4px;flex:none}
+.tabs>span{height:32px;flex:1;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.tabs>span>.ms{font-size:16px;color:#a5adcb}
+.tabs>.on{background:#8aadf4;color:#181926}
+.tabs>.on>.ms{color:#181926}
+.tabs>.ic{flex:none;width:40px}
+.hd{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
+.hd>b{flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5}
+.hd>.crumb{flex:1;font:400 13px Rubik,sans-serif;color:#a5adcb}
+.ib{width:40px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:20px;color:#cad3f5}
+.ib.sm{width:32px;height:32px}
+.ib.sm>.ms{font-size:18px}
+.ib.q{background:transparent}
+.ib.q>.ms{color:#a5adcb}
+.ib.on>.ms{color:#8aadf4}
+.ib.pri{background:#8aadf4}
+.ib.pri>.ms{color:#181926}
+.ib.lg{width:48px;height:48px}
+.ib.lg>.ms{font-size:32px}
+.btn{height:40px;padding:0 16px 0 12px;border-radius:1000px;background:#363a4f;display:inline-flex;align-items:center;gap:8px;font:500 13px Rubik,sans-serif;color:#cad3f5;flex:none}
+.btn>.ms{font-size:20px;color:#cad3f5}
+.btn.pri{background:#8aadf4;color:#181926}
+.btn.pri>.ms{color:#181926}
+.btn.sm{height:32px;font-size:12px;padding:0 12px 0 8px}
+.btn.sm>.ms{font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.chip{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:inline-flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.chip>.ms{font-size:16px;color:#a5adcb}
+.chip.on{background:#8aadf4;color:#181926}
+.chip.on>.ms{color:#181926}
+.body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;position:relative}
+.fade{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,#1e2030);display:block}
+/* covers */
+.cv{border-radius:12px;position:relative;overflow:hidden;flex:none;display:block}
+.cv.r17{border-radius:17px}.cv.r25{border-radius:25px}
+.a1{background:radial-gradient(circle at 68% 32%,#eed49f 0 13%,transparent 13.5%),linear-gradient(180deg,transparent 58%,#8bd5ca 58% 62%,#456a8f 62%),linear-gradient(160deg,#8aadf4,#424f72)}
+.a2{background:radial-gradient(circle at 30% 40%,#f5bde6 0 18%,transparent 18.5%),radial-gradient(circle at 72% 66%,#181926 0 8%,transparent 8.5%),linear-gradient(135deg,#c6a0f6,#554b72)}
+.a3{background:repeating-linear-gradient(90deg,rgba(24,25,38,.35) 0 6%,transparent 6% 14%),linear-gradient(200deg,#f5a97f,#ed8796 60%,#604456)}
+.a4{background:radial-gradient(circle at 50% 50%,#24273a 0 16%,transparent 16.5%),conic-gradient(#a6da95 0 25%,#eed49f 0 50%,#a6da95 0 75%,#eed49f 0)}
+.a5{background:radial-gradient(circle at 50% 110%,#91d7e3 0 30%,#8aadf4 30% 45%,transparent 45.5%),radial-gradient(circle at 80% 20%,#cad3f5 0 2%,transparent 2.5%),linear-gradient(#181926,#363a4f)}
+.a6{background:linear-gradient(45deg,transparent 45%,#eed49f 45% 55%,transparent 55%),linear-gradient(135deg,transparent 60%,#f5a97f 60% 64%,transparent 64%),linear-gradient(160deg,#8bd5ca,#a6da95)}
+.a7{background:radial-gradient(circle at 50% 45%,#24273a 0 20%,transparent 20.5%),radial-gradient(circle at 50% 45%,#eed49f 0 33%,transparent 33.5%),linear-gradient(#f5a97f,#ee99a0)}
+.a8{background:radial-gradient(ellipse at 30% 20%,#b7bdf8,transparent 50%),radial-gradient(ellipse at 80% 90%,#c6a0f6,transparent 55%),linear-gradient(#363a4f,#181926)}
+.a9{background:radial-gradient(circle at 35% 65%,#ed8796 0 20%,transparent 20.5%),radial-gradient(circle at 62% 42%,#c6a0f6 0 24%,transparent 24.5%),linear-gradient(#494d64,#363a4f)}
+.a10{background:repeating-linear-gradient(170deg,rgba(202,211,245,.2) 0 2px,transparent 2px 10%),linear-gradient(180deg,#91d7e3,#8bd5ca 50%,#363a4f)}
+.a11{background:radial-gradient(circle at 50% 100%,#eed49f 0 30%,transparent 30.5%),linear-gradient(180deg,#f5a97f 0 50%,#ee99a0 50% 70%,#c6a0f6 70%)}
+.a12{background:radial-gradient(circle at 50% 50%,transparent 0 22%,#181926 22% 26%,transparent 26.5%),linear-gradient(90deg,#8aadf4 0 33%,#f5bde6 33% 66%,#b7bdf8 66%)}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.mosaic>i{display:block}
+.av{border-radius:1000px;flex:none;display:flex;align-items:center;justify-content:center;font:500 17px Rubik,sans-serif;color:#181926}
+/* shelves and tiles */
+.shelf{display:flex;flex-direction:column;gap:8px;flex:none}
+.sh{display:flex;align-items:center;gap:8px;height:24px}
+.sh>b{flex:1;font:500 15px Rubik,sans-serif;color:#cad3f5}
+.sh>span{font:500 12px Rubik,sans-serif;color:#8aadf4;display:flex;align-items:center;gap:2px}
+.sh>span>.ms{font-size:16px;color:#8aadf4}
+.strip{display:flex;gap:12px;overflow:hidden;position:relative}
+.strip::after{content:'';position:absolute;right:0;top:0;bottom:0;width:32px;background:linear-gradient(90deg,transparent,#1e2030)}
+.tile{display:flex;flex-direction:column;gap:4px;flex:none;min-width:0}
+.tile>b{font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.tile .cv{position:relative}
+.tile .play{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(24,25,38,.5)}
+.tile .play>.ms{font-size:24px;color:#181926}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
+/* track rows */
+.list{display:flex;flex-direction:column;gap:2px}
+.tr{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px;border-radius:12px;flex:none}
+.tr>.no{width:24px;text-align:center;font:400 12px Rubik,sans-serif;color:#6e738d;font-variant-numeric:tabular-nums;flex:none}
+.tr>.no.ms{font-family:"Material Symbols Rounded";font-size:20px;color:#8aadf4}
+.tr>.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tr .tt{font:400 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .st{font:400 11px Rubik,sans-serif;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr>.du{font:400 12px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums;flex:none}
+.tr>.ms{font-size:20px;color:#6e738d;flex:none}
+.tr>.ms.star{color:#eed49f}
+.tr.cur{background:rgba(138,173,244,.12)}
+.tr.cur .tt{color:#8aadf4;font-weight:500}
+.tr.hov{background:#363a4f}
+.tr.drag{background:#494d64;box-shadow:0 8px 24px rgba(24,25,38,.6);transform:translateX(6px) rotate(-.6deg)}
+.tr.past{opacity:.45}
+.tr>.cv{width:40px;height:40px}
+.tr>.av{width:40px;height:40px;font-size:15px}
+.gap{flex:1}
+.drop{height:2px;border-radius:2px;background:#8aadf4;margin:0 8px;display:block;flex:none}
+.lh{font:500 11px Rubik,sans-serif;color:#6e738d;padding:8px 8px 4px;letter-spacing:.4px;text-transform:uppercase;flex:none;display:flex;align-items:center;gap:8px}
+.lh>span{text-transform:none;letter-spacing:0;font-weight:400}
+/* now-playing strip */
+.npb{display:flex;align-items:center;gap:12px;height:64px;padding:8px 8px 8px 8px;box-sizing:border-box;border-radius:17px;background:#363a4f;position:relative;overflow:hidden;flex:none}
+.npb>.cv{width:48px;height:48px}
+.npb>.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.npb .tt{font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npb .st{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npb>.pg{position:absolute;left:0;right:0;bottom:0;height:2px;background:#494d64;display:block}
+.npb>.pg>i{display:block;height:2px;width:38%;background:#8aadf4}
+.npb .ib{background:transparent}
+.npb .ib.pri{background:#8aadf4}
+/* seek, volume */
+.seek{display:flex;flex-direction:column;gap:4px;flex:none}
+.trk{height:16px;position:relative;display:block}
+.trk>i{position:absolute;left:0;right:0;top:5.5px;height:5px;border-radius:5px;background:#494d64;display:block}
+.trk>b{position:absolute;left:0;top:5.5px;height:5px;border-radius:5px;background:#8aadf4;display:block}
+.trk>em{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:1000px;background:#8aadf4;display:block}
+.times{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#6e738d;font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;justify-content:center;gap:16px;flex:none}
+.vol{display:flex;align-items:center;gap:12px;flex:none}
+.vol>.ms{font-size:20px;color:#a5adcb}
+.vol>.trk{flex:1}
+/* sheet, menu */
+.scrim{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(24,25,38,.55);border-radius:25px 0 0 25px;display:block}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;background:#24273a;border-radius:25px;padding:8px 16px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;box-shadow:0 -10px 30px rgba(24,25,38,.6)}
+.handle{width:32px;height:4px;border-radius:4px;background:#6e738d;margin:4px auto 4px;display:block;flex:none}
+.menu{position:absolute;background:#363a4f;border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:2px;width:220px;box-shadow:0 10px 30px rgba(24,25,38,.6);z-index:2}
+.menu>span{height:32px;border-radius:12px;padding:0 8px;display:flex;align-items:center;gap:12px;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.menu>span>.ms{font-size:20px;color:#a5adcb}
+.menu>span.h{background:#494d64}
+.menu>i{height:1px;background:#494d64;margin:4px 8px;display:block}
+.kbd{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;background:#494d64;font:500 11px Rubik,sans-serif;color:#cad3f5;margin-left:auto}
+.field{height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;font:400 15px Rubik,sans-serif;color:#cad3f5;flex:none}
+.field>.ms{font-size:20px;color:#a5adcb}
+.field>.cur{width:2px;height:18px;background:#8aadf4;display:block;margin-left:-6px}
+.hero{display:flex;gap:16px;align-items:flex-end;flex:none}
+.hero>.cv{width:160px;height:160px}
+.hero>.tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.hero .k{font:500 11px Rubik,sans-serif;color:#6e738d;letter-spacing:.4px;text-transform:uppercase}
+.hero h3{margin:0;font:500 17px Rubik,sans-serif;color:#cad3f5}
+.hero .ar{font:400 13px Rubik,sans-serif;color:#8aadf4}
+.hero .mt{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.hero .acts{display:flex;gap:8px;margin-top:8px;align-items:center}
+.cap2{font:500 11px Rubik,sans-serif;color:#6e738d}
+.ann{position:absolute;display:flex;align-items:center;gap:6px;font:500 11px Rubik,sans-serif;color:#181926;background:#eed49f;border-radius:1000px;height:22px;padding:0 10px;white-space:nowrap;z-index:3}
+.ann>.ms{font-size:14px;color:#181926}
+</style>
+</helmet>
+<div style="width:1440px;height:7280px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Music: MU1 to MU4 panel, NP1 to NP3 now playing, MP1 to MP3 mini player, H1 and H2 home</h1>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#a5adcb">072: an own Subsonic player for Navidrome, phase 1 (albums by newest, recently played, most played, random, A–Z, starred; artists → albums → tracks; playlists; search; queue; shuffle and repeat; now playing with seek, volume and star). Opened with <code style="font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">spectra:music</code>. Filled style, Rubik, Look.qml scale (space 4–32, controls 32/40/48, radii 12/17/25, type 11–17). Screens are a 2560×1440 monitor at 0.24 scale with the real-size pieces inside; the detail rows are real scale. Playing: <b style="color:#cad3f5;font-weight:500">Lanterns in the Shallows</b> by Low Tide Choir, from <i>Glass Harbour</i> (2025). All names invented, covers drawn from the palette.</p>
+</div>
+
+<!-- ============ 1. PANEL LAYOUT ============ -->
+<div class="desk">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 class="bt">1 · Panel layout: MU1 to MU4</h2><p class="bsub">Where the library lives and how it opens. Each screen shows the Home tab with something playing.</p></div>
+<div class="row">
+
+<div class="var">
+<p class="lab"><b>MU1 · Edge drawer</b> · joined to the right edge, like the history drawer (061)<span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<div class="scr"><div class="full">
+<div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i></div><span class="sp"></span><span class="ms">music_note</span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div>
+<div class="win" style="left:64px;top:16px;width:1220px;height:1408px"><span class="ms">terminal</span><b>kitty</b></div>
+<div class="win" style="left:1300px;top:16px;width:1244px;height:1408px"><span class="ms">code</span><b>editor</b></div>
+<div class="pan drw" style="position:absolute;right:0;top:280px;box-shadow:0 20px 60px rgba(24,25,38,.7)">
+<i class="fil ft"></i><i class="fil fb"></i>
+<div class="tabs"><span class="on"><span class="ms">home</span>Home</span><span><span class="ms">album</span>Albums</span><span><span class="ms">person</span>Artists</span><span><span class="ms">queue_music</span>Playlists</span><span class="ic"><span class="ms">search</span></span></div>
+<div class="body">
+<div class="shelf"><div class="sh"><b>Recently played</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:128px"><i class="cv r17 a1" style="width:128px;height:128px"></i><b>Glass Harbour</b><span>Low Tide Choir</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a2" style="width:128px;height:128px"></i><b>Paper Satellites</b><span>Mira Calder</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a5" style="width:128px;height:128px"></i><b>Small Hours Radio</b><span>Otis Varga Trio</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a9" style="width:128px;height:128px"></i><b>Concrete Bloom</b><span>Pale Cartographers</span></div>
+</div></div>
+<div class="shelf"><div class="sh"><b>Newest</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:128px"><i class="cv r17 a3" style="width:128px;height:128px"></i><b>Northbound Static</b><span>The Quiet Engines</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a8" style="width:128px;height:128px"></i><b>Lumen Drift</b><span>Northern Arc</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a11" style="width:128px;height:128px"></i><b>Copper Sun Motel</b><span>The Dunewalkers</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a6" style="width:128px;height:128px"></i><b>Kites Over Linz</b><span>Fennel Lake</span></div>
+</div></div>
+<div class="shelf"><div class="sh"><b>Starred</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:128px"><i class="cv r17 a7" style="width:128px;height:128px"></i><b>Hollow Orchard</b><span>Saskia Ren</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a12" style="width:128px;height:128px"></i><b>Afterimage</b><span>Kalle Brandt</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a4" style="width:128px;height:128px"></i><b>Velvet Arithmetic</b><span>Juno &amp; the Fathoms</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a10" style="width:128px;height:128px"></i><b>Slow Weather</b><span>Ida Morrow</span></div>
+</div></div>
+<i class="fade"></i>
+</div>
+<div class="npb"><i class="cv a1"></i><span class="tx"><span class="tt">Lanterns in the Shallows</span><span class="st">Low Tide Choir</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">queue_music</span></span><i class="pg"><i></i></i></div>
+</div>
+<span class="tag" style="left:1300px;top:150px"><span class="ms">keyboard</span>SUPER + M</span>
+</div></div>
+<p class="vnote">560 × 880, vertically centred on the right edge, fillets where it meets the edge; slides in, overlays windows (reserves nothing). Tabs Home, Albums, Artists, Playlists, Search; the now-playing strip stays at the bottom of every tab, a click opens now playing over the tab; the queue is a sheet out of the strip. Same family as history, OSD and launcher drawers; one hand on the keyboard (Tab, arrows, Enter, Esc).</p>
+<p class="flaw"><b>Flaws:</b> 528 px of content: three album covers per row, track lists without an album column. Shares the right edge with the history drawer and a right dock (068): one closes the other.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>MU2 · Floating window</b> · desktop-app layout: rail, content, now playing and queue</p>
+<div class="scr"><div class="full">
+<div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div>
+<div class="win dim" style="left:64px;top:16px;width:1220px;height:1408px"><span class="ms">terminal</span><b>kitty</b></div>
+<div class="win dim" style="left:1300px;top:16px;width:1244px;height:1408px"><span class="ms">code</span><b>editor</b></div>
+<div class="pan" style="position:absolute;left:400px;top:200px;width:1760px;height:1040px;border-radius:25px;flex-direction:row;padding:16px;gap:16px;box-shadow:0 30px 90px rgba(24,25,38,.85)">
+<div style="width:64px;display:flex;flex-direction:column;gap:8px;align-items:center;padding-top:8px">
+<span class="ib pri lg"><span class="ms">home</span></span><span class="ib q lg"><span class="ms">album</span></span><span class="ib q lg"><span class="ms">person</span></span><span class="ib q lg"><span class="ms">queue_music</span></span><span class="ib q lg"><span class="ms">search</span></span>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="hd"><b>Albums</b><div class="chips"><span class="chip on">Newest</span><span class="chip">Recently played</span><span class="chip">Most played</span><span class="chip">Random</span><span class="chip">A–Z</span><span class="chip"><span class="ms">star</span>Starred</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:24px 16px">
+<div class="tile"><i class="cv r17 a3" style="width:100%;aspect-ratio:1"></i><b>Northbound Static</b><span>The Quiet Engines</span></div>
+<div class="tile"><i class="cv r17 a8" style="width:100%;aspect-ratio:1"></i><b>Lumen Drift</b><span>Northern Arc</span></div>
+<div class="tile"><i class="cv r17 a11" style="width:100%;aspect-ratio:1"></i><b>Copper Sun Motel</b><span>The Dunewalkers</span></div>
+<div class="tile"><i class="cv r17 a6" style="width:100%;aspect-ratio:1"></i><b>Kites Over Linz</b><span>Fennel Lake</span></div>
+<div class="tile"><i class="cv r17 a1" style="width:100%;aspect-ratio:1"></i><b>Glass Harbour</b><span>Low Tide Choir</span></div>
+<div class="tile"><i class="cv r17 a2" style="width:100%;aspect-ratio:1"></i><b>Paper Satellites</b><span>Mira Calder</span></div>
+<div class="tile"><i class="cv r17 a7" style="width:100%;aspect-ratio:1"></i><b>Hollow Orchard</b><span>Saskia Ren</span></div>
+<div class="tile"><i class="cv r17 a12" style="width:100%;aspect-ratio:1"></i><b>Afterimage</b><span>Kalle Brandt</span></div>
+<div class="tile"><i class="cv r17 a4" style="width:100%;aspect-ratio:1"></i><b>Velvet Arithmetic</b><span>Juno &amp; the Fathoms</span></div>
+<div class="tile"><i class="cv r17 a10" style="width:100%;aspect-ratio:1"></i><b>Slow Weather</b><span>Ida Morrow</span></div>
+<div class="tile"><i class="cv r17 a5" style="width:100%;aspect-ratio:1"></i><b>Small Hours Radio</b><span>Otis Varga Trio</span></div>
+<div class="tile"><i class="cv r17 a9" style="width:100%;aspect-ratio:1"></i><b>Concrete Bloom</b><span>Pale Cartographers</span></div>
+</div>
+</div>
+<div style="width:400px;background:#24273a;border-radius:17px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<i class="cv r17 a1" style="width:368px;height:368px"></i>
+<div style="display:flex;flex-direction:column;gap:2px"><b style="font:500 17px Rubik">Lanterns in the Shallows</b><span style="font:400 13px Rubik;color:#a5adcb">Low Tide Choir · Glass Harbour</span></div>
+<div class="seek"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span><span class="times"><span>1:49</span><span>4:47</span></span></div>
+<div class="ctl"><span class="ib q on"><span class="ms">shuffle</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri lg"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">repeat</span></span></div>
+<div class="lh">Up next <span>12 tracks</span></div>
+<div class="list">
+<div class="tr"><i class="cv a1"></i><span class="tx"><span class="tt">Salt on the Wires</span><span class="st">Low Tide Choir</span></span><span class="du">3:21</span></div>
+<div class="tr"><i class="cv a1"></i><span class="tx"><span class="tt">Ferryman's Waltz</span><span class="st">Low Tide Choir</span></span><span class="du">5:02</span></div>
+<div class="tr"><i class="cv a1"></i><span class="tx"><span class="tt">Glass Harbour</span><span class="st">Low Tide Choir</span></span><span class="du">6:14</span></div>
+</div>
+</div>
+</div>
+</div></div>
+<p class="vnote">1760 × 1040 floating, centred on the focused monitor, scrim behind. Nav rail, content with room for 6 covers per row and full track tables, a right column with now playing and the queue always visible (NP2 fits here).</p>
+<p class="flaw"><b>Flaws:</b> it is a whole app window over your work: heavy for "skip this album"; not like any other Spectra panel; should then be a real Hyprland window (tiling, workspaces) rather than a layer, which is a different build.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>MU3 · Bottom drawer</b> · wide and short, out of the bottom edge like the launcher (051)</p>
+<div class="scr"><div class="full">
+<div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div>
+<div class="win" style="left:64px;top:16px;width:1220px;height:1408px"><span class="ms">terminal</span><b>kitty</b></div>
+<div class="win" style="left:1300px;top:16px;width:1244px;height:1408px"><span class="ms">code</span><b>editor</b></div>
+<div class="pan" style="position:absolute;left:340px;bottom:0;width:1880px;height:600px;border-radius:25px 25px 0 0;flex-direction:row;padding:16px;gap:24px;box-shadow:0 -20px 60px rgba(24,25,38,.7)">
+<i class="fil" style="left:-25px;bottom:0;background:radial-gradient(circle at 0 0,transparent 25px,#1e2030 25.5px)"></i><i class="fil" style="right:-25px;bottom:0;background:radial-gradient(circle at 100% 0,transparent 25px,#1e2030 25.5px)"></i>
+<div style="width:360px;display:flex;flex-direction:column;gap:12px;align-items:center">
+<i class="cv r17 a1" style="width:280px;height:280px"></i>
+<div style="text-align:center"><b style="font:500 15px Rubik;display:block">Lanterns in the Shallows</b><span style="font:400 13px Rubik;color:#a5adcb">Low Tide Choir</span></div>
+<div class="seek" style="width:100%"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span><span class="times"><span>1:49</span><span>4:47</span></span></div>
+<div class="ctl"><span class="ib q on"><span class="ms">shuffle</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri lg"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">queue_music</span></span></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="tabs" style="width:640px"><span class="on"><span class="ms">home</span>Home</span><span><span class="ms">album</span>Albums</span><span><span class="ms">person</span>Artists</span><span><span class="ms">queue_music</span>Playlists</span><span class="ic"><span class="ms">search</span></span></div>
+<div class="shelf"><div class="sh"><b>Recently played</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:160px"><i class="cv r17 a1" style="width:160px;height:160px"></i><b>Glass Harbour</b></div><div class="tile" style="width:160px"><i class="cv r17 a2" style="width:160px;height:160px"></i><b>Paper Satellites</b></div><div class="tile" style="width:160px"><i class="cv r17 a5" style="width:160px;height:160px"></i><b>Small Hours Radio</b></div><div class="tile" style="width:160px"><i class="cv r17 a9" style="width:160px;height:160px"></i><b>Concrete Bloom</b></div><div class="tile" style="width:160px"><i class="cv r17 a7" style="width:160px;height:160px"></i><b>Hollow Orchard</b></div><div class="tile" style="width:160px"><i class="cv r17 a12" style="width:160px;height:160px"></i><b>Afterimage</b></div><div class="tile" style="width:160px"><i class="cv r17 a4" style="width:160px;height:160px"></i><b>Velvet Arithmetic</b></div><div class="tile" style="width:160px"><i class="cv r17 a10" style="width:160px;height:160px"></i><b>Slow Weather</b></div>
+</div></div>
+<div class="shelf"><div class="sh"><b>Newest</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:160px"><i class="cv r17 a3" style="width:160px;height:160px"></i><b>Northbound Static</b></div><div class="tile" style="width:160px"><i class="cv r17 a8" style="width:160px;height:160px"></i><b>Lumen Drift</b></div><div class="tile" style="width:160px"><i class="cv r17 a11" style="width:160px;height:160px"></i><b>Copper Sun Motel</b></div><div class="tile" style="width:160px"><i class="cv r17 a6" style="width:160px;height:160px"></i><b>Kites Over Linz</b></div><div class="tile" style="width:160px"><i class="cv r17 a2" style="width:160px;height:160px"></i><b>Paper Satellites</b></div><div class="tile" style="width:160px"><i class="cv r17 a9" style="width:160px;height:160px"></i><b>Concrete Bloom</b></div><div class="tile" style="width:160px"><i class="cv r17 a5" style="width:160px;height:160px"></i><b>Small Hours Radio</b></div><div class="tile" style="width:160px"><i class="cv r17 a1" style="width:160px;height:160px"></i><b>Glass Harbour</b></div>
+</div></div>
+</div>
+</div>
+</div></div>
+<p class="vnote">1880 × 600 from the bottom edge, fillets into the edge; now playing on the left, shelves scroll sideways (8 covers in view). Great for browsing covers, a natural pair with the launcher.</p>
+<p class="flaw"><b>Flaws:</b> short: an album's track list or the queue gets ~420 px, so they need their own scrolling pane or a second level; collides with the launcher's default bottom place (LP1).</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>MU4 · Compact first</b> · a now-playing card, the library behind it (expands)</p>
+<div class="scr"><div class="full">
+<div class="sbar"><span class="ms">blur_on</span><div class="wsp"><i></i><i class="a"></i><i></i><i></i></div><span class="sp"></span><span class="ms">wifi</span><span class="ms">volume_up</span><span class="clk">13<br>40</span></div>
+<div class="win" style="left:64px;top:16px;width:1220px;height:1408px"><span class="ms">terminal</span><b>kitty</b></div>
+<div class="win" style="left:1300px;top:16px;width:1244px;height:1408px"><span class="ms">code</span><b>editor</b></div>
+<div style="position:absolute;right:16px;top:16px;width:560px;height:1100px;border:6px dashed rgba(238,212,159,.6);border-radius:25px;box-sizing:border-box"></div>
+<span class="tag" style="right:640px;top:620px;background:#eed49f"><span class="ms">unfold_more</span>expands into the library</span>
+<div class="pan" style="position:absolute;right:16px;top:16px;width:560px;border-radius:25px;padding:16px;gap:12px;box-shadow:0 20px 60px rgba(24,25,38,.7)">
+<div style="display:flex;gap:16px;align-items:center"><i class="cv r17 a1" style="width:120px;height:120px"></i>
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0"><b style="font:500 15px Rubik">Lanterns in the Shallows</b><span style="font:400 13px Rubik;color:#a5adcb">Low Tide Choir · Glass Harbour</span>
+<div class="ctl" style="justify-content:flex-start;gap:8px;margin-top:8px"><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">star</span></span><span class="gap"></span></div></div></div>
+<div class="seek"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span></div>
+<div style="display:flex;gap:8px"><span class="btn sm"><span class="ms">library_music</span>Library</span><span class="btn sm"><span class="ms">queue_music</span>Queue · 12</span><span class="btn sm"><span class="ms">search</span>Search</span></div>
+</div>
+</div></div>
+<p class="vnote">The shortcut opens a 560 px card with now playing (cover 120, controls, seek); Library, Queue and Search grow it downwards into MU1's tabs (dashed), Esc shrinks back. Fastest for "what's playing, skip".</p>
+<p class="flaw"><b>Flaws:</b> two steps to browse; doubles the media panel (042), which is already this card for any player; the growing animation and two sizes are more to build and to get right.</p>
+</div>
+
+</div>
+<p class="verdict"><b>Recommendation: MU1.</b> It is how Spectra already opens things (history, OSD, launcher drawers, fillets into the edge), keyboard-first, and the narrow column is the shape Symfonium itself has. MU2 is a different product (a real window); keep it as a later <code style="font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">[music] place = "window"</code> if ever. MU4's compact card is what the media panel already does, so it adds little.</p>
+</div>
+
+<!-- ============ 1b. MU1 DETAIL, REAL SIZE ============ -->
+<div class="desk">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 class="bt">MU1 in detail, real size: album page, track menu, queue sheet</h2><p class="bsub">Albums → Glass Harbour. The dashed line is the screen's right edge. Artists → artist page → its albums, Playlists → playlist page and Search reuse the same header, hero and track rows.</p></div>
+<div class="row" style="gap:48px">
+
+<div class="var">
+<p class="lab"><b>MU1 · album page</b> · hover on a track shows its menu (right-click or the ⋮)</p>
+<div class="edge"><i class="line"></i>
+<div class="pan drw shadow">
+<i class="fil ft"></i><i class="fil fb"></i>
+<div class="tabs"><span><span class="ms">home</span>Home</span><span class="on"><span class="ms">album</span>Albums</span><span><span class="ms">person</span>Artists</span><span><span class="ms">queue_music</span>Playlists</span><span class="ic"><span class="ms">search</span></span></div>
+<div class="hd"><span class="ib sm"><span class="ms">arrow_back</span></span><span class="crumb">Albums · Newest</span><span class="ib sm q"><span class="ms">more_vert</span></span></div>
+<div class="hero"><i class="cv r17 a1"></i><div class="tx"><span class="k">Album · 2025</span><h3>Glass Harbour</h3><span class="ar">Low Tide Choir</span><span class="mt">9 tracks · 43 min · played 14 times</span>
+<div class="acts"><span class="btn pri"><span class="ms">play_arrow</span>Play</span><span class="btn"><span class="ms">shuffle</span>Shuffle</span><span class="ib"><span class="ms" style="color:#eed49f">star</span></span><span class="ib"><span class="ms">playlist_add</span></span></div></div></div>
+<div class="body" style="gap:0">
+<div class="list">
+<div class="tr"><span class="no">1</span><span class="tx"><span class="tt">Undertow Bells</span></span><span class="du">3:58</span></div>
+<div class="tr cur"><span class="no ms">graphic_eq</span><span class="tx"><span class="tt">Lanterns in the Shallows</span></span><span class="ms star">star</span><span class="du">4:47</span></div>
+<div class="tr"><span class="no">3</span><span class="tx"><span class="tt">Salt on the Wires</span></span><span class="du">3:21</span></div>
+<div class="tr"><span class="no">4</span><span class="tx"><span class="tt">Ferryman's Waltz</span></span><span class="du">5:02</span></div>
+<div class="tr hov"><span class="no ms" style="color:#cad3f5">play_arrow</span><span class="tx"><span class="tt">Glass Harbour</span></span><span class="ms o">star</span><span class="ms" style="color:#cad3f5">more_vert</span><span class="du">6:14</span></div>
+<div class="tr"><span class="no">6</span><span class="tx"><span class="tt">Night Pilots</span></span><span class="du">3:40</span></div>
+<div class="tr"><span class="no">7</span><span class="tx"><span class="tt">Low Light Signal</span></span><span class="du">4:09</span></div>
+<div class="tr"><span class="no">8</span><span class="tx"><span class="tt">Driftwood Choir</span></span><span class="du">4:33</span></div>
+<div class="tr"><span class="no">9</span><span class="tx"><span class="tt">The Last Ferry</span></span><span class="du">7:01</span></div>
+</div>
+<div class="menu" style="right:8px;top:258px">
+<span class="h"><span class="ms">playlist_play</span>Play next</span>
+<span><span class="ms">add_to_queue</span>Add to queue</span>
+<span><span class="ms">playlist_add</span>Add to playlist…</span>
+<i></i>
+<span><span class="ms o">star</span>Star</span>
+<span><span class="ms">person</span>Go to artist</span>
+</div>
+</div>
+<div class="npb"><i class="cv a1"></i><span class="tx"><span class="tt">Lanterns in the Shallows</span><span class="st">Low Tide Choir</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">queue_music</span></span><i class="pg"><i></i></i></div>
+</div></div>
+<p class="vnote">Hero: cover 160, title (headline 17), artist (link to the artist page), Play, Shuffle, star, add to playlist. Rows 48 high: number (an equaliser glyph on the playing one), title, a star when starred, duration; hover swaps the number for play and shows star and ⋮. Enter plays from that track, Shift+Enter play next, Ctrl+Enter add to queue.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>MU1 · queue sheet</b> · out of the strip's queue button; drag to reorder</p>
+<div class="edge"><i class="line"></i>
+<div class="pan drw shadow">
+<i class="fil ft"></i><i class="fil fb"></i>
+<div class="tabs"><span><span class="ms">home</span>Home</span><span class="on"><span class="ms">album</span>Albums</span><span><span class="ms">person</span>Artists</span><span><span class="ms">queue_music</span>Playlists</span><span class="ic"><span class="ms">search</span></span></div>
+<div class="hd"><span class="ib sm"><span class="ms">arrow_back</span></span><span class="crumb">Albums · Newest</span></div>
+<div class="hero"><i class="cv r17 a1"></i><div class="tx"><span class="k">Album · 2025</span><h3>Glass Harbour</h3><span class="ar">Low Tide Choir</span></div></div>
+<i class="scrim"></i>
+<div class="sheet" style="top:120px">
+<i class="handle"></i>
+<div class="hd"><b>Queue</b><span class="cap2" style="margin-right:4px">12 up next · 51 min</span><span class="ib sm on"><span class="ms">shuffle</span></span><span class="ib sm"><span class="ms">repeat</span></span><span class="ib sm"><span class="ms">clear_all</span></span><span class="ib sm"><span class="ms">close</span></span></div>
+<div class="list">
+<div class="lh">Now playing</div>
+<div class="tr cur"><i class="cv a1"></i><span class="tx"><span class="tt">Lanterns in the Shallows</span><span class="st">Low Tide Choir · Glass Harbour</span></span><span class="du">1:49 / 4:47</span></div>
+<div class="lh">Up next <span>· from Glass Harbour</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><i class="cv a1"></i><span class="tx"><span class="tt">Salt on the Wires</span><span class="st">Low Tide Choir</span></span><span class="du">3:21</span></div>
+<div class="tr drag"><span class="ms" style="color:#cad3f5">drag_indicator</span><i class="cv a2"></i><span class="tx"><span class="tt">Orbit for Two</span><span class="st">Mira Calder · played next</span></span><span class="du">3:55</span></div>
+<i class="drop"></i>
+<div class="tr"><span class="ms">drag_indicator</span><i class="cv a1"></i><span class="tx"><span class="tt">Ferryman's Waltz</span><span class="st">Low Tide Choir</span></span><span class="du">5:02</span></div>
+<div class="tr hov"><span class="ms" style="color:#cad3f5">drag_indicator</span><i class="cv a1"></i><span class="tx"><span class="tt">Glass Harbour</span><span class="st">Low Tide Choir</span></span><span class="ms" style="color:#cad3f5">close</span><span class="du">6:14</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><i class="cv a1"></i><span class="tx"><span class="tt">Night Pilots</span><span class="st">Low Tide Choir</span></span><span class="du">3:40</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><i class="cv a1"></i><span class="tx"><span class="tt">Low Light Signal</span><span class="st">Low Tide Choir</span></span><span class="du">4:09</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><i class="cv a1"></i><span class="tx"><span class="tt">Driftwood Choir</span><span class="st">Low Tide Choir</span></span><span class="du">4:33</span></div>
+<div class="tr" style="opacity:.6"><span class="ms">drag_indicator</span><i class="cv a1"></i><span class="tx"><span class="tt">The Last Ferry</span><span class="st">Low Tide Choir</span></span><span class="du">7:01</span></div>
+</div>
+</div>
+</div></div>
+<p class="vnote">A sheet over the tab (scrim), up to 90 % high; handle or Esc closes. Shuffle and repeat (off, all, one) in its header with Clear; rows drag by the handle (or Alt+Up/Down), × removes, a click jumps there. "Play next" items land right under now playing.</p>
+</div>
+
+</div>
+</div>
+
+<!-- ============ 2. NOW PLAYING ============ -->
+<div class="desk">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 class="bt">2 · Now playing: NP1 to NP3</h2><p class="bsub">What a click on the now-playing strip opens. NP1 and NP3 at MU1's drawer size (560 × 880), NP2 at a wider size (it needs MU2 or a wider drawer).</p></div>
+<div class="row" style="gap:48px">
+
+<div class="var">
+<p class="lab"><b>NP1 · Big cover, controls below</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<div class="edge"><i class="line"></i>
+<div class="pan drw shadow" style="gap:16px">
+<i class="fil ft"></i><i class="fil fb"></i>
+<div class="hd"><span class="ib sm q"><span class="ms">expand_more</span></span><span class="crumb" style="text-align:center">Playing from <b style="color:#cad3f5;font-weight:500">Glass Harbour</b></span><span class="ib sm q"><span class="ms">more_vert</span></span></div>
+<div style="display:flex;justify-content:center;padding-top:8px"><i class="cv r25 a1" style="width:432px;height:432px;box-shadow:0 10px 30px rgba(24,25,38,.55)"></i></div>
+<div style="display:flex;align-items:center;gap:12px;padding:0 32px"><div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0"><b style="font:500 17px Rubik">Lanterns in the Shallows</b><span style="font:400 13px Rubik;color:#a5adcb"><span style="color:#8aadf4">Low Tide Choir</span> · Glass Harbour</span></div><span class="ib q"><span class="ms" style="color:#eed49f">star</span></span></div>
+<div class="seek" style="padding:0 32px"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span><span class="times"><span>1:49</span><span>4:47</span></span></div>
+<div class="ctl"><span class="ib q on"><span class="ms">shuffle</span></span><span class="ib"><span class="ms">skip_previous</span></span><span class="ib pri lg"><span class="ms">pause</span></span><span class="ib"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">repeat</span></span></div>
+<div class="vol" style="padding:0 32px"><span class="ms">volume_down</span><span class="trk"><i></i><b style="width:64%"></b><em style="left:64%"></em></span><span class="ms">volume_up</span></div>
+<div class="gap"></div>
+<div class="npb" style="background:#24273a;height:56px"><i class="cv a1" style="width:40px;height:40px"></i><span class="tx"><span class="st" style="font-size:11px;color:#6e738d">Up next</span><span class="tt">Salt on the Wires</span></span><span class="btn sm"><span class="ms">queue_music</span>Queue · 12</span></div>
+</div></div>
+<p class="vnote">Cover 432, title, artist (link) and album, star; seek with times, the five controls (shuffle and repeat lit when on), the player's own volume (mpv, not the system's). Up next and the queue button at the bottom. Same order as the media panel (042), just bigger.</p>
+<p class="flaw"><b>Flaws:</b> the queue is one more click (the sheet); lyrics (phase 2) would need a toggle on the cover.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>NP3 · Cover-tinted, minimal</b> · colours taken from the cover</p>
+<div class="edge"><i class="line"></i>
+<div class="pan drw shadow" style="gap:16px;background:radial-gradient(circle at 70% 18%,rgba(145,215,227,.35),transparent 50%),radial-gradient(circle at 20% 80%,rgba(139,213,202,.22),transparent 55%),linear-gradient(170deg,#3d4f78,#2a3452 50%,#1e2030);align-items:center">
+<i class="fil ft" style="background:radial-gradient(circle at 0 0,transparent 25px,#3d4f78 25.5px)"></i><i class="fil fb"></i>
+<div class="hd" style="width:100%"><span class="ib sm q"><span class="ms" style="color:#cad3f5">expand_more</span></span><span class="crumb"></span><span class="ib sm q"><span class="ms" style="color:#cad3f5">more_vert</span></span></div>
+<div class="gap"></div>
+<i class="cv r25 a1" style="width:336px;height:336px;box-shadow:0 20px 50px rgba(24,25,38,.6)"></i>
+<div style="text-align:center;display:flex;flex-direction:column;gap:4px;margin-top:16px"><b style="font:500 17px Rubik">Lanterns in the Shallows</b><span style="font:400 13px Rubik;color:#cad3f5;opacity:.75">Low Tide Choir</span></div>
+<div class="seek" style="width:336px"><span class="trk" style="height:8px"><i style="top:3px;height:2px;background:rgba(202,211,245,.25)"></i><b style="top:3px;height:2px;width:38%;background:#cad3f5"></b></span><span class="times" style="color:rgba(202,211,245,.6)"><span>1:49</span><span>−2:58</span></span></div>
+<div class="ctl" style="gap:24px"><span class="ms" style="font-size:24px;color:#cad3f5">skip_previous</span><span class="ms" style="font-size:40px;color:#cad3f5">pause_circle</span><span class="ms" style="font-size:24px;color:#cad3f5">skip_next</span></div>
+<div class="gap"></div>
+<div style="display:flex;gap:16px"><span class="ms" style="font-size:20px;color:#91d7e3">shuffle</span><span class="ms" style="font-size:20px;color:rgba(202,211,245,.5)">repeat</span><span class="ms" style="font-size:20px;color:#eed49f">star</span><span class="ms" style="font-size:20px;color:rgba(202,211,245,.5)">queue_music</span></div>
+</div></div>
+<p class="vnote">The surface takes a dark wash of the cover's two main colours; controls are bare glyphs, thin seek, volume by scrolling on the cover. Calm and most "album art" of the three.</p>
+<p class="flaw"><b>Flaws:</b> breaks "Theme colour roles only": colours come from each cover (needs extraction and a contrast floor); some covers give mud or clash with the scheme; the fillets and strip change colour per track.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>NP2 · Cover left, queue / lyrics right</b> · two columns, 900 × 600</p>
+<div class="pan shadow" style="width:900px;height:600px;border-radius:25px;flex-direction:row;padding:16px;gap:16px">
+<div style="width:380px;display:flex;flex-direction:column;gap:12px;flex:none">
+<i class="cv r17 a1" style="width:380px;height:380px"></i>
+<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font:500 17px Rubik">Lanterns in the Shallows</b><span style="font:400 13px Rubik;color:#a5adcb"><span style="color:#8aadf4">Low Tide Choir</span> · Glass Harbour</span></div><span class="ib q"><span class="ms" style="color:#eed49f">star</span></span></div>
+<div class="seek"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span><span class="times"><span>1:49</span><span>4:47</span></span></div>
+<div class="ctl" style="gap:8px"><span class="ib q on"><span class="ms">shuffle</span></span><span class="ib"><span class="ms">skip_previous</span></span><span class="ib pri lg"><span class="ms">pause</span></span><span class="ib"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">repeat</span></span><span class="gap"></span><span class="ms" style="font-size:20px;color:#a5adcb">volume_up</span><span class="trk" style="width:64px"><i></i><b style="width:64%"></b></span></div>
+</div>
+<div style="flex:1;background:#24273a;border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden">
+<div class="tabs"><span class="on"><span class="ms">queue_music</span>Up next</span><span><span class="ms">lyrics</span>Lyrics</span><span><span class="ms">album</span>Album</span></div>
+<div class="list">
+<div class="tr cur"><span class="no ms">graphic_eq</span><span class="tx"><span class="tt">Lanterns in the Shallows</span><span class="st">Low Tide Choir</span></span><span class="du">4:47</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><span class="tx"><span class="tt">Salt on the Wires</span><span class="st">Low Tide Choir</span></span><span class="du">3:21</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><span class="tx"><span class="tt">Orbit for Two</span><span class="st">Mira Calder</span></span><span class="du">3:55</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><span class="tx"><span class="tt">Ferryman's Waltz</span><span class="st">Low Tide Choir</span></span><span class="du">5:02</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><span class="tx"><span class="tt">Glass Harbour</span><span class="st">Low Tide Choir</span></span><span class="du">6:14</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><span class="tx"><span class="tt">Night Pilots</span><span class="st">Low Tide Choir</span></span><span class="du">3:40</span></div>
+<div class="tr"><span class="ms">drag_indicator</span><span class="tx"><span class="tt">Low Light Signal</span><span class="st">Low Tide Choir</span></span><span class="du">4:09</span></div>
+<div class="tr" style="opacity:.6"><span class="ms">drag_indicator</span><span class="tx"><span class="tt">Driftwood Choir</span><span class="st">Low Tide Choir</span></span><span class="du">4:33</span></div>
+</div>
+</div>
+</div>
+<p class="vnote">Now playing and the queue side by side, a tab for lyrics (phase 2) and the album. Nothing hidden behind a click; the best use of a wide space (MU2, or MU1 widened while now playing is open).</p>
+<p class="flaw"><b>Flaws:</b> does not fit the 560 px drawer; in MU1 it would need the drawer to grow to 900 px for this view only.</p>
+</div>
+
+</div>
+<p class="verdict"><b>Recommendation: NP1</b> for MU1 (fits the column, Theme roles only, same order as the media panel). NP3's tint as a later option (<code style="font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">[music] now_playing = "tinted"</code>) once there is colour extraction; NP2 belongs with MU2.</p>
+</div>
+
+<!-- ============ 3. MINI PLAYER ============ -->
+<div class="desk">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 class="bt">3 · Mini player while the panel is closed: MP1 to MP3</h2><p class="bsub">Real size. The bar is the filled one (48 px, left edge). All three keep working with the media keys and the OSD through MPRIS (072).</p></div>
+<div class="row" style="gap:48px">
+
+<div class="var">
+<p class="lab"><b>MP1 · Bar entry</b> · cover thumb with a progress ring; hover: a popout</p>
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="cap2">playing</span>
+<div style="width:48px;height:200px;background:#1e2030;border-radius:0 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<span class="ms" style="font-size:20px;color:#a5adcb">wifi</span>
+<span style="width:32px;height:32px;border-radius:1000px;background:conic-gradient(#8aadf4 0 38%,#494d64 38%);display:flex;align-items:center;justify-content:center"><i class="cv a1" style="width:26px;height:26px;border-radius:1000px"></i></span>
+<span class="ms" style="font-size:20px;color:#8aadf4">volume_up</span>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="cap2">paused</span>
+<div style="width:48px;height:200px;background:#1e2030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<span class="ms" style="font-size:20px;color:#a5adcb">wifi</span>
+<span style="width:32px;height:32px;border-radius:1000px;background:conic-gradient(#6e738d 0 38%,#494d64 38%);display:flex;align-items:center;justify-content:center;position:relative"><i class="cv a1" style="width:26px;height:26px;border-radius:1000px;opacity:.45"></i><span class="ms" style="position:absolute;font-size:16px;color:#cad3f5">pause</span></span>
+<span class="ms" style="font-size:20px;color:#8aadf4">volume_up</span>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="cap2">hover</span>
+<div style="display:flex;align-items:center;position:relative">
+<div style="width:48px;height:200px;background:#1e2030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<span class="ms" style="font-size:20px;color:#a5adcb">wifi</span>
+<span style="width:32px;height:32px;border-radius:1000px;background:conic-gradient(#8aadf4 0 38%,#494d64 38%);display:flex;align-items:center;justify-content:center;position:relative"><i class="cv a1" style="width:26px;height:26px;border-radius:1000px;opacity:.45"></i><span class="ms" style="position:absolute;font-size:16px;color:#cad3f5">pause</span></span>
+<span class="ms" style="font-size:20px;color:#8aadf4">volume_up</span>
+</div>
+<div class="pan" style="width:320px;border-radius:0 25px 25px 0;padding:16px;gap:12px;position:relative">
+<i class="fil" style="left:0;top:-25px;background:radial-gradient(circle at 100% 0,transparent 25px,#1e2030 25.5px)"></i><i class="fil" style="left:0;bottom:-25px;background:radial-gradient(circle at 100% 100%,transparent 25px,#1e2030 25.5px)"></i>
+<div style="display:flex;gap:12px;align-items:center"><i class="cv a1" style="width:56px;height:56px"></i><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font:500 13px Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lanterns in the Shallows</b><span style="font:400 12px Rubik;color:#a5adcb">Low Tide Choir</span></div></div>
+<div class="seek"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span></div>
+<div class="ctl" style="gap:8px"><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms" style="color:#eed49f">star</span></span><span class="ib q"><span class="ms">open_in_full</span></span></div>
+</div>
+</div></div>
+</div>
+<p class="vnote">A 32 px disc (control.sm) with the cover inside a 2 px progress ring, like the audio ring (AU2). Click: play/pause, middle-click: next, right-click or the expand button: the music panel. Hover opens a popout out of the bar (065) with title, seek and controls. "music" in [bar] entries; hidden when nothing plays from the player.</p>
+<p class="flaw"><b>Flaws:</b> a 26 px cover is barely readable; one more thing in a busy bar; titles in a hover popout show while sharing unless hidden like the media widget.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>MP2 · Docked section</b> · a section in a 068 dock column</p>
+<div class="edge"><i class="line"></i>
+<div class="pan" style="width:420px;border-radius:25px 0 0 25px;padding:12px;gap:12px;box-shadow:0 10px 30px rgba(24,25,38,.55)">
+<i class="fil ft"></i><i class="fil fb"></i>
+<div style="display:flex;flex-direction:column;gap:8px;padding:4px">
+<div style="display:flex;align-items:baseline;gap:8px"><b style="font:500 15px Rubik">Today</b><span style="font:400 11px Rubik;color:#6e738d">Fri 20</span></div>
+<div style="display:flex;align-items:center;gap:10px;height:28px;font:400 13px Rubik"><i style="width:8px;height:8px;border-radius:9px;background:#a6da95;display:block"></i><span style="width:38px;color:#a5adcb;font-size:12px">14:00</span>Dentist</div>
+<div style="display:flex;align-items:center;gap:10px;height:28px;font:400 13px Rubik"><i style="width:8px;height:8px;border-radius:9px;background:#f5a97f;display:block"></i><span style="width:38px;color:#a5adcb;font-size:12px">16:00</span>Design review</div>
+</div>
+<i style="height:1px;background:#363a4f;display:block;margin:0 4px"></i>
+<div style="display:flex;flex-direction:column;gap:12px;padding:4px">
+<div style="display:flex;gap:12px;align-items:center"><i class="cv r17 a1" style="width:76px;height:76px"></i><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:500 11px Rubik;color:#6e738d;display:flex;align-items:center;gap:4px"><span class="ms" style="font-size:14px;color:#8aadf4">graphic_eq</span>Music</span><b style="font:500 15px Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lanterns in the Shallows</b><span style="font:400 12px Rubik;color:#a5adcb">Low Tide Choir · Glass Harbour</span></div><span class="ib q sm"><span class="ms" style="color:#eed49f">star</span></span></div>
+<div class="seek"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span><span class="times"><span>1:49</span><span>4:47</span></span></div>
+<div class="ctl" style="justify-content:space-between"><span class="ib q"><span class="ms" style="color:#8aadf4">shuffle</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">queue_music</span></span></div>
+<div class="npb" style="background:#24273a;height:48px;padding:4px 8px"><span class="tx"><span class="st" style="font-size:11px;color:#6e738d">Up next</span><span class="tt" style="font-weight:400">Salt on the Wires</span></span><span class="ms" style="font-size:20px;color:#a5adcb">chevron_right</span></div>
+</div>
+</div></div>
+<p class="vnote">[music.widget] place = "dock" like calendar, weather and media (068): cover 76 (mediaCoverWidget), title, seek, controls, up next; a click on it opens the panel. Shown above, under a calendar section, with the SEP1 hairline.</p>
+<p class="flaw"><b>Flaws:</b> overlaps the media widget (042) when both are on: two controls for the same track (the media widget would have to step aside for the own player); it is a phase-4 item in 072.</p>
+</div>
+
+<div class="var" style="min-width:420px">
+<p class="lab"><b>MP3 · None</b> · the existing media widget and panel (042) control it<span class="rec"><span class="ms">thumb_up</span>recommended for phase 1</span></p>
+<div class="pan" style="width:380px;border-radius:25px;padding:16px;gap:12px;box-shadow:0 10px 30px rgba(24,25,38,.55)">
+<div style="display:flex;gap:12px;align-items:center"><i class="cv r17 a1" style="width:76px;height:76px"></i><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:500 11px Rubik;color:#6e738d">Spectra</span><b style="font:500 15px Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lanterns in the Shallows</b><span style="font:400 12px Rubik;color:#a5adcb">Low Tide Choir</span></div></div>
+<div class="seek"><span class="trk"><i></i><b style="width:38%"></b><em style="left:38%"></em></span></div>
+<div class="ctl" style="gap:8px"><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span></div>
+</div>
+<p class="vnote">No new piece: the daemon's player is on MPRIS as "Spectra", so the media widget, the media panel (<code style="font:400 11px ui-monospace,monospace;color:#cad3f5">spectra:media</code>), the media keys and the OSD show and control it like any player. Star, queue and browsing stay in the music panel.</p>
+<p class="flaw"><b>Flaws:</b> no star or queue outside the panel; the media widget's "which player" rule (latest active) decides if Firefox steals it.</p>
+</div>
+
+</div>
+<p class="verdict"><b>Recommendation: MP3 for phase 1</b> (zero new UI, already consistent), then <b>MP1</b> as the first add-on ("music" bar entry, off by default). MP2 only if the media widget learns to step aside for the own player.</p>
+</div>
+
+<!-- ============ 4. HOME ============ -->
+<div class="desk">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 class="bt">4 · Home tab: H1 shelves, H2 grid</h2><p class="bsub">The first tab in MU1, real size. The lists come straight from Subsonic's getAlbumList2 (recent, newest, starred, random, frequent).</p></div>
+<div class="row" style="gap:48px">
+
+<div class="var">
+<p class="lab"><b>H1 · Shelves</b> · one row per list, scrolling sideways<span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<div class="edge"><i class="line"></i>
+<div class="pan drw shadow">
+<i class="fil ft"></i><i class="fil fb"></i>
+<div class="tabs"><span class="on"><span class="ms">home</span>Home</span><span><span class="ms">album</span>Albums</span><span><span class="ms">person</span>Artists</span><span><span class="ms">queue_music</span>Playlists</span><span class="ic"><span class="ms">search</span></span></div>
+<div class="body" style="gap:20px">
+<div class="shelf"><div class="sh"><b>Recently played</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:128px"><span class="cv r17 a1" style="width:128px;height:128px"><span class="play"><span class="ms">play_arrow</span></span></span><b>Glass Harbour</b><span>Low Tide Choir</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a2" style="width:128px;height:128px"></i><b>Paper Satellites</b><span>Mira Calder</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a5" style="width:128px;height:128px"></i><b>Small Hours Radio</b><span>Otis Varga Trio</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a9" style="width:128px;height:128px"></i><b>Concrete Bloom</b><span>Pale Cartographers</span></div>
+</div></div>
+<div class="shelf"><div class="sh"><b>Newest</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:128px"><i class="cv r17 a3" style="width:128px;height:128px"></i><b>Northbound Static</b><span>The Quiet Engines</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a8" style="width:128px;height:128px"></i><b>Lumen Drift</b><span>Northern Arc</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a11" style="width:128px;height:128px"></i><b>Copper Sun Motel</b><span>The Dunewalkers</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a6" style="width:128px;height:128px"></i><b>Kites Over Linz</b><span>Fennel Lake</span></div>
+</div></div>
+<div class="shelf"><div class="sh"><b>Starred</b><span>All<span class="ms">chevron_right</span></span></div><div class="strip">
+<div class="tile" style="width:128px"><i class="cv r17 a7" style="width:128px;height:128px"></i><b>Hollow Orchard</b><span>Saskia Ren</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a12" style="width:128px;height:128px"></i><b>Afterimage</b><span>Kalle Brandt</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a4" style="width:128px;height:128px"></i><b>Velvet Arithmetic</b><span>Juno &amp; the Fathoms</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a10" style="width:128px;height:128px"></i><b>Slow Weather</b><span>Ida Morrow</span></div>
+</div></div>
+<div class="shelf"><div class="sh"><b>Random</b><span><span class="ms">refresh</span>New picks</span></div><div class="strip">
+<div class="tile" style="width:128px"><i class="cv r17 a10" style="width:128px;height:128px"></i><b>Slow Weather</b><span>Ida Morrow</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a3" style="width:128px;height:128px"></i><b>Northbound Static</b><span>The Quiet Engines</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a7" style="width:128px;height:128px"></i><b>Hollow Orchard</b><span>Saskia Ren</span></div>
+<div class="tile" style="width:128px"><i class="cv r17 a2" style="width:128px;height:128px"></i><b>Paper Satellites</b><span>Mira Calder</span></div>
+</div></div>
+<i class="fade"></i>
+</div>
+<div class="npb"><i class="cv a1"></i><span class="tx"><span class="tt">Lanterns in the Shallows</span><span class="st">Low Tide Choir</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">queue_music</span></span><i class="pg"><i></i></i></div>
+</div></div>
+<p class="vnote">Recently played, Newest, Starred, Random (with "New picks"); covers 128, 3½ in view so the row reads as scrollable; hover shows a play button on the cover. "All" opens the Albums tab with that sort. Shelves and their order a config list (<code style="font:400 11px ui-monospace,monospace;color:#cad3f5">[music] home = ["recent", "newest", "starred", "random"]</code>; "frequent" too).</p>
+<p class="flaw"><b>Flaws:</b> sideways scrolling needs Shift+wheel or arrow keys; only ~3 shelves fit, the fourth is below the fold.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>H2 · Grid</b> · one list at a time, chips pick it</p>
+<div class="edge"><i class="line"></i>
+<div class="pan drw shadow">
+<i class="fil ft"></i><i class="fil fb"></i>
+<div class="tabs"><span class="on"><span class="ms">home</span>Home</span><span><span class="ms">album</span>Albums</span><span><span class="ms">person</span>Artists</span><span><span class="ms">queue_music</span>Playlists</span><span class="ic"><span class="ms">search</span></span></div>
+<div class="chips"><span class="chip on"><span class="ms">history</span>Recently played</span><span class="chip">Newest</span><span class="chip"><span class="ms">star</span>Starred</span><span class="chip"><span class="ms">casino</span>Random</span></div>
+<div class="body">
+<div class="grid3">
+<div class="tile"><i class="cv r17 a1" style="width:100%;aspect-ratio:1"></i><b>Glass Harbour</b><span>Low Tide Choir</span></div>
+<div class="tile"><i class="cv r17 a2" style="width:100%;aspect-ratio:1"></i><b>Paper Satellites</b><span>Mira Calder</span></div>
+<div class="tile"><i class="cv r17 a5" style="width:100%;aspect-ratio:1"></i><b>Small Hours Radio</b><span>Otis Varga Trio</span></div>
+<div class="tile"><i class="cv r17 a9" style="width:100%;aspect-ratio:1"></i><b>Concrete Bloom</b><span>Pale Cartographers</span></div>
+<div class="tile"><i class="cv r17 a7" style="width:100%;aspect-ratio:1"></i><b>Hollow Orchard</b><span>Saskia Ren</span></div>
+<div class="tile"><i class="cv r17 a12" style="width:100%;aspect-ratio:1"></i><b>Afterimage</b><span>Kalle Brandt</span></div>
+<div class="tile"><i class="cv r17 a4" style="width:100%;aspect-ratio:1"></i><b>Velvet Arithmetic</b><span>Juno &amp; the Fathoms</span></div>
+<div class="tile"><i class="cv r17 a10" style="width:100%;aspect-ratio:1"></i><b>Slow Weather</b><span>Ida Morrow</span></div>
+<div class="tile"><i class="cv r17 a3" style="width:100%;aspect-ratio:1"></i><b>Northbound Static</b><span>The Quiet Engines</span></div>
+<div class="tile"><i class="cv r17 a8" style="width:100%;aspect-ratio:1"></i><b>Lumen Drift</b><span>Northern Arc</span></div>
+<div class="tile"><i class="cv r17 a11" style="width:100%;aspect-ratio:1"></i><b>Copper Sun Motel</b><span>The Dunewalkers</span></div>
+<div class="tile"><i class="cv r17 a6" style="width:100%;aspect-ratio:1"></i><b>Kites Over Linz</b><span>Fennel Lake</span></div>
+</div>
+<i class="fade"></i>
+</div>
+<div class="npb"><i class="cv a1"></i><span class="tx"><span class="tt">Lanterns in the Shallows</span><span class="st">Low Tide Choir</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="ib pri"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">queue_music</span></span><i class="pg"><i></i></i></div>
+</div></div>
+<p class="vnote">Chips pick one list, a 3-column grid of 164 px covers scrolls down; arrow keys move in the grid. More covers of one list in view, plain vertical scroll.</p>
+<p class="flaw"><b>Flaws:</b> nearly the Albums tab again (that has the same sorts plus Most played and A–Z); one list at a time hides the others behind a click.</p>
+</div>
+
+</div>
+<p class="verdict"><b>Recommendation: H1.</b> Home is the "what now" page: several lists at a glance is its whole point, and it keeps the Albums tab (grid + all six sorts, H2's layout) distinct. H2 stays as <code style="font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">[music] home_look = "grid"</code>.</p>
+</div>
+
+<p style="margin:0;font-size:13px;line-height:1.5;color:#a5adcb"><b style="color:#cad3f5;font-weight:500">Recommended set: MU1 + NP1 + MP3 (then MP1) + H1.</b> One right-edge drawer in the family of history, OSD and launcher; Theme roles only; nothing new outside the panel in phase 1 because MPRIS already feeds the media widget, panel, keys and OSD. While sharing ([music.modes] sharing = "hidden"): titles and covers in the panel become placeholders, like the media widget. Open: the drawer width (560 here; 640 would give four covers per shelf row) and whether the right edge is shared with the history drawer (one closes the other) or music goes left, next to the bar.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7280}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'MU1', title: 'Edge drawer', recommended: true, note: '560 x 880 drawer joined to the right edge like the history drawer (061); tabs Home/Albums/Artists/Playlists/Search, now-playing strip at the bottom, queue as a sheet. Trade-off: 528 px content (3 covers per row); shares the right edge with history and a right dock.' },
+  { id: 'MU2', title: 'Floating window', note: '1760 x 1040 two panes (nav rail + content) plus a now playing / queue column. Trade-off: a whole app over your work; would rather be a real Hyprland window.' },
+  { id: 'MU3', title: 'Bottom drawer', note: '1880 x 600 out of the bottom edge like the launcher, horizontal album shelves, now playing on the left. Trade-off: short; track lists and the queue get ~420 px; collides with the launcher (LP1).' },
+  { id: 'MU4', title: 'Compact first', note: '560 px now-playing card that grows into the library. Trade-off: two steps to browse; doubles the media panel (042).' },
+  { id: 'NP1', title: 'Big cover, controls below', recommended: true, note: 'Cover 432, title/artist/album, star, seek, five controls, player volume, up next + queue button. Trade-off: the queue is one more click.' },
+  { id: 'NP2', title: 'Cover left, queue/lyrics right', note: '900 x 600 two columns, tabs Up next / Lyrics / Album. Trade-off: does not fit the 560 px drawer; belongs with MU2.' },
+  { id: 'NP3', title: 'Cover-tinted, minimal', note: 'Surface washed in the cover colours, bare glyph controls, thin seek. Trade-off: breaks Theme roles only; needs colour extraction and a contrast floor.' },
+  { id: 'MP1', title: 'Bar entry', note: '32 px cover disc in a progress ring (like AU2); click play/pause, hover popout with title, seek, controls. Trade-off: tiny cover; one more bar entry.' },
+  { id: 'MP2', title: 'Docked section', note: 'A 068 dock section: cover 76, title, seek, controls, up next. Trade-off: two controls for one track next to the media widget; phase 4.' },
+  { id: 'MP3', title: 'None', recommended: true, note: 'Phase 1: the media widget/panel (042), media keys and OSD control the player over MPRIS. Trade-off: no star/queue outside the panel.' },
+  { id: 'H1', title: 'Shelves', recommended: true, note: 'Recently played, Newest, Starred, Random as sideways rows of 128 px covers; All opens Albums with that sort. Trade-off: sideways scrolling; ~3 shelves above the fold.' },
+  { id: 'H2', title: 'Grid', note: 'Chips pick one list, 3-column grid of 164 px covers. Trade-off: nearly the Albums tab again.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# The NixOS module: each piece sets only its own options; the app parts evaluate alone.
+t: let
+    inherit (t) lib nixosWith nixosOf appNixos;
+    nxNone = nixosWith {};
+    nxAll = nixosWith {
+        users = ["me"];
+        recording.enable = true;
+        brightness.enable = true;
+        vault.passkeys.enable = true;
+    };
+    nxAutofill = nixosWith {vault.autofill.enable = true;};
+    portalWithYours = nixosOf t.nixos [
+        {
+            programs.spectra.theming.portal.enable = true;
+            xdg.portal.config.hyprland.default = ["hyprland" "gtk"];
+        }
+    ];
+    # The apps' system parts alone (nixosModules.spectra-vault, spectra-theming).
+    vaultAlone = nixosOf (appNixos "vault") [
+        {
+            programs.spectra = {
+                users = ["me"];
+                vault.autofill.enable = true;
+                vault.passkeys.enable = true;
+            };
+        }
+    ];
+    themingAlone = nixosOf (appNixos "theming") [{programs.spectra.theming.portal.enable = true;}];
+in
+    assert lib.assertMsg (!nxNone.services.gnome.at-spi2-core.enable && nxNone.environment.sessionVariables == {}) "nixos: no accessibility by default";
+    assert lib.assertMsg (nxAutofill.environment.sessionVariables == {GNOME_ACCESSIBILITY = "1";} && nxAutofill.services.gnome.at-spi2-core.enable) "nixos autofill: at-spi2-core, GNOME_ACCESSIBILITY";
+    assert lib.assertMsg (!nxNone.programs.gpu-screen-recorder.enable && !nxNone.hardware.i2c.enable && nxNone.boot.kernelModules == []) "nixos: nothing by default";
+    assert lib.assertMsg (nxAll.programs.gpu-screen-recorder.enable && nxAll.hardware.i2c.enable && nxAll.users.groups.i2c.members == ["me"] && nxAll.users.users == {} && nxAll.services.spectra-vault-fido.enable && nxAll.users.groups.spectra-fido.members == ["me"] && nxAll.boot.kernelModules == ["uhid"] && nxAll.systemd.services ? spectra-vault-fido) "nixos: recording, brightness, passkeys";
+    assert lib.assertMsg (!nxNone.services.spectra-vault-fido.enable && !(nxNone.systemd.services ? spectra-vault-fido)) "nixos: no passkey helper by default";
+    assert lib.assertMsg (portalWithYours.xdg.portal.config.hyprland."org.freedesktop.impl.portal.Settings" == ["spectra" "gtk"] && portalWithYours.xdg.portal.config.hyprland.default == ["hyprland" "gtk"] && lib.length portalWithYours.xdg.portal.extraPortals == 1) "nixos: spectra first for Settings, your backends after";
+    assert lib.assertMsg (nxNone.xdg.portal.extraPortals == [] && nxNone.xdg.portal.config == {}) "nixos: no portal by default";
+    assert lib.assertMsg (vaultAlone.services.gnome.at-spi2-core.enable && vaultAlone.systemd.services ? spectra-vault-fido && vaultAlone.users.groups.spectra-fido.members == ["me"] && !(vaultAlone.programs.spectra ? recording)) "nixos: the vault's part alone";
+    assert lib.assertMsg (lib.length themingAlone.xdg.portal.extraPortals == 1 && !(themingAlone.programs.spectra ? vault)) "nixos: theming's part alone"; ""

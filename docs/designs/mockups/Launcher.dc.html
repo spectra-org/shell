@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launcher results L1 to L4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+input{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 600px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- L1 list -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">L1 · List</span><span style="font-size: 12px; color: #c6c5d1">Icon, name, description; selected row tinted. Today's layout.</span></div>
+    <section aria-label="L1" style="background: #1f1f23; border-radius: 25px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1; margin-bottom: 4px"><span class="ms" style="font-size: 20px">search</span><input aria-label="L1 search" value="fi" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif"></label>
+      <sc-for list="{{apps}}" as="a" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 12px; border-radius: 17px; background: {{a.rowBg}}">
+          <span style="width: 32px; height: 32px; border-radius: 9px; background: {{a.col}}; color: #1e2030; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 19px">{{a.sym}}</span></span>
+          <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 14px; font-weight: 500">{{a.name}}</span><span style="font-size: 12px; color: #c6c5d1">{{a.sub}}</span></div>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <!-- L2 grid -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">L2 · Icon grid</span><span style="font-size: 12px; color: #c6c5d1">Big icons in a grid, names under them. Arrow keys move in 2D.</span></div>
+    <section aria-label="L2" style="background: #1f1f23; border-radius: 25px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1"><span class="ms" style="font-size: 20px">search</span><input aria-label="L2 search" value="fi" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif"></label>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{gridApps}}" as="a" hint-placeholder-count="9">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 17px; background: {{a.rowBg}}">
+            <span style="width: 44px; height: 44px; border-radius: 13px; background: {{a.col}}; color: #1e2030; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 24px">{{a.sym}}</span></span>
+            <span style="font-size: 12px; text-align: center">{{a.name}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <!-- L3 sections -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">L3 · Sections</span><span style="font-size: 12px; color: #c6c5d1">Results grouped: most used first, then all matches, then a calculator line.</span></div>
+    <section aria-label="L3" style="background: #1f1f23; border-radius: 25px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1; margin-bottom: 4px"><span class="ms" style="font-size: 20px">search</span><input aria-label="L3 search" value="fi" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif"></label>
+      <span style="font-size: 11px; color: #90909a; padding: 4px 12px 0; letter-spacing: 0.5px">MOST USED</span>
+      <div style="display: flex; gap: 6px; padding: 0 6px">
+        <sc-for list="{{top}}" as="a" hint-placeholder-count="3">
+          <div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px; border-radius: 17px; background: {{a.rowBg}}">
+            <span style="width: 36px; height: 36px; border-radius: 11px; background: {{a.col}}; color: #1e2030; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 20px">{{a.sym}}</span></span>
+            <span style="font-size: 11px">{{a.name}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 11px; color: #90909a; padding: 6px 12px 0; letter-spacing: 0.5px">APPS</span>
+      <sc-for list="{{rest}}" as="a" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 14px">
+          <span style="width: 26px; height: 26px; border-radius: 8px; background: {{a.col}}; color: #1e2030; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 16px">{{a.sym}}</span></span>
+          <span style="font-size: 13px">{{a.name}}</span>
+        </div>
+      </sc-for>
+      <div style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; margin-top: 2px; border-radius: 14px; background: #2a2a2e; color: #c6c5d1"><span class="ms" style="font-size: 18px">calculate</span><span style="font-size: 13px">No calculation for "fi"</span></div>
+    </section>
+  </div>
+
+  <!-- L4 compact with key hints -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">L4 · Compact, keyboard</span><span style="font-size: 12px; color: #c6c5d1">Dense one-line rows, matched letters in accent, Alt+number shortcuts on the right.</span></div>
+    <section aria-label="L4" style="background: #1f1f23; border-radius: 17px; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; background: #2a2a2e; color: #c6c5d1; margin-bottom: 4px"><span class="ms" style="font-size: 19px">search</span><input aria-label="L4 search" value="fi" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 14px Rubik, sans-serif"><span style="font-size: 11px; color: #90909a">6</span></label>
+      <sc-for list="{{compact}}" as="a" hint-placeholder-count="6">
+        <div style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 10px; background: {{a.rowBg}}">
+          <span style="width: 20px; height: 20px; border-radius: 6px; background: {{a.col}}; color: #1e2030; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 13px">{{a.sym}}</span></span>
+          <span style="font-size: 13px; flex-grow: 1"><span style="color: #bac3ff; font-weight: 600">{{a.hit}}</span>{{a.tail}}</span>
+          <span style="font-size: 10px; color: #90909a; padding: 1px 5px; border-radius: 4px; border: 1px solid #46464f">{{a.key}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const all = [
+      { name: 'Firefox', sub: 'Web browser', sym: 'language', col: '#f5a97f' },
+      { name: 'Files', sub: 'Nautilus', sym: 'folder', col: '#8aadf4' },
+      { name: 'Fractal', sub: 'Matrix chat', sym: 'forum', col: '#c6a0f6' },
+      { name: 'Figma', sub: 'Design', sym: 'draw', col: '#ed8796' },
+      { name: 'FileZilla', sub: 'FTP client', sym: 'swap_vert', col: '#a6da95' },
+      { name: 'Font Viewer', sub: 'Fonts', sym: 'text_fields', col: '#8bd5ca' },
+    ];
+    const sel = (list) => list.map((a, i) => ({ ...a, rowBg: i === 0 ? '#42455c' : 'transparent' }));
+    const apps = sel(all.slice(0, 5));
+    const gridApps = sel([...all, { name: 'Firewall', sym: 'shield', col: '#eed49f' }, { name: 'Fish', sym: 'terminal', col: '#a6da95' }, { name: 'Flatseal', sym: 'lock', col: '#7dc4e4' }]);
+    const top = sel(all.slice(0, 3));
+    const rest = all.slice(3, 5);
+    const compact = sel(all).map((a, i) => ({ ...a, hit: a.name.slice(0, 2), tail: a.name.slice(2), key: 'Alt+' + (i + 1) }));
+    return { apps, gridApps, top, rest, compact };
+  }
+}
+</script>
+</body>
+</html>

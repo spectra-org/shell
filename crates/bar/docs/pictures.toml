@@ -1,0 +1,179 @@
+# The docs site's pictures of the bar (147): gallery `Page` or `Page--cell`.
+# SceneBar: whole desktops; SceneBarClose: close-ups of the bar on the same desk.
+# `part`: a section of the page with its own picture; its cards' chips swap it.
+showcase = "SceneBar--left"
+
+[[card]]
+part = "The bar"
+title = "Edge"
+icon = "side_navigation"
+setting = "bar.position"
+
+[[card.shot]]
+value = "left"
+shot = "SceneBar--left"
+
+[[card.shot]]
+value = "right"
+shot = "SceneBar--right"
+caption = "The bar on the right; the widget dock moves to the left."
+
+[[card]]
+part = "The bar"
+title = "Corners"
+icon = "rounded_corner"
+setting = "bar.corners"
+
+[[card.shot]]
+value = "all"
+shot = "SceneBar--all"
+caption = "The bar's corners and the two screen corners away from it."
+
+[[card.shot]]
+value = "round"
+shot = "SceneBar--round"
+caption = "Only the bar's own two corners."
+
+[[card.shot]]
+value = "square"
+shot = "SceneBar--square"
+caption = "No rounding."
+
+[[card]]
+part = "Tray"
+title = "Tint"
+icon = "palette"
+setting = "bar.tray.tint"
+
+[[card.shot]]
+value = "spread"
+shot = "SceneBarClose--tint-spread"
+caption = "Each icon in one of the theme's accents, picked far apart in hue."
+
+[[card.shot]]
+value = "accent"
+shot = "SceneBarClose--tint-accent"
+caption = "Each icon in the theme accent nearest its main hue."
+
+[[card.shot]]
+value = "primary"
+shot = "SceneBarClose--tint-primary"
+caption = "Every icon in the primary colour."
+
+[[card.shot]]
+value = "shade"
+shot = "SceneBarClose--tint-shade"
+caption = "Every icon in one muted colour."
+
+[[card.shot]]
+value = "none"
+shot = "SceneBarClose--tint-none"
+caption = "As the apps ship them."
+
+[[card]]
+part = "Workspaces"
+title = "Look"
+icon = "view_week"
+setting = "bar.workspaces.look"
+
+[[card.shot]]
+value = "dots"
+shot = "SceneBarClose--workspaces-dots"
+
+[[card.shot]]
+value = "numbers"
+shot = "SceneBarClose--workspaces-numbers"
+
+[[card.shot]]
+value = "dots-merged"
+shot = "SceneBarClose--workspaces-dots-merged"
+
+[[card.shot]]
+value = "numbers-merged"
+shot = "SceneBarClose--workspaces-numbers-merged"
+
+[[card]]
+part = "Volume"
+title = "Look"
+icon = "volume_up"
+setting = "bar.audio.look"
+
+[[card.shot]]
+value = "ring"
+shot = "SceneBarClose--audio-ring"
+
+[[card.shot]]
+value = "output"
+shot = "SceneBarClose--audio-output"
+
+[[card.shot]]
+value = "outputs"
+shot = "SceneBarClose--audio-outputs"
+
+[[card.shot]]
+value = "bar"
+shot = "SceneBarClose--audio-bar"
+
+[[card.shot]]
+value = "volume"
+shot = "SceneBarClose--audio-volume"
+
+[[card]]
+part = "Privacy chips"
+title = "When they show"
+icon = "mic"
+setting = "bar.privacy.show"
+
+[[card.shot]]
+value = "used"
+shot = "SceneBarClose--privacy-used"
+caption = "Only while an app uses the mic or camera (here: the mic)."
+
+[[card.shot]]
+value = "always"
+shot = "SceneBarClose--privacy-always"
+caption = "Always, dimmed while nothing uses them."
+
+# Chips without a picture of their own (they change only "Your changes").
+[[card]]
+part = "Tray"
+title = "Groups"
+setting = "bar.tray.look"
+
+[[card]]
+part = "Tray"
+title = "Menu icons"
+setting = "bar.tray.menu_icons"
+
+[[card]]
+part = "Workspaces"
+title = "Special workspaces"
+setting = "bar.workspaces.special.place"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "The bar"
+settings = ["bar.enable", "bar.entries", "bar.clock"]
+
+[[group]]
+title = "Workspaces"
+settings = ["bar.workspaces"]
+
+[[group]]
+title = "Tray"
+settings = ["bar.tray"]
+
+[[group]]
+title = "Volume: clicks and scrolling"
+settings = [
+  "bar.audio.click",
+  "bar.audio.middle_click",
+  "bar.audio.right_click",
+  "bar.audio.scroll",
+  "bar.audio.step",
+  "bar.audio.max",
+]
+
+[[group]]
+title = "Volume: outputs and the popout"
+settings = ["bar.audio"]

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Critical notifications N7a to N7d</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+button{font-family:Rubik,sans-serif}
+</style>
+</helmet>
+<div style="width: 1440px; height: 520px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- N7a filled -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">N7a · Filled</span><span style="font-size: 12px; color: #c6c5d1">The whole card in the alert container colour. Impossible to miss.</span></div>
+    <section aria-label="N7a" style="background: #93000a; color: #ffdad6; border-radius: 17px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.45)">
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: 0.85"><span class="ms f" style="font-size: 15px">priority_high</span><span style="flex-grow: 1">Urgent · System · now</span><span class="ms" style="font-size: 16px">close</span></div>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <span style="width: 44px; height: 44px; border-radius: 14px; background: #ffdad6; color: #93000a; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 26px">battery_alert</span></span>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Mouse battery at 5%</span><span style="font-size: 13px; line-height: 1.4; opacity: 0.9">G Pro turns off in about 10 minutes.</span></div>
+      </div>
+      <button style="height: 34px; border: 0; border-radius: 1000px; background: #ffdad6; color: #690005; font-size: 13px; font-weight: 600">Got it</button>
+    </section>
+  </div>
+
+  <!-- N7b tinted -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">N7b · Tinted</span><span style="font-size: 12px; color: #c6c5d1">A normal card washed with a little red; title and icon in the alert colour. Calmer.</span></div>
+    <section aria-label="N7b" style="background: linear-gradient(rgba(255,180,171,0.10), rgba(255,180,171,0.10)), #1f1f23; border-radius: 17px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.45)">
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #c6c5d1"><span style="padding: 2px 8px; border-radius: 1000px; background: rgba(255,180,171,0.18); color: #ffb4ab; font-weight: 500">Urgent</span><span style="flex-grow: 1">System · now</span><span class="ms" style="font-size: 16px">close</span></div>
+      <div style="display: flex; gap: 12px">
+        <span style="width: 40px; height: 40px; border-radius: 1000px; background: rgba(255,180,171,0.18); color: #ffb4ab; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 22px">battery_alert</span></span>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; color: #ffb4ab">Mouse battery at 5%</span><span style="font-size: 13px; color: #c6c5d1; line-height: 1.4">G Pro turns off in about 10 minutes.</span></div>
+      </div>
+      <div style="display: flex; gap: 8px"><button style="height: 32px; padding: 0 14px; border: 0; border-radius: 1000px; background: #ffb4ab; color: #690005; font-size: 13px; font-weight: 500">Got it</button><button style="height: 32px; padding: 0 14px; border: 0; border-radius: 1000px; background: rgba(255,180,171,0.14); color: #ffdad6; font-size: 13px">Remind in 5 min</button></div>
+    </section>
+  </div>
+
+  <!-- N7c banner -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">N7c · Top banner</span><span style="font-size: 12px; color: #c6c5d1">Not in the stack: a wide banner drops from the top centre of the focused screen.</span></div>
+    <div aria-hidden="true" style="height: 220px; border-radius: 14px; background: #363a4f; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: 300px; padding: 10px 10px 10px 14px; border-radius: 1000px; background: #1f1f23; box-shadow: 0 0 0 2px #ffb4ab, 0 10px 28px rgba(0,0,0,0.45); display: flex; align-items: center; gap: 10px; box-sizing: border-box">
+        <span class="ms f" style="font-size: 22px; color: #ffb4ab">battery_alert</span>
+        <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><span style="font-size: 13px; font-weight: 500">Mouse battery at 5%</span><span style="font-size: 11px; color: #c6c5d1">System · now</span></div>
+        <span style="height: 30px; padding: 0 12px; border-radius: 1000px; background: #ffb4ab; color: #690005; font-size: 12px; font-weight: 600; display: flex; align-items: center">OK</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- N7d halo -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">N7d · Halo</span><span style="font-size: 12px; color: #c6c5d1">Regular card; the icon breathes with red rings until you act. Subtle but alive.</span></div>
+    <section aria-label="N7d" style="background: #1f1f23; border-radius: 17px; padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.45)">
+      <div style="display: flex; gap: 16px; align-items: center">
+        <span style="width: 40px; height: 40px; border-radius: 1000px; background: #93000a; color: #ffdad6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 6px; box-shadow: 0 0 0 5px rgba(255,180,171,0.22), 0 0 0 11px rgba(255,180,171,0.10)"><span class="ms f" style="font-size: 22px">battery_alert</span></span>
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><div style="display: flex; justify-content: space-between; font-size: 12px; color: #c6c5d1"><span>System · now</span></div><span style="font-size: 15px; font-weight: 500">Mouse battery at 5%</span><span style="font-size: 13px; color: #c6c5d1; line-height: 1.4">G Pro turns off in about 10 minutes.</span></div>
+      </div>
+      <div style="display: flex; gap: 8px"><button style="height: 32px; padding: 0 14px; border: 0; border-radius: 1000px; background: #bac3ff; color: #232c60; font-size: 13px; font-weight: 500">Got it</button><button style="height: 32px; padding: 0 14px; border: 0; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7; font-size: 13px">Later</button></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

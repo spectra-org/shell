@@ -1,0 +1,17 @@
+[package]
+name = "spectra-home-client"
+version = "0.7.4"
+edition.workspace = true
+license.workspace = true
+
+# The daemon's side of the home app (088): a client of the home service
+# (spectra-org/home) through its protocol only.
+[dependencies]
+anyhow = "1.0.104"
+serde_json = "1.0.154"
+spectra-core = { path = "../core" }
+spectra-servicekit = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0", default-features = false }
+spectra-home-core = { git = "https://github.com/spectra-org/home", tag = "v0.3.2" }
+
+[dev-dependencies]
+tempfile = "3.27.0"

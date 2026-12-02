@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "client"
+tier = "stable"
+what = "The daemon's client of the vault: starts spectra-vault at session start and keeps it running; sees no vault state."
+decisions = [105, 111]
+options = ["programs.spectra.vault.autostart"]
+config = "vault.toml or config.toml [vault] (enable only)"
+live = [
+  "cargo test -p spectra-vault-client (a fake service socket: start at daemon start, quit hold, off, lines read for their kind only)",
+  "the daemon with a temp SPECTRA_SOCKET, SPECTRA_CONFIG, XDG_STATE_HOME, short XDG_RUNTIME_DIR, fake Hyprland sockets, SPECTRA_VAULT to a copied build, under dbus-run-session",
+  "the vault socket appears beside the temp SPECTRA_SOCKET at daemon start; with SPECTRA_VAULT_AUTOSTART=0 it does not; never the user's vault",
+]

@@ -1,0 +1,15 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "shell"
+tier = "stable"
+what = "The Quickshell shell: bar, widgets, launcher, lock, OSD, panels; data modules plus swappable designs."
+decisions = [21, 47, 48, 91, 96, 118]
+options = [
+  "programs.spectra.shell.design",
+  "programs.spectra.advanced.quickshell",
+]
+config = "config.toml (read through the daemon's state; no section of its own)"
+live = [
+  "nix develop -c tools/gallery/render.sh <out> filled <Pages> (GALLERY_SCALE=2 only for those pages), look at the PNGs",
+  "shell load check: temp SPECTRA_SOCKET/SPECTRA_CONFIG/XDG_STATE_HOME daemon, qs -p shell/shell.qml with SPECTRA_LOCK_PREVIEW=1 for ~6 s under dbus-run-session",
+  "no QML errors or warnings in the qs log; nix develop -c tools/scroll-test/run.sh for the lists",
+]

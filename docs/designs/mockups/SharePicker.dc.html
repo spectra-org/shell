@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share picker: SP1 to SP4 the picker, SR1 the region step, states</title>
+<!-- Static HTML: open it in any browser. 123 (you, 2026-11-23: own share picker via xdph's custom_picker_binary).
+     Made-up windows, titles and workspaces; monitor names as on your desk (DP-1 3440x1440, DP-3 2560x1440, DP-2 media).
+     Catppuccin Macchiato, sizes from Look.qml (space 4/8/12/16/32, controls 32/40, radii 12/17/25, type 11-17, icons 20). Real scale. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--mantle:#1e2030;--base:#24273a;--s0:#363a4f;--s1:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--pric:#424f72;--red:#ed8796;--maroon:#ee99a0;--green:#a6da95;--yellow:#eed49f;--mauve:#c6a0f6;--teal:#8bd5ca;--peach:#f5a97f;--sky:#91d7e3;--pink:#f5bde6}
+body{margin:0;background:var(--base);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;line-height:1;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;vertical-align:middle}
+.board{width:1440px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.decide{border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;background:var(--mantle);font-size:13px;line-height:1.6}
+.decide b{color:var(--yellow);font-weight:500}
+code{font:400 12px ui-monospace,monospace;background:var(--s0);border-radius:6px;padding:1px 5px}
+.qh{display:flex;gap:12px;align-items:baseline;padding-top:24px;border-top:1px solid var(--s1)}
+.qh>b{font:500 20px Rubik;color:var(--yellow);white-space:nowrap}
+.qh span{font-size:13px;color:var(--tx2)}
+.lab{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.lab>b:first-child{color:var(--pri);font-size:18px;font-weight:500;margin-right:6px}
+.lab b{color:var(--tx);font-weight:500}
+.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.flaw{margin:0;font-size:12px;color:var(--tx2)}.flaw b{color:var(--maroon);font-weight:500}
+.kbd{font:500 11px Rubik,sans-serif;color:var(--tx2);border:1px solid var(--s1);border-radius:6px;padding:2px 6px;flex:none;white-space:nowrap}
+.btn .kbd{border-color:rgba(24,25,38,.35);color:inherit;opacity:.75}
+.btn{white-space:nowrap;height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;background:var(--s0);color:var(--tx)}
+.btn.pri{background:var(--pri);color:var(--onpri)}.btn.txt{background:none;color:var(--tx2)}
+.btn.sm{height:32px;padding:0 12px}
+.sw{width:44px;height:24px;border-radius:999px;background:var(--s1);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:var(--tx3)}
+.sw.on{background:var(--pri)}.sw.on::after{left:24px;background:var(--onpri)}
+.hints{display:flex;gap:16px;font-size:12px;color:var(--tx3);flex-wrap:nowrap}
+.hints>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+/* The desktop behind (a crop of a monitor at real scale) */
+.desk{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#3b3f5c 0%,#2c2f45 40%,#4a3f5e 100%)}
+.desk .bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--crust)}
+.desk .win{position:absolute;border-radius:12px;background:var(--mantle);border:2px solid var(--s1);box-sizing:border-box;overflow:hidden}
+.desk .win .tb{height:28px;background:var(--crust);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;color:var(--tx3)}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.center{position:absolute;inset:0;display:grid;place-items:center}
+/* Thumbnails: a wallpaper with tiny windows */
+.th{position:relative;overflow:hidden;background:linear-gradient(135deg,#4a4f72,#2c2f45 55%,#5a4a6e)}
+.th i{position:absolute;border-radius:3px;background:var(--mantle);border:1px solid var(--s1);box-sizing:border-box}
+.th i.a{background:#2b3048}.th i.b{background:#30283a}.th i.c{background:#24303a}
+.th i::before{content:"";position:absolute;left:0;right:0;top:0;height:14%;min-height:3px;background:var(--crust)}
+/* Sheet (SP1) */
+.sheet{width:760px;background:var(--mantle);border-radius:25px;box-shadow:0 16px 48px rgba(0,0,0,.45);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.sh-head{display:flex;align-items:center;gap:12px}
+.sh-head .ic{width:40px;height:40px;border-radius:50%;background:var(--pric);display:grid;place-items:center;color:var(--pri)}
+.sh-head .t{font-size:17px;font-weight:500}.sh-head .s{font-size:12px;color:var(--tx2)}
+.tabs{display:flex;background:var(--s0);border-radius:999px;padding:4px;gap:4px}
+.tabs>span{flex:1;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--tx2)}
+.tabs>span .ms{font-size:18px}
+.tabs>span.on{background:var(--pri);color:var(--onpri);font-weight:500}
+.tabs>span .kbd{font-size:10px;padding:1px 5px}
+.tabs>span.on .kbd{border-color:rgba(24,25,38,.35);color:var(--onpri)}
+.foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--s0);padding-top:16px}
+.foot .rs{display:flex;align-items:center;gap:12px;flex:1}
+.foot .rs .n{font-size:13px}.foot .rs small{display:block;font-size:11px;color:var(--tx3)}
+/* the layout map */
+.map{position:relative;height:250px;background:var(--base);border-radius:17px}
+.mon{position:absolute;display:flex;flex-direction:column;gap:6px}
+.mon .th{border-radius:8px;width:100%;flex:1}
+.mon .nm{font-size:12px;color:var(--tx2);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.mon .nm b{color:var(--tx);font-weight:500}
+.sel-ring{outline:2px solid var(--pri);outline-offset:3px}
+.mon.sel .nm b{color:var(--pri)}
+/* window cards */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wc{background:var(--base);border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.wc .th{height:118px;border-radius:12px}
+.wc .meta{display:flex;align-items:center;gap:8px;padding:0 4px 4px;min-width:0}
+.ai{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ai .ms{font-size:16px}
+.wc .tt{min-width:0;flex:1}.wc .tt div{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc .tt small{display:block;font-size:11px;color:var(--tx3)}
+.wc.sel{background:var(--pric)}.wc.sel small{color:var(--tx2)}
+.tabs>span.on .ms,.btn.pri .ms,.chip.on .ms{color:var(--onpri);opacity:1}
+.field{height:40px;border-radius:12px;background:var(--s0);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;color:var(--tx3)}
+.field .ms{font-size:18px}
+/* Drawer (SP2) */
+.drawer{width:640px;background:var(--mantle);border-radius:25px 25px 0 0;padding:16px 16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.gh{font-size:11px;color:var(--tx3);padding:8px 12px 4px;letter-spacing:.04em;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:999px;font-size:13px}
+.row .ms{font-size:20px;color:var(--tx2)}
+.row .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .n small{color:var(--tx3);font-size:12px;margin-left:8px}
+.row.sel{background:color-mix(in srgb,var(--pri) 18%,transparent)}
+.row.sel .ms{color:var(--pri)}
+.row .r{font-size:12px;color:var(--tx3)}
+/* Toolbar (SP3) */
+.tool{display:flex;align-items:center;gap:12px;background:var(--mantle);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--s0);font-size:13px;white-space:nowrap}
+.chip .ms{font-size:16px;color:var(--tx2)}.chip.on{background:var(--pri);color:var(--onpri)}.chip.on .ms{color:var(--onpri)}
+.vsep{width:1px;height:24px;background:var(--s1)}
+/* Two panes (SP4) */
+.panes{width:920px;height:560px;background:var(--mantle);border-radius:25px;box-shadow:0 16px 48px rgba(0,0,0,.45);display:flex;overflow:hidden}
+.panes .l{width:300px;background:var(--crust);padding:16px 8px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
+.panes .r{flex:1;padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
+.facts{display:grid;grid-template-columns:110px 1fr;row-gap:8px;font-size:13px}
+.facts span:nth-child(odd){color:var(--tx3)}
+.state{background:var(--mantle);border-radius:17px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 16px;text-align:center;color:var(--tx2);font-size:13px}
+.empty .ms{font-size:32px;color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="board">
+
+<div class="intro">
+  <h1>Share picker: SP1 to SP4 the picker, SR1 the region step, states</h1>
+  <p>What you see when an app (Vesktop, Zen, OBS) asks to share your screen, instead of hyprland-share-picker. xdph starts <code>spectra-share-picker</code> (its <code>custom_picker_binary</code>), which opens a short Quickshell window and answers with one <code>[SELECTION]</code> line. What xdph offers: <b>screens</b> (name, position, size), <b>windows</b> (class, title, Hyprland address), <b>workspaces</b> (name, monitors, Hyprland 0.57 capture) and a <b>region</b> on one monitor, plus "allow restore" (the app may share the same thing again without asking). The asking app is <b>not</b> told to the picker. Thumbnails are one still frame taken on open (a live preview would turn SHARING on while you pick). Decision 123.</p>
+</div>
+
+<div class="decide"><b>Your pick:</b> the picker look SP1 sheet (recommended) · SP2 drawer list · SP3 in place on every screen · SP4 two panes. The others stay <code>[share_picker] look</code> options. Also: keep Workspaces as its own section (xdph 1.5 has it), and still thumbnails vs none.</div>
+
+<!-- ============================================================ SP1 -->
+<div class="qh"><b>SP1</b><span>Sheet: centred on the focused monitor over a scrim (the VaultSheets frame), four sections, the screens as a map of your real layout.</span></div>
+<p class="lab"><b>SP1</b><span class="rec">recommended</span><b>Sheet with sections.</b> Screens show where they really are (a small map of the arrangement, still thumbnails), so "which DP is the left one" never matters. Windows are a grid of thumbnail cards (app icon, class, title), filtered as you type. The restore switch and the keys sit in the footer. Region hides the sheet and opens the area overlay (SR1). 760 px wide.</p>
+<div class="row" style="gap:24px;align-items:flex-start;height:auto;padding:0">
+  <!-- SP1 screens -->
+  <div class="desk" style="width:880px;height:620px">
+    <div class="bar"></div>
+    <div class="win" style="left:64px;top:16px;width:520px;height:588px"><div class="tb"><span class="ms" style="font-size:16px">terminal</span>kitty</div></div>
+    <div class="win" style="left:600px;top:16px;width:264px;height:588px"><div class="tb">zen</div></div>
+    <div class="scrim"></div>
+    <div class="center">
+      <div class="sheet">
+        <div class="sh-head"><div class="ic"><span class="ms">cast</span></div><div style="flex:1"><div class="t">Share your screen</div><div class="s">Choose what the app will see</div></div><span class="kbd">Esc</span></div>
+        <div class="tabs"><span class="on"><span class="ms">monitor</span>Screens<span class="kbd">1</span></span><span><span class="ms">select_window</span>Windows<span class="kbd">2</span></span><span><span class="ms">space_dashboard</span>Workspaces<span class="kbd">3</span></span><span><span class="ms">crop_free</span>Region<span class="kbd">4</span></span></div>
+        <div class="map">
+          <!-- DP-1 3440x1440 at 0,0 ; DP-3 2560x1440 at 3440,0 ; DP-2 1920x1080 at 6000,180  (scale 1/10.6) -->
+          <div class="mon sel" style="left:24px;top:60px;width:280px;height:141px">
+            <div class="th sel-ring"><i class="a" style="left:3%;top:5%;width:58%;height:90%"></i><i class="b" style="left:63%;top:5%;width:34%;height:90%"></i></div>
+            <div class="nm"><b>DP-1</b>3440×1440 · main</div>
+          </div>
+          <div class="mon" style="left:316px;top:60px;width:208px;height:141px">
+            <div class="th"><i class="c" style="left:4%;top:5%;width:92%;height:90%"></i></div>
+            <div class="nm"><b>DP-3</b>2560×1440</div>
+          </div>
+          <div class="mon" style="left:536px;top:76px;width:156px;height:112px">
+            <div class="th" style="background:linear-gradient(135deg,#5a4a6e,#363a4f)"><i class="b" style="left:20%;top:20%;width:60%;height:60%"></i></div>
+            <div class="nm"><b>DP-2</b>1920×1080</div>
+          </div>
+        </div>
+        <div class="foot">
+          <div class="rs"><span class="sw on"></span><div><div class="n">Allow restore</div><small>The app may share DP-1 again without asking</small></div></div>
+          <span class="btn txt">Cancel</span><span class="btn pri"><span class="ms" style="font-size:18px">cast</span>Share DP-1 <span class="kbd">↵</span></span>
+        </div>
+        <div class="hints" style="margin-top:-4px"><span><span class="kbd">1-4</span>section</span><span><span class="kbd">← →</span>move</span><span><span class="kbd">Space</span>restore</span><span><span class="kbd">↵</span>share</span><span><span class="kbd">Esc</span>cancel</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="width:420px;display:flex;flex-direction:column;gap:12px;padding-top:8px">
+    <p class="flaw"><b>Map:</b> the arrangement from <code>XDPH_OUTPUT_SHARING_LIST</code> (logical position and size), scaled to fit. A click or ← → picks; the ring is the selection ring of blocks (2 px, 3 px gap).</p>
+    <p class="flaw"><b>Share button:</b> names the target ("Share DP-1", "Share this window", "Share workspace 3"), so Enter is never a surprise.</p>
+    <p class="flaw"><b>Restore:</b> starts on when xdph passes <code>--allow-token</code> (your xdph.conf has <code>allow_token_by_default = true</code>); <code>[share_picker] restore</code> can force it.</p>
+    <p class="flaw"><b>Flaw:</b> the header can't say which app asks (xdph doesn't tell the picker).</p>
+  </div>
+</div>
+
+<div class="row" style="gap:24px;align-items:flex-start;height:auto;padding:0">
+  <!-- SP1 windows -->
+  <div class="desk" style="width:880px;height:700px">
+    <div class="bar"></div>
+    <div class="scrim"></div>
+    <div class="center">
+      <div class="sheet">
+        <div class="sh-head"><div class="ic"><span class="ms">cast</span></div><div style="flex:1"><div class="t">Share your screen</div><div class="s">Choose what the app will see</div></div><span class="kbd">Esc</span></div>
+        <div class="tabs"><span><span class="ms">monitor</span>Screens<span class="kbd">1</span></span><span class="on"><span class="ms">select_window</span>Windows<span class="kbd">2</span></span><span><span class="ms">space_dashboard</span>Workspaces<span class="kbd">3</span></span><span><span class="ms">crop_free</span>Region<span class="kbd">4</span></span></div>
+        <div class="field"><span class="ms">search</span>Type to filter by app or title</div>
+        <div class="grid">
+          <div class="wc sel"><div class="th sel-ring" style="background:#1e2030"><i class="a" style="left:0;top:0;width:100%;height:100%;border:0"></i></div><div class="meta"><div class="ai" style="background:#5b4a3a"><span class="ms" style="color:var(--peach)">public</span></div><div class="tt"><div>Pull request #42 · spectra</div><small>zen · workspace 1</small></div></div></div>
+          <div class="wc"><div class="th" style="background:#1e2030"><i class="c" style="left:0;top:0;width:100%;height:100%;border:0"></i></div><div class="meta"><div class="ai" style="background:var(--s0)"><span class="ms" style="color:var(--green)">terminal</span></div><div class="tt"><div>~/Projects/spectra</div><small>kitty · workspace 1</small></div></div></div>
+          <div class="wc"><div class="th" style="background:#1e2030"><i class="b" style="left:0;top:0;width:100%;height:100%;border:0"></i></div><div class="meta"><div class="ai" style="background:#3f3a6e"><span class="ms" style="color:var(--mauve)">forum</span></div><div class="tt"><div>#general · Friends</div><small>vesktop · workspace 3</small></div></div></div>
+          <div class="wc"><div class="th" style="background:#1e2030"><i class="a" style="left:0;top:0;width:100%;height:100%;border:0"></i></div><div class="meta"><div class="ai" style="background:var(--pric)"><span class="ms" style="color:var(--pri)">music_note</span></div><div class="tt"><div>Spectra Music</div><small>spectra-music · special:music</small></div></div></div>
+          <div class="wc"><div class="th" style="background:#1e2030"><i class="c" style="left:0;top:0;width:100%;height:100%;border:0"></i></div><div class="meta"><div class="ai" style="background:#3a4a5a"><span class="ms" style="color:var(--sky)">sports_esports</span></div><div class="tt"><div>Steam</div><small>steam · workspace 10</small></div></div></div>
+          <div class="wc"><div class="th" style="display:grid;place-items:center;background:var(--s0)"><span class="ms" style="font-size:40px;color:var(--tx3)">description</span></div><div class="meta"><div class="ai" style="background:#4a3a5a"><span class="ms" style="color:var(--pink)">edit_note</span></div><div class="tt"><div>Weekly notes</div><small>obsidian · no preview</small></div></div></div>
+        </div>
+        <div class="foot">
+          <div class="rs"><span class="sw on"></span><div><div class="n">Allow restore</div><small>The app may share this window again without asking</small></div></div>
+          <span class="btn txt">Cancel</span><span class="btn pri"><span class="ms" style="font-size:18px">cast</span>Share this window <span class="kbd">↵</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="width:420px;display:flex;flex-direction:column;gap:12px;padding-top:8px">
+    <p class="flaw"><b>Order:</b> focused workspace first, then by workspace (the bar's order); the workspace line comes from Hyprland by the window's address, not from xdph.</p>
+    <p class="flaw"><b>Thumbnails:</b> one still frame per window (ScreencopyView of the window's toplevel). A window xdph gives address 0 (no mapping), or one that can't be captured, shows its app icon instead ("no preview").</p>
+    <p class="flaw"><b>Titles:</b> only here, in the picker's own process; never to the daemon, its log or the shell (009). Shown ellided at one line; the class under it.</p>
+    <p class="flaw"><b>Keys:</b> typing filters, ← → ↑ ↓ move in the grid, Enter shares.</p>
+  </div>
+</div>
+
+<div class="row" style="gap:24px;align-items:flex-start;height:auto;padding:0">
+  <!-- SP1 workspaces -->
+  <div class="desk" style="width:880px;height:520px">
+    <div class="bar"></div>
+    <div class="scrim"></div>
+    <div class="center">
+      <div class="sheet">
+        <div class="tabs"><span><span class="ms">monitor</span>Screens<span class="kbd">1</span></span><span><span class="ms">select_window</span>Windows<span class="kbd">2</span></span><span class="on"><span class="ms">space_dashboard</span>Workspaces<span class="kbd">3</span></span><span><span class="ms">crop_free</span>Region<span class="kbd">4</span></span></div>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="wc"><div class="th" style="height:86px"><i class="a" style="left:4%;top:6%;width:56%;height:88%"></i><i class="b" style="left:62%;top:6%;width:34%;height:88%"></i></div><div class="meta"><div class="tt"><div><b style="font-weight:500">1</b></div><small>DP-1 · 2 windows</small></div></div></div>
+          <div class="wc"><div class="th" style="height:86px"></div><div class="meta"><div class="tt"><div><b style="font-weight:500">2</b></div><small>DP-1 · empty</small></div></div></div>
+          <div class="wc sel"><div class="th sel-ring" style="height:86px"><i class="b" style="left:4%;top:6%;width:92%;height:88%"></i></div><div class="meta"><div class="tt"><div><b style="font-weight:500">3</b></div><small>DP-3 · 1 window</small></div></div></div>
+          <div class="wc"><div class="th" style="height:86px"><i class="c" style="left:20%;top:15%;width:60%;height:70%"></i></div><div class="meta"><div class="tt"><div><b style="font-weight:500">10</b></div><small>DP-2 · 1 window</small></div></div></div>
+        </div>
+        <p class="flaw" style="margin:0">Whatever opens on workspace 3 is shared, also windows moved there later. Empty workspaces are listed (xdph lists them).</p>
+        <div class="foot">
+          <div class="rs"><span class="sw on"></span><div><div class="n">Allow restore</div><small>The app may share workspace 3 again without asking</small></div></div>
+          <span class="btn txt">Cancel</span><span class="btn pri"><span class="ms" style="font-size:18px">cast</span>Share workspace 3 <span class="kbd">↵</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="width:420px;display:flex;flex-direction:column;gap:12px;padding-top:8px">
+    <p class="flaw"><b>Workspaces:</b> from <code>XDPH_WORKSPACE_SHARING_LIST_V3</code> (id, name, monitors); special workspaces too. The thumbnail is only drawn for a workspace on screen now; others show the window count only (a hidden workspace can't be captured). The section is hidden when xdph has no workspace capture.</p>
+    <p class="flaw"><b>Region</b> (4) opens SR1 straight away; Esc there comes back to the sheet.</p>
+  </div>
+</div>
+
+<!-- ============================================================ SP2 -->
+<div class="qh"><b>SP2</b><span>Drawer: one list in the launcher's place and look (LP1 bottom drawer, LS1 tint), no thumbnails, type to filter.</span></div>
+<p class="lab"><b>SP2</b><b>One keyboard list.</b> Everything in one list grouped Screens, Workspaces, Windows, Region, like the launcher: type "zen" and Enter. Fast and small, no capture at all (nothing can flicker), but you pick by name only.</p>
+<div class="row" style="gap:24px;align-items:flex-start;height:auto;padding:0">
+  <div class="desk" style="width:880px;height:640px">
+    <div class="bar"></div>
+    <div class="win" style="left:64px;top:16px;width:520px;height:608px"><div class="tb">kitty</div></div>
+    <div class="win" style="left:600px;top:16px;width:264px;height:608px"><div class="tb">zen</div></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center">
+      <div class="drawer">
+        <div class="field" style="color:var(--tx)"><span class="ms" style="color:var(--pri)">cast</span>Share…<span style="flex:1"></span><span class="kbd">Esc</span></div>
+        <div class="gh">Screens</div>
+        <div class="row sel"><span class="ms">monitor</span><span class="n">DP-1<small>3440×1440 · main · left</small></span><span class="kbd">↵</span></div>
+        <div class="row"><span class="ms">monitor</span><span class="n">DP-3<small>2560×1440 · middle</small></span></div>
+        <div class="row"><span class="ms">monitor</span><span class="n">DP-2<small>1920×1080 · right</small></span></div>
+        <div class="gh">Workspaces</div>
+        <div class="row"><span class="ms">space_dashboard</span><span class="n">1 · 3 · 10 · special:music</span><span class="r">→ to choose</span></div>
+        <div class="gh">Windows</div>
+        <div class="row"><span class="ms" style="color:var(--peach)">public</span><span class="n">Pull request #42 · spectra<small>zen</small></span><span class="r">1</span></div>
+        <div class="row"><span class="ms" style="color:var(--green)">terminal</span><span class="n">~/Projects/spectra<small>kitty</small></span><span class="r">1</span></div>
+        <div class="row"><span class="ms" style="color:var(--mauve)">forum</span><span class="n">#general · Friends<small>vesktop</small></span><span class="r">3</span></div>
+        <div class="row"><span class="ms">crop_free</span><span class="n">Draw a region…</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:8px 12px 0;border-top:1px solid var(--s0);margin-top:4px">
+          <span class="sw on"></span><span style="font-size:13px;flex:1">Allow restore</span>
+          <div class="hints"><span><span class="kbd">↑ ↓</span>move</span><span><span class="kbd">Tab</span>restore</span><span><span class="kbd">↵</span>share</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="width:420px;display:flex;flex-direction:column;gap:12px;padding-top:8px">
+    <p class="flaw"><b>Good:</b> no screen capture, opens fastest, the launcher's keys.</p>
+    <p class="flaw"><b>Flaw:</b> "DP-1" and "DP-3" mean little without a picture; left/middle/right helps only for one row of monitors.</p>
+    <p class="flaw"><b>Workspaces</b> fold into one row that opens on →; the full list would push windows off the drawer.</p>
+  </div>
+</div>
+
+<!-- ============================================================ SP3 -->
+<div class="qh"><b>SP3</b><span>In place: an overlay on every screen, like the screenshot picker. Point at what you want to share where it is.</span></div>
+<p class="lab"><b>SP3</b><b>Pick it where it is.</b> Every screen dims; the one under the pointer brightens with a "Share DP-1" button in its middle; hovering a window outlines it (the AreaPicker snap); dragging draws a region. A pill at the bottom of the focused screen switches the mode and holds restore. Windows on other workspaces and workspaces themselves come from the pill's list buttons (a small SP2 list).</p>
+<div class="row" style="gap:24px;align-items:flex-start;height:auto;padding:0">
+  <div class="desk" style="width:1100px;height:620px">
+    <div class="bar"></div>
+    <div class="win" style="left:64px;top:16px;width:660px;height:588px;border-color:var(--pri);border-width:3px;z-index:2"><div class="tb">kitty</div>
+      <div class="center"><span class="btn pri" style="box-shadow:0 8px 24px rgba(0,0,0,.4)"><span class="ms" style="font-size:18px">select_window</span>Share this window <span class="kbd">↵</span></span></div>
+    </div>
+    <div class="win" style="left:740px;top:16px;width:344px;height:588px"><div class="tb">zen</div></div>
+    <div class="scrim" style="background:rgba(24,25,38,.35)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;z-index:3">
+      <div class="tool">
+        <span style="font-size:13px;color:var(--tx2)">Share</span>
+        <span class="chip"><span class="ms">monitor</span>Screen <span class="kbd">S</span></span>
+        <span class="chip on"><span class="ms">select_window</span>Window <span class="kbd">W</span></span>
+        <span class="chip"><span class="ms">crop_free</span>Region <span class="kbd">R</span></span>
+        <span class="chip"><span class="ms">list</span>Other windows, workspaces <span class="kbd">L</span></span>
+        <span class="vsep"></span>
+        <span class="sw on"></span><span style="font-size:13px">Restore</span>
+        <span class="btn sm txt">Esc</span>
+      </div>
+    </div>
+  </div>
+  <div style="width:240px;display:flex;flex-direction:column;gap:12px;padding-top:8px">
+    <p class="flaw"><b>Good:</b> no guessing at names at all; the region step is the same overlay.</p>
+    <p class="flaw"><b>Flaw:</b> only what is on screen now can be pointed at; covers every screen (a call on DP-3 is hidden while you pick); most work (one surface per screen, exclusive keyboard only on the pointer's screen, as AreaPicker).</p>
+  </div>
+</div>
+
+<!-- ============================================================ SP4 -->
+<div class="qh"><b>SP4</b><span>Two panes: a grouped list on the left, a big preview and the facts of the selected one on the right.</span></div>
+<p class="lab"><b>SP4</b><b>List and preview.</b> Like the macOS/GNOME share dialogs: every source in one list, the selected one large, so you check before you share. Bigger (920×560).</p>
+<div class="row" style="gap:24px;align-items:flex-start;height:auto;padding:0">
+  <div class="desk" style="width:1000px;height:640px">
+    <div class="bar"></div>
+    <div class="scrim"></div>
+    <div class="center">
+      <div class="panes">
+        <div class="l">
+          <div class="gh">Screens</div>
+          <div class="row"><span class="ms">monitor</span><span class="n">DP-1<small>3440×1440</small></span></div>
+          <div class="row"><span class="ms">monitor</span><span class="n">DP-3<small>2560×1440</small></span></div>
+          <div class="row"><span class="ms">monitor</span><span class="n">DP-2<small>1920×1080</small></span></div>
+          <div class="gh">Windows</div>
+          <div class="row sel"><span class="ms" style="color:var(--mauve)">forum</span><span class="n">#general · Friends</span></div>
+          <div class="row"><span class="ms" style="color:var(--peach)">public</span><span class="n">Pull request #42 · spectra</span></div>
+          <div class="row"><span class="ms" style="color:var(--green)">terminal</span><span class="n">~/Projects/spectra</span></div>
+          <div class="gh">More</div>
+          <div class="row"><span class="ms">space_dashboard</span><span class="n">Workspaces…</span></div>
+          <div class="row"><span class="ms">crop_free</span><span class="n">Draw a region…</span></div>
+        </div>
+        <div class="r">
+          <div class="th" style="height:300px;border-radius:17px;background:#1e2030"><i class="b" style="left:0;top:0;width:100%;height:100%;border:0;border-radius:17px"></i></div>
+          <div class="facts"><span>Window</span><span>#general · Friends</span><span>App</span><span>vesktop</span><span>Where</span><span>workspace 3 on DP-3</span></div>
+          <div style="flex:1"></div>
+          <div class="foot">
+            <div class="rs"><span class="sw"></span><div><div class="n">Allow restore</div><small>Ask again next time</small></div></div>
+            <span class="btn txt">Cancel</span><span class="btn pri">Share this window <span class="kbd">↵</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="width:340px;display:flex;flex-direction:column;gap:12px;padding-top:8px">
+    <p class="flaw"><b>Good:</b> the clearest check of what goes out.</p>
+    <p class="flaw"><b>Flaw:</b> the biggest window; a bigger still frame of the selected source (or live, with the SHARING flaw).</p>
+    <p class="flaw">Restore shown off here: how it looks when xdph doesn't pass <code>--allow-token</code>.</p>
+  </div>
+</div>
+
+<!-- ============================================================ SR1 -->
+<div class="qh"><b>SR1</b><span>The region step (every variant): the screenshot area picker's overlay, reporting a box instead of saving an image.</span></div>
+<p class="lab"><b>SR1</b><b>Region.</b> The sheet hides; the AreaPicker overlay (Caelestia port: drag, click a window to snap, Theme.primary border) opens on every screen. A hint pill names the box and its monitor. The box is clamped to the monitor where the drag started (xdph shares one output). Enter shares, Esc goes back to the sheet.</p>
+<div class="desk" style="width:1340px;height:600px">
+  <div class="bar"></div>
+  <div class="win" style="left:64px;top:16px;width:760px;height:568px"><div class="tb">kitty</div></div>
+  <div class="win" style="left:840px;top:16px;width:484px;height:568px"><div class="tb">zen</div></div>
+  <div style="position:absolute;inset:0;background:rgba(73,77,100,.55);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,300px 120px,300px 480px,1020px 480px,1020px 120px,300px 120px)"></div>
+  <div style="position:absolute;left:300px;top:120px;width:720px;height:360px;border:2px solid var(--pri);box-sizing:border-box"></div>
+  <div style="position:absolute;left:300px;top:488px" class="chip">720 × 360 at 252, 104 · DP-1</div>
+  <div style="position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center">
+    <div class="tool"><span class="ms" style="color:var(--pri)">crop_free</span><span style="font-size:13px">Drag a region, click a window to snap</span><span class="vsep"></span>
+      <div class="hints"><span><span class="kbd">↵</span>share</span><span><span class="kbd">Esc</span>back</span></div>
+      <span class="btn sm pri">Share region</span></div>
+  </div>
+</div>
+<p class="flaw">The label is in logical px, relative to DP-1 (what xdph takes). <b>Flaw:</b> the AreaPicker is tied to screenshots (Capture); its drawing moves into a shared block first.</p>
+
+<!-- ============================================================ States -->
+<div class="qh"><b>States</b><span>The same in every variant.</span></div>
+<div class="row" style="gap:24px;align-items:flex-start;height:auto;padding:0">
+  <div class="state" style="width:400px">
+    <div class="tabs"><span><span class="ms">monitor</span>Screens</span><span class="on"><span class="ms">select_window</span>Windows</span></div>
+    <div class="empty"><span class="ms">visibility_off</span>No windows to offer<br><span style="font-size:12px;color:var(--tx3)">xdph can't list windows here (no toplevel export). Share a screen, workspace or region.</span></div>
+  </div>
+  <div class="state" style="width:400px">
+    <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+      <div class="wc"><div class="th" style="height:90px;background:var(--s0)"></div><div class="meta"><div class="tt"><div>~/Projects/spectra</div><small>kitty</small></div></div></div>
+      <div class="wc"><div class="th" style="height:90px;background:var(--s0)"></div><div class="meta"><div class="tt"><div>Steam</div><small>steam</small></div></div></div>
+    </div>
+    <p class="flaw" style="margin:0"><b>Loading:</b> cards first, frames fill in (≤ 200 ms); keys work at once.</p>
+  </div>
+  <div class="state" style="width:400px">
+    <div class="empty"><span class="ms">timer</span>Still there?<br><span style="font-size:12px;color:var(--tx3)">Cancels in 10 s. The app will be told "cancelled".</span></div>
+    <p class="flaw" style="margin:0">The last 10 s of <code>[share_picker] timeout</code> (120 s): xdph waits for the picker with no limit of its own, so the picker must always end.</p>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

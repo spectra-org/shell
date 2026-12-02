@@ -1,0 +1,74 @@
+# The demo video (151): for a shell minor or major release (spectra-vX.Y.0
+# here, vX.Y.0 in the shell repo), or by hand for any release, the story is
+# checked (.#demo-check), recorded (.#demo-recording) in a NixOS VM without a
+# GPU, and demo.webm, demo.mp4 and poster.png replace the release's assets.
+# Patch releases keep no video: the docs take the newest release that has
+# one. Both builds are derivations; this file only attaches their outputs
+# and tells the docs site to rebuild (secret DOCS_DISPATCH_TOKEN).
+# Needs KVM; ~5 min for the check, ~45 for the recording on 4 cores.
+name: demo
+"on":
+    release:
+        types: [published]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: the release to record the video for (its demo assets are replaced)
+                required: true
+permissions:
+    contents: write
+jobs:
+    record:
+        runs-on: ubuntu-latest
+        timeout-minutes: 240
+        env:
+            TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        steps:
+            - name: a minor or major release
+              id: which
+              run: |
+                  if [ "${{ github.event_name }}" = workflow_dispatch ] || [[ $TAG =~ ^(spectra-)?v[0-9]+\.[0-9]+\.0$ ]]; then
+                    echo "record=1" >>"$GITHUB_OUTPUT"
+                  else
+                    echo "$TAG: a patch release keeps the previous video"
+                  fi
+            - uses: actions/checkout@v4
+              if: steps.which.outputs.record == '1'
+              with:
+                  ref: ${{ env.TAG }}
+            - name: Enable KVM
+              if: steps.which.outputs.record == '1'
+              run: |
+                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+                  sudo udevadm control --reload-rules
+                  sudo udevadm trigger --name-match=kvm
+            - uses: cachix/install-nix-action@v31
+              if: steps.which.outputs.record == '1'
+              with:
+                  extra_nix_config: |
+                      accept-flake-config = true
+                      system-features = nixos-test benchmark big-parallel kvm
+            - name: the story's checks, then the recording
+              if: steps.which.outputs.record == '1'
+              run: |
+                  nix build -L .#demo-check -o check
+                  nix build -L .#demo-recording -o demo
+            - name: attach to the release
+              if: steps.which.outputs.record == '1'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh release upload "$TAG" demo/demo.webm demo/demo.mp4 demo/poster.png --clobber --repo "${{ github.repository }}"
+            # The docs site rebuilds on this (its pages.yml), also the version this tag belongs to. DOCS_DISPATCH_TOKEN:
+            # a fine-grained token (or a GitHub App's) the owner creates, with
+            # Contents read and write on spectra-org/spectra-org.github.io.
+            - name: tell the docs site
+              if: steps.which.outputs.record == '1'
+              env:
+                  TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
+              run: |
+                  if [ -z "$TOKEN" ]; then
+                    echo "::warning::no DOCS_DISPATCH_TOKEN secret: the docs site was not told to rebuild (it rebuilds only on its own schedule)"
+                    exit 0
+                  fi
+                  curl -fsS -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+                    https://api.github.com/repos/spectra-org/spectra-org.github.io/dispatches -d "{\"event_type\":\"released\",\"client_payload\":{\"tag\":\"$TAG\"}}"

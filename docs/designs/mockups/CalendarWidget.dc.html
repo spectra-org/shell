@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar widget: CW1 to CW4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.desk{border-radius:17px;padding:32px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),radial-gradient(circle at 60% 40%,rgba(139,213,202,.08),transparent 40%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.row{display:flex;gap:40px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:8px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5}
+.card{background:#1e2030;border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(24,25,38,.55);font-family:Rubik,sans-serif;color:#cad3f5}
+.hdr{display:flex;align-items:center;gap:8px;height:32px}
+.mon{flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5}
+.mon small{font:400 13px Rubik,sans-serif;color:#6e738d;margin-left:6px}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.ib .ms{font-size:20px;color:#cad3f5}
+.tb{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.tb .ms{font-size:16px;color:#8aadf4}
+.seg{display:flex;background:#363a4f;border-radius:1000px;padding:4px;gap:4px}
+.seg>span{flex:1;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg span .ms{font-size:16px;color:#a5adcb}
+.seg .on{background:#8aadf4;color:#181926}
+.seg .on .ms{color:#181926}
+.wk{display:grid;grid-template-columns:repeat(7,1fr)}
+.wk span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:38px}
+.c{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:3px}
+.n{width:26px;height:26px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.out .n{color:#6e738d}
+.out .dots{opacity:.45}
+.today .n{background:#8aadf4;color:#181926;font-weight:500}
+.dots{display:flex;gap:3px;height:5px;align-items:center}
+.d{width:5px;height:5px;border-radius:1000px;display:block}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}.s{background:#91d7e3}
+.more{font:500 9px Rubik,sans-serif;color:#a5adcb;line-height:5px}
+.span{align-self:stretch;height:4px;background:#f5a97f;display:block}
+.sl{margin-left:14px;border-radius:2px 0 0 2px}
+.sr{margin-right:14px;border-radius:0 2px 2px 0}
+.foot{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.foot .ms{font-size:14px;color:#6e738d}
+.foot .gap{flex:1}
+.leg{display:flex;align-items:center;gap:4px}
+.dayh{display:flex;align-items:baseline;gap:8px}
+.dayh b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.dayh span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.list{display:flex;flex-direction:column;gap:4px}
+.allday{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:12px;font:500 12px Rubik,sans-serif}
+.allday .ms{font-size:16px}
+.allday em{font-style:normal;font-weight:400;margin-left:auto;font-size:11px;opacity:.8}
+.adm{background:rgba(198,160,246,.16);color:#c6a0f6}
+.adp{background:rgba(245,169,127,.16);color:#f5a97f}
+.ev{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 6px;border-radius:12px;background:#363a4f}
+.ev .bar{width:4px;height:26px;border-radius:2px;display:block}
+.tm{width:38px;display:flex;flex-direction:column;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.tm i{font-style:normal;font-weight:400;font-size:11px;color:#6e738d}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tt{font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.tt .ms{font-size:13px;color:#a5adcb}
+.sub{font:400 11px Rubik,sans-serif;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.past{opacity:.45}
+.now{display:flex;align-items:center;gap:6px;height:12px;font:500 10px Rubik,sans-serif;color:#ed8796}
+.now .ln{flex:1;height:2px;background:#ed8796;border-radius:1px;display:block}
+.now .dt{width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.wh{display:grid;grid-template-columns:44px repeat(7,108px)}
+.wh .h{display:flex;flex-direction:column;align-items:center;gap:2px;height:40px}
+.wh .h span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.wh .h b{width:22px;height:22px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.wh .h.t b{background:#8aadf4;color:#181926}
+.wh .h.t span{color:#8aadf4}
+.adrow{display:grid;grid-template-columns:44px repeat(7,108px);height:26px;align-items:center;border-bottom:1px solid #363a4f}
+.adrow .cap{font:400 10px Rubik,sans-serif;color:#6e738d}
+.chip{margin:0 2px;height:20px;border-radius:6px;padding:0 6px;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#181926;white-space:nowrap;overflow:hidden}
+.chip .ms{font-size:13px;color:#181926}
+.scroll{position:relative;height:312px;overflow:hidden}
+.hl{position:absolute;left:44px;right:0;height:1px;background:#363a4f;display:block}
+.hlab{position:absolute;left:0;width:36px;text-align:right;font:400 10px Rubik,sans-serif;color:#6e738d;margin-top:-6px}
+.vl{position:absolute;top:0;bottom:0;width:1px;background:rgba(54,58,79,.6);display:block}
+.blk{position:absolute;border-radius:6px;padding:3px 6px;box-sizing:border-box;overflow:hidden;font:500 11px/1.25 Rubik,sans-serif;color:#181926;display:flex;flex-direction:column;border:1px solid #1e2030}
+.blk i{font-style:normal;font-weight:400;font-size:10px;opacity:.8}
+.blk .ms{font-size:12px;color:#181926}
+.bg{background:#a6da95}.bp{background:#f5a97f}.bm{background:#c6a0f6}
+.nowl{position:absolute;left:44px;right:0;height:1px;background:rgba(237,135,150,.35);display:block}
+.nowt{position:absolute;height:2px;background:#ed8796;display:block}
+.nowd{position:absolute;width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.thumb{position:absolute;right:0;width:3px;border-radius:2px;background:#494d64;display:block}
+.grp{display:flex;flex-direction:column;gap:4px}
+.gh{display:flex;align-items:baseline;gap:6px;padding:4px 2px 2px}
+.gh b{font:500 12px Rubik,sans-serif;color:#cad3f5}
+.gh span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.gh.t b{color:#8aadf4}
+.ar{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:12px;background:#363a4f}
+.ar .tm2{width:38px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.ar .tt{flex:1;font-size:13px}
+.ar .d{width:8px;height:8px}
+.earlier{display:flex;align-items:center;gap:4px;height:22px;padding:0 10px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.earlier .ms{font-size:14px;color:#6e738d}
+.off .ms{color:#eed49f}
+</style>
+</helmet>
+<div style="width:1440px;height:1180px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Calendar widget on the desktop: CW1 to CW4</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">Today is Friday 20 November 2026, 13:40. Calendars: <span style="color:#a6da95">Personal</span>, <span style="color:#f5a97f">Work</span>, <span style="color:#c6a0f6">Family</span>, <span style="color:#91d7e3">Holidays</span>. Week starts Monday, 24 h. Read-only (067).</p>
+</div>
+
+<div class="desk">
+
+<div class="row">
+
+<!-- CW1 Tabs -->
+<div class="var">
+<p class="lab"><b>CW1 · Tabs</b> · one medium card, Month / Week / Agenda switch in place</p>
+<div class="card" style="width:420px">
+<div class="hdr"><span class="mon">November<small>2026</small></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span class="on"><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span><span class="ms">view_agenda</span>Agenda</span></div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div class="wk"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="grid">
+<div class="c out"><span class="n">26</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c out"><span class="n">27</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">28</span><span class="dots"></span></div>
+<div class="c out"><span class="n">29</span><span class="dots"></span></div>
+<div class="c out"><span class="n">30</span><span class="dots"></span></div>
+<div class="c out"><span class="n">31</span><span class="dots"></span></div>
+<div class="c"><span class="n">1</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">2</span><span class="dots"></span></div>
+<div class="c"><span class="n">3</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">4</span><span class="dots"></span></div>
+<div class="c"><span class="n">5</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">6</span><span class="dots"></span></div>
+<div class="c"><span class="n">7</span><span class="dots"></span></div>
+<div class="c"><span class="n">8</span><span class="dots"></span></div>
+<div class="c"><span class="n">9</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">10</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">11</span><span class="dots"></span></div>
+<div class="c"><span class="n">12</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">13</span><span class="dots"></span></div>
+<div class="c"><span class="n">14</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">15</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">16</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">17</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">18</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">19</span><span class="dots"><i class="d p"></i><i class="d m"></i></span></div>
+<div class="c today"><span class="n">20</span><span class="dots"><i class="d m"></i><i class="d p"></i><i class="d g"></i><span class="more">+</span></span></div>
+<div class="c"><span class="n">21</span><span class="dots"><i class="d g"></i><i class="d m"></i></span></div>
+<div class="c"><span class="n">22</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">23</span><span class="dots"></span></div>
+<div class="c"><span class="n">24</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">25</span><span class="span sl"></span></div>
+<div class="c"><span class="n">26</span><span class="span"></span></div>
+<div class="c"><span class="n">27</span><span class="span sr"></span></div>
+<div class="c"><span class="n">28</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">29</span><span class="dots"></span></div>
+<div class="c"><span class="n">30</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c out"><span class="n">1</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">2</span><span class="dots"></span></div>
+<div class="c out"><span class="n">3</span><span class="dots"></span></div>
+<div class="c out"><span class="n">4</span><span class="dots"></span></div>
+<div class="c out"><span class="n">5</span><span class="dots"></span></div>
+<div class="c out"><span class="n">6</span><span class="dots"></span></div>
+</div>
+</div>
+<div class="foot"><span class="ms">cloud_done</span>synced 2 min ago<span class="gap"></span><span class="leg"><i class="d g"></i>Personal</span><span class="leg"><i class="d p"></i>Work</span><span class="leg"><i class="d m"></i>Family</span><span class="leg"><i class="d s"></i>Holidays</span></div>
+</div>
+</div>
+
+<!-- CW2 Month + agenda -->
+<div class="var">
+<p class="lab"><b>CW2 · Month + agenda</b> · a wide card: the month left, the selected day's list right (click a day to select it)</p>
+<div class="card" style="width:760px">
+<div class="hdr"><span class="mon">November<small>2026</small></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div style="display:flex;gap:16px">
+<div style="width:320px;display:flex;flex-direction:column;gap:4px">
+<div class="wk"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="grid" style="grid-auto-rows:44px">
+<div class="c out"><span class="n">26</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c out"><span class="n">27</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">28</span><span class="dots"></span></div>
+<div class="c out"><span class="n">29</span><span class="dots"></span></div>
+<div class="c out"><span class="n">30</span><span class="dots"></span></div>
+<div class="c out"><span class="n">31</span><span class="dots"></span></div>
+<div class="c"><span class="n">1</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">2</span><span class="dots"></span></div>
+<div class="c"><span class="n">3</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">4</span><span class="dots"></span></div>
+<div class="c"><span class="n">5</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">6</span><span class="dots"></span></div>
+<div class="c"><span class="n">7</span><span class="dots"></span></div>
+<div class="c"><span class="n">8</span><span class="dots"></span></div>
+<div class="c"><span class="n">9</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">10</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">11</span><span class="dots"></span></div>
+<div class="c"><span class="n">12</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">13</span><span class="dots"></span></div>
+<div class="c"><span class="n">14</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">15</span><span class="dots"><i class="d s"></i></span></div>
+<div class="c"><span class="n">16</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c"><span class="n">17</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">18</span><span class="dots"><i class="d p"></i><i class="d g"></i></span></div>
+<div class="c"><span class="n">19</span><span class="dots"><i class="d p"></i><i class="d m"></i></span></div>
+<div class="c today"><span class="n">20</span><span class="dots"><i class="d m"></i><i class="d p"></i><i class="d g"></i><span class="more">+</span></span></div>
+<div class="c"><span class="n">21</span><span class="dots"><i class="d g"></i><i class="d m"></i></span></div>
+<div class="c"><span class="n">22</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">23</span><span class="dots"></span></div>
+<div class="c"><span class="n">24</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c"><span class="n">25</span><span class="span sl"></span></div>
+<div class="c"><span class="n">26</span><span class="span"></span></div>
+<div class="c"><span class="n">27</span><span class="span sr"></span></div>
+<div class="c"><span class="n">28</span><span class="dots"><i class="d m"></i></span></div>
+<div class="c"><span class="n">29</span><span class="dots"></span></div>
+<div class="c"><span class="n">30</span><span class="dots"><i class="d p"></i></span></div>
+<div class="c out"><span class="n">1</span><span class="dots"><i class="d g"></i></span></div>
+<div class="c out"><span class="n">2</span><span class="dots"></span></div>
+<div class="c out"><span class="n">3</span><span class="dots"></span></div>
+<div class="c out"><span class="n">4</span><span class="dots"></span></div>
+<div class="c out"><span class="n">5</span><span class="dots"></span></div>
+<div class="c out"><span class="n">6</span><span class="dots"></span></div>
+</div>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+<div class="dayh"><b>Friday 20 November</b><span>7 events</span></div>
+<div class="list">
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="ev past"><i class="bar p"></i><span class="tm">09:30<i>10:30</i></span><span class="tx"><span class="tt">Sprint review</span><span class="sub">Work · Room Danube</span></span></div>
+<div class="ev past"><i class="bar p"></i><span class="tm">10:00<i>11:00</i></span><span class="tx"><span class="tt">1:1 with Lena</span><span class="sub">Work · overlaps Sprint review</span></span></div>
+<div class="ev past"><i class="bar g"></i><span class="tm">12:30<i>13:30</i></span><span class="tx"><span class="tt">Lunch with Sam</span><span class="sub">Personal · Café Prückel</span></span></div>
+<div class="now"><i class="dt"></i>13:40<i class="ln"></i></div>
+<div class="ev"><i class="bar g"></i><span class="tm">14:00<i>14:45</i></span><span class="tx"><span class="tt">Dentist</span><span class="sub">Personal · Dr. Weber, Mariahilfer Str. 88</span></span></div>
+<div class="ev"><i class="bar p"></i><span class="tm">16:00<i>17:00</i></span><span class="tx"><span class="tt">Design review</span><span class="sub">Work · video call</span></span></div>
+<div class="ev"><i class="bar m"></i><span class="tm">19:00<i>21:00</i></span><span class="tx"><span class="tt">Dinner at Mum's</span><span class="sub">Family</span></span></div>
+</div>
+</div>
+</div>
+<div class="foot"><span class="ms">cloud_done</span>synced 2 min ago · 2 accounts, 4 calendars</div>
+</div>
+</div>
+
+</div>
+
+<div class="row">
+
+<!-- CW3 Week -->
+<div class="var">
+<p class="lab"><b>CW3 · Week</b> · a time axis (scrolled to 08–20), coloured blocks, all-day row on top, the red now line; overlaps share the column</p>
+<div class="card" style="width:832px">
+<div class="hdr"><span class="mon">16 – 22 November<small>week 47</small></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div style="display:flex;flex-direction:column">
+<div class="wh"><span></span>
+<div class="h"><span>Mon</span><b>16</b></div>
+<div class="h"><span>Tue</span><b>17</b></div>
+<div class="h"><span>Wed</span><b>18</b></div>
+<div class="h"><span>Thu</span><b>19</b></div>
+<div class="h t"><span>Fri</span><b>20</b></div>
+<div class="h"><span>Sat</span><b>21</b></div>
+<div class="h"><span>Sun</span><b>22</b></div>
+</div>
+<div class="adrow"><span class="cap">all day</span><span></span><span></span><span></span><span></span><span class="chip bm"><span class="ms">cake</span>Mum's birthday</span><span></span><span></span></div>
+<div class="scroll">
+<i class="vl" style="left:152px"></i><i class="vl" style="left:260px"></i><i class="vl" style="left:368px"></i><i class="vl" style="left:476px"></i><i class="vl" style="left:584px"></i><i class="vl" style="left:692px"></i>
+<i class="hl" style="top:0px"></i><span class="hlab" style="top:6px">08:00</span>
+<i class="hl" style="top:26px"></i><span class="hlab" style="top:26px">09:00</span>
+<i class="hl" style="top:52px"></i><span class="hlab" style="top:52px">10:00</span>
+<i class="hl" style="top:78px"></i><span class="hlab" style="top:78px">11:00</span>
+<i class="hl" style="top:104px"></i><span class="hlab" style="top:104px">12:00</span>
+<i class="hl" style="top:130px"></i><span class="hlab" style="top:130px">13:00</span>
+<i class="hl" style="top:156px"></i><span class="hlab" style="top:156px">14:00</span>
+<i class="hl" style="top:182px"></i><span class="hlab" style="top:182px">15:00</span>
+<i class="hl" style="top:208px"></i><span class="hlab" style="top:208px">16:00</span>
+<i class="hl" style="top:234px"></i><span class="hlab" style="top:234px">17:00</span>
+<i class="hl" style="top:260px"></i><span class="hlab" style="top:260px">18:00</span>
+<i class="hl" style="top:286px"></i><span class="hlab" style="top:286px">19:00</span>
+<div class="blk bp past" style="left:46px;top:52px;width:104px;height:39px">Roadmap sync<i>10:00 – 11:30</i></div>
+<div class="blk bp past" style="left:154px;top:130px;width:104px;height:26px">Interview</div>
+<div class="blk bg past" style="left:154px;top:286px;width:104px;height:52px"><span style="display:flex;align-items:center;gap:3px">Climbing <span class="ms">repeat</span></span><i>19:00 – 21:00</i></div>
+<div class="blk bp past" style="left:262px;top:78px;width:104px;height:26px">Release 4.2</div>
+<div class="blk bg past" style="left:262px;top:247px;width:104px;height:26px">Haircut</div>
+<div class="blk bp past" style="left:370px;top:26px;width:104px;height:26px">Vendor call</div>
+<div class="blk bm past" style="left:370px;top:221px;width:104px;height:26px">Kids' swimming</div>
+<div class="blk bp past" style="left:478px;top:39px;width:51px;height:26px">Sprint rev…</div>
+<div class="blk bp past" style="left:531px;top:52px;width:51px;height:26px">1:1 Lena</div>
+<div class="blk bg past" style="left:478px;top:117px;width:104px;height:26px">Lunch with Sam</div>
+<div class="blk bg" style="left:478px;top:156px;width:104px;height:20px;padding-top:2px">14:00 Dentist</div>
+<div class="blk bp" style="left:478px;top:208px;width:104px;height:26px">Design review</div>
+<div class="blk bm" style="left:478px;top:286px;width:104px;height:52px">Dinner at Mum's<i>19:00 – 21:00</i></div>
+<div class="blk bg" style="left:586px;top:26px;width:104px;height:52px">Farmers market<i>09:00 – 11:00</i></div>
+<div class="blk bm" style="left:586px;top:182px;width:104px;height:52px">Kids' party<i>15:00 – 17:00</i></div>
+<div class="blk bm" style="left:694px;top:78px;width:104px;height:52px">Brunch with Tom<i>11:00 – 13:00</i></div>
+<i class="nowl" style="top:147px"></i>
+<i class="nowt" style="left:476px;width:108px;top:146px"></i>
+<i class="nowd" style="left:472px;top:143px"></i>
+<i class="thumb" style="top:96px;height:140px"></i>
+</div>
+</div>
+<div class="foot"><span class="ms">cloud_done</span>synced 2 min ago<span class="gap"></span>scroll for earlier and later hours</div>
+</div>
+</div>
+
+<!-- CW4 Agenda -->
+<div class="var">
+<p class="lab" style="width:340px"><b>CW4 · Agenda</b> · narrow and tall: the next days with events, empty days skipped</p>
+<div class="card" style="width:340px">
+<div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sun 22</b></div>
+<div class="ar"><i class="d m"></i><span class="tm2">11:00</span><span class="tt">Brunch with Tom</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tue 24</b></div>
+<div class="ar"><i class="d g"></i><span class="tm2">19:00</span><span class="tt">Climbing <span class="ms">repeat</span></span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Wed 25</b><span>to Fri 27</span></div>
+<div class="allday adp"><span class="ms">flight</span>Berlin conference<em>day 1 of 3</em></div>
+</div>
+<div class="foot off"><span class="ms">cloud_off</span>offline since 12:58 · showing the cache</div>
+</div>
+</div>
+
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

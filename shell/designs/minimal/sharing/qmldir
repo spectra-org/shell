@@ -1,0 +1,10 @@
+SharingChip SharingChip.qml
+SharingCard SharingCard.qml
+SharingTab SharingTab.qml
+SharingTabContent SharingTabContent.qml
+SharingFrame SharingFrame.qml
+SharingFrameLine SharingFrameLine.qml
+SharingFrames SharingFrames.qml
+SharingFramePath SharingFramePath.qml
+SharingPrivacy SharingPrivacy.qml
+SharingPrivacyRow SharingPrivacyRow.qml

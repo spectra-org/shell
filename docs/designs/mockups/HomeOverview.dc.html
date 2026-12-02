@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home overview: RS1 to RS3, HO1 to HO3</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainerLow #181926, surfaceContainer #1e2030 (bar, popouts, panels, app window),
+   surface #24273a (cards in a panel), surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5,
+   onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, primary tonal #424f72, onPrimary #181926, tertiary #eed49f,
+   peach #f5a97f, green #a6da95, mauve #c6a0f6, red #ed8796, teal #8bd5ca. Sizes from Look.qml: bar 48, pill 32, icon 20,
+   popout 320, padding 16, spacing 12, controls 32/40/48, radii 12/17/25, switch 40x24. Same blocks as HomeAssistant.dc.html (088). */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.cd{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.board{width:1440px;box-sizing:border-box;padding:40px 48px 56px;display:flex;flex-direction:column;gap:48px;font-family:Rubik,sans-serif;color:#cad3f5}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1280px}
+.qq{display:flex;flex-direction:column;gap:16px}
+.qq h2{margin:0;font-size:17px;font-weight:500}
+.qq h2>span{color:#a5adcb;font-weight:400;font-size:14px;margin-left:8px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:10px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab>b{font-weight:500;color:#cad3f5}
+.rec{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px/18px Rubik,sans-serif}
+.note{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.note>b{font-weight:500;color:#cad3f5}
+.verdict{margin:0;padding:14px 18px;border-radius:17px;background:#1e2030;font:400 13px/1.55 Rubik,sans-serif;color:#cad3f5;max-width:1300px}
+.verdict>b{font-weight:500}
+/* desktop with the vertical bar on the left */
+.desk{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 70% 30%,rgba(198,160,246,.18),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 60%,#181926)}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1e2030;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding-bottom:14px;box-sizing:border-box;z-index:2}
+.bar .clk{display:flex;flex-direction:column;align-items:center;font:500 15px/1.15 Rubik,sans-serif;color:#a5adcb}
+.bar .ic{font-size:20px;color:#a5adcb}
+.pill{width:32px;border-radius:1000px;background:#363a4f;display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;box-sizing:border-box}
+.pill>.ms{font-size:20px}
+.pill>.t{font:400 11px Rubik,sans-serif;color:#cad3f5;font-variant-numeric:tabular-nums}
+.pill.hover{box-shadow:0 0 0 2px #8aadf4}
+/* popout joined to the bar */
+.pop{position:absolute;left:48px;width:320px;background:#1e2030;border-radius:0 25px 25px 0;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.fil{position:absolute;left:0;width:17px;height:17px;display:block}
+.fil.t{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,#1e2030 17.5px)}
+.ph{display:flex;align-items:center;gap:8px;min-height:32px}
+.ph>b{flex:1;font:500 15px Rubik,sans-serif}
+.ph>.ms{font-size:20px;color:#a5adcb}
+.facts{display:flex;gap:6px;flex-wrap:wrap}
+.fact{height:32px;padding:0 10px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fact>.ms{font-size:16px;color:#a5adcb}
+.fact.sm{height:28px;padding:0 9px}
+.cap{font:500 11px Rubik,sans-serif;color:#a5adcb;padding:0 4px;text-transform:uppercase;letter-spacing:.04em}
+.lt{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:17px;background:#363a4f}
+.lt.off{background:transparent;box-shadow:inset 0 0 0 1px #363a4f}
+.lh{display:flex;align-items:center;gap:10px}
+.gl{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.gl>.ms{font-size:20px}
+.lh>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nm>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm>span{font:400 11px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.sw{width:40px;height:24px;border-radius:1000px;background:#8aadf4;position:relative;flex:none;display:block}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#181926}
+.sw.no{background:#494d64}
+.sw.no::after{right:auto;left:4px;background:#a5adcb}
+.sl{display:flex;align-items:center;gap:10px}
+.sl>.tr{flex:1;height:16px;border-radius:1000px;background:#494d64;position:relative;overflow:hidden}
+.sl>.tr>i{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;display:block}
+.sl>em{font-style:normal;font:500 12px Rubik,sans-serif;color:#a5adcb;width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.sl>.ms{font-size:16px;color:#a5adcb}
+.sws{display:flex;gap:8px;align-items:center}
+.sws>i{width:24px;height:24px;border-radius:1000px;display:block;flex:none}
+.sws>i.on{box-shadow:0 0 0 2px #363a4f,0 0 0 4px #cad3f5}
+.sws>.ms{font-size:20px;color:#a5adcb;margin-left:auto}
+.dd{height:32px;padding:0 10px 0 12px;border-radius:1000px;background:#494d64;display:flex;align-items:center;gap:8px;font:500 12px Rubik,sans-serif;box-sizing:border-box}
+.dd>.ms{font-size:16px;color:#a5adcb}
+.dd>.ms.l{color:#c6a0f6}
+.dd>span.v{flex:1}
+.dd.bg2{background:#363a4f}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:28px;padding:0 10px;border-radius:1000px;background:#494d64;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;flex:none;box-sizing:border-box}
+.chip>.ms{font-size:16px}
+.chip.on{background:#8aadf4;color:#181926}
+.chip.ton{background:#424f72}
+.chip.q{background:#363a4f}
+.chip.lg{height:36px;padding:0 14px;font-size:13px}
+.chip.lg>.ms{font-size:18px}
+.ib{width:32px;height:32px;border-radius:1000px;background:#494d64;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:20px;color:#cad3f5}
+.ib.q{background:transparent}
+.ib.q>.ms{color:#a5adcb}
+.ib.sm{width:28px;height:28px}
+.ib.sm>.ms{font-size:18px}
+.tgt{font:500 15px Rubik,sans-serif;font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+.pc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:1000px;background:#424f72;color:#cad3f5;font:500 11px Rubik,sans-serif;flex:none;white-space:nowrap}
+.pc>.ms{font-size:13px;color:#8aadf4}
+/* room switch bits */
+.rhead{display:flex;align-items:center;gap:6px;min-height:32px}
+.rname{display:flex;align-items:center;gap:4px;font:500 15px Rubik,sans-serif;padding:0 6px 0 10px;height:32px;border-radius:1000px;background:#363a4f;margin-left:-4px}
+.rname>.ms{font-size:18px;color:#a5adcb}
+.back{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:1000px;background:#424f72;font:500 12px Rubik,sans-serif;white-space:nowrap}
+.back>.ms{font-size:16px;color:#8aadf4}
+.menu{position:absolute;background:#363a4f;border-radius:17px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 28px rgba(0,0,0,.45);z-index:5;box-sizing:border-box}
+.mi{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;font:500 13px Rubik,sans-serif}
+.mi>.ms{font-size:20px;color:#a5adcb}
+.mi>span.n{flex:1;white-space:nowrap}
+.mi>em{font-style:normal;font:400 12px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mi.cur{background:#424f72}
+.mi.cur>.ms:first-child{color:#8aadf4}
+.mi .pcm{font-size:16px;color:#8aadf4}
+.rchips{display:flex;gap:6px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.rchips .chip.home{box-shadow:inset 0 0 0 1.5px #8aadf4;background:transparent}
+.dots{display:flex;gap:5px;justify-content:center}
+.dots>i{width:6px;height:6px;border-radius:1000px;background:#494d64;display:block}
+.dots>i.on{background:#8aadf4;width:16px}
+.dots>i.home{background:transparent;box-shadow:inset 0 0 0 1.5px #8aadf4}
+/* media row */
+.med{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:17px;background:#363a4f}
+.cv{width:40px;height:40px;border-radius:8px;flex:none;background:linear-gradient(135deg,#ed8796,#c6a0f6 60%,#8aadf4);display:block}
+.med>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pp{width:36px;height:36px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center;flex:none}
+.pp>.ms{font-size:22px;color:#181926}
+/* desktop widget (HD1 compact, floating) */
+.wid{position:absolute;background:#1e2030;border-radius:25px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ltrow{display:flex;gap:8px}
+.lchip{flex:1;height:40px;border-radius:1000px;display:flex;align-items:center;gap:8px;padding:0 12px;font:500 12px Rubik,sans-serif;background:#363a4f;color:#a5adcb;min-width:0;white-space:nowrap;overflow:hidden}
+.lchip>.ms{font-size:20px}
+.lchip.on{color:#cad3f5}
+/* app window, panel, drawer */
+.win{position:absolute;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #8aadf4,0 18px 50px rgba(0,0,0,.5);box-sizing:border-box;padding:12px;display:flex;gap:12px;overflow:hidden}
+.sb{width:240px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.sbt{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;font:500 15px Rubik,sans-serif}
+.sbt>.ms{font-size:22px;color:#8aadf4}
+.nv{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none}
+.nv>.ms{font-size:20px;color:#cad3f5}
+.nv>b{flex:1;font:500 13px Rubik,sans-serif;white-space:nowrap}
+.nv>em{font-style:normal;font:400 12px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums}
+.nv.on{background:#424f72}
+.nv .pcm{font-size:16px;color:#8aadf4}
+.sbh{display:flex;align-items:center;height:36px;padding:0 14px;margin-top:10px;border-top:1px solid #363a4f;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.sbf{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px 10px 2px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.sbf>.ms{font-size:16px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:8px 8px 8px 4px}
+.mh{display:flex;align-items:center;gap:10px;min-height:40px}
+.mh>b{font:500 22px Rubik,sans-serif;flex:1}
+.mh>b.s{font-size:17px}
+.strip{display:grid;gap:12px}
+.tile{background:#24273a;border-radius:17px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-width:0}
+.tile>.ms.big{font-size:28px}
+.tile>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.tile b{font:500 17px Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile span.s{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif;color:#181926;flex:none}
+.av.away{background:#494d64!important;color:#a5adcb}
+.grid{display:grid;gap:12px;align-items:start}
+.card{background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;box-sizing:border-box}
+.card.pcroom{box-shadow:inset 0 0 0 1.5px #424f72}
+.ch{display:flex;align-items:center;gap:10px}
+.ch>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ch>.nm>b{font:500 14px Rubik,sans-serif;display:flex;align-items:center;gap:6px}
+.ch>.nm>span{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.kl{display:flex;align-items:center;gap:8px;font:400 12px Rubik,sans-serif;color:#a5adcb;min-height:28px}
+.kl>.ms{font-size:18px}
+.kl>span.t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl>b{font:500 13px Rubik,sans-serif;color:#cad3f5;font-variant-numeric:tabular-nums}
+.ghost{border-radius:17px;border:1.5px dashed #6e738d;padding:12px;font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb;display:flex;gap:8px;align-items:flex-start}
+.ghost>.ms{font-size:18px;color:#6e738d}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.6);z-index:1}
+.panel{position:absolute;background:#1e2030;border-radius:25px;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:16px;z-index:3;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden}
+.cols{display:grid;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.drawer{position:absolute;right:0;top:0;bottom:0;background:#1e2030;border-radius:25px 0 0 25px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;z-index:3;overflow:hidden}
+.fade{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:17px;background:#24273a}
+.rrow>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rrow>.nm>b{font:500 13px Rubik,sans-serif;display:flex;gap:6px;align-items:center}
+.rrow>.nm>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.rrow>.ms.chev{font-size:20px;color:#6e738d}
+.kbd{font:500 11px Rubik,sans-serif;color:#a5adcb;padding:2px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #494d64}
+</style>
+</helmet>
+<div class="board">
+
+<div class="intro">
+<h1>Home overview (088, round 2): switch rooms, and a whole-home view</h1>
+<p>You: "a more home assistant-y overview thing that the home dashboard gives that i can go in and out of rooms from. or at least an in ui switch through rooms?" Two questions. Fake flat, all from HA discovery (nothing invented when HA has nothing): <b>Office</b> (the PC's room, <code class="cd">[home] area</code>: LumeHub with effects, Desk lamp, Ceiling, LumeHub scene select), <b>Living room</b> (thermometer, thermostat, Floor lamp, TV backlight, Ceiling, TV media player, TV plug with power), <b>Bedroom</b> (thermometer, 2 lamps, blinds), <b>Kitchen</b> (2 lights, coffee machine plug), <b>Bathroom</b> (temperature and humidity only: shown, no controls), <b>Hallway</b> (an HA area with nothing Spectra can show: skipped everywhere). Home-wide: two <code class="cd">person</code> entities, a house power sensor, <code class="cd">weather.home</code>. Real scale: bar 48, popout 320, widget 360, app window 1280 × 800.</p>
+</div>
+
+<!-- ============ Q1 ============ -->
+<div class="qq">
+<h2>Q1 · Room switch in the popout and the widget <span>RS1 to RS3, each looking at <b>Living room</b> while the PC is in Office; the bar chip always stays the PC's room</span></h2>
+<div class="row">
+
+<!-- RS1 -->
+<div class="var" style="width:420px">
+<p class="lab"><b>RS1 · Room name is a menu</b><span class="rec">recommended</span></p>
+<div class="desk" style="width:420px;height:760px">
+<div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill hover"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="pop" style="bottom:72px"><i class="fil t"></i>
+<div class="rhead"><span class="rname">Living room<span class="ms">expand_more</span></span><span style="flex:1"></span><span class="back"><span class="ms">computer</span>Office</span><span class="ms o" style="font-size:20px;color:#a5adcb;margin-left:4px">open_in_new</span></div>
+<div data-use="lr"></div>
+</div>
+<div class="menu" style="left:60px;top:176px;width:272px">
+<div class="mi"><span class="ms">desk</span><span class="n">Office</span><span class="ms pcm">computer</span><em>2 on</em></div>
+<div class="mi cur"><span class="ms">weekend</span><span class="n">Living room</span><em>21.8° · 2 on</em></div>
+<div class="mi"><span class="ms">bed</span><span class="n">Bedroom</span><em>19.6°</em></div>
+<div class="mi"><span class="ms">kitchen</span><span class="n">Kitchen</span><em>1 on</em></div>
+<div class="mi"><span class="ms">bathtub</span><span class="n">Bathroom</span><em>23.4°</em></div>
+</div>
+</div>
+<div class="desk" style="width:420px;height:250px">
+<div class="wid" style="left:30px;top:24px;width:360px">
+<div class="rhead"><span class="rname">Living room<span class="ms">expand_more</span></span><span style="flex:1"></span><span class="back"><span class="ms">computer</span>Office</span></div>
+<div data-use="lrw"></div>
+</div></div>
+<p class="note">The header's room name opens a menu of the rooms (PC's room first, marked <span class="ms" style="font-size:13px;color:#8aadf4">computer</span>; each with its ° and lights on). Away from it, a tonal <b>Office</b> chip takes you back. Popout: back to Office when it closes. Widget: after 60 s untouched. Smallest change to the picked popout; scales to any number of rooms. Keys: Ctrl+←/→ steps rooms.</p>
+</div>
+
+<!-- RS2 -->
+<div class="var" style="width:420px">
+<p class="lab"><b>RS2 · Room chips</b></p>
+<div class="desk" style="width:420px;height:760px">
+<div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill hover"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="pop" style="bottom:72px"><i class="fil t"></i>
+<div class="ph"><b>Living room</b><span class="ms o">open_in_new</span></div>
+<div class="rchips"><span class="chip home"><span class="ms" style="color:#8aadf4">computer</span>Office</span><span class="chip on"><span class="ms">weekend</span>Living room</span><span class="chip q"><span class="ms">bed</span>Bedroom</span><span class="chip q"><span class="ms">kitchen</span>Kitchen</span><span class="chip q">Bathroom</span></div>
+<div data-use="lr"></div>
+</div></div>
+<div class="desk" style="width:420px;height:250px">
+<div class="wid" style="left:30px;top:24px;width:360px">
+<div class="ph"><b>Living room</b></div>
+<div class="rchips"><span class="chip home"><span class="ms" style="color:#8aadf4">computer</span>Office</span><span class="chip on">Living room</span><span class="chip q">Bedroom</span><span class="chip q">Kitchen</span><span class="chip q">Bathroom</span></div>
+<div data-use="lrw"></div>
+</div></div>
+<p class="note">A row of chips under the header, the selected one filled, the PC's room outlined with <span class="ms" style="font-size:13px;color:#8aadf4">computer</span> so the way back is always one click. Rooms visible without opening anything, but costs a row and scrolls sideways from about 5 rooms; the widget grows by 40 px.</p>
+</div>
+
+<!-- RS3 -->
+<div class="var" style="width:420px">
+<p class="lab"><b>RS3 · ‹ › arrows</b></p>
+<div class="desk" style="width:420px;height:760px">
+<div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill hover"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="pop" style="bottom:72px"><i class="fil t"></i>
+<div class="rhead"><span class="ib sm q"><span class="ms">chevron_left</span></span><b style="flex:1;text-align:center;font:500 15px Rubik">Living room</b><span class="ib sm q"><span class="ms">chevron_right</span></span><span class="ib sm" style="background:#424f72"><span class="ms" style="color:#8aadf4">computer</span></span></div>
+<div class="dots"><i class="home"></i><i class="on"></i><i></i><i></i><i></i></div>
+<div data-use="lr"></div>
+</div></div>
+<div class="desk" style="width:420px;height:250px">
+<div class="wid" style="left:30px;top:24px;width:360px">
+<div class="rhead"><span class="ib sm q"><span class="ms">chevron_left</span></span><b style="flex:1;text-align:center;font:500 15px Rubik">Living room</b><span class="ib sm q"><span class="ms">chevron_right</span></span><span class="ib sm" style="background:#424f72"><span class="ms" style="color:#8aadf4">computer</span></span></div>
+<div data-use="lrw"></div>
+</div></div>
+<p class="note">‹ › step through the rooms (also the wheel over the header), dots show where you are, the outlined dot is the PC's room; the <span class="ms" style="font-size:13px;color:#8aadf4">computer</span> button appears away from it. Compact and playful, but reaching the 4th room is 3 clicks and the names are hidden.</p>
+</div>
+
+</div>
+<p class="note" style="max-width:1300px"><b>All three:</b> the list is the HA areas with something Spectra can show (Hallway has nothing: not listed); order = HA's area order, PC's room first; <code class="cd">[home] rooms = ["office", "living_room", …]</code> could pin an order or a subset. The bar chip never changes room. Another room's states are subscribed only while it is shown (088's "only the resolved entities").</p>
+</div>
+
+<!-- ============ Q2 ============ -->
+<div class="qq">
+<h2>Q2 · Home overview <span>HO1 to HO3: the same content (summary strip, quick scenes, a card per room; a click on a card opens the room, back returns), in three containers. Opened by the popout's <span class="ms" style="font-size:14px">grid_view</span> button or <code class="cd">spectra:home</code> (e.g. SUPER + H)</span></h2>
+
+<!-- HO1 -->
+<div class="var">
+<p class="lab"><b>HO1 · App window</b> (like the music app: class <code class="cd">spectra</code>, title "Spectra Home") · overview</p>
+<div class="desk" style="width:1344px;height:880px">
+<div class="win" style="left:32px;top:40px;width:1280px;height:800px">
+<div class="sb">
+<div class="sbt"><span class="ms">home</span>Home</div>
+<div class="nv on"><span class="ms">grid_view</span><b>Overview</b></div>
+<div class="sbh">Rooms</div>
+<div class="nv"><span class="ms">desk</span><b>Office</b><span class="ms pcm">computer</span></div>
+<div class="nv"><span class="ms">weekend</span><b>Living room</b><em>21.8°</em></div>
+<div class="nv"><span class="ms">bed</span><b>Bedroom</b><em>19.6°</em></div>
+<div class="nv"><span class="ms">kitchen</span><b>Kitchen</b></div>
+<div class="nv"><span class="ms">bathtub</span><b>Bathroom</b><em>23.4°</em></div>
+<div class="sbf"><span class="ms" style="color:#a6da95">cloud_done</span>home.example.org<span style="flex:1"></span><span class="ms o">open_in_new</span></div>
+</div>
+<div class="main">
+<div class="mh"><b>Good afternoon</b><span class="chip q lg"><span class="ms">lightbulb</span>All lights off</span></div>
+<div class="strip" style="grid-template-columns:1.1fr 1fr 1fr 1.1fr">
+<div class="tile"><span class="av" style="background:#8aadf4">A</span><span class="av away" style="margin-left:-6px">A</span><div><b>1 home</b><span class="s">Alice home · Anna away</span></div></div>
+<div class="tile"><span class="ms big" style="color:#f5a97f">emoji_objects</span><div><b>5 of 10 on</b><span class="s">in 3 rooms</span></div></div>
+<div class="tile"><span class="ms big" style="color:#f5a97f">bolt</span><div><b>412 W</b><span class="s">house now · PC 182 W</span></div></div>
+<div class="tile"><span class="ms big" style="color:#eed49f">partly_cloudy_day</span><div><b>8° · Partly cloudy</b><span class="s">weather.home · 11° / 3°</span></div></div>
+</div>
+<div style="display:flex;align-items:center;gap:8px"><span class="cap" style="padding:0 6px 0 2px">Scenes</span><span class="chip q lg"><span class="ms">movie</span>Movie</span><span class="chip q lg"><span class="ms">nights_stay</span>Evening</span><span class="chip q lg"><span class="ms">bedtime</span>Good night</span><span class="chip q lg"><span class="ms">directions_walk</span>Away</span></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="col" style="gap:12px">
+<div class="card pcroom" data-use="c-office"></div>
+<div class="card" data-use="c-kitchen"></div>
+</div>
+<div class="col" style="gap:12px">
+<div class="card" data-use="c-living"></div>
+</div>
+<div class="col" style="gap:12px">
+<div class="card" data-use="c-bed"></div>
+<div class="card" data-use="c-bath"></div>
+<div class="ghost"><span class="ms">visibility_off</span><span><b style="color:#cad3f5;font-weight:500">Annotation, not UI:</b> Hallway has nothing HA reports that Spectra can show, so it has no card (and no entry in the room switch). Bathroom has only sensors: a normal card without a switch.</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p class="note" style="max-width:1300px">A real window (own Quickshell process like 082/083: tile it, keep it on a side monitor as a wall panel, Alt-tab to it). Sidebar: Overview, then the rooms (PC's room marked, ° when a thermometer exists). Cards: room, lights on with a toggle-all switch, facts, the one or two key states (thermostat target, media, cover, plug power). Strip tiles exist only when HA has them (no <code class="cd">person</code> → no people tile; no house power sensor → none; weather only with <code class="cd">[home] weather = true</code>). Heaviest to build: a second app like music.</p>
+</div>
+
+<!-- HO2 -->
+<div class="var">
+<p class="lab"><b>HO2 · Big float panel</b><span class="rec">recommended</span> · a room opened from the overview</p>
+<div class="desk" style="width:1344px;height:740px">
+<div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="scrim"></div>
+<div class="panel" style="left:146px;top:50px;width:1100px;height:640px">
+<div class="mh"><span class="ib"><span class="ms">arrow_back</span></span><span class="rname" style="font-size:17px;margin-left:0">Living room<span class="ms">expand_more</span></span><span style="flex:1"></span><span class="fact"><span class="ms">thermostat</span>21.8°</span><span class="fact"><span class="ms">humidity_percentage</span>52 %</span><span class="fact"><span class="ms" style="color:#f5a97f">bolt</span>64 W</span><span class="ib q"><span class="ms o">open_in_new</span></span></div>
+<div class="cols" style="grid-template-columns:repeat(3,1fr)">
+<div class="col">
+<span class="cap">Climate</span>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#f5a97f"><span class="ms" style="color:#181926">heat</span></span><span class="nm"><b>Thermostat</b><span>Heating</span></span><span class="ib"><span class="ms">remove</span></span><b class="tgt">22.0°</b><span class="ib"><span class="ms">add</span></span></div>
+<div class="chips"><span class="chip on"><span class="ms">local_fire_department</span>Heat</span><span class="chip"><span class="ms">autorenew</span>Auto</span><span class="chip"><span class="ms">power_settings_new</span>Off</span></div>
+</div>
+<span class="cap" style="margin-top:8px">Media</span>
+<div class="med"><span class="cv"></span><span class="nm"><b>Living room TV</b><span>Playing · Netflix</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span></div>
+<div class="lt" style="padding:8px 12px"><div class="sl"><span class="ms">volume_up</span><span class="tr"><i style="width:35%;background:#8aadf4"></i></span><em>35%</em></div></div>
+<span class="cap" style="margin-top:8px">Switches</span>
+<div class="lt"><div class="lh"><span class="gl" style="background:#a6da95"><span class="ms" style="color:#181926">power</span></span><span class="nm"><b>TV plug</b><span>On · 64 W</span></span><span class="sw"></span></div></div>
+</div>
+<div class="col">
+<span class="cap">Lights · 2 of 3 on</span>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">floor_lamp</span></span><span class="nm"><b>Floor lamp</b><span>Warm · 60 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:60%;background:#eed49f"></i></span><em>60%</em></div>
+<div class="sws"><i style="background:#ed8796"></i><i style="background:#f5a97f"></i><i class="on" style="background:#eed49f"></i><i style="background:#a6da95"></i><i style="background:#8aadf4"></i><i style="background:#c6a0f6"></i><span class="ms">palette</span></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#8aadf4"><span class="ms" style="color:#181926">tv_gen</span></span><span class="nm"><b>TV backlight</b><span>Rainbow · 80 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:80%;background:#8aadf4"></i></span><em>80%</em></div>
+<div class="sws"><i style="background:#ed8796"></i><i style="background:#f5a97f"></i><i style="background:#eed49f"></i><i style="background:#a6da95"></i><i class="on" style="background:#8aadf4"></i><i style="background:#c6a0f6"></i><span class="ms">palette</span></div>
+<div class="dd"><span class="ms l">auto_awesome</span><span class="v">Effect: Rainbow</span><span class="ms">expand_more</span></div>
+</div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span></div></div>
+</div>
+<div class="col">
+<span class="cap">Scenes</span>
+<div class="chips"><span class="chip q lg"><span class="ms">movie</span>Movie</span><span class="chip q lg"><span class="ms">menu_book</span>Reading</span><span class="chip q lg"><span class="ms">nights_stay</span>Evening</span></div>
+<span class="cap" style="margin-top:8px">Sensors</span>
+<div class="kl" style="padding:0 4px"><span class="ms">thermostat</span><span class="t">Temperature</span><b>21.8°</b></div>
+<div class="kl" style="padding:0 4px"><span class="ms">humidity_percentage</span><span class="t">Humidity</span><b>52 %</b></div>
+<div class="kl" style="padding:0 4px"><span class="ms">sensor_window</span><span class="t">Balcony door</span><b>Closed</b></div>
+<div class="kl" style="padding:0 4px"><span class="ms" style="color:#f5a97f">bolt</span><span class="t">TV plug power</span><b>64 W</b></div>
+</div>
+</div>
+<div style="margin-top:auto;display:flex;gap:16px;align-items:center;font:400 12px Rubik;color:#a5adcb"><span class="kbd">Esc</span>back, then close<span class="kbd">Ctrl ← →</span>rooms<span class="kbd">Backspace</span>overview</div>
+</div>
+</div>
+<p class="note" style="max-width:1300px">Over the desktop with a scrim, centred on the focused monitor (about 1100 × 640, grows with the room up to 80 % of the screen), instant from the popout's <span class="ms" style="font-size:13px">grid_view</span> or the shortcut; Esc goes back, then closes; a click outside closes. Room page: sections in the popout's order (climate, media, switches | lights in HL1 | scenes, sensors), only those present. Same content item as HO1/HO3, so <code class="cd">[home.overview] place = "float" | "window" | "drawer"</code> is cheap (as music's <code class="cd">place</code>). Flaw: it covers your work, so not a wall panel (that is HO1).</p>
+</div>
+
+<!-- HO3 -->
+<div class="var">
+<p class="lab"><b>HO3 · Drawer</b> (out of the right edge, full height, like the history drawer) · overview and a room</p>
+<div class="row" style="gap:40px">
+<div class="desk" style="width:652px;height:780px">
+<div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="drawer" style="width:460px">
+<div class="mh"><b class="s">Home</b><span class="ib q"><span class="ms">lightbulb</span></span><span class="ib q"><span class="ms o">open_in_new</span></span></div>
+<div class="strip" style="grid-template-columns:1fr 1fr">
+<div class="tile"><span class="av" style="background:#8aadf4">A</span><span class="av away" style="margin-left:-6px">A</span><div><b>1 home</b><span class="s">Anna away</span></div></div>
+<div class="tile"><span class="ms big" style="color:#f5a97f">emoji_objects</span><div><b>5 of 10</b><span class="s">lights on</span></div></div>
+<div class="tile"><span class="ms big" style="color:#f5a97f">bolt</span><div><b>412 W</b><span class="s">house now</span></div></div>
+<div class="tile"><span class="ms big" style="color:#eed49f">partly_cloudy_day</span><div><b>8°</b><span class="s">Partly cloudy</span></div></div>
+</div>
+<div class="chips"><span class="chip q lg"><span class="ms">movie</span>Movie</span><span class="chip q lg"><span class="ms">nights_stay</span>Evening</span><span class="chip q lg"><span class="ms">bedtime</span>Good night</span><span class="chip q lg"><span class="ms">directions_walk</span>Away</span></div>
+<div class="col fade" style="gap:8px;flex:1">
+<div class="rrow" style="box-shadow:inset 0 0 0 1.5px #424f72"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#c6a0f6">desk</span></span><span class="nm"><b>Office <span class="pc"><span class="ms">computer</span>this PC</span></b><span>2 of 3 on · Evening glow</span></span><span class="sw"></span><span class="ms chev">chevron_right</span></div>
+<div class="rrow"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">weekend</span></span><span class="nm"><b>Living room</b><span>21.8° · 2 of 3 on · heating to 22° · TV playing</span></span><span class="sw"></span><span class="ms chev">chevron_right</span></div>
+<div class="rrow"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#a5adcb">bed</span></span><span class="nm"><b>Bedroom</b><span>19.6° · lights off · blinds 40 %</span></span><span class="sw no"></span><span class="ms chev">chevron_right</span></div>
+<div class="rrow"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">kitchen</span></span><span class="nm"><b>Kitchen</b><span>1 of 2 on · coffee plug off</span></span><span class="sw"></span><span class="ms chev">chevron_right</span></div>
+<div class="rrow"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#a5adcb">bathtub</span></span><span class="nm"><b>Bathroom</b><span>23.4° · 71 % humidity</span></span><span class="ms chev">chevron_right</span></div>
+</div>
+</div></div>
+<div class="desk" style="width:652px;height:780px">
+<div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="drawer" style="width:460px">
+<div class="mh"><span class="ib q"><span class="ms">arrow_back</span></span><span class="rname" style="margin-left:0">Living room<span class="ms">expand_more</span></span><span style="flex:1"></span><span class="ib q"><span class="ms o">open_in_new</span></span></div>
+<div class="facts"><span class="fact"><span class="ms">thermostat</span>21.8°</span><span class="fact"><span class="ms">humidity_percentage</span>52 %</span><span class="fact"><span class="ms" style="color:#f5a97f">bolt</span>TV plug 64 W</span></div>
+<div class="col fade" style="flex:1;gap:8px">
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#f5a97f"><span class="ms" style="color:#181926">heat</span></span><span class="nm"><b>Thermostat</b><span>Heating</span></span><span class="ib"><span class="ms">remove</span></span><b class="tgt">22.0°</b><span class="ib"><span class="ms">add</span></span></div>
+</div>
+<div class="med"><span class="cv"></span><span class="nm"><b>Living room TV</b><span>Playing · Netflix</span></span><span class="pp"><span class="ms">pause</span></span></div>
+<span class="cap" style="margin-top:4px">Lights</span>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">floor_lamp</span></span><span class="nm"><b>Floor lamp</b><span>Warm · 60 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:60%;background:#eed49f"></i></span><em>60%</em></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#8aadf4"><span class="ms" style="color:#181926">tv_gen</span></span><span class="nm"><b>TV backlight</b><span>Rainbow · 80 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:80%;background:#8aadf4"></i></span><em>80%</em></div>
+<div class="dd"><span class="ms l">auto_awesome</span><span class="v">Effect: Rainbow</span><span class="ms">expand_more</span></div>
+</div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span></div></div>
+<span class="cap" style="margin-top:4px">Scenes</span>
+<div class="chips"><span class="chip q lg"><span class="ms">movie</span>Movie</span><span class="chip q lg"><span class="ms">menu_book</span>Reading</span><span class="chip q lg"><span class="ms">nights_stay</span>Evening</span></div>
+<span class="cap" style="margin-top:4px">Switches</span>
+<div class="lt"><div class="lh"><span class="gl" style="background:#a6da95"><span class="ms" style="color:#181926">power</span></span><span class="nm"><b>TV plug</b><span>On · 64 W</span></span><span class="sw"></span></div></div>
+</div>
+</div></div>
+</div>
+<p class="note" style="max-width:1300px">460 px out of the right edge (joined to it, like the notification history drawer), desktop stays visible. Rooms as rows (switch = all lights, the summary line from what each has, › opens it); a room is one scrolling column like a wider popout. Quick from the keyboard, but one column: no grid of cards, so it feels less like HA's dashboard; it shares the right edge with the history drawer and the dock.</p>
+</div>
+
+<p class="verdict"><b>Recommendation: RS1 and HO2.</b> RS1 is one tap on what is already there (the picked popout header), names every room, and the tonal <b>Office</b> chip makes "you are elsewhere" plain; the popout always reopens on the PC's room. HO2 gives the HA dashboard feel (grid of room cards, in and out of rooms) without a second app process: instant, Esc-driven, the same content item can later be placed as HO1's window (wall panel on a side monitor) or HO3's drawer via <code class="cd">[home.overview] place</code>. Keep RS2/RS3 as <code class="cd">[home] switch = "menu" | "chips" | "arrows"</code>.</p>
+</div>
+
+</div>
+
+<!-- shared fragments (the same room in every variant) -->
+<template id="lr">
+<div class="facts"><span class="fact"><span class="ms">thermostat</span>21.8°</span><span class="fact"><span class="ms">humidity_percentage</span>52 %</span><span class="fact"><span class="ms" style="color:#f5a97f">bolt</span>TV plug 64 W</span></div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#f5a97f"><span class="ms" style="color:#181926">heat</span></span><span class="nm"><b>Thermostat</b><span>Heating</span></span><span class="ib"><span class="ms">remove</span></span><b class="tgt">22.0°</b><span class="ib"><span class="ms">add</span></span></div></div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">floor_lamp</span></span><span class="nm"><b>Floor lamp</b><span>Warm · 60 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:60%;background:#eed49f"></i></span><em>60%</em></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#8aadf4"><span class="ms" style="color:#181926">tv_gen</span></span><span class="nm"><b>TV backlight</b><span>Rainbow · 80 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:80%;background:#8aadf4"></i></span><em>80%</em></div>
+</div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span></div></div>
+<div class="med"><span class="cv"></span><span class="nm"><b>Living room TV</b><span>Playing · Netflix</span></span><span class="pp"><span class="ms">pause</span></span></div>
+<div style="display:flex;gap:8px"><span class="dd bg2" style="flex:1"><span class="ms" style="color:#a5adcb">power</span><span class="v">TV plug</span><span class="sw" style="transform:scale(.8);margin-right:-6px"></span></span><span class="dd bg2" style="flex:1"><span class="ms" style="color:#8aadf4">grid_view</span><span class="v">Open home</span></span></div>
+</template>
+<template id="lrw">
+<div style="display:flex;gap:6px"><span class="fact"><span class="ms">thermostat</span>21.8°</span><span class="fact"><span class="ms">humidity_percentage</span>52 %</span><span style="flex:1"></span><span class="ib sm"><span class="ms">remove</span></span><b class="tgt" style="min-width:40px;align-self:center">22°</b><span class="ib sm"><span class="ms">add</span></span></div>
+<div class="ltrow"><span class="lchip on" style="background:rgba(238,212,159,.2)"><span class="ms" style="color:#eed49f">floor_lamp</span>Floor</span><span class="lchip on" style="background:rgba(138,173,244,.2)"><span class="ms" style="color:#8aadf4">tv_gen</span>TV</span><span class="lchip"><span class="ms o">light</span>Ceiling</span></div>
+</template>
+<template id="c-office">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#c6a0f6">desk</span></span><span class="nm"><b>Office <span class="pc"><span class="ms">computer</span>this PC</span></b><span>2 of 3 lights on</span></span><span class="sw"></span></div>
+<div class="kl"><span class="ms" style="color:#c6a0f6">theaters</span><span class="t">LumeHub scene</span><b>Evening glow</b></div>
+<div class="ltrow"><span class="lchip on" style="background:rgba(198,160,246,.22)"><span class="ms" style="color:#c6a0f6">fluorescent</span>LumeHub</span><span class="lchip on" style="background:rgba(238,212,159,.2)"><span class="ms" style="color:#eed49f">desk</span>Desk</span><span class="lchip"><span class="ms o">light</span>Ceiling</span></div>
+</template>
+<template id="c-living">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">weekend</span></span><span class="nm"><b>Living room</b><span>2 of 3 lights on</span></span><span class="sw"></span></div>
+<div class="facts"><span class="fact sm"><span class="ms">thermostat</span>21.8°</span><span class="fact sm"><span class="ms">humidity_percentage</span>52 %</span><span class="fact sm"><span class="ms" style="color:#f5a97f">bolt</span>64 W</span></div>
+<div class="kl"><span class="ms" style="color:#f5a97f">heat</span><span class="t">Heating to</span><span class="ib sm"><span class="ms">remove</span></span><b class="tgt" style="min-width:40px">22.0°</b><span class="ib sm"><span class="ms">add</span></span></div>
+<div class="med" style="padding:8px 10px"><span class="cv" style="width:36px;height:36px"></span><span class="nm"><b>Living room TV</b><span>Playing · Netflix</span></span><span class="pp" style="width:32px;height:32px"><span class="ms" style="font-size:20px">pause</span></span></div>
+<div class="ltrow"><span class="lchip on" style="background:rgba(238,212,159,.2)"><span class="ms" style="color:#eed49f">floor_lamp</span>Floor</span><span class="lchip on" style="background:rgba(138,173,244,.2)"><span class="ms" style="color:#8aadf4">tv_gen</span>TV</span><span class="lchip"><span class="ms o">light</span>Ceiling</span></div>
+</template>
+<template id="c-bed">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#a5adcb">bed</span></span><span class="nm"><b>Bedroom</b><span>Lights off</span></span><span class="sw no"></span></div>
+<div class="facts"><span class="fact sm"><span class="ms">thermostat</span>19.6°</span></div>
+<div class="kl"><span class="ms">blinds</span><span class="t">Blinds · 40 % open</span><span class="ib sm"><span class="ms">arrow_upward</span></span><span class="ib sm"><span class="ms">stop</span></span><span class="ib sm"><span class="ms">arrow_downward</span></span></div>
+</template>
+<template id="c-kitchen">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">kitchen</span></span><span class="nm"><b>Kitchen</b><span>1 of 2 lights on</span></span><span class="sw"></span></div>
+<div class="kl"><span class="ms">coffee_maker</span><span class="t">Coffee machine · 0 W</span><span class="sw no" style="transform:scale(.85)"></span></div>
+</template>
+<template id="c-bath">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#a5adcb">bathtub</span></span><span class="nm"><b>Bathroom</b><span>No controls</span></span></div>
+<div class="facts"><span class="fact sm"><span class="ms">thermostat</span>23.4°</span><span class="fact sm"><span class="ms">humidity_percentage</span>71 %</span></div>
+</template>
+<script>
+// Fill each data-use slot with its shared fragment (the same room in every variant).
+document.querySelectorAll('[data-use]').forEach(function (el) {
+  var t = document.getElementById(el.getAttribute('data-use'));
+  if (!t) return;
+  if (el.classList.length) { el.appendChild(t.content.cloneNode(true)); el.removeAttribute('data-use'); }
+  else { el.replaceWith(t.content.cloneNode(true)); }
+});
+</script>
+</x-dc>
+</body>
+</html>

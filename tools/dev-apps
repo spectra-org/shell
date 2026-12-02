@@ -1,0 +1,65 @@
+#!/bin/sh
+# The app services for tools/dev (145): music, calendar, home, vault, theming
+# live in their own repos. With `tools/workspace link` active here (its
+# .cargo/config.toml), each app with a checkout beside this one is built from
+# it, in its own dev shell; the others come from this flake's inputs (the
+# tags flake.lock pins).
+#   tools/dev-apps env     build them; print the SPECTRA_<APP> variables and
+#                          PATH for tools/dev to eval
+#   tools/dev-apps build   rebuild the checkouts' services (a --watch round)
+#   tools/dev-apps watch   watchexec's --watch arguments for those checkouts
+set -eu
+repo=$(cd "$(dirname "$0")/.." && pwd)
+base=$(dirname "$repo")
+apps="music calendar home vault theming"
+
+# The checkout of app $1 when tools/workspace link is active, else nothing.
+checkout() {
+    grep -qs 'tools/workspace' "$repo/.cargo/config.toml" || return 1
+    [ -f "$base/$1/Cargo.toml" ] && echo "$base/$1"
+}
+
+# Builds app $1 from its checkout (its own dev shell, its inputs overridden by
+# the checkouts) and prints the folder its binaries are in.
+build_checkout() {
+    (
+        cd "$1"
+        tools/workspace nix develop -c cargo build -q >&2
+        if [ -n "${CARGO_TARGET_DIR-}" ]; then echo "$CARGO_TARGET_DIR/debug"; else echo "$1/target/debug"; fi
+    )
+}
+
+# `NAME='value'` for eval.
+quote() { printf "%s='%s'\n" "$1" "$(printf %s "$2" | sed "s/'/'\\\\''/g")"; }
+
+case "${1:-}" in
+env)
+    path=""
+    for a in $apps; do
+        if dir=$(checkout "$a"); then
+            bin=$(build_checkout "$dir")
+            echo "tools/dev: spectra-$a from $dir" >&2
+        else
+            bin=$(nix build --no-link --print-out-paths "$repo#spectra-$a" | tail -n 1)/bin
+        fi
+        quote "SPECTRA_$(echo "$a" | tr '[:lower:]' '[:upper:]')" "$bin/spectra-$a"
+        path="$path$bin:"
+    done
+    quote PATH "$path$PATH"
+    echo "export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_HOME SPECTRA_VAULT SPECTRA_THEMING"
+    ;;
+build)
+    for a in $apps; do
+        if dir=$(checkout "$a"); then build_checkout "$dir" >/dev/null; fi
+    done
+    ;;
+watch)
+    for a in $apps; do
+        if dir=$(checkout "$a"); then printf -- '--watch %s/crates ' "$dir"; fi
+    done
+    ;;
+*)
+    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac

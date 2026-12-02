@@ -1,0 +1,220 @@
+#!/usr/bin/env bash
+# Measures Spectra's resource use: samples /proc for the daemon, the shell's
+# qs, the app services and their helper processes (own UID only), prints a
+# table and writes JSON for later comparisons (146). Read-only: it only reads
+# /proc/<pid>/{cmdline,stat,status,smaps_rollup,task/*/schedstat}; no root.
+#   tools/perf/measure [--minutes N | --seconds N] [--interval S]
+#                      [--pss-every S] [--json FILE] [--note TEXT]   (S: whole seconds)
+# CPU % is of one core (100 = one core busy). Wakeups/s: times any thread of
+# the process was put on a CPU (schedstat run count), per second.
+set -euo pipefail
+
+secs=600
+interval=1
+pss_every=10
+json=
+note=
+while [ $# -gt 0 ]; do
+    case $1 in
+    --minutes) secs=$(($2 * 60)) && shift ;;
+    --seconds) secs=$2 && shift ;;
+    --interval) interval=$2 && shift ;;
+    --pss-every) pss_every=$2 && shift ;;
+    --json) json=$2 && shift ;;
+    --note) note=$2 && shift ;;
+    -h | --help)
+        sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+    *)
+        echo "measure: unknown argument $1" >&2
+        exit 2
+        ;;
+    esac
+    shift
+done
+if [ -z "$json" ]; then
+    json=${XDG_STATE_HOME:-$HOME/.local/state}/spectra/perf/$(date +%Y%m%d-%H%M%S).json
+fi
+mkdir -p "$(dirname "$json")"
+
+hz=$(getconf CLK_TCK)
+raw=$(mktemp)
+trap 'rm -f -- "$raw"' EXIT
+
+# Sets D to the number of NSpid entries in a status file.
+nspid_depth() {
+    local k rest
+    local -a ids
+    D=0
+    while read -r k rest; do
+        if [ "$k" = NSpid: ]; then
+            read -r -a ids <<<"$rest"
+            D=${#ids[@]}
+            return 0
+        fi
+    done 2>/dev/null <"$1" || true
+}
+nspid_depth /proc/self/status
+self_depth=$D
+
+# Sets L to the pid's label, empty when it is not Spectra's. Builtins only, so
+# the sampler itself stays cheap.
+declare -A label=() seen=()
+label_of() {
+    local p=$1 a0 base qml i ppid name
+    local -a args
+    L=
+    [ -O "/proc/$p" ] || return 0
+    # Not a tools/sandbox run's processes (a nested PID namespace: more
+    # NSpid entries; status stays readable for the non-dumpable vault).
+    nspid_depth "/proc/$p/status"
+    [ "$D" = "$self_depth" ] || return 0
+    mapfile -d "" -t args 2>/dev/null <"/proc/$p/cmdline" || return 0
+    [ ${#args[@]} -gt 0 ] || return 0
+    a0=${args[0]} base=${a0##*/}
+    case $base in
+    spectra)
+        case ${args[1]:-} in daemon | shell) L=daemon ;; esac
+        ;;
+    spectra-*)
+        L=$base
+        [[ ${args[1]:-} =~ ^[a-z][a-z-]*$ ]] && L+=" ${args[1]}"
+        ;;
+    qs | quickshell | .quickshell-wrapped)
+        qml=
+        for ((i = 1; i < ${#args[@]}; i++)); do
+            case ${args[i]} in -p | --path) qml=${args[i + 1]:-} ;; esac
+        done
+        read -r _ _ _ ppid _ 2>/dev/null <"/proc/$p/stat" || return 0
+        name=${qml##*/}
+        name=${name%.qml}
+        # The shell, a packaged Spectra qs, or one a Spectra process started;
+        # not a test probe's qs from a checkout.
+        if [[ $qml == */shell/shell.qml || $qml == shell/shell.qml || $qml == /nix/store/*spectra* ]] ||
+            [ -n "${label[$ppid]:-}" ]; then
+            L="qs ${name:-?}"
+        fi
+        ;;
+    esac
+    return 0
+}
+
+discover() {
+    local d p
+    local -a rest=()
+    for d in /proc/[0-9]*; do
+        p=${d#/proc/}
+        [ -n "${label[$p]:-}${seen[$p]:-}" ] && continue
+        label_of "$p"
+        if [ -n "$L" ]; then label[$p]=$L; else rest+=("$p"); fi
+    done
+    # A child qs is recognised by its Spectra parent, which may come later.
+    for p in "${rest[@]}"; do
+        label_of "$p"
+        if [ -n "$L" ]; then label[$p]=$L; else seen[$p]=1; fi
+    done
+    return 0
+}
+
+# One line per pid per sample: t pid ticks rss_kib pss_kib threads runs label
+sample() {
+    local t=$1 want_pss=$2 p stat ticks rss thr pss runs f c k v u
+    for p in "${!label[@]}"; do
+        if ! read -r stat 2>/dev/null <"/proc/$p/stat"; then
+            unset "label[$p]"
+            continue
+        fi
+        stat=${stat##*) }
+        read -r _ _ _ _ _ _ _ _ _ _ _ u v _ <<<"$stat"
+        ticks=$((u + v))
+        rss=0 thr=0
+        while read -r k v _; do
+            case $k in
+            VmRSS:) rss=$v ;;
+            Threads:) thr=$v ;;
+            esac
+        done 2>/dev/null <"/proc/$p/status" || true
+        pss=-1
+        if [ "$want_pss" = 1 ]; then
+            while read -r k v _; do
+                [ "$k" = Pss: ] && pss=$v && break
+            done 2>/dev/null <"/proc/$p/smaps_rollup" || true
+        fi
+        runs=0
+        for f in /proc/"$p"/task/*/schedstat; do
+            read -r _ _ c 2>/dev/null <"$f" || continue
+            runs=$((runs + c))
+        done
+        printf '%s %s %s %s %s %s %s %s\n' "$t" "$p" "$ticks" "$rss" "$pss" "$thr" "$runs" "${label[$p]// /_}"
+    done >>"$raw"
+}
+
+now_us() { NOW=${EPOCHREALTIME/[.,]/} && NOW=$((10#$NOW)); }
+exec {sleep_fd}<> <(:)
+now_us
+start=$NOW
+step=$((interval * 1000000))
+n=0
+discover
+[ ${#label[@]} -gt 0 ] || echo "measure: no Spectra processes found (yet); still sampling" >&2
+echo "measure: sampling ${secs}s every ${interval}s -> $json" >&2
+while :; do
+    now_us
+    el=$((NOW - start))
+    if ((n % 5 == 0)); then discover; fi
+    pss=0
+    if ((n % pss_every == 0)); then pss=1; fi
+    printf -v ts "%d.%06d" $((el / 1000000)) $((el % 1000000))
+    sample "$ts" "$pss"
+    n=$((n + 1))
+    ((el >= secs * 1000000)) && break
+    now_us
+    wait_us=$((start + n * step - NOW))
+    ((wait_us > 0)) || continue
+    printf -v ts "%d.%06d" $((wait_us / 1000000)) $((wait_us % 1000000))
+    read -r -t "$ts" -u "$sleep_fd" || true
+done
+
+cpu=$(sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | head -1)
+awk -v hz="$hz" -v json="$json" -v cpu="$cpu" -v cores="$(nproc)" -v note="$note" \
+    -v date="$(date -Iseconds)" -v secs="$secs" '
+function jstr(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return "\"" s "\"" }
+{
+    t = $1; p = $2; k = p
+    lab[k] = $8; gsub(/_/, " ", lab[k])
+    if (k in lt) {
+        dt = t - lt[k]
+        if (dt > 0) {
+            c = ($3 - lticks[k]) / hz / dt * 100
+            if (c < 0) c = 0
+            cs[k] += c; cn[k]++; if (c > cm[k]) cm[k] = c
+            w = ($7 - lruns[k]) / dt
+            if (w >= 0) { ws[k] += w; wn[k]++ }
+        }
+    } else { order[++np] = k }
+    lt[k] = t; lticks[k] = $3; lruns[k] = $7
+    rs[k] += $4; rn[k]++; if ($4 > rm[k]) rm[k] = $4
+    if ($5 >= 0) { ps[k] += $5; pn[k]++ }
+    if ($6 > tm[k]) tm[k] = $6
+}
+END {
+    printf "%-26s %7s %7s %7s %9s %9s %9s %5s %9s\n", "process", "pid", "cpu%avg", "cpu%max", "rss MiB", "rssmax", "pss MiB", "thr", "wakeup/s"
+    out = "{\n  \"version\": 1,\n  \"date\": " jstr(date) ",\n  \"cpu\": " jstr(cpu) ",\n  \"cores\": " cores ",\n  \"seconds\": " secs ",\n  \"note\": " jstr(note) ",\n  \"processes\": ["
+    # pss -1: not readable (a non-dumpable process, e.g. the vault)
+    for (i = 1; i <= np; i++) {
+        k = order[i]
+        ca = cn[k] ? cs[k] / cn[k] : 0
+        ra = rs[k] / rn[k] / 1024; rx = rm[k] / 1024
+        pa = pn[k] ? ps[k] / pn[k] / 1024 : -1
+        wa = wn[k] ? ws[k] / wn[k] : 0
+        printf "%-26s %7s %7.2f %7.2f %9.1f %9.1f %9.1f %5d %9.1f\n", lab[k], k, ca, cm[k], ra, rx, pa, tm[k], wa
+        tc += ca; tr += ra; if (pa > 0) tp += pa; tw += wa
+        out = out (i > 1 ? "," : "") "\n    {\"label\": " jstr(lab[k]) ", \"pid\": " k ", \"samples\": " rn[k] \
+            sprintf(", \"cpu_avg\": %.3f, \"cpu_max\": %.3f, \"rss_mib_avg\": %.1f, \"rss_mib_max\": %.1f, \"pss_mib_avg\": %.1f, \"threads_max\": %d, \"wakeups_per_s\": %.1f}", ca, cm[k], ra, rx, pa, tm[k], wa)
+    }
+    printf "%-26s %7s %7.2f %7s %9.1f %9s %9.1f %5s %9.1f\n", "total", "", tc, "", tr, "", tp, "", tw
+    out = out "\n  ],\n" sprintf("  \"total\": {\"cpu_avg\": %.3f, \"rss_mib\": %.1f, \"pss_mib\": %.1f, \"wakeups_per_s\": %.1f}\n}\n", tc, tr, tp, tw)
+    printf "%s", out > json
+}' "$raw"
+echo "measure: wrote $json" >&2

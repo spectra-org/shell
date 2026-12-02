@@ -1,0 +1,25 @@
+# Known fake secrets in tests and fixtures. Each allowlist pins one rule, one
+# path and the exact fake value, so a real secret in the same file still fails.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up passphrase on the gallery's fake password page"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^tools/gallery/pages/PasswordsPage\.qml$''']
+regexes = ['''^fjord-Ample-tulip-73(-quench)?$''']
+
+[[allowlists]]
+description = "Local throwaway Navidrome in a live music check"
+targetRules = ["curl-auth-user"]
+condition = "AND"
+paths = ['''^tools/music-accounts-test/live\.sh$''']
+regexes = ['''^127\.0\.0\.1:[0-9]+$''']
+
+[[allowlists]]
+description = "Made-up passwords of the demo video's fake vault"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^tools/demo/vault\.sh$''']
+regexes = ['''^violet-ferry-2207$''']

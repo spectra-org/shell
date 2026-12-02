@@ -1,0 +1,24 @@
+[package]
+name = "spectra-wallpaper"
+version = "0.7.4"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1.0.104"
+fastrand = "2"
+spectra-core = { path = "../core" }
+serde = { version = "1.0.229", features = ["derive"] }
+schemars = "1.2.3"
+serde_json = "1.0.154"
+# Thumbnails for the picker strip: decoders for what the scan
+# lists, nothing else.
+image = { version = "0.25", default-features = false, features = [
+  "jpeg",
+  "png",
+  "webp",
+] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+toml = "1.1.8"

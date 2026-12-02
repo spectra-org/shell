@@ -1,0 +1,139 @@
+#!/bin/sh
+# Dev run: build in the dev shell, then run `spectra shell` in the caller's
+# own environment (so launched apps don't inherit the dev shell).
+#
+# --watch: rebuild on Rust changes and restart only the daemon; one qs runs
+# the whole time beside it and reconnects by itself (`spectra-music restart`
+# picks up a rebuilt music service). watchexec runs inside the dev shell, so
+# the caller's environment is saved first (`export -p`) and the daemon and qs
+# start from it with `env -i`. Ctrl+C stops both. Args: --qs <path>,
+# --shell-dir <dir> (for qs).
+set -eu
+repo=$(cd "$(dirname "$0")/.." && pwd)
+cd "$repo"
+
+# The tools spectra ships with (ddcutil, brightnessctl, grim, ...): their
+# folders from the dev shell go in front of PATH, as the package wrapper
+# does. Nothing else from the dev shell comes along.
+tools_path() {
+    nix develop -c sh -c 'for t in ddcutil brightnessctl grim slurp swappy wl-copy wl-paste notify-send gpu-screen-recorder xdg-open mpv; do p=$(command -v "$t") && dirname "$p"; done' 2>/dev/null | sort -u | paste -sd: -
+}
+
+# Replaces this script with "$@" run from the saved environment in $1 (the
+# caller's, not the dev shell's).
+from_env() {
+    env_file=$1
+    shift
+    exec env -i /bin/sh -c '. "$1"; shift; exec "$@"' sh "$env_file" "$@"
+}
+
+case "${1:-}" in
+--watch)
+    shift
+    qs="" shell_dir="$repo/shell"
+    while [ $# -gt 0 ]; do
+        case "$1" in
+        --qs)
+            qs=$2
+            shift 2
+            ;;
+        --shell-dir)
+            shell_dir=$2
+            shift 2
+            ;;
+        *)
+            echo "tools/dev --watch: unknown argument $1 (takes --qs, --shell-dir)" >&2
+            exit 2
+            ;;
+        esac
+    done
+    nix develop -c cargo build -q
+    [ -n "$qs" ] || qs=$(nix develop -c sh -c 'command -v qs' | tail -n 1)
+    [ -n "$qs" ] || {
+        echo "tools/dev: no qs in the dev shell" >&2
+        exit 1
+    }
+    if "$repo/target/debug/spectra" status >/dev/null 2>&1; then
+        echo "tools/dev: spectra is already running (the daemon socket answers)" >&2
+        exit 1
+    fi
+    dir=$(mktemp -d)
+    qs_pid=""
+    stop() {
+        [ -z "$qs_pid" ] || kill "$qs_pid" 2>/dev/null || true
+        [ -z "$qs_pid" ] || wait "$qs_pid" 2>/dev/null || true
+        rm -f "$dir/env" "$dir/qs.pid"
+        rmdir "$dir"
+    }
+    trap stop EXIT
+    trap 'exit 130' INT TERM
+    PATH="$(tools_path):$PATH"
+    # The app services: their checkouts or the flake's inputs (tools/dev-apps).
+    eval "$("$repo/tools/dev-apps" env)"
+    # A dev run spawns its services itself, even where the home-manager
+    # module set SPECTRA_SERVICES=systemd.
+    SPECTRA_SERVICES=spawn
+    export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_SERVICES
+    export -p >"$dir/env"
+    # qs, started again a second after it exits; stopped with this script.
+    # Its pid goes to qs.pid (the sh below execs into env, sh, then qs).
+    # The first start waits (at most 60 s) until the first daemon answers,
+    # so the shell starts with the live state.
+    (
+        trap 'kill "$(cat "$dir/qs.pid" 2>/dev/null)" 2>/dev/null; exit 0' TERM INT
+        i=0
+        until env -i /bin/sh -c '. "$1"; shift; exec "$@"' sh "$dir/env" "$repo/target/debug/spectra" status >/dev/null 2>&1 || [ $i -ge 600 ]; do
+            sleep 0.1
+            i=$((i + 1))
+        done
+        while :; do
+            /bin/sh -c 'echo $$ > "$1"; shift; exec env -i /bin/sh -c ". \"\$1\"; shift; exec \"\$@\"" sh "$@"' \
+                sh "$dir/qs.pid" "$dir/env" "$qs" -p "$shell_dir/shell.qml" 2>&1 | sed -u 's/^/shell: /' &
+            wait $! || true
+            echo "shell: exited; starting it again" >&2
+            sleep 1
+        done
+    ) &
+    qs_pid=$!
+    nix develop -c watchexec --restart --stop-signal SIGTERM --stop-timeout 10s \
+        --watch crates $("$repo/tools/dev-apps" watch) --watch Cargo.toml --watch Cargo.lock \
+        --exts rs,toml,lock,json \
+        -- "$repo/tools/dev" --watch-daemon "$dir/env"
+    exit
+    ;;
+--watch-daemon)
+    # Internal: one round under watchexec (in the dev shell). A failed build
+    # leaves the daemon stopped until the next change (qs waits for it).
+    shift
+    cargo build -q || exit 0
+    "$repo/tools/dev-apps" build || exit 0
+    # Restart the calendar service onto the new build. Not `quit`: clients
+    # take a quit as "keep it stopped".
+    env -i /bin/sh -c '. "$1"; exec "$SPECTRA_CALENDAR" restart' sh "$1" >/dev/null 2>&1 || true
+    from_env "$1" "$repo/target/debug/spectra" daemon
+    ;;
+--watch-run)
+    # The older round (daemon and qs restarted together), kept so an
+    # already running --watch goes on working.
+    shift
+    env_file=$1
+    shift
+    cargo build -q || exit 0
+    qs=$(command -v qs)
+    from_env "$env_file" "$repo/target/debug/spectra" shell --qs "$qs" --shell-dir "$repo/shell" "$@"
+    ;;
+esac
+
+nix develop -c cargo build -q
+qs=$(nix develop -c sh -c 'command -v qs' | tail -n 1)
+[ -n "$qs" ] || {
+    echo "tools/dev: no qs in the dev shell" >&2
+    exit 1
+}
+PATH="$(tools_path):$PATH"
+# The app services: their checkouts or the flake's inputs (tools/dev-apps).
+eval "$("$repo/tools/dev-apps" env)"
+# A dev run spawns its services itself.
+SPECTRA_SERVICES=spawn
+export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_SERVICES
+exec "$repo/target/debug/spectra" shell --qs "$qs" --shell-dir "$repo/shell" "$@"

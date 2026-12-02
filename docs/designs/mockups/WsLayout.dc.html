@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspaces in Caelestia's layout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 640px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #cad3f5">
+  <sc-for list="{{variants}}" as="v" hint-placeholder-count="4">
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 17px; background: #1e2030">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-height: 78px"><span style="font-size: 15px; font-weight: 500">{{v.title}}</span><span style="font-size: 12px; color: #a5adcb; line-height: 1.4">{{v.note}}</span></div>
+      <div style="display: flex; justify-content: space-around">
+        <sc-for list="{{v.states}}" as="s" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <span style="font-size: 11px; color: #a5adcb">{{s.label}}</span>
+            <div style="width: 48px; height: 420px; background: #2c2f45; border-radius: 12px; display: flex; flex-direction: column; align-items: center; padding-top: 12px; box-sizing: border-box">
+              <div style="position: relative; width: 32px; padding: 4px; box-sizing: border-box; border-radius: 1000px; background: #363a4f; display: flex; flex-direction: column; gap: 4px">
+                <sc-for list="{{s.bgs}}" as="b" hint-placeholder-count="0"><span style="position: absolute; left: 4px; right: 4px; top: {{b.top}}; height: {{b.h}}; border-radius: 1000px; background: #494d64"></span></sc-for>
+                <span style="position: absolute; left: 4px; right: 4px; top: {{s.indTop}}; height: {{s.indH}}; border-radius: 1000px; background: #8aadf4"></span>
+                <sc-for list="{{s.slots}}" as="w" hint-placeholder-count="6">
+                  <div style="position: relative; width: 24px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; color: {{w.fg}}">
+                    <div style="height: 24px; display: flex; align-items: center; justify-content: center">
+                      <sc-if value="{{w.showNum}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">{{w.n}}</span></sc-if>
+                      <sc-if value="{{w.showDot}}" hint-placeholder-val="{{false}}"><span style="width: {{w.dot}}; height: {{w.dot}}; border-radius: 1000px; background: {{w.fg}}"></span></sc-if>
+                      <sc-if value="{{w.showSym}}" hint-placeholder-val="{{false}}"><span class="ms {{w.symFill}}" style="font-size: 16px">{{w.sym}}</span></sc-if>
+                    </div>
+                    <sc-for list="{{w.extra}}" as="x" hint-placeholder-count="0"><div style="height: 16px; display: flex; align-items: center; justify-content: center; margin-top: 4px"><span class="ms {{w.symFill}}" style="font-size: 16px">{{x}}</span></div></sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Workspaces 1..6: windows per workspace (symbol names); 2 is active.
+    const wins = { 1: ['terminal'], 2: ['language', 'forum'], 3: [], 4: ['music_note'], 5: [], 6: ['sports_esports'] };
+    const SLOT = 24, GAP = 4, PAD = 4, ROW = 20; // ROW: an extra symbol row (16 + 4)
+
+    const build = (mode, active, moving) => {
+      let y = PAD;
+      const slots = [];
+      const tops = {};
+      for (let n = 1; n <= 6; n++) {
+        const w = wins[n];
+        const used = w.length > 0;
+        const isActive = n === active;
+        let extra = [];
+        if (mode === 'num' || mode === 'dot') extra = used ? w : [];
+        if (mode === 'numOnly') extra = [];
+        if (mode === 'sym') extra = [];
+        const h = SLOT + extra.length * ROW;
+        tops[n] = { top: y, h };
+        y += h + GAP;
+        const onInd = isActive;
+        slots.push({
+          n,
+          extra: (mode === 'num' || mode === 'dot') ? extra : [],
+          showNum: mode === 'num' || mode === 'numOnly' || (mode === 'sym' && !used),
+          showDot: mode === 'dot',
+          showSym: mode === 'sym' && used,
+          sym: w[0] || '',
+          symFill: onInd ? 'f' : '',
+          dot: used || isActive ? '8px' : '5px',
+          fg: onInd ? '#181926' : used ? '#cad3f5' : '#6e738d',
+        });
+      }
+      const a = tops[active];
+      let indTop = a.top, indH = a.h;
+      if (moving) { const b = tops[active + 1]; indTop = a.top; indH = (b.top + b.h) - a.top; }
+      // Merged backgrounds for runs of used workspaces (numOnly mode).
+      const bgs = [];
+      if (mode === 'numOnly') {
+        let run = null;
+        for (let n = 1; n <= 7; n++) {
+          const used = n <= 6 && wins[n].length > 0;
+          if (used && !run) run = { s: n, e: n };
+          else if (used) run.e = n;
+          else if (run) { bgs.push({ top: tops[run.s].top + 'px', h: (tops[run.e].top + tops[run.e].h - tops[run.s].top) + 'px' }); run = null; }
+        }
+      }
+      return { slots, indTop: indTop + 'px', indH: indH + 'px', bgs };
+    };
+    const states = (mode) => [
+      { label: 'On 2', ...build(mode, 2, false) },
+      { label: 'Moving to 3', ...build(mode, 2, true) },
+    ];
+    const variants = [
+      { title: 'WS1 · Numbers + window symbols', note: 'Every slot 24 px; a slot with windows grows by one 20 px row per window. Active: a pill that slides.', states: states('num') },
+      { title: 'WS2 · Dots + window symbols', note: 'Your W4i in Caelestia’s layout: dot instead of the number, same rows and sliding pill.', states: states('dot') },
+      { title: 'WS3 · Numbers, merged backgrounds', note: 'Caelestia’s occupied background: runs of workspaces with windows share one tint. No symbols.', states: states('numOnly') },
+      { title: 'WS4 · Symbol as the label', note: 'A slot with windows shows its main window’s symbol instead of the number; all slots stay 24 px.', states: states('sym') },
+    ];
+    return { variants };
+  }
+}
+</script>
+</body>
+</html>

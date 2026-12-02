@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Special workspaces, round 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.bar{width:48px;height:470px;background:#1e2030;border-radius:0 25px 25px 0;display:flex;flex-direction:column;align-items:center;padding-top:8px;box-sizing:border-box;gap:8px;position:relative}
+.pill{width:32px;background:#363a4f;border-radius:16px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;box-sizing:border-box}
+.slot{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.dot{width:7px;height:7px;border-radius:50%;background:#cad3f5}
+.empty{width:4px;height:4px;border-radius:50%;background:#6e738d}
+.active{width:28px;background:#8aadf4;border-radius:14px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.quiet{width:28px;background:#494d64;border-radius:14px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.adot{width:8px;height:8px;border-radius:50%;background:#181926}
+.aicon{font-size:18px;color:#181926}
+.icon{font-size:18px;color:#cad3f5}
+.sg{font-size:17px;color:#a5adcb}
+.sgo{font-size:18px;color:#181926}
+.sopen{width:28px;background:#c6a0f6;border-radius:14px;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.win{font-size:14px;color:#181926}
+.vname{writing-mode:vertical-rl;transform:rotate(180deg);font:500 11px Rubik,sans-serif;letter-spacing:.06em;color:#181926}
+.div{width:16px;height:1px;background:#6e738d;margin:2px 0}
+.col{display:flex;flex-direction:column;gap:12px;width:228px}
+.pair{display:flex;gap:16px}
+.state{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cap{font:400 11px Rubik,sans-serif;color:#6e738d;margin:0}
+.title{font:500 15px Rubik,sans-serif;color:#cad3f5;margin:0}
+.note{font:400 13px/1.45 Rubik,sans-serif;color:#a5adcb;margin:0}
+</style>
+</helmet>
+<div style="width:1360px;height:760px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Round 2: every special workspace, the open one highlighted</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">Three special workspaces: magic (auto_awesome), music (music_note), chat (forum). Left bar: none open. Right bar: music open. Builds on SP1, SP3 and SP4.</p>
+</div>
+<div style="display:flex;gap:24px">
+
+<div class="col">
+<div class="pair">
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="active"><div class="adot"></div><span class="ms aicon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div></div>
+<div class="pill"><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="slot"><span class="ms sg">music_note</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">none open</p></div>
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="quiet"><div class="dot"></div><span class="ms icon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div></div>
+<div class="pill"><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="sopen"><span class="ms sgo">music_note</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">music open</p></div>
+</div>
+<p class="title">SP5 · Twin pills</p>
+<p class="note">SP1 grown up: a second pill of the same kind lists the special workspaces; the open one gets the active highlight in the accent. Workspace 2 goes quiet.</p>
+</div>
+
+<div class="col">
+<div class="pair">
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="active"><div class="adot"></div><span class="ms aicon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div><div class="div"></div><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="slot"><span class="ms sg">music_note</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">none open</p></div>
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="quiet"><div class="dot"></div><span class="ms icon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div><div class="div"></div><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="sopen"><span class="ms sgo">music_note</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">music open</p></div>
+</div>
+<p class="title">SP6 · One pill, two parts</p>
+<p class="note">SP3 with all of them: the special workspaces close the workspace pill after a thin line. One object, one highlight that jumps between the two parts.</p>
+</div>
+
+<div class="col">
+<div class="pair">
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="active"><div class="adot"></div><span class="ms aicon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div><div style="display:flex;gap:3px;padding:6px 0 4px"><div style="width:4px;height:4px;border-radius:50%;background:#c6a0f6"></div><div style="width:4px;height:4px;border-radius:50%;background:#c6a0f6"></div><div style="width:4px;height:4px;border-radius:50%;background:#c6a0f6"></div></div></div>
+</div><p class="cap">none open</p></div>
+<div class="state"><div class="bar">
+<div style="position:relative;display:flex;flex-direction:column;align-items:center">
+<div class="pill" style="opacity:.4;transform:scale(.8);transform-origin:top center"><div class="slot"><div class="dot"></div></div><div class="quiet"><div class="dot"></div><span class="ms icon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div></div>
+<div style="position:absolute;top:10px;width:32px;background:#554b72;border-radius:16px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 0 0 4px #1e2030"><div class="slot"><span class="ms" style="font-size:17px;color:#cad3f5">auto_awesome</span></div><div class="sopen"><span class="ms sgo">music_note</span></div><div class="slot"><span class="ms" style="font-size:17px;color:#cad3f5">forum</span></div></div>
+</div>
+</div><p class="cap">music open</p></div>
+</div>
+<p class="title">SP7 · Swap</p>
+<p class="note">SP4 with a list: closed, three small accent dots in the pill hint at them (one per special workspace). Open, the workspaces shrink back and the specials pill slides over them. Slide and fade on change.</p>
+</div>
+
+<div class="col">
+<div class="pair">
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="active"><div class="adot"></div><span class="ms aicon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div></div>
+<div class="pill"><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="slot"><span class="ms sg">music_note</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">none open</p></div>
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="quiet"><div class="dot"></div><span class="ms icon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div></div>
+<div class="pill"><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="sopen" style="padding:7px 0 9px;gap:8px"><span class="ms sgo">music_note</span><span class="vname">MUSIC</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">music open</p></div>
+</div>
+<p class="title">SP8 · Name reveal</p>
+<p class="note">SP5, but the open one stretches and shows its name, written upwards: readable without cutting it off. The name slides out as it opens.</p>
+</div>
+
+<div class="col">
+<div class="pair">
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="active"><div class="adot"></div><span class="ms aicon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div><div class="div"></div><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="slot"><span class="ms sg">music_note</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">none open</p></div>
+<div class="state"><div class="bar">
+<div class="pill"><div class="slot"><div class="dot"></div></div><div class="quiet"><div class="dot"></div><span class="ms icon">language</span></div><div class="slot"><div class="empty"></div></div><div class="slot"><div class="dot"></div></div><div class="div"></div><div class="slot"><span class="ms sg">auto_awesome</span></div><div class="sopen" style="gap:5px;padding:5px 0 7px"><span class="ms sgo">music_note</span><span class="ms win">graphic_eq</span><span class="ms win">headphones</span></div><div class="slot"><span class="ms sg">forum</span></div></div>
+</div><p class="cap">music open</p></div>
+</div>
+<p class="title">SP9 · Like a workspace</p>
+<p class="note">SP6, and the open one shows its windows' symbols underneath, exactly as an active workspace does (WS2). Special workspaces behave like the others.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

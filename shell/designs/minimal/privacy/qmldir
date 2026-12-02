@@ -1,0 +1,6 @@
+PrivacyAppRow PrivacyAppRow.qml
+PrivacyCard PrivacyCard.qml
+PrivacyEntry PrivacyEntry.qml
+PrivacyGlyph PrivacyGlyph.qml
+PrivacySection PrivacySection.qml
+PrivacyStatus PrivacyStatus.qml

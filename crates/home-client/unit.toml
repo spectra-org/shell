@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "client"
+tier = "stable"
+what = "The daemon's client of the home service: keeps it running, sends the modes for [react]; reads nothing back."
+decisions = [88, 108]
+options = []
+config = "home.toml or config.toml [home] (read as the service reads it)"
+live = [
+  "cargo test -p spectra-home-client (a fake service socket: start then modes, quit hold, off, restart of another install)",
+  "the daemon with a temp SPECTRA_SOCKET, SPECTRA_CONFIG, XDG_STATE_HOME, short XDG_RUNTIME_DIR, fake Hyprland sockets and SPECTRA_HOME to a copied build",
+  "with a [react] sharing rule on a local Home Assistant, spectra mode sharing on|off runs the rule's service call; never the user's Home Assistant",
+]

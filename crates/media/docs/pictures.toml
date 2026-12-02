@@ -1,0 +1,60 @@
+# The docs site's pictures of the media widget (147): gallery `Page` or `Page--cell`.
+# The look is global state, so no picture per value yet: the docked player at its default.
+showcase = "SceneDockClose--media"
+
+# The widget's part: its picture, and its visual settings as chips that change
+# only "Your changes" (no picture per value yet).
+[[card]]
+part = "The widget"
+title = "The widget"
+icon = "album"
+[[card.shot]]
+label = "Docked"
+shot = "SceneDockClose--media"
+caption = "The player docked at the right edge (`place = \"dock\"`), in its default look."
+
+[[card]]
+part = "The widget"
+title = "Look"
+setting = "media.widget.look"
+
+[[card]]
+part = "The widget"
+title = "Player switcher"
+setting = "media.widget.switcher"
+
+[[card]]
+part = "The widget"
+title = "Place"
+setting = "media.widget.place"
+
+[[card]]
+part = "The widget"
+title = "Corner"
+setting = "media.widget.position"
+
+[[card]]
+part = "The widget"
+title = "Docked shape"
+setting = "media.widget.dock"
+
+[[card]]
+part = "The widget"
+title = "Book seek bar"
+setting = "media.widget.spoken_bar"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Players"
+settings = [
+  "media.enable",
+  "media.player",
+  "media.prefer",
+  "media.pause_on_idle",
+  "media.pause_on_lock",
+  "media.modes",
+]
+
+[[group]]
+title = "The widget"
+settings = ["media.widget"]

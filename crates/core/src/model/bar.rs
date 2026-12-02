@@ -1,0 +1,217 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use super::{BarAudio, BarTray};
+
+/// Which screen edge the bar sits on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum BarPosition {
+    #[default]
+    Left,
+    Right,
+}
+
+/// How a flush bar meets the screen edges it touches: `all` also rounds
+/// the two screen corners away from it, `round` only its own two.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum BarCorners {
+    #[default]
+    All,
+    Round,
+    Square,
+}
+
+/// The bar's workspaces entry.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarWorkspaces {
+    /// At least this many workspace slots show (more while a higher one is
+    /// active or used), 1-30.
+    #[schemars(range(min = 1, max = 30))]
+    pub shown: u32,
+    /// Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the
+    /// workspaces on the bar's monitor by name instead.
+    pub per_monitor: u32,
+    pub look: WorkspacesLook,
+    pub special: BarSpecial,
+}
+
+impl Default for BarWorkspaces {
+    fn default() -> Self {
+        Self {
+            shown: 5,
+            per_monitor: 10,
+            look: WorkspacesLook::default(),
+            special: BarSpecial::default(),
+        }
+    }
+}
+
+/// Special workspaces in the bar: where, which, and what the open one
+/// shows. `icons` maps a bare name (no `special:`) to a Material Symbol; the
+/// shell has built-in ones and falls back to the first letter.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarSpecial {
+    pub place: SpecialPlace,
+    pub show: SpecialShow,
+    pub when: SpecialWhen,
+    /// The open special workspace also shows its name (upright).
+    pub name: bool,
+    /// The open special workspace also shows its windows' symbols.
+    pub windows: bool,
+    /// Special workspace name (without `special:`) -> Material Symbol glyph,
+    /// over the built-in ones.
+    pub icons: BTreeMap<String, String>,
+}
+
+/// Where special workspaces sit: their own pill under the workspaces,
+/// at the end of the workspace pill, or over the workspaces while one is open.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum SpecialPlace {
+    #[default]
+    Pill,
+    Inline,
+    Swap,
+}
+
+/// When special workspaces show at all: only while one is open on the
+/// bar's monitor (like Caelestia), or always.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum SpecialWhen {
+    #[default]
+    Open,
+    Always,
+}
+
+/// Which special workspaces show: every one that exists, or only the
+/// open one.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum SpecialShow {
+    #[default]
+    All,
+    Open,
+}
+
+/// How the bar's workspaces are drawn: dot or number labels, with one
+/// window-symbol row per window, or merged backgrounds for runs of used ones.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum WorkspacesLook {
+    #[default]
+    Dots,
+    Numbers,
+    NumbersMerged,
+    DotsMerged,
+}
+
+/// The bar's clock entry.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarClock {
+    /// A Qt date-time format (`hh`, `mm`, `ddd` …); a newline breaks the
+    /// line. Default: hours over minutes.
+    pub format: String,
+}
+
+impl Default for BarClock {
+    fn default() -> Self {
+        Self {
+            format: "hh\nmm".into(),
+        }
+    }
+}
+
+/// When the privacy entry shows its microphone and camera chips.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum PrivacyShow {
+    /// A chip only while in use (or the microphone is blocked).
+    #[default]
+    Used,
+    /// Always, dim outlines while idle.
+    Always,
+}
+
+/// The bar's privacy entry: the share chip, microphone and camera.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarPrivacy {
+    pub show: PrivacyShow,
+}
+
+/// One bar's resolved configuration.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Bar {
+    pub enable: bool,
+    pub position: BarPosition,
+    pub corners: BarCorners,
+    pub entries: Vec<String>,
+    pub workspaces: BarWorkspaces,
+    pub tray: BarTray,
+    pub clock: BarClock,
+    pub audio: BarAudio,
+    pub privacy: BarPrivacy,
+}
+
+impl Default for Bar {
+    fn default() -> Self {
+        Self {
+            enable: true,
+            position: BarPosition::Left,
+            corners: BarCorners::All,
+            entries: ["workspaces", "spacer", "tray", "clock", "audio", "modes"]
+                .map(String::from)
+                .to_vec(),
+            workspaces: BarWorkspaces::default(),
+            tray: BarTray::default(),
+            clock: BarClock::default(),
+            audio: BarAudio::default(),
+            privacy: BarPrivacy::default(),
+        }
+    }
+}
+
+/// The default bar plus per-monitor overrides, keyed by monitor name.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct BarInfo {
+    pub default: Bar,
+    pub monitors: BTreeMap<String, Bar>,
+}
+
+crate::part!(BarInfo = "bar");
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bar_toml_defaults() {
+        assert_eq!(toml::from_str::<Bar>("").unwrap(), Bar::default());
+    }
+
+    #[test]
+    fn bar_unknown_key_rejected() {
+        assert!(toml::from_str::<Bar>("entriez = []").is_err());
+        assert!(toml::from_str::<Bar>("[clock]\nfromat = \"x\"").is_err());
+    }
+}

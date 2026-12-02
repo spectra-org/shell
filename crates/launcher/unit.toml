@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "The app launcher: fuzzy app search by use count, commands and power rows, wallpapers, a calculator, the SUPER tap."
+decisions = [35, 51, 95, 140]
+options = ["programs.spectra.shell.settings.launcher"]
+config = "config.toml [launcher]"
+live = [
+  "nix develop -c cargo test -p spectra-launcher (counts, commands, power, calculator)",
+  "nix develop -c tools/launcher-test/run.sh \"\" keys|shell|e2e (fake runner, temp socket, fake Hyprland)",
+  "nix develop -c tools/gallery/render.sh <out> all Launcher,LauncherPlaces,LauncherModes and look at the PNGs",
+]

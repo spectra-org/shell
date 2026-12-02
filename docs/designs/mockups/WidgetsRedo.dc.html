@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widgets redo (WW, WH, MW, MS)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainerLow #181926, surfaceContainer #1e2030, surface #24273a, surfaceContainerHigh #363a4f,
+   surfaceContainerHighest/outlineVariant #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926,
+   primaryContainer #424f72, secondaryContainer #414560, tertiary #c6a0f6, tertiaryContainer #554b72, yellow #eed49f, peach #f5a97f, teal #8bd5ca, sky #91d7e3, green #a6da95, red #ed8796 */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+body .ms.ms,.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{width:1960px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1300px}
+.intro b{font-weight:500;color:#cad3f5}
+.flaws{margin:0 28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.flaws>div{background:#1e2030;border-radius:17px;padding:14px 18px}
+.flaws h3{margin:0 0 6px;font:500 14px Rubik,sans-serif;color:#ed8796}
+.flaws ul{margin:0;padding-left:18px;font:400 12.5px/1.55 Rubik,sans-serif;color:#a5adcb}
+.flaws li b{color:#cad3f5;font-weight:500}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:10px;padding:0 28px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:1400px}
+.vnote b{font-weight:500;color:#cad3f5}
+.row{display:flex;gap:24px;align-items:flex-start}
+.cap{font:500 12px Rubik,sans-serif;color:#a5adcb;margin:0 0 8px}
+.cap i{font-style:normal;color:#6e738d;font-weight:400}
+
+/* desktop and dock */
+.desk{background:linear-gradient(135deg,#363a4f 0%,#24273a 55%,#1e2030 100%);position:relative;overflow:hidden;border-radius:10px}
+.win{position:absolute;border-radius:10px;background:#1e2030;border:1px solid #363a4f}
+.dock{background:#1e2030;box-sizing:border-box;padding:12px;display:flex;flex-direction:column}
+.dock.joined{position:absolute;top:0;right:0;bottom:0;border-radius:25px 0 0 25px}
+.dock.strip{border-radius:25px 0 0 25px;width:564px}
+.gap{height:12px;position:relative;flex:none}
+.gap::after{content:'';position:absolute;left:0;right:0;top:6px;height:1px;background:#494d64}
+.float{background:#1e2030;border-radius:25px;box-shadow:0 8px 24px #0006;padding:16px;box-sizing:border-box;position:relative;overflow:hidden}
+.sec{position:relative;overflow:hidden}
+
+/* type */
+.t-cap{font:400 11px Rubik,sans-serif}
+.t-lab{font:500 12px Rubik,sans-serif}
+.t-body{font:400 13px Rubik,sans-serif}
+.t-title{font:500 15px Rubik,sans-serif}
+.t-head{font:500 17px Rubik,sans-serif}
+.t-hl{font:500 24px/1.25 Rubik,sans-serif}
+.dim{color:#a5adcb}.out{color:#6e738d}.pri{color:#8aadf4}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr{display:flex;align-items:center;gap:6px;font:500 11px Rubik,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#a5adcb}
+.hdr .ms{font-size:15px}
+
+/* weather */
+.wbleed{position:absolute;left:-12px;right:-12px;top:-12px;height:250px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 50%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 50%,transparent 100%)}
+.wbleed.f{left:-16px;right:-16px;top:-16px;height:260px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 100%)}
+.wsec{overflow:visible}
+.wtop{position:relative;display:flex;align-items:center;justify-content:space-between}
+.whero{position:relative;display:flex;align-items:center;gap:16px;margin-top:6px}
+.wtemp{font:300 72px/1 Rubik,sans-serif;letter-spacing:-2px}
+.wcond{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.hours{position:relative;margin-top:14px}
+.hgrid{display:grid}
+.hgrid>div{display:flex;flex-direction:column;align-items:center}
+.days{display:grid;gap:8px;margin-top:12px;position:relative}
+.day{display:flex;align-items:center;gap:8px;font:400 13px Rubik,sans-serif}
+.range{position:relative;height:4px;border-radius:2px;background:#363a4f;flex:1}
+.range>i{position:absolute;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#91d7e3,#eed49f)}
+.tile{background:#24273a;border-radius:17px;padding:12px 14px;box-sizing:border-box}
+.chipi{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.stale{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:1000px;background:#604456;color:#f4dbd6;font:500 11px Rubik,sans-serif}
+.stale .ms{font-size:14px}
+.seg{display:inline-flex;background:#24273a;border-radius:1000px;padding:2px}
+.seg>span{height:22px;padding:0 10px;border-radius:1000px;display:flex;align-items:center;font:500 11px Rubik,sans-serif;color:#a5adcb}
+.seg>span.on{background:#414560;color:#cad3f5}
+
+/* media */
+.art{border-radius:12px;flex:none;position:relative}
+.mbleed{position:absolute;inset:-40px;filter:blur(38px) saturate(1.2);opacity:.55;pointer-events:none}
+.mfade{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.track{position:relative;height:5px;border-radius:3px;background:#363a4f;flex:1}
+.track>i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#8aadf4}
+.track>b{position:absolute;top:50%;width:4px;height:16px;border-radius:2px;background:#8aadf4;transform:translate(-50%,-50%)}
+.track.none{background:#363a4f80}
+.ctl{display:flex;align-items:center;gap:6px}
+.ib{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;color:#cad3f5;flex:none}
+.ib .ms{font-size:24px}
+.ib.sm{width:32px;height:32px}.ib.sm .ms{font-size:18px;color:#a5adcb}
+.play{width:64px;height:48px;border-radius:17px;background:#8aadf4;color:#181926;display:flex;align-items:center;justify-content:center;flex:none}
+.play .ms{font-size:28px}
+.vol{display:flex;align-items:center;gap:8px;margin-left:auto}
+.vol .ms{font-size:20px;color:#a5adcb}
+.vbar{width:96px;height:4px;border-radius:2px;background:#363a4f;position:relative}
+.vbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#a5adcb}
+.tabs{display:flex;gap:6px;align-items:center}
+.tab{height:28px;min-width:28px;padding:0 10px;box-sizing:border-box;border-radius:1000px;background:#24273a;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.tab.on{background:#414560;color:#cad3f5}
+.tab .ms{font-size:16px}
+.tab.ic{padding:0;width:28px}
+.eq{color:#8aadf4!important}
+.menu{position:absolute;background:#363a4f;border-radius:17px;padding:6px;box-shadow:0 10px 28px #0008;z-index:5;display:flex;flex-direction:column;gap:2px}
+.mrow{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;border-radius:12px;font:400 13px Rubik,sans-serif}
+.mrow.on{background:#414560}
+.mrow .ms{font-size:18px;color:#a5adcb}
+.bub{width:30px;height:30px;border-radius:1000px;background:#363a4f;border:2px solid #1e2030;display:flex;align-items:center;justify-content:center;margin-left:-8px}
+.bub .ms{font-size:16px;color:#a5adcb}
+.bub.on{background:#8aadf4}.bub.on .ms{color:#181926}
+.upn{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 6px;border-radius:12px;background:#24273a80}
+.lyr{display:flex;align-items:center;gap:6px;font:500 13px Rubik,sans-serif;color:#8aadf4}
+.lyr .ms{font-size:16px}
+
+/* calendar sketch */
+.cal{display:flex;flex-direction:column;gap:10px;min-height:0}
+.calh{display:flex;align-items:center;gap:8px}
+.cbtn{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.cbtn .ms{font-size:18px}
+.cseg{display:flex;background:#24273a;border-radius:1000px;padding:3px}
+.cseg>span{flex:1;height:30px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 13px Rubik,sans-serif;color:#a5adcb}
+.cseg>span.on{background:#8aadf4;color:#181926}
+.wk{position:relative;flex:1;display:grid;grid-template-columns:40px repeat(7,1fr);overflow:hidden}
+.ev{position:absolute;left:2px;right:2px;border-radius:6px;padding:3px 5px;font:500 10.5px Rubik,sans-serif;color:#181926;overflow:hidden}
+</style>
+</helmet>
+
+<div class="board">
+  <div class="intro">
+    <h1>Widgets redo: weather and media (097)</h1>
+    <p>You (2026-11-22): <b>"widgets weather and music … are hugely outdated visually"</b>, next to the newer pieces (music app album hero and NP panel, home cards HL1, notification stacks NC3, game overlay GD1, lock LK3 cards). Real scale. Docked = your DP-2 column (1440p, right edge, <code>dock = "panel"</code>, <code>separate = "spaced"</code>: 12 px frame and gaps, hairline in each gap; the column is the calendar's M width, 540 + 2 × 12). Floating = 360 px (today's <code>size</code>). Your data: Berlin, 2 °C clear, H 5 L 0, feels −2. Rules kept: one height for every player (073), volume at the end of the controls row (073 round 2), dock separation (068), Theme roles only.</p>
+  </div>
+
+  <div class="flaws">
+    <div><h3>Weather today (WeatherWidgetContent, gallery WeatherWidget / DockColumn)</h3><ul>
+      <li><b>Narrow content in a wide dock:</b> glyph + 40 px temperature sit left, the right half of the 540 px section is empty.</li>
+      <li><b>Hourly strip is a grey box of six fixed 52 px columns</b>, it doesn't use the width, and has no shape: you read six numbers to see "it gets colder".</li>
+      <li><b>Rain % in primary blue on every hour, also 0 %</b>: the loudest colour says nothing.</li>
+      <li><b>No days</b> (only in the panel); no sunset, wind or humidity although the daemon has them.</li>
+      <li>Glyph in tertiary purple, temperature in onSurface, city as a 12 px label: three unrelated accents, no hierarchy; feels like in outline grey, hard to read.</li>
+      <li><b>Stale adds a red "stale" line</b>: the card grows and jumps.</li>
+      <li>No sense of the weather itself (night, rain, sun): a flat card in every condition.</li>
+    </ul></div>
+    <div><h3>Media today (MediaCard, gallery MediaWidget / MediaSwitch)</h3><ul>
+      <li><b>Switcher row of four equal glyph pills</b> without labels: reads like tabs, costs a 32 px row, you can't tell which is Spectra vs Firefox without hovering.</li>
+      <li><b>Cover 76 px</b>, small beside the music app's 220 px hero; the art doesn't colour anything.</li>
+      <li>Lyric line crammed under the artist at 12 px; title only 15 px.</li>
+      <li>Seek times on their own row; three grey circles + a pill for controls (older K1 look).</li>
+      <li><b>One-height gap:</b> Firefox (no up next) leaves a 60 px empty band at the bottom; "Nothing playing" is one line in an empty card.</li>
+      <li>Up next as a lighter box: the "lighter card in the dock" you didn't like in SEP3.</li>
+      <li>Sits at the dock bottom without a header, unlike the calendar above it.</li>
+    </ul></div>
+  </div>
+
+  <div class="decide">
+    <b>Four questions (two per widget)</b>
+    <span><b>WW</b> weather look: WW1 condition-tinted hero (recommended), WW2 HL1-style tiles, WW3 minimal line. <b>WH</b> hours and days: WH1 temperature curve + 3 days with range bars (recommended), WH2 hour columns + day rows, WH3 Hours | Days toggle in one strip.</span>
+    <span><b>MW</b> media look: MW1 cover-backed hero, the art bleeding in from the top (recommended), MW2 like the music app's now playing, MW3 lyric line first. <b>MS</b> switcher and up next: MS1 slim labelled tabs + up next row, MS2 player header with a menu (like your LS1 library header) + up next as one line (recommended), MS3 player bubbles on the art + up next row.</span>
+    <span>Recommendation: <b>WW1 + WH1, MW1 + MS2</b> (overview below). The tint and the cover bleed fade into the dock surface (no card edge), so they keep the spaced look without SEP3's lighter cards. Every unpicked variant stays a config option (<code>[weather.widget] look</code>, <code>hours</code>, <code>[media.widget] look</code>, and <code>switcher</code> gains the new ones).</span>
+  </div>
+
+  <div class="qh"><b>Overview</b><span>your DP-2 column at real scale (right edge of 2560 × 1440; a window edge on the left). A: the recommendation; B and C: other combinations. The calendar fills what the others leave (068). In A the night tint and the cover bleed are the only colour; both fade into the dock surface before each hairline, so the column still reads as one spaced dock.</span></div>
+  <div class="var"><div class="row" id="overview"></div></div>
+
+  <div class="qh"><b>WW</b><span>weather look; all with WH1 so only the look differs. Docked section (540) · floating clear night · floating rain by day · floating stale</span></div>
+  <div class="var" id="q-ww"></div>
+
+  <div class="qh"><b>WH</b><span>hours and days, inside WW1. Docked (540, 12 hours) · floating (360, 8 hours)</span></div>
+  <div class="var" id="q-wh"></div>
+
+  <div class="qh"><b>MW</b><span>media look; all with MS2. Spectra (own player: star, lyric, up next) · Firefox at the same height (073) · floating Spectra · floating nothing playing</span></div>
+  <div class="var" id="q-mw"></div>
+
+  <div class="qh"><b>MS</b><span>player switcher and up next, inside MW1. Docked Spectra (4 players) · open / hover state · floating Spectra</span></div>
+  <div class="var" id="q-ms"></div>
+</div>
+
+<script>
+// Static fill-in so a plain browser shows every board (the canvas runtime is not included).
+(function () {
+  const ms = (n, s, c, o) => `<span class="ms${o ? " o" : ""}" style="font-size:${s}px${c ? ";color:" + c : ""}">${n}</span>`;
+  const deg = v => (v < 0 ? "−" + (-v) : v) + "°";
+
+  // ---- weather data
+  const W = {
+    night: {place: "Berlin", t: 2, cond: "Clear", g: "clear_night", hi: 5, lo: 0, feels: -2, wind: 12, hum: 81, upd: "17:02", sun: "sunset 16:21",
+      tint: "radial-gradient(circle at 82% 22%, #8aadf466 0, #424f7255 22%, transparent 58%), linear-gradient(180deg,#424f7266,transparent)",
+      gc: "#b7bdf8",
+      hours: [[17,2,"clear_night",0],[18,1,"clear_night",0],[19,1,"clear_night",0],[20,0,"partly_cloudy_night",0],[21,0,"partly_cloudy_night",0],[22,-1,"cloud",0],[23,-1,"cloud",0],[0,-1,"cloud",0],[1,-2,"partly_cloudy_night",0],[2,-2,"clear_night",0],[3,-2,"clear_night",0],[4,-3,"clear_night",0]],
+      days: [["Mon","wb_sunny",5,0],["Tue","cloud",6,1],["Wed","rainy",4,-1]]},
+    rain: {place: "Vienna", t: 8, cond: "Rain", g: "rainy", hi: 11, lo: 3, feels: 6, wind: 18, hum: 92, upd: "14:05", sun: "sunset 16:08",
+      tint: "radial-gradient(circle at 82% 22%, #91d7e344 0, #41456055 25%, transparent 60%), linear-gradient(180deg,#41456088,transparent)",
+      gc: "#91d7e3",
+      hours: [[14,9,"rainy",70],[15,8,"rainy",85],[16,8,"rainy",60],[17,7,"cloud",30],[18,7,"cloud",10],[19,6,"partly_cloudy_night",5],[20,5,"clear_night",0],[21,5,"clear_night",0],[22,4,"clear_night",0],[23,4,"cloud",0],[0,3,"cloud",10],[1,3,"rainy",40]],
+      days: [["Sun","rainy",11,3],["Mon","partly_cloudy_day",9,2],["Tue","wb_sunny",12,4]]}
+  };
+
+  function curve(w, hs, h) {
+    const n = hs.length, ts = hs.map(x => x[1]);
+    const mn = Math.min(...ts), mx = Math.max(...ts), span = Math.max(1, mx - mn);
+    const cx = i => (i + 0.5) * w / n, cy = v => h - 8 - (v - mn) / span * (h - 26);
+    let d = "";
+    hs.forEach((x, i) => {
+      const X = cx(i), Y = cy(x[1]);
+      if (!i) d = `M${X} ${Y}`; else { const px = cx(i - 1), py = cy(hs[i - 1][1]), m = (px + X) / 2; d += ` C${m} ${py} ${m} ${Y} ${X} ${Y}`; }
+    });
+    const area = d + ` L${cx(n - 1)} ${h} L${cx(0)} ${h} Z`;
+    let lab = hs.map((x, i) => `<circle cx="${cx(i)}" cy="${cy(x[1])}" r="${i ? 2.5 : 4}" fill="${i ? "#cad3f5" : "#8aadf4"}"/><text x="${cx(i)}" y="${cy(x[1]) - 8}" fill="#cad3f5" font-size="12" font-weight="500" font-family="Rubik" text-anchor="middle">${deg(x[1])}</text>`).join("");
+    return `<svg width="${w}" height="${h}" style="display:block"><defs><linearGradient id="cg${w}${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aadf4" stop-opacity=".22"/><stop offset="1" stop-color="#8aadf4" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#cg${w}${h})"/><path d="${d}" fill="none" stroke="#8aadf4" stroke-width="2"/>${lab}</svg>`;
+  }
+  const rainLine = (hs, w) => {
+    const any = hs.some(x => x[3] > 0);
+    if (!any) return `<div class="t-cap out" style="display:flex;align-items:center;gap:4px;margin-top:6px">${ms("water_drop", 13, "#6e738d", 1)}No rain in the next ${hs.length} hours</div>`;
+    return `<div class="hgrid" style="grid-template-columns:repeat(${hs.length},1fr);margin-top:6px;height:16px;align-items:end">${hs.map(x => `<div><i style="display:block;width:14px;height:${Math.max(2, x[3] / 100 * 14)}px;border-radius:2px;background:${x[3] ? "#91d7e3" : "#363a4f"}"></i></div>`).join("")}</div><div class="hgrid" style="grid-template-columns:repeat(${hs.length},1fr)">${hs.map(x => `<div class="t-cap" style="color:${x[3] >= 30 ? "#91d7e3" : "transparent"}">${x[3]}%</div>`).join("")}</div>`;
+  };
+
+  function hoursBlock(d, w, n, kind) {
+    const hs = d.hours.slice(0, n);
+    const col = `grid-template-columns:repeat(${n},1fr)`;
+    if (kind === "WH1") {
+      return `<div class="hours"><div class="hgrid" style="${col}">${hs.map((x, i) => `<div>${ms(x[2], 18, i ? "#a5adcb" : "#cad3f5")}</div>`).join("")}</div>
+        ${curve(w, hs, 64)}
+        <div class="hgrid" style="${col}">${hs.map((x, i) => `<div class="t-cap ${i ? "out" : ""}" style="${i ? "" : "color:#8aadf4;font-weight:500"}">${i ? String(x[0]).padStart(2, "0") : "Now"}</div>`).join("")}</div>
+        ${rainLine(hs, w)}</div>`;
+    }
+    if (kind === "WH2") {
+      return `<div class="hours"><div class="hgrid" style="${col};row-gap:6px">${hs.map((x, i) => `<div style="gap:6px"><span class="t-cap ${i ? "out" : "pri"}">${i ? String(x[0]).padStart(2, "0") : "Now"}</span>${ms(x[2], 20, i ? "#a5adcb" : "#cad3f5")}<span class="t-lab">${deg(x[1])}</span><span class="t-cap" style="height:12px;color:${x[3] ? "#91d7e3" : "transparent"}">${x[3]}%</span></div>`).join("")}</div></div>`;
+    }
+    return "";
+  }
+
+  function daysBlock(d, kind, w) {
+    const all = [...d.days.map(x => x[3]), ...d.days.map(x => x[2])], mn = Math.min(...all), mx = Math.max(...all);
+    if (kind === "WH1") {
+      return `<div class="days" style="grid-template-columns:repeat(3,1fr)">${d.days.map(x => `<div style="display:flex;flex-direction:column;gap:6px"><div class="day"><span class="t-lab" style="width:30px">${x[0]}</span>${ms(x[1], 18, "#a5adcb")}<span class="t-lab" style="margin-left:auto">${deg(x[2])}</span><span class="t-cap out">${deg(x[3])}</span></div><div class="range" style="flex:none"><i style="left:${(x[3] - mn) / (mx - mn) * 100}%;right:${100 - (x[2] - mn) / (mx - mn) * 100}%"></i></div></div>`).join("")}</div>`;
+    }
+    if (kind === "WH2") {
+      return `<div class="days" style="grid-template-columns:1fr;gap:4px">${d.days.map(x => `<div class="day" style="height:28px"><span class="t-lab" style="width:36px">${x[0]}</span>${ms(x[1], 18, "#a5adcb")}<span class="t-cap out" style="width:28px;text-align:right">${deg(x[3])}</span><div class="range" style="margin:0 6px"><i style="left:${(x[3] - mn) / (mx - mn) * 100}%;right:${100 - (x[2] - mn) / (mx - mn) * 100}%"></i></div><span class="t-lab" style="width:28px">${deg(x[2])}</span></div>`).join("")}</div>`;
+    }
+    return "";
+  }
+
+  // one weather section; w = content width
+  function weather(look, d, w, o = {}) {
+    const wh = o.wh || "WH1", n = o.n || (w > 400 ? 12 : 8), stale = o.stale;
+    const tc = stale ? "#6e738d" : "#cad3f5";
+    const right = stale ? `<span class="stale">${ms("sync_problem", 14)}2 h old</span>` : `<span class="t-cap out">${d.upd}</span>`;
+    if (look === "WW1") {
+      let strip;
+      if (wh === "WH3") {
+        const days = o.daysOn;
+        strip = `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><span class="hdr">${days ? "Next days" : "Next hours"}</span><span class="seg"><span class="${days ? "" : "on"}">Hours</span><span class="${days ? "on" : ""}">Days</span></span></div>` +
+          (days ? `<div class="hgrid" style="grid-template-columns:repeat(${w > 400 ? 7 : 5},1fr);margin-top:10px">${[...d.days, ["Thu","partly_cloudy_day",5,0],["Fri","cloud",4,-1],["Sat","wb_sunny",6,0],["Sun","rainy",7,2]].slice(0, w > 400 ? 7 : 5).map(x => `<div style="gap:6px"><span class="t-cap dim">${x[0]}</span>${ms(x[1], 20, "#a5adcb")}<span class="t-lab">${deg(x[2])}</span><span class="t-cap out">${deg(x[3])}</span></div>`).join("")}</div>`
+                : hoursBlock(d, w, n, "WH1").replace(/<div class="t-cap out" style="display:flex[^]*?<\/div><\/div>$/, "</div>"));
+      } else strip = hoursBlock(d, w, n, wh) + daysBlock(d, wh, w);
+      return `<div class="sec wsec" style="width:${w}px">
+        <div class="wbleed${o.float ? " f" : ""}" style="background:${d.tint}"></div>
+        <div class="wtop"><span class="t-lab" style="display:flex;align-items:center;gap:4px">${ms("location_on", 15, "#a5adcb")}${d.place}</span>${right}</div>
+        <div class="whero"><div class="wtemp" style="color:${tc}">${deg(d.t)}</div>
+          <div class="wcond"><span class="t-head ell">${d.cond}</span><span class="t-body dim">H ${deg(d.hi)} · L ${deg(d.lo)} · feels ${deg(d.feels)}</span>${w > 400 ? `<span class="t-cap dim" style="display:flex;gap:10px;margin-top:2px"><span>${ms("air", 13, "#a5adcb")} ${d.wind} km/h</span><span>${ms("humidity_percentage", 13, "#a5adcb")} ${d.hum}%</span><span>${ms("wb_twilight", 13, "#a5adcb")} ${d.sun}</span></span>` : ""}</div>
+          ${ms(d.g, w > 400 ? 72 : 56, stale ? "#6e738d" : d.gc)}</div>
+        ${strip}</div>`;
+    }
+    if (look === "WW2") {
+      // round 2 (097, you 2026-11-23): no tonal disc; the glyph in the corner over a soft light of the condition, the condition and feels like under the temperature
+      const big = `<div class="tile" style="position:relative;overflow:hidden;display:flex;align-items:center;padding-left:16px;grid-row:span 2;${stale ? "" : `background:radial-gradient(circle at calc(100% - 32px) 32px,${d.gc}38 0,transparent 70%),#363a4f`}"><span style="position:absolute;right:12px;top:12px">${ms(d.g, 40, stale ? "#6e738d" : d.gc)}</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font:300 40px/1 Rubik,sans-serif;color:${tc}">${deg(d.t)}</span><span class="t-body"><b style="font-weight:500">${d.cond}</b> <span class="dim">· feels ${deg(d.feels)}</span></span></div></div>`;
+      const small = (ic, a, b) => `<div class="tile" style="display:flex;align-items:center;gap:10px;padding:8px 12px"><span class="chipi" style="width:32px;height:32px;background:#363a4f">${ms(ic, 18, "#a5adcb")}</span><div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span class="t-lab">${a}</span><span class="t-cap dim ell">${b}</span></div></div>`;
+      const tiles = w > 400 ? `<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:auto auto;gap:8px;margin-top:10px">${big}${small("thermostat", "H " + deg(d.hi) + " · L " + deg(d.lo), "today")}${small("air", d.wind + " km/h", "wind")}${small("humidity_percentage", d.hum + "%", "humidity")}${small("wb_twilight", d.sun.split(" ")[1], "sunset")}</div>`
+        : `<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:10px">${big}${small("thermostat", "H " + deg(d.hi) + " · L " + deg(d.lo), "today")}${small("air", d.wind + " km/h", "wind")}</div>`;
+      return `<div class="sec" style="width:${w}px"><div class="wtop"><span class="hdr">${ms("location_on", 15)}${d.place}</span>${right}</div>${tiles}
+        <div class="tile" style="margin-top:8px;padding:10px 0 10px">${hoursBlock(d, w, n, wh).replace('class="hours"', 'class="hours" style="margin-top:0"')}</div>
+        <div class="tile" style="margin-top:8px;padding:8px 14px">${daysBlock(d, "WH2", w - 28).replace('margin-top:12px', 'margin-top:0')}</div></div>`;
+    }
+    // WW3 minimal
+    const hs = d.hours.slice(0, n);
+    return `<div class="sec" style="width:${w}px"><div style="display:flex;align-items:center;gap:12px">${ms(d.g, 36, stale ? "#6e738d" : d.gc)}<span style="font:300 40px/1 Rubik,sans-serif;color:${tc}">${deg(d.t)}</span><div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span class="t-title">${d.cond}</span><span class="t-cap dim">H ${deg(d.hi)} L ${deg(d.lo)} · ${d.place}</span></div>${stale ? right : ""}</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="t-cap out">Now</span><div style="flex:1">${curve(w - 110, hs, 40).replace(/<text[^>]*>[^<]*<\/text>/g, "")}</div><span class="t-cap dim">${deg(hs[hs.length - 1][1])} at ${String(hs[hs.length - 1][0]).padStart(2, "0")}</span></div></div>`;
+  }
+
+  // ---- media
+  const P = {
+    spectra: {name: "Spectra", g: "headphones", title: "Lanterns in the Shallows", artist: "Low Tide Choir", sub: "Harbour Lights", lyric: "Hold the rope, the boat is drifting", prev: "Out past the breakwater lights", next: "We sing until the tide turns round",
+      art: "radial-gradient(circle at 68% 36%,#eed49f 0 12%,transparent 13%),linear-gradient(180deg,#8aadf4 0%,#b7bdf8 48%,#8bd5ca 50%,#2f5d78 100%)", pos: 0.37, el: "1:49", len: "4:47", playing: false, vol: 0.62},
+    firefox: {name: "Firefox", g: "public", title: "How tides really work", artist: "Coastline Science", sub: "youtube.com", art: "radial-gradient(circle at 30% 70%,#f5a97f 0,transparent 45%),linear-gradient(150deg,#8bd5ca 0%,#3b6e74 50%,#24273a 100%)", pos: 0.39, el: "3:14", len: "8:08", playing: true, vol: 0.8},
+    idle: {}
+  };
+  const others = [["public", "Firefox", "How tides really work", true], ["music_note", "Spotify", "Weightless", false], ["public", "Zen", "Does Iron + Diamond = Steel?", false]];
+
+  function seek(p, times = true) {
+    return `<div style="display:flex;align-items:center;gap:10px">${times ? `<span class="t-cap dim" style="width:28px">${p.el}</span>` : ""}<div class="track"><i style="width:${p.pos * 100}%"></i><b style="left:${p.pos * 100}%"></b></div>${times ? `<span class="t-cap dim" style="width:28px;text-align:right">${p.len}</span>` : ""}</div>`;
+  }
+  function controls(p, own, w) {
+    const narrow = w < 400;
+    return `<div class="ctl"><span class="ib sm" style="${own ? "" : "visibility:hidden"}">${ms("shuffle", 18)}</span><span class="ib">${ms("skip_previous", 26)}</span><span class="play">${ms(p.playing ? "pause" : "play_arrow", 28)}</span><span class="ib">${ms("skip_next", 26)}</span><span class="ib sm" style="${own ? "" : "visibility:hidden"}">${ms("library_music", 18)}</span>
+      <span class="vol">${ms(p.vol > 0.5 ? "volume_up" : "volume_down", 20)}<span class="vbar" style="width:${narrow ? 56 : 104}px"><i style="width:${p.vol * 100}%"></i></span></span></div>`;
+  }
+  function switcher(kind, p, w, o = {}) {
+    if (kind === "MS1") {
+      const list = [[p.g, p.name, true], ...others.filter(x => x[1] !== p.name).map(x => [x[0], x[1], false, x[3]]), ...(p.name === "Firefox" ? [["headphones", "Spectra", false, false]] : [])].slice(0, 4);
+      return `<div class="tabs">${list.map(x => x[2] ? `<span class="tab on">${ms(x[0], 16)}${x[1]}${p.playing ? ms("graphic_eq", 14, "#8aadf4") : ""}</span>` : `<span class="tab ic" title="${x[1]}">${ms(x[0], 16, x[3] ? "#8aadf4" : "#a5adcb")}</span>`).join("")}<span class="t-cap out" style="margin-left:auto">${o.hint || ""}</span></div>`;
+    }
+    if (kind === "MS2") {
+      return `<div style="display:flex;align-items:center;justify-content:space-between;height:28px;position:relative"><span class="hdr" style="color:#cad3f5">${ms(p.g, 15, "#a5adcb")}${p.name}${p.name === "Firefox" ? '<span style="text-transform:none;letter-spacing:0;font-weight:400;color:#a5adcb">· youtube.com</span>' : ""}${ms("expand_more", 18, "#a5adcb")}</span><span class="t-cap dim" style="display:flex;align-items:center;gap:4px">${ms("graphic_eq", 14, "#8aadf4")}+3 players</span></div>`;
+    }
+    if (kind === "MS3") return ""; // bubbles sit on the art
+    return "";
+  }
+  function bubbles(p, open) {
+    const list = [[p.g, true], ...others.map(x => [x[0], false, x[3], x[1]])];
+    if (open) return `<div style="position:absolute;left:6px;top:6px;width:190px;display:flex;flex-direction:column;gap:4px;background:#363a4f;border-radius:17px;padding:6px;z-index:4;box-shadow:0 8px 20px #0008">${list.map(x => `<div class="mrow ${x[1] ? "on" : ""}" style="height:32px;gap:8px;padding:0 8px">${ms(x[0], 16, x[2] ? "#8aadf4" : "#a5adcb")}<span class="t-lab">${x[1] ? p.name : x[3]}</span></div>`).join("")}</div>`;
+    return `<div style="position:absolute;left:6px;bottom:6px;display:flex;padding-left:8px">${list.map(x => `<span class="bub ${x[1] ? "on" : ""}">${ms(x[0], 16, x[1] ? "#181926" : x[2] ? "#8aadf4" : "#a5adcb")}</span>`).join("")}</div>`;
+  }
+  function upNext(kind, own) {
+    if (!own) return "";
+    if (kind === "MS2") return `<div style="display:flex;align-items:center;gap:8px;height:24px"><span class="t-cap out">Next</span><span class="t-body ell" style="flex:1">Salt on the Wires <span class="dim">· Low Tide Choir</span></span>${ms("queue_music", 18, "#a5adcb")}</div>`;
+    return `<div class="upn"><span class="art" style="width:32px;height:32px;border-radius:8px;background:linear-gradient(160deg,#c6a0f6,#424f72)"></span><div style="display:flex;flex-direction:column;flex:1;min-width:0"><span class="t-cap out">Up next</span><span class="t-body ell">Salt on the Wires</span></div>${ms("chevron_right", 20, "#a5adcb")}</div>`;
+  }
+
+  // a media section; w = content width, h = steady height (073)
+  function media(look, key, w, h, o = {}) {
+    const p = P[key], sw = o.sw || "MS2", own = key === "spectra", narrow = w < 400;
+    if (key === "idle") {
+      return `<div class="sec" data-steady="${h}" style="width:${w}px;display:flex;flex-direction:column;gap:12px">${sw === "MS2" ? `<span class="hdr">${ms("music_note", 15)}Media</span>` : ""}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px dashed #494d64;border-radius:17px"><span class="chipi" style="width:56px;height:56px;background:#24273a">${ms("music_off", 28, "#6e738d")}</span><span class="t-title dim">Nothing playing</span><span class="tab" style="background:#414560;color:#cad3f5">${ms("headphones", 16)}Open Spectra Music</span></div></div>`;
+    }
+    const swh = sw === "MS3" ? "" : switcher(sw, p, w, o);
+    const star = own ? ms("star", 20, "#eed49f") : "";
+    const srcLine = own ? `<span class="lyr ell">${ms("lyrics", 16)}${p.lyric}</span>` : `<span class="t-cap dim" style="display:flex;align-items:center;gap:4px">${ms(p.g, 13, "#a5adcb")}${p.name} · ${p.sub}</span>`;
+    const menu = o.menuOpen && sw === "MS2" ?`<div class="menu" style="left:-4px;top:32px;width:${Math.min(w, 340)}px">${[[p.g, p.name, p.title, p.playing, true], ...others.map(x => [x[0], x[1], x[2], x[3], false])].map(x => `<div class="mrow ${x[4] ? "on" : ""}">${ms(x[0], 18, x[3] ? "#8aadf4" : "#a5adcb")}<div style="display:flex;flex-direction:column;flex:1;min-width:0"><span class="t-lab">${x[1]}</span><span class="t-cap dim ell">${x[2]}</span></div>${ms(x[3] ? "pause" : "play_arrow", 20, "#cad3f5")}</div>`).join("")}</div>` : "";
+    if (look === "MW1") {
+      const cs = narrow ? 104 : 136;
+      return `<div class="sec" data-steady="${h}" style="width:${w}px;overflow:visible">
+        <div style="position:absolute;inset:${o.float ? "-16px" : "-12px"};overflow:hidden;border-radius:${o.float ? 25 : 0}px;pointer-events:none${o.float ? "" : ";-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 48px);mask-image:linear-gradient(180deg,transparent 0,#000 48px)"}"><div class="mbleed" style="background:${p.art}"></div><div class="mfade" style="top:0;background:linear-gradient(180deg,#1e203033 0%,#1e2030cc 55%,#1e2030 75%)"></div></div>
+        <div style="position:relative;display:flex;flex-direction:column;gap:12px;height:100%">
+          <div style="position:relative">${swh}${menu}</div>
+          <div style="display:flex;gap:16px;align-items:flex-end">
+            <div class="art" style="width:${cs}px;height:${cs}px;background:${p.art};box-shadow:0 8px 24px #0007">${sw === "MS3" ? bubbles(p, o.menuOpen) : ""}</div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;padding-bottom:2px">
+              <div style="display:flex;align-items:center;gap:8px"><span class="${narrow ? "t-head" : "t-hl"} ell" style="flex:1">${p.title}</span>${star}</div>
+              <span class="t-body dim ell">${p.artist}${own ? " · " + p.sub : ""}</span>${srcLine}
+            </div></div>
+          ${seek(p)}${controls(p, own, w)}${upNext(sw, own)}
+        </div></div>`;
+    }
+    if (look === "MW2") {
+      // round 2b (097, you 2026-11-23: "everything shifts around"): one skeleton for every player; another player fills the same bands with its album (else a quiet line) and where it plays
+      const cs = narrow ? 88 : 104;
+      return `<div class="sec" data-steady="${h}" style="width:${w}px;overflow:visible;display:flex;flex-direction:column;gap:12px">
+        <div style="position:relative">${swh}${menu}</div>
+        <div style="display:flex;gap:14px;align-items:center"><div class="art" style="width:${cs}px;height:${cs}px;background:${p.art}">${sw === "MS3" ? bubbles(p, o.menuOpen) : ""}</div>
+          <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="t-head ell" style="flex:1">${p.title}</span>${star}</div><span class="t-body dim ell">${p.artist}</span><span class="t-cap out ell">${own ? p.sub : p.name + " · " + p.sub}</span></div></div>
+        ${own ? `<div style="background:#24273a;border-radius:12px;padding:8px 12px" class="lyr">${ms("lyrics", 16)}<span class="ell">${p.lyric}</span></div>` : `<div style="background:#24273a;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px" class="t-body out">${ms("album", 16, "#6e738d")}<span class="ell">No album or lyrics from this player</span></div>`}
+        ${seek(p)}<div style="display:flex;justify-content:center">${controls(p, own, w)}</div>
+        ${own ? `<span class="hdr">Up next</span>${upNext("MS1", true).replace('class="upn"', 'class="upn" style="background:transparent;padding-left:0"')}` : `<span class="hdr" style="visibility:hidden">Up next</span><div class="upn">${ms(p.g, 20, "#a5adcb")}<div style="display:flex;flex-direction:column;flex:1;min-width:0"><span class="t-cap out">Playing in</span><span class="t-body ell">${p.name} · ${p.sub}</span></div>${ms("open_in_new", 20, "#a5adcb")}</div>`}</div>`;
+    }
+    // MW3 lyric first
+    const block = own
+      ? `<div style="display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center"><span class="t-body out ell">${p.prev}</span><span class="t-hl" style="color:#8aadf4">${p.lyric}</span><span class="t-body dim ell">${p.next}</span></div>`
+      : `<div style="display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center"><span class="t-hl">${p.title}</span><span class="t-body dim">${p.artist} · ${p.sub}</span></div>`;
+    return `<div class="sec" data-steady="${h}" style="width:${w}px;overflow:visible;display:flex;flex-direction:column;gap:12px">
+      <div style="position:relative">${swh}${menu}</div>
+      <div style="display:flex;gap:12px;align-items:center"><div class="art" style="width:48px;height:48px;border-radius:10px;background:${p.art}">${sw === "MS3" ? bubbles(p, o.menuOpen).replace("right:6px;top:6px", "right:-4px;top:-4px") : ""}</div><div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span class="t-title ell">${own ? p.title : p.name}</span><span class="t-cap dim ell">${own ? p.artist : p.sub}</span></div>${star}</div>
+      ${block}${seek(p)}${controls(p, own, w)}${upNext(sw, own)}</div>`;
+  }
+
+  // ---- frames
+  const dockSec = (inner) => `<div class="dock strip">${inner}</div>`;
+  const floatCard = (inner, w) => `<div class="float" style="width:${w}px">${inner}</div>`;
+  const cell = (cap, html) => `<div><p class="cap">${cap}</p>${html}</div>`;
+  const variant = (id, title, rec, note, rowHtml) => `<p class="lab"><b>${id}</b> · ${title}${rec ? '<span class="rec">recommended</span>' : ""}</p><p class="vnote">${note}</p><div class="row">${rowHtml}</div>`;
+
+  function calendar(h) {
+    const days = ["Mon 16", "Tue 17", "Wed 18", "Thu 19", "Fri 20", "Sat 21", "Sun 22"];
+    const hourH = 48, startH = 8, rows = Math.floor((h - 120) / hourH);
+    const evs = [[0, 9, 1, "#8aadf4", "Stand-up"], [1, 14, 1.5, "#a6da95", "Dentist"], [2, 10, 2, "#f5a97f", "Design review"], [3, 18, 2, "#c6a0f6", "Dinner"], [4, 12, 1, "#8aadf4", "Lunch"], [5, 11, 2, "#a6da95", "Market"], [6, 16, 1, "#c6a0f6", "Call Mum"]];
+    let grid = `<div class="t-cap out"></div>` + days.map((d, i) => `<div class="t-cap ${i === 6 ? "pri" : "dim"}" style="text-align:center;padding-bottom:6px">${d}</div>`).join("");
+    let body = `<div style="position:relative">${Array.from({length: rows}, (_, i) => `<div class="t-cap out" style="height:${hourH}px">${String(startH + i).padStart(2, "0")}</div>`).join("")}</div>`;
+    for (let c = 0; c < 7; c++) body += `<div style="position:relative;border-left:1px solid #363a4f;${c === 6 ? "background:#8aadf40d" : ""}">${Array.from({length: rows}, () => `<div style="height:${hourH}px;border-top:1px solid #24273a;box-sizing:border-box"></div>`).join("")}${evs.filter(e => e[0] === c && e[1] - startH < rows).map(e => `<div class="ev" style="top:${(e[1] - startH) * hourH}px;height:${e[2] * hourH - 3}px;background:${e[3]}">${e[4]}</div>`).join("")}${c === 6 ? `<div style="position:absolute;left:0;right:0;top:${(17 - startH) * hourH + 24}px;height:2px;background:#ed8796"></div>` : ""}</div>`;
+    return `<div class="cal" style="height:${h}px"><div class="calh"><span class="t-head">November</span><span class="t-body out">2026</span><span style="flex:1"></span>${["layers", "add", "chevron_left", "chevron_right", "open_in_new"].map(i => `<span class="cbtn">${ms(i, 18)}</span>`).join("")}</div>
+      <div class="cseg"><span>${ms("view_agenda", 16)}Agenda</span><span class="on">${ms("view_week", 16)}Week</span><span>${ms("calendar_month", 16)}Month</span></div>
+      <div class="wk" style="grid-template-rows:auto 1fr">${grid}${body}</div></div>`;
+  }
+
+  function column(o) {
+    const W = 540, H = 1440;
+    const wsec = weather(o.ww, W_night, W, {wh: o.wh});
+    const msec = media(o.mw, "spectra", W, o.mh, {sw: o.ms});
+    // measure later: put a placeholder calendar height, fix after layout
+    return `<div class="desk" style="width:${W + 24 + 44}px;height:${H}px;flex:none"><div class="win" style="left:-12px;top:12px;width:44px;bottom:12px"></div>
+      <div class="dock joined" style="width:${W + 24}px" data-col>${`<div data-cal></div>`}<div class="gap"></div>${wsec}<div class="gap"></div>${msec}</div></div>`;
+  }
+  const W_night = W.night;
+
+  // ---- overview
+  document.getElementById("overview").innerHTML =
+    cell("A · WW1 + WH1 · MW1 + MS2 <i>(recommended)</i>", column({ww: "WW1", wh: "WH1", mw: "MW1", ms: "MS2", mh: "ovA"})) +
+    cell("B · WW2 + WH2 · MW2 + MS1", column({ww: "WW2", wh: "WH2", mw: "MW2", ms: "MS1", mh: "ovB"})) +
+    cell("C · WW1 + WH3 · MW3 + MS2", column({ww: "WW1", wh: "WH3", mw: "MW3", ms: "MS2", mh: "ovC"}));
+
+  // ---- WW
+  const ww = [
+    ["WW1", "Condition-tinted hero", true, "The condition tints the top of the section (night: primaryContainer glow where the moon is; rain: secondaryContainer + sky; sun: peach/yellow; fog/snow: neutral) and fades into the surface, so no card edge in the dock. Big 72 px light temperature, condition as a headline, H · L · feels on one line, wind / humidity / sunset when there is room (docked). Glyph large on the right in the condition's colour. Stale: a small chip replaces the update time, temperature dims; height never changes. Flaw: the tint is new per-condition colour logic (roles only, a mix table in Look)."],
+    ["WW2", "Tiles like HL1 / LK3 cards", false, "SB1-style header, then tiles: the current one big (glyph in a tonal circle), the facts as small tiles (H/L, wind, humidity, sunset), the hours and the days each in a card. Matches the lock cards and home rooms. Flaw: lighter cards inside the dock (what you disliked in SEP3) and the tallest variant (~410 px)."],
+    ["WW3", "Minimal line", false, "One line: glyph, temperature, condition, H/L and place; under it only the temperature curve to +8/12 h with its end value. ~110 px, for people who want the dock for the calendar. No days, no rain."]
+  ];
+  document.getElementById("q-ww").innerHTML = ww.map(([id, t, r, n]) => variant(id, t, r, n,
+    cell("docked", dockSec(weather(id, W.night, 540))) +
+    cell("floating · night", floatCard(weather(id, W.night, 328, {float: true}), 360)) +
+    cell("floating · rain by day", floatCard(weather(id, W.rain, 328, {float: true}), 360)) +
+    cell("floating · stale", floatCard(weather(id, W.night, 328, {float: true, stale: true}), 360)))).join("");
+
+  // ---- WH
+  const wh = [
+    ["WH1", "Temperature curve + 3 days with range bars", true, "Icons over a smooth temperature line (values on the points, now in the accent), hours under it; rain only as small sky bars with % from 30 %; with none: one quiet \"No rain in the next 12 hours\" line. Then three days side by side: name, glyph, high/low and a range bar on a shared scale (cold sky to warm yellow). You see the trend without reading numbers."],
+    ["WH2", "Hour columns + day rows", false, "Today's strip without the grey box, stretched to the width: time, glyph, temperature, rain % only when > 0. Days as rows (name, glyph, low, range bar, high) like a phone's weather app. Familiar, but taller and no trend at a glance."],
+    ["WH3", "Hours | Days toggle", false, "One strip with a small Hours | Days switch (click or wheel); hours as WH1's curve, days as 5–7 columns. The shortest way to get days in; the days are one click away, never both at once."]
+  ];
+  document.getElementById("q-wh").innerHTML = wh.map(([id, t, r, n]) => variant(id, t, r, n,
+    cell("docked", dockSec(weather("WW1", id === "WH1" ? W.rain : W.night, 540, {wh: id}))) +
+    cell("floating", floatCard(weather("WW1", W.night, 328, {wh: id, float: true}), 360)) +
+    (id === "WH3" ? cell("floating · Days", floatCard(weather("WW1", W.night, 328, {wh: id, float: true, daysOn: true}), 360)) : ""))).join("");
+
+  // ---- MW
+  const mw = [
+    ["MW1", "Cover-backed hero", true, "The art bleeds in blurred from behind the top (like the album hero) and fades to the surface by the seek bar, so the controls sit on the plain surface and the hairline below stays clean. Cover 136 px docked / 104 floating with a shadow, title 24 px, artist · album, the synced lyric line in the accent where the source line was. Seek with its times beside it (one row less), a 64 × 48 play button, volume at the row's end (073). Browsers bleed their artwork too; without art: the app glyph on a tonal tile and no bleed. Flaw: a loud cover colours the dock (bleed is capped at 55 %)."],
+    ["MW2", "Like the music app's now playing", false, "Quiet surface, 104 px cover beside title / artist / album, the lyric line in its own tonal strip, centred controls, \"UP NEXT\" as an SB1 header with a flat row. Closest to MusicApp PN1. Flaw: tallest (404 px), and the browser case leaves the most room empty."],
+    ["MW3", "Lyric line first", false, "A small header (48 px cover, title, artist), then the lyrics as three lines: previous dim, current 24 px in the accent, next dim, like the app's lyrics view. For a browser the same area shows the title big, so the one-height space is used, not empty. Flaw: the art is small; with lyrics off the own player looks like the browser case."]
+  ];
+  document.getElementById("q-mw").innerHTML = mw.map(([id, t, r, n]) => variant(id, t, r, n,
+    cell("docked · Spectra", dockSec(media(id, "spectra", 540, "mw" + id + "d"))) +
+    cell("docked · Firefox (same height)", dockSec(media(id, "firefox", 540, "mw" + id + "d"))) +
+    cell("floating", floatCard(media(id, "spectra", 328, "mw" + id + "f", {float: true}), 360)) +
+    cell("floating · nothing playing", floatCard(media(id, "idle", 328, "mw" + id + "f", {float: true}), 360)))).join("");
+
+  // ---- MS
+  const msv = [
+    ["MS1", "Slim labelled tabs + up next row", false, "Today's chips, smaller (28 px) and honest: the shown player has its name, the others are glyphs (a playing one in the accent; hover shows the name). Up next stays a row with its cover at the bottom. Flaw: still a row of its own; from five players it scrolls."],
+    ["MS2", "Player header with a menu + up next as one line", true, "The player is the section's header in SB1 style (SPECTRA ⌄, Firefox · youtube.com), like your LS1 library header; \"+3 players\" with a playing mark on the right. A click opens a menu over the card: one row per player with its track and its own play/pause (PS4's list, in the menu style). Wheel over the header steps through players. Up next shrinks to one text line under the controls (Next · title · artist, queue glyph opens it). Gives the dock section a header like the calendar's."],
+    ["MS3", "Player bubbles on the art + up next row", false, "Overlapping round app glyphs in the cover's corner, the shown one filled; hover spreads them into a small list. No header row at all (shortest). Flaw: hides on the art, small targets, unclear with no art."]
+  ];
+  document.getElementById("q-ms").innerHTML = msv.map(([id, t, r, n]) => variant(id, t, r, n,
+    cell("docked · Spectra", dockSec(media("MW1", "spectra", 540, "ms" + id + "d", {sw: id}))) +
+    cell(id === "MS1" ? "docked · Firefox shown" : "docked · open", dockSec(media("MW1", id === "MS1" ? "firefox" : "spectra", 540, "ms" + id + "d", {sw: id, menuOpen: id !== "MS1"}))) +
+    cell("floating", floatCard(media("MW1", "spectra", 328, "ms" + id + "f", {sw: id, float: true}), 360)))).join("");
+
+  // one height per group (073): every player as tall as the tallest
+  const groups = {};
+  document.querySelectorAll("[data-steady]").forEach(s => (groups[s.dataset.steady] = groups[s.dataset.steady] || []).push(s));
+  Object.values(groups).forEach(g => { const m = Math.max(...g.map(s => s.offsetHeight)); g.forEach(s => s.style.height = m + "px"); });
+
+  // calendar fills the rest of each column
+  document.querySelectorAll("[data-col]").forEach(col => {
+    const used = [...col.children].filter(c => !c.hasAttribute("data-cal")).reduce((a, c) => a + c.offsetHeight, 0);
+    col.querySelector("[data-cal]").outerHTML = calendar(1440 - 24 - used);
+  });
+})();
+</script>
+</x-dc>
+<script type="text/x-dc-component">
+class Component {
+renderVals() {
+const variants = [
+  { id: 'WW1', q: 0, title: 'Condition-tinted hero', recommended: true, note: 'Tint by condition fading into the surface, 72 px temperature, condition headline, H/L/feels line, wind/humidity/sunset docked, big glyph right; stale is a chip, no height change.' },
+  { id: 'WW2', q: 0, title: 'Tiles like HL1 / LK3', note: 'Header, a big current tile and small fact tiles, hours and days in cards. Lighter cards in the dock; tallest.' },
+  { id: 'WW3', q: 0, title: 'Minimal line', note: 'One line plus the temperature curve; no days, ~110 px.' },
+  { id: 'WH1', q: 1, title: 'Temperature curve + 3 days', recommended: true, note: 'Icons over a smooth line with values, rain as sky bars only when present, three days with range bars.' },
+  { id: 'WH2', q: 1, title: 'Hour columns + day rows', note: 'Today strip without the box, rain only > 0; days as rows with range bars.' },
+  { id: 'WH3', q: 1, title: 'Hours | Days toggle', note: 'One strip, switch between hours curve and 5-7 day columns.' },
+  { id: 'MW1', q: 2, title: 'Cover-backed hero', recommended: true, note: 'Blurred art bleeding from the top, fading out by the seek bar; 136 px cover, 24 px title, lyric line in the accent; times beside the seek bar; volume at the row end.' },
+  { id: 'MW2', q: 2, title: 'Like the music app now playing', note: 'Quiet surface, lyric strip, centred controls, UP NEXT header and row.' },
+  { id: 'MW3', q: 2, title: 'Lyric line first', note: 'Small header, three lyric lines (browser: big title), seek, controls.' },
+  { id: 'MS1', q: 3, title: 'Slim labelled tabs + up next row', note: '28 px tabs, name on the shown one only; up next row at the bottom.' },
+  { id: 'MS2', q: 3, title: 'Player header with a menu', recommended: true, note: 'SB1/LS1-style header names the player, menu lists all with play/pause, wheel steps; up next as one line.' },
+  { id: 'MS3', q: 3, title: 'Bubbles on the art', note: 'Overlapping app glyphs on the cover, hover spreads; shortest; small targets.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

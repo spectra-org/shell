@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wallpaper sets: WSET1 to WSET3, WSAVE1 to WSAVE2</title>
+<!-- Static HTML: open it in any browser. 128: wallpaper sets (a name plus a picture per monitor). Placeholder gradients for
+     pictures, made-up names. Catppuccin Macchiato, sizes from Look.qml and the real picker (WallpaperPickerContent.qml,
+     wallpaper/WallpaperStrip.qml: thumbs 320x180, ring 3, sides at 0.8, padding 16, spacing 12; launcher 600 wide, rows 56).
+     Monitor map to scale of a three-monitor desk: left 2560x1440, main 3440x1440, right 2560x1440. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--low:#181926;--win:#1e2030;--pane:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--red:#ed8796;--green:#a6da95;--yellow:#eed49f;--mauve:#c6a0f6;--teal:#8bd5ca;--peach:#f5a97f}
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;line-height:1;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px}
+.board{width:1440px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1300px}
+code{font:400 12px ui-monospace,monospace;background:var(--hi);border-radius:6px;padding:1px 5px}
+.qh{display:flex;gap:12px;align-items:baseline;padding-top:24px;border-top:1px solid var(--hi2)}
+.qh>b{font:500 20px Rubik;color:var(--yellow)}
+.qh span{font-size:13px;color:var(--tx2)}
+.lab{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.lab>b:first-child{color:var(--pri);font-size:18px;font-weight:500;margin-right:6px}
+.lab b{color:var(--tx);font-weight:500}
+.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.flaw{margin:0;font-size:12px;line-height:1.5;color:var(--tx2);max-width:1300px}.flaw b{color:#ee99a0;font-weight:500}
+.cap{font-size:12px;color:var(--tx3);margin-top:8px;max-width:1300px;line-height:1.5}
+kbd{font:500 11px Rubik;background:var(--hi);border-radius:6px;padding:1px 6px;color:var(--tx)}
+
+/* pictures: each set's three go together */
+.m1{background:linear-gradient(170deg,#8aadf4 0%,#5b6f9a 45%,#24273a 100%)}
+.m2{background:linear-gradient(190deg,#91d7e3 0%,#5f8fa8 40%,#1e2030 100%)}
+.m3{background:linear-gradient(160deg,#b7bdf8 0%,#6a7bb0 50%,#24273a 100%)}
+.g1{background:linear-gradient(175deg,#f5a97f 0%,#ee99a0 45%,#363a4f 100%)}
+.g2{background:linear-gradient(185deg,#eed49f 0%,#f5a97f 40%,#494d64 100%)}
+.g3{background:linear-gradient(165deg,#f5a97f 0%,#c6a0f6 55%,#363a4f 100%)}
+.n1{background:radial-gradient(circle at 30% 30%,#c6a0f6,#363a4f 70%)}
+.n2{background:radial-gradient(circle at 60% 40%,#f5bde6,#494d64 65%)}
+.n3{background:radial-gradient(circle at 40% 60%,#ed8796,#363a4f 70%)}
+.f1{background:linear-gradient(180deg,#5b6078,#a5adcb)}
+.f2{background:linear-gradient(180deg,#6e738d,#cad3f5)}
+.f3{background:linear-gradient(180deg,#494d64,#939ab7)}
+.w1{background:linear-gradient(160deg,#a6da95,#24273a 75%)}
+.w2{background:linear-gradient(200deg,#8bd5ca,#363a4f 70%)}
+.w3{background:linear-gradient(140deg,#a6da95,#8bd5ca 40%,#24273a)}
+
+/* picker */
+.picker{position:relative;width:1280px;background:var(--win);border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:12px;align-items:center}
+.field{flex:1;height:40px;border-radius:999px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px;color:var(--tx3)}
+.field .ms{color:var(--tx2)}
+.field .hint{margin-left:auto;font-size:12px;color:var(--tx3)}
+.field.typed{color:var(--tx)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);margin-left:-10px}
+.seg{display:flex;background:var(--hi);border-radius:999px;padding:3px;gap:2px;flex:none}
+.seg span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:999px;font-size:12px;color:var(--tx2)}
+.seg span .ms{font-size:16px}
+.seg span.on{background:var(--pri);color:var(--onpri)}
+.seg.big span{height:34px}
+.foot{display:flex;align-items:center;gap:8px;height:32px}
+.name{flex:1;font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name b{color:var(--tx);font-weight:500;font-size:13px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--hi2);font-size:13px;color:var(--tx2);box-sizing:border-box;white-space:nowrap;flex:none}
+.chip .ms{font-size:16px}
+.chip.on{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.chip.dim{color:var(--tx3);border-style:dashed}
+.info{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx3);white-space:nowrap}
+.info .ms{font-size:16px}
+
+/* picture strip (as today) */
+.pstrip{position:relative;height:186px;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.pcell{flex:none;width:326px;height:186px;position:relative;transform:scale(.8);margin:0 -24px}
+.pcell.cur{transform:none;margin:0 8px}
+.thumb{position:absolute;inset:3px;border-radius:17px;overflow:hidden}
+.pcell.cur::after,.scell.cur::after{content:"";position:absolute;inset:0;border-radius:20px;border:3px solid var(--pri);box-sizing:border-box}
+
+/* WSET1: set strip, cards drawn to the monitor map */
+.sstrip{position:relative;height:186px;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.scell{flex:none;position:relative;width:745px;height:186px;transform:scale(.8);margin:0 -66px}
+.scell.cur{transform:none;margin:0 8px}
+.card{position:absolute;inset:3px;border-radius:17px;background:var(--pane);padding:10px 10px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.map{display:flex;gap:4px;height:124px}
+.map>div{border-radius:8px;position:relative;overflow:hidden}
+.map .l,.map .r{width:220px}.map .c{width:297px}
+.map .role{position:absolute;left:6px;bottom:6px;height:20px;padding:0 7px;border-radius:999px;background:#181926c0;font-size:11px;color:var(--tx);display:inline-flex;align-items:center;gap:4px}
+.map .role .ms{font-size:12px;color:var(--pri)}
+.map .gone{background:repeating-linear-gradient(135deg,#363a4f 0 8px,#2b2f42 8px 16px)}
+.map .gone .note{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--tx3)}
+.map .faded{opacity:.35}
+.cname{display:flex;align-items:center;gap:8px;font-size:13px;height:24px}
+.cname .sub{font-size:11px;color:var(--tx3)}
+.cname .tag{margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;background:var(--hi);font-size:11px;color:var(--tx2)}
+.cname .tag .ms{font-size:12px}
+.cname .tag.cfg{background:#eed49f33;color:var(--yellow)}
+
+/* WSET2: set chips row */
+.srow{display:flex;gap:8px;align-items:center;overflow:hidden;height:56px}
+.schip{position:relative;flex:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 6px;border-radius:999px;background:var(--hi);font-size:13px;color:var(--tx2);box-sizing:border-box}
+.schip.cur{background:var(--pri);color:var(--onpri)}
+.schip.cur::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--pri)}
+.mini{display:flex;gap:2px;height:36px;border-radius:999px;overflow:hidden}
+.mini>div{height:100%}
+.mini .l,.mini .r{width:46px}.mini .c{width:62px}
+.mini.s{height:24px;border-radius:6px}.mini.s .l,.mini.s .r{width:31px}.mini.s .c{width:41px}
+.schip.add{background:none;border:1px dashed var(--hi2);padding:0 14px}
+.schip.add .ms{font-size:18px}
+
+/* WSET3: launcher list */
+.launcher{width:600px;background:var(--win);border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.rows{display:flex;flex-direction:column;gap:4px}
+.lrow{height:56px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:17px;font-size:14px}
+.lrow.sel{background:#8aadf426}
+.lrow .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.lrow .t span{font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .end{font-size:12px;color:var(--tx3)}
+.lrow .ico{width:36px;height:36px;border-radius:999px;background:var(--hi);display:grid;place-items:center;color:var(--pri);flex:none}
+.lrow .mini{height:30px;border-radius:8px;flex:none}.lrow .mini .l,.lrow .mini .r{width:38px}.lrow .mini .c{width:51px}
+
+/* save flows */
+.savebar{display:flex;align-items:center;gap:12px;height:40px}
+.savebar .field{flex:1}
+.wrap{position:relative;width:1280px}
+.scrim{position:absolute;inset:0;border-radius:25px;background:#181926a8}
+.sheet{position:absolute;left:330px;top:24px;width:620px;background:var(--pane);border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px #0008}
+.sheet h3{margin:0;font-size:15px;font-weight:500}
+.sheet .map{height:100px}
+.sheet .map .l,.sheet .map .r{width:172px}.sheet .map .c{width:232px}
+.row{display:flex;gap:12px;align-items:center}
+.row .k{width:110px;font-size:12px;color:var(--tx3)}
+.btns{display:flex;gap:8px;justify-content:flex-end}
+.btn{height:40px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;font-size:14px;background:var(--hi);color:var(--tx)}
+.btn.p{background:var(--pri);color:var(--onpri)}
+.states{display:flex;flex-direction:column;gap:12px;width:1280px}
+.st{display:flex;align-items:center;gap:16px;background:var(--win);border-radius:17px;padding:10px 16px}
+.st .k{width:220px;font-size:12px;color:var(--tx3);flex:none}
+.st .body{flex:1;display:flex;align-items:center;gap:12px}
+.stcard{width:520px;flex:none;background:var(--pane);border-radius:17px;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
+.stcard .map{height:84px}.stcard .map .l,.stcard .map .r{width:146px}.stcard .map .c{width:196px}
+.cursor{position:absolute;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:14px solid #fff;transform:rotate(-30deg);filter:drop-shadow(0 1px 1px #0008);z-index:6}
+.tip{position:absolute;padding:6px 10px;border-radius:8px;background:var(--hi);font-size:12px;color:var(--tx);white-space:nowrap;z-index:6;box-shadow:0 4px 12px #0006}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Wallpaper sets: WSET1 to WSET3 (the picker's set view), WSAVE1 to WSAVE2 (save current as set)</h1>
+    <p>128: a <b>set</b> is a name plus one picture per monitor, kept by monitor position (left of main, main, right of main) so it survives cable swaps and two identical monitors. Applying a set is one pick per monitor at once; mode and sharing wallpapers still win over it. Saved sets live in Spectra's state (made here, in the picker); sets declared in config show a lock. The desk is drawn to scale: a 2560x1440 monitor left, the 3440x1440 main in the middle, a 2560x1440 right. Five made-up sets: <b>Mountains</b> (current), <b>Golden hour</b>, <b>Night city</b>, <b>Fog</b>, <b>Forest</b>.</p>
+  </div>
+
+  <!-- WSET1 -->
+  <div class="qh"><b>WSET1</b><span>Sets tab: "Pictures | Sets" next to the search, the strip shows whole sets drawn as the desk</span></div>
+  <p class="lab"><b>WSET1</b><span class="rec">picked (you, 2026-11-25)</span> A segment beside the search flips the strip between <b>Pictures</b> (today) and <b>Sets</b> (<kbd>Ctrl</kbd>+<kbd>Tab</kbd> or a click; the picker remembers the last tab). In Sets every card is one set, its pictures side by side at the monitors' real proportions, the current set ringed and larger as in the picture strip. <kbd>←</kbd>/<kbd>→</kbd> (<kbd>Tab</kbd>) move, typing filters by name, <kbd>Enter</kbd> applies, <kbd>Esc</kbd> reverts. Resting 150 ms on a card previews the whole set on every monitor (and the colours, as the picture preview does). Footer: the set's name, what drives its colours, <b>Save current as set</b> (opens the WSAVE2 sheet) and <b>Delete</b> (saved sets only); the target segment is gone here, a set always covers every monitor. Each card says where its colours come from: a tag (palette + Left, Main, Right or All three) and the palette mark on the pictures that count.</p>
+  <div>
+    <div class="picker">
+      <div class="top">
+        <div class="field"><span class="ms">search</span>Search sets<span class="hint">5 sets</span></div>
+        <div class="seg big"><span><span class="ms">image</span>Pictures</span><span class="on"><span class="ms">view_week</span>Sets</span></div>
+      </div>
+      <div class="sstrip">
+        <div class="scell"><div class="card"><div class="map"><div class="l f1"></div><div class="c f2"></div><div class="r f3"></div></div><div class="cname">Fog</div></div></div>
+        <div class="scell cur"><div class="card"><div class="map"><div class="l m2"><span class="role">Left</span></div><div class="c m1"><span class="role"><span class="ms">palette</span>Main</span></div><div class="r m3"><span class="role">Right</span></div></div><div class="cname">Mountains<span class="sub">3 monitors</span><span class="tag"><span class="ms">palette</span>Main</span></div></div></div>
+        <div class="scell"><div class="card"><div class="map"><div class="l g2"></div><div class="c g1"></div><div class="r g3"></div></div><div class="cname">Golden hour<span class="tag"><span class="ms">palette</span>All three</span></div></div></div>
+      </div>
+      <div class="foot">
+        <span class="name"><b>Mountains</b> · showing now</span>
+        <span class="info"><span class="ms">palette</span>Colours from main</span>
+        <span class="chip"><span class="ms">bookmark_add</span>Save current as set</span>
+        <span class="chip"><span class="ms">delete</span>Delete</span>
+      </div>
+    </div>
+    <div class="cap">1280 px picker (the box caps at 1400). Card: the three pictures at 2560:3440:2560 and 124 px tall, the name under them; sides at 0.8 as in the picture strip. The palette mark on a role pill shows which picture seeds the colours (here main: the <code>[theme] monitor</code> default, 122).</div>
+  </div>
+
+  <div class="states">
+    <div class="st"><span class="k">Changed since applied: one monitor got another picture</span><div class="body">
+      <div class="stcard"><div class="map"><div class="l m2"></div><div class="c m1"></div><div class="r g3"><span class="role"><span class="ms">edit</span>Right</span></div></div><div class="cname">Mountains<span class="sub">changed on Right</span></div></div>
+      <span class="chip on"><span class="ms">save</span>Update set</span><span class="chip"><span class="ms">bookmark_add</span>Save as new set</span></div></div>
+
+    <div class="st"><span class="k">Colours from all three pictures</span><div class="body">
+      <div class="stcard"><div class="map"><div class="l g2"><span class="role"><span class="ms">palette</span>Left</span></div><div class="c g1"><span class="role"><span class="ms">palette</span>Main</span></div><div class="r g3"><span class="role"><span class="ms">palette</span>Right</span></div></div><div class="cname">Golden hour<span class="tag"><span class="ms">palette</span>All three</span></div></div>
+      <span class="info"><span class="ms">palette</span>Colours from all three</span><span class="lab" style="font-size:12px">The set's pictures merged (122's "all"); the footer says so while it is selected.</span></div></div>    <div class="st"><span class="k">Two monitors connected: a three-monitor set</span><div class="body">
+      <div class="stcard"><div class="map"><div class="l m2"></div><div class="c m1"></div><div class="r gone"><span class="note">not connected</span></div></div><div class="cname">Mountains<span class="sub">2 of 3 shown</span></div></div>
+      <span class="lab" style="font-size:12px">Matched by position: left and main as saved; a missing monitor's picture is skipped. A set of 2 on 3 monitors: the extra monitor keeps its picture.</span></div></div>
+    <div class="st"><span class="k">Declared in config</span><div class="body">
+      <div class="stcard"><div class="map"><div class="l w1"></div><div class="c w3"></div><div class="r w2"></div></div><div class="cname">Forest<span class="tag cfg"><span class="ms">lock</span>config</span></div></div>
+      <span class="chip dim"><span class="ms">lock</span>Declared in config.toml</span><span class="lab" style="font-size:12px">No Delete or Update; "Save as new set" copies it into state.</span></div></div>
+    <div class="st"><span class="k">During a screen share</span><div class="body">
+      <div class="stcard"><div class="map"><div class="l n1 faded"></div><div class="c n2 faded"></div><div class="r n3 faded"></div></div><div class="cname" style="color:var(--tx3)">hidden: holds a private picture</div></div>
+      <span class="lab" style="font-size:12px">A set with any picture from a private folder is left out of the strip while sharing (as private thumbnails are); applying a set while sharing changes the picks only, the shared screens keep the sharing wallpaper.</span></div></div>
+  </div>
+  <p class="flaw"><b>Flaw</b> a set card is 2.3x as wide as a picture, so only one neighbour shows whole on a narrow monitor; a desk of 4+ monitors makes thin cards. A second tab is one more thing to know about (the segment shows it). <b>Open</b> whether <kbd>Ctrl</kbd>+<kbd>Tab</kbd> or <kbd>PgUp</kbd>/<kbd>PgDn</kbd> flips the tab (<kbd>Tab</kbd> already moves through pictures, <kbd>↑</kbd>/<kbd>↓</kbd> flip the target).</p>
+
+  <!-- WSET2 -->
+  <div class="qh"><b>WSET2</b><span>Sets row: compact set chips between the search and the picture strip</span></div>
+  <p class="lab"><b>WSET2</b> One picker, no tab: a row of chips above the strip, each a tiny desk map plus the name; the set showing now is filled. A click applies at once (no preview on hover), a trailing <b>+ Save current</b> chip saves. The picture strip and its footer stay as today. Quick for the mouse and always visible; the keyboard gets there with <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>9</kbd> (the n-th set), since the arrows belong to the strip.</p>
+  <div>
+    <div class="picker">
+      <div class="top"><div class="field"><span class="ms">search</span>Search wallpapers</div></div>
+      <div class="srow">
+        <span class="schip cur"><span class="mini"><div class="l m2"></div><div class="c m1"></div><div class="r m3"></div></span>Mountains</span>
+        <span class="schip"><span class="mini"><div class="l g2"></div><div class="c g1"></div><div class="r g3"></div></span>Golden hour</span>
+        <span class="schip"><span class="mini"><div class="l n1"></div><div class="c n2"></div><div class="r n3"></div></span>Night city</span>
+        <span class="schip"><span class="mini"><div class="l f1"></div><div class="c f2"></div><div class="r f3"></div></span>Fog</span>
+        <span class="schip"><span class="mini"><div class="l w1"></div><div class="c w3"></div><div class="r w2"></div></span>Forest<span class="ms" style="font-size:14px;color:var(--yellow)">lock</span></span>
+        <span class="schip add"><span class="ms">add</span>Save current</span>
+      </div>
+      <div class="pstrip">
+        <div class="pcell"><div class="thumb f2"></div></div>
+        <div class="pcell"><div class="thumb m2"></div></div>
+        <div class="pcell cur"><div class="thumb m1"></div></div>
+        <div class="pcell"><div class="thumb m3"></div></div>
+        <div class="pcell"><div class="thumb g1"></div></div>
+      </div>
+      <div class="foot">
+        <span class="name">mountains/lake.jpg</span>
+        <span class="seg"><span><span class="ms">select_all</span>All monitors</span><span class="on"><span class="ms">center_focus_strong</span>Focused · DP-1</span></span>
+      </div>
+      <div class="cursor" style="left:430px;top:100px"></div>
+      <div class="tip" style="left:360px;top:126px">Apply Golden hour · Alt+2</div>
+    </div>
+    <div class="cap">Chips 48 px (control.lg), the map 36 px tall at the same 2560:3440:2560. With more sets than fit, the row scrolls sideways.</div>
+  </div>
+  <p class="flaw"><b>Flaw</b> the picker grows by 68 px for everyone, sets or not (hidden when there are none); chips are too small to judge a set by, so no preview and a wrong click changes three monitors; a long list of sets overflows the row. <b>Open</b> whether a set chip should preview on hover (risky with the mouse passing by).</p>
+
+  <!-- WSET3 -->
+  <div class="qh"><b>WSET3</b><span>Launcher list: <code>&gt;set </code> rows in the launcher, keyboard first (like LW1)</span></div>
+  <p class="lab"><b>WSET3</b> The launcher's wallpaper mode gets a sibling: <code>&gt;set </code> lists sets as launcher rows (desk map, name, the monitors it covers and where its colours come from). <kbd>↑</kbd>/<kbd>↓</kbd> move and preview after 150 ms, <kbd>Enter</kbd> applies. Typing a name that matches no set offers <b>Save current as "…"</b> as the first row, so saving is keyboard-only too. The picker stays as it is. Fits the keyboard-first launcher (095) and costs no picker space; the maps are small.</p>
+  <div style="display:flex;gap:40px;align-items:flex-start">
+    <div class="launcher">
+      <div class="field typed"><span class="ms">view_week</span>&gt;set <span class="caret"></span><span class="hint">5 sets</span></div>
+      <div class="rows">
+        <div class="lrow sel"><span class="mini"><div class="l m2"></div><div class="c m1"></div><div class="r m3"></div></span><div class="t">Mountains<span>Left · Main · Right · colours from main</span></div><span class="end">showing</span></div>
+        <div class="lrow"><span class="mini"><div class="l g2"></div><div class="c g1"></div><div class="r g3"></div></span><div class="t">Golden hour<span>Left · Main · Right · colours from left</span></div></div>
+        <div class="lrow"><span class="mini"><div class="l n1"></div><div class="c n2"></div><div class="r n3"></div></span><div class="t">Night city<span>Left · Main · Right · private</span></div></div>
+        <div class="lrow"><span class="mini"><div class="l f1"></div><div class="c f2"></div><div class="r f3"></div></span><div class="t">Fog<span>Left · Main · Right</span></div></div>
+        <div class="lrow"><span class="mini"><div class="l w1"></div><div class="c w3"></div><div class="r w2"></div></span><div class="t">Forest<span>Left · Main · Right · in config</span></div><span class="ms" style="font-size:16px;color:var(--yellow)">lock</span></div>
+      </div>
+    </div>
+    <div class="launcher">
+      <div class="field typed"><span class="ms">view_week</span>&gt;set Evening<span class="caret"></span></div>
+      <div class="rows">
+        <div class="lrow sel"><span class="ico"><span class="ms">bookmark_add</span></span><div class="t">Save current as "Evening"<span>the three pictures showing now</span></div><span class="end">Enter</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="cap">600 px launcher, rows 56 px, maps 30 px tall. Right: a new name offers saving the current pictures.</div>
+  <p class="flaw"><b>Flaw</b> sets are hidden until you know the prefix; small maps; no set view in the picker (SUPER + W shows pictures only). Can be combined with WSET1 (both read the same sets).</p>
+
+  <!-- WSAVE1 -->
+  <div class="qh"><b>WSAVE1</b><span>Save inline: the footer turns into a name field</span></div>
+  <p class="lab"><b>WSAVE1</b><span class="rec" style="background:var(--hi2);color:var(--tx)">option, not built</span> "Save current as set" (or <kbd>Ctrl</kbd>+<kbd>S</kbd>) swaps the footer for a small desk map of what shows now and a name field, focused, prefilled with the main picture's folder ("mountains"); <kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels. A taken name asks once: "Replace Mountains?" (Enter again). Nothing else to choose: positions come from the desk, colours follow <code>[theme]</code>; a set's colour monitor (<code>seed</code>) is a config or CLI key, not a picker control (declarative over click-to-configure).</p>
+  <div class="states">
+    <div class="st"><span class="k">Footer, saving</span><div class="body">
+      <span class="mini s"><div class="l g2"></div><div class="c m1"></div><div class="r f3"></div></span>
+      <div class="field typed" style="height:32px">Evening<span class="caret"></span><span class="hint">Enter saves · Esc cancels</span></div>
+      <span class="chip on"><span class="ms">check</span>Save</span></div></div>
+    <div class="st"><span class="k">Name taken</span><div class="body">
+      <span class="mini s"><div class="l g2"></div><div class="c m1"></div><div class="r f3"></div></span>
+      <div class="field typed" style="height:32px">Mountains<span class="hint" style="color:var(--yellow)">Replace Mountains? Enter again</span></div>
+      <span class="chip on"><span class="ms">sync</span>Replace</span></div></div>
+    <div class="st"><span class="k">Saved</span><div class="body">
+      <span class="name"><b>Evening</b> · saved, 3 monitors</span><span class="info"><span class="ms">palette</span>Colours from main</span><span class="chip"><span class="ms">bookmark_add</span>Save current as set</span><span class="chip"><span class="ms">delete</span>Delete</span></div></div>
+  </div>
+  <p class="flaw"><b>Flaw</b> no way to pick the colour picture in the picker (config: <code>seed</code>; CLI: <code>spectra wallpaper sets save Evening --seed left</code>). Saves what shows now, including a preview being browsed (it saves the resting selection, as Enter would apply).</p>
+
+  <!-- WSAVE2 -->
+  <div class="qh"><b>WSAVE2</b><span>Save sheet: a card over the picker with the desk, the name and the colour picture</span></div>
+  <p class="lab"><b>WSAVE2</b><span class="rec">picked (you, 2026-11-25)</span> A small sheet over the dimmed picker: the desk map with each monitor's role and connector, the name field, and <b>Colours from</b> (<b>As config</b>: follows <code>[theme] wallpapers</code>, today main; <b>Left</b>, <b>Main</b>, <b>Right</b>: that picture alone; <b>All three</b>: the set's pictures merged, 122's "all"). The palette mark follows the choice; here All three, so every picture has it. Everything visible before saving; one more surface and one more runtime choice.</p>
+  <div class="wrap">
+    <div class="picker">
+      <div class="top"><div class="field"><span class="ms">search</span>Search sets</div><div class="seg big"><span><span class="ms">image</span>Pictures</span><span class="on"><span class="ms">view_week</span>Sets</span></div></div>
+      <div class="sstrip">
+        <div class="scell"><div class="card"><div class="map"><div class="l f1"></div><div class="c f2"></div><div class="r f3"></div></div><div class="cname">Fog</div></div></div>
+        <div class="scell cur"><div class="card"><div class="map"><div class="l m2"></div><div class="c m1"></div><div class="r m3"></div></div><div class="cname">Mountains</div></div></div>
+        <div class="scell"><div class="card"><div class="map"><div class="l g2"></div><div class="c g1"></div><div class="r g3"></div></div><div class="cname">Golden hour</div></div></div>
+      </div>
+      <div class="foot"><span class="name"><b>Mountains</b></span><span class="chip"><span class="ms">bookmark_add</span>Save current as set</span></div>
+    </div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <h3>Save current as set</h3>
+      <div class="map"><div class="l g2"><span class="role"><span class="ms">palette</span>Left · DP-2</span></div><div class="c m1"><span class="role"><span class="ms">palette</span>Main · DP-1</span></div><div class="r f3"><span class="role"><span class="ms">palette</span>Right · DP-3</span></div></div>
+      <div class="row"><span class="k">Name</span><div class="field typed">Evening<span class="caret"></span></div></div>
+      <div class="row"><span class="k">Colours from</span><span class="seg"><span>As config</span><span>Left</span><span>Main</span><span>Right</span><span class="on">All three</span></span></div>
+      <div class="btns"><span class="btn">Cancel</span><span class="btn p">Save</span></div>
+    </div>
+  </div>
+  <p class="flaw"><b>Flaw</b> a dialog for what is mostly typing a name; one more surface; the colour choice is a runtime control (it is per set, and a saved set has no config to put it in).</p>
+</div>
+</body>
+</html>

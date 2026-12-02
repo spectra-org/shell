@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar on the lock screen round 2: L1b, L2b, L4b, L5, empty</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.var{display:flex;flex-direction:column;gap:12px;min-width:0}
+.head{display:flex;flex-direction:column;gap:2px;min-height:64px}
+.title{margin:0;font:500 15px Rubik,sans-serif;color:#cad3f5}
+.note{margin:0;font:400 12px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lock{height:320px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 20% 15%,rgba(198,160,246,.16),transparent 45%),radial-gradient(circle at 85% 90%,rgba(138,173,244,.14),transparent 50%),linear-gradient(160deg,#262a40,#1e2030 60%,#181926);font-family:Rubik,sans-serif;color:#cad3f5;position:relative}
+.lock.half{height:154px;gap:8px}
+.tag{position:absolute;left:12px;top:10px;font:500 11px Rubik,sans-serif;color:#6e738d}
+.clock{font:300 72px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;color:#cad3f5}
+.date{font:400 15px Rubik,sans-serif;color:#a5adcb}
+.pw{display:flex;align-items:center;gap:10px;margin-top:12px;width:220px;height:44px;padding:0 6px 0 16px;border-radius:1000px;background:#1e2030;box-sizing:border-box}
+.pw>.ms{font-size:18px;color:#a5adcb}
+.pw>.dots{display:flex;gap:6px;flex:1}
+.pw>.dots>i{width:8px;height:8px;border-radius:1000px;background:#cad3f5;display:block}
+.go{width:32px;height:32px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.go>.ms{font-size:18px;color:#181926}
+.chips{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;background:#414560;font:400 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;box-sizing:border-box}
+.chip>.ms{font-size:20px;color:#cad3f5}
+.chip>b{font-weight:500}
+.chip>.dim{color:#a5adcb}
+.chip>small{font:400 11px Rubik,sans-serif;color:#a5adcb}
+.chip>.plus{height:20px;padding:0 6px;border-radius:1000px;background:#5b6078;display:flex;align-items:center;font:500 11px Rubik,sans-serif;color:#cad3f5;margin-right:-6px}
+.chip.quiet{color:#a5adcb}
+.chip.quiet>.ms{color:#a5adcb}
+.box{display:flex;flex-direction:column;gap:2px;width:220px;padding:6px 8px;border-radius:16px;background:#414560;box-sizing:border-box}
+.mr{display:flex;align-items:center;gap:8px;height:26px;padding:0 4px;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.mr>.d{width:8px;height:8px;border-radius:1000px;display:block;flex:none}
+.mr>.t{width:38px;font-weight:500;color:#a5adcb}
+.mr>.tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr>.in{font-size:11px;color:#a5adcb}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}
+.two{display:flex;flex-direction:column;justify-content:center;gap:1px;height:46px;padding:0 16px 0 12px;border-radius:17px;background:#414560;box-sizing:border-box}
+.two>span{display:flex;align-items:center;gap:6px;font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.two>span>.ms{font-size:20px;color:#cad3f5}
+.two>small{padding-left:26px;font:400 11px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1440px;height:560px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Calendar on the lock screen, round 2: L1b, L2b, L4b, L5 and the empty state</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">Next to the clock and the weather entry (043's tonal chip, secondaryContainer), in [lock] entries order: clock, date, weather, calendar, password. Friday 20 November, 13:40. Hidden while a screen share is on. No clicks.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+
+<!-- L1b -->
+<div class="var">
+<div class="head"><p class="title">L1b · Next, one line</p><p class="note">The weather chip's style: next event of today, its time and how soon.</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<div class="chips">
+<span class="chip"><span class="ms">partly_cloudy_day</span><b>6°</b><small>9° / 2°</small></span>
+<span class="chip"><span class="ms">event</span><span class="dim">Next</span><b>14:00</b>Dentist<small>· in 20 min</small></span>
+</div>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+<!-- L2b -->
+<div class="var">
+<div class="head"><p class="title">L2b · Next two</p><p class="note">The mini list in the chip colour, rounded like a two-line chip; relative time on the first.</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<div class="chips">
+<span class="chip"><span class="ms">partly_cloudy_day</span><b>6°</b><small>9° / 2°</small></span>
+<div class="box">
+<div class="mr"><i class="d g"></i><span class="t">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="mr"><i class="d p"></i><span class="t">16:00</span><span class="tt">Design review</span></div>
+</div>
+</div>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+<!-- L4b -->
+<div class="var">
+<div class="head"><p class="title">L4b · Count, next below</p><p class="note">"3 more today" in the chip, the next one on a quiet second line (a config key could drop it).</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<div class="chips">
+<span class="chip"><span class="ms">partly_cloudy_day</span><b>6°</b><small>9° / 2°</small></span>
+<div class="two"><span><span class="ms">event</span>3 more today</span><small>next 14:00 Dentist</small></div>
+</div>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+<!-- L5 -->
+<div class="var">
+<div class="head"><p class="title">L5 · Combined</p><p class="note">L1's line with "+2" at its end for the rest of today. "Next" dropped so it fits beside the badge.</p></div>
+<div class="lock">
+<span class="clock">13:40</span>
+<span class="date">Friday, 20 November</span>
+<div class="chips">
+<span class="chip"><span class="ms">partly_cloudy_day</span><b>6°</b><small>9° / 2°</small></span>
+<span class="chip"><span class="ms">event</span><b>14:00</b>Dentist<small>· in 20 min</small><span class="plus">+2</span></span>
+</div>
+<div class="pw"><span class="ms">lock</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="go"><span class="ms">arrow_forward</span></span></div>
+</div>
+</div>
+
+<!-- Empty -->
+<div class="var">
+<div class="head"><p class="title">Empty · nothing left today</p><p class="note">E-a: a quiet chip says so. E-b: the entry is hidden and takes no space. Same for every L.</p></div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="lock half">
+<span class="tag">E-a</span>
+<span class="date">Friday, 20 November</span>
+<span class="chip"><span class="ms">partly_cloudy_day</span><b>6°</b><small>9° / 2°</small></span>
+<span class="chip quiet"><span class="ms">event_available</span>Nothing more today</span>
+</div>
+<div class="lock half">
+<span class="tag">E-b</span>
+<span class="date">Friday, 20 November</span>
+<span class="chip"><span class="ms">partly_cloudy_day</span><b>6°</b><small>9° / 2°</small></span>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

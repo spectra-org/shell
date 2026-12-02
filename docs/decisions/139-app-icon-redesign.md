@@ -1,0 +1,17 @@
+# 139 App icon redesign
+Status: done (merged 2026-11-27) · Source: you (2026-11-27: picked **IR4**, "i like IR4, the rest isn't too good"; 2026-11-25, gaps: "don't love the icon designs in general, also not the current ones; a more thorough redesign later"; 2026-11-27: three families IR1–IR3, 5 icons each, 128/48/24 px, dark and light, recoloured to prove 124's slots; then of round 1: "more like the last 2 designs than the others, needs more iteration", so IR1 is out) + inferred (the directions, the shapes, the recommendation). Mockup: `docs/designs/mockups/AppIcons2.dc.html` (today's icons, round 1 IR1–IR3, round 2 IR4–IR7). Builds on 124.
+
+**Decision:** **IR4** (bold two-tone glyphs on 124's tile): new shapes for Spectra Music, Home, Passwords, Calendar and the browser extension (from now on the Spectra mark, no longer the Passwords key), as 124 templates; the `icons` target, its styles and paths stay as they are.
+
+Round 1 (kept for history): IR1 line glyphs on the tile (out); IR2 bold two-tone silhouettes, no tile; IR3 solid glyph on the tile with a three-stripe spectrum corner (its stripes merge into one wedge at 16 px).
+
+Round 2, all with IR2's bold glyphs (new Music: a beamed double note), at 128/48/24/16 px and in a dock at 48 px:
+- **IR4 bold on the tile (picked, built):** IR2's two-tone glyphs (mass primary, part secondary) on 124's tile. Safe, but nothing says Spectra outside the mark.
+- **IR5 spectrum bar:** the glyph a bit smaller, a short bar under it split side by side into primary, secondary, warm. The segments sit side by side, so they stay three colours at 16 px, unlike IR3's stripes. Calm.
+- **IR6 spectrum shadow, no tile:** the glyph repeated down-right in secondary, then warm (a stepped hard shadow). The most character; noisy where cut-outs show the shadow, and contrast depends on what is behind it.
+- **IR7 stacked spectrum tile (recommended by the agent, not picked):** the surface tile with a secondary and a warm tile stacked behind it down-right, IR2's two-tone glyph on top; the mark a prism.
+
+**Built:** the five templates in `apps/theming/crates/theming-core/src/templates/icons/` (slots tile, rim, ink = the mass, accent = the second part; muted and warm unused), the glyph drawn in the 128 box and scaled 0.64 onto the tile; the packaged icons (`apps/{music,home,vault,calendar}/nix/*.svg`) are the templates filled with Catppuccin Macchiato (test `themed_icons`). Only plain SVG (rect, circle, path, a group transform, `fill-rule="evenodd"` for cut-outs, no masks or clip paths), since Qt's SVG renderer (the shell's launcher) has no masks. The mark is a two-tone S. The extension's static `icons/spectra.svg` stays the old key: the themed toolbar icon (124) shows the mark at runtime, and changing the extension means a version bump and a new signature.
+
+**Flaws:** nothing but the mark says Spectra; the extension's fallback icon (theming off, or before its host answers) is still the old key until its next signed release; the S is a direction, not a logo; the glyphs were looked at in Chromium only (Qt's renderer should draw the same elements, unchecked live).
+**Open:** your live look (launcher, notifications, the extension's toolbar); the extension's static icon at its next signed release; hand-tuned 24/16 px variants (hicolor `24x24/apps`, the extension's 16 px) vs one scalable file; whether the mark also becomes Spectra's own launcher icon (no desktop entry yet); the theming app's own icon (none today).

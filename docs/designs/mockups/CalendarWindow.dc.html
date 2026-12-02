@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar window: CW1 to CW3, CE1 to CE2, views</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainerLow #181926, surfaceContainer #1e2030 (app window), surface #24273a (sidebar, panes),
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d,
+   primary #8aadf4, primaryContainer #424f72, onPrimary #181926, tertiary #eed49f, red #ed8796. Calendar colours: Personal blue, Work mauve,
+   Family peach (shared with you by Anna), Gym green, Birthdays yellow (read-only), Band pink (shared by you with 3), Holidays AT teal (hidden).
+   Sizes from Look.qml: padding 16, spacing 12, controls 32/40/48, radii 12/17/25, switch 40x24. Same window language as MusicApp.dc.html (077, SB1 headers). */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.board{width:1860px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px;font-family:Rubik,sans-serif;color:#cad3f5}
+.intro{display:flex;flex-direction:column;gap:8px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1600px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding-top:24px;border-top:1px solid #494d64;margin-top:12px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:12px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:1700px}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:1700px}
+.flaw b{font-weight:500;color:#ee99a0}
+
+/* ---- the app window: an xdg toplevel (Hyprland draws border and rounding) ---- */
+.app{position:relative;width:1760px;height:1040px;box-sizing:border-box;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #494d64,0 16px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5;flex:none}
+.body{flex:1;min-height:0;display:flex;gap:12px;padding:12px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.ib{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:22px;color:#cad3f5}
+.ib.hi{background:#363a4f}
+.ib.s{width:32px;height:32px}
+.ib.s>.ms{font-size:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:1000px;background:#363a4f;font:500 13px Rubik,sans-serif;color:#cad3f5;flex:none;white-space:nowrap;box-sizing:border-box}
+.btn>.ms{font-size:20px}
+.btn.s{height:32px;padding:0 12px;font-size:12px}
+.btn.s>.ms{font-size:18px}
+.btn.pri{background:#8aadf4;color:#181926}
+.btn.pri>.ms{color:#181926}
+.btn.ghost{background:transparent}
+.btn.red{background:transparent;color:#ed8796}
+.btn.red>.ms{color:#ed8796}
+/* header */
+.hd{display:flex;align-items:center;gap:8px;height:48px;flex:none}
+.ttl{display:flex;align-items:baseline;gap:10px;margin:0 8px;white-space:nowrap}
+.ttl>b{font:500 22px Rubik,sans-serif}
+.ttl>span{font:400 14px Rubik,sans-serif;color:#a5adcb}
+.sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;width:300px;height:40px;border-radius:1000px;background:#363a4f;padding:0 8px 0 14px;box-sizing:border-box;flex:none}
+.search>.ms{font-size:20px;color:#a5adcb}
+.search>span:not(.ms){flex:1;font:400 13px Rubik,sans-serif;color:#6e738d}
+.search>kbd{font:500 11px Rubik,sans-serif;color:#a5adcb;background:#494d64;border-radius:6px;padding:2px 7px}
+.search.on{box-shadow:inset 0 0 0 2px #8aadf4}
+.search.on>span:not(.ms){color:#cad3f5}
+.tabs{display:flex;gap:4px;height:40px;background:#363a4f;border-radius:1000px;padding:4px;box-sizing:border-box;flex:none}
+.tabs>span{border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.tabs>span>.ms{font-size:18px}
+.tabs>span.on{background:#8aadf4;color:#181926}
+.sharechip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;background:#eed49f;color:#181926;font:500 12px Rubik,sans-serif}
+.sharechip>.ms{font-size:18px;color:#181926}
+/* sidebar (SB1 headers, as the music app) */
+.sb{width:280px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.sbh{display:flex;align-items:center;gap:4px;height:40px;padding:0 6px 0 14px;margin-top:10px;border-top:1px solid #363a4f;flex:none}
+.sbh>span:first-child{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.sbh>.ms{font-size:20px;color:#cad3f5;width:32px;text-align:center}
+.cr{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 12px;border-radius:12px;flex:none}
+.cr>i{width:14px;height:14px;border-radius:5px;display:block;flex:none}
+.cr>i.hol{background:transparent!important}
+.cr>b{flex:1;min-width:0;font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr>.g{font-size:16px;color:#a5adcb}
+.cr.off>b{color:#6e738d}
+.cr.hov{background:#363a4f}
+.swt{width:32px;height:20px;border-radius:1000px;background:#8aadf4;position:relative;flex:none;display:block}
+.swt::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:1000px;background:#181926}
+.swt.no{background:#494d64}
+.swt.no::after{right:auto;left:3px;background:#a5adcb}
+.sync{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 8px 0 12px;font:400 12px Rubik,sans-serif;color:#a5adcb;flex:none}
+.sync>.ms{font-size:18px}
+.sync>b{font-weight:500;color:#cad3f5}
+/* mini month */
+.mm{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;padding:0 4px;flex:none}
+.mm>span{height:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 12px Rubik,sans-serif;position:relative;font-variant-numeric:tabular-nums}
+.mm>span.wd{height:24px;font-size:11px;color:#6e738d}
+.mm>span.out{color:#6e738d}
+.mm>span.wk{background:#363a4f}
+.mm>span.wk.first{border-radius:1000px 0 0 1000px}
+.mm>span.wk.last{border-radius:0 1000px 1000px 0}
+.mm>span.td>em{font-style:normal;width:28px;height:28px;border-radius:1000px;background:#8aadf4;color:#181926;font-weight:500;display:flex;align-items:center;justify-content:center}
+.mm>span>u{position:absolute;bottom:2px;width:4px;height:4px;border-radius:1000px;background:#a5adcb;display:block}
+.mm>span.td>u{display:none}
+.mmh{display:flex;align-items:center;height:40px;padding:0 4px 0 12px;flex:none}
+.mmh>b{flex:1;font:500 14px Rubik,sans-serif}
+/* main card for the views */
+.card{flex:1;min-height:0;position:relative;border-radius:17px;overflow:hidden}
+/* week grid */
+.wkh{position:absolute;left:0;right:0;top:0;display:flex}
+.wkh>div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font:400 12px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.wkh>div>b{font:500 18px Rubik,sans-serif;color:#cad3f5;letter-spacing:0;width:34px;height:34px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.wkh>div.td{color:#8aadf4}
+.wkh>div.td>b{background:#8aadf4;color:#181926}
+.hl{position:absolute;height:1px;background:#363a4f}
+.hr{position:absolute;font:400 11px Rubik,sans-serif;color:#6e738d;text-align:right;font-variant-numeric:tabular-nums}
+.vl{position:absolute;width:1px;background:#363a4f}
+.tdcol{position:absolute;background:rgba(138,173,244,.05)}
+.now{z-index:3;position:absolute;height:2px;background:#ed8796}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:1000px;background:#ed8796}
+.blk{position:absolute;border-radius:8px;padding:4px 7px;box-sizing:border-box;overflow:hidden;font:500 12px/1.3 Rubik,sans-serif;color:#181926;display:flex;flex-direction:column;border:1px solid #1e2030;white-space:nowrap}
+.blk>i{font-style:normal;font-weight:400;font-size:11px;opacity:.8}
+.blk>.gm{position:absolute;right:5px;top:4px;font-size:14px;color:#181926}
+.blk.short{flex-direction:row;align-items:center;gap:6px;padding:0 7px}
+.blk.tiny{padding:0 7px;font-size:10px;line-height:12px;justify-content:center}
+.blk.past{opacity:.5}
+.blk.sel{box-shadow:0 0 0 2px #cad3f5;z-index:2}
+.blk.busy{background:#494d64!important;color:#cad3f5}
+.blk.busy>i{color:#a5adcb}
+.ad{z-index:1;position:absolute;height:24px;border-radius:8px;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#181926;white-space:nowrap;overflow:hidden}
+.ad>.ms{font-size:15px;color:#181926}
+.ad>.gm{margin-left:auto}
+.adl{position:absolute;font:400 11px Rubik,sans-serif;color:#6e738d}
+/* month */
+.mo{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:36px repeat(6,1fr)}
+.mo>.dh{display:flex;align-items:center;justify-content:center;font:400 12px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.mo>.c{border-top:1px solid #363a4f;border-left:1px solid #363a4f;padding:4px 4px 0;display:flex;flex-direction:column;gap:2px;overflow:hidden;min-width:0}
+.mo>.c:nth-child(7n+1){border-left:none}
+.mo>.c.out{background:rgba(24,25,38,.35)}
+.mo>.c.out .dn{color:#6e738d}
+.mo>.c.td{background:rgba(138,173,244,.06)}
+.mo>.c.wk{box-shadow:inset 0 2px 0 #424f72}
+.dn{height:26px;display:flex;align-items:center;padding-left:6px;font:500 13px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.dn>em{font-style:normal;width:26px;height:26px;margin-left:-6px;border-radius:1000px;background:#8aadf4;color:#181926;display:flex;align-items:center;justify-content:center}
+.ml{display:flex;align-items:center;gap:6px;height:21px;padding:0 6px;border-radius:6px;font:400 12px Rubik,sans-serif;white-space:nowrap;overflow:hidden;flex:none}
+.ml>i{width:7px;height:7px;border-radius:1000px;display:block;flex:none}
+.ml>em{font-style:normal;color:#a5adcb;font-variant-numeric:tabular-nums}
+.ml>.gm{margin-left:auto;font-size:14px;color:#a5adcb}
+.ml.bar{color:#181926;font-weight:500}
+.ml.bar>.gm{color:#181926}
+.ml.more{color:#a5adcb;font-weight:500}
+.ml.past{opacity:.5}
+/* agenda rows */
+.ag{position:absolute;inset:0;overflow:hidden;padding:0 8px;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.agd{display:flex;align-items:center;gap:10px;height:44px;padding:8px 8px 0;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.agd>b{font-weight:500;color:#cad3f5}
+.agd.td>b{color:#8aadf4}
+.agd>hr{flex:1;border:0;border-top:1px solid #363a4f;margin:0}
+.ar{display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 12px;border-radius:12px;box-sizing:border-box}
+.ar>.tm{width:112px;flex:none;font:400 13px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums}
+.ar>.bar{width:4px;align-self:stretch;border-radius:2px;display:block;flex:none;margin:4px 0}
+.ar>.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ar>.tx>b{font:500 14px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar>.tx>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar>.cal{width:200px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.ar>.cal>.ms{font-size:16px}
+.ar.sel{background:#363a4f}
+.ar.past{opacity:.5}
+.ar.cmp{gap:10px;min-height:44px;padding:4px 10px}
+.ar.cmp>.tm{width:84px;font-size:12px}
+.ar.cmp>.tx>b{font-size:13px}
+mark{background:#424f72;color:#cad3f5;border-radius:4px;padding:0 2px}
+/* panes: details and editor */
+.pane{width:400px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;min-height:32px}
+.ph>b{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.et{display:flex;gap:12px;align-items:flex-start}
+.et>i{width:16px;height:16px;border-radius:5px;display:block;flex:none;margin-top:6px}
+.et>div{display:flex;flex-direction:column;gap:4px}
+.et b{font:500 22px/1.25 Rubik,sans-serif}
+.et span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.fr{display:flex;align-items:center;gap:12px;min-height:32px;font:400 13px/1.45 Rubik,sans-serif}
+.fr>.ms{font-size:20px;color:#a5adcb;width:24px;flex:none;align-self:flex-start;margin-top:5px}
+.fr>span:not(.ms){flex:1}
+.fr em{font-style:normal;color:#a5adcb}
+.sep{height:1px;background:#363a4f;flex:none}
+.fld{display:flex;align-items:center;gap:10px;height:40px;border-radius:12px;background:#363a4f;padding:0 12px;box-sizing:border-box;font:400 13px Rubik,sans-serif;flex:none}
+.fld>.ms{font-size:20px;color:#a5adcb}
+.fld>span:not(.ms){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld>.dd{color:#a5adcb;font-size:20px}
+.fld.big{height:52px;font:500 18px Rubik,sans-serif;box-shadow:inset 0 0 0 2px #8aadf4}
+.fld.area{height:88px;align-items:flex-start;padding-top:10px;color:#a5adcb}
+.fld>i.sw{width:14px;height:14px;border-radius:5px;display:block;flex:none}
+.fl{font:500 11px Rubik,sans-serif;color:#a5adcb;padding:0 4px;margin-bottom:-6px}
+.frow{display:flex;gap:8px}
+.frow>.fld{flex:1}
+.tog{display:flex;align-items:center;gap:12px;height:40px;padding:0 4px;font:400 13px Rubik,sans-serif;flex:none}
+.tog>span:not(.sw2){flex:1}
+.sw2{width:40px;height:24px;border-radius:1000px;background:#494d64;position:relative;flex:none;display:block}
+.sw2::after{content:"";position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#a5adcb}
+.foot{display:flex;align-items:center;gap:8px;margin-top:auto;flex:none}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.62);z-index:5}
+.sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:680px;box-sizing:border-box;background:#24273a;border-radius:25px;padding:24px;display:flex;flex-direction:column;gap:14px;z-index:6;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.legend{display:flex;align-items:center;gap:6px;height:40px;flex:none;padding:0 4px}
+.lc{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;white-space:nowrap}
+.lc>i{width:10px;height:10px;border-radius:1000px;display:block}
+.lc>.ms{font-size:15px;color:#a5adcb}
+.lc.off{background:transparent;box-shadow:inset 0 0 0 1px #494d64;color:#6e738d}
+.lc.off>i{background:transparent!important;box-shadow:inset 0 0 0 2px #6e738d}
+.chips{display:flex;gap:6px;flex:none}
+.cheat{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.cheat kbd{font:500 11px Rubik,sans-serif;color:#cad3f5;background:#363a4f;border-radius:6px;padding:2px 7px;margin-right:4px}
+.yr{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:12px;padding:8px}
+.yr>div{background:#24273a;border-radius:17px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.yr>div>b{font:500 14px Rubik,sans-serif;padding-left:4px}
+.yr .g7{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.yr .g7>span{height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:400 12px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.yr .g7>span.td{background:#8aadf4!important;color:#181926;font-weight:500}
+.emp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#a5adcb;font:400 14px Rubik,sans-serif}
+.emp>.ms{font-size:48px;color:#6e738d}
+</style>
+</helmet>
+
+<div class="board">
+
+<div class="intro">
+<h1>Calendar window (103): the calendar as a real app window</h1>
+<p>You (2026-11-23): open the calendar as a real window, like the music app and the home overview. All windows at real size, <b>1760 × 1040</b> (the music window's float size). Made-up week: <b>Mon 23 – Sun 29 Nov 2026</b>, now Monday 10:40. Two accounts: <b>Nextcloud</b> (Personal, Family <i>shared with you by Anna</i>, Gym, Birthdays <i>read-only</i>, Band <i>shared by you with 3</i>, Holidays AT <i>hidden</i>) and <b>Work</b> (Work). Overlaps on Monday 14:00 and Wednesday morning, all-day events on Wednesday (birthday) and Fri–Sun (Vienna trip). Shared marks as 070 <code>shared_mark = "end"</code>: <span class="ms" style="font-size:15px;vertical-align:-3px">group</span> shared with you, <span class="ms" style="font-size:15px;vertical-align:-3px">share</span> shared by you.</p>
+</div>
+
+<div class="decide">
+<b>Two questions (plus the views board to check)</b>
+<span><b>Q1 Layout:</b> CW1 sidebar + main view (recommended) · CW2 tabs + detail pane · CW3 agenda beside the week. <b>Q2 Editor:</b> CE1 side pane (recommended) · CE2 centred sheet. Then the <b>views board</b>: Month, Agenda, Search, Year, Day and the window while sharing, all in the recommended CW1. Process (decision 103, not visual): own Quickshell process like music, AppId <code>spectra-calendar</code> (recommended), or inside the shell like home HO1. Keys in every variant: <code>t</code> today, <code>j</code>/<code>k</code> or <code>←</code>/<code>→</code> previous/next, <code>d w m a y</code> views, <code>n</code> new, <code>/</code> search, <code>e</code> edit, <code>Delete</code>, <code>Esc</code>, <code>?</code> cheat sheet.</span>
+</div>
+
+<!-- ============ Q1 ============ -->
+<div class="qh"><b>Q1 · Layout</b><span>CW1 to CW3, all on the Week view with "Design review" selected</span></div>
+
+<div class="var">
+<p class="lab"><b>CW1 · Sidebar + main view</b><span class="rec">recommended</span> &nbsp;the music app's NAV2 shape: sidebar left, the view fills the rest</p>
+<div class="app" id="cw1"></div>
+<p class="vnote"><b>Sidebar (280, as music):</b> New event, the mini month (dots = days with events, the shown week as a band, a click jumps), SB1 header <b>Calendars</b> grouped per account, a switch per calendar (CT5's switches; hidden ones stay listed, dim; right-click: only this, show all, open in browser), shared marks at the end, each account's sync state at the bottom. <b>Header:</b> ‹ › Today, the range as title, search (<code>/</code>), Day | Week | Month | Agenda | Year. A click on an event selects it and opens the details pane (CE1 below), no popover. Week: 54 px per hour, 07–23 visible, scrolls; past events dimmed; the now line in red.</p>
+<p class="flaw"><b>Flaw:</b> the sidebar costs 292 px of the week; it folds (<code>[calendar.window] sidebar = false</code> or the header's menu icon) to the CW2 width.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>CW2 · Tabs on top + detail pane</b> &nbsp;no sidebar; the selected event and today's list live in a right pane</p>
+<div class="app" id="cw2"></div>
+<p class="vnote">Views as tabs on the left of the header, the calendars as the footer legend (CT1 chips, a click hides one) plus the Calendars sheet (CT5) behind the header button. The right pane shows the selected event, and under it what's left of today. Closest to the widget's expanded L layout.</p>
+<p class="flaw"><b>Flaw:</b> no mini month (jumping far needs the title's date picker); the pane is always there even with nothing selected (then: today only); the editor would have to replace the pane (CE1) or float (CE2).</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>CW3 · Agenda beside the week</b> &nbsp;a list of what's coming always on the left, the grid on the right</p>
+<div class="app" id="cw3"></div>
+<p class="vnote">The left column is the agenda from today on (search filters it in place), the right the chosen view. Good when you read more than you plan: the next two weeks are always visible, a click in the list scrolls the grid to it.</p>
+<p class="flaw"><b>Flaw:</b> shows the same events twice; the week is the narrowest of the three; calendars only in the sheet.</p>
+</div>
+
+<!-- ============ Q2 ============ -->
+<div class="qh"><b>Q2 · Editor</b><span>CE1, CE2: editing "Lunch with Tom" (Personal) in CW1; the same CalendarEditForm as 069, laid out for the window</span></div>
+
+<div class="var">
+<p class="lab"><b>CE1 · Side pane</b><span class="rec">recommended</span> &nbsp;details and editor share one 400 px pane on the right; the grid stays usable</p>
+<div class="app" id="ce1"></div>
+<p class="vnote">Select an event: its details in the pane (Edit, Delete, Open in Nextcloud). <code>e</code>, Edit or a double click turns the pane into the form (title focused); <code>n</code> or New event opens it empty, a drag on the grid fills the times. The block being edited follows the form live (here moved to 12:30–13:30). Save <code>Ctrl+Enter</code>, Esc cancels (asks if changed). ETag conflict as 069 (Reload | Overwrite | Save as copy) at the top of the pane.</p>
+<p class="flaw"><b>Flaw:</b> the week loses 412 px while the pane is open; with the sidebar on, columns are ~140 px (blocks under 80 px already drop the shared mark, 070).</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>CE2 · Centred sheet</b> &nbsp;the editor over a scrim, two columns, the grid stays as it is behind</p>
+<div class="app" id="ce2"></div>
+<p class="vnote">The same fields in a 680 px sheet (radius 25, as the music app's sheets). Details still open in a small popover (as the widget, 069) and Edit opens the sheet.</p>
+<p class="flaw"><b>Flaw:</b> hides the grid (no live preview of the time); one more overlay to close with Esc.</p>
+</div>
+
+<!-- ============ Views ============ -->
+<div class="qh"><b>Views board</b><span>in CW1 (recommended): Month, Agenda, Search, Day, Year, and the window while a screen is shared</span></div>
+
+<div class="var">
+<p class="lab"><b>Month</b> &nbsp;MO1 bars at window size: all-day as filled bars, timed events as a dot, time and title, "+N more" opens the day</p>
+<div class="app" id="vmonth"></div>
+<p class="vnote">The shown week keeps its band in the mini month; today tinted. A click on a day selects it (details pane: that day's list); a double click opens Day. The other month looks (split, heat) stay widget options.</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>Agenda</b> &nbsp;day headers (SB1 style), time column, colour bar, title + place, calendar and shared mark at the end</p>
+<div class="app" id="vagenda"></div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Search</b> &nbsp;<code>/</code> types into the header field; results replace the view, grouped by month, past dimmed; Esc returns to the view</p>
+<div class="app" id="vsearch"></div>
+<p class="vnote">Search runs in the calendar service over the cached range (title, location, notes; hidden calendars left out), never in the daemon. Not saved (unlike music's recent searches).</p>
+</div>
+
+<div class="var">
+<p class="lab"><b>Day</b> &nbsp;one column, the day's details pane open on the selected event</p>
+<div class="app" id="vday"></div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Year</b> &nbsp;12 mini months tinted by the number of events (MO2 heat); a click opens that month (optional: leave it out?)</p>
+<div class="app" id="vyear"></div>
+</div>
+
+<div class="var">
+<p class="lab"><b>While sharing</b> &nbsp;<code>[calendar.modes] sharing = "busy"</code>: grey Busy blocks, no names, no calendars, no search, no editor; <code>"hidden"</code>: the empty view with "Hidden while sharing"</p>
+<div class="app" id="vshare"></div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Cheat sheet</b> &nbsp;<code>?</code>, generated from the key table (as music 084)</p>
+<div class="cheat"><span><kbd>t</kbd>today</span><span><kbd>j</kbd><kbd>←</kbd>previous</span><span><kbd>k</kbd><kbd>→</kbd>next</span><span><kbd>d</kbd>day</span><span><kbd>w</kbd>week</span><span><kbd>m</kbd>month</span><span><kbd>a</kbd>agenda</span><span><kbd>y</kbd>year</span><span><kbd>n</kbd>new event</span><span><kbd>/</kbd><kbd>Ctrl+F</kbd>search</span><span><kbd>e</kbd>edit selected</span><span><kbd>Delete</kbd>delete (Undo)</span><span><kbd>↑</kbd><kbd>↓</kbd>select previous/next event</span><span><kbd>Enter</kbd>open details</span><span><kbd>Ctrl+Enter</kbd>save</span><span><kbd>Esc</kbd>editor, search, selection</span><span><kbd>?</kbd>this sheet</span></div>
+</div>
+
+</div>
+
+<script>
+// ---------- data ----------
+var CAL = {
+  per:{n:'Personal',c:'#8aadf4',a:'Nextcloud'}, fam:{n:'Family',c:'#f5a97f',a:'Nextcloud',g:'group',who:'shared by Anna'},
+  gym:{n:'Gym',c:'#a6da95',a:'Nextcloud'}, bday:{n:'Birthdays',c:'#eed49f',a:'Nextcloud',ro:true},
+  band:{n:'Band',c:'#f5bde6',a:'Nextcloud',g:'share',who:'shared with 3'}, hol:{n:'Holidays AT',c:'#8bd5ca',a:'Nextcloud',off:true},
+  work:{n:'Work',c:'#c6a0f6',a:'Work'}
+};
+var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var DATES = [23,24,25,26,27,28,29];
+function T(s){var p=s.split(':');return +p[0]+(+p[1])/60;}
+var EV = [
+  {d:0,s:'09:30',e:'09:45',t:'Standup',c:'work',l:'Meet'},
+  {d:0,s:'10:00',e:'11:30',t:'Design review',c:'work',l:'Room Kahlenberg'},
+  {d:0,s:'12:00',e:'13:00',t:'Lunch with Tom',c:'per',l:'Café Prückel'},
+  {d:0,s:'14:00',e:'14:30',t:'1:1 Marie',c:'work',l:'Meet'},
+  {d:0,s:'14:00',e:'15:00',t:'Dentist',c:'per',l:'Dr. Huber, Praterstraße'},
+  {d:0,s:'18:00',e:'19:30',t:'Gym: legs',c:'gym',l:'John Harris'},
+  {d:1,s:'09:30',e:'09:45',t:'Standup',c:'work',l:'Meet'},
+  {d:1,s:'10:00',e:'12:00',t:'Sprint planning',c:'work',l:'Room Leopoldsberg'},
+  {d:1,s:'15:30',e:'16:00',t:'Pick up kids',c:'fam',l:'School'},
+  {d:1,s:'19:00',e:'22:00',t:'Band rehearsal',c:'band',l:'Proberaum 7'},
+  {d:2,s:'09:00',e:'12:00',t:'Focus time',c:'work'},
+  {d:2,s:'09:30',e:'09:45',t:'Standup',c:'work',l:'Meet'},
+  {d:2,s:'10:30',e:'11:15',t:'Call with vendor',c:'work',l:'Teams'},
+  {d:2,s:'13:00',e:'14:00',t:'Lunch',c:'per'},
+  {d:2,s:'17:00',e:'18:30',t:"Parents' evening",c:'fam',l:'School, room 2.14'},
+  {d:3,s:'07:00',e:'08:00',t:'Gym: run',c:'gym',l:'Prater'},
+  {d:3,s:'09:30',e:'09:45',t:'Standup',c:'work',l:'Meet'},
+  {d:3,s:'14:00',e:'16:00',t:'Release 4.2',c:'work'},
+  {d:3,s:'19:30',e:'22:00',t:"Dinner at Lena's",c:'per',l:'Lena, Neubaugasse'},
+  {d:4,s:'09:30',e:'09:45',t:'Standup',c:'work',l:'Meet'},
+  {d:4,s:'15:00',e:'16:00',t:'Retro',c:'work',l:'Room Kahlenberg'},
+  {d:4,s:'17:30',e:'18:00',t:'Train to Vienna Hbf',c:'fam',l:'Railjet 868'},
+  {d:5,s:'09:00',e:'10:30',t:'Farmers market',c:'per',l:'Karmelitermarkt'},
+  {d:5,s:'14:00',e:'16:00',t:'Museum with kids',c:'fam',l:'NHM'},
+  {d:5,s:'20:00',e:'23:00',t:'Band gig',c:'band',l:'Chelsea, Gürtel'},
+  {d:6,s:'11:00',e:'13:00',t:'Brunch with parents',c:'fam',l:'Café Sperl'}
+];
+var AD = [{d:2,n:1,t:"Anna's birthday",c:'bday',ic:'cake'},{d:4,n:3,t:'Vienna trip',c:'fam',ic:'luggage'}];
+var SEL = 'Design review';
+var NOW = {d:0,h:10+40/60};
+
+function gm(c,col){var k=CAL[c];return k.g?'<span class="ms gm"'+(col?' style="color:'+col+'"':'')+'>'+k.g+'</span>':'';}
+function fmt(h){var H=Math.floor(h),M=Math.round((h-H)*60);return (H<10?'0':'')+H+':'+(M<10?'0':'')+M;}
+
+// lanes for overlapping events, per day
+function lay(list){
+  var out=[],cl=[],lanes=[],end=-1;
+  function flush(){var n=lanes.length;cl.forEach(function(x){x.n=n;});cl=[];lanes=[];}
+  list.slice().sort(function(a,b){return T(a.s)-T(b.s)||T(b.e)-T(a.e);}).forEach(function(e){
+    var s=T(e.s),f=T(e.e);
+    if(s>=end){flush();end=-1;}
+    var L=lanes.findIndex(function(x){return x<=s;});
+    if(L<0){L=lanes.length;lanes.push(f);}else lanes[L]=f;
+    var o={e:e,s:s,f:f,lane:L};cl.push(o);out.push(o);end=Math.max(end,f);
+  });
+  flush();return out;
+}
+
+// ---------- week / day grid ----------
+function week(o){ // o: w,h,days[],h0,h1,busy,sel,edit
+  var days=o.days||[0,1,2,3,4,5,6], gut=56, hdr=52, adH=AD.some(function(a){return days.indexOf(a.d)>=0||days.some(function(d){return d>=a.d&&d<a.d+a.n;});})?34:0;
+  var top=hdr+adH+8, h0=o.h0||7, h1=o.h1||23, hh=(o.h-top-4)/(h1-h0), cw=(o.w-gut-8)/days.length, H='';
+  H+='<div class="wkh" style="height:'+hdr+'px;left:'+gut+'px;right:8px">';
+  days.forEach(function(d){H+='<div class="'+(d===NOW.d?'td':'')+'">'+DAYS[d]+'<b>'+DATES[d]+'</b></div>';});
+  H+='</div>';
+  if(adH){
+    H+='<span class="adl" style="left:6px;top:'+(hdr+6)+'px;width:44px;text-align:right">all-day</span>';
+    AD.forEach(function(a){
+      var i0=-1,i1=-1;days.forEach(function(d,i){if(d>=a.d&&d<a.d+a.n){if(i0<0)i0=i;i1=i;}});
+      if(i0<0)return;
+      var bg=o.busy?'#494d64':CAL[a.c].c, fg=o.busy?'#cad3f5':'#181926';
+      H+='<div class="ad" style="left:'+(gut+i0*cw+2)+'px;width:'+((i1-i0+1)*cw-4)+'px;top:'+(hdr+2)+'px;background:'+bg+';color:'+fg+'">'+(o.busy?'Busy':'<span class="ms">'+a.ic+'</span>'+a.t+gm(a.c,'#181926'))+'</div>';
+    });
+  }
+  var ti=days.indexOf(NOW.d);
+  if(ti>=0)H+='<div class="tdcol" style="left:'+(gut+ti*cw)+'px;width:'+cw+'px;top:'+hdr+'px;bottom:0"></div>';
+  for(var h=h0;h<=h1;h++){var y=top+(h-h0)*hh;H+='<div class="hl" style="left:'+gut+'px;right:8px;top:'+y+'px"></div>';if(h<h1)H+='<span class="hr" style="left:0;width:44px;top:'+(y-7)+'px">'+(h<10?'0':'')+h+':00</span>';}
+  days.forEach(function(d,i){if(i)H+='<div class="vl" style="left:'+(gut+i*cw)+'px;top:'+hdr+'px;bottom:0"></div>';});
+  days.forEach(function(d,i){
+    var evs=EV.filter(function(e){return e.d===d;});
+    if(o.edit)evs=evs.map(function(e){return e.t===o.edit.t?Object.assign({},e,o.edit):e;});
+    lay(evs).forEach(function(x){
+      var e=x.e,k=CAL[e.c],y=top+(x.s-h0)*hh,ht=(x.f-x.s)*hh,lw=(cw-6)/x.n,l=gut+i*cw+3+x.lane*lw,w=lw-(x.lane<x.n-1?2:0);
+      var past=(d<NOW.d)||(d===NOW.d&&x.f<=NOW.h), tiny=ht<26, short=!tiny&&ht<44, cls='blk'+(tiny?' tiny':'')+(short?' short':'')+(past?' past':'')+(o.busy?' busy':'')+(!o.busy&&o.sel===e.t?' sel':'');
+      var inner=o.busy?(tiny?'Busy':'Busy<i>'+e.s+' – '+e.e+'</i>'):(tiny?e.t:short?e.t+'<i>'+e.s+'</i>'+(w>=80?gm(e.c):''):e.t+'<i>'+e.s+' – '+e.e+(e.l&&ht>58?'</i><i>'+e.l:'')+'</i>'+(w>=80?gm(e.c):''));
+      H+='<div class="'+cls+'" style="left:'+l+'px;width:'+w+'px;top:'+y+'px;height:'+ht+'px;background:'+k.c+'">'+inner+'</div>';
+    });
+  });
+  if(ti>=0)H+='<div class="now" style="left:'+(gut+ti*cw)+'px;width:'+cw+'px;top:'+(top+(NOW.h-h0)*hh)+'px"></div>';
+  return H;
+}
+
+// ---------- month ----------
+function monthDay(y,m,d){ // events for a date (m: 10=Nov, 11=Dec, 9=Oct)
+  var dt=new Date(y,m,d), wd=(dt.getDay()+6)%7, L=[];
+  if(m===10&&d>=23&&d<=29){
+    AD.forEach(function(a){var i=d-23;if(i>=a.d&&i<a.d+a.n)L.push({bar:1,t:a.t,c:a.c});});
+    EV.filter(function(e){return e.d===d-23;}).forEach(function(e){L.push({s:e.s,t:e.t,c:e.c});});
+    return L;
+  }
+  var sp={'10-2':[{bar:1,t:'Tax deadline',c:'per'}],'10-6':[{s:'19:00',t:'Cinema: Dune',c:'per'}],'10-12':[{bar:1,t:'Conference Linz',c:'work'}],'10-13':[{bar:1,t:'Conference Linz',c:'work'}],
+    '10-14':[{bar:1,t:"Max's birthday",c:'bday'},{s:'15:00',t:'Party at Max',c:'fam'}],'10-19':[{s:'12:00',t:'Team lunch',c:'work'}],'10-21':[{s:'10:00',t:'Car service',c:'per'}],
+    '11-1':[{s:'17:00',t:'Christmas market',c:'fam'}],'11-5':[{s:'18:00',t:'Krampus run',c:'per'}],'9-31':[{s:'20:00',t:'Halloween party',c:'per'}],'10-8':[{s:'11:00',t:'Brunch with parents',c:'fam'}],
+    '10-17':[{s:'15:30',t:'Pick up kids',c:'fam'}],'10-26':[]};
+  (sp[m+'-'+d]||[]).forEach(function(x){if(x.bar)L.push(x);});
+  if(wd<5)L.push({s:'09:30',t:'Standup',c:'work'});
+  if(wd===0||wd===3)L.push({s:'18:00',t:'Gym',c:'gym'});
+  if(wd===1)L.push({s:'19:00',t:'Band rehearsal',c:'band'});
+  (sp[m+'-'+d]||[]).forEach(function(x){if(!x.bar)L.push(x);});
+  return L.sort(function(a,b){return (a.bar?0:1)-(b.bar?0:1)||(a.s||'').localeCompare(b.s||'');});
+}
+function month(o){
+  var H='<div class="mo">';DAYS.forEach(function(d){H+='<div class="dh">'+d+'</div>';});
+  var start=new Date(2026,9,26), max=o.max||4;
+  for(var i=0;i<42;i++){
+    var dt=new Date(start);dt.setDate(start.getDate()+i);
+    var m=dt.getMonth(),d=dt.getDate(),out=m!==10,td=(m===10&&d===23),wk=(m===10&&d>=23&&d<=29),past=dt<new Date(2026,10,23);
+    var L=monthDay(2026,m,d);
+    H+='<div class="c'+(out?' out':'')+(td?' td':'')+(wk?' wk':'')+'"><div class="dn">'+(td?'<em>'+d+'</em>':(d===1?d+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]:d))+'</div>';
+    var shown=L.length>max?max-1:max;
+    L.slice(0,shown).forEach(function(x){
+      var k=CAL[x.c];
+      if(x.bar)H+='<div class="ml bar'+(past?' past':'')+'" style="background:'+k.c+'">'+x.t+(k.g?'<span class="ms gm">'+k.g+'</span>':'')+'</div>';
+      else H+='<div class="ml'+(past?' past':'')+'"><i style="background:'+k.c+'"></i><em>'+x.s+'</em>'+x.t+(k.g?'<span class="ms gm">'+k.g+'</span>':'')+'</div>';
+    });
+    if(L.length>shown)H+='<div class="ml more">+'+(L.length-shown)+' more</div>';
+    H+='</div>';
+  }
+  return H+'</div>';
+}
+
+// ---------- agenda ----------
+function agenda(o){
+  var H='<div class="ag" style="padding-top:'+(o.pt||0)+'px">', cmp=o.cmp;
+  var list=[0,1,2,3,4,5,6];
+  list.forEach(function(d){
+    var lab=d===0?'Today':(d===1?'Tomorrow':['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][d]);
+    H+='<div class="agd'+(d===0?' td':'')+'"><b>'+lab+'</b>'+DAYS[d]+' '+DATES[d]+' Nov<hr></div>';
+    AD.forEach(function(a){if(d>=a.d&&d<a.d+a.n){var k=CAL[a.c];H+='<div class="ar'+(cmp?' cmp':'')+'"><span class="tm">all-day'+(a.n>1?' ('+(d-a.d+1)+'/'+a.n+')':'')+'</span><i class="bar" style="background:'+k.c+'"></i><span class="tx"><b>'+a.t+'</b>'+(cmp?'':'<span>'+k.n+(k.who?' · '+k.who:'')+'</span>')+'</span>'+(cmp?(k.g?'<span class="ms" style="font-size:16px;color:#a5adcb">'+k.g+'</span>':''):'<span class="cal">'+k.n+(k.g?'<span class="ms">'+k.g+'</span>':'')+'</span>')+'</div>';}});
+    lay(EV.filter(function(e){return e.d===d;})).forEach(function(x){
+      var e=x.e,k=CAL[e.c],past=d===0&&x.f<=NOW.h;
+      H+='<div class="ar'+(cmp?' cmp':'')+(past?' past':'')+(e.t===o.sel?' sel':'')+'"><span class="tm">'+e.s+' – '+e.e+'</span><i class="bar" style="background:'+k.c+'"></i><span class="tx"><b>'+e.t+'</b>'+(e.l&&!cmp?'<span>'+e.l+'</span>':'')+'</span>'+(cmp?(k.g?'<span class="ms" style="font-size:16px;color:#a5adcb">'+k.g+'</span>':''):'<span class="cal">'+k.n+(k.g?'<span class="ms">'+k.g+'</span>':'')+'</span>')+'</div>';
+    });
+  });
+  return H+'</div>';
+}
+
+// ---------- pieces ----------
+function mini(){
+  var H='<div class="mmh"><b>November 2026</b><span class="ib s"><span class="ms">chevron_left</span></span><span class="ib s"><span class="ms">chevron_right</span></span></div><div class="mm">';
+  ['M','T','W','T','F','S','S'].forEach(function(x){H+='<span class="wd">'+x+'</span>';});
+  var start=new Date(2026,9,26);
+  for(var i=0;i<42;i++){var dt=new Date(start);dt.setDate(start.getDate()+i);var m=dt.getMonth(),d=dt.getDate(),wk=m===10&&d>=23&&d<=29;
+    var dot=monthDay(2026,m,d).some(function(x){return x.c!=='work';});
+    H+='<span class="'+(m!==10?'out ':'')+(wk?'wk '+(d===23?'first ':'')+(d===29?'last ':''):'')+(m===10&&d===23?'td':'')+'">'+(m===10&&d===23?'<em>23</em>':d)+(dot?'<u></u>':'')+'</span>';}
+  return H+'</div>';
+}
+function cals(share){
+  if(share)return '<div class="sbh"><span>Calendars</span></div><div class="sync" style="padding:4px 14px"><span class="ms">visibility_off</span>Hidden while sharing</div>';
+  var H='',acc={};Object.keys(CAL).forEach(function(k){(acc[CAL[k].a]=acc[CAL[k].a]||[]).push(k);});
+  Object.keys(acc).forEach(function(a,i){
+    H+='<div class="sbh"'+(i?' style="margin-top:4px"':'')+'><span>'+a+'</span>'+(i?'':'<span class="ms o" style="font-size:18px;color:#a5adcb">more_horiz</span>')+'<span class="ms">expand_less</span></div>';
+    acc[a].forEach(function(k){var c=CAL[k];H+='<div class="cr'+(c.off?' off':'')+(k==='fam'?' hov':'')+'"><i style="background:'+c.c+(c.off?';box-shadow:inset 0 0 0 2px '+c.c+';background:transparent':'')+'"></i><b>'+c.n+'</b>'+(c.g?'<span class="ms g">'+c.g+'</span>':'')+(c.ro?'<span class="ms g o">lock</span>':'')+'<span class="swt'+(c.off?' no':'')+'"></span></div>';});
+  });
+  return H;
+}
+function sidebar(share){
+  return '<div class="sb"><span class="btn pri" style="margin:0 0 8px;justify-content:center'+(share?';opacity:.35':'')+'"><span class="ms">add</span>New event</span>'+mini()+cals(share)+
+    '<div class="sp"></div><div class="sbh" style="margin-top:0"><span>Sync</span></div><div class="sync"><span class="ms" style="color:#a6da95">cloud_done</span><b>Nextcloud</b>synced 2 min ago</div><div class="sync"><span class="ms" style="color:#a6da95">cloud_done</span><b>Work</b>synced 4 min ago</div></div>';
+}
+function header(o){
+  var v=o.view||'Week', tabs='<span class="tabs">'+['Day','Week','Month','Agenda','Year'].map(function(x){return '<span'+(x===v?' class="on"':'')+'>'+x+'</span>';}).join('')+'</span>';
+  return '<div class="hd">'+(o.menu?'<span class="ib"><span class="ms">menu</span></span>':'')+(o.tabsLeft?tabs+'<span style="width:12px"></span>':'')+'<span class="ib hi"><span class="ms">chevron_left</span></span><span class="ib hi"><span class="ms">chevron_right</span></span><span class="btn">Today</span><span class="ttl"><b>'+(o.title||'November 2026')+'</b><span>'+(o.sub!=null?o.sub:(o.compact?'Week 48':'Week 48 · 23 – 29 Nov'))+'</span></span><span class="sp"></span>'+(o.share?'<span class="sharechip"><span class="ms">screen_share</span>Sharing · busy only</span>':'')+(o.cals?'<span class="btn"><span class="ms">calendar_month</span>Calendars<span class="ms" style="font-size:18px">expand_more</span></span>':'')+(o.share?'':o.compact&&!o.q?'<span class="ib hi"><span class="ms">search</span></span>':'<span class="search'+(o.q?' on':'')+'"><span class="ms">search</span><span>'+(o.q||'Search events')+'</span>'+(o.q?'<span class="ms" style="font-size:18px">close</span>':'<kbd>/</kbd>')+'</span>')+(o.tabsLeft?'':tabs)+'<span class="ib"><span class="ms">more_vert</span></span></div>';
+}
+function details(e,k,o){
+  o=o||{};
+  return '<div class="pane"'+(o.w?' style="width:'+o.w+'px"':'')+'><div class="ph"><b>'+(o.cap||'Event')+'</b><span class="ib s"><span class="ms">edit</span></span><span class="ib s"><span class="ms">delete</span></span><span class="ib s"><span class="ms">close</span></span></div>'+
+  '<div class="et"><i style="background:'+k.c+'"></i><div><b>'+e.t+'</b><span>'+(o.when||'Monday 23 November · '+e.s+' – '+e.e)+'</span></div></div>'+
+  '<div class="fr"><span class="ms">calendar_month</span><span>'+k.n+' <em>· '+k.a+(k.who?' · '+k.who:'')+'</em></span></div>'+
+  (e.l?'<div class="fr"><span class="ms">location_on</span><span>'+e.l+'</span></div>':'')+
+  '<div class="fr"><span class="ms">notifications</span><span>15 min before</span></div>'+
+  (o.people!==false?'<div class="fr"><span class="ms">group</span><span>Marie Berger <em>(organiser)</em>, you, Tom Weiss, +2</span></div>':'')+
+  '<div class="fr"><span class="ms">notes</span><span><em>'+(o.notes||'New onboarding screens, round 2. Figma link in the invite. Bring the numbers from last week.')+'</em></span></div>'+
+  '<div class="foot"><span class="btn s"><span class="ms">open_in_new</span>Open in Nextcloud</span><span class="sp"></span><span class="btn s pri"><span class="ms">edit</span>Edit</span></div>'+
+  (o.rest?'<div class="sep"></div>'+o.rest:'')+'</div>';
+}
+function form(sheet){
+  var f='<div class="fl">Title</div><div class="fld big"><span>Lunch with Tom</span></div>'+
+   '<div class="fl">Calendar</div><div class="fld"><i class="sw" style="background:#8aadf4"></i><span>Personal <span style="color:#a5adcb">· Nextcloud</span></span><span class="ms dd">expand_more</span></div>'+
+   '<div class="fl">When</div><div class="fld"><span class="ms">event</span><span>Mon 23 Nov 2026</span></div><div class="frow"><div class="fld"><span class="ms">schedule</span><span>12:30</span></div><div class="fld"><span class="ms">arrow_forward</span><span>13:30</span></div></div>'+
+   '<div class="tog"><span>All day</span><span class="sw2"></span></div>';
+  var g='<div class="fl">Repeat</div><div class="fld"><span class="ms">repeat</span><span>Does not repeat</span><span class="ms dd">expand_more</span></div>'+
+   '<div class="fl">Location</div><div class="fld"><span class="ms">location_on</span><span>Café Prückel</span></div>'+
+   '<div class="fl">Reminder</div><div class="fld"><span class="ms">notifications</span><span>15 min before</span><span class="ms dd">expand_more</span></div>'+
+   '<div class="fl">Notes</div><div class="fld area"><span>Ask about the flat in the 7th.</span></div>';
+  var foot='<div class="foot"><span class="btn s red"><span class="ms">delete</span>Delete</span><span class="sp"></span><span class="btn s ghost">Cancel</span><span class="btn s pri"><span class="ms">check</span>Save</span></div>';
+  if(sheet)return '<div class="ph"><b style="font-size:13px;color:#cad3f5;text-transform:none;letter-spacing:0">Edit event</b><span class="ib s"><span class="ms">close</span></span></div><div style="display:flex;gap:16px"><div style="flex:1;display:flex;flex-direction:column;gap:12px">'+f+'</div><div style="flex:1;display:flex;flex-direction:column;gap:12px">'+g+'</div></div>'+foot;
+  return '<div class="pane"><div class="ph"><b>Edit event</b><span class="ib s"><span class="ms">close</span></span></div>'+f+g+foot+'</div>';
+}
+function legend(){
+  return '<div class="legend">'+Object.keys(CAL).map(function(k){var c=CAL[k];return '<span class="lc'+(c.off?' off':'')+'"><i style="background:'+c.c+'"></i>'+c.n+(c.g?'<span class="ms">'+c.g+'</span>':'')+'</span>';}).join('')+'<span class="sp"></span><span class="sync"><span class="ms" style="color:#a6da95">cloud_done</span>synced 2 min ago</span></div>';
+}
+function put(id,html){document.getElementById(id).innerHTML=html;}
+var W=1760,Hh=1040, MAINW=W-24-280-12, CARDH=Hh-24-48-12;
+var selE=EV[1], selK=CAL.work;
+
+// CW1
+put('cw1','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true})+'<div class="card">'+week({w:MAINW,h:CARDH,sel:SEL})+'</div></div></div>');
+// CW2
+var todayRest='<div class="ph"><b>Coming up</b></div><div style="position:relative;flex:1">'+agenda({cmp:1}).replace('class="ag"','class="ag" style="padding:0"')+'</div>';
+put('cw2','<div class="body"><div class="col">'+header({tabsLeft:true,cals:true,sub:'Week 48'})+'<div class="card">'+week({w:1324,h:CARDH-52,sel:SEL})+'</div>'+legend()+'</div>'+details(selE,selK,{people:false,notes:'Onboarding screens, round 2.',rest:todayRest})+'</div>');
+// CW3
+put('cw3','<div class="body"><div class="pane" style="width:460px;padding:12px 8px"><div class="ph" style="padding:0 8px"><b>Coming up</b><span class="ms" style="font-size:20px;color:#a5adcb">filter_list</span></div><div style="position:relative;flex:1">'+agenda({cmp:1,sel:SEL})+'</div></div><div class="col">'+header({cals:true,sub:'Week 48'})+'<div class="card">'+week({w:1264,h:CARDH,sel:SEL})+'</div></div></div>');
+// CE1
+put('ce1','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true,compact:true})+'<div class="card">'+week({w:1032,h:CARDH,sel:'Lunch with Tom',edit:{t:'Lunch with Tom',s:'12:30',e:'13:30'}})+'</div></div>'+form()+'</div>');
+// CE2
+put('ce2','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true})+'<div class="card">'+week({w:MAINW,h:CARDH,sel:'Lunch with Tom'})+'</div></div></div><div class="scrim"></div><div class="sheet">'+form(true)+'</div>');
+// Views
+put('vmonth','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true,view:'Month',sub:''})+'<div class="card">'+month({})+'</div></div></div>');
+put('vagenda','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true,compact:true,view:'Agenda',sub:'from today'})+'<div class="card">'+agenda({sel:SEL})+'</div></div>'+details(selE,selK,{people:true})+'</div>');
+var SR=[['November 2026',[['Tue 3 Nov','19:00 – 22:00','<mark>Band</mark> rehearsal','band','Proberaum 7',1],['Fri 13 Nov','all-day','<mark>Band</mark>camp Friday: buy the new Wet Leg','per','',1],['Tue 17 Nov','19:00 – 22:00','<mark>Band</mark> rehearsal','band','Proberaum 7',1],['Tue 24 Nov','19:00 – 22:00','<mark>Band</mark> rehearsal','band','Proberaum 7',0],['Sat 28 Nov','20:00 – 23:00','<mark>Band</mark> gig','band','Chelsea, Gürtel',0]]],['December 2026',[['Tue 1 Dec','19:00 – 22:00','<mark>Band</mark> rehearsal','band','Proberaum 7',0],['Sat 12 Dec','18:00 – 19:00','Pick up the <mark>band</mark> T-shirts','per','Merch store, Mariahilfer Str.',0],['Sat 19 Dec','20:00 – 01:00','<mark>Band</mark> Christmas party','band','Proberaum 7',0]]]];
+var sh='<div class="ag">';SR.forEach(function(g){sh+='<div class="agd"><b>'+g[0]+'</b>'+g[1].length+' results<hr></div>';g[1].forEach(function(r){var k=CAL[r[3]];sh+='<div class="ar'+(r[5]?' past':'')+(r[2].indexOf('gig')>0?' sel':'')+'"><span class="tm" style="width:180px">'+r[0]+' · '+r[1].replace(' – ','–')+'</span><i class="bar" style="background:'+k.c+'"></i><span class="tx"><b>'+r[2]+'</b>'+(r[4]?'<span>'+r[4]+'</span>':'')+'</span><span class="cal">'+k.n+(k.g?'<span class="ms">'+k.g+'</span>':'')+'</span></div>';});});sh+='</div>';
+put('vsearch','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true,view:'',q:'band',title:'Search',sub:'8 results · title, place, notes'})+'<div class="card"><div style="position:absolute;left:8px;top:4px;display:flex;gap:6px"><span class="lc" style="background:#424f72">All calendars</span><span class="lc">Upcoming</span><span class="lc">Past</span></div><div style="position:absolute;inset:44px 0 0 0">'+sh+'</div></div></div></div>');
+put('vday','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true,compact:true,view:'Day',title:'Monday 23 November',sub:'today'})+'<div class="card">'+week({w:1032,h:CARDH,days:[0],sel:SEL})+'</div></div>'+details(selE,selK,{})+'</div>');
+var Y='<div class="yr">';['January','February','March','April','May','June','July','August','September','October','November','December'].forEach(function(n,mi){
+  Y+='<div><b>'+n+'</b><div class="g7">';var first=(new Date(2026,mi,1).getDay()+6)%7,len=new Date(2026,mi+1,0).getDate();
+  for(var i=0;i<first;i++)Y+='<span></span>';
+  for(var d=1;d<=len;d++){var wd=(first+d-1)%7,seed=(mi*31+d*7)%11,n2=(wd<5?1:0)+(seed>7?2:seed>4?1:0)+(mi===10&&d>=23&&d<=29?2:0)+(mi===11&&d>20?1:0);
+    var a=[0,.12,.24,.4,.58][Math.min(n2,4)];Y+='<span class="'+(mi===10&&d===23?'td':'')+'" style="background:rgba(138,173,244,'+a+')'+(mi<10||(mi===10&&d<23)?';color:#a5adcb':'')+'">'+d+'</span>';}
+  Y+='</div></div>';});Y+='</div>';
+put('vyear','<div class="body">'+sidebar()+'<div class="col">'+header({menu:true,view:'Year',title:'2026',sub:''})+'<div class="card">'+Y+'</div></div></div>');
+put('vshare','<div class="body">'+sidebar(true)+'<div class="col">'+header({menu:true,share:true})+'<div class="card">'+week({w:MAINW,h:CARDH,busy:true})+'</div></div></div>');
+</script>
+</x-dc>
+</body>
+</html>

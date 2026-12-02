@@ -1,0 +1,19 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "nix"
+tier = "stable"
+what = "Packaging: the flake, the packages, the home-manager and NixOS modules, the flake checks and VM tests."
+decisions = [18, 31, 107, 108, 109, 110, 142, 143]
+options = [
+  "programs.spectra.shell.enable",
+  "programs.spectra.advanced.services.manage",
+  "programs.spectra.hyprland",
+  "programs.spectra.users",
+  "programs.spectra.recording",
+  "programs.spectra.steam",
+]
+config = "every config file, generated from programs.spectra.*.settings"
+live = [
+  "nix flake check (module eval, the example config, docs in sync, clippy, tests, VM checks)",
+  "nix build .#default .#spectra-music .#spectra-calendar .#spectra-home .#spectra-vault .#docs",
+  "after a switch: the services of the new build replace the old ones (spectra-org/music/tools/build-test/run.sh)",
+]

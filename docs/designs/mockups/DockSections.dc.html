@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dock sections: SEP1 to SEP6</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.var{display:flex;flex-direction:column;gap:8px;width:416px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab>b{font-weight:500;color:#cad3f5}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote>b{font-weight:500;color:#cad3f5}
+.srow{display:flex;gap:48px;align-items:flex-start}
+.cd{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.scr{width:280px;height:520px;border-radius:12px;overflow:hidden;position:relative;flex:none;box-shadow:0 0 0 2px #363a4f}
+.full{position:absolute;left:0;top:0;width:700px;height:1300px;transform:scale(.4);transform-origin:0 0;background:radial-gradient(circle at 30% 40%,rgba(198,160,246,.22),transparent 45%),radial-gradient(circle at 80% 80%,rgba(138,173,244,.20),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926);font-family:Rubik,sans-serif;color:#cad3f5}
+.surf{position:absolute;background:#1e2030}
+.fil{position:absolute;width:24px;height:24px;display:block}
+.win{position:absolute;box-sizing:border-box;border-radius:10px;border:2px solid #494d64;background:#24273a;display:block}
+.resv{position:absolute;box-sizing:border-box;border:4px dashed rgba(237,135,150,.6);border-radius:10px;display:block}
+.pn{position:absolute;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.sec{display:flex;flex-direction:column;gap:12px}
+.ic{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:17px;background:#363a4f}
+.ic.grow{flex:1;min-height:0;overflow:hidden}
+.ic .ar,.ic .ib,.ic .tb,.ic .seg,.ic .wd>span,.ic .prog{background:#494d64}
+.sep{height:1px;background:#363a4f;display:block;margin:6px 4px;flex:none}
+.sep2{width:64px;height:2px;border-radius:1px;background:#363a4f;display:block;margin:24px auto;flex:none}
+.cap{display:flex;align-items:center;gap:6px;height:20px;font:500 12px Rubik,sans-serif;color:#a5adcb;letter-spacing:.02em}
+.cap>.ms{font-size:16px;color:#a5adcb}
+.hdr{display:flex;align-items:center;gap:8px;min-height:32px}
+.mon{flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:20px;color:#cad3f5}
+.tb{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none}
+.tb>.ms{font-size:16px;color:#8aadf4}
+.seg{display:flex;background:#363a4f;border-radius:1000px;padding:4px;gap:4px}
+.seg>span{flex:1;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg>span>.ms{font-size:16px;color:#a5adcb}
+.seg>.on{background:#8aadf4;color:#181926}
+.seg>.on>.ms{color:#181926}
+.d{width:5px;height:5px;border-radius:1000px;display:block}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}.s{background:#91d7e3}
+.grp{display:flex;flex-direction:column;gap:4px}
+.gh{display:flex;align-items:baseline;gap:6px;padding:4px 2px 2px}
+.gh>b{font:500 12px Rubik,sans-serif;color:#cad3f5}
+.gh>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.gh.t>b{color:#8aadf4}
+.allday{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:12px;font:500 12px Rubik,sans-serif}
+.allday>.ms{font-size:16px}
+.allday>em{font-style:normal;font-weight:400;margin-left:auto;font-size:11px;opacity:.8}
+.adm{background:rgba(198,160,246,.16);color:#c6a0f6}
+.ar{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:12px;background:#363a4f}
+.ar>.tm2{width:38px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.ar>.tt{flex:1;min-width:0;font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar>.d{width:8px;height:8px}
+.ar>.in{font:400 11px Rubik,sans-serif;color:#8aadf4}
+.earlier{display:flex;align-items:center;gap:4px;height:22px;padding:0 10px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.earlier>.ms{font-size:14px;color:#6e738d}
+.wx{display:flex;align-items:center;gap:16px}
+.wx>.ms{font-size:64px;color:#eed49f}
+.wx>b{font:300 56px Rubik,sans-serif;color:#cad3f5}
+.wx>.wxt{display:flex;flex-direction:column;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.wxt>em{font-style:normal;font-weight:500;font-size:15px;color:#cad3f5}
+.wd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wd>span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:12px;background:#363a4f;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.wd>span>.ms{font-size:22px;color:#a5adcb}
+.wd>span>b{font-weight:500;font-size:12px;color:#cad3f5}
+.md{display:flex;align-items:center;gap:14px}
+.md>.art{width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,#c6a0f6,#8aadf4 60%,#24273a);display:block;flex:none}
+.md>.mdt{display:flex;flex-direction:column;gap:3px;min-width:0;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.mdt>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.prog{height:4px;border-radius:2px;background:#363a4f;display:block;position:relative}
+.prog>i{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:2px;background:#8aadf4;display:block}
+.ctl{display:flex;justify-content:center;align-items:center;gap:18px}
+.ctl>.ms{font-size:28px;color:#cad3f5}
+.ctl>.pl{width:48px;height:48px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.ctl>.pl>.ms{font-size:28px;color:#181926}
+</style>
+</helmet>
+<div style="width:1440px;height:1480px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:28px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Dock sections: SEP1 to SEP6, separating widgets that share one dock</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">The same DK1 dock (068) on the right edge, 540 wide and 1300 tall, at 0.4 scale: calendar agenda, weather, media. The window on the left ends where the dock's reserved strip starts. Config idea: <code class="cd">[dock] separate = "hairline" | "inset" | "cards" | "pinch" | "split" | "headers"</code>.</p>
+</div>
+<div class="srow">
+<div class="var"><p class="lab"><b>SEP1 · Hairline</b> · today, for comparison</p><div class="scr"><div class="full"><div class="win" style="left:-100px;top:20px;width:240px;height:1260px"></div><div class="surf" style="left:160px;top:0;width:540px;height:1300px"></div><i class="fil" style="left:136px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:136px;top:1276px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:160px;top:0;width:540px;height:1300px"><div class="sec"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div></div><div style="flex:1"></div><span class="sep"></span><div class="sec"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="wxt"><em>Vienna</em>Partly cloudy · 11° / 3°</span></div>
+<div class="wd"><span>Sat<span class="ms">sunny</span><b>10°</b></span><span>Sun<span class="ms">rainy</span><b>7°</b></span><span>Mon<span class="ms">cloud</span><b>6°</b></span><span>Tue<span class="ms">ac_unit</span><b>2°</b></span></div></div><span class="sep"></span><div class="sec"><div class="md"><i class="art"></i><span class="mdt"><b>Midnight City</b>M83 · Hurry Up, We're Dreaming</span></div>
+<i class="prog"><i></i></i>
+<div class="ctl"><span class="ms">skip_previous</span><span class="pl"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div></div></div></div><p class="vnote">A full-width 1 px line in the gap (DK3 as built). Clear but busy next to the agenda rows. <b>Bar merge:</b> one surface, the lines stop at the dock, nothing changes at the join.</p></div>
+<div class="var"><p class="lab"><b>SEP2 · Inset line</b> · a short centred line, more room</p><div class="scr"><div class="full"><div class="win" style="left:-100px;top:20px;width:240px;height:1260px"></div><div class="surf" style="left:160px;top:0;width:540px;height:1300px"></div><i class="fil" style="left:136px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:136px;top:1276px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:160px;top:0;width:540px;height:1300px"><div class="sec"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div></div><div style="flex:1"></div><span class="sep2"></span><div class="sec"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="wxt"><em>Vienna</em>Partly cloudy · 11° / 3°</span></div>
+<div class="wd"><span>Sat<span class="ms">sunny</span><b>10°</b></span><span>Sun<span class="ms">rainy</span><b>7°</b></span><span>Mon<span class="ms">cloud</span><b>6°</b></span><span>Tue<span class="ms">ac_unit</span><b>2°</b></span></div></div><span class="sep2"></span><div class="sec"><div class="md"><i class="art"></i><span class="mdt"><b>Midnight City</b>M83 · Hurry Up, We're Dreaming</span></div>
+<i class="prog"><i></i></i>
+<div class="ctl"><span class="ms">skip_previous</span><span class="pl"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div></div></div></div><p class="vnote">A 64 px line, 2 px, with 24 px air above and below: reads as a pause, not a border. <b>Bar merge:</b> same as SEP1. Flaw: on a busy agenda it is easy to miss.</p></div>
+<div class="var"><p class="lab"><b>SEP3 · Inner cards</b> · each section on its own card</p><div class="scr"><div class="full"><div class="win" style="left:-100px;top:20px;width:240px;height:1260px"></div><div class="surf" style="left:160px;top:0;width:540px;height:1300px"></div><i class="fil" style="left:136px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:136px;top:1276px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:160px;top:0;width:540px;height:1300px;padding:12px"><div class="ic grow"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div></div><div class="ic"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="wxt"><em>Vienna</em>Partly cloudy · 11° / 3°</span></div>
+<div class="wd"><span>Sat<span class="ms">sunny</span><b>10°</b></span><span>Sun<span class="ms">rainy</span><b>7°</b></span><span>Mon<span class="ms">cloud</span><b>6°</b></span><span>Tue<span class="ms">ac_unit</span><b>2°</b></span></div></div><div class="ic"><div class="md"><i class="art"></i><span class="mdt"><b>Midnight City</b>M83 · Hurry Up, We're Dreaming</span></div>
+<i class="prog"><i></i></i>
+<div class="ctl"><span class="ms">skip_previous</span><span class="pl"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div></div></div></div><p class="vnote">Cards in surfaceContainerHigh (#363a4f) on mantle, 12 px frame and gaps; rows inside move one tone up (#494d64). <b>Bar merge:</b> the bar's surface becomes the frame around the cards. Flaw: one tone more, 24 px less width.</p></div>
+</div>
+<div class="srow">
+<div class="var"><p class="lab"><b>SEP4 · Pinched</b> · the surface narrows between widgets</p><div class="scr"><div class="full"><div class="win" style="left:-100px;top:20px;width:240px;height:1260px"></div><div class="surf" style="left:684px;top:0;width:16px;height:1300px"></div><div class="surf" style="left:160px;top:0px;width:540px;height:716px;border-radius:0 0 0 25px"></div><div class="pn" style="left:160px;top:0px;width:540px;height:716px"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div></div><div class="surf" style="left:160px;top:772px;width:540px;height:228px;border-radius:25px 0 0 25px"></div><div class="pn" style="left:160px;top:772px;width:540px;height:228px"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="wxt"><em>Vienna</em>Partly cloudy · 11° / 3°</span></div>
+<div class="wd"><span>Sat<span class="ms">sunny</span><b>10°</b></span><span>Sun<span class="ms">rainy</span><b>7°</b></span><span>Mon<span class="ms">cloud</span><b>6°</b></span><span>Tue<span class="ms">ac_unit</span><b>2°</b></span></div></div><div class="surf" style="left:160px;top:1056px;width:540px;height:244px;border-radius:25px 0 0 0"></div><div class="pn" style="left:160px;top:1056px;width:540px;height:244px"><div class="md"><i class="art"></i><span class="mdt"><b>Midnight City</b>M83 · Hurry Up, We're Dreaming</span></div>
+<i class="prog"><i></i></i>
+<div class="ctl"><span class="ms">skip_previous</span><span class="pl"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div><i class="fil" style="left:136px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:136px;top:1276px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:660px;top:716px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:660px;top:748px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:660px;top:1000px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:660px;top:1032px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i></div></div><p class="vnote">Each widget a bump joined to a 16 px edge strip, concave fillets in the pinch, desktop shows through. <b>Bar merge:</b> the strip is the bar itself, the widgets read as bar popouts that stay out. Flaw: the pinch is reserved space that shows desktop.</p></div>
+<div class="var"><p class="lab"><b>SEP5 · Split</b> · three surfaces, each joined to the edge</p><div class="scr"><div class="full"><div class="win" style="left:-100px;top:20px;width:240px;height:1260px"></div><div class="surf" style="left:160px;top:0px;width:540px;height:712px;border-radius:0 0 0 25px"></div><div class="pn" style="left:160px;top:0px;width:540px;height:712px"><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div></div><div class="surf" style="left:160px;top:776px;width:540px;height:232px;border-radius:25px 0 0 25px"></div><div class="pn" style="left:160px;top:776px;width:540px;height:232px"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="wxt"><em>Vienna</em>Partly cloudy · 11° / 3°</span></div>
+<div class="wd"><span>Sat<span class="ms">sunny</span><b>10°</b></span><span>Sun<span class="ms">rainy</span><b>7°</b></span><span>Mon<span class="ms">cloud</span><b>6°</b></span><span>Tue<span class="ms">ac_unit</span><b>2°</b></span></div></div><div class="surf" style="left:160px;top:1072px;width:540px;height:228px;border-radius:25px 0 0 0"></div><div class="pn" style="left:160px;top:1072px;width:540px;height:228px"><div class="md"><i class="art"></i><span class="mdt"><b>Midnight City</b>M83 · Hurry Up, We're Dreaming</span></div>
+<i class="prog"><i></i></i>
+<div class="ctl"><span class="ms">skip_previous</span><span class="pl"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div><i class="fil" style="left:136px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:136px;top:1276px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:676px;top:712px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:676px;top:752px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:676px;top:1008px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:676px;top:1048px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="resv" style="left:150px;top:0;width:560px;height:1300px"></div></div></div><p class="vnote">Own fillets top and bottom at the screen edge, a 64 px desktop gap between. Reserved strip (dashed) stays one width, so the gaps are dead space. <b>Bar merge:</b> the bar fills the edge, so it becomes SEP4.</p></div>
+<div class="var"><p class="lab"><b>SEP6 · Headers</b> · a caption per section, no lines</p><div class="scr"><div class="full"><div class="win" style="left:-100px;top:20px;width:240px;height:1260px"></div><div class="surf" style="left:160px;top:0;width:540px;height:1300px"></div><i class="fil" style="left:136px;top:0px;background:radial-gradient(circle at 0 100%,transparent 24px,#1e2030 24.5px)"></i><i class="fil" style="left:136px;top:1276px;background:radial-gradient(circle at 0 0,transparent 24px,#1e2030 24.5px)"></i><div class="pn" style="left:160px;top:0;width:540px;height:1300px;gap:36px"><div class="sec"><div class="cap"><span class="ms">calendar_month</span>Calendar</div><div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="earlier"><span class="ms">expand_more</span>3 earlier</div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">16:00</span><span class="tt">Design review</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>Sun 22</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">12:00</span><span class="tt">Family lunch</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Monday</b><span>Mon 23</span></div>
+<div class="ar"><i class="d p"></i><span class="tm2">09:30</span><span class="tt">Sprint planning</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tuesday</b><span>Tue 24</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">18:30</span><span class="tt">Yoga</span></div>
+</div></div><div style="flex:1"></div><div class="sec"><div class="cap"><span class="ms">partly_cloudy_day</span>Weather</div><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="wxt"><em>Vienna</em>Partly cloudy · 11° / 3°</span></div>
+<div class="wd"><span>Sat<span class="ms">sunny</span><b>10°</b></span><span>Sun<span class="ms">rainy</span><b>7°</b></span><span>Mon<span class="ms">cloud</span><b>6°</b></span><span>Tue<span class="ms">ac_unit</span><b>2°</b></span></div></div><div class="sec"><div class="cap"><span class="ms">music_note</span>Media</div><div class="md"><i class="art"></i><span class="mdt"><b>Midnight City</b>M83 · Hurry Up, We're Dreaming</span></div>
+<i class="prog"><i></i></i>
+<div class="ctl"><span class="ms">skip_previous</span><span class="pl"><span class="ms">pause</span></span><span class="ms">skip_next</span></div></div></div></div></div><p class="vnote">Icon and name in the subtext colour, 36 px between sections. Also tells what a section is when it shrinks. <b>Bar merge:</b> one surface, same as SEP1. Flaw: costs about 24 px of height per section.</p></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1480}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

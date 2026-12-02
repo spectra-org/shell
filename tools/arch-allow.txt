@@ -1,0 +1,37 @@
+# Exceptions to the tree checks (spectra-lint, the kit's lint crate). The list may only shrink.
+
+# scroll <file> <why>: a scroll view that keeps Qt's own wheel (091).
+scroll shell/designs/minimal/wallpaper/WallpaperStrip.qml the strip snaps one picture per step (StrictlyEnforceRange): a glide would fight the snap
+scroll shell/designs/minimal/wallpaper/SetStrip.qml as WallpaperStrip: one set per step (StrictlyEnforceRange)
+
+# size <file> <lines>: may not grow; split it, then lower or remove the line.
+size shell/designs/minimal/BarTrayMenu.qml 511
+size shell/modules/media/Media.qml 519
+
+# hyprland <design file>: imports Quickshell.Hyprland (016).
+hyprland shell/designs/minimal/BarPopout.qml
+hyprland shell/designs/minimal/DesktopWidget.qml
+hyprland shell/designs/minimal/FullscreenRemap.qml
+hyprland shell/designs/minimal/LauncherPanel.qml
+hyprland shell/designs/minimal/VaultHost.qml
+hyprland shell/designs/minimal/notifications/HistoryPanel.qml
+hyprland shell/designs/minimal/sharing/SharingFrame.qml
+
+# module-import <module file> <module>: a module importing another.
+module-import shell/modules/compat/CaelestiaShortcuts.qml ../capture
+module-import shell/modules/compat/CaelestiaShortcuts.qml ../launcher
+module-import shell/modules/compat/CaelestiaShortcuts.qml ../lock
+module-import shell/modules/compat/CaelestiaShortcuts.qml ../osd
+module-import shell/modules/dock/Dock.qml ../calendar
+module-import shell/modules/dock/Dock.qml ../home
+module-import shell/modules/dock/Dock.qml ../media
+module-import shell/modules/dock/Dock.qml ../weather
+module-import shell/modules/launcher/Launcher.qml ../wallpaper
+module-import shell/modules/launcher/LauncherCommands.qml ../capture
+module-import shell/modules/launcher/LauncherCommands.qml ../lock
+module-import shell/modules/launcher/LauncherCommands.qml ../notifications
+module-import shell/modules/launcher/LauncherWallpapers.qml ../wallpaper
+module-import shell/modules/lock/LockShots.qml ../capture
+module-import shell/modules/osd/Osd.qml ../bar
+module-import shell/modules/stats/GameAudio.qml ../media
+module-import shell/modules/wallpaper/Wallpaper.qml ../launcher

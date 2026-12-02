@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music: podcasts view and sidebar (SB, PV)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainer #1e2030, surface #24273a, surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64,
+   onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926, primaryContainer #424f72, yellow #eed49f, red #ed8796 */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500;color:#cad3f5}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb}
+.intro b{font-weight:500;color:#cad3f5}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0 28px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:16px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:12px}
+.vtxt{display:flex;flex-direction:column;gap:6px;max-width:1100px;padding:0 28px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.cap{white-space:nowrap;height:20px;display:flex;align-items:center;margin:0 0 8px;font:500 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.cap>i{margin-left:4px;font-style:normal;color:#6e738d;font-weight:400}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:1000px;background:#ed8796;color:#181926;font:500 11px Rubik,sans-serif;flex:none}
+.flist{margin:0;padding:0 28px;list-style:none;display:flex;flex-direction:column;gap:4px}
+.flist li{display:flex;gap:8px;align-items:flex-start;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flist li b{font-weight:500;color:#cad3f5}
+
+/* covers: invented art in palette roles (as MusicSpoken) */
+.cv{flex:none;display:block;border-radius:12px;position:relative}
+.c1{background:radial-gradient(14% 14% at 70% 30%,#eed49f 97%,transparent 100%),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.c2{background:radial-gradient(22% 22% at 38% 36%,#f5bde6 97%,transparent 100%),radial-gradient(8% 8% at 72% 70%,#181926 95%,transparent 100%),linear-gradient(160deg,#c6a0f6,#554b72)}
+.c3{background:radial-gradient(circle at 50% 50%,#24273a 0 24%,#eed49f 25% 33%,transparent 34%),linear-gradient(160deg,#f5a97f,#ed8796)}
+.c4{background:radial-gradient(12% 12% at 50% 50%,#24273a 95%,transparent 100%),conic-gradient(#a6da95 0 25%,#eed49f 0 50%,#a6da95 0 75%,#eed49f 0)}
+.c5{background:linear-gradient(#91d7e3,#5b8a8a 70%,#3d5c63)}
+.c6{background:radial-gradient(circle at 50% 100%,#91d7e3 0 22%,#8aadf4 23% 44%,transparent 45%),radial-gradient(3% 3% at 78% 22%,#cad3f5 90%,transparent 100%),#181926}
+.c7{background:radial-gradient(24% 24% at 66% 40%,#c6a0f6 97%,transparent 100%),radial-gradient(20% 20% at 36% 62%,#ed8796 97%,transparent 100%),#494d64}
+.c8{background:radial-gradient(circle at 50% 50%,transparent 0 22%,#181926 23% 25%,transparent 26%),linear-gradient(90deg,#8aadf4 0 33%,#f5bde6 33% 66%,#b7bdf8 66%)}
+
+/* ---- window (077), 1400 x 900, filled style ---- */
+.app{position:relative;width:1400px;height:900px;box-sizing:border-box;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #494d64,0 16px 40px rgba(0,0,0,.35);display:flex;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5;flex:none;gap:12px;padding:12px;margin:0 20px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;overflow:hidden;padding:4px 4px 0 8px;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.npp{width:300px;flex:none;background:#24273a;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#6e738d;font:400 12px Rubik,sans-serif}
+.npp>.ms{font-size:32px;color:#494d64}
+.crop{width:690px;height:560px;box-sizing:border-box;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #494d64;padding:16px 16px 0 20px;display:flex;flex-direction:column;gap:18px;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5;flex:none;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.pair{display:flex;gap:20px;padding:0 20px}
+.pair>div{flex:none;width:690px}
+.ib{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:22px;color:#cad3f5}
+.ib.hi{background:#363a4f}
+.ib.s{width:32px;height:32px}
+.ib.s>.ms{font-size:18px;color:#a5adcb}
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;border-radius:1000px;background:#363a4f;font:500 13px Rubik,sans-serif;color:#cad3f5;flex:none;white-space:nowrap}
+.btn>.ms{font-size:20px}
+.btn>i{font-style:normal;font-weight:400;color:#a5adcb}
+.btn.pri{background:#8aadf4;color:#181926}
+.btn.pri>.ms{color:#181926}
+.btn.ton{background:#424f72}
+.top{display:flex;align-items:center;gap:8px;flex:none}
+.srch{flex:1;max-width:280px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 14px;font:400 13px Rubik,sans-serif;color:#6e738d;margin-left:auto}
+.srch>.ms{font-size:20px;color:#a5adcb}
+.ptl{display:flex;align-items:baseline;gap:12px;flex:none}
+.ptl>b{font:500 24px Rubik,sans-serif}
+.ptl>i{font:400 13px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.chips{display:flex;align-items:center;gap:8px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.chip>i{font-style:normal;color:#a5adcb;font-weight:400}
+.chip.on{background:#8aadf4;color:#181926}
+.chip.on>i{color:#181926;opacity:.7}
+.chip.sort{margin-left:auto;background:none;color:#a5adcb;padding:0 8px}
+.chip>.ms{font-size:18px}
+.gh{margin:0;font:500 15px Rubik,sans-serif;color:#cad3f5;flex:none}
+
+/* episode states */
+.dot{width:8px;height:8px;border-radius:1000px;background:#8aadf4;flex:none}
+.ring{flex:none;display:block}
+.st{width:28px;flex:none;display:flex;align-items:center;justify-content:center}
+.st>.ms{font-size:20px;color:#6e738d}
+.play{width:40px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.play>.ms{font-size:22px;color:#cad3f5}
+.play.on{background:#8aadf4}
+.play.on>.ms{color:#181926}
+.left{font:500 12px Rubik,sans-serif;color:#8aadf4;white-space:nowrap}
+.newt{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:1000px;background:#424f72;color:#cad3f5;font:500 10px Rubik,sans-serif;letter-spacing:.04em;text-transform:uppercase;flex:none}
+
+/* ---- sidebars (question 1): 240 x 876, the window's sidebar at real size ---- */
+.sbs{display:flex;gap:28px;padding:0 28px;align-items:flex-start}
+.sbcol{display:flex;flex-direction:column;gap:10px;width:240px;flex:none}
+.sbs .sb{box-shadow:0 0 0 2px #494d64}
+.sb{width:240px;height:876px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;font-family:Rubik,sans-serif;color:#cad3f5;position:relative}
+.app>.sb{height:auto}
+.nv{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none;position:relative}
+.nv>.ms{font-size:20px;color:#cad3f5}
+.nv>b{flex:1;font:500 13px Rubik,sans-serif;white-space:nowrap}
+.nv.on{background:#424f72}
+.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px Rubik,sans-serif}
+.pls{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.pl{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px;border-radius:12px;flex:none}
+.pl .cv{border-radius:8px}
+.pl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pl b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.sbf{display:flex;justify-content:space-between;padding-top:6px;flex:none}
+/* one section rule (SB1): a hairline, 8 above and below, then a 32 px header in the playlists' style */
+.sec{flex:none;margin-top:8px;padding-top:8px;border-top:1px solid #363a4f;display:flex;align-items:center;height:32px;padding-left:14px;padding-right:2px;gap:0}
+.sec>span:first-child{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em}
+.sec>.ms{font-size:20px;color:#a5adcb;width:32px;text-align:center}
+/* SB2: sentence-case headers, no hairlines, indented children */
+.sec2{flex:none;margin-top:14px;display:flex;align-items:center;height:36px;padding:0 4px 0 14px;gap:8px}
+.sec2>.ms:first-child{font-size:20px;color:#cad3f5}
+.sec2>b{flex:1;font:500 13px Rubik,sans-serif}
+.sec2>.ms{font-size:20px;color:#a5adcb}
+.sec2>.ms.x{width:28px;text-align:center}
+.sub{height:36px;border-radius:1000px;display:flex;align-items:center;gap:10px;padding:0 14px 0 46px;flex:none}
+.sub>b{flex:1;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.sub>em{font:500 12px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.sub.on{background:#424f72}
+.sub.on>b{font-weight:500}
+/* the current sidebar (what is built), for comparison */
+.oldh{flex:none;margin-top:4px;padding:10px 14px 4px;font:400 11px Rubik,sans-serif;color:#a5adcb;border-top:1px solid #363a4f}
+.oldh.first{border-top:none}
+.oldnew{font:500 11px Rubik,sans-serif;color:#8aadf4}
+.oldph{display:flex;align-items:center;height:40px;padding:0 6px 0 14px;margin-top:10px;border-top:1px solid #363a4f;flex:none}
+.oldph>span:first-child{flex:1;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.oldph>.ms{font-size:20px;color:#cad3f5;width:32px;text-align:center}
+.pin{position:absolute;z-index:2}
+/* SB3 in-page tabs */
+.ptabs{display:flex;gap:4px;height:40px;background:#363a4f;border-radius:1000px;padding:4px;box-sizing:border-box;flex:none;width:max-content}
+.ptabs>span{display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:1000px;font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.ptabs>span.on{background:#8aadf4;color:#181926}
+
+/* ---- PV1: album-like hero, quiet rows ---- */
+.hero1{display:flex;gap:28px;align-items:flex-end;flex:none}
+.hero1>.cv{width:220px;height:220px;border-radius:17px}
+.hero1>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.kind{font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em}
+.hero1 h2{margin:0;font:500 34px/1.15 Rubik,sans-serif}
+.auth{font:500 14px Rubik,sans-serif;color:#8aadf4}
+.desc{margin:4px 0 0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.desc+u{font:500 12px Rubik,sans-serif;text-decoration:none;color:#cad3f5}
+.acts{display:flex;gap:8px;align-items:center;margin-top:10px}
+.eps{display:flex;flex-direction:column;gap:2px;flex:none}
+.ep{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 8px 8px 4px;border-radius:12px;box-sizing:border-box}
+.ep.hov{background:#24273a}
+.ep>.et{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ep b{font:500 14px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.ep em{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep.done b,.ep.done em{color:#6e738d}
+.ep.done i{color:#6e738d}
+.ep>.cv{border-radius:8px}
+.ep .bar{display:block;width:120px;height:4px;border-radius:2px;background:#494d64;overflow:hidden}
+.ep .bar>u{display:block;height:100%;background:#8aadf4}
+.grid1{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px}
+.tile{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile>.cv{width:100%;aspect-ratio:1;border-radius:12px;margin-bottom:6px}
+.tile b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{font:400 11px Rubik,sans-serif;font-style:normal;color:#6e738d}
+.badge{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:1000px;background:#8aadf4;color:#181926;font:500 12px Rubik,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.grp{margin:4px 0 0 4px;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.06em;flex:none}
+
+/* ---- PV2: banner + table ---- */
+.ban{position:relative;flex:none;border-radius:17px;overflow:hidden;padding:24px;display:flex;gap:24px;align-items:center;background:#24273a}
+.ban::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(245,169,127,.35),rgba(237,135,150,.18) 45%,rgba(36,39,58,0) 80%)}
+.ban>*{position:relative}
+.ban>.cv{width:160px;height:160px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.ban>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ban h2{margin:0;font:500 28px Rubik,sans-serif}
+.tbl{display:flex;flex-direction:column;flex:none}
+.th,.tr{display:grid;grid-template-columns:28px 1fr 96px 84px 40px;gap:12px;align-items:center;padding:0 8px}
+.tbl.wide .th,.tbl.wide .tr{grid-template-columns:28px 40px 1fr 96px 84px 40px}
+.th{height:32px;font:500 11px Rubik,sans-serif;color:#6e738d;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #363a4f}
+.tr{height:60px;border-bottom:1px solid #2b2e43}
+.tr>span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.tr b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:8px;align-items:center}
+.tr i{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr>small{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.tr.done b,.tr.done small{color:#6e738d}
+.tr .bar{display:block;width:100%;max-width:260px;height:3px;border-radius:2px;background:#494d64;overflow:hidden}
+.tr .bar>u{display:block;height:100%;background:#8aadf4}
+.tr>.ib.s>.ms{color:#cad3f5}
+.tr>.cv{border-radius:6px}
+.lrow{display:flex;align-items:center;gap:14px;height:72px;padding:0 8px;border-radius:12px;flex:none;border-bottom:1px solid #2b2e43}
+.lrow>.cv{border-radius:8px}
+.lrow>span:not(.newt){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lrow b{font:500 14px Rubik,sans-serif}
+.lrow i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.lrow>small{font:400 12px Rubik,sans-serif;color:#6e738d;width:80px;text-align:right}
+
+/* ---- PV3: side column + episode cards ---- */
+.two{display:flex;gap:24px;flex:1;min-height:0}
+.side{width:260px;flex:none;display:flex;flex-direction:column;gap:8px}
+.side>.cv{width:260px;height:260px;border-radius:17px;margin-bottom:8px}
+.side h2{margin:0;font:500 24px/1.2 Rubik,sans-serif}
+.side .desc{-webkit-line-clamp:5}
+.side .btn{justify-content:center}
+.cards{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card{position:relative;display:flex;gap:14px;align-items:center;background:#24273a;border-radius:17px;padding:14px 16px 14px 14px;overflow:hidden;flex:none}
+.card>span:not(.play){flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.card b{font:500 14px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card i{font:400 12px Rubik,sans-serif;font-style:normal;color:#a5adcb;display:flex;gap:8px;align-items:center}
+.card em{font:400 12px/1.45 Rubik,sans-serif;font-style:normal;color:#6e738d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.done{background:none;box-shadow:inset 0 0 0 1px #363a4f}
+.card.done b{color:#a5adcb}
+.card>.pbar{position:absolute;left:0;bottom:0;height:3px;background:#8aadf4}
+.card>.cv{border-radius:8px}
+.shelf{display:flex;gap:12px;flex:none}
+.ecard{width:200px;flex:none;background:#24273a;border-radius:17px;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.ecard>.cv{width:180px;height:100px;border-radius:12px;margin-bottom:6px}
+.ecard b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ecard i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid3{display:grid;grid-template-columns:repeat(6,1fr);gap:16px 12px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cgrid .card{padding:12px}
+/* ---- 1b spaces, 1c explicit ---- */
+.sxrow{display:flex;gap:28px;padding:0 28px;align-items:flex-start}
+.sxnote{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding-top:28px}
+.sb.short{height:760px}
+.sxrow .sb{box-shadow:0 0 0 2px #494d64}
+.hsw{display:inline-flex;gap:2px;height:26px;padding:2px;box-sizing:border-box;border-radius:1000px;background:#1e2030;margin-right:4px}
+.hsw>span{display:flex;align-items:center;padding:0 9px;border-radius:1000px;font:500 11px Rubik,sans-serif;color:#a5adcb}
+.hsw>span.on{background:#8aadf4;color:#181926}
+.spc{flex:none;height:52px;border-radius:12px;background:#363a4f;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;margin-bottom:8px}
+.spc>.ms:first-child{font-size:22px;color:#8aadf4}
+.spc.hyp>.ms:first-child{color:#c6a0f6}
+.spc>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.spc b{font:500 13px Rubik,sans-serif}
+.spc i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.spc>.ms:last-child{font-size:20px;color:#a5adcb}
+.menu{position:absolute;left:12px;right:12px;top:68px;background:#363a4f;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:6px;display:flex;flex-direction:column;gap:2px;z-index:3}
+.mi{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;border-radius:8px}
+.mi.on{background:#424f72}
+.mi>.ms{font-size:20px;color:#cad3f5}
+.mi>span:not(.ms){flex:1;display:flex;flex-direction:column;gap:2px}
+.mi b{font:500 13px Rubik,sans-serif}
+.mi i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.mi>.ck{color:#8aadf4}
+.msep{height:1px;background:#494d64;margin:2px 4px}
+.seg{flex:none;display:flex;gap:4px;height:40px;padding:4px;box-sizing:border-box;border-radius:1000px;background:#1e2030;margin-bottom:8px}
+.seg>span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:1000px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg>span>.ms{font-size:18px}
+.seg>span.on{background:#8aadf4;color:#181926}
+.seg>span.on.hyp{background:#c6a0f6}
+.exb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 7px;border-radius:1000px;font:500 12px Rubik,sans-serif;color:#a5adcb;flex:none}
+.exb>.ms{font-size:20px}
+.exb.on{background:#424f72;color:#cad3f5;padding:0 12px 0 8px}
+.exb.on>.ms{color:#8aadf4}
+.exb.big{height:40px}
+.sbf{align-items:center}
+.sxbars{width:812px;flex:none;padding-top:0}
+.tbar{display:flex;align-items:center;gap:8px;background:#1e2030;border-radius:12px;padding:12px;box-shadow:0 0 0 2px #494d64;font-family:Rubik,sans-serif}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px 0;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div class="intro">
+<h1>Music app: podcasts view and sidebar (086, round 2)</h1>
+<p>You (2026-11-22): "i dont like how the podcasts view looks. and the sidebar is somewhat inconsistent now. fix the design". Same window as 078 (1400 × 900, filled style), real size; the now-playing panel is unchanged and shown empty. Invented shows and covers. Also in (you, 2026-11-22): a separate library ("Hypno") as its own space, and an explicit filter you can flip while using the app.</p>
+</div>
+<p class="lab" style="padding:0 28px"><b>What is wrong with the built podcast pages</b> (gallery MusicSpokenLib, filled)</p>
+<ul class="flist">
+<li><span class="mk">a</span><span><b>Small hero:</b> a 110 px cover and a 15 px title, while the album page has a large cover and title; the show reads like a list item, not a page.</span></li>
+<li><span class="mk">b</span><span><b>Title said three times:</b> the page title "Shows", the back row "Shows", then the show's name; the back row costs a whole line.</span></li>
+<li><span class="mk">c</span><span><b>Ambiguous state glyphs:</b> an empty circle (new), a dotted circle (in progress) and a check (played) at 14 px look alike; "new" is not visible at a glance and progress is only text.</span></li>
+<li><span class="mk">d</span><span><b>Two trailing buttons on every row</b> (mark played + play), plus a strike-through glyph and "Played" text on played rows: noisy columns, the duration repeated (meta line and right column).</span></li>
+<li><span class="mk">e</span><span><b>Cramped rows:</b> three lines of 12 px text with no air between episodes, smaller than song rows; the filter chips are 24 px, smaller than the music pages' chips.</span></li>
+<li><span class="mk">f</span><span><b>Sidebar:</b> two header styles (sentence-case grey for Podcasts/Audiobooks, uppercase for Your playlists), a hairline above each group and again above the playlists, "134 new" as accent text while nothing else in the sidebar has a count, different gaps above each group.</span></li>
+</ul>
+<div class="decide"><b>What to decide (2 questions)</b>
+<span>1. <b>Sidebar</b>, in three parts: (a) section style: SB1 one section style everywhere (recommended), SB2 collapsible groups with indented entries, SB3 Podcasts and Audiobooks as single pages with tabs inside; (b) spaces, Hypno fully apart: SX1 a Books | Hypno switch in the Audiobooks header, SX2 a space menu at the sidebar top, SX3 space chips at the sidebar top (recommended); (c) the explicit filter: EX1 a footer button (recommended), EX2 a chip beside search, EX3 a glyph in each spoken group header.</span>
+<span>2. <b>Podcasts view</b> (Shows, a show, Latest episodes): PV1 like the album page: big hero, grid of shows, quiet rows with one play button (recommended), PV2 banner and a table, PV3 a side column and episode cards.</span>
+</div>
+
+<!-- ================= Q1 ================= -->
+<div class="qh"><b>1a · Sidebar: section style</b><span>Same content as your screenshot, full height (240 × 876). Shows selected. The red marks on the left one point at the flaws.</span></div>
+
+<div class="sbs">
+<!-- NOW -->
+<div class="sbcol">
+<p class="cap">Now <i>(built)</i></p>
+<div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="oldh" style="margin-top:8px">Podcasts</div>
+<div class="nv on"><span class="ms o">podcasts</span><b>Shows</b><span class="oldnew">134 new</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="oldh">Audiobooks</div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="oldph" style="margin-top:14px"><span>Your playlists</span><span class="ms">sort</span><span class="ms">chevron_right</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>Playlist • 24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>Playlist • 41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>Playlist • 18 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>Playlist • 44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Rainy Afternoon</b><i>Playlist • 30 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+<span class="mk pin" style="left:220px;top:313px">1</span>
+<span class="mk pin" style="left:220px;top:355px">2</span>
+<span class="mk pin" style="left:0;top:280px">3</span><span class="mk pin" style="left:0;top:398px">3</span>
+<span class="mk pin" style="left:0;top:571px">3</span>
+<span class="mk pin" style="left:120px;top:280px">4</span>
+</div>
+<p class="flaw"><b>1</b> "134 new" as accent text, no other count. <b>2</b> group items are full pages but read as sub-items of a heading. <b>3</b> two header styles, a hairline each, different gaps (8 / 4 / 14). <b>4</b> the Podcasts header is quieter than Your playlists but sits higher in the order.</p>
+</div>
+
+<!-- SB1 -->
+<div class="sbcol">
+<p class="cap">SB1 · One section style <span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv on"><span class="ms">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">bedtime</span><b>Hypno</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>44 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<p class="vnote">Every group (Podcasts, Audiobooks, Your playlists) gets the same header: hairline, 8 px, an uppercase 11 px label, a collapse chevron at the right (playlists also sort). One gap everywhere. Entries stay 40 px pages. The count is a primary pill (<code>134</code>, no "new"). Hypno sits under Library with its own glyph. "Playlist •" dropped (the section already says it).</p>
+<p class="flaw"><b>Flaws:</b> long sidebar (14 entries before playlists); with all groups open the playlists get ~4 rows at 900 px. Collapse is remembered per group.</p>
+</div>
+
+<!-- SB2 -->
+<div class="sbcol">
+<p class="cap">SB2 · Collapsible groups</p>
+<div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec2"><span class="ms o">podcasts</span><b>Podcasts</b><span class="ms x">expand_less</span></div>
+<div class="sub on"><b>Shows</b><em>134</em></div>
+<div class="sub"><b>Latest episodes</b></div>
+<div class="sec2" style="margin-top:4px"><span class="ms o">auto_stories</span><b>Audiobooks</b><span class="ms x">expand_less</span></div>
+<div class="sub"><b>Library</b></div>
+<div class="sub"><b>Hypno</b></div>
+<div class="sub"><b>Authors</b></div>
+<div class="sub"><b>Series</b></div>
+<div class="sec2" style="margin-top:4px"><span class="ms o">queue_music</span><b>Your playlists</b><span class="ms x">sort</span><span class="ms x">expand_less</span></div>
+<div class="pls">
+<div class="pl" style="padding-left:40px"><i class="cv c5" style="width:32px;height:32px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl" style="padding-left:40px"><i class="cv c6" style="width:32px;height:32px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl" style="padding-left:40px"><i class="cv c7" style="width:32px;height:32px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+<div class="pl" style="padding-left:40px"><i class="cv c4" style="width:32px;height:32px"></i><span><b>Running 170 bpm</b><i>44 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<p class="vnote">A group is a row like a page (glyph + name, 13 px) with a chevron; its entries are indented 36 px rows without glyphs, like a tree. No hairlines; the gap alone separates. The count is primary text. Playlists are a group of the same kind.</p>
+<p class="flaw"><b>Flaws:</b> group rows look clickable but only fold; indented rows without glyphs scan worse; a folded group hides the "134".</p>
+</div>
+
+<!-- SB3 -->
+<div class="sbcol">
+<p class="cap">SB3 · One page per kind, tabs inside</p>
+<div class="sb">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv on"><span class="ms">podcasts</span><b>Podcasts</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Audiobooks</b></div>
+<div class="nv"><span class="ms o">bedtime</span><b>Hypno</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">chevron_right</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>44 songs</i></span></div>
+<div class="pl"><i class="cv c2" style="width:40px;height:40px"></i><span><b>Rainy Afternoon</b><i>30 songs</i></span></div>
+<div class="pl"><i class="cv c8" style="width:40px;height:40px"></i><span><b>Kitchen</b><i>52 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<p class="vnote">Podcasts, Audiobooks and Hypno are ordinary pages in your page order (Edit layout moves them like Albums). Inside, tabs at the top: <span class="ptabs" style="display:inline-flex;height:28px;vertical-align:middle;transform:scale(.85);transform-origin:left center"><span class="on" style="padding:0 10px;font-size:12px">Shows</span><span style="padding:0 10px;font-size:12px">Latest</span></span> and Library | Authors | Series. One hairline only (above the playlists).</p>
+<p class="flaw"><b>Flaws:</b> one more click to Latest episodes or Authors; departs from LIB1 (closer to LIB2's switch, without the switch).</p>
+</div>
+</div>
+
+
+<!-- ================= Q1b: spaces ================= -->
+<div class="qh" style="border-top:none;margin-top:8px;padding-top:8px"><b>1b · Spaces: Hypno apart</b><span>You: Hypno is "completely different content", properly separated, switchable. Each variant: the Main space (left) and the Hypno space (right). SB1 style, top 760 px of the sidebar.</span></div>
+
+<!-- SX1 -->
+<div class="sxrow">
+<div class="sbcol"><p class="cap">SX1 · Main</p>
+<div class="sb short">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="hsw"><span class="on">Books</span><span>Hypno</span></span></div>
+<div class="nv on"><span class="ms">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls"><div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div></div>
+</div></div>
+<div class="sbcol"><p class="cap">SX1 · Hypno</p>
+<div class="sb short">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Hypno</span><span class="hsw"><span>Books</span><span class="on">Hypno</span></span></div>
+<div class="nv on"><span class="ms">bedtime</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls"><div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div></div>
+</div></div>
+<div class="sxnote"><p class="lab"><b>SX1 · A switch in the Audiobooks header</b></p>
+<p class="vnote">Books | Hypno in the group's header swaps only that group: its Library, Authors and Series show Hypno's books, the header says HYPNO. Everything else (music, podcasts, playlists) stays. Hypno's books never show in the Books side, in Authors or Series of the other side.</p>
+<p class="flaw"><b>Flaws:</b> only half apart: Home's "Your audiobooks in progress" and Search must pick a side too (they follow the switch, or Hypno is left out of both); a third separate library makes the switch crowded.</p></div>
+</div>
+
+<!-- SX2 -->
+<div class="sxrow">
+<div class="sbcol"><p class="cap">SX2 · Main <i>(menu open)</i></p>
+<div class="sb short">
+<div class="spc"><span class="ms">library_music</span><span><b>Main</b><i>Music, podcasts, books</i></span><span class="ms o">unfold_more</span></div>
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="menu"><div class="mi on"><span class="ms">library_music</span><span><b>Main</b><i>Music, podcasts, books</i></span><span class="ms ck">check</span></div><div class="mi"><span class="ms o">bedtime</span><span><b>Hypno</b><i>1 library</i></span></div><div class="msep"></div><div class="mi"><span class="ms o">keyboard</span><span><i>Switch: Ctrl+Shift+S</i></span></div></div>
+</div></div>
+<div class="sbcol"><p class="cap">SX2 · Hypno</p>
+<div class="sb short">
+<div class="spc hyp"><span class="ms">bedtime</span><span><b>Hypno</b><i>1 library</i></span><span class="ms o">unfold_more</span></div>
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+</div></div>
+<div class="sxnote"><p class="lab"><b>SX2 · A space menu at the sidebar top</b></p>
+<p class="vnote">The whole app switches: in Hypno only Hypno's pages exist (no music pages, no podcasts, no playlists), Home shows Hypno's continue shelf, Search finds only Hypno, the queue and now playing stay as they are. A space is a config entry (<code>[[music.spaces]] name, libraries</code>); everything not in one is Main. Shown only when there is more than one space.</p>
+<p class="flaw"><b>Flaws:</b> two clicks to switch; hides that another space exists (the row is the only hint).</p></div>
+</div>
+
+<!-- SX3 -->
+<div class="sxrow">
+<div class="sbcol"><p class="cap">SX3 · Main <span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<div class="sb short">
+<div class="seg"><span class="on"><span class="ms">library_music</span>Main</span><span><span class="ms o">bedtime</span>Hypno</span></div>
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+</div></div>
+<div class="sbcol"><p class="cap">SX3 · Hypno</p>
+<div class="sb short">
+<div class="seg"><span><span class="ms o">library_music</span>Main</span><span class="on hyp"><span class="ms">bedtime</span>Hypno</span></div>
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+</div></div>
+<div class="sxnote"><p class="lab"><b>SX3 · Space chips at the sidebar top</b></p>
+<p class="vnote">Same full separation as SX2 (the whole app switches), but both spaces are visible and one click apart. With four or more spaces the chips turn into SX2's menu. Ctrl+Shift+S (free) cycles the spaces anywhere in the app. Each space remembers its own page and scroll.</p>
+<p class="flaw"><b>Flaws:</b> costs a 40 px row at the top of every space; the name of each space must be short (chips share 216 px).</p></div>
+</div>
+
+<!-- ================= Q1c: explicit filter ================= -->
+<div class="qh" style="border-top:none;margin-top:8px;padding-top:8px"><b>1c · Explicit filter</b><span>Audiobookshelf marks items explicit. Filter on = they are hidden everywhere (pages, Home, Search, counts); a group with nothing left disappears. Flip it any time while using the app. Your case: no podcast passes, so with the filter on there is no Podcasts group at all.</span></div>
+
+<!-- EX1 -->
+<div class="sxrow">
+<div class="sbcol"><p class="cap">EX1 · Filter on <i>(hiding)</i></p>
+<div class="sb short">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls"><div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div><div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div></div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="exb on"><span class="ms">explicit</span>Hidden</span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div></div>
+<div class="sbcol"><p class="cap">EX1 · Filter off <i>(showing)</i></p>
+<div class="sb short">
+<div class="nv on"><span class="ms">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="pls"></div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="exb"><span class="ms o">explicit</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div></div>
+<div class="sxnote"><p class="lab"><b>EX1 · A button in the sidebar footer</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<p class="vnote">Between the footer's two buttons: on, a tonal pill "Hidden" (you always see that something is filtered); off, a plain outlined glyph. A click flips it, the sidebar and the page follow at once (the Podcasts group slides in and out). Key <b>E</b> (free) does the same from anywhere, with a short pill "Explicit shown" / "Explicit hidden". The state is kept across restarts; <code>[music] explicit = "hide" | "show"</code> sets the start value. In SX3 each space keeps its own.</p>
+<p class="flaw"><b>Flaws:</b> the footer is out of the eye line; hidden in the narrow (MU1) layout, where only E and the look menu reach it.</p></div>
+</div>
+
+<!-- EX2 -->
+<div class="sxrow">
+<div class="sxbars">
+<p class="cap">EX2 · Filter on <i>(top bar of the page, 812 px)</i></p>
+<div class="tbar"><span class="ib hi"><span class="ms">arrow_back</span></span><div class="srch"><span class="ms">search</span>Search your library</div><span class="exb on big"><span class="ms">explicit</span>Hidden</span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<p class="cap" style="margin-top:16px">EX2 · Filter off</p>
+<div class="tbar"><span class="ib hi"><span class="ms">arrow_back</span></span><div class="srch"><span class="ms">search</span>Search your library</div><span class="ib hi"><span class="ms o">explicit</span></span><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<div class="sxnote"><p class="lab"><b>EX2 · A chip beside the search field</b></p>
+<p class="vnote">The same toggle in the page's top bar, next to search, where filters belong; the sidebar shows the result exactly as EX1 (no Podcasts group while on). Key E as in EX1.</p>
+<p class="flaw"><b>Flaws:</b> every page's top bar gets one more control; a page without a top bar (now playing) has no toggle.</p></div>
+</div>
+
+<!-- EX3 -->
+<div class="sxrow">
+<div class="sbcol"><p class="cap">EX3 · Filter on</p>
+<div class="sb" style="height:auto">
+<div class="sec" style="margin-top:0;border-top:none;padding-top:0"><span>Audiobooks</span><span class="ms" style="color:#8aadf4">explicit</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+</div>
+<p class="cap" style="margin-top:16px">EX3 · Filter off</p>
+<div class="sb" style="height:auto">
+<div class="sec" style="margin-top:0;border-top:none;padding-top:0"><span>Podcasts</span><span class="ms o">explicit</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="sec"><span>Audiobooks</span><span class="ms o">explicit</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+</div></div>
+<div class="sxnote"><p class="lab"><b>EX3 · A glyph in each spoken group's header</b></p>
+<p class="vnote">The explicit glyph sits in the Podcasts and Audiobooks headers (primary when hiding). One filter for all, shown where the content is.</p>
+<p class="flaw"><b>Flaws:</b> in your case it breaks: with the filter on the Podcasts group is gone, so its toggle is gone too, and only the Audiobooks header (or E) brings it back; music pages never show it.</p></div>
+</div>
+<!-- ================= Q2 ================= -->
+<div class="qh"><b>2 · Podcasts view</b><span>Each variant: a show page in the full window (SB1 sidebar), then the Shows page and Latest episodes as the main column (690 px, as in a narrower window). Same data in all three.</span></div>
+
+<!-- PV1 -->
+<div class="var">
+<div class="vtxt"><p class="lab"><b>PV1 · Like the album page</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p></div>
+<div class="app">
+<div class="sb" style="height:876px">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv on"><span class="ms">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">bedtime</span><b>Hypno</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>44 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<div class="main">
+<div class="top"><span class="ib hi"><span class="ms">arrow_back</span></span><div class="srch"><span class="ms">search</span>Search your library</div><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="hero1"><i class="cv c3"></i><div>
+<span class="kind">Podcast · weekly · 148 episodes</span>
+<h2>The Slow Harbour Hour</h2>
+<span class="auth">Ferris Quay &amp; Nell Amundsen</span>
+<p class="desc">Two retired harbour pilots talk about tides, ships, weather and the people who keep ports running. New episodes every Thursday, bonus questions from listeners once a month.</p>
+<div class="acts"><span class="btn pri"><span class="ms">play_arrow</span>Play latest</span><span class="btn ton"><span class="ms">resume</span>Continue <i>146 · 23 min left</i></span><span class="ib hi"><span class="ms o">done_all</span></span><span class="ib hi"><span class="ms">more_horiz</span></span></div>
+</div></div>
+<div class="chips"><span class="chip on">All</span><span class="chip">Unplayed <i>4</i></span><span class="chip">In progress <i>1</i></span><span class="chip sort"><span class="ms">swap_vert</span>Newest first</span></div>
+<div class="eps">
+<div class="ep"><span class="st"><span class="dot"></span></span><span class="et"><b>148 · Fog season at the mouth of the river</b><i>Thu 19 Nov · 58 min</i><em>Radar, horns and the old trick of listening for the breakwater.</em></span><span class="play"><span class="ms">play_arrow</span></span></div>
+<div class="ep hov"><span class="st"><span class="dot"></span></span><span class="et"><b>147 · Letters from a lighthouse relief keeper</b><i>Thu 12 Nov · 1 h 04 min</i><em>A listener reads her grandmother's logbook from the winter of 1961.</em></span><span class="ib s"><span class="ms o">done</span></span><span class="ib s"><span class="ms">more_vert</span></span><span class="play"><span class="ms">play_arrow</span></span></div>
+<div class="ep"><span class="st"><svg class="ring" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#494d64" stroke-width="3"/><circle cx="11" cy="11" r="8.5" fill="none" stroke="#8aadf4" stroke-width="3" stroke-linecap="round" stroke-dasharray="30 53.4" transform="rotate(-90 11 11)"/></svg></span><span class="et"><b>146 · Why container ships sound like whales</b><i>Thu 5 Nov · <span class="left">23 min left</span><span class="bar"><u style="width:56%"></u></span></i><em>Hull noise, propeller cavitation and a marine biologist who records both.</em></span><span class="play on"><span class="ms">play_arrow</span></span></div>
+<div class="ep"><span class="st"><span class="dot"></span></span><span class="et"><b>145 · Bonus: questions from the quay</b><i>Wed 28 Oct · 21 min</i><em>Your questions about knots, buoys and what a pilot ladder really is.</em></span><span class="play"><span class="ms">play_arrow</span></span></div>
+<div class="ep done"><span class="st"><span class="ms">check</span></span><span class="et"><b>144 · The tug that saved a cathedral</b><i>Thu 22 Oct · 47 min · played</i><em>A story from 1953, told by the tug master's son.</em></span><span class="play"><span class="ms">replay</span></span></div>
+<div class="ep done"><span class="st"><span class="ms">check</span></span><span class="et"><b>143 · Salt, rust and paint</b><i>Thu 15 Oct · 55 min · played</i><em>Why every harbour has its own colour.</em></span><span class="play"><span class="ms">replay</span></span></div>
+</div>
+</div>
+<div class="npp"><span class="ms">music_note</span>Now playing panel (unchanged)</div>
+</div>
+<div class="pair" style="margin-top:12px">
+<div><p class="cap">Shows</p><div class="crop">
+<div class="ptl"><b>Shows</b><i>8 shows · 134 new</i></div>
+<div class="chips"><span class="chip on">All</span><span class="chip">With new <i>5</i></span><span class="chip sort"><span class="ms">swap_vert</span>Latest episode</span></div>
+<div class="grid1">
+<div class="tile"><i class="cv c3"><span class="badge">4</span></i><b>The Slow Harbour Hour</b><i>Ferris Quay &amp; Nell Amundsen</i><em>Thu 19 Nov</em></div>
+<div class="tile"><i class="cv c6"><span class="badge">1</span></i><b>Loose Bolts</b><i>Ida Brenner</i><em>Wed 18 Nov</em></div>
+<div class="tile"><i class="cv c4"><span class="badge">99+</span></i><b>Field Notes from Nowhere</b><i>Marta Oyelaran</i><em>Tue 17 Nov</em></div>
+<div class="tile"><i class="cv c2"><span class="badge">28</span></i><b>Paper Lanterns Radio</b><i>Kei Sorensen</i><em>Mon 16 Nov</em></div>
+<div class="tile"><i class="cv c8"><span class="badge">2</span></i><b>Quiet Machines</b><i>The Workshop Collective</i><em>Fri 13 Nov</em></div>
+<div class="tile"><i class="cv c5"></i><b>The Long Table</b><i>Ana &amp; Teodor Vale</i><em>Sun 8 Nov</em></div>
+<div class="tile"><i class="cv c7"></i><b>Two Ferns Talking</b><i>Pia Lund</i><em>2 Oct</em></div>
+<div class="tile"><i class="cv c1"></i><b>Lowlight Stories</b><i>Ruben Achterberg</i><em>14 Aug</em></div>
+</div>
+</div></div>
+<div><p class="cap">Latest episodes</p><div class="crop">
+<div class="ptl"><b>Latest episodes</b></div>
+<div class="chips"><span class="chip on">Unplayed <i>134</i></span><span class="chip">In progress <i>2</i></span><span class="chip">All</span></div>
+<div class="grp">This week</div>
+<div class="eps">
+<div class="ep"><span class="st"><span class="dot"></span></span><i class="cv c3" style="width:48px;height:48px"></i><span class="et"><b>Fog season at the mouth of the river</b><i>The Slow Harbour Hour · Thu 19 Nov · 58 min</i></span><span class="play"><span class="ms">play_arrow</span></span></div>
+<div class="ep"><span class="st"><span class="dot"></span></span><i class="cv c6" style="width:48px;height:48px"></i><span class="et"><b>Bridges that hum in the wind</b><i>Loose Bolts · Wed 18 Nov · 41 min</i></span><span class="play"><span class="ms">play_arrow</span></span></div>
+<div class="ep"><span class="st"><svg class="ring" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#494d64" stroke-width="3"/><circle cx="11" cy="11" r="8.5" fill="none" stroke="#8aadf4" stroke-width="3" stroke-linecap="round" stroke-dasharray="12 53.4" transform="rotate(-90 11 11)"/></svg></span><i class="cv c4" style="width:48px;height:48px"></i><span class="et"><b>The salt flats at night</b><i>Field Notes from Nowhere · Tue 17 Nov · <span class="left">31 min left</span></i></span><span class="play"><span class="ms">play_arrow</span></span></div>
+</div>
+<div class="grp">Last week</div>
+<div class="eps">
+<div class="ep"><span class="st"><span class="dot"></span></span><i class="cv c3" style="width:48px;height:48px"></i><span class="et"><b>Letters from a lighthouse relief keeper</b><i>The Slow Harbour Hour · Thu 12 Nov · 1 h 04 min</i></span><span class="play"><span class="ms">play_arrow</span></span></div>
+<div class="ep"><span class="st"><span class="dot"></span></span><i class="cv c8" style="width:48px;height:48px"></i><span class="et"><b>A clock that runs on tides</b><i>Quiet Machines · Fri 13 Nov · 36 min</i></span><span class="play"><span class="ms">play_arrow</span></span></div>
+</div>
+</div></div>
+</div>
+<div class="vtxt"><p class="vnote"><b>Show page</b> built like the album page: no page title and no back row (back is the arrow in the top bar), a 220 px cover with a 34 px title, the author as a link, two lines of description ("more" opens the rest), <b>Play latest</b> (primary), <b>Continue</b> with the episode and time left when one is in progress, mark all played, more. <b>Rows</b> 72 px: one state column (a primary dot = new, a ring = in progress, a check = played, the row dimmed), title, date · duration (in progress: time left and a bar), one line of description, and <b>one play button</b>; mark played and the menu show on hover (row 2) and in the right-click menu. <b>Shows</b>: a grid like Albums, the unplayed count as a pill on the cover, the latest episode's date under it. <b>Latest episodes</b>: the same rows with the show's cover, grouped This week / Last week / Earlier, Unplayed first.</p>
+<p class="flaw"><b>Flaws:</b> the hero takes ~260 px, so about 6 episodes show at 900 px (the hero scrolls away). The count pill on bright covers needs its shadow.</p></div>
+</div>
+
+<!-- PV2 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>PV2 · Banner and table</b></p></div>
+<div class="app">
+<div class="sb" style="height:876px">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv on"><span class="ms">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">bedtime</span><b>Hypno</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>44 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<div class="main">
+<div class="top"><span class="ib hi"><span class="ms">arrow_back</span></span><div class="srch"><span class="ms">search</span>Search your library</div><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="ban"><i class="cv c3"></i><div>
+<span class="kind">Podcast · weekly · 148 episodes · 4 unplayed</span>
+<h2>The Slow Harbour Hour</h2>
+<span class="auth">Ferris Quay &amp; Nell Amundsen</span>
+<p class="desc">Two retired harbour pilots talk about tides, ships, weather and the people who keep ports running. New episodes every Thursday.</p>
+<div class="acts" style="margin-top:6px"><span class="btn pri"><span class="ms">play_arrow</span>Play latest</span><span class="btn"><span class="ms">resume</span>Continue 146</span><span class="ib"><span class="ms o">done_all</span></span><span class="ib"><span class="ms">more_horiz</span></span></div>
+</div></div>
+<div class="chips"><span class="chip on">All</span><span class="chip">Unplayed <i>4</i></span><span class="chip">In progress <i>1</i></span><span class="chip sort"><span class="ms">swap_vert</span>Newest first</span></div>
+<div class="tbl">
+<div class="th"><span></span><span>Episode</span><span>Released</span><span>Length</span><span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><span><b>148 · Fog season at the mouth of the river</b><i>Radar, horns and the old trick of listening for the breakwater.</i></span><small>Thu 19 Nov</small><small>58 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><span><b>147 · Letters from a lighthouse relief keeper</b><i>A listener reads her grandmother's logbook from the winter of 1961.</i></span><small>Thu 12 Nov</small><small>1 h 04 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="ms o" style="color:#8aadf4">pace</span></span><span><b>146 · Why container ships sound like whales</b><span class="bar"><u style="width:56%"></u></span></span><small>Thu 5 Nov</small><small class="left">23 min left</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><span><b>145 · Bonus: questions from the quay</b><i>Your questions about knots, buoys and what a pilot ladder really is.</i></span><small>Wed 28 Oct</small><small>21 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr done"><span class="st"><span class="ms">check</span></span><span><b>144 · The tug that saved a cathedral</b><i>A story from 1953, told by the tug master's son.</i></span><small>Thu 22 Oct</small><small>47 min</small><span class="ib s"><span class="ms">replay</span></span></div>
+<div class="tr done"><span class="st"><span class="ms">check</span></span><span><b>143 · Salt, rust and paint</b><i>Why every harbour has its own colour.</i></span><small>Thu 15 Oct</small><small>55 min</small><span class="ib s"><span class="ms">replay</span></span></div>
+<div class="tr done"><span class="st"><span class="ms">check</span></span><span><b>142 · Pilot boats in a force nine</b><i>The worst night either of them remembers.</i></span><small>Thu 8 Oct</small><small>1 h 12 min</small><span class="ib s"><span class="ms">replay</span></span></div>
+</div>
+</div>
+<div class="npp"><span class="ms">music_note</span>Now playing panel (unchanged)</div>
+</div>
+<div class="pair" style="margin-top:12px">
+<div><p class="cap">Shows</p><div class="crop" style="gap:10px">
+<div class="ptl"><b>Shows</b><i>8 shows · 134 new</i></div>
+<div class="chips" style="margin-bottom:6px"><span class="chip on">All</span><span class="chip">With new <i>5</i></span><span class="chip sort"><span class="ms">swap_vert</span>Latest episode</span></div>
+<div class="lrow"><i class="cv c3" style="width:56px;height:56px"></i><span><b>The Slow Harbour Hour</b><i>Ferris Quay &amp; Nell Amundsen</i></span><span class="newt">4 new</span><small>Thu 19 Nov</small></div>
+<div class="lrow"><i class="cv c6" style="width:56px;height:56px"></i><span><b>Loose Bolts</b><i>Ida Brenner</i></span><span class="newt">1 new</span><small>Wed 18 Nov</small></div>
+<div class="lrow"><i class="cv c4" style="width:56px;height:56px"></i><span><b>Field Notes from Nowhere</b><i>Marta Oyelaran</i></span><span class="newt">99+ new</span><small>Tue 17 Nov</small></div>
+<div class="lrow"><i class="cv c2" style="width:56px;height:56px"></i><span><b>Paper Lanterns Radio</b><i>Kei Sorensen</i></span><span class="newt">28 new</span><small>Mon 16 Nov</small></div>
+<div class="lrow"><i class="cv c8" style="width:56px;height:56px"></i><span><b>Quiet Machines</b><i>The Workshop Collective</i></span><span class="newt">2 new</span><small>Fri 13 Nov</small></div>
+<div class="lrow"><i class="cv c5" style="width:56px;height:56px"></i><span><b>The Long Table</b><i>Ana &amp; Teodor Vale</i></span><small>Sun 8 Nov</small></div>
+</div></div>
+<div><p class="cap">Latest episodes</p><div class="crop">
+<div class="ptl"><b>Latest episodes</b></div>
+<div class="chips"><span class="chip on">Unplayed <i>134</i></span><span class="chip">In progress <i>2</i></span><span class="chip">All</span></div>
+<div class="tbl wide">
+<div class="th"><span></span><span></span><span>Episode</span><span>Released</span><span>Length</span><span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><i class="cv c3" style="width:40px;height:40px"></i><span><b>Fog season at the mouth of the river</b><i>The Slow Harbour Hour</i></span><small>Thu 19 Nov</small><small>58 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><i class="cv c6" style="width:40px;height:40px"></i><span><b>Bridges that hum in the wind</b><i>Loose Bolts</i></span><small>Wed 18 Nov</small><small>41 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="ms o" style="color:#8aadf4">pace</span></span><i class="cv c4" style="width:40px;height:40px"></i><span><b>The salt flats at night</b><span class="bar"><u style="width:30%"></u></span></span><small>Tue 17 Nov</small><small class="left">31 min left</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><i class="cv c8" style="width:40px;height:40px"></i><span><b>A clock that runs on tides</b><i>Quiet Machines</i></span><small>Fri 13 Nov</small><small>36 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><i class="cv c3" style="width:40px;height:40px"></i><span><b>Letters from a lighthouse relief keeper</b><i>The Slow Harbour Hour</i></span><small>Thu 12 Nov</small><small>1 h 04 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+<div class="tr"><span class="st"><span class="dot"></span></span><i class="cv c2" style="width:40px;height:40px"></i><span><b>Paper boats and other promises</b><i>Paper Lanterns Radio</i></span><small>Mon 9 Nov</small><small>48 min</small><span class="ib s"><span class="ms">play_arrow</span></span></div>
+</div>
+</div></div>
+</div>
+<div class="vtxt"><p class="vnote"><b>Show page:</b> a banner card tinted from the cover (160 px cover, 28 px title), then a table: state, episode (title + one line), released, length (or time left in primary), one play button; hairlines between rows. <b>Shows</b>: a list, "N new" tag and the latest date on the right. <b>Latest episodes</b>: the same table with a cover column and the show under the title.</p>
+<p class="flaw"><b>Flaws:</b> denser and calmer, but looks like a spreadsheet next to the album pages; the tint from the cover needs a colour pick from each cover (new code, or a fixed gradient); a table at 690 px squeezes the title.</p></div>
+</div>
+
+<!-- PV3 -->
+<div class="var" style="margin-top:20px">
+<div class="vtxt"><p class="lab"><b>PV3 · Side column and episode cards</b></p></div>
+<div class="app">
+<div class="sb" style="height:876px">
+<div class="nv"><span class="ms o">home</span><b>Home</b></div>
+<div class="nv"><span class="ms o">album</span><b>Albums</b></div>
+<div class="nv"><span class="ms o">person</span><b>Artists</b></div>
+<div class="nv"><span class="ms o">music_note</span><b>Songs</b></div>
+<div class="nv"><span class="ms o">category</span><b>Genres</b></div>
+<div class="nv"><span class="ms o">search</span><b>Search</b></div>
+<div class="sec"><span>Podcasts</span><span class="ms">expand_less</span></div>
+<div class="nv on"><span class="ms">podcasts</span><b>Shows</b><span class="cnt">134</span></div>
+<div class="nv"><span class="ms o">new_releases</span><b>Latest episodes</b></div>
+<div class="sec"><span>Audiobooks</span><span class="ms">expand_less</span></div>
+<div class="nv"><span class="ms o">auto_stories</span><b>Library</b></div>
+<div class="nv"><span class="ms o">bedtime</span><b>Hypno</b></div>
+<div class="nv"><span class="ms o">history_edu</span><b>Authors</b></div>
+<div class="nv"><span class="ms o">collections_bookmark</span><b>Series</b></div>
+<div class="sec"><span>Your playlists</span><span class="ms">sort</span><span class="ms">expand_less</span></div>
+<div class="pls">
+<div class="pl"><i class="cv c5" style="width:40px;height:40px"></i><span><b>Sunday Slow</b><i>24 songs</i></span></div>
+<div class="pl"><i class="cv c6" style="width:40px;height:40px"></i><span><b>Night Drive</b><i>41 songs</i></span></div>
+<div class="pl"><i class="cv c7" style="width:40px;height:40px"></i><span><b>Focus</b><i>18 songs</i></span></div>
+<div class="pl"><i class="cv c4" style="width:40px;height:40px"></i><span><b>Running 170 bpm</b><i>44 songs</i></span></div>
+</div>
+<div class="sbf"><span class="ib s"><span class="ms o">dock_to_right</span></span><span class="ib s"><span class="ms o">dashboard_customize</span></span></div>
+</div>
+<div class="main">
+<div class="top"><span class="ib hi"><span class="ms">arrow_back</span></span><div class="srch"><span class="ms">search</span>Search your library</div><span class="ib hi"><span class="ms o">dashboard_customize</span></span></div>
+<div class="two">
+<div class="side"><i class="cv c3"></i>
+<span class="kind">Podcast · weekly · 148 episodes</span>
+<h2>The Slow Harbour Hour</h2>
+<span class="auth">Ferris Quay &amp; Nell Amundsen</span>
+<p class="desc">Two retired harbour pilots talk about tides, ships, weather and the people who keep ports running. New episodes every Thursday, bonus questions from listeners once a month.</p>
+<span class="btn pri" style="margin-top:8px"><span class="ms">play_arrow</span>Play latest</span>
+<span class="btn ton"><span class="ms">resume</span>Continue 146</span>
+<div class="acts" style="margin-top:2px;justify-content:center"><span class="ib hi"><span class="ms o">done_all</span></span><span class="ib hi"><span class="ms">more_horiz</span></span></div>
+</div>
+<div class="cards">
+<div class="chips" style="margin-bottom:4px"><span class="chip on">All</span><span class="chip">Unplayed <i>4</i></span><span class="chip">In progress <i>1</i></span><span class="chip sort"><span class="ms">swap_vert</span></span></div>
+<div class="card"><span class="play on"><span class="ms">play_arrow</span></span><span><b>148 · Fog season at the mouth of the river</b><i><span class="newt">New</span>Thu 19 Nov · 58 min</i><em>Radar, horns and the old trick of listening for the breakwater, with a fog signal recorded in 1970.</em></span></div>
+<div class="card"><span class="play on"><span class="ms">play_arrow</span></span><span><b>147 · Letters from a lighthouse relief keeper</b><i><span class="newt">New</span>Thu 12 Nov · 1 h 04 min</i><em>A listener reads her grandmother's logbook from the winter of 1961.</em></span></div>
+<div class="card"><span class="play"><span class="ms">play_arrow</span></span><span><b>146 · Why container ships sound like whales</b><i>Thu 5 Nov · <span class="left">23 min left</span></i><em>Hull noise, propeller cavitation and a marine biologist who records both.</em></span><i class="pbar" style="width:56%"></i></div>
+<div class="card"><span class="play on"><span class="ms">play_arrow</span></span><span><b>145 · Bonus: questions from the quay</b><i><span class="newt">New</span>Wed 28 Oct · 21 min</i><em>Your questions about knots, buoys and what a pilot ladder really is.</em></span></div>
+<div class="card done"><span class="play"><span class="ms">replay</span></span><span><b>144 · The tug that saved a cathedral</b><i>Thu 22 Oct · 47 min · played</i><em>A story from 1953, told by the tug master's son.</em></span></div>
+</div>
+</div>
+</div>
+<div class="npp"><span class="ms">music_note</span>Now playing panel (unchanged)</div>
+</div>
+<div class="pair" style="margin-top:12px">
+<div><p class="cap">Shows</p><div class="crop">
+<div class="ptl"><b>Shows</b><i>8 shows · 134 new</i></div>
+<p class="gh">New episodes</p>
+<div class="shelf">
+<div class="ecard"><i class="cv c3"><span class="badge" style="top:6px;right:6px">4</span></i><b>Fog season at the mouth…</b><i>The Slow Harbour Hour · Thu</i></div>
+<div class="ecard"><i class="cv c6"><span class="badge" style="top:6px;right:6px">1</span></i><b>Bridges that hum in the wind</b><i>Loose Bolts · Wed</i></div>
+<div class="ecard"><i class="cv c4"><span class="badge" style="top:6px;right:6px">99+</span></i><b>The salt flats at night</b><i>Field Notes from Nowhere · Tue</i></div>
+</div>
+<p class="gh">All shows</p>
+<div class="grid3">
+<div class="tile"><i class="cv c3"></i><b>The Slow Harbour Hour</b></div>
+<div class="tile"><i class="cv c6"></i><b>Loose Bolts</b></div>
+<div class="tile"><i class="cv c4"></i><b>Field Notes</b></div>
+<div class="tile"><i class="cv c2"></i><b>Paper Lanterns</b></div>
+<div class="tile"><i class="cv c8"></i><b>Quiet Machines</b></div>
+<div class="tile"><i class="cv c5"></i><b>The Long Table</b></div>
+</div>
+</div></div>
+<div><p class="cap">Latest episodes</p><div class="crop">
+<div class="ptl"><b>Latest episodes</b></div>
+<div class="chips"><span class="chip on">Unplayed <i>134</i></span><span class="chip">In progress <i>2</i></span><span class="chip">All</span></div>
+<div class="cgrid">
+<div class="card"><i class="cv c3" style="width:56px;height:56px"></i><span><b>Fog season at the mouth of the river</b><i>Slow Harbour Hour · Thu · 58 min</i></span></div>
+<div class="card"><i class="cv c6" style="width:56px;height:56px"></i><span><b>Bridges that hum in the wind</b><i>Loose Bolts · Wed · 41 min</i></span></div>
+<div class="card"><i class="cv c4" style="width:56px;height:56px"></i><span><b>The salt flats at night</b><i>Field Notes · Tue · <span class="left">31 min left</span></i></span><i class="pbar" style="width:30%"></i></div>
+<div class="card"><i class="cv c8" style="width:56px;height:56px"></i><span><b>A clock that runs on tides</b><i>Quiet Machines · Fri · 36 min</i></span></div>
+<div class="card"><i class="cv c3" style="width:56px;height:56px"></i><span><b>Letters from a lighthouse…</b><i>Slow Harbour Hour · 12 Nov</i></span></div>
+<div class="card"><i class="cv c2" style="width:56px;height:56px"></i><span><b>Paper boats and other promises</b><i>Paper Lanterns · 9 Nov</i></span></div>
+</div>
+</div></div>
+</div>
+<div class="vtxt"><p class="vnote"><b>Show page:</b> the show stays in a 260 px column on the left (cover, title, description up to 5 lines, buttons stacked), episodes scroll beside it as cards: play button first (primary when unplayed), a "New" tag, two lines of description, progress as a bar along the card's bottom edge, played cards only outlined. <b>Shows</b>: a "New episodes" shelf on top, all shows as a small grid under it. <b>Latest episodes</b>: cards in two columns.</p>
+<p class="flaw"><b>Flaws:</b> the side column is a new page shape (no other page has it); cards are heavy for long shows (148 episodes); two columns of cards make the order hard to follow.</p></div>
+</div>
+
+<p class="verdict"><b>Recommendation: SB1 + SX3 + EX1, and PV1.</b> SB1 fixes every inconsistency with the least change and keeps LIB1 as you picked it; one header style, one divider rule, one count style, also for the playlists. PV1 makes a show look like an album (the pages you already like), one play button per row instead of three controls, and the state readable at a glance (dot, ring, check). The others stay as options (inferred keys): <code>[music.layout] sections = "flat" | "tree" | "pages"</code> (SB1, SB2, SB3), <code>[music.podcasts] look = "album" | "table" | "cards"</code> (PV1, PV2, PV3). SX3 keeps Hypno fully apart (its own Home, Search, pages) and one click away; SX1 and SX2 stay as <code>[music.spaces] switch = "group" | "menu" | "chips"</code>. EX1 is always visible and never disappears with the content it filters (EX3 does, in your case); EX2 as <code>[music] explicit_toggle = "footer" | "search" | "groups"</code>. Open: whether the explicit filter also covers music (Subsonic marks explicit tracks too), and whether each space keeps its own filter state.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":11000}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'SB1', q: 1, title: 'One section style', recommended: true, note: 'Podcasts, Audiobooks and Your playlists share one header (hairline, uppercase 11 px label, collapse chevron); entries stay 40 px pages; the count is a primary pill; Hypno under Library.' },
+  { id: 'SB2', q: 1, title: 'Collapsible groups', note: 'Group rows with glyph and chevron, indented 36 px entries without glyphs, no hairlines, the count as primary text.' },
+  { id: 'SB3', q: 1, title: 'One page per kind, tabs inside', note: 'Podcasts, Audiobooks and Hypno as ordinary pages in the page order, Shows | Latest and Library | Authors | Series as tabs inside; one hairline above the playlists.' },
+  { id: 'SX1', q: 1, title: 'Books | Hypno switch in the Audiobooks header', note: 'Only that group swaps between the normal books and Hypno; music, podcasts and playlists stay.' },
+  { id: 'SX2', q: 1, title: 'Space menu at the sidebar top', note: 'The whole app switches space (pages, Home, Search); a menu row on top, shown with more than one space.' },
+  { id: 'SX3', q: 1, title: 'Space chips at the sidebar top', recommended: true, note: 'Full separation as SX2, both spaces as chips one click apart, Ctrl+Shift+S cycles; a menu from four spaces on.' },
+  { id: 'EX1', q: 1, title: 'Explicit filter button in the sidebar footer', recommended: true, note: 'On: a tonal Hidden pill, explicit items hidden everywhere, empty groups (Podcasts in your case) disappear; off: a plain glyph. Key E flips it.' },
+  { id: 'EX2', q: 1, title: 'Explicit chip beside search', note: 'The same toggle in each page top bar.' },
+  { id: 'EX3', q: 1, title: 'Explicit glyph in each spoken group header', note: 'Breaks when the filter hides a whole group: its toggle goes with it.' },
+  { id: 'PV1', q: 2, title: 'Like the album page', recommended: true, note: '220 px cover hero with Play latest and Continue; 72 px rows: state (dot, ring, check), title, date and duration or time left with a bar, one line of description, one play button (mark played and menu on hover); Shows as a grid with a count pill; Latest episodes grouped by week.' },
+  { id: 'PV2', q: 2, title: 'Banner and table', note: 'A banner card tinted from the cover, a table (state, episode, released, length, play); Shows as a list with N new tags.' },
+  { id: 'PV3', q: 2, title: 'Side column and episode cards', note: 'Show info in a 260 px left column, episodes as cards with the play button first and progress along the bottom; Shows with a New episodes shelf.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

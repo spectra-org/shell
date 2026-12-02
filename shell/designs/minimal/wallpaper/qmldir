@@ -1,0 +1,5 @@
+WallpaperStrip WallpaperStrip.qml
+WallpaperImage WallpaperImage.qml
+SetCard SetCard.qml
+SetStrip SetStrip.qml
+SaveSetSheet SaveSetSheet.qml

@@ -1,0 +1,2 @@
+singleton Wallpaper Wallpaper.qml
+singleton WallpaperSets WallpaperSets.qml

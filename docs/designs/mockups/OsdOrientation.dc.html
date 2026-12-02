@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OSD both ways</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 520px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- O1 -->
+  <div style="display: flex; flex-direction: column; gap: 18px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; align-self: stretch"><span style="font-size: 15px; font-weight: 500">O1 · Thick sliders</span><span style="font-size: 12px; color: #c6c5d1">Right/left edge: vertical. Top/bottom: horizontal.</span></div>
+    <div style="width: 72px; height: 190px; background: #1f1f23; border-radius: 1000px; display: flex; justify-content: center; gap: 10px; padding: 16px 0; box-sizing: border-box">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div style="width: 22px; flex-grow: 1; border-radius: 1000px; background: #353438; position: relative; overflow: hidden"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 54%; background: #bac3ff"></div></div><span class="ms f" style="font-size: 18px; color: #bac3ff">volume_up</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div style="width: 22px; flex-grow: 1; border-radius: 1000px; background: #353438; position: relative; overflow: hidden"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 80%; background: #c3c5e0"></div></div><span class="ms f" style="font-size: 18px; color: #c3c5e0">light_mode</span></div>
+    </div>
+    <div style="width: 230px; background: #1f1f23; border-radius: 1000px; display: flex; flex-direction: column; gap: 8px; padding: 12px 18px 12px 14px; box-sizing: border-box">
+      <div style="display: flex; align-items: center; gap: 10px"><span class="ms f" style="font-size: 18px; color: #bac3ff">volume_up</span><div style="flex-grow: 1; height: 16px; border-radius: 1000px; background: #353438; overflow: hidden"><div style="width: 54%; height: 16px; background: #bac3ff"></div></div></div>
+      <div style="display: flex; align-items: center; gap: 10px"><span class="ms f" style="font-size: 18px; color: #c3c5e0">light_mode</span><div style="flex-grow: 1; height: 16px; border-radius: 1000px; background: #353438; overflow: hidden"><div style="width: 80%; height: 16px; background: #c3c5e0"></div></div></div>
+    </div>
+  </div>
+
+  <!-- O2 -->
+  <div style="display: flex; flex-direction: column; gap: 18px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; align-self: stretch"><span style="font-size: 15px; font-weight: 500">O2 · Icon in the fill</span><span style="font-size: 12px; color: #c6c5d1">The icon rides at the start of the filled part.</span></div>
+    <div style="display: flex; gap: 8px; padding: 8px; background: #1f1f23; border-radius: 1000px">
+      <div style="width: 40px; height: 174px; border-radius: 1000px; background: #2a2a2e; position: relative; overflow: hidden"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 54%; background: #bac3ff; border-radius: 1000px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 11px; box-sizing: border-box"><span class="ms f" style="font-size: 18px; color: #232c60">volume_up</span></div></div>
+      <div style="width: 40px; height: 174px; border-radius: 1000px; background: #2a2a2e; position: relative; overflow: hidden"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 80%; background: #c3c5e0; border-radius: 1000px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 11px; box-sizing: border-box"><span class="ms f" style="font-size: 18px; color: #2c2f44">light_mode</span></div></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px; width: 230px; box-sizing: border-box; background: #1f1f23; border-radius: 1000px">
+      <div style="height: 36px; border-radius: 1000px; background: #2a2a2e; overflow: hidden"><div style="width: 54%; height: 36px; border-radius: 1000px; background: #bac3ff; display: flex; align-items: center; padding-left: 11px; box-sizing: border-box"><span class="ms f" style="font-size: 18px; color: #232c60">volume_up</span></div></div>
+      <div style="height: 36px; border-radius: 1000px; background: #2a2a2e; overflow: hidden"><div style="width: 80%; height: 36px; border-radius: 1000px; background: #c3c5e0; display: flex; align-items: center; padding-left: 11px; box-sizing: border-box"><span class="ms f" style="font-size: 18px; color: #2c2f44">light_mode</span></div></div>
+    </div>
+  </div>
+
+  <!-- O3 -->
+  <div style="display: flex; flex-direction: column; gap: 18px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; align-self: stretch"><span style="font-size: 15px; font-weight: 500">O3 · Hairline</span><span style="font-size: 12px; color: #c6c5d1">Thin tracks, outlined pill, number at the end.</span></div>
+    <div style="width: 64px; height: 190px; background: #131317; border: 1px solid #46464f; border-radius: 1000px; display: flex; justify-content: center; gap: 16px; padding: 14px 0 16px; box-sizing: border-box">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="font-size: 11px">54</span><div style="width: 4px; flex-grow: 1; border-radius: 4px; background: #353438; position: relative"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 54%; background: #bac3ff; border-radius: 4px"></div></div><span class="ms" style="font-size: 16px; color: #c6c5d1">volume_up</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="font-size: 11px">80</span><div style="width: 4px; flex-grow: 1; border-radius: 4px; background: #353438; position: relative"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 80%; background: #c3c5e0; border-radius: 4px"></div></div><span class="ms" style="font-size: 16px; color: #c6c5d1">light_mode</span></div>
+    </div>
+    <div style="width: 230px; background: #131317; border: 1px solid #46464f; border-radius: 1000px; display: flex; flex-direction: column; gap: 10px; padding: 12px 18px; box-sizing: border-box">
+      <div style="display: flex; align-items: center; gap: 10px"><span class="ms" style="font-size: 16px; color: #c6c5d1">volume_up</span><div style="flex-grow: 1; height: 4px; border-radius: 4px; background: #353438"><div style="width: 54%; height: 4px; border-radius: 4px; background: #bac3ff"></div></div><span style="font-size: 11px; width: 18px; text-align: right; font-variant-numeric: tabular-nums">54</span></div>
+      <div style="display: flex; align-items: center; gap: 10px"><span class="ms" style="font-size: 16px; color: #c6c5d1">light_mode</span><div style="flex-grow: 1; height: 4px; border-radius: 4px; background: #353438"><div style="width: 80%; height: 4px; border-radius: 4px; background: #c3c5e0"></div></div><span style="font-size: 11px; width: 18px; text-align: right; font-variant-numeric: tabular-nums">80</span></div>
+    </div>
+  </div>
+
+  <!-- O4 -->
+  <div style="display: flex; flex-direction: column; gap: 18px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; align-self: stretch"><span style="font-size: 15px; font-weight: 500">O4 · Rings</span><span style="font-size: 12px; color: #c6c5d1">Stacked on an edge, side by side on top/bottom.</span></div>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #1f1f23; border-radius: 1000px">
+      <div style="width: 64px; height: 64px; border-radius: 1000px; background: conic-gradient(#bac3ff 0 54%, #353438 54% 100%); display: flex; align-items: center; justify-content: center"><div style="width: 52px; height: 52px; border-radius: 1000px; background: #1f1f23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px"><span class="ms f" style="font-size: 16px; color: #bac3ff">volume_up</span><span style="font-size: 11px">54</span></div></div>
+      <div style="width: 64px; height: 64px; border-radius: 1000px; background: conic-gradient(#c3c5e0 0 80%, #353438 80% 100%); display: flex; align-items: center; justify-content: center"><div style="width: 52px; height: 52px; border-radius: 1000px; background: #1f1f23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px"><span class="ms f" style="font-size: 16px; color: #c3c5e0">light_mode</span><span style="font-size: 11px">80</span></div></div>
+    </div>
+    <div style="display: flex; gap: 10px; padding: 10px; background: #1f1f23; border-radius: 1000px">
+      <div style="width: 56px; height: 56px; border-radius: 1000px; background: conic-gradient(#bac3ff 0 54%, #353438 54% 100%); display: flex; align-items: center; justify-content: center"><div style="width: 46px; height: 46px; border-radius: 1000px; background: #1f1f23; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="ms f" style="font-size: 15px; color: #bac3ff">volume_up</span><span style="font-size: 10px">54</span></div></div>
+      <div style="width: 56px; height: 56px; border-radius: 1000px; background: conic-gradient(#c3c5e0 0 80%, #353438 80% 100%); display: flex; align-items: center; justify-content: center"><div style="width: 46px; height: 46px; border-radius: 1000px; background: #1f1f23; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="ms f" style="font-size: 15px; color: #c3c5e0">light_mode</span><span style="font-size: 10px">80</span></div></div>
+    </div>
+  </div>
+
+  <!-- O5 -->
+  <div style="display: flex; flex-direction: column; gap: 18px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; align-self: stretch"><span style="font-size: 15px; font-weight: 500">O5 · Toast</span><span style="font-size: 12px; color: #c6c5d1">Small blocks: icon, bar, number. Now also upright.</span></div>
+    <div style="display: flex; gap: 8px">
+      <div style="width: 48px; height: 190px; background: #1b1b1f; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0; box-sizing: border-box"><span style="font-size: 11px; font-variant-numeric: tabular-nums">54</span><div style="width: 6px; flex-grow: 1; border-radius: 3px; background: #353438; position: relative"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 54%; background: #bac3ff; border-radius: 3px"></div></div><span class="ms" style="font-size: 18px; color: #bac3ff">volume_up</span></div>
+      <div style="width: 48px; height: 190px; background: #1b1b1f; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0; box-sizing: border-box"><span style="font-size: 11px; font-variant-numeric: tabular-nums">80</span><div style="width: 6px; flex-grow: 1; border-radius: 3px; background: #353438; position: relative"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 80%; background: #c3c5e0; border-radius: 3px"></div></div><span class="ms" style="font-size: 18px; color: #c3c5e0">light_mode</span></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="width: 230px; height: 40px; background: #1b1b1f; border-radius: 12px; display: flex; align-items: center; gap: 12px; padding: 0 14px; box-sizing: border-box"><span class="ms" style="font-size: 19px; color: #bac3ff">volume_up</span><div style="flex-grow: 1; height: 6px; border-radius: 3px; background: #353438"><div style="width: 54%; height: 6px; border-radius: 3px; background: #bac3ff"></div></div><span style="font-size: 12px; width: 20px; text-align: right; font-variant-numeric: tabular-nums">54</span></div>
+      <div style="width: 230px; height: 40px; background: #1b1b1f; border-radius: 12px; display: flex; align-items: center; gap: 12px; padding: 0 14px; box-sizing: border-box"><span class="ms" style="font-size: 19px; color: #c3c5e0">light_mode</span><div style="flex-grow: 1; height: 6px; border-radius: 3px; background: #353438"><div style="width: 80%; height: 6px; border-radius: 3px; background: #c3c5e0"></div></div><span style="font-size: 12px; width: 20px; text-align: right; font-variant-numeric: tabular-nums">80</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

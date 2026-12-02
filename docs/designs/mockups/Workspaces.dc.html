@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace indicators W1 to W6</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 460px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- W1 expanding pill -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 70px"><span style="font-size: 15px; font-weight: 500">W1 · Growing pill</span><span style="font-size: 12px; color: #c6c5d1">Active one stretches into a filled pill. Numbers. Like Caelestia.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; width: 34px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="width: 26px; height: 42px; border-radius: 1000px; background: #bac3ff; color: #232c60; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="width: 26px; height: 26px; color: #e4e1e7; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><div style="width: 26px; height: 26px; color: #6f6f78; font-size: 13px; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W2 number + underline -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 70px"><span style="font-size: 15px; font-weight: 500">W2 · Number and dash</span><span style="font-size: 12px; color: #c6c5d1">Plain numbers; a short accent dash under the active one.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="font-size: 13px; font-weight: 600; color: #bac3ff">{{w.n}}</span><span style="width: 14px; height: 2px; border-radius: 2px; background: #bac3ff"></span></div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #e4e1e7">{{w.n}}</span></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: #6f6f78">{{w.n}}</span></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W3 edge marker -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 70px"><span style="font-size: 15px; font-weight: 500">W3 · Edge marker</span><span style="font-size: 12px; color: #c6c5d1">A bar on the screen edge next to the active number.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; width: 40px; background: #0e0e12; border-radius: 8px; padding: 4px 0">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="height: 30px; position: relative; display: flex; align-items: center; justify-content: center; color: #bac3ff; font-size: 13px; font-weight: 600"><span style="position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: #bac3ff"></span>{{w.n}}</div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="height: 30px; display: flex; align-items: center; justify-content: center; color: #e4e1e7; font-size: 13px">{{w.n}}</div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><div style="height: 30px; display: flex; align-items: center; justify-content: center; color: #6f6f78; font-size: 13px">{{w.n}}</div></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W4 dots -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 70px"><span style="font-size: 15px; font-weight: 500">W4 · Dots</span><span style="font-size: 12px; color: #c6c5d1">No numbers. Filled dot = has windows, ring = empty, long pill = active.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; width: 26px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><span style="width: 8px; height: 24px; border-radius: 1000px; background: #bac3ff"></span></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><span style="width: 8px; height: 8px; border-radius: 1000px; background: #c6c5d1"></span></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><span style="width: 8px; height: 8px; border-radius: 1000px; border: 1.5px solid #6f6f78; box-sizing: border-box"></span></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W5 squares -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 70px"><span style="font-size: 15px; font-weight: 500">W5 · Tiles</span><span style="font-size: 12px; color: #c6c5d1">Each workspace a small rounded tile; active one filled.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="width: 28px; height: 28px; border-radius: 8px; background: #bac3ff; color: #232c60; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="width: 28px; height: 28px; border-radius: 8px; background: #353438; color: #e4e1e7; font-size: 13px; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><div style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #46464f; box-sizing: border-box; color: #6f6f78; font-size: 13px; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W6 numbers with occupancy dot -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 70px"><span style="font-size: 15px; font-weight: 500">W6 · Ring</span><span style="font-size: 12px; color: #c6c5d1">Numbers; a ring around the active one, a tiny dot under ones with windows.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="width: 30px; height: 30px; border-radius: 1000px; border: 2px solid #bac3ff; box-sizing: border-box; color: #bac3ff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="width: 30px; height: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #e4e1e7; font-size: 13px"><span>{{w.n}}</span><span style="width: 3px; height: 3px; border-radius: 3px; background: #c6c5d1"></span></div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><div style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #6f6f78; font-size: 13px">{{w.n}}</div></sc-if>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const used = [1, 4];
+    const ws = [1, 2, 3, 4, 5, 6].map((n) => ({
+      n,
+      active: n === 2,
+      used: n !== 2 && used.includes(n),
+      empty: n !== 2 && !used.includes(n),
+    }));
+    return { ws };
+  }
+}
+</script>
+</body>
+</html>

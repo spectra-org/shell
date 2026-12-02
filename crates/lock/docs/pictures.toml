@@ -1,0 +1,77 @@
+# The docs site's pictures of the lock screen (147): gallery `Page` or
+# `Page--cell` per value or state (tools/gallery).
+showcase = "SceneLock"
+
+[[card]]
+part = "Locking"
+title = "Motion"
+icon = "animation"
+setting = "lock.animation_look"
+# The desktop the lock comes in over (a CSS stand-in for the motion).
+motion = "SceneDesktop"
+
+[[card.shot]]
+value = "blur"
+shot = "SceneLock"
+
+[[card.shot]]
+value = "push"
+shot = "SceneLock"
+
+[[card]]
+part = "A wrong password"
+title = "A wrong password"
+icon = "error"
+
+[[card.shot]]
+label = "Lockout"
+shot = "LockError"
+caption = "A wrong password, a lockout or a slow check: the message takes two lines under the field, nothing moves."
+
+# Chips without a picture of their own (they change only "Your changes").
+[[card]]
+part = "Locking"
+title = "Animate"
+setting = "lock.animation"
+
+[[card]]
+part = "Locking"
+title = "Fades in from"
+setting = "lock.lock_from"
+
+[[card]]
+part = "Locking"
+title = "Fades out to"
+setting = "lock.unlock_to"
+
+[[card]]
+part = "Locking"
+title = "Entries as"
+setting = "lock.widgets"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "When it locks"
+settings = [
+  "lock.enable",
+  "lock.before_sleep",
+  "lock.at_start",
+  "lock.sleep_wait_ms",
+]
+
+[[group]]
+title = "What it shows"
+settings = [
+  "lock.entries",
+  "lock.monitors",
+  "lock.input",
+  "lock.layout",
+  "lock.privacy",
+  "lock.background",
+  "lock.blur",
+  "lock.color",
+]
+
+[[group]]
+title = "Commands and checks"
+settings = ["lock.on_lock", "lock.on_unlock", "lock.pam_dir", "lock.debug"]

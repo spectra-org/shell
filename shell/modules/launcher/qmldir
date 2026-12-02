@@ -1,0 +1,4 @@
+singleton Launcher Launcher.qml
+singleton LauncherCommands LauncherCommands.qml
+singleton LauncherWallpapers LauncherWallpapers.qml
+SuperTap SuperTap.qml

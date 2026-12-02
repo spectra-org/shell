@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docs site: round 4 (VP1-VP3, banner), round 3 (SP1-SP3, SW1-SW3), DS4, DS3+, DS1 to DS3</title>
+<!-- Static HTML: open it in any browser (the frames are filled by the script at the end). 147 (you, 2026-12-01: user docs, Spectra-ish, small, all from code).
+     Each frame is the site at real scale (desktop 1280 px, phone 390 px); container queries do the phone layout, as the real site's CSS would.
+     Colours: Spectra's roles as CSS variables from the scheme files (Catppuccin Macchiato = crates/core/schemes/catppuccin-macchiato.json, Latte = the light scheme 147 adds).
+     Each frame's own header switcher changes its scheme; the buttons at the top change all. Pictures: real gallery renders (tools/gallery, filled style),
+     dark and light, in assets/docs-site/. The motion stage is a CSS stand-in for the later webm loops. Value chips and code tabs are radio inputs + CSS, no JS. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+/* ---------- the board ---------- */
+:root{--b-bg:#1e2030;--b-card:#24273a;--b-tx:#cad3f5;--b-tx2:#a5adcb;--b-tx3:#6e738d;--b-pri:#8aadf4;--b-line:#363a4f}
+body{margin:0;background:var(--b-bg);font-family:Rubik,sans-serif;color:var(--b-tx)}
+.board{width:1440px;box-sizing:border-box;padding:40px 80px 80px;display:flex;flex-direction:column;gap:32px}
+.board>h1{margin:0;font-size:24px;font-weight:500}
+.lead{margin:0;color:var(--b-tx2);font-size:13px;line-height:1.6;max-width:1100px}
+.ctl{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--b-tx2)}
+.ctl button{font:inherit;font-weight:500;border:0;border-radius:1000px;height:32px;padding:0 16px;background:var(--b-line);color:var(--b-tx);cursor:pointer}
+.variant{display:flex;flex-direction:column;gap:20px;padding-top:24px;border-top:1px solid var(--b-line)}
+.variant>h2{margin:0;font-size:40px;font-weight:300}
+.variant>h2 b{font-weight:500;color:var(--b-pri)}
+.note{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.note div{background:var(--b-card);border-radius:17px;padding:16px;font-size:13px;line-height:1.55;color:var(--b-tx2)}
+.note b{display:block;color:var(--b-tx);font-weight:500;margin-bottom:4px}
+.cap{font-size:12px;color:var(--b-tx3);margin:0 0 8px}
+.phones{display:flex;gap:55px;align-items:flex-start}
+.frame{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--b-line),0 12px 40px #0006}
+.frame.desk{width:1280px}
+.frame.phone{width:390px;border-radius:28px}
+
+/* ---------- schemes (generated from the scheme files in the real site) ---------- */
+[data-scheme=macchiato]{--primary:#8aadf4;--on-primary:#181926;--primary-container:#424f72;--on-primary-container:#cad3f5;--secondary-container:#414560;--on-secondary-container:#cad3f5;--tertiary:#c6a0f6;--tertiary-container:#554b72;--surface:#24273a;--sc-lowest:#181926;--sc-low:#181926;--sc:#1e2030;--sc-high:#363a4f;--sc-highest:#494d64;--on-surface:#cad3f5;--on-surface-variant:#a5adcb;--outline:#6e738d;--outline-variant:#494d64;--error:#ed8796;--error-container:#604456;--green:#a6da95;--peach:#f5a97f;--yellow:#eed49f;--mauve:#c6a0f6;--teal:#8bd5ca;--sky:#91d7e3;color-scheme:dark}
+[data-scheme=latte]{--primary:#1e66f5;--on-primary:#eff1f5;--primary-container:#bccdf8;--on-primary-container:#4c4f69;--secondary-container:#d0d6fb;--on-secondary-container:#4c4f69;--tertiary:#8839ef;--tertiary-container:#dcc8f9;--surface:#eff1f5;--sc-lowest:#dce0e8;--sc-low:#dce0e8;--sc:#e6e9ef;--sc-high:#ccd0da;--sc-highest:#bcc0cc;--on-surface:#4c4f69;--on-surface-variant:#5c5f77;--outline:#8c8fa1;--outline-variant:#bcc0cc;--error:#d20f39;--error-container:#f2c5cf;--green:#40a02b;--peach:#fe640b;--yellow:#df8e1d;--mauve:#8839ef;--teal:#179299;--sky:#04a5e5;color-scheme:light}
+
+/* ---------- the site: shared parts ---------- */
+.site{container:site/inline-size;background:var(--surface);color:var(--on-surface);font-family:Rubik,sans-serif;font-size:15px;line-height:1.6;transition:background .3s,color .3s}
+.site *{box-sizing:border-box}
+.site a{color:var(--primary);text-decoration:none}
+.site h1,.site h2,.site h3{margin:0;font-weight:500;line-height:1.25}
+.site p{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga';display:inline-block;font-size:20px;vertical-align:middle;font-variation-settings:'FILL' 0}
+.ms.f{font-variation-settings:'FILL' 1}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;font-size:17px;color:var(--on-surface)}
+.logo i{width:24px;height:24px;border-radius:8px;background:conic-gradient(from 200deg,var(--primary),var(--tertiary),var(--peach),var(--green),var(--primary));display:inline-block}
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:1000px;background:var(--sc-high);color:var(--on-surface-variant);font-size:13px;min-width:220px}
+.search kbd{margin-left:auto;font:inherit;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--sc-highest)}
+.schemes{display:flex;align-items:center;gap:4px;height:40px;padding:0 6px;border-radius:1000px;background:var(--sc-high)}
+.schemes button{width:28px;height:28px;border-radius:1000px;border:2px solid transparent;cursor:pointer;padding:0;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+.schemes button.on{border-color:var(--primary)}
+.schemes .ms{font-size:18px;color:var(--on-surface-variant);margin:0 4px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:1000px;font-size:13px;font-weight:500;background:var(--sc-high);color:var(--on-surface)}
+.btn.pri{background:var(--primary);color:var(--on-primary)}
+.shot{display:block;width:100%;height:auto;border-radius:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:1000px;background:var(--sc-high);color:var(--on-surface-variant);font-size:12px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.chips label small{font-size:11px;font-weight:400;opacity:.8}
+.chips input:checked+label{background:var(--primary);color:var(--on-primary)}
+.code{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;background:var(--sc-lowest);border-radius:12px;padding:16px;white-space:pre;overflow:auto;color:var(--on-surface)}
+.code .k{color:var(--primary)}.code .s{color:var(--green)}.code .n{color:var(--peach)}.code .cm{color:var(--outline)}
+.tabs .pane{display:none}
+.tabs:has(.t1:checked) .p1,.tabs:has(.t2:checked) .p2{display:block}
+.tabs .chips{margin-bottom:8px}
+.pill{display:inline-block;font-size:11px;font-weight:500;padding:1px 8px;border-radius:1000px;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.def{background:var(--primary-container);color:var(--on-primary-container)}
+code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--sc-high);padding:1px 6px;border-radius:6px}
+.muted{color:var(--on-surface-variant)}
+.kicker{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--primary)}
+
+/* the motion stage: a CSS stand-in for the webm loop */
+.stage{position:relative;aspect-ratio:16/9;border-radius:17px;overflow:hidden;background:#000}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage .lk{opacity:0}
+.mo:has(.v-blur:checked) .desk{animation:blurD 5s infinite}
+.mo:has(.v-blur:checked) .lk{animation:blurL 5s infinite}
+.mo:has(.v-push:checked) .desk{animation:pushD 5s infinite;border-radius:0}
+.mo:has(.v-push:checked) .lk{animation:pushL 5s infinite}
+@keyframes blurD{0%,15%{filter:none}40%,85%{filter:blur(14px) brightness(.55)}100%{filter:none}}
+@keyframes blurL{0%,25%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
+@keyframes pushD{0%,15%{transform:none;border-radius:0;opacity:1}40%,85%{transform:scale(.84);border-radius:24px;opacity:.35}100%{transform:none;opacity:1}}
+@keyframes pushL{0%,20%{opacity:1;transform:translateY(100%)}42%,82%{opacity:1;transform:none}100%{opacity:1;transform:translateY(100%)}}
+.stage .tag{position:absolute;left:12px;bottom:12px;font-size:11px;padding:2px 10px;border-radius:1000px;background:#0008;color:#fff}
+.mo .desc{display:none}
+.mo:has(.v-blur:checked) .d-blur,.mo:has(.v-push:checked) .d-push{display:block}
+.st .s-msg{display:none}
+.st:has(.v-msg:checked) .s-msg{display:block}
+.st:has(.v-msg:checked) .s-norm{display:none}
+
+/* option table */
+.opts{width:100%;border-collapse:collapse;font-size:13px}
+.opts th{text-align:left;font-size:12px;font-weight:500;color:var(--on-surface-variant);padding:8px 12px;border-bottom:1px solid var(--outline-variant)}
+.opts td{padding:10px 12px;border-bottom:1px solid var(--sc-high);vertical-align:top}
+.opts td:first-child code{background:none;padding:0;color:var(--primary);font-weight:500}
+.opts .vals{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+@container site (max-width:640px){
+  .opts thead{display:none}
+  .opts tr{display:grid;grid-template-columns:1fr auto;padding:12px 0;border-bottom:1px solid var(--sc-high)}
+  .opts td{border:0;padding:2px 0}
+  .opts td:nth-child(3){grid-column:1/-1}
+  .opts td:nth-child(2){text-align:right}
+  .search{min-width:0}
+}
+
+/* ---------- DS1: showcase hero + docs sidebar ---------- */
+.ds1 .top{display:flex;align-items:center;gap:24px;height:64px;padding:0 32px;border-bottom:1px solid var(--sc-high);position:relative}
+.ds1 .top nav{display:flex;gap:4px;font-size:13px;font-weight:500}
+.ds1 .top nav a{color:var(--on-surface-variant);padding:8px 12px;border-radius:1000px}
+.ds1 .top nav a.on{color:var(--on-surface);background:var(--sc-high)}
+.ds1 .top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ds1 .menu{display:none}
+.ds1 .hero{padding:72px 32px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;background:radial-gradient(ellipse 70% 60% at 50% 0%,var(--primary-container),transparent 70%)}
+.ds1 .hero h1{font-size:64px;font-weight:300;letter-spacing:-.02em;max-width:900px}
+.ds1 .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--primary),var(--tertiary),var(--peach));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ds1 .hero p{font-size:17px;color:var(--on-surface-variant);max-width:640px}
+.ds1 .hero .cta{display:flex;gap:12px}
+.ds1 .heroshot{position:relative;width:1040px;max-width:100%;margin-top:24px}
+.ds1 .heroshot .hm{border-radius:25px 25px 0 0;box-shadow:0 -8px 60px #0005}
+.ds1 .heroshot .float{position:absolute;width:300px;border-radius:17px;box-shadow:0 12px 40px #0006}
+.ds1 .heroshot .f1{left:-110px;top:120px}
+.ds1 .heroshot .f2{right:-90px;top:400px;width:340px}
+.ds1 .rows{padding:64px 96px;display:flex;flex-direction:column;gap:64px;background:var(--sc)}
+.ds1 .row{display:grid;grid-template-columns:1fr 1.3fr;gap:56px;align-items:center}
+.ds1 .row.flip{grid-template-columns:1.3fr 1fr}
+.ds1 .row.flip .txt{order:2}
+.ds1 .row h2{font-size:24px;margin:8px 0 12px}
+.ds1 .row p{color:var(--on-surface-variant)}
+.ds1 .row ul{margin:12px 0 0;padding-left:18px;color:var(--on-surface-variant);font-size:14px}
+.ds1 .foot{padding:40px 32px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--on-surface-variant)}
+.ds1 .doc{display:grid;grid-template-columns:240px 1fr 200px;gap:40px;padding:0 32px}
+.ds1 .side{padding:24px 0;font-size:13px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--sc-high)}
+.ds1 .side h4{margin:16px 0 4px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--outline)}
+.ds1 .side a{color:var(--on-surface-variant);padding:6px 12px;border-radius:1000px;margin-right:16px;display:flex;align-items:center;gap:8px}
+.ds1 .side a .ms{font-size:18px}
+.ds1 .side a.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.ds1 .main{padding:32px 0 56px;display:flex;flex-direction:column;gap:28px;min-width:0}
+.ds1 .crumb{font-size:12px;color:var(--outline)}
+.ds1 .main h1{font-size:40px;font-weight:300}
+.ds1 .main h2{font-size:24px}
+.ds1 .card{background:var(--sc);border-radius:25px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.ds1 .card .head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.ds1 .card h3{font-size:17px}
+.ds1 .toc{padding:32px 0;font-size:12px;display:flex;flex-direction:column;gap:8px;position:relative}
+.ds1 .toc b{font-weight:500;color:var(--on-surface)}
+.ds1 .toc a{color:var(--on-surface-variant);border-left:2px solid var(--sc-high);padding-left:12px}
+.ds1 .toc a.on{border-color:var(--primary);color:var(--primary)}
+@container site (max-width:640px){
+  .ds1 .top{padding:0 16px;height:56px}
+  .ds1 .top nav,.ds1 .top .search,.ds1 .top .btn{display:none}
+  .ds1 .menu{display:inline-flex}
+  .ds1 .hero{padding:40px 16px 0}
+  .ds1 .hero h1{font-size:40px}
+  .ds1 .hero p{font-size:15px}
+  .ds1 .heroshot .float{display:none}
+  .ds1 .heroshot .hm{border-radius:17px 17px 0 0}
+  .ds1 .rows{padding:40px 16px;gap:40px}
+  .ds1 .row,.ds1 .row.flip{grid-template-columns:1fr;gap:16px}
+  .ds1 .row.flip .txt{order:0}
+  .ds1 .foot{flex-direction:column;gap:8px;padding:24px 16px}
+  .ds1 .doc{grid-template-columns:1fr;padding:0 16px;gap:0}
+  .ds1 .side,.ds1 .toc{display:none}
+  .ds1 .main{padding-top:16px}
+  .ds1 .main h1{font-size:32px}
+  .ds1 .card{padding:16px;border-radius:17px}
+}
+
+/* ---------- DS2: compact, docs first, top nav ---------- */
+.ds2 .top{display:flex;align-items:center;gap:16px;height:56px;padding:0 24px;background:var(--sc);border-bottom:1px solid var(--sc-high)}
+.ds2 .top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ds2 .top .search{height:32px;min-width:280px}
+.ds2 .top .schemes{height:32px}
+.ds2 .top .schemes button{width:22px;height:22px}
+.ds2 .tabsbar{display:flex;gap:2px;padding:0 24px;background:var(--sc);border-bottom:1px solid var(--sc-high);font-size:13px;font-weight:500;overflow:auto}
+.ds2 .tabsbar a{color:var(--on-surface-variant);padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap}
+.ds2 .tabsbar a.on{color:var(--primary);border-color:var(--primary)}
+.ds2 .wrap{max-width:1040px;margin:0 auto;padding:40px 24px 56px;display:flex;flex-direction:column;gap:32px}
+.ds2 .intro{display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:center}
+.ds2 .intro h1{font-size:40px;font-weight:300}
+.ds2 .intro p{color:var(--on-surface-variant);margin:12px 0 20px}
+.ds2 .intro .cta{display:flex;gap:8px}
+.ds2 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ds2 .tile{border:1px solid var(--sc-high);border-radius:17px;overflow:hidden;display:flex;flex-direction:column}
+.ds2 .tile .pic{height:150px;overflow:hidden;background:var(--sc)}
+.ds2 .tile .pic img{width:100%;object-fit:cover;object-position:top}
+.ds2 .tile div.t{padding:12px 16px 16px;font-size:13px}
+.ds2 .tile b{display:block;font-weight:500;font-size:15px}
+.ds2 .tile span{color:var(--on-surface-variant)}
+.ds2 .install{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ds2 .install h3{font-size:15px;margin-bottom:8px}
+.ds2 .doc{display:flex;flex-direction:column;gap:20px}
+.ds2 .doc h1{font-size:24px}
+.ds2 .optlist{border:1px solid var(--sc-high);border-radius:17px;overflow:hidden}
+.ds2 .opt{padding:14px 20px;border-bottom:1px solid var(--sc-high);display:grid;grid-template-columns:220px 1fr auto;gap:16px;font-size:13px;align-items:start}
+.ds2 .opt:last-child{border:0}
+.ds2 .opt.big{grid-template-columns:220px 1fr;background:var(--sc)}
+.ds2 .opt.big .body{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
+.ds2 .opt code.key{background:none;padding:0;color:var(--primary);font-weight:500}
+.ds2 .stage{border-radius:12px}
+@container site (max-width:640px){
+  .ds2 .top{padding:0 16px}
+  .ds2 .top .search{min-width:0;width:40px;padding:0 10px}
+  .ds2 .top .search span:not(.ms),.ds2 .top .search kbd{display:none}
+  .ds2 .tabsbar{padding:0 8px}
+  .ds2 .wrap{padding:24px 16px 40px;gap:24px}
+  .ds2 .intro{grid-template-columns:1fr;gap:20px}
+  .ds2 .intro h1{font-size:32px}
+  .ds2 .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .ds2 .tile .pic{height:90px}
+  .ds2 .tile div.t{padding:8px 10px 10px;font-size:12px}
+  .ds2 .tile b{font-size:13px}
+  .ds2 .install{grid-template-columns:1fr}
+  .ds2 .opt,.ds2 .opt.big{grid-template-columns:1fr;gap:6px;padding:12px 14px}
+  .ds2 .opt.big .body{grid-template-columns:1fr}
+}
+
+/* ---------- DS3: airy cards, the minimal design's look ---------- */
+.ds3{background:var(--sc-lowest)}
+.ds3 .l3{display:grid;grid-template-columns:72px 1fr}
+.ds3 .rail{background:var(--sc-lowest);display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 0}
+.ds3 .rail .logo i{width:32px;height:32px;border-radius:12px}
+.ds3 .rail .grp{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:1000px;background:var(--sc-high);margin-top:16px}
+.ds3 .rail .grp a{width:40px;height:40px;border-radius:1000px;display:grid;place-items:center;color:var(--on-surface-variant)}
+.ds3 .rail .grp a.on{background:var(--primary);color:var(--on-primary)}
+.ds3 .rail .lbl{font-size:10px;color:var(--outline);text-align:center;margin-top:-2px}
+.ds3 .rail .end{margin-top:auto;display:flex;flex-direction:column;gap:8px;align-items:center}
+.ds3 .rail .schemes{flex-direction:column;height:auto;padding:6px 0;width:40px}
+.ds3 .rail .schemes .ms{margin:2px 0}
+.ds3 .page{background:var(--surface);border-radius:25px 0 0 25px;padding:40px 48px 56px;display:flex;flex-direction:column;gap:24px;min-width:0}
+.ds3 .bar{display:flex;align-items:center;gap:16px}
+.ds3 .bar .search{margin-left:auto}
+.ds3 .hello{display:flex;flex-direction:column;gap:8px}
+.ds3 .hello h1{font-size:40px;font-weight:300}
+.ds3 .hello p{color:var(--on-surface-variant);max-width:620px}
+.ds3 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.ds3 .c{background:var(--sc);border-radius:25px;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;min-width:0}
+.ds3 .c h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.ds3 .c h3 .ms{color:var(--primary)}
+.ds3 .c p{font-size:13px;color:var(--on-surface-variant)}
+.ds3 .c .shot{border-radius:12px}
+.ds3 .c.w4{grid-column:span 4}.ds3 .c.w2{grid-column:span 2}.ds3 .c.w3{grid-column:span 3}.ds3 .c.w6{grid-column:span 6}
+.ds3 .c.acc{background:var(--primary-container);color:var(--on-primary-container)}
+.ds3 .c.acc p{color:var(--on-primary-container)}
+.ds3 .steps{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.ds3 .steps div{display:flex;gap:10px;align-items:center}
+.ds3 .steps i{font-style:normal;width:24px;height:24px;border-radius:1000px;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);font-size:12px;font-weight:500;flex:none}
+.ds3 .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ds3 .o{background:var(--sc);border-radius:17px;padding:14px 16px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.ds3 .o .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ds3 .o code.key{background:none;padding:0;color:var(--primary);font-weight:500;font-size:13px}
+.ds3 .o p{color:var(--on-surface-variant)}
+.ds3 .seg{display:flex;gap:4px;padding:4px;background:var(--sc-high);border-radius:1000px;width:max-content}
+.ds3 .seg a{padding:4px 14px;border-radius:1000px;font-size:12px;font-weight:500;color:var(--on-surface-variant)}
+.ds3 .seg a.on{background:var(--surface);color:var(--on-surface)}
+@container site (max-width:640px){
+  .ds3 .l3{grid-template-columns:1fr}
+  .ds3 .rail{order:2;flex-direction:row;padding:8px 12px;position:sticky;bottom:0;justify-content:center}
+  .ds3 .rail .logo,.ds3 .rail .end,.ds3 .rail .lbl{display:none}
+  .ds3 .rail .grp{flex-direction:row;margin:0}
+  .ds3 .page{border-radius:0 0 25px 25px;padding:20px 16px 32px;gap:16px}
+  .ds3 .bar .search{display:none}
+  .ds3 .hello h1{font-size:32px}
+  .ds3 .bento{grid-template-columns:1fr;gap:12px}
+  .ds3 .c.w4,.ds3 .c.w2,.ds3 .c.w3,.ds3 .c.w6{grid-column:auto}
+  .ds3 .c{padding:16px;border-radius:17px}
+  .ds3 .optgrid{grid-template-columns:1fr}
+  .ds3 .phonebar{display:flex !important}
+}
+.ds3 .phonebar{display:none;align-items:center;justify-content:space-between}
+
+/* ---------- DS3+: DS3 with DS1's showcase (picked, 2026-12-01) ---------- */
+.ds3 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:32px 0 0;border-radius:25px;background:radial-gradient(ellipse 70% 60% at 50% 0%,var(--primary-container),transparent 70%)}
+.ds3 .hero h1{font-size:64px;font-weight:300;letter-spacing:-.02em;max-width:860px}
+.ds3 .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--primary),var(--tertiary),var(--peach));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ds3 .hero p{font-size:15px;color:var(--on-surface-variant);max-width:620px}
+.ds3 .hero .cta{display:flex;gap:8px}
+.ds3 .heroshot{position:relative;width:860px;max-width:100%;margin-top:16px}
+.ds3 .heroshot .hm{border-radius:25px 25px 0 0;box-shadow:0 -8px 60px #0004}
+.ds3 .heroshot .float{position:absolute;width:260px;border-radius:17px;box-shadow:0 12px 40px #0005}
+.ds3 .heroshot .f1{left:-80px;top:100px}
+.ds3 .heroshot .f2{right:-70px;top:300px;width:290px}
+.ds3 .rows{display:flex;flex-direction:column;gap:16px}
+.ds3 .row{background:var(--sc);border-radius:25px;padding:24px;display:grid;grid-template-columns:1fr 1.4fr;gap:32px;align-items:center}
+.ds3 .row.flip{grid-template-columns:1.4fr 1fr}
+.ds3 .row.flip .txt{order:2}
+.ds3 .row h2{font-size:24px;margin:8px 0}
+.ds3 .row p{color:var(--on-surface-variant);font-size:13px}
+.ds3 .row .shot{border-radius:17px}
+.ds3 .row .btn{margin-top:16px;height:32px;padding:0 14px;font-size:12px}
+.ds3 .foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--outline)}
+@container site (max-width:640px){
+  .ds3 .hero{padding-top:8px}
+  .ds3 .hero h1{font-size:40px}
+  .ds3 .heroshot .float{display:none}
+  .ds3 .heroshot .hm{border-radius:17px 17px 0 0}
+  .ds3 .row,.ds3 .row.flip{grid-template-columns:1fr;gap:12px;padding:16px;border-radius:17px}
+  .ds3 .row.flip .txt{order:0}
+  .ds3 .foot{flex-direction:column;gap:4px}
+}
+/* ---------- DS4: DS1's navigation, DS3's content, one big picture at a time (built, round 2) ---------- */
+.ds4 .top{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px}
+.ds4 .top nav{display:flex;gap:4px;font-size:13px;font-weight:500;margin-left:16px}
+.ds4 .top nav a{color:var(--on-surface-variant);padding:8px 12px;border-radius:1000px}
+.ds4 .top nav a.on{color:var(--on-secondary-container);background:var(--secondary-container)}
+.ds4 .top .search{margin-left:auto}
+.ds4 .mk{width:28px;height:28px;border-radius:8px;background:var(--sc-high);display:grid;place-items:center;color:var(--primary);font-weight:700}
+.ds4 .doc{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:0 16px 16px 0}
+.ds4 .doc.wide{grid-template-columns:1fr;padding:0 16px 16px}
+.ds4 .side{display:flex;flex-direction:column;gap:2px;padding:8px 12px;font-size:13px}
+.ds4 .side h4{margin:12px 0 4px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--outline)}
+.ds4 .side a{padding:6px 12px;border-radius:1000px;color:var(--on-surface-variant)}
+.ds4 .side a.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.ds4 .pg{background:var(--surface);border-radius:25px;padding:32px 40px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.ds4 .pg h1{font-size:40px;font-weight:400}
+.ds4 .pg p{color:var(--on-surface-variant)}
+.ds4 .shot4{width:100%;border-radius:17px;display:block}
+.ds4 .moments{display:grid;grid-template-columns:1fr 240px;gap:16px;align-items:start}
+.ds4 .mlist{background:var(--sc);border-radius:25px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ds4 .mlist div{padding:8px 12px;border-radius:17px}
+.ds4 .mlist div.on{background:var(--secondary-container)}
+.ds4 .mlist small{display:block;font-size:12px;color:var(--on-surface-variant)}
+.ds4 .knobs{background:var(--sc);border-radius:25px;padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:13px}
+.ds4 .knobs pre{grid-column:1/-1;margin:0;padding:8px 12px;border-radius:12px;background:var(--surface);font-size:12px}
+@container site (max-width:640px){
+  .ds4 .top nav,.ds4 .side{display:none}
+  .ds4 .doc{grid-template-columns:1fr;padding:0 8px 8px}
+  .ds4 .pg{padding:20px 16px}
+  .ds4 .moments,.ds4 .knobs{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<!-- round 4 start -->
+<section class="r4" id="round4">
+<!-- Round 4 (147, you 2026-12-02: versioned docs accepted): the header's version picker VP1-VP3 beside
+     SW3 (Light · Dark · Auto, built), desktop 1280 px and phone 390 px, dark (Macchiato) and light (Latte),
+     and the banner on master and older versions. Self-contained: its own CSS (scoped .r4) and script.
+     The menus work: pick a version and the frame's banner follows. -->
+<style>
+.r4{--b-bg:#1e2030;--b-card:#24273a;--b-tx:#cad3f5;--b-tx2:#a5adcb;--b-tx3:#6e738d;--b-pri:#8aadf4;--b-line:#363a4f;font-family:Rubik,sans-serif;color:var(--b-tx);background:var(--b-bg)}
+.r4 *{box-sizing:border-box}
+.r4-board{width:1440px;padding:40px 80px 80px;display:flex;flex-direction:column;gap:32px}
+.r4-board>h1{margin:0;font-size:24px;font-weight:500}
+.r4 .lead{margin:0;color:var(--b-tx2);font-size:13px;line-height:1.6;max-width:1100px}
+.r4 .variant{display:flex;flex-direction:column;gap:20px;padding-top:24px;border-top:1px solid var(--b-line)}
+.r4 .variant>h2{margin:0;font-size:40px;font-weight:300}
+.r4 .variant>h2 b{font-weight:500;color:var(--b-pri)}
+.r4 .variant>h2 small{font-size:15px;color:var(--b-tx2)}
+.r4 .note{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.r4 .note div{background:var(--b-card);border-radius:17px;padding:16px;font-size:13px;line-height:1.55;color:var(--b-tx2)}
+.r4 .note b{display:block;color:var(--b-tx);font-weight:500;margin-bottom:4px}
+.r4 .cap{font-size:12px;color:var(--b-tx3);margin:0 0 8px}
+.r4 .row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.r4 .frame{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--b-line),0 12px 40px #0006}
+.r4 .frame.desk{width:1280px}
+.r4 .frame.phone{width:390px;border-radius:28px}
+
+/* the scheme roles (generated from the scheme files in the real site) */
+.r4f{--primary:#8aadf4;--on-primary:#181926;--primary-container:#424f72;--secondary-container:#414560;--on-secondary-container:#cad3f5;--surface:#24273a;--sc-lowest:#181926;--sc:#1e2030;--sc-high:#363a4f;--sc-highest:#494d64;--on-surface:#cad3f5;--on-surface-variant:#a5adcb;--outline:#6e738d;--outline-variant:#494d64;--shadow:#000;color-scheme:dark}
+.r4f[data-mode=light]{--primary:#1e66f5;--on-primary:#eff1f5;--primary-container:#bccdf8;--secondary-container:#d0d6fb;--on-secondary-container:#4c4f69;--surface:#eff1f5;--sc-lowest:#dce0e8;--sc:#e6e9ef;--sc-high:#ccd0da;--sc-highest:#bcc0cc;--on-surface:#4c4f69;--on-surface-variant:#5c5f77;--outline:#8c8fa1;--outline-variant:#bcc0cc;--shadow:#4c4f69;color-scheme:light}
+.r4f{position:relative;background:var(--sc-lowest);color:var(--on-surface);font-size:13px;line-height:1.5;padding-bottom:16px}
+.r4f .ms{font-family:'Material Symbols Rounded';font-size:20px;line-height:1;font-variation-settings:'FILL' 0;vertical-align:middle}
+.r4f .top{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px}
+.r4f .logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:500;position:relative}
+.r4f .logo i{width:24px;height:24px;border-radius:7px;background:var(--sc-high);display:grid;place-items:center;color:var(--primary);font-style:normal;font-weight:500}
+.r4f .parts{display:flex;gap:4px;margin-left:16px}
+.r4f .parts a{padding:8px 12px;border-radius:1000px;font-weight:500;color:var(--on-surface-variant)}
+.r4f .parts a.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.r4f .search{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;width:240px;padding:0 14px;border-radius:1000px;background:var(--sc-high);color:var(--on-surface-variant);position:relative}
+.r4f .search kbd{margin-left:auto;font:inherit;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--sc-highest)}
+.r4f .ib{width:40px;height:40px;border-radius:1000px;display:grid;place-items:center;color:var(--on-surface-variant);flex:none}
+.r4f .sw3{display:flex;height:36px;padding:3px;border-radius:1000px;background:var(--sc-high);flex:none}
+.r4f .sw3 span{display:flex;align-items:center;gap:4px;color:var(--on-surface-variant);font-size:12px;font-weight:500;padding:0 12px;border-radius:1000px}
+.r4f .sw3 span.on{background:var(--surface);color:var(--on-surface);box-shadow:0 1px 3px color-mix(in srgb,var(--shadow) 25%,transparent)}
+.r4f .sw3 .ms{display:none;font-size:18px}
+.r4f .menuic{display:none}
+.r4f .page{margin:0 16px;background:var(--surface);border-radius:25px;padding:32px 40px 40px;display:flex;flex-direction:column;gap:16px}
+.r4f h1{margin:0;font-size:40px;font-weight:300}
+.r4f .lede{margin:0;color:var(--on-surface-variant);max-width:640px}
+.r4f .pic{aspect-ratio:16/9;max-height:120px;border-radius:17px;background:var(--sc)}
+
+/* the banner */
+.r4f .ban{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:17px;background:var(--secondary-container);color:var(--on-secondary-container)}
+.r4f .ban .ms{font-size:20px}
+.r4f .ban a{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:1000px;background:var(--primary);color:var(--on-primary);font-weight:500;white-space:nowrap;cursor:pointer}
+.r4f .ban a .ms{font-size:16px}
+.r4f .ban[hidden]{display:none}
+
+/* the menu every variant opens */
+.r4f .vm{font-size:13px;font-weight:400;line-height:1.5;position:absolute;z-index:3;top:calc(100% + 6px);min-width:250px;padding:6px;border-radius:17px;background:var(--sc);box-shadow:0 12px 32px color-mix(in srgb,var(--shadow) 35%,transparent);display:none;flex-direction:column;gap:2px}
+.r4f .open>.vm{display:flex}
+.r4f .vm button{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
+.r4f .vm button:hover{background:var(--sc-high)}
+.r4f .vm button.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.r4f .vm button .ck{font-size:18px;visibility:hidden;margin-left:auto}
+.r4f .vm button.on .ck{visibility:visible}
+.r4f .vm small{font-size:11px;font-weight:400;color:var(--on-surface-variant)}
+.r4f .vm .tag{font-size:11px;font-weight:500;padding:1px 8px;border-radius:1000px;background:var(--primary-container);color:var(--on-surface)}
+.r4f .vm hr{border:0;border-top:1px solid var(--outline-variant);margin:4px 6px}
+
+/* VP1: a compact pill between the search and Light · Dark · Auto */
+.r4f .vp1{position:relative;flex:none}
+.r4f .vp1>.pill{display:flex;align-items:center;gap:2px;height:36px;padding:0 8px 0 14px;border-radius:1000px;background:var(--sc-high);color:var(--on-surface);font-size:12px;font-weight:500;cursor:pointer}
+.r4f .vp1>.pill .ms{font-size:18px;color:var(--on-surface-variant)}
+.r4f .vp1 .vm{right:0}
+/* VP2: the version beside the name */
+.r4f .vp2{position:relative}
+.r4f .vp2>.pill{display:flex;align-items:center;gap:0;height:24px;padding:0 4px 0 9px;margin-left:2px;border-radius:1000px;background:var(--sc-high);color:var(--on-surface-variant);font-size:12px;font-weight:500;cursor:pointer}
+.r4f .vp2>.pill .ms{font-size:16px}
+.r4f .vp2 .vm{left:-32px}
+/* VP3: the version as the first part of the search field (search is per version) */
+.r4f .search.vp3{padding-left:4px;width:300px}
+.r4f .vp3>.pill{display:flex;align-items:center;gap:0;height:32px;padding:0 4px 0 12px;border-radius:1000px;background:var(--surface);color:var(--on-surface);font-size:12px;font-weight:500;cursor:pointer;flex:none}
+.r4f .vp3>.pill .ms{font-size:16px;color:var(--on-surface-variant)}
+.r4f .vp3 .vm{left:0}
+
+/* phones */
+.r4f.ph .top{flex-wrap:wrap;height:auto;padding:8px 12px 8px 16px;gap:6px;row-gap:8px}
+.r4f.ph .parts,.r4f.ph .src{display:none}
+.r4f.ph .search{order:5;flex:1 0 100%;width:auto;margin:0}
+.r4f.ph .search kbd{display:none}
+.r4f.ph .sw3{margin-left:auto}
+.r4f.ph .sw3 span{padding:0 6px}
+.r4f.ph .menuic{width:36px}
+.r4f.ph .sw3 span b{display:none}
+.r4f.ph .sw3 .ms{display:block}
+.r4f.ph .menuic{display:grid}
+.r4f.ph .vp1{margin-left:auto}
+.r4f.ph .vp1>.pill{padding:0 10px}
+.r4f.ph .vp1>.pill .ms{display:none}
+.r4f.ph .vp1+.sw3{margin-left:0}
+.r4f.ph .vp1 .vm{right:-90px}
+.r4f.ph .vm{min-width:230px}
+.r4f.ph .page{margin:0 8px;padding:20px 16px 24px}
+.r4f.ph h1{font-size:24px;font-weight:500}
+.r4f.ph .ban{flex-wrap:wrap;align-items:flex-start}
+.r4f.ph .ban>span:not(.ms){flex:1 1 0;min-width:0}
+.r4f.ph .ban a{margin-left:30px}
+</style>
+<div class="r4-board">
+  <h1>Docs site round 4 (147): the version picker VP1 to VP3, and the banner</h1>
+  <p class="lead">Versioned docs: <code>/</code> the latest release, <code>/master/</code> unreleased, <code>/v0.7/</code>, <code>/v0.6/</code>… one per minor. Three places for the version in the header, each beside the built Light · Dark · Auto: desktop 1280 px and phone 390 px, dark and light, one frame of each with the menu open. Pick a version in any frame: the label changes and the banner appears on master and older versions (it reads the latest from <code>versions.json</code>, so frozen old versions get it too). Switching keeps the page when it exists in that version, else opens its start page.</p>
+  <div id="r4-vp"></div>
+  <section class="variant"><h2><b>Banner</b> on master and older versions</h2>
+    <div class="note"><div><b>What it is</b>One line on the page surface's top, in the secondary container colour with an info icon, and a filled "Latest: v0.7" button that opens the same page in the latest (else its start).</div><div><b>Text</b>"You're reading the docs for master (unreleased)." · "You're reading the docs for an older version (v0.6)." Nothing on the latest.</div><div><b>Flaws</b>Needs JS (it reads versions.json at runtime); without it, no banner and the version only shows in the picker. Not dismissible: it stays as long as you read an old version.</div></div>
+    <div id="r4-ban"></div>
+  </section>
+</div>
+<script>
+(() => {
+const R = document.getElementById('round4');
+const V = [['master', 'master', 'unreleased, daily'], ['v0.7', 'v0.7', 'latest'], ['v0.6', 'v0.6', ''], ['v0.5', 'v0.5', ''], ['v0.4', 'v0.4', ''], ['v0.3', 'v0.3', '']];
+const menu = (cur) => `<div class="vm">${V.map(([id, l, s], i) => `${i === 1 ? '<hr>' : ''}<button data-v="${id}" class="${id === cur ? 'on' : ''}">${l}${s === 'latest' ? ' <span class="tag">latest</span>' : s ? ` <small>${s}</small>` : ''}<span class="ms ck">check</span></button>`).join('')}</div>`;
+const pill = (cur) => `<span class="pill">${cur}<span class="ms">expand_more</span></span>`;
+const sw3 = () => `<div class="sw3"><span><span class="ms">light_mode</span><b>Light</b></span><span><span class="ms">dark_mode</span><b>Dark</b></span><span class="on"><span class="ms">contrast</span><b>Auto</b></span></div>`;
+const parts = () => `<nav class="parts">${['Overview', 'Get started', 'Configure', 'Apps', 'Reference'].map((p) => `<a class="${p === 'Configure' ? 'on' : ''}">${p}</a>`).join('')}</nav>`;
+const tail = () => `${sw3()}<span class="ib src"><span class="ms">code</span></span><span class="ib menuic"><span class="ms">menu</span></span>`;
+const HDR = {
+  vp1: (cur, open) => `<header class="top"><span class="logo"><i>S</i>Spectra</span>${parts()}<div class="search"><span class="ms">search</span>Search the docs<kbd>/</kbd></div><div class="vp1 vpk${open ? ' open' : ''}">${pill(cur)}${menu(cur)}</div>${tail()}</header>`,
+  vp2: (cur, open) => `<header class="top"><span class="logo"><i>S</i>Spectra<span class="vp2 vpk${open ? ' open' : ''}">${pill(cur)}${menu(cur)}</span></span>${parts()}<div class="search"><span class="ms">search</span>Search the docs<kbd>/</kbd></div>${tail()}</header>`,
+  vp3: (cur, open) => `<header class="top"><span class="logo"><i>S</i>Spectra</span>${parts()}<div class="search vp3 vpk${open ? ' open' : ''}">${pill(cur)}${menu(cur)}<span class="ms">search</span>Search ${cur}<kbd>/</kbd></div>${tail()}</header>`,
+};
+const banner = (cur) => {
+  if (cur === 'v0.7') return '<div class="ban" hidden></div>';
+  const t = cur === 'master' ? "You're reading the docs for master (unreleased)." : `You're reading the docs for an older version (${cur}).`;
+  return `<div class="ban"><span class="ms">info</span><span>${t}</span><a data-v="v0.7">Latest: v0.7<span class="ms">arrow_forward</span></a></div>`;
+};
+const page = (cur) => `<main class="page">${banner(cur)}<h1>Lock screen</h1><p class="lede">The session lock: a big clock, the date and the password field, with your day on cards beside them.</p><div class="pic"></div></main>`;
+const frame = (vp, mode, ph, cur, open) => `<div class="r4f${ph ? ' ph' : ''}" data-mode="${mode}" data-vp="${vp}" style="${open ? `min-height:${ph ? 520 : 420}px` : ''}">${HDR[vp](cur, open)}${page(cur)}</div>`;
+const VPS = [
+  ['VP1', 'A compact pill', 'vp1', false,
+    ['What it is', 'A pill "v0.7 ▾" between the search and Light · Dark · Auto; its menu lists master (unreleased, rebuilt daily), the releases newest first, the latest tagged, a tick on the one you read.'],
+    ['Why', 'Where most docs sites put it (MkDocs Material, Read the Docs): a control among the header\'s controls, same height and shape as SW3.'],
+    ['Flaws', 'A fourth control on the right of a header that already has the search, SW3 and the source link; on a phone it only fits beside the icons of SW3 and the menu without its arrow.']],
+  ['VP2', 'Beside the name', 'vp2', true,
+    ['What it is', '"Spectra v0.7 ▾": a small pill right after the name in the logo area; the same menu drops from it.'],
+    ['Why', 'Reads as what you are looking at (Spectra, v0.7), not as a setting; nothing new on the crowded right; on a phone the first row has room beside the name, so it stays visible there.'],
+    ['Flaws', 'Small (24 px high) and next to the logo link, so a mis-tap goes home; people looking for "versions" scan the right side first.']],
+  ['VP3', 'Inside the search field', 'vp3', false,
+    ['What it is', 'The search field starts with a "v0.7 ▾" segment and says "Search v0.7"; the menu drops from the segment.'],
+    ['Why', 'Search is per version, so the field says which docs it searches; no extra control in the header; on a phone it sits in the full-width search row.'],
+    ['Flaws', 'Hides the version in a control people use for something else; the search field gets wider (300 px) and harder to read at a glance; a click on the segment must not focus the search.']],
+];
+document.getElementById('r4-vp').innerHTML = VPS.map(([id, name, vp, rec, ...notes]) => `<section class="variant"><h2><b>${id}</b> ${name}${rec ? ' <small>(recommended)</small>' : ''}</h2><div class="note">${notes.map(([h, t]) => `<div><b>${h}</b>${t}</div>`).join('')}</div>
+  <p class="cap">Desktop 1280 px, dark, the menu open</p><div class="frame desk">${frame(vp, 'dark', false, 'v0.7', true)}</div>
+  <p class="cap">Desktop 1280 px, light, reading v0.6 (an older version)</p><div class="frame desk">${frame(vp, 'light', false, 'v0.6', false)}</div>
+  <div class="row"><div><p class="cap">Phone 390 px, dark, the menu open</p><div class="frame phone">${frame(vp, 'dark', true, 'v0.7', true)}</div></div><div><p class="cap">Phone 390 px, light, reading master</p><div class="frame phone">${frame(vp, 'light', true, 'master', false)}</div></div></div></section>`).join('');
+document.getElementById('r4-ban').innerHTML = `<p class="cap">Desktop 1280 px, dark, master (with VP2)</p><div class="frame desk">${frame('vp2', 'dark', false, 'master', false)}</div>
+  <div class="row"><div><p class="cap">Phone 390 px, dark, an older version</p><div class="frame phone">${frame('vp2', 'dark', true, 'v0.6', false)}</div></div><div><p class="cap">Phone 390 px, light, master</p><div class="frame phone">${frame('vp2', 'light', true, 'master', false)}</div></div></div>`;
+R.addEventListener('click', (e) => {
+  const f = e.target.closest('.r4f');
+  if (!f) return;
+  const pick = e.target.closest('[data-v]');
+  if (pick) {
+    const cur = pick.dataset.v, ph = f.classList.contains('ph');
+    f.outerHTML = frame(f.dataset.vp, f.dataset.mode, ph, cur, false).replace('style=""', `style="${f.getAttribute('style') || ''}"`);
+    return;
+  }
+  const k = e.target.closest('.vpk>.pill');
+  if (k) k.parentNode.classList.toggle('open');
+});
+})();
+</script>
+</section>
+<!-- round 4 end -->
+<!-- round 3 start -->
+<section class="r3" id="round3">
+<!-- Round 3 (147, you 2026-12-02): how a page shows its settings (SP1-SP3, on the lock and notifications pages)
+     and the header's scheme switch (SW1-SW3). Real scale (desktop 1280 px, phone 390 px), dark and light,
+     Spectra's roles (Macchiato / Latte). The settings are the real schema's (lock, notifications) as the
+     site built them; pictures are the site's real renders. Self-contained: its own CSS (scoped .r3) and script. -->
+<style>
+.r3{--b-bg:#1e2030;--b-card:#24273a;--b-tx:#cad3f5;--b-tx2:#a5adcb;--b-tx3:#6e738d;--b-pri:#8aadf4;--b-line:#363a4f;font-family:Rubik,sans-serif;color:var(--b-tx);background:var(--b-bg)}
+.r3 *{box-sizing:border-box}
+.r3-board{width:1440px;padding:40px 80px 80px;display:flex;flex-direction:column;gap:32px}
+.r3-board>h1{margin:0;font-size:24px;font-weight:500}
+.r3 .lead{margin:0;color:var(--b-tx2);font-size:13px;line-height:1.6;max-width:1100px}
+.r3 .ctl{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--b-tx2)}
+.r3 .ctl button{font:inherit;font-weight:500;border:0;border-radius:1000px;height:32px;padding:0 16px;background:var(--b-line);color:var(--b-tx);cursor:pointer}
+.r3 .variant{display:flex;flex-direction:column;gap:20px;padding-top:24px;border-top:1px solid var(--b-line)}
+.r3 .variant>h2{margin:0;font-size:40px;font-weight:300}
+.r3 .variant>h2 b{font-weight:500;color:var(--b-pri)}
+.r3 .note{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.r3 .note div{background:var(--b-card);border-radius:17px;padding:16px;font-size:13px;line-height:1.55;color:var(--b-tx2)}
+.r3 .note b{display:block;color:var(--b-tx);font-weight:500;margin-bottom:4px}
+.r3 .cap{font-size:12px;color:var(--b-tx3);margin:0 0 8px}
+.r3 .row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.r3 .frame{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--b-line),0 12px 40px #0006}
+.r3 .frame.desk{width:1280px}
+.r3 .frame.phone{width:390px;border-radius:28px}
+
+/* the scheme roles (generated from the scheme files in the real site) */
+.r3f{--primary:#8aadf4;--on-primary:#181926;--primary-container:#424f72;--secondary-container:#414560;--on-secondary-container:#cad3f5;--tertiary:#c6a0f6;--surface:#24273a;--sc-lowest:#181926;--sc:#1e2030;--sc-high:#363a4f;--sc-highest:#494d64;--on-surface:#cad3f5;--on-surface-variant:#a5adcb;--outline:#6e738d;--outline-variant:#494d64;--yellow:#eed49f;--sky:#91d7e3;--green:#a6da95;--peach:#f5a97f;color-scheme:dark}
+.r3f[data-mode=light]{--primary:#1e66f5;--on-primary:#eff1f5;--primary-container:#bccdf8;--secondary-container:#d0d6fb;--on-secondary-container:#4c4f69;--tertiary:#8839ef;--surface:#eff1f5;--sc-lowest:#dce0e8;--sc:#e6e9ef;--sc-high:#ccd0da;--sc-highest:#bcc0cc;--on-surface:#4c4f69;--on-surface-variant:#5c5f77;--outline:#8c8fa1;--outline-variant:#bcc0cc;--yellow:#df8e1d;--sky:#04a5e5;--green:#40a02b;--peach:#fe640b;color-scheme:light}
+.r3f{background:var(--sc-lowest);color:var(--on-surface);font-size:13px;line-height:1.5}
+.r3f[data-mode=dark] .l,.r3f[data-mode=light] .d{display:none}
+.r3f .ms{font-family:'Material Symbols Rounded';font-size:20px;line-height:1;font-variation-settings:'FILL' 0;vertical-align:middle}
+.r3f code,.r3f pre{font-family:'JetBrains Mono',monospace;font-size:12px}
+.r3f code{background:var(--sc-high);border-radius:6px;padding:1px 6px}
+.r3f pre{margin:0;background:var(--sc-lowest);border-radius:12px;padding:10px 14px;white-space:pre-wrap;word-break:break-word}
+.r3f pre code{background:none;padding:0}
+.r3f .muted{color:var(--on-surface-variant)}
+.r3f .top{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px}
+.r3f .logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:500}
+.r3f .logo i{width:24px;height:24px;border-radius:7px;background:var(--sc-high);display:grid;place-items:center;color:var(--primary);font-style:normal;font-weight:500}
+.r3f .parts{display:flex;gap:4px;margin-left:16px}
+.r3f .parts a{padding:8px 12px;border-radius:1000px;font-weight:500;color:var(--on-surface-variant)}
+.r3f .parts a.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.r3f .search{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;width:240px;padding:0 14px;border-radius:1000px;background:var(--sc-high);color:var(--on-surface-variant)}
+.r3f .ib{width:40px;height:40px;border-radius:1000px;display:grid;place-items:center;color:var(--on-surface-variant);border:0;background:none;cursor:pointer}
+.r3f .ib:hover{background:var(--sc-high)}
+.r3f .body{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;padding-right:16px}
+.r3f .side{padding:16px 12px 24px 16px;display:flex;flex-direction:column;gap:2px}
+.r3f .side h5{margin:8px 0 2px 12px;font-size:11px;font-weight:400;color:var(--on-surface-variant)}
+.r3f .side a{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:1000px;color:var(--on-surface-variant)}
+.r3f .side a .ms{font-size:18px}
+.r3f .side a.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.r3f .page{background:var(--surface);border-radius:25px;padding:40px 48px 56px;display:flex;flex-direction:column;gap:24px;margin-bottom:16px;min-width:0}
+.r3f h1{margin:0;font-size:40px;font-weight:300}
+.r3f h2{margin:8px 0 0;font-size:17px;font-weight:500}
+.r3f h3{margin:0;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.r3f h3 .ms{color:var(--primary)}
+.r3f .lede{margin:0;color:var(--on-surface-variant);max-width:680px}
+.r3f .pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:1000px;background:var(--sc-high);font-size:11px;font-weight:500;color:var(--on-surface-variant);white-space:nowrap}
+.r3f .pic{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:17px;background:var(--sc)}
+.r3f .chips{display:flex;flex-wrap:wrap;gap:6px}
+.r3f .chip{height:32px;padding:0 14px;border-radius:1000px;border:0;background:var(--sc-high);color:var(--on-surface);font:inherit;font-weight:500;cursor:pointer}
+.r3f .chip.on{background:var(--primary);color:var(--on-primary)}
+.r3f .chip small{font-weight:400;opacity:.75;margin-left:4px}
+.r3f .card{background:var(--sc);border-radius:25px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.r3f .tabs{display:flex;gap:6px}
+.r3f .tabs button{height:28px;padding:0 12px;border-radius:1000px;border:0;background:var(--sc-high);color:var(--on-surface);font:inherit;font-size:12px;cursor:pointer}
+.r3f .tabs button.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.r3f .copy{position:relative}
+.r3f .copy .ib{position:absolute;top:2px;right:2px;width:32px;height:32px}
+.r3f .copy .ib .ms{font-size:16px}
+.r3f details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:500}
+.r3f details>summary::-webkit-details-marker{display:none}
+.r3f details>summary .ms{transition:transform .15s}
+.r3f details[open]>summary .chev{transform:rotate(90deg)}
+.r3f .find{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:1000px;background:var(--sc-high);color:var(--on-surface-variant)}
+.r3f .find input{flex:1;border:0;background:none;color:var(--on-surface);font:inherit;outline:none}
+.r3f .klist{display:flex;flex-direction:column}
+.r3f .klist .grp{margin:14px 0 4px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--outline)}
+.r3f .k{border-radius:12px}
+.r3f .k>summary{display:grid;grid-template-columns:200px 120px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:7px 10px;border-radius:12px;font-weight:400}
+.r3f .k>summary:hover{background:var(--sc-high)}
+.r3f .k>summary .key{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--primary)}
+.r3f .k>summary .def{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--on-surface-variant);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3f .k>summary .one{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-surface-variant)}
+.r3f .k>summary .chev{font-size:18px;color:var(--outline)}
+.r3f .k[open]{background:var(--sc)}
+.r3f .k .more{padding:4px 10px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.r3f .tasks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.r3f .task .set{display:flex;flex-direction:column;gap:6px}
+.r3f .task .set div{display:flex;gap:8px;align-items:baseline}
+.r3f .task .set code{flex:none}
+.r3f .task .set span{color:var(--on-surface-variant)}
+.r3f .sp2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.r3f .knob{display:flex;flex-direction:column;gap:6px}
+.r3f .knob .name{font-weight:500;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.r3f .knob .nopic{font-size:11px;color:var(--outline);font-weight:400}
+.r3f .short{display:flex;flex-direction:column;gap:2px}
+.r3f .short div{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--outline-variant)}
+.r3f .short code{flex:none}
+.r3f .short span{color:var(--on-surface-variant);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* phone */
+.r3f.ph .top{height:auto;flex-wrap:wrap;padding:8px 16px;row-gap:8px}
+.r3f .menuic{display:none}
+.r3f.ph .menuic{display:grid}
+.r3f.ph .parts,.r3f.ph .side{display:none}
+.r3f.ph .search{order:5;flex:1 0 100%;width:auto;margin:0}
+.r3f.ph .body{grid-template-columns:1fr;padding:0 8px}
+.r3f.ph .page{padding:20px 16px 32px;border-radius:17px;gap:16px}
+.r3f.ph h1{font-size:24px}
+.r3f.ph .tasks,.r3f.ph .sp2{grid-template-columns:1fr}
+.r3f.ph .k>summary{grid-template-columns:minmax(0,1fr) 20px;row-gap:0}
+.r3f.ph .k>summary .def,.r3f.ph .k>summary .one{grid-column:1}
+.r3f.ph .k>summary .chev{grid-row:1;grid-column:2}
+/* the scheme switches */
+.r3f .sw1{position:relative}
+.r3f .sw1 .dot{position:absolute;right:7px;bottom:7px;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--sc-lowest)}
+.r3f .sw2{position:relative}
+.r3f .sw2>button{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 12px;border-radius:1000px;border:0;background:var(--sc-high);color:var(--on-surface);font:inherit;font-weight:500;cursor:pointer}
+.r3f .sw2 .dots{display:flex}
+.r3f .sw2 .dots i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px var(--sc-high)}
+.r3f .sw2 .dots i+i{margin-left:-5px}
+.r3f .sw2 .menu{position:absolute;right:0;top:46px;z-index:2;min-width:230px;padding:6px;border-radius:17px;background:var(--sc);box-shadow:0 12px 32px #0005;display:none;flex-direction:column;gap:2px}
+.r3f .sw2.open .menu{display:flex}
+.r3f .sw2 .menu button{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
+.r3f .sw2 .menu button.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.r3f .sw2 .menu small{margin-left:auto;color:var(--on-surface-variant);font-size:11px}
+.r3f .sw2 .menu hr{border:0;border-top:1px solid var(--outline-variant);margin:4px 6px}
+.r3f .sw3{display:flex;height:36px;padding:3px;border-radius:1000px;background:var(--sc-high)}
+.r3f .sw3 button{border:0;background:none;color:var(--on-surface-variant);font:inherit;font-size:12px;font-weight:500;padding:0 12px;border-radius:1000px;cursor:pointer}
+.r3f .sw3 button.on{background:var(--surface);color:var(--on-surface);box-shadow:0 1px 3px #0003}
+.r3f.ph .sw3 button{padding:0 9px}
+.r3 .swrow{display:flex;flex-direction:column;gap:12px}
+.r3 .swrow .frame.desk .r3f{height:330px}
+</style>
+<div class="r3-board">
+  <h1>Docs site round 3 (147): settings SP1 to SP3, the scheme switch SW1 to SW3</h1>
+  <p class="lead">Your feedback: the big sections of settings on every page are overwhelming, and the header's scheme switch (palette icon, two half circles, an auto icon) looks bad. Below: three ways to present a page's settings, each on the lock screen and the notifications page (desktop 1280 px, phone 390 px), with the real settings from the schema; then three header switches at real scale, dark and light. Click around: chips, tabs, search, the rows and the switches work. The pictures above the settings stay as built in round 4 (one part, one picture).</p>
+  <div class="ctl">All frames: <button data-r3all="dark">Dark (Macchiato)</button><button data-r3all="light">Light (Latte)</button></div>
+  <div id="r3-sp"></div>
+  <div id="r3-sw"></div>
+</div>
+<script>
+(() => {
+const A = window.R3_ASSETS || 'assets/docs-site/';
+const DATA = {"lock":[{"k":"animation","t":"bool","d":"true","doc":"Animate lock and unlock.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.animation"},{"k":"animation_look","t":"enum","d":"\"blur\"","doc":"blur (the desktop blurs into the lock, default) or push (it shrinks back, the lock slides up).","v":["blur","push"],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.animation_look"},{"k":"at_start","t":"bool","d":"false","doc":"Lock once at session start.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.at_start"},{"k":"background","t":"string","d":"\"wallpaper\"","doc":"wallpaper (that monitor's wallpaper, blurred), color, or an absolute image path.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.background"},{"k":"before_sleep","t":"bool","d":"true","doc":"Lock before the machine sleeps (holds a logind delay inhibitor).","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.before_sleep"},{"k":"blur","t":"int","d":"32","doc":"Blur radius of the background picture, 0-64 (0 = none).","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.blur"},{"k":"color","t":"string","d":"\"#000000\"","doc":"The background colour with background = \"color\", opaque #RRGGBB.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.color"},{"k":"debug","t":"bool","d":"false","doc":"Write a timing log, lock-debug.log in the state dir.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.debug"},{"k":"enable","t":"bool","d":"true","doc":"Lock on request (CLI, shortcut, idle, sleep); off: requests are ignored and no sleep inhibitor is held.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.enable"},{"k":"entries","t":"list of string","d":"[\"clock\", \"date\", \"password\"]","doc":"What the lockscreen shows, in order: clock, date, password, weather, calendar, media, notifications, battery; unknown ones are left out.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.entries"},{"k":"input","t":"string","d":"\"main\"","doc":"Where the password field goes: main (default), focused, all, or a monitor spec (role, port, desc:).","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.input"},{"k":"layout","t":"enum","d":"\"split\"","doc":"split (clock and field left, cards on the right edge), the only layout.","v":["split"],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.layout"},{"k":"lock_from","t":"enum","d":"\"desktop\"","doc":"What the lock fades in from and the unlock fades out to.","v":["black","desktop"],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.lock_from"},{"k":"monitors","t":"list of tables","d":"","doc":"[[lock.monitors]]: per-monitor overrides; the first whose match fits a monitor applies.","v":[],"h":"[lock]","kind":"group","nix":"programs.spectra.shell.settings.lock.monitors"},{"k":"on_lock","t":"list of list of string","d":"[]","doc":"Commands (argv lists) run in order once locked, each capped at 10 s.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.on_lock"},{"k":"on_unlock","t":"list of list of string","d":"[]","doc":"Commands (argv lists) run in order once unlocked, each capped at 10 s.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.on_unlock"},{"k":"pam_dir","t":"string","d":"unset","doc":"Folder with the PAM file (absolute path); unset: the one shipped with the shell.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.pam_dir"},{"k":"privacy","t":"table","d":"{}","doc":"Privacy per entry, merged over the defaults.","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.privacy"},{"k":"sleep_wait_ms","t":"int","d":"2000","doc":"How long sleep waits for the lock, in ms (0-4500, default 2000).","v":[],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.sleep_wait_ms"},{"k":"unlock_to","t":"enum","d":"\"desktop\"","doc":"What the lock fades in from and the unlock fades out to.","v":["black","desktop"],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.unlock_to"},{"k":"widgets","t":"enum","d":"\"cards\"","doc":"How entries are drawn: cards (default) or chips.","v":["cards","chips"],"h":"[lock]","kind":"setting","nix":"programs.spectra.shell.settings.lock.widgets"}],"notifications":[{"k":"default_timeout_ms","t":"int","d":"5000","doc":"How long a popup stays, in ms, when the app sets no timeout (critical ones stay).","v":[],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.default_timeout_ms"},{"k":"enable","t":"bool","d":"false","doc":"Run the notification server (off by default; stop Caelestia first).","v":[],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.enable"},{"k":"focus","t":"enum","d":"\"switch\"","doc":"How a click brings the app's window.","v":["switch","bring","none"],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.focus"},{"k":"history","t":"","d":"","doc":"[notifications.history]: the panel's look and place.","v":[],"h":"[notifications]","kind":"group","nix":"programs.spectra.shell.settings.notifications.history"},{"k":"history.keep_clicked","t":"bool","d":"false","doc":"Keep a clicked (activated) notification in history (default: removed).","v":[],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.history.keep_clicked"},{"k":"history.keep_dismissed","t":"bool","d":"false","doc":"Keep a popup closed with × in history (default: removed).","v":[],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.history.keep_dismissed"},{"k":"history.look","t":"enum","d":"\"stacks\"","doc":"How the notification history panel lays out its entries: one big card per app stacked, fanned out on a click (default), Caelestia's picture-led app groups in a dark well, one card per app that opens on a click, a timeline with search, app filter chips with critical entries pinned.","v":["stacks","caelestia","cards","timeline","filters"],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.history.look"},{"k":"history.no_split","t":"list of string","d":"[]","doc":"Desktop ids never split per image (wins over both).","v":[],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.history.no_split"},{"k":"history.place","t":"enum","d":"\"drawer\"","doc":"Where the history panel sits: a drawer joined to the right screen edge (default), or a card floating off it.","v":["drawer","float"],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.history.place"},{"k":"history.split_by_image","t":"list of string","d":"[]","doc":"Desktop ids whose notifications the history splits per image (one group per website), on top of the apps whose desktop file has Category WebBrowser.","v":[],"h":"[notifications]","kind":"setting","nix":"programs.spectra.shell.settings.notifications.history.split_by_image"},{"k":"rules","t":"list of tables","d":"","doc":"[[notifications.rules]]: per-app rules; the first whose keys all match decides.","v":[],"h":"[notifications]","kind":"group","nix":"programs.spectra.shell.settings.notifications.rules"}]};
+let uid = 0;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const pic = (n) => `<img class="pic d" src="${A}${n}-dark.webp" alt=""><img class="pic l" src="${A}${n}-light.webp" alt="">`;
+const one = (s) => { const m = s.match(/^(.+?\.)(\s|$)/); return m ? m[1] : s; };
+const byKey = (u) => Object.fromEntries(DATA[u].map((r) => [r.k, r]));
+const PAGES = {
+  lock: {title: 'Lock screen', icon: 'lock', file: 'config.toml', sec: 'lock',
+    lede: 'The session lock: a big clock, the date and the password field, with your day on cards beside them. It unlocks with your login password through PAM and can lock before the machine sleeps.',
+    parts: [{t: 'Locking', icon: 'animation', pic: 'scene-lock', vis: ['animation_look', 'lock_from', 'unlock_to', 'widgets'], pics: {animation_look: {blur: 'scene-lock', push: 'scene-lock'}}}],
+    groups: [['Locking', ['animation', 'animation_look', 'lock_from', 'unlock_to']], ['When it locks', ['enable', 'at_start', 'before_sleep', 'sleep_wait_ms']], ['What it shows', ['entries', 'widgets', 'layout', 'input', 'privacy', 'monitors']], ['Background', ['background', 'blur', 'color']], ['Commands', ['on_lock', 'on_unlock']], ['Advanced', ['pam_dir', 'debug']]],
+    tasks: [['Change how locking looks', 'animation', ['animation_look', 'lock_from', 'unlock_to']], ['Lock before sleep and at login', 'bedtime', ['before_sleep', 'at_start']], ['Choose what the lock shows', 'dashboard', ['entries', 'widgets']], ['Use a plain background', 'wallpaper', ['background', 'color']]],
+    set: {animation_look: '"push"', lock_from: '"black"', unlock_to: '"desktop"', before_sleep: 'true', at_start: 'true', entries: '["clock", "date", "password", "weather", "calendar"]', widgets: '"chips"', background: '"color"', color: '"#1e2030"'}},
+  notifications: {title: 'Notifications', icon: 'notifications', file: 'config.toml', sec: 'notifications',
+    lede: 'Spectra is the notification server: popups at the edge of the screen, a history you open from the bar, per-app rules and do not disturb.',
+    parts: [{t: 'History', icon: 'history', pic: 'scene-history', vis: ['history.look', 'history.place'], pics: {'history.look': {stacks: 'scene-history', timeline: 'scene-history-timeline'}}}],
+    groups: [['Popups', ['enable', 'default_timeout_ms', 'focus']], ['History', ['history', 'history.look', 'history.place', 'history.keep_clicked', 'history.keep_dismissed', 'history.split_by_image', 'history.no_split']], ['Rules', ['rules']]],
+    tasks: [['Turn notifications on', 'notifications_active', ['enable']], ['Change how the history looks', 'history', ['history.look', 'history.place']], ['Keep what you clicked or closed', 'inventory_2', ['history.keep_clicked', 'history.keep_dismissed']], ['Popups stay longer', 'timer', ['default_timeout_ms']]],
+    set: {enable: 'true', 'history.look': '"timeline"', 'history.place': '"float"', 'history.keep_clicked': 'true', 'history.keep_dismissed': 'true', default_timeout_ms: '8000'}},
+};
+const NAV = [['On your desktop', [['side_navigation', 'Bar'], ['search', 'Launcher'], ['lock', 'Lock screen'], ['notifications', 'Notifications'], ['album', 'Media'], ['partly_cloudy_day', 'Weather']]], ['Colours and wallpaper', [['wallpaper', 'Wallpaper'], ['palette', 'Theme and look']]]];
+// The header switches: the picked look of the frame comes from the switch itself.
+const SW = {
+  plain: () => `<button class="ib"><span class="ms">dark_mode</span></button>`,
+  sw1: () => `<button class="ib sw1" data-sw1 title="Dark (following the system): click for light"><span class="ms">dark_mode</span><span class="dot"></span></button>`,
+  sw2: (open) => `<div class="sw2${open ? ' open' : ''}" data-sw2><button><span class="dots"><i style="background:#24273a"></i><i style="background:#8aadf4"></i></span><span class="lbl">Macchiato</span><span class="ms" style="font-size:18px">expand_more</span></button><div class="menu"><button data-pick="dark" class="on"><span class="dots"><i style="background:#24273a"></i><i style="background:#8aadf4"></i></span>Macchiato<small>dark</small></button><button data-pick="light"><span class="dots"><i style="background:#eff1f5"></i><i style="background:#1e66f5"></i></span>Latte<small>light</small></button><hr><button data-pick="auto"><span class="ms" style="font-size:18px">contrast</span>Follow the system</button></div></div>`,
+  sw3: () => `<div class="sw3" data-sw3><button data-pick="light">Light</button><button data-pick="dark">Dark</button><button data-pick="auto" class="on">Auto</button></div>`,
+};
+const header = (sw = 'plain') => `<header class="top"><span class="logo"><i>S</i>Spectra</span><nav class="parts">${['Overview', 'Get started', 'Configure', 'Apps', 'Reference'].map((p) => `<a class="${p === 'Configure' ? 'on' : ''}">${p}</a>`).join('')}</nav><div class="search"><span class="ms">search</span>Search the docs</div>${SW[sw]()}<button class="ib"><span class="ms">code</span></button><button class="ib menuic"><span class="ms">menu</span></button></header>`;
+const side = (title) => `<aside class="side"><a><span class="ms">tune</span>All features</a>${NAV.map(([g, ls]) => `<h5>${g}</h5>${ls.map(([i, t]) => `<a class="${t === title ? 'on' : ''}"><span class="ms">${i}</span>${t}</a>`).join('')}`).join('')}</aside>`;
+const toml = (p, keys, vals) => {
+  const by = {};
+  keys.forEach((k) => { const sub = k.includes('.') ? k.split('.')[0] : ''; (by[sub] = by[sub] || []).push([k.split('.').pop(), vals[k]]); });
+  return Object.entries(by).map(([sub, kv]) => `[${p.sec}${sub ? '.' + sub : ''}]\n${kv.map(([k, v]) => `${k} = ${v}`).join('\n')}`).join('\n\n');
+};
+const nix = (p, keys, vals) => keys.map((k) => `programs.spectra.shell.settings.${p.sec}.${k} = ${String(vals[k]).replace(/", "/g, '" "').replace(/,\s*/g, ' ')};`).join('\n');
+const code = (p, keys, vals) => { const id = 'c' + uid++; return `<div class="codebox" data-id="${id}"><div class="tabs"><button class="on" data-tab="t">${p.file}</button><button data-tab="n">Nix</button></div><div class="copy"><pre data-pane="t"><code>${esc(keys.length ? toml(p, keys, vals) : "# nothing changed: the defaults apply")}</code></pre><pre data-pane="n" hidden><code>${esc(keys.length ? nix(p, keys, vals) : "# nothing changed: the defaults apply")}</code></pre><button class="ib" title="Copy"><span class="ms">content_copy</span></button></div></div>`; };
+const row = (r) => `<details class="k" data-q="${esc((r.k + ' ' + r.doc).toLowerCase())}"><summary><span class="key">${r.k}</span><span class="def">${esc(r.d || (r.kind === 'group' ? 'table' : ''))}</span><span class="one">${esc(one(r.doc))}</span><span class="ms chev">chevron_right</span></summary><div class="more"><span>${esc(r.doc)}</span><div class="chips">${r.t ? `<span class="pill">${r.t}</span>` : ''}${r.v.map((v) => `<span class="pill">${v}</span>`).join('')}</div><pre><code>${esc(r.h)} ${r.k.split('.').pop()} = ${esc(r.d || '…')}</code></pre></div></details>`;
+const klist = (u, p) => { const K = byKey(u); return `<div class="klist">${p.groups.map(([g, ks]) => `<div class="grp">${g}</div>${ks.filter((k) => K[k]).map((k) => row(K[k])).join('')}`).join('')}</div>`; };
+const finder = (n) => `<label class="find"><span class="ms">search</span><input placeholder="Find a setting (${n})" data-find></label>`;
+const partPic = (p) => `<h3><span class="ms">${p.parts[0].icon}</span>${p.parts[0].t}</h3>${pic(p.parts[0].pic)}`;
+
+// SP1: common tasks, everything else collapsed with a search.
+const sp1 = (u) => { const p = PAGES[u], K = byKey(u);
+  return `${partPic(p)}<h2>Common tasks</h2><div class="tasks">${p.tasks.map(([t, ic, ks]) => `<div class="card task"><h3><span class="ms">${ic}</span>${t}</h3><div class="set">${ks.map((k) => `<div><code>${k}</code><span>${esc(one(K[k].doc))}</span></div>`).join('')}</div>${code(p, ks, p.set)}</div>`).join('')}</div>
+  <details class="card all"><summary><span class="ms chev">chevron_right</span>All settings <span class="pill">${DATA[u].length}</span><span class="muted" style="font-weight:400;margin-left:auto">the full list, searchable; defaults as config.toml and Nix at its end</span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">${finder(DATA[u].length)}${klist(u, p)}</div></details>`; };
+
+// SP2: the picture is the settings UI; the config block collects every changed value.
+const sp2 = (u) => { const p = PAGES[u], K = byKey(u), part = p.parts[0], id = 'sp2' + uid++;
+  const knobs = part.vis.map((k) => `<div class="knob"><span class="name">${k.split('.').pop().replace(/_/g, ' ')}${part.pics[k] ? '' : '<span class="nopic">no picture, sets the line only</span>'}</span><div class="chips">${K[k].v.map((v) => `<button class="chip${JSON.stringify(v) === K[k].d ? ' on' : ''}" data-k="${k}" data-v="${v}">${v}${JSON.stringify(v) === K[k].d ? '<small>default</small>' : ''}</button>`).join('')}</div></div>`).join('');
+  const rest = DATA[u].filter((r) => !part.vis.includes(r.k));
+  return `<h3><span class="ms">${part.icon}</span>${part.t}</h3><div class="sp2" data-sp2="${id}" data-u="${u}"><div class="stage">${pic(part.pic)}</div><div class="card">${knobs}<span class="muted">Your changes, to copy</span><div class="live">${code(p, [], {})}</div></div></div>
+  <details class="card"><summary><span class="ms chev">chevron_right</span>Other settings <span class="pill">${rest.length}</span><span class="muted" style="font-weight:400;margin-left:auto">no picture: one line each</span></summary><div class="short" style="margin-top:12px">${rest.map((r) => `<div><code>${r.k}</code><span>${esc(one(r.doc))}</span></div>`).join('')}</div></details>`; };
+
+// SP3: the picture as built, then one compact searchable list grouped by part.
+const sp3 = (u) => { const p = PAGES[u];
+  return `${partPic(p)}<h2>Settings</h2>${finder(DATA[u].length)}${klist(u, p)}`; };
+
+const page = (u, body, ph) => { const p = PAGES[u];
+  return `<div class="r3f${ph ? ' ph' : ''}" data-mode="dark">${header()}<div class="body">${side(p.title)}<main class="page"><h1>${p.title}</h1><p class="lede">${p.lede}</p><span class="muted" style="font-size:12px">Settings in <span class="pill">config.toml</span> <code>[${p.sec}]</code></span>${body}</main></div></div>`; };
+
+const SP = [
+  ['SP1', 'Common tasks', sp1, 'recommended',
+    ['What it is', 'Three or four task cards per page ("Change how locking looks", "Lock before sleep and at login"), each with the one to three settings it needs, their one-line description and a block to copy (config.toml or Nix). Everything else is in a closed "All settings" with a search; the full defaults at its end.'],
+    ['Why', 'Answers what people come for in one look; the long list is still there, one click away, never in the way. The picture of the part stays above, as built.'],
+    ['Flaws', 'The tasks are hand-written (a title and a list of keys per task, in each unit\'s docs folder): a little framing to maintain, but the keys are checked against the schema and the lines come from it. The example values in the blocks need picking per task.']],
+  ['SP2', 'The picture is the settings', sp2, '',
+    ['What it is', 'Beside each part\'s picture, every visual setting of that part as chips (not one at a time: they combine), and a block to copy that collects every changed value as you click. The settings without a picture are a short closed list, one line each.'],
+    ['Why', 'Playful and direct: set it up by looking, copy the result. The fewest words on the page.'],
+    ['Flaws', 'A picture shows one value of one setting, so combined chips can\'t all show (a chip with no picture only sets the line, marked). Non-visual settings (sleep, commands, PAM) get the least room, and those are often what people look for.']],
+  ['SP3', 'A compact list', sp3, '',
+    ['What it is', 'The part\'s picture as built, then one searchable list grouped by part: a line per setting (key, default, its first sentence); a click opens the full description, the values and the line to copy.'],
+    ['Why', 'All from the schema, nothing hand-written but the groups; a fifth of the height of the cards; search by key or word.'],
+    ['Flaws', 'Still every setting at once (just denser): it shows less but doesn\'t guide. The groups per part need a key per setting (in pictures.toml or a doc-comment tag).']],
+];
+document.getElementById('r3-sp').innerHTML = SP.map(([id, name, fn, rec, ...notes]) => `<section class="variant"><h2><b>${id}</b> ${name}${rec ? ' <span style="font-size:15px;color:var(--b-tx2)">(recommended)</span>' : ''}</h2><div class="note">${notes.map(([h, t]) => `<div><b>${h}</b>${t}</div>`).join('')}</div>
+  <p class="cap">Lock screen, desktop 1280 px</p><div class="frame desk">${page('lock', fn('lock'))}</div>
+  <p class="cap">Notifications, desktop 1280 px</p><div class="frame desk">${page('notifications', fn('notifications'))}</div>
+  <div class="row"><div><p class="cap">Lock screen, phone 390 px</p><div class="frame phone">${page('lock', fn('lock'), true)}</div></div><div><p class="cap">Notifications, phone 390 px, light</p><div class="frame phone">${page('notifications', fn('notifications'), true).replace('data-mode="dark"', 'data-mode="light"')}</div></div></div></section>`).join('');
+
+const SWV = [
+  ['SW1', 'One icon button', 'sw1', 'recommended', ['What it is', 'A single round icon button like the source link beside it: a moon in dark, a sun in light. Click toggles. Until you click it follows the system, shown by a small dot; a second option to go back to the system is a long press or right click (or none: clearing the site data).'], ['Why', 'The quietest: one glyph in the same style as the other header buttons, as most docs sites do. Two built-in schemes map exactly onto light and dark.'], ['Flaws', 'Can\'t list more schemes (the wallpaper schemes, Open) without becoming SW2; "back to the system" is hidden.']],
+  ['SW2', 'A scheme menu', 'sw2', '', ['What it is', 'A pill "Macchiato ▾" with the scheme\'s two colour dots; it opens a small menu of the schemes (dots, name, light or dark) and "Follow the system".'], ['Why', 'Names the scheme (Spectra\'s own idea: schemes, not just light/dark) and grows to the wallpaper schemes later.'], ['Flaws', 'The widest control in the header; a word where an icon would do while there are only two schemes. On a phone it shows only the dots.']],
+  ['SW3', 'Light · Dark · Auto', 'sw3', '', ['What it is', 'A segmented text control with the three choices always visible, the current one raised.'], ['Why', 'Nothing hidden, one click to any state, "Auto" is explicit.'], ['Flaws', 'Three words in a header that already has five section links and a search; tight on a phone. Doesn\'t name the scheme.']],
+];
+document.getElementById('r3-sw').innerHTML = SWV.map(([id, name, sw, rec, ...notes]) => `<section class="variant"><h2><b>${id}</b> ${name}${rec ? ' <span style="font-size:15px;color:var(--b-tx2)">(recommended)</span>' : ''}</h2><div class="note">${notes.map(([h, t]) => `<div><b>${h}</b>${t}</div>`).join('')}</div>
+  <div class="swrow">${['dark', 'light'].map((m) => `<p class="cap">Header, desktop 1280 px, ${m}${sw === 'sw2' ? ', menu open' : ''}</p><div class="frame desk"><div class="r3f" data-mode="${m}" style="height:${sw === 'sw2' ? 230 : 64}px">${header('plain').replace(SW.plain(), sw === 'sw2' ? SW.sw2(true) : SW[sw]())}</div></div>`).join('')}
+  <div class="row">${['dark', 'light'].map((m) => `<div><p class="cap">Phone 390 px, ${m}</p><div class="frame phone"><div class="r3f ph" data-mode="${m}">${header('plain').replace(SW.plain(), SW[sw]())}</div></div></div>`).join('')}</div></div></section>`).join('');
+document.querySelectorAll('#round3 .r3f').forEach((f) => { if (f.querySelector('[data-sw2]') && f.classList.contains('ph')) f.querySelector('.sw2 .lbl').remove(); });
+
+// Behaviour: tabs, copy, search, SP2's chips and block, the switches, the board buttons.
+const R = document.getElementById('round3');
+const DOTS = {dark: '<i style="background:#24273a"></i><i style="background:#8aadf4"></i>', light: '<i style="background:#eff1f5"></i><i style="background:#1e66f5"></i>'};
+const mode = (f, m) => { f.dataset.mode = m;
+  const i = f.querySelector('[data-sw1] .ms'); if (i) i.textContent = m === 'dark' ? 'dark_mode' : 'light_mode';
+  const s2 = f.querySelector('[data-sw2]');
+  if (s2) { s2.querySelector('.dots').innerHTML = DOTS[m]; const l = s2.querySelector('.lbl'); if (l) l.textContent = m === 'dark' ? 'Macchiato' : 'Latte'; s2.querySelectorAll('[data-pick]').forEach((b) => b.classList.toggle('on', b.dataset.pick === m)); }
+};
+R.querySelectorAll('.r3f').forEach((f) => mode(f, f.dataset.mode));
+R.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { const box = t.closest('.codebox'); box.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b === t)); box.querySelectorAll('[data-pane]').forEach((pn) => { pn.hidden = pn.dataset.pane !== t.dataset.tab; }); return; }
+  const c = e.target.closest('.chip[data-k]');
+  if (c) { const box = c.closest('[data-sp2]'), u = box.dataset.u, p = PAGES[u], part = p.parts[0], K = byKey(u);
+    c.parentNode.querySelectorAll('.chip').forEach((b) => b.classList.toggle('on', b === c));
+    const vals = {}, keys = [];
+    box.querySelectorAll('.chip.on').forEach((b) => { const v = JSON.stringify(b.dataset.v); if (v !== K[b.dataset.k].d) { keys.push(b.dataset.k); vals[b.dataset.k] = v; } });
+    box.querySelector('.live').innerHTML = keys.length ? code(p, keys, vals) : code(p, [], {});
+    const pk = part.pics[c.dataset.k]; if (pk && pk[c.dataset.v]) box.querySelector('.stage').innerHTML = pic(pk[c.dataset.v]);
+    return; }
+  if (e.target.closest('[data-sw1]')) { const f = e.target.closest('.r3f'); mode(f, f.dataset.mode === 'dark' ? 'light' : 'dark'); const d = f.querySelector('.sw1 .dot'); if (d) d.remove(); return; }
+  const s2 = e.target.closest('[data-sw2]');
+  if (s2) { const pk = e.target.closest('[data-pick]'); if (pk) { const f = s2.closest('.r3f'); const m = pk.dataset.pick === 'auto' ? 'dark' : pk.dataset.pick; mode(f, m); s2.querySelectorAll('[data-pick]').forEach((b) => b.classList.toggle('on', b === pk)); const l = s2.querySelector('.lbl'); if (l) l.textContent = pk.dataset.pick === 'auto' ? 'System' : (m === 'dark' ? 'Macchiato' : 'Latte'); s2.querySelector('.dots').innerHTML = m === 'dark' ? '<i style="background:#24273a"></i><i style="background:#8aadf4"></i>' : '<i style="background:#eff1f5"></i><i style="background:#1e66f5"></i>'; } else s2.classList.toggle('open'); return; }
+  const s3 = e.target.closest('[data-sw3] [data-pick]');
+  if (s3) { const f = s3.closest('.r3f'); mode(f, s3.dataset.pick === 'auto' ? 'dark' : s3.dataset.pick); s3.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === s3)); return; }
+  const all = e.target.closest('[data-r3all]');
+  if (all) R.querySelectorAll('.r3f').forEach((f) => mode(f, all.dataset.r3all));
+});
+R.addEventListener('input', (e) => {
+  if (!e.target.matches('[data-find]')) return;
+  const q = e.target.value.trim().toLowerCase(), list = e.target.closest('.page').querySelector('.klist');
+  list.querySelectorAll('.k').forEach((k) => { k.hidden = q && !k.dataset.q.includes(q); if (q && !k.hidden) k.open = false; });
+  list.querySelectorAll('.grp').forEach((g) => { let n = g.nextElementSibling, any = false; while (n && n.classList.contains('k')) { any = any || !n.hidden; n = n.nextElementSibling; } g.hidden = !any; });
+});
+})();
+</script>
+</section>
+
+<!-- round 3 end -->
+<div class="board">
+  <h1>Docs site: DS4 (built, round 2), DS3+ (first pick), DS1 to DS3 (147)</h1>
+  <p class="lead">Each variant: the Showcase (landing) page and the lock screen's Configure page, at real desktop (1280 px) and phone (390 px) width. Colours are Spectra's roles as CSS variables from the scheme files; every frame's header has the scheme switcher (Macchiato, Latte), the buttons here switch all frames. Pictures are real gallery renders (filled style). On the Configure page the value chips for <code style="background:var(--b-line)">lock.animation_look</code> (LM1 <b>blur</b>, LM3 <b>push</b>) swap the picture; the motion is a CSS stand-in for the later webm loop. The message state chips show the lockout message. Chips and code tabs are radio inputs and CSS; JS only switches schemes.</p>
+  <div class="ctl">All frames: <button data-all="macchiato">Macchiato (dark)</button><button data-all="latte">Latte (light)</button></div>
+  <div id="variants"></div>
+</div>
+<script>
+const A = 'assets/docs-site/';
+let uid = 0;
+const SCHEMES = {macchiato: ['#24273a', '#8aadf4'], latte: ['#eff1f5', '#1e66f5']};
+const NAV = ['Showcase', 'Get started', 'Configure', 'Apps', 'Reference'];
+const pic = (name, cls = 'shot', alt = '') => `<img class="${cls}" data-pic="${name}" alt="${alt || name}">`;
+const schemes = () => `<div class="schemes"><span class="ms">palette</span>${Object.entries(SCHEMES).map(([k, [a, b]]) =>
+  `<button data-s="${k}" title="${k}" style="--a:${a};--b:${b}"></button>`).join('')}</div>`;
+const search = (ph = 'Search the docs') => `<div class="search"><span class="ms">search</span><span>${ph}</span><kbd>/</kbd></div>`;
+const chips = (cls, opts) => {
+  const n = 'r' + (++uid);
+  return `<div class="chips">${opts.map(([v, label, small], i) =>
+    `<input type="radio" name="${n}" id="${n}${i}" class="${cls[i]}"${i === 0 ? ' checked' : ''}><label for="${n}${i}">${label}${small ? ` <small>${small}</small>` : ''}</label>`).join('')}</div>`;
+};
+
+// ---- content (in the real site: from the schema, the unit's docs/ folder and the gallery) ----
+const FEATURES = [
+  ['contrast', 'Context modes', 'A game on screen switches to gaming mode, a screen share to sharing mode: notifications hold, private things hide, the bar shows what is shared.', 'notifications'],
+  ['lock', 'Lock screen', 'Blur or push in, your calendar and weather on cards, lock before sleep. PAM, keyring unlock.', 'lock'],
+  ['search', 'Launcher', 'Apps by name, description and use; calculator, wallpapers and modes behind a prefix.', 'launcher'],
+  ['music_note', 'Music', 'An app of its own for Navidrome and Audiobookshelf: lyrics, podcasts, audiobooks.', 'music'],
+  ['calendar_month', 'Calendar', 'CalDAV calendars in a window, a widget and on the lock screen.', 'calendar'],
+  ['album', 'Media', 'One card for any player: Spectra\'s music, Spotify, a browser tab; lyrics when it has them.', 'media'],
+];
+const TOML = `<span class="cm"># ~/.config/spectra/config.toml</span>
+[<span class="k">lock</span>]
+<span class="k">animation_look</span> = <span class="s">"blur"</span>
+<span class="k">entries</span> = [<span class="s">"clock"</span>, <span class="s">"date"</span>, <span class="s">"password"</span>]
+<span class="k">blur</span> = <span class="n">32</span>
+<span class="k">before_sleep</span> = <span class="n">true</span>`;
+const NIX = `programs.spectra.shell.settings.<span class="k">lock</span> = {
+  <span class="k">animation_look</span> = <span class="s">"blur"</span>;
+  <span class="k">entries</span> = [ <span class="s">"clock"</span> <span class="s">"date"</span> <span class="s">"password"</span> ];
+  <span class="k">blur</span> = <span class="n">32</span>;
+  <span class="k">before_sleep</span> = <span class="n">true</span>;
+};`;
+const OPTS = [
+  ['enable', 'bool', 'true', 'Lock on request (CLI, shortcut, idle, sleep); off: requests are ignored and no sleep inhibitor is held.'],
+  ['animation_look', 'enum', '"blur"', 'How the lock comes in.', ['blur', 'push']],
+  ['entries', 'list', '["clock", "date", "password"]', 'What the lockscreen shows, in order: clock, date, password, weather, calendar, media, notifications, battery.'],
+  ['background', 'string', '"wallpaper"', '<code>wallpaper</code> (that monitor\'s, blurred), <code>color</code>, or an absolute image path.'],
+  ['blur', 'int 0–64', '32', 'Blur radius of the background picture (0 = none).'],
+  ['input', 'string', '"main"', 'Where the password field goes: <code>main</code>, <code>focused</code>, <code>all</code>, or a monitor spec.'],
+  ['widgets', 'enum', '"cards"', 'How entries are drawn.', ['cards', 'chips']],
+  ['before_sleep', 'bool', 'true', 'Lock before the machine sleeps (holds a logind delay inhibitor).'],
+  ['sleep_wait_ms', 'int 0–4500', '2000', 'How long sleep waits for the lock, in ms.'],
+];
+const optTable = () => `<table class="opts"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>${OPTS.map(([k, t, d, w, v]) =>
+  `<tr><td><code>${k}</code><div class="vals"><span class="pill">${t}</span></div></td><td><code>${d}</code></td><td>${w}${v ? `<div class="vals">${v.map(x => `<span class="pill${'"' + x + '"' === d ? ' def' : ''}">${x}</span>`).join('')}</div>` : ''}</td></tr>`).join('')}</tbody></table>`;
+const motion = () => `<div class="mo">
+  ${chips(['v-blur', 'v-push'], [['blur', '<span class="ms">blur_on</span>blur', 'default'], ['push', '<span class="ms">zoom_in_map</span>push']])}
+  <div class="stage" style="margin-top:12px">${pic('music', 'desk')}${pic('lock', 'lk')}<span class="tag">loop · webm later</span></div>
+  <p class="desc d-blur muted" style="margin-top:8px;font-size:13px">The desktop blurs and dims into the lock.</p>
+  <p class="desc d-push muted" style="margin-top:8px;font-size:13px">The desktop shrinks back, the lock slides up.</p>
+</div>`;
+const states = () => `<div class="st">
+  ${chips(['v-norm', 'v-msg'], [['n', 'Waiting'], ['m', '<span class="ms">error</span>Lockout message']])}
+  <div style="margin-top:12px">${pic('lock', 'shot s-norm')}${pic('lock-error', 'shot s-msg')}</div>
+</div>`;
+const codeTabs = () => {
+  const n = 'c' + (++uid);
+  return `<div class="tabs"><div class="chips"><input type="radio" name="${n}" id="${n}a" class="t1" checked><label for="${n}a">config.toml</label><input type="radio" name="${n}" id="${n}b" class="t2"><label for="${n}b">Nix (home-manager)</label></div><div class="code pane p1">${TOML}</div><div class="code pane p2">${NIX}</div></div>`;
+};
+
+// ---- DS1 ----
+const ds1Top = on => `<header class="top"><span class="ms menu">menu</span><div class="logo"><i></i>spectra</div>
+  <nav>${NAV.map(x => `<a class="${x === on ? 'on' : ''}">${x}</a>`).join('')}</nav>
+  <div class="r">${search()}${schemes()}<span class="btn"><span class="ms">code</span>Source</span></div></header>`;
+const ds1Show = () => `${ds1Top('Showcase')}
+<section class="hero"><span class="kicker">A desktop shell for Hyprland</span>
+  <h1>Your desktop, <em>aware of what you're doing</em></h1>
+  <p>Spectra notices a game, a screen share, music, a meeting, and changes how your desktop behaves. Configured declaratively, in Nix or one TOML file.</p>
+  <div class="cta"><a class="btn pri"><span class="ms">rocket_launch</span>Get started</a><a class="btn"><span class="ms">tune</span>See every setting</a></div>
+  <div class="heroshot">${pic('music', 'shot hm')}${pic('launcher', 'shot float f1')}${pic('notifications', 'shot float f2')}</div>
+</section>
+<section class="rows">${FEATURES.slice(0, 4).map(([ic, h, p, img], i) => `<div class="row${i % 2 ? ' flip' : ''}"><div class="txt"><span class="kicker"><span class="ms" style="font-size:16px">${ic}</span> ${['Modes', 'Lock', 'Launcher', 'Apps'][i]}</span><h2>${h}</h2><p>${p}</p></div>${pic(img)}</div>`).join('')}</section>
+<footer class="foot"><div class="logo"><i></i>spectra</div><span>GPL-3.0 · generated from the code at shell v0.7.1</span></footer>`;
+const ds1Conf = () => `${ds1Top('Configure')}
+<div class="doc"><aside class="side"><h4>Start</h4><a><span class="ms">rocket_launch</span>Get started</a><a><span class="ms">description</span>Your config</a>
+  <h4>Configure</h4>${[['side_navigation', 'Bar'], ['search', 'Launcher'], ['lock', 'Lock screen'], ['notifications', 'Notifications'], ['bedtime', 'Idle'], ['wallpaper', 'Wallpaper'], ['palette', 'Theme'], ['sports_esports', 'Gaming']].map(([i, x]) => `<a class="${x === 'Lock screen' ? 'on' : ''}"><span class="ms">${i}</span>${x}</a>`).join('')}
+  <h4>Apps</h4><a><span class="ms">music_note</span>Music</a><a><span class="ms">calendar_month</span>Calendar</a></aside>
+<main class="main"><div class="crumb">Configure › Lock screen</div><div><h1>Lock screen</h1><p class="muted" style="margin-top:8px">The session lock: PAM password, cards for your day, per-monitor views, lock before sleep and at session start.</p></div>
+  <div class="card"><div class="head"><h3>Motion <code>animation_look</code></h3></div>${motion()}</div>
+  <div class="card"><div class="head"><h3>Message state</h3><span class="muted" style="font-size:12px">wrong password, lockout, checking</span></div>${states()}</div>
+  <div><h2 style="margin-bottom:12px">Defaults</h2>${codeTabs()}</div>
+  <div><h2 style="margin-bottom:12px">All settings</h2>${optTable()}</div>
+</main>
+<nav class="toc"><b>On this page</b><a class="on">Motion</a><a>Message state</a><a>Defaults</a><a>All settings</a></nav></div>`;
+
+// ---- DS2 ----
+const ds2Top = on => `<header class="top"><div class="logo"><i></i>spectra <span class="pill">v0.7.1</span></div><div class="r">${search('Search')}${schemes()}<span class="ms">code</span></div></header>
+<nav class="tabsbar">${NAV.map(x => `<a class="${x === on ? 'on' : ''}">${x}</a>`).join('')}</nav>`;
+const ds2Show = () => `${ds2Top('Showcase')}<div class="wrap">
+  <section class="intro"><div><span class="kicker">Hyprland · Quickshell · Rust</span><h1>A context-aware desktop shell</h1><p>Modes for games, screen shares and meetings; a lock screen, launcher, notifications and apps that share one look. Every behaviour is a setting.</p><div class="cta"><a class="btn pri">Get started</a><a class="btn">Settings</a></div></div>${pic('lock')}</section>
+  <section class="grid">${FEATURES.map(([ic, h, p, img]) => `<div class="tile"><div class="pic">${pic(img, '')}</div><div class="t"><b>${h}</b><span>${p}</span></div></div>`).join('')}</section>
+  <section class="install"><div><h3>Add the flake</h3><div class="code">inputs.spectra.url =
+  <span class="s">"github:spectra-org/shell"</span>;</div></div><div><h3>Turn it on</h3><div class="code">programs.spectra = {
+  <span class="k">enable</span> = <span class="n">true</span>;
+  <span class="k">shell.settings.lock.animation_look</span> = <span class="s">"push"</span>;
+};</div></div></section></div>`;
+const ds2Conf = () => `${ds2Top('Configure')}<div class="wrap"><div class="doc">
+  <div class="crumb muted" style="font-size:12px">Configure › Lock screen · <code>[lock]</code> · <code>programs.spectra.shell.settings.lock</code></div>
+  <h1>Lock screen</h1><p class="muted">The session lock: PAM password, cards for your day, per-monitor views, lock before sleep and at session start.</p>
+  <div class="optlist">
+    <div class="opt big"><div><code class="key">animation_look</code><div class="vals" style="margin-top:4px"><span class="pill">enum</span> <span class="pill def">"blur"</span></div></div><div class="body"><div><p>How the lock comes in.</p><div style="margin-top:12px">${motion()}</div></div><div>${states()}</div></div></div>
+    ${OPTS.filter(o => o[0] !== 'animation_look').map(([k, t, d, w]) => `<div class="opt"><div><code class="key">${k}</code> <span class="pill">${t}</span></div><div class="muted">${w}</div><code>${d}</code></div>`).join('')}
+  </div>
+  <h2 style="font-size:17px">Defaults</h2>${codeTabs()}
+</div></div>`;
+
+// ---- DS3 ----
+const ds3Rail = on => `<aside class="rail"><div class="logo"><i></i></div>
+  <div class="grp">${[['auto_awesome', 'Showcase'], ['rocket_launch', 'Get started'], ['tune', 'Configure'], ['apps', 'Apps'], ['menu_book', 'Reference']].map(([i, x]) => `<a class="${x === on ? 'on' : ''}" title="${x}"><span class="ms${x === on ? ' f' : ''}">${i}</span></a>`).join('')}</div>
+  <div class="lbl">${on}</div><div class="end">${schemes()}<span class="ms" style="color:var(--on-surface-variant)">code</span></div></aside>`;
+const ds3Bar = t => `<div class="phonebar"><div class="logo"><i></i>spectra</div>${schemes()}</div><div class="bar"><span class="muted" style="font-size:13px">${t}</span>${search()}</div>`;
+const ds3Show = () => `<div class="l3">${ds3Rail('Showcase')}<main class="page">${ds3Bar('spectra · showcase')}
+  <div class="hello"><h1>Spectra</h1><p>A desktop shell for Hyprland that reacts to what you do: games, screen shares, music, meetings. One look for the bar, lock, launcher and apps; set in Nix or TOML.</p></div>
+  <div class="bento">
+    <div class="c w4"><h3><span class="ms">music_note</span>Music, calendar and more as apps</h3>${pic('music')}</div>
+    <div class="c w2 acc"><h3><span class="ms">rocket_launch</span>Get started</h3><div class="steps"><div><i>1</i>Add the flake input</div><div><i>2</i><code>programs.spectra.enable = true;</code></div><div><i>3</i>Log in to Hyprland</div></div><a class="btn pri" style="width:max-content">Install guide</a><p style="margin-top:auto">Every option is generated from the code it configures.</p></div>
+    <div class="c w3"><h3><span class="ms">lock</span>Lock screen</h3>${pic('lock')}<p>Blur or push in; your day on cards.</p></div>
+    <div class="c w3"><h3><span class="ms">search</span>Launcher</h3>${pic('launcher')}<p>Apps, calculator, wallpapers, modes.</p></div>
+    <div class="c w2"><h3><span class="ms">contrast</span>Modes</h3>${pic('notifications')}<p>Gaming and sharing modes hold notifications and hide private things.</p></div>
+    <div class="c w2"><h3><span class="ms">album</span>Media</h3>${pic('media')}<p>Any player, one card.</p></div>
+    <div class="c w2"><h3><span class="ms">calendar_month</span>Calendar</h3>${pic('calendar')}<p>CalDAV, a window, a widget.</p></div>
+  </div></main></div>`;
+const ds3Conf = () => `<div class="l3">${ds3Rail('Configure')}<main class="page">${ds3Bar('Configure › Lock screen')}
+  <div class="hello"><h1>Lock screen</h1><p>The session lock: PAM password, cards for your day, per-monitor views, lock before sleep and at session start.</p><div class="seg" style="margin-top:8px"><a class="on">Looks</a><a>Settings</a><a>Defaults</a></div></div>
+  <div class="bento">
+    <div class="c w4"><h3><span class="ms">animation</span>Motion · <code>animation_look</code></h3>${motion()}</div>
+    <div class="c w2"><h3><span class="ms">error</span>Message state</h3>${states()}<p>Wrong password, lockout, checking: the field turns red, nothing moves.</p></div>
+    <div class="c w6"><h3><span class="ms">description</span>Defaults</h3>${codeTabs()}</div>
+  </div>
+  <div class="optgrid">${OPTS.map(([k, t, d, w, v]) => `<div class="o"><div class="h"><code class="key">${k}</code><span class="pill def">${d}</span></div><p>${w}</p><div class="vals" style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill">${t}</span>${v ? v.map(x => `<span class="pill">${x}</span>`).join('') : ''}</div></div>`).join('')}</div>
+</main></div>`;
+
+// ---- DS3+: DS3's frame with DS1's showcase (hero, floating shots, alternating rows) ----
+const ds3pShow = () => `<div class="l3">${ds3Rail('Showcase')}<main class="page">${ds3Bar('spectra · showcase')}
+  <section class="hero"><span class="kicker">A desktop shell for Hyprland</span>
+    <h1>Your desktop, <em>aware of what you're doing</em></h1>
+    <p>Spectra notices a game, a screen share, music, a meeting, and changes how your desktop behaves. Configured declaratively, in Nix or one TOML file.</p>
+    <div class="cta"><a class="btn pri"><span class="ms">rocket_launch</span>Get started</a><a class="btn"><span class="ms">tune</span>Every setting</a></div>
+    <div class="heroshot">${pic('music', 'shot hm')}${pic('launcher', 'shot float f1')}${pic('notifications', 'shot float f2')}</div>
+  </section>
+  <section class="rows">${FEATURES.slice(0, 5).map(([ic, h, p, img], i) => `<div class="row${i % 2 ? ' flip' : ''}"><div class="txt"><span class="kicker"><span class="ms" style="font-size:16px">${ic}</span> ${['Modes', 'Lock', 'Launcher', 'Apps', 'Calendar'][i]}</span><h2>${h}</h2><p>${p}</p><a class="btn"><span class="ms">tune</span>Settings</a></div>${pic(img)}</div>`).join('')}</section>
+  <div class="bento"><div class="c w6 acc"><h3><span class="ms">rocket_launch</span>Get started</h3><div class="steps"><div><i>1</i>Add the flake input <code>github:spectra-org/shell</code></div><div><i>2</i>Import the home-manager module</div><div><i>3</i><code>programs.spectra.shell.enable = true;</code></div></div><a class="btn pri" style="width:max-content">Install guide</a></div></div>
+  <footer class="foot"><span>GPL-3.0 · generated from the code at shell v0.7.2</span><span>spectra-org.github.io</span></footer>
+</main></div>`;
+
+// ---- DS4: what is built after round 2: DS1's top bar and text list, DS3's content, one big picture ----
+const scene = n => `<img class="shot4" data-scene="${n}" alt="${n}">`;
+const ds4Top = on => `<header class="top"><div class="logo"><span class="mk">S</span>Spectra</div>
+  <nav>${['Overview', 'Get started', 'Configure', 'Apps', 'Reference'].map(x => `<a class="${x === on ? 'on' : ''}">${x}</a>`).join('')}</nav>
+  ${search()}${schemes()}<span class="ms">menu</span></header>`;
+const ds4Show = () => `${ds4Top('Overview')}<div class="doc wide"><main class="pg">
+  <h1>Spectra</h1><p>Spectra is a desktop shell for Hyprland: a bar, a launcher, notifications, a lock screen and widgets, with modes that change what they do while you play a game or share your screen. Optional apps share its look and also work on their own.</p>
+  ${scene('desktop')}
+  <h2 style="font-size:17px">In action</h2>
+  <div class="moments">${scene('launcher')}<div class="mlist"><div class="on"><b>Launcher</b><small>Tap SUPER and type: apps, a calculator, commands.</small></div><div><b>Notifications</b></div><div><b>Lock screen</b></div><div><b>Music</b></div><div><b>Screen sharing</b></div><div><b>Light or dark</b></div></div></div>
+</main></div>`;
+const ds4Conf = () => `${ds4Top('Configure')}<div class="doc"><aside class="side"><h4>Start</h4><a>Overview</a><a>Get started</a><h4>Configure the shell</h4><a>All features</a><a>Bar</a><a>Launcher</a><a class="on">Lock screen</a><a>Notifications</a><h4>Apps</h4><a>The apps</a><a>Music</a><a>Passwords</a></aside>
+<main class="pg"><h1>Lock screen</h1><p>The session lock: a big clock, the date and the password field, with your day on cards beside them.</p>
+  ${scene('lock')}
+  <div class="knobs"><div><b>Motion</b> <code>animation_look</code><div class="vals"><span class="pill def">blur</span> <span class="pill">push</span></div></div><div><b>Message state</b><div class="vals"><span class="pill">Waiting</span> <span class="pill">Lockout</span></div></div><div><b>Entries</b> <code>widgets</code><div class="vals"><span class="pill def">cards</span></div></div>
+  <pre>[lock]
+animation_look = "blur"</pre></div>
+  <h2 style="font-size:17px">Settings · 25</h2>${optTable()}
+</main></div>`;
+
+const VARIANTS = [
+  ['DS4', 'Built (round 2): DS1\'s navigation, one big picture at a time', ds4Show, ds4Conf,
+    'What is built after the preview (147 round 2, you 2026-12-01: "the sidebar is hard to understand, maybe DS1 had better ideas", "I\'d rather have one big thing I can see and then adjust its settings"): a top bar with text links, the list of pages at the side, DS3\'s surfaces; the Overview is one plain sentence, a whole-desktop scene (or the demo video) and moments beside one big stage; a Configure page is one big picture with its visible settings as chips and the line to copy, then every setting.',
+    'A newcomer finds pages by name; one picture changes with one setting at a time, next to the config line that does it.',
+    'Scenes per value would look best; until they exist some values show the feature alone. The list of pages is long (17 features).'],
+  ['DS3+', 'Picked: DS3 with DS1\'s showcase', ds3pShow, ds3Conf,
+    'What is built (147, you 2026-12-01: "ds3. liked the showcase of DS1 though"): DS3\'s rail, rounded page surface, Look.qml radii and type and role colours; the landing page is DS1\'s hero (the big shot with two floating shots) and its alternating feature rows, each row a DS3 card, then the Get started card. Configure pages as DS3.',
+    'A landing page that sells Spectra, in the shell\'s own look; the docs stay DS3\'s cards.',
+    'The hero needs three good shots (gallery renders); floating shots hide on a phone.'],
+  ['DS1', 'Showcase hero + docs sidebar', ds1Show, ds1Conf,
+    'A product page first: a big hero with the music app and floating launcher and notification shots, then alternating feature rows. The docs are the classic three columns (sidebar, page, "On this page"); each Configure page leads with its pictures in cards, then the defaults and the full table.',
+    'Selling Spectra to a newcomer on the landing page; the most familiar docs layout (like most project docs), so readers find things without thinking.',
+    'The least Spectra-like (a generic docs look in Spectra colours); the hero needs good shots or it looks empty; three columns are a lot of chrome on narrow laptops; the most template code of the three.'],
+  ['DS2', 'Compact, docs first, top nav', ds2Show, ds2Conf,
+    'A short intro with one shot and a dense tile grid; the Configure page is one list of settings where a setting with pictures opens into a wide row with its chips and picture inline. Top nav tabs, no sidebar; works the same on a phone.',
+    'Finding a setting fast: every setting is one row, pictures sit right next to the key they belong to; the smallest templates (one list loop), least to maintain.',
+    'The showcase is modest (little "wow"); long pages for features with many settings (bar, music); the inline picture row breaks the list rhythm; feels like a reference more than a product.'],
+  ['DS3', 'Airy cards, the minimal design\'s look', ds3Show, ds3Conf,
+    'The site looks like the shell: a vertical icon rail like the bar (pill group, filled active), the page as a rounded surface, bento cards like the widgets, pill chips and segmented tabs from Look.qml. Phones get the rail as a bottom bar.',
+    'Looking like Spectra itself: the site is a demo of the design (radii 12/17/25, the type scale, the role colours); the bento showcase shows many pieces at once; settings as cards read well on a phone.',
+    'An icon-only rail is less discoverable than words (labels on hover and under the group); a bento grid needs pictures with similar shapes; card grids hold fewer settings per screen than a table; the most CSS of the three.'],
+];
+
+// #ds2 in the URL shows one variant only (for screenshots).
+const only = location.hash.slice(1).toUpperCase();
+document.getElementById('variants').innerHTML = VARIANTS.filter(v => !only || v[0] === only).map(([id, name, show, conf, what, good, bad]) => {
+  const k = id.toLowerCase().replace('+', ''); // DS3+ is DS3's frame
+  return `<section class="variant"><h2><b>${id}</b> ${name}</h2>
+  <div class="note"><div><b>What it is</b>${what}</div><div><b>Optimises</b>${good}</div><div><b>Flaws</b>${bad}</div></div>
+  <div><p class="cap">${id} · Showcase · desktop 1280 · Macchiato</p><div class="frame desk"><div class="site ${k}" data-scheme="macchiato">${show()}</div></div></div>
+  <div><p class="cap">${id} · Configure › Lock screen · desktop 1280 · Macchiato</p><div class="frame desk"><div class="site ${k}" data-scheme="macchiato">${conf()}</div></div></div>
+  <div class="phones">
+    <div><p class="cap">${id} · Showcase · phone 390 · Latte</p><div class="frame phone"><div class="site ${k}" data-scheme="latte">${show()}</div></div></div>
+    <div><p class="cap">${id} · Configure · phone 390 · Latte</p><div class="frame phone"><div class="site ${k}" data-scheme="latte">${conf()}</div></div></div>
+    <div><p class="cap">${id} · Configure · phone 390 · Macchiato</p><div class="frame phone"><div class="site ${k}" data-scheme="macchiato">${conf()}</div></div></div>
+  </div></section>`;
+}).join('');
+
+// The real site's switcher: one attribute on the root, pictures follow the scheme's mode.
+const MODE = {macchiato: 'dark', latte: 'light'};
+function setScheme(site, s) {
+  site.dataset.scheme = s;
+  site.querySelectorAll('img[data-pic]').forEach(i => i.src = A + i.dataset.pic + '-' + MODE[s] + '.png');
+  site.querySelectorAll('img[data-scene]').forEach(i => i.src = A + 'scene-' + i.dataset.scene + '-' + MODE[s] + '.webp');
+  site.querySelectorAll('.schemes button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+}
+document.querySelectorAll('.site').forEach(s => setScheme(s, s.dataset.scheme));
+document.addEventListener('click', e => {
+  const b = e.target.closest('.schemes button');
+  if (b) setScheme(b.closest('.site'), b.dataset.s);
+  const a = e.target.closest('[data-all]');
+  if (a) document.querySelectorAll('.site').forEach(s => setScheme(s, a.dataset.all));
+});
+</script>
+</body>
+</html>

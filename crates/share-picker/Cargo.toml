@@ -1,0 +1,19 @@
+[package]
+name = "spectra-share-picker"
+version = "0.7.4"
+edition.workspace = true
+license.workspace = true
+
+# The screen-share picker xdg-desktop-portal-hyprland runs: checks
+# what the picker's own Quickshell process chose and answers xdph.
+[dependencies]
+anyhow = "1.0.104"
+rustix = { version = "1", features = ["process"] }
+schemars = "1.2.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+spectra-qsapp = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+toml = "1.1.8"
+
+[dev-dependencies]
+tempfile = "3.27.0"

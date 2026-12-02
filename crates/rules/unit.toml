@@ -1,0 +1,17 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "experimental"
+what = "Reactions: modes (the gaming, sharing and locked presets and your own) that hold settings, rules that fire actions and typed commands; all config data over the kinds the features register."
+decisions = [127, 130]
+options = [
+  "programs.spectra.shell.settings.reactions",
+  "programs.spectra.shell.settings.modes",
+  "programs.spectra.shell.settings.rules",
+  "programs.spectra.shell.settings.privacy",
+]
+config = "config.toml [reactions], [modes.<name>], [[rules]], [privacy.share]"
+live = [
+  "nix develop -c cargo test -p spectra-rules (compile, engine: hysteresis, priority, loop guard, rate pause, debounce, commands)",
+  "nix develop -c cargo test -p spectra --test all reactions (today's gaming/sharing/locked reactions through the real features)",
+  "spectra rules check / list on a temp SPECTRA_CONFIG with a [modes.meeting] and a [[rules]] running `true`; a daemon on a temp SPECTRA_SOCKET: spectra mode meeting on, then spectra rules explain",
+]

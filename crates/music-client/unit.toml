@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "client"
+tier = "stable"
+what = "The daemon's client of the music service: keeps it running, mirrors state.music without track text, sends shares."
+decisions = [83, 108]
+options = []
+config = "music.toml or config.toml [music] (read as the service reads it)"
+live = [
+  "cargo test -p spectra-music-client (a fake service socket: mirroring, shares, starts, quit hold, take-over)",
+  "the daemon with a temp SPECTRA_SOCKET, SPECTRA_CONFIG, XDG_STATE_HOME, short XDG_RUNTIME_DIR, fake Hyprland sockets and SPECTRA_MUSIC to a copied build",
+  "spectra status shows state.music with monitors and no track title; the service socket is the temp one beside SPECTRA_SOCKET",
+]

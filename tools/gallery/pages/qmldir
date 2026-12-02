@@ -1,0 +1,22 @@
+Page Page.qml
+FakePlayer FakePlayer.qml
+singleton Fake Fake.qml
+LauncherScreen LauncherScreen.qml
+WallpaperBox WallpaperBox.qml
+DockScreen DockScreen.qml
+singleton FakeMusic FakeMusic.qml
+singleton FakeSpoken FakeSpoken.qml
+MusicAppWin 1.0 MusicAppWin.qml
+singleton FakeHome FakeHome.qml
+DockStrip DockStrip.qml
+CalendarWindowPage CalendarWindowPage.qml
+PasswordsPage PasswordsPage.qml
+singleton Cells Cells.qml
+SceneDesk SceneDesk.qml
+SceneWallpaper SceneWallpaper.qml
+SceneWindow SceneWindow.qml
+singleton FakeTray FakeTray.qml
+SceneCase SceneCase.qml
+SceneDesktop SceneDesktop.qml
+SceneLauncher SceneLauncher.qml
+SceneSharing SceneSharing.qml

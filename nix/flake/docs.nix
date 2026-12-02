@@ -1,0 +1,56 @@
+# What the docs site (spectra-org.github.io, 147) builds from: lib.docs (this
+# repo's units' docs/ fragments, the gallery, the scheme files, the version)
+# and the schemas and the example config as packages.
+{
+    inputs,
+    self,
+    lib,
+    ...
+}: let
+    fragmentsIn = root:
+        lib.mapAttrs' (n: _: lib.nameValuePair n (root + "/${n}/docs"))
+        (lib.filterAttrs (n: t: t == "directory" && builtins.pathExists (root + "/${n}/docs/intro.md")) (builtins.readDir root));
+in {
+    flake.lib.docs = {
+        fragments = fragmentsIn ../../crates;
+        colours = ../../crates/core/schemes;
+        version = (lib.importTOML ../../crates/spectra/Cargo.toml).package.version;
+        # The gallery renders the shell with the kit's and the apps' QML linked in.
+        gallery = pkgs: let
+            kit = inputs.kit.packages.${pkgs.stdenv.hostPlatform.system};
+        in
+            import ../../tools/gallery/renders.nix {
+                inherit pkgs lib;
+                inherit (kit) fonts;
+                src =
+                    pkgs.callPackage ../linked.nix {
+                        spectra-qml-kit = kit.spectra-qml-kit;
+                        sources = {inherit (inputs) music calendar home vault;};
+                    } (lib.fileset.toSource {
+                        root = ../..;
+                        fileset = lib.fileset.unions [../../tools/gallery ../../tools/lib ../../shell ../../links.txt];
+                    });
+            };
+    };
+    perSystem = {
+        config,
+        pkgs,
+        system,
+        ...
+    }: {
+        packages = {
+            config-schemas = pkgs.runCommand "config-schemas" {} ''
+                mkdir -p $out
+                for f in spectra music calendar home vault theming; do
+                  HOME=/ ${config.packages.default}/bin/spectra config schema $f > $out/$f.json
+                done
+                HOME=/ ${config.packages.default}/bin/spectra --help > $out/cli.txt
+            '';
+            docs-example = pkgs.runCommand "docs-example" {} ''
+                cp -rL ${self.checks.${system}.example-config} $out
+                chmod u+w $out
+                cp ${../../docs/examples/home.nix} $out/home.nix
+            '';
+        };
+    };
+}

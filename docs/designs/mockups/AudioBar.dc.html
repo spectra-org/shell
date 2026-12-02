@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bar audio output switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 680px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, 212px) 1fr; gap: 24px; background: #1e2030; font-family: Rubik, sans-serif; color: #cad3f5">
+  <sc-for list="{{variants}}" as="v" hint-placeholder-count="4">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-height: 104px"><span style="font-size: 15px; font-weight: 500">{{v.title}}</span><span style="font-size: 12px; color: #a5adcb; line-height: 1.4">{{v.note}}</span></div>
+      <div style="display: flex; gap: 6px; justify-content: space-between">
+        <sc-for list="{{v.states}}" as="s" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <span style="font-size: 10px; color: #a5adcb; height: 26px; text-align: center; line-height: 1.25">{{s.label}}</span>
+            <div style="width: 48px; height: 420px; background: #2c2f45; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 14px; box-sizing: border-box; gap: 14px">
+              <div style="display: flex; flex-direction: column; align-items: center; color: #a5adcb; font-size: 15px; font-weight: 500; line-height: 1.15"><span>14</span><span>55</span></div>
+              <!-- the audio entry -->
+              <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: {{s.pad}}; border-radius: 1000px; background: {{s.pillBg}}">
+                <sc-for list="{{s.icons}}" as="i" hint-placeholder-count="1">
+                  <span style="position: relative; width: {{i.box}}; height: {{i.box}}; border-radius: 1000px; background: {{i.bg}}; display: flex; align-items: center; justify-content: center">
+                    <sc-if value="{{i.ring}}" hint-placeholder-val="{{false}}"><span style="position: absolute; inset: 0; border-radius: 1000px; background: conic-gradient({{i.ringC}} {{i.deg}}, #494d64 0); -webkit-mask: radial-gradient(circle, transparent 13px, #000 13.5px); mask: radial-gradient(circle, transparent 13px, #000 13.5px)"></span></sc-if>
+                    <span class="ms" style="font-size: 20px; color: {{i.c}}">{{i.n}}</span>
+                  </span>
+                </sc-for>
+                <sc-if value="{{s.bar}}" hint-placeholder-val="{{false}}"><span style="width: 20px; height: 3px; border-radius: 3px; background: #494d64; position: relative; overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.level}}; background: {{s.barC}}; border-radius: 3px"></span></span></sc-if>
+              </div>
+              <span class="ms" style="font-size: 20px; color: #a5adcb; font-variation-settings: 'FILL' 0">sports_esports</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+
+  <!-- the hover popout -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px; min-height: 104px"><span style="font-size: 15px; font-weight: 500">AP · Hover popout (with any of AU1 to AU4)</span><span style="font-size: 12px; color: #a5adcb; line-height: 1.4">Like the tray (050): hover opens it out of the bar. The outputs as a list (click one to switch), the volume as a slider with its number, a mute button. Also lists the microphones the same way.</span></div>
+    <div style="position: relative; height: 446px; border-radius: 14px; background: #24273a; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 14px; box-sizing: border-box; gap: 14px">
+        <div style="display: flex; flex-direction: column; align-items: center; color: #a5adcb; font-size: 15px; font-weight: 500; line-height: 1.15"><span>14</span><span>55</span></div>
+        <span class="ms" style="font-size: 20px; color: #8aadf4">speaker</span>
+        <span class="ms" style="font-size: 20px; color: #a5adcb; font-variation-settings: 'FILL' 0">sports_esports</span>
+      </div>
+      <!-- popout joined to the bar, centred on the audio icon -->
+      <div style="position: absolute; left: 48px; bottom: 8px; width: 330px; background: #2c2f45; border-radius: 0 16px 16px 0; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+        <span style="position: absolute; left: 0; top: -12px; width: 12px; height: 12px; background: radial-gradient(circle at 100% 0, transparent 12px, #2c2f45 12.5px)"></span>
+        <span style="font-size: 12px; font-weight: 500; color: #a5adcb; padding: 0 4px 4px">Output</span>
+        <sc-for list="{{outputs}}" as="o" hint-placeholder-count="2">
+          <div style="height: 32px; border-radius: 10px; background: {{o.bg}}; display: flex; align-items: center; gap: 12px; padding: 0 8px">
+            <span class="ms" style="font-size: 20px; color: {{o.ic}}">{{o.i}}</span>
+            <span style="font-size: 13px; flex: 1">{{o.n}}</span>
+            <sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="ms" style="font-size: 18px; color: #8aadf4">check</span></sc-if>
+          </div>
+        </sc-for>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 4px 4px">
+          <span style="width: 32px; height: 32px; border-radius: 1000px; background: #363a4f; display: flex; align-items: center; justify-content: center; flex: none"><span class="ms" style="font-size: 18px; color: #cad3f5">volume_up</span></span>
+          <span style="flex: 1; height: 16px; border-radius: 1000px; background: #363a4f; position: relative; overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 54%; background: #8aadf4; border-radius: 1000px"></span></span>
+          <span style="font-size: 12px; font-weight: 500; color: #a5adcb; width: 30px; text-align: right; font-variant-numeric: tabular-nums">54%</span>
+        </div>
+        <div style="height: 1px; background: #494d64; margin: 8px 4px"></div>
+        <span style="font-size: 12px; font-weight: 500; color: #a5adcb; padding: 0 4px 4px">Input</span>
+        <div style="height: 32px; border-radius: 10px; background: rgba(202,211,245,0.08); display: flex; align-items: center; gap: 12px; padding: 0 8px">
+          <span class="ms" style="font-size: 20px; color: #8aadf4">headset_mic</span>
+          <span style="font-size: 13px; flex: 1">Headset microphone</span>
+          <span class="ms" style="font-size: 18px; color: #8aadf4">check</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 4px 0">
+          <span style="width: 32px; height: 32px; border-radius: 1000px; background: #363a4f; display: flex; align-items: center; justify-content: center; flex: none"><span class="ms" style="font-size: 18px; color: #cad3f5">mic</span></span>
+          <span style="flex: 1; height: 16px; border-radius: 1000px; background: #363a4f; position: relative; overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 80%; background: #8aadf4; border-radius: 1000px"></span></span>
+          <span style="font-size: 12px; font-weight: 500; color: #a5adcb; width: 30px; text-align: right; font-variant-numeric: tabular-nums">80%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":680}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const blue = '#8aadf4', grey = '#a5adcb', red = '#ed8796';
+    const icon = (n, c, extra) => ({ n, c, box: '28px', bg: 'transparent', ring: false, ringC: blue, deg: '0deg', ...extra });
+    // States: speakers 54 %, headset 65 %, muted, only one output.
+    const states = (make) => [
+      { label: 'Speakers', ...make('speaker', blue, 0.54, false) },
+      { label: 'Headset', ...make('headphones', blue, 0.65, false) },
+      { label: 'Muted', ...make('speaker', red, 0.54, true) },
+      { label: 'One output', ...make('speaker', grey, 0.54, false, true) },
+    ];
+    const plain = { pad: '0', pillBg: 'transparent', bar: false };
+    const variants = [
+      { title: 'AU1 · Your patch', note: 'Just the output: headphones or speaker. Click: next output. Scroll: volume (the OSD shows the number). Middle click: mute (the symbol turns red, crossed).',
+        states: states((n, c, l, m) => ({ ...plain, icons: [icon(m ? (n === 'speaker' ? 'volume_off' : 'headset_off') : n, c)] })) },
+      { title: 'AU2 · With a level ring', note: 'AU1 inside a thin ring that fills with the volume. Still no number.',
+        states: states((n, c, l, m) => ({ ...plain, icons: [icon(m ? (n === 'speaker' ? 'volume_off' : 'headset_off') : n, c, { box: '32px', ring: true, ringC: m ? red : blue, deg: (l * 360) + 'deg' })] })) },
+      { title: 'AU3 · Both outputs', note: 'A small pill with each output; the active one is filled. Click the other to switch. With one output only its symbol shows.',
+        states: states((n, c, l, m, one) => ({ pad: '4px', pillBg: '#363a4f', bar: false,
+          icons: one ? [icon('speaker', grey)] : ['speaker', 'headphones'].map(k => k === n
+            ? icon(m ? (k === 'speaker' ? 'volume_off' : 'headset_off') : k, '#181926', { bg: m ? red : blue })
+            : icon(k, grey)) })) },
+      { title: 'AU4 · With a level bar', note: 'AU1 with a short line under it that fills with the volume (red when muted).',
+        states: states((n, c, l, m) => ({ pad: '0', pillBg: 'transparent', bar: true, level: (l * 100) + '%', barC: m ? red : blue,
+          icons: [icon(m ? (n === 'speaker' ? 'volume_off' : 'headset_off') : n, c)] })) },
+    ];
+    const outputs = [
+      { n: 'Speakers', i: 'speaker', on: true, bg: 'rgba(202,211,245,0.08)', ic: blue },
+      { n: 'Headset', i: 'headphones', on: false, bg: 'transparent', ic: grey },
+    ];
+    return { variants, outputs };
+  }
+}
+</script>
+</body>
+</html>

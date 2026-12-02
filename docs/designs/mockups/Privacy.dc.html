@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Privacy indicator PR1 to PR3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+button{font-family:Rubik,sans-serif}
+</style>
+</helmet>
+<div style="width: 1440px; height: 520px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: 1fr 1fr 1fr 1.6fr; gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- PR1 -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 66px"><span style="font-size: 15px; font-weight: 500">PR1 · Chips</span><span style="font-size: 12px; color: #c6c5d1">One chip per thing in use at the top of the bar, each in its own colour.</span></div>
+    <div style="align-self: center; width: 48px; height: 300px; background: #1f1f23; border-radius: 17px; display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 6px">
+      <span style="width: 34px; height: 30px; border-radius: 1000px; background: #93000a; color: #ffdad6; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 17px">screen_share</span></span>
+      <span style="width: 34px; height: 30px; border-radius: 1000px; background: #8a4a12; color: #ffdcbe; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 17px">mic</span></span>
+      <span style="width: 34px; height: 30px; border-radius: 1000px; background: #1f5f3a; color: #c8f3d4; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 17px">videocam</span></span>
+      <span style="width: 18px; height: 1px; background: #46464f; margin: 6px 0"></span>
+      <span style="width: 8px; height: 24px; border-radius: 1000px; background: #bac3ff"></span>
+      <span style="width: 8px; height: 8px; border-radius: 1000px; background: #c6c5d1"></span>
+    </div>
+  </div>
+
+  <!-- PR2 -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 66px"><span style="font-size: 15px; font-weight: 500">PR2 · One pill</span><span style="font-size: 12px; color: #c6c5d1">All in one alert pill, icons stacked inside. Hover widens it to show names.</span></div>
+    <div style="align-self: center; width: 48px; height: 300px; background: #1f1f23; border-radius: 17px; display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 8px">
+      <span style="width: 34px; padding: 8px 0; border-radius: 1000px; background: #93000a; color: #ffdad6; display: flex; flex-direction: column; align-items: center; gap: 8px"><span class="ms f" style="font-size: 17px">screen_share</span><span class="ms f" style="font-size: 17px">mic</span><span class="ms f" style="font-size: 17px">videocam</span></span>
+      <span style="width: 18px; height: 1px; background: #46464f; margin: 4px 0"></span>
+      <span style="width: 8px; height: 24px; border-radius: 1000px; background: #bac3ff"></span>
+      <span style="width: 8px; height: 8px; border-radius: 1000px; background: #c6c5d1"></span>
+    </div>
+  </div>
+
+  <!-- PR3 -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 66px"><span style="font-size: 15px; font-weight: 500">PR3 · Dots</span><span style="font-size: 12px; color: #c6c5d1">Phone-style: just coloured dots on the bar's edge. Click for the panel.</span></div>
+    <div style="align-self: center; width: 48px; height: 300px; background: #1f1f23; border-radius: 17px; display: flex; flex-direction: column; align-items: center; padding-top: 14px; gap: 6px; position: relative">
+      <div style="display: flex; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 1000px; background: #ffb4ab"></span><span style="width: 7px; height: 7px; border-radius: 1000px; background: #f5a97f"></span><span style="width: 7px; height: 7px; border-radius: 1000px; background: #a6da95"></span></div>
+      <span style="width: 18px; height: 1px; background: #46464f; margin: 8px 0"></span>
+      <span style="width: 8px; height: 24px; border-radius: 1000px; background: #bac3ff"></span>
+      <span style="width: 8px; height: 8px; border-radius: 1000px; background: #c6c5d1"></span>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 66px"><span style="font-size: 15px; font-weight: 500">The panel (any of the three opens it)</span><span style="font-size: 12px; color: #c6c5d1">Who uses what, and what spectra can do about it. A share or a camera can't be stopped from outside the app, so those jump to it.</span></div>
+    <section aria-label="Privacy panel" style="background: #1f1f23; border-radius: 25px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.45)">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 17px; background: #2a2a2e">
+        <span style="width: 36px; height: 36px; border-radius: 1000px; background: #93000a; color: #ffdad6; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 19px">screen_share</span></span>
+        <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><span style="font-size: 14px; font-weight: 500">Vesktop is sharing DP-1</span><span style="font-size: 12px; color: #c6c5d1">Sharing mode is on: popups hidden, safe wallpaper</span></div>
+        <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 1000px; background: #42455c; color: #dfe1fc; font-size: 12px; font-weight: 500">Go to app</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 17px; background: #2a2a2e">
+        <span style="width: 36px; height: 36px; border-radius: 1000px; background: #8a4a12; color: #ffdcbe; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 19px">mic</span></span>
+        <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><span style="font-size: 14px; font-weight: 500">Vesktop is using the microphone</span><span style="font-size: 12px; color: #c6c5d1">Blue Yeti</span></div>
+        <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 1000px; background: #bac3ff; color: #232c60; font-size: 12px; font-weight: 500">Mute mic</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 17px; background: #2a2a2e">
+        <span style="width: 36px; height: 36px; border-radius: 1000px; background: #1f5f3a; color: #c8f3d4; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 19px">videocam</span></span>
+        <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><span style="font-size: 14px; font-weight: 500">Firefox is using the camera</span><span style="font-size: 12px; color: #c6c5d1">Logitech C920</span></div>
+        <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 1000px; background: #42455c; color: #dfe1fc; font-size: 12px; font-weight: 500">Go to app</button>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

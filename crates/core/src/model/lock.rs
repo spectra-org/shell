@@ -1,0 +1,149 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+/// What the lockscreen shows on one monitor.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LockView {
+    pub entries: Vec<String>,
+    pub background: String,
+    pub color: String,
+    pub blur: u32,
+}
+
+impl Default for LockView {
+    fn default() -> Self {
+        LockView {
+            entries: ["clock", "date", "password"].map(String::from).to_vec(),
+            background: "wallpaper".into(),
+            color: "#000000".into(),
+            blur: 32,
+        }
+    }
+}
+
+/// What the lock fades in from and the unlock fades out to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum LockFade {
+    Black,
+    Desktop,
+}
+
+/// How the lock and unlock move.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum LockMotion {
+    /// The desktop blurs and dims into the lock (default).
+    Blur,
+    /// The desktop shrinks back, the lock slides up.
+    Push,
+}
+
+/// The lock's layout: split (clock and field left, a dashboard of
+/// cards on the right edge), the only one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum LockLayout {
+    Split,
+}
+
+impl<'de> Deserialize<'de> for LockLayout {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        match String::deserialize(d)?.as_str() {
+            "split" => Ok(Self::Split),
+            // Removed (126): the lock has one layout.
+            "column" => Err(serde::de::Error::custom(
+                "layout = \"column\" was removed: the lock has one layout, \"split\" (leave `layout` out)",
+            )),
+            other => Err(serde::de::Error::unknown_variant(other, &["split"])),
+        }
+    }
+}
+
+/// How lock entries are drawn: cards or chips.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum LockWidgets {
+    Cards,
+    Chips,
+}
+
+/// How much a lock entry says while locked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum LockPrivacy {
+    /// Not shown.
+    Hidden,
+    /// That something is there, no names (a count, "Playing").
+    Glance,
+    /// Titles and names (never notification text).
+    Full,
+}
+
+/// Lock entries that take a privacy level, with their defaults.
+pub const LOCK_PRIVACY_DEFAULTS: [(&str, LockPrivacy); 5] = [
+    ("media", LockPrivacy::Full),
+    ("weather", LockPrivacy::Full),
+    ("calendar", LockPrivacy::Full),
+    ("notifications", LockPrivacy::Glance),
+    ("battery", LockPrivacy::Full),
+];
+
+/// The default privacy map: every privacy entry at its default.
+pub fn lock_privacy_defaults() -> BTreeMap<String, LockPrivacy> {
+    LOCK_PRIVACY_DEFAULTS
+        .iter()
+        .map(|(k, v)| (k.to_string(), *v))
+        .collect()
+}
+
+/// Lockscreen configuration: the default view plus per-monitor overrides.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LockInfo {
+    pub enable: bool,
+    pub default: LockView,
+    pub monitors: BTreeMap<String, LockView>,
+    pub input: String,
+    pub input_monitors: Vec<String>,
+    pub pam_dir: Option<String>,
+    pub animation: bool,
+    pub lock_from: LockFade,
+    pub unlock_to: LockFade,
+    pub animation_look: LockMotion,
+    pub layout: LockLayout,
+    /// Write the lock's timing log.
+    pub debug: bool,
+    pub widgets: LockWidgets,
+    pub privacy: BTreeMap<String, LockPrivacy>,
+}
+
+impl Default for LockInfo {
+    fn default() -> Self {
+        LockInfo {
+            enable: true,
+            default: LockView::default(),
+            monitors: BTreeMap::new(),
+            input: "main".into(),
+            input_monitors: Vec::new(),
+            pam_dir: None,
+            animation: true,
+            lock_from: LockFade::Desktop,
+            unlock_to: LockFade::Desktop,
+            animation_look: LockMotion::Blur,
+            layout: LockLayout::Split,
+            debug: false,
+            widgets: LockWidgets::Cards,
+            privacy: lock_privacy_defaults(),
+        }
+    }
+}
+
+crate::part!(LockInfo = "lock");
+
+/// The daemon wants the session locked.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(transparent)]
+pub struct LockRequest(pub bool);
+
+crate::part!(LockRequest = "lock_request");

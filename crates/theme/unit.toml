@@ -1,0 +1,15 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "The colour scheme and look: a scheme file or colours from the wallpaper, written to theme.json for every app."
+decisions = [47, 48, 98, 122, 131]
+options = [
+  "programs.spectra.shell.settings.theme",
+  "programs.spectra.shell.settings.look",
+]
+config = "config.toml [theme], [look]"
+live = [
+  "nix develop -c cargo test -p spectra-theme",
+  "nix develop -c cargo run -p spectra-theme --example scheme -- '#8aadf4' > <tmp>/t.json; GALLERY_THEME=<tmp>/t.json tools/gallery/render.sh <out> filled Bar,Blocks",
+  "every role is #rrggbb and readable in the PNGs; light mode keeps contrast",
+]

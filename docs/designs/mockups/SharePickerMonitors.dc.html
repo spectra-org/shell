@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share picker workspaces by monitor: SPM1 to SPM4</title>
+<!-- Static HTML: open it in any browser (the cards are filled by the small script at the end). 138 (you, 2026-11-25: "could group the workspaces more by display"; 123).
+     Made-up workspaces and windows on your desk: DP-2 2560x1440 left, DP-1 3440x1440 main (focused), DP-3 2560x1440 right.
+     Catppuccin Macchiato, sizes from Look.qml (space 4/8/12/16/24/32, controls 32/40, radii 12/17/25, type 11-17, icons 16/20/24). Real scale; the sheet is SP1's 760 px. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--mantle:#1e2030;--base:#24273a;--s0:#363a4f;--s1:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--pric:#424f72;--red:#ed8796;--maroon:#ee99a0;--green:#a6da95;--yellow:#eed49f;--mauve:#c6a0f6;--teal:#8bd5ca;--peach:#f5a97f;--sky:#91d7e3;--pink:#f5bde6}
+body{margin:0;background:var(--base);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;line-height:1;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;vertical-align:middle}
+.board{width:1440px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.decide{border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;background:var(--mantle);font-size:13px;line-height:1.6}
+.decide b{color:var(--yellow);font-weight:500}
+code{font:400 12px ui-monospace,monospace;background:var(--s0);border-radius:6px;padding:1px 5px}
+.qh{display:flex;gap:12px;align-items:baseline;padding-top:24px;border-top:1px solid var(--s1)}
+.qh>b{font:500 20px Rubik;color:var(--yellow);white-space:nowrap}
+.qh span{font-size:13px;color:var(--tx2)}
+.lab{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.lab>b:first-child{color:var(--pri);font-size:18px;font-weight:500;margin-right:6px}
+.lab b{color:var(--tx);font-weight:500}
+.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.flaw{margin:0;font-size:12px;line-height:1.5;color:var(--tx2)}.flaw b{color:var(--maroon);font-weight:500}
+.flaw.good b{color:var(--green)}
+.kbd{font:500 11px Rubik,sans-serif;color:var(--tx2);border:1px solid var(--s1);border-radius:6px;padding:2px 6px;flex:none;white-space:nowrap}
+.btn .kbd{border-color:rgba(24,25,38,.35);color:inherit;opacity:.75}
+.btn{white-space:nowrap;height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;background:var(--s0);color:var(--tx)}
+.btn.pri{background:var(--pri);color:var(--onpri)}.btn.txt{background:none;color:var(--tx2)}
+.btn.pri .ms{color:var(--onpri)}
+.sw{width:44px;height:24px;border-radius:999px;background:var(--s1);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:var(--tx3)}
+.sw.on{background:var(--pri)}.sw.on::after{left:24px;background:var(--onpri)}
+.hints{display:flex;gap:16px;font-size:12px;color:var(--tx3);flex-wrap:nowrap}
+.hints>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.vrow{display:flex;gap:24px;align-items:flex-start}
+.notes{width:420px;display:flex;flex-direction:column;gap:12px;padding-top:8px}
+/* the desktop behind, the scrim, the SP1 sheet */
+.desk{position:relative;overflow:hidden;border-radius:12px;width:880px;padding:32px 0;box-sizing:border-box;display:flex;justify-content:center;background:linear-gradient(135deg,#3b3f5c 0%,#2c2f45 40%,#4a3f5e 100%)}
+.desk .bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--crust)}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.sheet{position:relative;width:760px;background:var(--mantle);border-radius:25px;box-shadow:0 16px 48px rgba(0,0,0,.45);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.sh-head{display:flex;align-items:center;gap:12px}
+.sh-head .ic{width:40px;height:40px;border-radius:50%;background:var(--pric);display:grid;place-items:center;color:var(--pri)}
+.sh-head .t{font-size:17px;font-weight:500}.sh-head .s{font-size:12px;color:var(--tx2)}
+.tabs{display:flex;background:var(--s0);border-radius:999px;padding:4px;gap:4px}
+.tabs>span{flex:1;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--tx2)}
+.tabs>span .ms{font-size:18px}
+.tabs>span.on{background:var(--pri);color:var(--onpri);font-weight:500}
+.tabs>span.on .ms{color:var(--onpri)}
+.tabs>span .kbd{font-size:10px;padding:1px 5px}
+.tabs>span.on .kbd{border-color:rgba(24,25,38,.35);color:var(--onpri)}
+.foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--s0);padding-top:16px}
+.foot .rs{display:flex;align-items:center;gap:12px;flex:1}
+.foot .rs .n{font-size:13px}.foot .rs small{display:block;font-size:11px;color:var(--tx3)}
+/* thumbnails: a still of a shown workspace (wallpaper + windows), a hidden one drawn from its windows, an empty one */
+.th{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#4a4f72,#2c2f45 55%,#5a4a6e)}
+.th.mock{background:var(--crust)}
+.th.none{background:var(--s0);display:grid;place-items:center}
+.th.none .ms{font-size:24px;color:var(--tx3)}
+.th i{position:absolute;border-radius:3px;background:var(--mantle);border:1px solid var(--s1);box-sizing:border-box}
+.th i.a{background:#2b3048}.th i.b{background:#30283a}.th i.c{background:#24303a}
+.th i::before{content:"";position:absolute;left:0;right:0;top:0;height:14%;min-height:3px;background:var(--crust)}
+.sel-ring{outline:2px solid var(--pri);outline-offset:3px}
+/* cards (SourceCard) */
+.grid{display:grid;gap:12px}
+.wc{background:var(--base);border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.wc .meta{display:flex;align-items:center;gap:8px;padding:0 4px 4px;min-width:0}
+.wc .tt{min-width:0;flex:1}.wc .tt div{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc .tt small{display:block;font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc.sel{background:var(--pric)}.wc.sel small{color:var(--tx2)}
+.wc.one .meta{padding:0 4px 2px}
+.wc.one .tt div{display:flex;gap:6px;align-items:baseline}
+.wc.one .tt div small{display:inline;font-weight:400}
+/* a monitor's place on the desk: three outlines, this one filled */
+.mini{display:inline-flex;gap:2px;align-items:center;flex:none}
+.mini i{display:block;height:9px;border-radius:2px;border:1px solid var(--tx3);box-sizing:border-box}
+.mini i.on{background:var(--pri);border-color:var(--pri)}
+/* SPM1 group header */
+.gh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx3);padding:0 4px}
+.gh .ms{font-size:16px;color:var(--tx2)}
+.gh b{font-size:13px;color:var(--tx);font-weight:500}
+.gh .tag{height:20px;padding:0 8px;border-radius:999px;background:var(--s0);color:var(--tx2);font-size:11px;display:inline-flex;align-items:center}
+.gh .tag.f{background:var(--pric);color:var(--pri)}
+.gh .ln{flex:1;height:1px;background:var(--s0)}
+.groups{display:flex;flex-direction:column;gap:16px}
+.group{display:flex;flex-direction:column;gap:8px}
+/* SPM2 columns */
+.cols{display:flex;gap:12px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.col .ch{display:flex;flex-direction:column;gap:2px;padding:4px 4px 0}
+.col .ch .t{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.col .ch .t .ms{font-size:16px;color:var(--tx2)}
+.col .ch small{font-size:11px;color:var(--tx3)}
+.col .ch.f .t{color:var(--pri)}.col .ch.f .t .ms{color:var(--pri)}
+.col .rail{border-top:2px solid var(--s1);margin:2px 4px 0}
+.col .ch.f+.rail{border-color:var(--pri)}
+/* SPM3 monitor chips */
+.chips{display:flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;background:var(--base);font-size:13px;white-space:nowrap;color:var(--tx2)}
+.chip .n{font-size:11px;color:var(--tx3)}
+.chip.on{background:var(--pric);color:var(--tx)}.chip.on .n{color:var(--tx2)}
+.chip.on .mini i.on{background:var(--pri)}
+/* SPM4 badge over the thumbnail */
+.badge{position:absolute;left:6px;top:6px;height:20px;padding:0 6px;border-radius:999px;background:rgba(24,25,38,.82);color:var(--tx);font-size:11px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.badge .mini i{position:static;height:7px;background:none;border:1px solid var(--tx3);border-radius:2px}
+.badge .mini i::before{display:none}
+.badge .mini i.on{background:var(--pri);border-color:var(--pri)}
+</style>
+</head>
+<body>
+<div class="board">
+
+<div class="intro">
+  <h1>Share picker workspaces by monitor: SPM1 to SPM4</h1>
+  <p>The Workspaces section of the share picker (SP1, 123) is one flat grid today: every workspace xdph offers, in xdph's order, with "DP-1 · 2 windows" under each. With three monitors and several workspaces each you read the small print to find the one you want. These variants group them by the monitor they live on (Hyprland's workspace monitor; xdph's list also names it). Same sheet, same cards, same keys elsewhere; only the Workspaces body changes. Made-up workspaces: <b>DP-2</b> (left) 4, 5 · <b>DP-1</b> (main, focused) 1, 2, 3 · <b>DP-3</b> (right) 6, 7 · <b>special:music</b> on no monitor. Decision 138.</p>
+</div>
+
+<div class="decide"><b>Your pick:</b> SPM1 section per monitor (recommended) · SPM2 columns like the desk · SPM3 a chip per monitor · SPM4 today's grid with a monitor badge. One becomes the default; another stays a config option only if you want it (126). Also: monitor order (left to right as on the desk, recommended, or focused first), and where special workspaces go.</div>
+
+<!-- ============================================================ SPM1 -->
+<div class="qh"><b>SPM1</b><span>A section per monitor, left to right as on the desk, its workspaces in a row of cards.</span></div>
+<p class="lab"><b>SPM1</b><span class="rec">recommended</span><b>Sections.</b> A quiet header per monitor (name, size, "main", "focused", a three-box glyph of where it sits), then its workspaces as today's cards, four to a row. The card no longer repeats the monitor, so its second line says what matters: on screen or hidden, how many windows. The thumbnails keep the monitor's shape (a 3440 is wider than a 2560). Special workspaces get their own last section.</p>
+<div class="vrow">
+  <div class="desk"><div class="bar"></div><div class="scrim"></div>
+    <div class="sheet">
+      <div class="sh-head"><div class="ic"><span class="ms">cast</span></div><div style="flex:1"><div class="t">Share your screen</div><div class="s">Choose what the app will see</div></div><span class="kbd">Esc</span></div>
+      <div class="tabs"><span><span class="ms">monitor</span>Screens<span class="kbd">1</span></span><span><span class="ms">select_window</span>Windows<span class="kbd">2</span></span><span class="on"><span class="ms">space_dashboard</span>Workspaces<span class="kbd">3</span></span><span><span class="ms">crop_free</span>Region<span class="kbd">4</span></span></div>
+      <div class="groups" id="spm1"></div>
+      <div class="foot">
+        <div class="rs"><span class="sw on"></span><div><div class="n">Allow restore</div><small>The app may share workspace 1 again without asking</small></div></div>
+        <span class="btn txt">Cancel</span><span class="btn pri"><span class="ms" style="font-size:18px">cast</span>Share workspace 1 <span class="kbd">↵</span></span>
+      </div>
+      <div class="hints" style="margin-top:-4px"><span><span class="kbd">← →</span>workspace</span><span><span class="kbd">↑ ↓</span>monitor</span><span><span class="kbd">Space</span>restore</span><span><span class="kbd">↵</span>share</span><span><span class="kbd">Esc</span>cancel</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p class="flaw good"><b>Why:</b> the closest to what is built (SourceGrid per monitor plus a header), reads top to bottom, and the order matches the Screens map's left to right, so "the right monitor" is the third section every time.</p>
+    <p class="flaw good"><b>Keys:</b> ← → within a monitor, ↑ ↓ to the same column of the monitor above or below (or the next row when one wraps). It starts on the focused monitor's shown workspace, as today.</p>
+    <p class="flaw"><b>Flaw:</b> the tallest of the four: three monitors and a special row are ~4 card rows (the sheet is ~770 px high here). More than four workspaces on a monitor wraps into a second row; past the sheet's height the body scrolls (the shell's scroll rule).</p>
+    <p class="flaw"><b>Flaw:</b> a monitor with one workspace still costs a whole row.</p>
+    <p class="flaw"><b>Options inside it:</b> focused monitor first instead of desk order; hide empty workspaces (xdph lists them, they are rarely what you share).</p>
+  </div>
+</div>
+
+<!-- ============================================================ SPM2 -->
+<div class="qh"><b>SPM2</b><span>Columns side by side, as wide as the monitors are, like the desk in front of you.</span></div>
+<p class="lab"><b>SPM2</b><b>Desk columns.</b> One column per monitor, widths in proportion (2560 : 3440 : 2560), left to right as arranged; the focused one's header and rail in primary. Workspaces stack down each column with thumbnails in the monitor's own shape. Special workspaces sit in a slim row under the columns.</p>
+<div class="vrow">
+  <div class="desk"><div class="bar"></div><div class="scrim"></div>
+    <div class="sheet">
+      <div class="sh-head"><div class="ic"><span class="ms">cast</span></div><div style="flex:1"><div class="t">Share your screen</div><div class="s">Choose what the app will see</div></div><span class="kbd">Esc</span></div>
+      <div class="tabs"><span><span class="ms">monitor</span>Screens<span class="kbd">1</span></span><span><span class="ms">select_window</span>Windows<span class="kbd">2</span></span><span class="on"><span class="ms">space_dashboard</span>Workspaces<span class="kbd">3</span></span><span><span class="ms">crop_free</span>Region<span class="kbd">4</span></span></div>
+      <div class="cols" id="spm2"></div>
+      <div class="gh" style="margin-top:-4px"><span class="ms">star</span><b>Special</b><span class="ln"></span></div>
+      <div class="grid" id="spm2s" style="grid-template-columns:repeat(4,1fr);margin-top:-8px"></div>
+      <div class="foot">
+        <div class="rs"><span class="sw on"></span><div><div class="n">Allow restore</div><small>The app may share workspace 1 again without asking</small></div></div>
+        <span class="btn txt">Cancel</span><span class="btn pri"><span class="ms" style="font-size:18px">cast</span>Share workspace 1 <span class="kbd">↵</span></span>
+      </div>
+      <div class="hints" style="margin-top:-4px"><span><span class="kbd">← →</span>monitor</span><span><span class="kbd">↑ ↓</span>workspace</span><span><span class="kbd">Space</span>restore</span><span><span class="kbd">↵</span>share</span><span><span class="kbd">Esc</span>cancel</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p class="flaw good"><b>Why:</b> the most direct "which display": the same picture as the Screens map, so left means left. Arrow keys map to the desk (← → between monitors).</p>
+    <p class="flaw"><b>Flaw:</b> height follows the busiest monitor: six workspaces on DP-1 make a tall middle column next to two short ones (empty space). Columns of 2560 px monitors are narrow (~200 px), so titles of named workspaces get cut early.</p>
+    <p class="flaw"><b>Flaw:</b> a vertical (rotated) monitor or one offset up or down doesn't fit the column idea; it would only follow the left-to-right order. Four or more monitors make the columns too narrow for the 760 px sheet.</p>
+    <p class="flaw"><b>Flaw:</b> a new layout block (columns + rail), not SourceGrid; the most code of the four.</p>
+  </div>
+</div>
+
+<!-- ============================================================ SPM3 -->
+<div class="qh"><b>SPM3</b><span>A chip per monitor under the tabs; the grid shows one monitor's workspaces.</span></div>
+<p class="lab"><b>SPM3</b><b>Monitor chips.</b> A row of chips (name, the three-box glyph, a count), left to right as on the desk, plus "Special" when there are any. It opens on the focused monitor. The grid below is today's, only for that monitor, so it stays one short row.</p>
+<div class="vrow">
+  <div class="desk"><div class="bar"></div><div class="scrim"></div>
+    <div class="sheet">
+      <div class="sh-head"><div class="ic"><span class="ms">cast</span></div><div style="flex:1"><div class="t">Share your screen</div><div class="s">Choose what the app will see</div></div><span class="kbd">Esc</span></div>
+      <div class="tabs"><span><span class="ms">monitor</span>Screens<span class="kbd">1</span></span><span><span class="ms">select_window</span>Windows<span class="kbd">2</span></span><span class="on"><span class="ms">space_dashboard</span>Workspaces<span class="kbd">3</span></span><span><span class="ms">crop_free</span>Region<span class="kbd">4</span></span></div>
+      <div class="chips" id="spm3c"></div>
+      <div class="grid" id="spm3" style="grid-template-columns:repeat(3,1fr)"></div>
+      <div class="foot">
+        <div class="rs"><span class="sw on"></span><div><div class="n">Allow restore</div><small>The app may share workspace 1 again without asking</small></div></div>
+        <span class="btn txt">Cancel</span><span class="btn pri"><span class="ms" style="font-size:18px">cast</span>Share workspace 1 <span class="kbd">↵</span></span>
+      </div>
+      <div class="hints" style="margin-top:-4px"><span><span class="kbd">← →</span>workspace</span><span><span class="kbd">[ ]</span>monitor</span><span><span class="kbd">Space</span>restore</span><span><span class="kbd">↵</span>share</span><span><span class="kbd">Esc</span>cancel</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p class="flaw good"><b>Why:</b> the smallest sheet, and the cards get bigger (three to a row) because only one monitor shows at a time.</p>
+    <p class="flaw"><b>Flaw:</b> tabs inside a tab: the other monitors' workspaces are hidden until you switch, so you can't scan everything at once. Needs its own keys (<span class="kbd">[</span> <span class="kbd">]</span> or Shift+← →), since ← → already move in the grid.</p>
+    <p class="flaw"><b>Flaw:</b> the sheet's height jumps when the chosen monitor has more or fewer workspaces (or keep it at the tallest).</p>
+  </div>
+</div>
+
+<!-- ============================================================ SPM4 -->
+<div class="qh"><b>SPM4</b><span>Today's flat grid, sorted by monitor, with a monitor badge on each thumbnail.</span></div>
+<p class="lab"><b>SPM4</b><b>Badges.</b> One grid as now, but ordered left to right by monitor, then by id, and each thumbnail carries a small badge (the three-box glyph and the name) in its corner. The second line drops the monitor and says on screen or hidden.</p>
+<div class="vrow">
+  <div class="desk"><div class="bar"></div><div class="scrim"></div>
+    <div class="sheet">
+      <div class="sh-head"><div class="ic"><span class="ms">cast</span></div><div style="flex:1"><div class="t">Share your screen</div><div class="s">Choose what the app will see</div></div><span class="kbd">Esc</span></div>
+      <div class="tabs"><span><span class="ms">monitor</span>Screens<span class="kbd">1</span></span><span><span class="ms">select_window</span>Windows<span class="kbd">2</span></span><span class="on"><span class="ms">space_dashboard</span>Workspaces<span class="kbd">3</span></span><span><span class="ms">crop_free</span>Region<span class="kbd">4</span></span></div>
+      <div class="grid" id="spm4" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="foot">
+        <div class="rs"><span class="sw on"></span><div><div class="n">Allow restore</div><small>The app may share workspace 1 again without asking</small></div></div>
+        <span class="btn txt">Cancel</span><span class="btn pri"><span class="ms" style="font-size:18px">cast</span>Share workspace 1 <span class="kbd">↵</span></span>
+      </div>
+      <div class="hints" style="margin-top:-4px"><span><span class="kbd">← → ↑ ↓</span>move</span><span><span class="kbd">Space</span>restore</span><span><span class="kbd">↵</span>share</span><span><span class="kbd">Esc</span>cancel</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <p class="flaw good"><b>Why:</b> the least change (a sort and a badge), the sheet keeps its height, nothing new to learn.</p>
+    <p class="flaw"><b>Flaw:</b> it isn't really grouped: a monitor's workspaces run on across row breaks (DP-1's 3 starts the second row here), so the eye still reads badges. Closer to "label" than "group", which is what you asked for.</p>
+    <p class="flaw"><b>Flaw:</b> the badge covers a corner of the thumbnail.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+// Made-up data. Windows are [left %, top %, width %, height %, tone].
+const MONS = [
+  {n:'DP-2', w:2560, h:1440, pos:'left', ws:[
+    {id:'4', shown:true, wins:[[3,5,94,90,'b']]},
+    {id:'5', wins:[[8,8,84,84,'c']]}]},
+  {n:'DP-1', w:3440, h:1440, pos:'main', focused:true, ws:[
+    {id:'1', shown:true, sel:true, wins:[[3,5,58,90,'a'],[63,5,34,90,'b']]},
+    {id:'2', wins:[[3,5,94,90,'c']]},
+    {id:'3', wins:[]}]},
+  {n:'DP-3', w:2560, h:1440, pos:'right', ws:[
+    {id:'6', shown:true, wins:[[4,6,92,88,'c']]},
+    {id:'7', wins:[[3,5,46,90,'a'],[51,5,46,90,'b']]}]},
+];
+const SPECIAL = [{id:'music', special:true, wins:[[10,8,80,84,'a']]}];
+const ALL_W = MONS.map(m => m.w);
+
+function mini(on) {
+  return '<span class="mini">' + MONS.map(m =>
+    `<i class="${m.n === on ? 'on' : ''}" style="width:${Math.round(m.w / 2560 * 12)}px"></i>`).join('') + '</span>';
+}
+function count(ws) {
+  const n = ws.wins.length;
+  return n === 0 ? 'empty' : n === 1 ? '1 window' : n + ' windows';
+}
+function state(ws) {
+  if (ws.special) return 'on no monitor · ' + count(ws);
+  return ws.wins.length === 0 ? 'empty' : (ws.shown ? 'on screen · ' : 'hidden · ') + count(ws);
+}
+function thumb(ws, height, extra) {
+  const cls = ws.wins.length === 0 ? 'th none' : ws.shown ? 'th' : 'th mock';
+  const inner = ws.wins.length === 0 ? '<span class="ms">space_dashboard</span>'
+    : ws.wins.map(w => `<i class="${w[4]}" style="left:${w[0]}%;top:${w[1]}%;width:${w[2]}%;height:${w[3]}%"></i>`).join('');
+  return `<div class="${cls}${ws.sel ? ' sel-ring' : ''}" style="${height}">${inner}${extra || ''}</div>`;
+}
+// aspect: the monitor's shape (w/h) or null for a fixed height.
+function card(ws, aspect, sub, extra, one) {
+  const h = aspect ? `aspect-ratio:${aspect}` : 'height:72px';
+  const meta = one
+    ? `<div class="tt"><div>${ws.id}<small>${sub}</small></div></div>`
+    : `<div class="tt"><div>${ws.id}</div><small>${sub}</small></div>`;
+  return `<div class="wc${ws.sel ? ' sel' : ''}${one ? ' one' : ''}">${thumb(ws, h, extra)}<div class="meta">${meta}</div></div>`;
+}
+const asp = m => (m.w / m.h).toFixed(3);
+const SPECIAL_ASP = (2560 / 1440).toFixed(3);
+
+// SPM1
+document.getElementById('spm1').innerHTML = MONS.map(m => `
+  <div class="group">
+    <div class="gh"><span class="ms">monitor</span><b>${m.n}</b><span>${m.w}×${m.h}${m.pos === 'main' ? ' · main' : ''}</span>${m.focused ? '<span class="tag f">focused</span>' : ''}<span class="ln"></span>${mini(m.n)}</div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr)">${m.ws.map(w => card(w, asp(m), state(w))).join('')}</div>
+  </div>`).join('') + `
+  <div class="group">
+    <div class="gh"><span class="ms">star</span><b>Special</b><span>shown on demand</span><span class="ln"></span></div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr)">${SPECIAL.map(w => card(w, SPECIAL_ASP, state(w))).join('')}</div>
+  </div>`;
+
+// SPM2
+const GAP = 12, BODY = 712, TOTAL = ALL_W.reduce((a, b) => a + b, 0);
+document.getElementById('spm2').innerHTML = MONS.map(m => `
+  <div class="col" style="width:${(BODY - GAP * (MONS.length - 1)) * m.w / TOTAL}px">
+    <div class="ch${m.focused ? ' f' : ''}"><div class="t"><span class="ms">monitor</span>${m.n}</div><small>${m.w}×${m.h} · ${m.pos}</small></div>
+    <div class="rail"></div>
+    ${m.ws.map(w => card(w, asp(m), w.wins.length === 0 ? 'empty' : (w.shown ? 'on screen' : 'hidden') + ' · ' + count(w), '', true)).join('')}
+  </div>`).join('');
+document.getElementById('spm2s').innerHTML = SPECIAL.map(w => card(w, SPECIAL_ASP, count(w), '', true)).join('');
+
+// SPM3
+document.getElementById('spm3c').innerHTML = MONS.map(m =>
+  `<span class="chip${m.focused ? ' on' : ''}">${mini(m.n)}${m.n}<span class="n">${m.ws.length}</span></span>`).join('')
+  + `<span class="chip"><span class="ms" style="font-size:16px">star</span>Special<span class="n">${SPECIAL.length}</span></span>`;
+const main = MONS.find(m => m.focused);
+document.getElementById('spm3').innerHTML = main.ws.map(w => card(w, asp(main), state(w))).join('');
+
+// SPM4
+const flat = MONS.flatMap(m => m.ws.map(w => ({w, m}))).concat(SPECIAL.map(w => ({w, m: null})));
+document.getElementById('spm4').innerHTML = flat.map(({w, m}) => card(w, null, state(w),
+  m ? `<span class="badge">${mini(m.n)}${m.n}</span>` : '<span class="badge"><span class="ms" style="font-size:12px">star</span>special</span>')).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media switch: PS1 to PS4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.desk{border-radius:17px;padding:32px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.decide{border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.5 Rubik,sans-serif;color:#cad3f5}
+/* one variant: text left, two states right */
+.vrow{display:flex;gap:40px;align-items:flex-start}
+.vtxt{width:392px;flex:none;display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.st{display:flex;flex-direction:column;gap:8px;flex:none}
+.cap{margin:0;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.cap>i{font-style:normal;color:#6e738d;font-weight:400}
+/* a dock section joined to the right screen edge (068), real size */
+.dock{position:relative;width:384px;box-sizing:border-box;padding:12px;background:#1e2030;border-radius:25px 0 0 25px;font-family:Rubik,sans-serif;color:#cad3f5}
+.dock::after{content:"";position:absolute;right:-2px;top:-16px;bottom:-16px;border-right:2px dashed #494d64}
+.sec{width:360px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+/* media card (MediaCard.qml): cover 76, title 15, artist 13, player line 12 */
+.mh{display:flex;gap:16px;align-items:center;position:relative}
+.cv{width:76px;height:76px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center}
+.cv.own{background:radial-gradient(circle at 68% 34%,#eed49f 0 11px,transparent 11.5px),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.cv.vid{background:radial-gradient(ellipse at 30% 110%,rgba(139,213,202,.9),transparent 60%),radial-gradient(ellipse at 90% 0,rgba(198,160,246,.7),transparent 55%),#363a4f}
+.cv.vid>.ms{font-size:30px;color:#cad3f5;opacity:.85}
+.cv.spo{background:#494d64}
+.cv.spo>.ms{font-size:32px;color:#a5adcb}
+.mh .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mh .tx>b{font:500 15px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .tx>span{font:400 13px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .tx>em{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;display:flex;align-items:center;gap:4px}
+.mh .tx>em>.ms{font-size:16px;color:#6e738d}
+.star{font-size:22px;color:#eed49f;flex:none}
+.sk{display:flex;flex-direction:column;gap:6px}
+.sk>.tr{height:6px;border-radius:1000px;background:#494d64;position:relative}
+.sk>.tr>b{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4}
+.sk>.tm{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#cad3f5}
+.ct{display:flex;justify-content:center;align-items:center;gap:8px;height:40px}
+.ct>.gl{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ct>.gl>.ms{font-size:24px;color:#cad3f5}
+.ct>.cb{width:40px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.ct>.cb>.ms{font-size:22px;color:#cad3f5}
+.ct>.pp{width:52px;height:40px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.ct>.pp>.ms{font-size:24px;color:#181926}
+.un{height:48px;border-radius:12px;background:#363a4f;display:flex;align-items:center;padding:0 12px;gap:8px;box-sizing:border-box}
+.un>span{flex:1;display:flex;flex-direction:column;gap:2px}
+.un>span>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.un>span>b{font:400 13px Rubik,sans-serif;color:#cad3f5}
+.un>.ms{font-size:20px;color:#cad3f5}
+/* the free space a browser leaves (steady height); the dashed outline is a mockup note only */
+.rsv{height:48px;border-radius:12px;border:1.5px dashed rgba(238,212,159,.5);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:400 11px Rubik,sans-serif;color:rgba(238,212,159,.8)}
+/* PS1 chips */
+.pc{display:flex;gap:6px;height:32px}
+.pc>span{flex:1;min-width:0;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;gap:5px;font:500 12px Rubik,sans-serif;color:#cad3f5;padding:0 6px}
+.pc>span>.ms{font-size:16px;color:#a5adcb}
+.pc>span>.ms.s{font-size:14px;color:#8aadf4}
+.pc>span.on{background:#8aadf4;color:#181926}
+.pc>span.on>.ms{color:#181926}
+/* PS2 dots */
+.pd{display:flex;align-items:center;justify-content:space-between;height:24px}
+.pd>.ms{font-size:22px;color:#a5adcb;width:32px;text-align:center}
+.pd>span{display:flex;gap:6px;align-items:center}
+.pd>span>i{width:8px;height:8px;border-radius:1000px;background:#6e738d;display:block}
+.pd>span>i.on{width:24px;background:#8aadf4}
+.pd>span>i.pl{box-shadow:0 0 0 2px #1e2030,0 0 0 3.5px #8aadf4}
+/* PS3 other players */
+.po{display:flex;flex-direction:column;gap:2px;border-top:1px solid #363a4f;padding-top:8px;margin-top:-2px}
+.mr{height:40px;display:flex;align-items:center;gap:10px;padding:0 4px 0 4px;border-radius:12px}
+.mr>.cv{width:28px;height:28px;border-radius:8px}
+.mr>.cv>.ms{font-size:16px}
+.mr>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mr>span>b{font:500 12px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr>span>i{white-space:nowrap;font:400 11px Rubik,sans-serif;font-style:normal;color:#6e738d;display:flex;align-items:center;gap:3px}
+.mr>span>i>.ms{font-size:13px;color:#6e738d}
+.mr>.ms{font-size:20px;color:#a5adcb;width:32px;text-align:center}
+.mr>.ms.pl{color:#8aadf4}
+/* PS4 player pill + dropdown */
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px 0 8px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;align-self:flex-start}
+.pill>.ms{font-size:15px;color:#a5adcb}
+.pill>small{font:400 11px Rubik,sans-serif;color:#a5adcb}
+.dd{position:absolute;left:92px;top:84px;width:244px;background:#363a4f;border-radius:12px;padding:4px;box-sizing:border-box;box-shadow:0 10px 30px rgba(24,25,38,.6);z-index:2;display:flex;flex-direction:column;gap:2px}
+.dd>.mr{height:44px;padding:0 6px}
+.dd>.mr.on{background:#494d64}
+.ann{display:inline-flex;align-items:center;gap:6px;font:500 11px Rubik,sans-serif;color:#181926;background:#eed49f;border-radius:1000px;height:22px;padding:0 10px;white-space:nowrap}
+.ann>.ms{font-size:14px;color:#181926}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Media switch: PS1 to PS4</h1>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#a5adcb">073: the media widget as a dock section on the right edge (068), real size, filled style, Look.qml scale. <b style="color:#cad3f5;font-weight:500">Every variant keeps one height</b>, the own player's with its 072 extras (star, shuffle, library, up next); with a browser that space stays free (the dashed yellow outline is a mockup note, empty in the shell). Three players: Firefox playing a video, Spectra paused, Spotify paused.</p>
+</div>
+<div class="decide"><b>What to decide</b>
+<span>1. Which switcher: <b style="font-weight:500">PS1</b> chips on top (recommended), <b style="font-weight:500">PS2</b> dots + arrows, <b style="font-weight:500">PS3</b> other players listed below, <b style="font-weight:500">PS4</b> player pill with a list.</span>
+<span>2. Already decided, not part of this: the steady height (shown in every variant).</span>
+<span>3. The ones you don't pick stay as config options; the media panel (042) gets the same switcher (inferred).</span>
+</div>
+<div class="desk">
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>PS1 · Player chips on top</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<p class="vnote">One chip per player: app icon, name, a playing (<span class="ms" style="font-size:13px;color:#8aadf4;vertical-align:-2px">graphic_eq</span>) or paused glyph; the shown one filled. A click switches and pins it (042's rule). Every player and its state visible at once, one click. Adds 44 px, the same in both states.</p>
+<p class="flaw"><b>Flaws:</b> from 4 players the chips shrink to icons only (name on hover); two browser tabs both read "Firefox" (then the tab's site name instead).</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing a video <i>· shown first (follow)</i></p><div class="dock"><div class="sec"><div class="pc"><span class="on"><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv vid"><span class="ms">play_circle</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><em><span class="ms">language</span>Firefox</em></div></div><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· picked in the switcher</i></p><div class="dock"><div class="sec"><div class="pc"><span><span class="ms">language</span>Firefox<span class="ms s">graphic_eq</span></span><span class="on"><span class="ms o">headphones</span>Spectra<span class="ms s">pause</span></span><span><span class="ms">music_note</span>Spotify<span class="ms s">pause</span></span></div><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>PS2 · Dots and arrows</b></p>
+<p class="vnote">A dot per player under the card, the shown one long, one that plays elsewhere ringed. ‹ › or the mouse wheel / a swipe over the card switch. Smallest: adds 36 px.</p>
+<p class="flaw"><b>Flaws:</b> you can't see what the browser plays without switching to it; dots don't say which app is which; the wheel over the card can't also be used for volume.</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing a video <i>· shown first (follow)</i></p><div class="dock"><div class="sec"><div class="mh"><i class="cv vid"><span class="ms">play_circle</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><em><span class="ms">language</span>Firefox</em></div></div><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div><div class="pd"><span class="ms">chevron_left</span><span><i class="on"></i><i></i><i></i></span><span class="ms">chevron_right</span></div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· picked in the switcher</i></p><div class="dock"><div class="sec"><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div><div class="pd"><span class="ms">chevron_left</span><span><i class="pl"></i><i class="on"></i><i></i></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>PS3 · Other players below</b></p>
+<p class="vnote">The shown player as now; every other one as a 40 px mini row (cover, title, app and state, its own play/pause). A click on a row swaps it in. You see what the browser plays without switching, and can pause it from here.</p>
+<p class="flaw"><b>Flaws:</b> tallest (+92 px for two rows); the steady height must reserve a fixed number of rows (2; a third player and more behind "+1 more"); titles of the others hidden while sharing.</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing a video <i>· shown first (follow)</i></p><div class="dock"><div class="sec"><div class="mh"><i class="cv vid"><span class="ms">play_circle</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><em><span class="ms">language</span>Firefox</em></div></div><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div><div class="po"><div class="mr "><i class="cv own"></i><span><b>Lanterns in the Shallows</b><i><span class="ms">pause</span>Spectra · paused</i></span><span class="ms">play_arrow</span></div><div class="mr "><i class="cv spo"><span class="ms">music_note</span></i><span><b>Weightless</b><i><span class="ms">pause</span>Spotify · paused</i></span><span class="ms">play_arrow</span></div></div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· picked in the switcher</i></p><div class="dock"><div class="sec"><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div><div class="po"><div class="mr "><i class="cv vid"><span class="ms">play_circle</span></i><span><b>How tides really work</b><i><span class="ms">graphic_eq</span>Firefox · playing</i></span><span class="ms pl">pause</span></div><div class="mr "><i class="cv spo"><span class="ms">music_note</span></i><span><b>Weightless</b><i><span class="ms">pause</span>Spotify · paused</i></span><span class="ms">play_arrow</span></div></div></div></div></div>
+</div>
+<div class="vrow"><div class="vtxt">
+<p class="lab"><b>PS4 · Player pill with a list</b></p>
+<p class="vnote">The player line under the artist becomes a pill (icon, name, how many players, ▾). A click drops a list of all players with title and state; picking one swaps it in. Adds no height. (a) shows the list open.</p>
+<p class="flaw"><b>Flaws:</b> two clicks to switch; only the "· 3" says other players exist; the list is a popup over a docked widget and needs a focus grab (as the calendar's popovers do).</p>
+</div>
+<div class="st"><p class="cap">(a) Firefox playing a video <i>· shown first (follow)</i></p><div class="dock"><div class="sec"><div class="mh"><i class="cv vid"><span class="ms">play_circle</span></i><div class="tx"><b>How tides really work</b><span>Coastline Science</span><span class="pill"><span class="ms">language</span>Firefox<small>· 3</small><span class="ms">expand_less</span></span></div><div class="dd"><div class="mr on"><i class="cv vid"><span class="ms">play_circle</span></i><span><b>How tides really work</b><i><span class="ms">graphic_eq</span>Firefox · playing</i></span><span class="ms pl">pause</span></div><div class="mr "><i class="cv own"></i><span><b>Lanterns in the Shallows</b><i><span class="ms">pause</span>Spectra · paused</i></span><span class="ms">play_arrow</span></div><div class="mr "><i class="cv spo"><span class="ms">music_note</span></i><span><b>Weightless</b><i><span class="ms">pause</span>Spotify · paused</i></span><span class="ms">play_arrow</span></div></div></div><div class="sk"><span class="tr"><b style="width:62%"></b></span><span class="tm"><span>7:41</span><span>12:20</span></span></div><div class="ct"><span class="gl"></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"></span></div><div class="rsv">kept free: steady height (a browser has no extras)</div></div></div></div>
+<div class="st"><p class="cap">(b) Spectra paused <i>· picked in the switcher</i></p><div class="dock"><div class="sec"><div class="mh"><i class="cv own"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><span class="pill"><span class="ms o">headphones</span>Spectra<small>· 3</small><span class="ms">expand_more</span></span></div><span class="ms o star">star</span></div><div class="sk"><span class="tr"><b style="width:38%"></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">play_arrow</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+<p class="verdict"><b>Recommendation: PS1.</b> It answers both of your wishes in one look: what every player is doing (browser playing, own player paused) and a single click to go there, at a constant height. The panel's player list (042) can become the same chips. PS2 to PS4 stay as <code>[media.widget] switcher = "chips" | "dots" | "below" | "pill"</code>.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1960}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'PS1', title: 'Player chips on top', recommended: true, note: 'A chip per player (icon, name, playing/paused glyph), the shown one filled; a click switches and pins. +44 px, constant. Trade-off: from 4 players icons only; two browser tabs both read Firefox.' },
+  { id: 'PS2', title: 'Dots and arrows', note: 'A dot per player under the card, the shown one long, a playing one ringed; arrows, wheel or swipe switch. +36 px. Trade-off: other players are invisible until you switch.' },
+  { id: 'PS3', title: 'Other players below', note: 'Every other player as a 40 px mini row (cover, title, app and state, play/pause); a click swaps it in. +92 px for two rows. Trade-off: tallest; reserves a fixed row count.' },
+  { id: 'PS4', title: 'Player pill with a list', note: 'The player line becomes a pill (icon, name, count); a click drops a list of all players. +0 px. Trade-off: two clicks; a popup needing a focus grab.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

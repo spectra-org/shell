@@ -1,0 +1,12 @@
+# The docs site's pictures of wallpapers (147): gallery `Page` or `Page--cell`.
+showcase = "SceneWallpapers--this-monitor"
+
+[[card]]
+title = "The picker"
+icon = "wallpaper"
+note = "Type `>wall ` in the launcher: the strip of your pictures, the monitor chips and the saved sets."
+
+[[card.shot]]
+label = "One monitor"
+shot = "SceneWallpapers--this-monitor"
+caption = "A picture for the monitor picked in the chips; \"All\" puts one picture on every monitor."

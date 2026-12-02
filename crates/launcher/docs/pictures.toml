@@ -1,0 +1,65 @@
+# The docs site's pictures of the launcher (147): gallery `Page` or `Page--cell`.
+# SceneLaunchers: the launcher open on a whole desktop, one scene per value.
+showcase = "SceneLaunchers--tint-bottom"
+
+[[card]]
+part = "The launcher"
+title = "Look"
+icon = "style"
+setting = "launcher.look"
+
+[[card.shot]]
+value = "tint"
+shot = "SceneLaunchers--tint-bottom"
+caption = "The selection is a sliding tint."
+
+[[card.shot]]
+value = "filled"
+shot = "SceneLaunchers--filled-bottom"
+caption = "The selection is a filled pill."
+
+[[card]]
+part = "The launcher"
+title = "Where it opens"
+icon = "vertical_align_bottom"
+setting = "launcher.position"
+
+[[card.shot]]
+value = "bottom"
+shot = "SceneLaunchers--tint-bottom"
+caption = "A drawer from the bottom edge, the field at the bottom."
+
+[[card.shot]]
+value = "top"
+shot = "SceneLaunchers--tint-top"
+caption = "A drawer from the top edge, the field on top."
+
+[[card.shot]]
+value = "center"
+shot = "SceneLaunchers--tint-center"
+
+[[card.shot]]
+value = "bar"
+shot = "SceneLaunchers--tint-bar"
+
+[[card.shot]]
+value = "corner"
+shot = "SceneLaunchers--tint-corner"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Apps"
+settings = [
+  "launcher.favourites",
+  "launcher.hidden",
+  "launcher.terminal",
+  "launcher.prefix",
+]
+
+[[group]]
+title = "Tapping Super"
+settings = ["launcher.super_tap"]
+
+[[group]]
+title = "Power"
+settings = ["launcher.power"]

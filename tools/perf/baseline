@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# A reproducible idle baseline without the owner's session (146): the daemon
+# and the app services it spawns, alone in tools/sandbox (a fake Hyprland
+# socket, sandbox config, no system bus), measured by tools/perf/measure
+# after a warm-up. --shell adds this tree's shell in qs on a headless sway
+# (software rendering, one 1920x1080 output: not the owner's GPU and monitors).
+# --load: a lone screencast stop and a big fake pw-dump, with no xdph stream
+# left (share-stop) or one (share-still; 146).
+# --gpu (148): sway and qs render with GLES on a GPU render node instead,
+# with --outputs N of --size WxH (default 3 of 2560x1440), qs with the
+# environment `spectra shell` gives it (mesa_glthread=false; --renderer
+# vulkan adds QSG_RHI_BACKEND=vulkan, plain: none of it); after the table
+# it prints qs's thread names (one QSGRenderThread per mapped window).
+#   nix develop -c tools/perf/baseline [--shell [--gpu] [--outputs N] [--size WxH]
+#       [--render-node PATH] [--renderer gl|vulkan|plain] [--shell-dir DIR]]
+#       [--config FILE] [--load share-stop|share-still] [--bin DIR] [--warmup S] [measure args...]
+# --bin: where spectra and spectra-* are (default: $CARGO_TARGET_DIR or
+# target, release build). --shell-dir: another tree's shell/ (a before
+# number). --config: TOML added to the sandbox config (e.g. a docked
+# widget, [osd] hover). JSON default: /tmp/spectra-perf-baseline-<date>.json
+# (the sandbox's state dir dies with it).
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../lib/sandbox.sh"
+sandbox_reexec "$0" "$@"
+
+repo=$(cd "$here/../.." && pwd)
+bin=${CARGO_TARGET_DIR:-$repo/target}/release
+warmup=20
+shell=0
+load=
+gpu=0
+outputs=3
+size=2560x1440
+node=
+renderer=gl
+shell_dir=$repo/shell
+args=()
+while [ $# -gt 0 ]; do
+    case $1 in
+    --bin) bin=$2 && shift ;;
+    --warmup) warmup=$2 && shift ;;
+    --shell) shell=1 ;;
+    --load) load=$2 && shift ;;
+    --gpu) gpu=1 ;;
+    --outputs) outputs=$2 && shift ;;
+    --size) size=$2 && shift ;;
+    --render-node) node=$2 && shift ;;
+    --renderer) renderer=$2 && shift ;;
+    --shell-dir) shell_dir=$(cd "$2" && pwd) && shift ;;
+    --config) cat "$2" >>"$SPECTRA_CONFIG" && shift ;;
+    *) args+=("$1") ;;
+    esac
+    shift
+done
+[ -x "$bin/spectra" ] || {
+    echo "baseline: no $bin/spectra (cargo build --release --workspace --bins)" >&2
+    exit 1
+}
+case " ${args[*]} " in *" --json "*) ;; *) args+=(--json "/tmp/spectra-perf-baseline-$(date +%Y%m%d-%H%M%S).json") ;; esac
+rt=$XDG_RUNTIME_DIR
+
+wait_for() {
+    for _ in $(seq 100); do
+        [ -S "$1" ] && return 0
+        sleep 0.1
+    done
+    echo "baseline: no $1" >&2
+    tail -20 "$rt/daemon.log" >&2 2>/dev/null || true
+    return 1
+}
+
+events='sleep 100000'
+case $load in
+'') ;;
+share-stop | share-still)
+    # A lone screencast stop and a pw-dump the size of a desktop's (~350 KB in
+    # 28-byte writes, like the real one): share-stop without any xdph stream
+    # (what kept the owner's daemon dumping every second, 146), share-still
+    # with one left (a still share: a count every second while it lasts).
+    mkdir -p "$rt/fake-bin"
+    {
+        printf '['
+        if [ "$load" = share-still ]; then
+            printf '{"id":9000,"type":"PipeWire:Interface:Node","info":{"props":{"media.class":"Video/Source","node.name":"xdph-streaming-1"}}},\n'
+        fi
+        for i in $(seq 2400); do
+            printf '{"id":%d,"type":"PipeWire:Interface:Node","info":{"props":{"media.class":"Audio/Sink","node.name":"fake.sink.%d","node.description":"A fake sink"}}},\n' "$i" "$i"
+        done
+        printf '{"id":0,"type":"PipeWire:Interface:Core"}]\n'
+    } >"$rt/pw-dump.json"
+    printf '#!/bin/sh\n[ "$1" = --monitor ] && exec sleep 100000\nexec dd if=%s bs=28 status=none\n' \
+        "$rt/pw-dump.json" >"$rt/fake-bin/pw-dump"
+    chmod +x "$rt/fake-bin/pw-dump"
+    PATH="$rt/fake-bin:$PATH"
+    # socat splits its address at commas: the line comes from a script.
+    printf '#!/bin/sh\nprintf "screencastv2>>0,monitor,DP-1\\n"\nexec sleep 100000\n' >"$rt/fake-bin/events"
+    chmod +x "$rt/fake-bin/events"
+    events=$rt/fake-bin/events
+    ;;
+*)
+    echo "baseline: unknown load $load (share-stop, share-still)" >&2
+    exit 2
+    ;;
+esac
+
+# A fake Hyprland: every request answers `[]`; the event socket stays quiet
+# unless a load speaks on it.
+mkdir -p "$rt/hypr/perf-fake"
+socat UNIX-LISTEN:"$rt/hypr/perf-fake/.socket.sock",fork SYSTEM:'echo []' 2>/dev/null &
+socat UNIX-LISTEN:"$rt/hypr/perf-fake/.socket2.sock",fork SYSTEM:"$events" 2>/dev/null &
+wait_for "$rt/hypr/perf-fake/.socket.sock"
+wait_for "$rt/hypr/perf-fake/.socket2.sock"
+export HYPRLAND_INSTANCE_SIGNATURE=perf-fake DBUS_SYSTEM_BUS_ADDRESS="unix:path=$rt/no-system-bus"
+"$bin/spectra" daemon >"$rt/daemon.log" 2>&1 &
+daemon=$!
+wait_for "$SPECTRA_SOCKET"
+
+note="sandbox baseline: daemon alone, no Wayland"
+qs=
+if [ "$shell" = 1 ] && [ "$gpu" = 0 ]; then
+    printf 'xwayland disable\noutput HEADLESS-1 resolution 1920x1080\n' >"$rt/sway.conf"
+    WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_HEADLESS_OUTPUTS=1 \
+        sway -c "$rt/sway.conf" >"$rt/sway.log" 2>&1 &
+    wait_for "$rt/wayland-1"
+    WAYLAND_DISPLAY=wayland-1 QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software NO_AT_BRIDGE=1 \
+        SPECTRA_LOCK_PREVIEW=1 qs -p "$shell_dir/shell.qml" >"$rt/qs.log" 2>&1 &
+    qs=$!
+    note="sandbox baseline: daemon + shell on headless sway (software rendering)"
+elif [ "$shell" = 1 ]; then
+    [ -n "$node" ] || node=$(ls /dev/dri/renderD* 2>/dev/null | head -1)
+    [ -e "$node" ] || {
+        echo "baseline: no GPU render node (--render-node)" >&2
+        exit 1
+    }
+    {
+        echo "xwayland disable"
+        for i in $(seq "$outputs"); do echo "output HEADLESS-$i resolution $size position $(((i - 1) * ${size%x*})),0"; done
+    } >"$rt/sway.conf"
+    WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=$node WLR_LIBINPUT_NO_DEVICES=1 \
+        WLR_HEADLESS_OUTPUTS=$outputs sway -c "$rt/sway.conf" >"$rt/sway.log" 2>&1 &
+    wait_for "$rt/wayland-1"
+    env=(mesa_glthread=false)
+    [ "$renderer" = plain ] && env=()
+    [ "$renderer" = vulkan ] && env+=(QSG_RHI_BACKEND=vulkan)
+    env "${env[@]}" WAYLAND_DISPLAY=wayland-1 QT_QPA_PLATFORM=wayland NO_AT_BRIDGE=1 \
+        SPECTRA_LOCK_PREVIEW=1 qs -p "$shell_dir/shell.qml" >"$rt/qs.log" 2>&1 &
+    qs=$!
+    note="sandbox baseline: daemon + shell on headless sway, GLES on $node, $outputs x $size, qs $renderer"
+fi
+sleep "$warmup"
+kill -0 "$daemon" || {
+    echo "baseline: the daemon exited:" >&2
+    tail -20 "$rt/daemon.log" >&2
+    exit 1
+}
+[ -z "$load" ] || note="$note; load: $load"
+"$here/measure" --note "$note" "${args[@]}"
+# SPECTRA_DEBUG_WAKES=1: the daemon's last wake counts (146).
+grep -h '^debug: wakes' "$rt/daemon.log" | tail -2 || true
+if [ -n "$qs" ] && kill -0 "$qs" 2>/dev/null; then
+    echo "qs threads by name:"
+    cat /proc/"$qs"/task/*/comm | sort | uniq -c | sort -rn
+fi

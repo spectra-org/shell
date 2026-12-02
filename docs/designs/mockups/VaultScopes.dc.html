@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vault scopes: VS1 to VS3 which accounts an app sees, SG1 to SG2 the learned suggestion</title>
+<!-- Static HTML: open it in any browser. 114 (you, 2026-11-24): several vault accounts (personal, work); each app sees only the right ones.
+     Made-up accounts, apps and logins only. Catppuccin Macchiato, sizes from Look.qml (padding 16, spacing 12, controls 32/40, radii 12/17/25). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--low:#181926;--win:#1e2030;--pane:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--pric:#424f72;--red:#ed8796;--green:#a6da95;--yellow:#eed49f;--mauve:#c6a0f6;--teal:#8bd5ca}
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;line-height:1;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px}
+.board{width:1440px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.decide{border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;background:var(--win);font-size:13px;line-height:1.6}
+.decide b{color:var(--yellow);font-weight:500}
+.qh{display:flex;gap:12px;align-items:baseline;padding-top:24px;border-top:1px solid var(--hi2)}
+.qh>b{font:500 20px Rubik;color:var(--yellow)}
+.qh span b{color:var(--tx);font-weight:500}
+code{font:400 12px ui-monospace,monospace;background:var(--hi);border-radius:6px;padding:1px 5px}
+.qh span{font-size:13px;color:var(--tx2)}
+.lab{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.lab>b:first-child{color:var(--pri);font-size:18px;font-weight:500;margin-right:6px}
+.lab b{color:var(--tx);font-weight:500}
+.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.flaw{margin:0;font-size:12px;color:var(--tx2)}.flaw b{color:#ee99a0;font-weight:500}
+.row{display:flex;gap:24px;align-items:flex-start}
+/* The account page (VA1 detail, inside the Passwords window) */
+.page{width:760px;background:var(--win);border-radius:25px;padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
+.head{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--pric);display:grid;place-items:center;color:var(--pri)}
+.head .t{font-size:18px;font-weight:500}.head .s{font-size:13px;color:var(--tx2)}
+.card{background:var(--pane);border-radius:17px;padding:16px 24px;display:flex;flex-direction:column;gap:4px}
+.card h3{margin:0 0 4px;font-size:14px;font-weight:500}
+.card .sub{font-size:12px;color:var(--tx2);margin-bottom:6px}
+.ar{display:flex;align-items:center;gap:12px;height:48px}
+.ar .ic{width:32px;height:32px;border-radius:12px;background:var(--hi);display:grid;place-items:center;color:var(--tx2)}
+.ar .n{flex:1;font-size:14px}.ar .n small{display:block;font-size:12px;color:var(--tx3)}
+.ar .x{color:var(--tx3);font-size:18px}
+.sw{width:44px;height:24px;border-radius:999px;background:var(--hi2);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:var(--tx3)}
+.sw.on{background:var(--pri)}.sw.on::after{left:24px;background:var(--onpri)}
+.sep{height:1px;background:var(--hi);margin:4px 0}
+.add{display:flex;align-items:center;gap:8px;height:40px;border-radius:12px;background:var(--hi);padding:0 12px;color:var(--tx3);font-size:14px}
+.seg{display:flex;background:var(--hi);border-radius:999px;padding:3px;gap:2px;width:max-content}
+.seg span{padding:6px 14px;border-radius:999px;font-size:13px;color:var(--tx2)}.seg span.on{background:var(--pri);color:var(--onpri)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--hi);font-size:13px}
+.chip .ms{font-size:16px;color:var(--tx3)}.chip.dash{background:none;border:1px dashed var(--hi2);color:var(--tx2)}
+.note{font-size:12px;color:var(--tx2)}
+/* VS3 matrix */
+.mx{width:900px;background:var(--win);border-radius:25px;padding:24px;box-sizing:border-box}
+.mx table{width:100%;border-collapse:collapse;font-size:14px}
+.mx th{font-weight:500;font-size:12px;color:var(--tx2);text-align:left;padding:8px}
+.mx td{padding:8px;border-top:1px solid var(--hi)}
+.acc{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:13px;margin-right:6px}
+.acc.on{background:var(--pric);color:var(--tx)}.acc.off{background:none;border:1px solid var(--hi2);color:var(--tx3);text-decoration:line-through}
+/* AF1 bubble */
+.stage{background:#e6e9ef;border-radius:17px;padding:28px;width:520px;box-sizing:border-box}
+.fld{height:40px;border-radius:8px;border:2px solid #1e66f5;background:#fff;color:#4c4f69;display:flex;align-items:center;padding:0 12px;font-size:14px}
+.bub{margin-top:10px;width:440px;background:var(--win);border-radius:17px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px}
+.br{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;border-radius:12px}
+.br.sel{background:var(--hi)}
+.br .n{flex:1;font-size:14px}.br .n small{display:block;font-size:12px;color:var(--tx2)}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--pric)}
+.tag.w{background:#5b4a3a}
+.sg{white-space:nowrap;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-top:1px solid var(--hi);margin-top:4px;font-size:12px;color:var(--tx2)}
+.sg .ms{font-size:16px;color:var(--mauve)}.sg a{color:var(--pri);font-weight:500;text-decoration:none;margin-left:8px}.sg .sp{flex:1}
+.banner{display:flex;align-items:center;gap:12px;background:var(--pric);border-radius:17px;padding:12px 16px;font-size:13px}
+.banner .ms{color:var(--mauve)}.banner .sp{flex:1}
+.btn{white-space:nowrap;height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;background:var(--hi);color:var(--tx)}
+.btn.pri{background:var(--pri);color:var(--onpri)}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Vault: which accounts each app sees (114)</h1>
+    <p>You have several vault accounts (here <b>personal</b> and <b>work</b>) and want each app or browser to see only the right ones. Apps are told apart by their <b>window class</b> only (titles never leave the compositor code); the Zen work profile gets its own class <code>zen-work</code> through <code>--name zen-work</code> in your configuration. Rules live in the vault's app state (<code>~/.local/state/spectra/vault/scopes.json</code>), never in config. <b>No rule = every app</b>, as today: nothing to set up, never a question per app.</p>
+  </div>
+  <div class="decide"><b>To decide:</b> how an account's apps are set in the Passwords app (VS1, VS2 or VS3) and where the learned suggestion shows (SG1 or SG2). Picked (you, 2026-11-24): <b>VS1</b> and <b>SG2</b>, built as defaults; SG1 built as <code>[autofill] suggest = "bubble"</code>; VS2, VS3 unbuilt options.</div>
+
+  <div class="qh"><b>Q1</b><span>The account page in the Passwords app (Accounts → <b>work</b>): its apps.</span></div>
+  <div class="row">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="lab"><b>VS1</b><span class="rec">picked · built</span><b>Switches per app.</b> A "Use in apps" card: one row per app the vault knows (filled into, or added by hand) with its switch and how often this account filled there, then <b>Other apps</b> (on: every app not switched off; off: only the apps switched on). "Add app…" takes a class before its first use. One look tells where the account shows.</p>
+      <div class="page">
+        <div class="head"><div class="av"><span class="ms">key</span></div><div><div class="t">work</div><div class="s">Vaultwarden or Bitwarden · vault.example.com</div></div></div>
+        <div class="card">
+          <h3>Use in apps</h3>
+          <div class="sub">Autofill offers this account's logins only where it is on. Window classes; nothing else about the app is kept.</div>
+          <div class="ar"><div class="ic"><span class="ms">public</span></div><div class="n">zen-work<small>filled 12×</small></div><div class="sw on"></div><span class="ms x">close</span></div>
+          <div class="ar"><div class="ic"><span class="ms">apps</span></div><div class="n">teams-for-linux<small>filled 4×</small></div><div class="sw on"></div><span class="ms x">close</span></div>
+          <div class="ar"><div class="ic"><span class="ms">public</span></div><div class="n">zen<small>never filled</small></div><div class="sw"></div><span class="ms x">close</span></div>
+          <div class="ar"><div class="ic"><span class="ms">apps</span></div><div class="n">vesktop<small>never filled</small></div><div class="sw"></div><span class="ms x">close</span></div>
+          <div class="sep"></div>
+          <div class="ar"><div class="ic"><span class="ms">more_horiz</span></div><div class="n">Other apps<small>off · only the apps switched on</small></div><div class="sw"></div></div>
+          <div class="add"><span class="ms">add</span>Add app… (window class, e.g. zen-work)</div>
+        </div>
+      </div>
+      <p class="flaw"><b>Flaw:</b> the list grows with every app you ever filled into (each row can be removed; it also drops the counts).</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="lab"><b>VS2</b><b>Mode + chips.</b> Three buttons <b>All apps · Only in · All except</b>, the chosen list as chips (✕ removes, "+ app" adds).</p>
+      <div class="page" style="width:560px">
+        <div class="card">
+          <h3>Use in apps</h3>
+          <div class="seg"><span>All apps</span><span class="on">Only in</span><span>All except</span></div>
+          <div class="chips"><span class="chip">zen-work<span class="ms">close</span></span><span class="chip">teams-for-linux<span class="ms">close</span></span><span class="chip dash"><span class="ms">add</span>app</span></div>
+          <div class="note" style="margin-top:8px">Known apps: zen, vesktop, kitty (tap to add)</div>
+        </div>
+      </div>
+      <p class="flaw"><b>Flaw:</b> switching the mode changes what the chips mean; apps you didn't list are invisible.</p>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <p class="lab"><b>VS3</b><b>An Apps page</b> in the sidebar (under Accounts): one row per app, its accounts as toggle chips. The same rules underneath (each chip is that account's switch for the app); good for "what does Zen work see?", weaker for "where is work used?".</p>
+    <div class="mx"><table>
+      <tr><th>App</th><th>Accounts offered</th><th>Fills</th></tr>
+      <tr><td>zen-work</td><td><span class="acc on">work</span><span class="acc off">personal</span></td><td class="note">work 12</td></tr>
+      <tr><td>zen</td><td><span class="acc on">personal</span><span class="acc off">work</span></td><td class="note">personal 30</td></tr>
+      <tr><td>teams-for-linux</td><td><span class="acc on">work</span><span class="acc on">personal</span></td><td class="note">work 4</td></tr>
+      <tr><td class="note">Other apps</td><td><span class="acc on">personal</span><span class="acc off">work</span></td><td></td></tr>
+    </table></div>
+    <p class="flaw"><b>Flaw:</b> a second place for account settings (the account page would only link here).</p>
+  </div>
+
+  <div class="qh"><b>Q2</b><span>The learned suggestion: after <b>3</b> fills from one account in an app (<code>[autofill] suggest_after</code>, 0 = off) and none from another there, offered <b>once</b> per app.</span></div>
+  <div class="row">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="lab"><b>SG1</b><span class="rec" style="background:var(--hi2);color:var(--tx)">option · suggest = "bubble"</span><b>A quiet line in the bubble</b> (AF1) the next time it shows in that app: "Only work here? <b>Use only work</b> · <b>Not here</b>". It takes no keyboard; ignoring it is fine (it won't come back for that app).</p>
+      <div class="stage">
+        <div class="fld">bob@work.example</div>
+        <div class="bub">
+          <div class="br sel"><span class="ms" style="color:var(--pri)">key</span><div class="n">Work SSO<small>bob@work.example · login.example.com</small></div><span class="tag w">work</span></div>
+          <div class="br"><span class="ms" style="color:var(--tx2)">key</span><div class="n">Example<small>alice · login.example.com</small></div><span class="tag">personal</span></div>
+          <div class="sg"><span class="ms">auto_awesome</span>Only work in zen-work?<span class="sp"></span><a>Use only work</a><a>Not here</a></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="lab"><b>SG2</b><span class="rec">picked · built</span><b>A banner on the account page</b> in the Passwords app: nothing in the flow; seen only when you open the app.</p>
+      <div class="page" style="width:600px">
+        <div class="banner"><span class="ms">auto_awesome</span><span>You always fill <b>work</b> in <b>zen-work</b>. Use only work there?</span><span class="sp"></span><span class="btn pri">Use only work</span><span class="btn">Dismiss</span></div>
+        <div class="card"><h3>Use in apps</h3><div class="note">…as VS1</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

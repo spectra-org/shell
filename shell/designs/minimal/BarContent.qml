@@ -1,0 +1,228 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import "../../core"
+import "../../modules/audio"
+import "../../modules/privacy"
+import "../../modules/sharing"
+import "blocks"
+import "home"
+import "privacy"
+import "sharing"
+
+// The vertical bar's body: its surface and the configured
+// entries top to bottom. Bar is the window around it (flush or floating).
+//   cfg:         the resolved Bar JSON for this screen
+//   monitorName: this screen's name (workspaces)
+//   popouts:     the bar's BarPopoutState (null: no popouts, e.g. gallery)
+//   sinkReady, volume, muted: the audio entry's values (default: live)
+//   audioOutputs: the audio entry's outputs shown instead of the live ones
+//                 (null = live; BarAudio)
+//   trayItems:   tray items shown instead of the live ones (null = live)
+//   workspaceSlots, workspaceSpecial: shown instead of the live workspaces
+//                when set (null = live), e.g. by the gallery
+//   modes:       the active modes (default: live)
+//   shareLook:   the share indicator on this bar: "chip" (in the modes
+//                entry, else at the bar's end), "bar" (the bar in
+//                errorContainer), "tab" or "" (default: live)
+Surface {
+    id: body
+
+    required property var cfg
+    property string monitorName: ""
+    property var popouts: null
+    property bool sinkReady: Audio.sinkReady
+    property real volume: Audio.volume
+    property bool muted: Audio.muted
+    property var audioOutputs: null
+    property var workspaceSlots: null
+    property var workspaceSpecial: null
+    // Shared workspaces ({ids, specials}) and their mark shown instead of the
+    // live ones (gallery).
+    property var workspaceMarks: null
+    property string workspaceMark: ""
+    property var trayItems: null
+    // The privacy entry's {micApps, micBlocked, cameraApps, shareShown} shown instead of
+    // the live ones (null = live; gallery).
+    property var privacyFake: null
+    property var modes: Daemon.state?.modes ?? []
+    property string shareLook: Sharing.lookOn(monitorName)
+    readonly property bool hasModes: (cfg?.entries ?? []).indexOf("modes") >= 0
+    // The "sharing" entry places the chip; without it the chip
+    // takes the modes glyph's place, else the bar's end.
+    readonly property bool hasSharing: (cfg?.entries ?? []).indexOf("sharing") >= 0
+    // The "privacy" entry holds the chip too, unless "sharing" places it.
+    readonly property bool hasPrivacy: (cfg?.entries ?? []).indexOf("privacy") >= 0
+    readonly property bool sharingChip: shareLook === "chip" && modes.indexOf("sharing") >= 0
+    // "bar": the whole bar takes errorContainer while sharing.
+    readonly property color fill: shareLook === "bar" ? Theme.errorContainer : Look.surfaceColor(level)
+    // A dock on this edge takes over these fillets: "top", "bottom",
+    // "both" or "" (the corners stay square there; the dock draws them).
+    property string dockJoin: ""
+    readonly property bool joinTop: dockJoin === "top" || dockJoin === "both"
+    readonly property bool joinBottom: dockJoin === "bottom" || dockJoin === "both"
+
+    // filled: surfaceContainer, flat: surfaceContainerLowest, outlined: surface + border.
+    level: Look.barLevel
+    radius: Look.barFloating ? Look.radiusFull : 0
+    // Corners "round" or "all": a flush bar is drawn by the JoinedShape below, its
+    // own fill stays clear so the colour is laid once. The window is
+    // Look.barFillet wider on the screen side.
+    readonly property bool rounded: !Look.barFloating && (cfg.corners ?? "all") !== "square"
+    readonly property bool atRight: cfg.position === "right"
+    // "all": the screen corners away from the bar too (Bar.qml, windows).
+    readonly property bool screenCorners: !Look.barFloating && (cfg.corners ?? "all") === "all"
+    color: rounded ? "transparent" : fill
+
+    JoinedShape {
+        visible: body.rounded
+        x: body.atRight ? -Look.barFillet : 0
+        width: body.width + Look.barFillet
+        height: body.height
+        bx: body.atRight ? Look.barFillet : 0
+        by: 0
+        bw: body.width
+        bh: body.height
+        fillet: Look.barFillet
+        color: body.fill
+        tl: body.atRight && !body.joinTop ? "left" : "square"
+        bl: body.atRight && !body.joinBottom ? "left" : "square"
+        tr: body.atRight || body.joinTop ? "square" : "right"
+        br: body.atRight || body.joinBottom ? "square" : "right"
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.topMargin: Look.barPadding
+        anchors.bottomMargin: anchors.topMargin
+        spacing: Look.barGap
+
+        Repeater {
+            model: body.cfg.entries
+
+            Loader {
+                id: slot
+                required property string modelData
+
+                Layout.fillWidth: true
+                Layout.fillHeight: modelData === "spacer"
+                // Hidden entries (an empty tray, no modes) take no layout space.
+                visible: !(item?.empty ?? false)
+                sourceComponent: {
+                    if (modelData === "workspaces")
+                        return workspaces;
+                    if (modelData === "tray" || modelData.startsWith("tray:"))
+                        return tray;
+                    if (modelData === "clock")
+                        return clock;
+                    if (modelData === "audio")
+                        return audio;
+                    if (modelData === "modes")
+                        return modes;
+                    if (modelData === "weather")
+                        return weather;
+                    if (modelData === "home")
+                        return home;
+                    if (modelData === "privacy")
+                        return privacy;
+                    if (modelData === "sharing")
+                        return sharing;
+                    return spacer;
+                }
+
+                Component {
+                    id: spacer
+                    Item {}
+                }
+                Component {
+                    id: workspaces
+                    BarWorkspaces {
+                        monitorName: body.monitorName
+                        slotsOverride: body.workspaceSlots
+                        specialOverride: body.workspaceSpecial
+                        marksOverride: body.workspaceMarks
+                        markOverride: body.workspaceMark
+                        cfg: body.cfg.workspaces
+                    }
+                }
+                Component {
+                    id: tray
+                    BarTray {
+                        entry: slot.modelData
+                        cfg: body.cfg.tray
+                        popouts: body.popouts
+                        items: body.trayItems
+                    }
+                }
+                Component {
+                    id: clock
+                    BarClock {
+                        cfg: body.cfg.clock
+                    }
+                }
+                Component {
+                    id: audio
+                    BarAudio {
+                        cfg: body.cfg.audio
+                        popouts: body.popouts
+                        sinkReady: body.sinkReady
+                        volume: body.volume
+                        muted: body.muted
+                        outputs: body.audioOutputs
+                    }
+                }
+                Component {
+                    id: modes
+                    BarModes {
+                        // A "sharing" entry has the chip: no second sign here.
+                        // A "sharing" or "privacy" entry has the chip: no second sign here.
+                        modes: (body.hasSharing || body.hasPrivacy) && body.sharingChip ? body.modes.filter(m => m !== "sharing") : body.modes
+                        shareLook: body.shareLook
+                        popouts: body.popouts
+                    }
+                }
+                Component {
+                    id: sharing
+                    // The chip where the entries put it; empty (no
+                    // layout space) unless the chip shows on this bar.
+                    SharingChip {
+                        readonly property bool empty: !body.sharingChip
+                        popouts: body.popouts
+                    }
+                }
+                Component {
+                    id: privacy
+                    PrivacyEntry {
+                        show: body.cfg.privacy?.show ?? "used"
+                        share: body.sharingChip && !body.hasSharing
+                        popouts: body.popouts
+                        micApps: body.privacyFake?.micApps ?? Privacy.micApps
+                        micBlocked: body.privacyFake?.micBlocked ?? Privacy.micBlocked
+                        cameraApps: body.privacyFake?.cameraApps ?? Privacy.cameraApps
+                        shareShown: body.privacyFake?.shareShown
+                        pulse: body.privacyFake === null
+                    }
+                }
+                Component {
+                    id: weather
+                    BarWeather {}
+                }
+                Component {
+                    id: home
+                    HomeBarEntry {
+                        popouts: body.popouts
+                    }
+                }
+            }
+        }
+
+        // The chip on a bar without the modes and sharing entries: a share
+        // never goes unseen.
+        SharingChip {
+            Layout.alignment: Qt.AlignHCenter
+            visible: body.sharingChip && !body.hasModes && !body.hasSharing && !body.hasPrivacy
+            popouts: body.popouts
+        }
+    }
+}

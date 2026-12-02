@@ -1,0 +1,61 @@
+# The docs site's pictures of notifications (147): gallery `Page` or `Page--cell`.
+# Two parts, each its own section: the popups and the history (SceneHistory:
+# the history open on a whole desktop, one scene per look).
+showcase = "SceneNotifications"
+
+[[card]]
+part = "Popups"
+title = "Popups"
+icon = "web_asset"
+
+[[card.shot]]
+label = "Popups"
+shot = "SceneNotifications"
+caption = "New notifications at the top right, a critical one stays until you answer it."
+
+[[card]]
+part = "History"
+title = "Look"
+icon = "history"
+setting = "notifications.history.look"
+
+[[card.shot]]
+value = "stacks"
+shot = "SceneHistory--stacks"
+caption = "One big card per app, stacked; a click fans it out."
+
+[[card.shot]]
+value = "caelestia"
+shot = "SceneHistory--caelestia"
+caption = "Caelestia's picture-led app groups in a dark well."
+
+[[card.shot]]
+value = "cards"
+shot = "SceneHistory--cards"
+caption = "One card per app that opens on a click."
+
+[[card.shot]]
+value = "timeline"
+shot = "SceneHistory--timeline"
+
+[[card.shot]]
+value = "filters"
+shot = "SceneHistory--filters"
+
+[[card]]
+part = "History"
+title = "Place"
+setting = "notifications.history.place"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Popups"
+settings = [
+  "notifications.enable",
+  "notifications.default_timeout_ms",
+  "notifications.focus",
+]
+
+[[group]]
+title = "What the history keeps"
+settings = ["notifications.history"]

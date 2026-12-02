@@ -1,0 +1,28 @@
+# shell: notes for agents
+Read the root AGENTS.md first; this file adds the rules for the shell. Tier: stable.
+
+## Rules
+- `core/` and `modules/`: data only. `designs/<name>/`: all visuals. No visuals in a module, no daemon logic in a design.
+- `core/Daemon.qml` handles `hello`, `state` and `error`; a module takes its own replies from `Daemon.message(msg)` (by `msg.type`) and drops them on `Daemon.reset()` (118).
+- A module never imports another module (shared ones aside); a design file never imports `Quickshell.Hyprland` (016; allow-list `tools/arch-allow.txt`, which may only shrink).
+- Consistency: one strict size/spacing/type scale ([`kit: qml/designs/minimal/Look.qml`](https://github.com/spectra-org/kit/blob/master/qml/designs/minimal/Look.qml)), Theme colour roles only, no colour literals in designs.
+- Scroll views (091): `StyledFlickable` / `StyledListView` from blocks (WheelScroll built in), or a `WheelScroll { view: ... }` inside a raw view; `crates/spectra/tests/scroll_views.rs` fails otherwise (allow-list with reasons there).
+- One theme for every app (083): the daemon writes the resolved scheme and look to `$XDG_STATE_HOME/spectra/theme.json`; `core/ThemeFile.qml` -> Theme, Look read it watched. The shared parts (Theme, ThemeFile, Look, blocks, motion, AppWindow, accounts, modules/windows) live in the QML kit [`kit: qml`](https://github.com/spectra-org/kit/blob/master/qml) (its AGENTS.md); shell/ and the apps link them in, never copy them.
+- Files under 300 lines (500 at most; `crates/spectra/tests/size_imports.rs`), one component per file, feature folders.
+- Privacy: window titles never come from the daemon (009); the share picker's titles stay in its own process (`share-picker.qml`). Music track details never go to the daemon.
+- Quickshell hot-reloads from the working tree: the user's running shell picks up every save. Keep QML loadable at every save.
+- Look like Caelestia (layout, spacing, motion); show mockups before building anything visual (root AGENTS.md, Designs and mockups).
+
+## Gotchas
+- The built-in default in `core/Theme.qml` must equal `crates/core/schemes/catppuccin-macchiato.json`.
+- `state` holds the cached look (`cached: true`) until the daemon answers; check `Daemon.live` before treating it as the daemon's.
+- `Daemon` re-sends `hello` after every config reload: report shell-side state again there.
+- Light schemes exist: guard with `Theme.dark`; text on non-role colours uses `Look.onColour`.
+- `shell/assets/fonts` is a git-ignored link from the dev shell; never commit it.
+- The music, calendar, home and vault folders here are links into `apps/`, the kit parts links into [`kit: qml`](https://github.com/spectra-org/kit/blob/master/qml); edit them there.
+
+## Live test
+1. Gallery: `nix develop -c tools/gallery/render.sh <out> [filled|outlined|flat|all] <Pages>` (pages in `tools/gallery/pages/`; `GALLERY_SCALE=2` only for the checked pages); look at the PNGs, then delete `<out>`.
+2. Installed-shell load: `nix build .#checks.x86_64-linux.shell-load` (the package's shell tree in qs on a headless sway, fails on any QML error; run it after touching imports, qmldirs or the package's file list; docs/running.md "shell-load check"). Shell load check with the daemon: a daemon on a temp `SPECTRA_SOCKET`/`SPECTRA_CONFIG` (check config from the root AGENTS.md)/`XDG_STATE_HOME`, then qs (`nix develop -c sh -c 'command -v qs'`) `-p shell/shell.qml` with `SPECTRA_LOCK_PREVIEW=1` for ~6 s, under `dbus-run-session` with `WAYLAND_DISPLAY`, `HYPRLAND_INSTANCE_SIGNATURE` and `DISPLAY` unset unless it targets a nested Hyprland; no QML errors.
+3. Probes: `nix develop -c tools/scroll-test/run.sh` (wheel), `tools/placement-test/run.sh`, `tools/share-test/run.sh`, `tools/game-test/run.sh`, `tools/window-map-test/run.sh [--gpu]` (the windows mapped only while shown, 148).
+Details: docs/running.md (fast start, and each feature's entry).

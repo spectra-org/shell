@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wallpaper picker WP1 to WP3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+input{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 560px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- WP1 carousel -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">WP1 · Carousel</span><span style="font-size: 12px; color: #c6c5d1">Today's layout restyled: a row of pictures, the current one big in the middle.</span></div>
+    <section aria-label="WP1" style="background: #1f1f23; border-radius: 25px; padding: 14px; display: flex; flex-direction: column; gap: 14px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1"><span class="ms" style="font-size: 19px">search</span><input aria-label="WP1 search" placeholder="Search wallpapers" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 14px Rubik, sans-serif"></label>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 170px">
+        <sc-for list="{{strip}}" as="w" hint-placeholder-count="5"><div aria-hidden="true" style="width: {{w.w}}; height: {{w.h}}; border-radius: 14px; background: {{w.c}}; box-shadow: {{w.ring}}; flex-shrink: 0"></div></sc-for>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #c6c5d1"><span>forest-dusk.jpg</span><span style="display: flex; gap: 6px"><span style="padding: 3px 10px; border-radius: 1000px; background: #42455c; color: #dfe1fc">DP-1</span><span style="padding: 3px 10px; border-radius: 1000px; border: 1px solid #46464f">All monitors</span></span></div>
+    </section>
+  </div>
+
+  <!-- WP2 grid -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">WP2 · Grid</span><span style="font-size: 12px; color: #c6c5d1">Many at once, filter by folder; the one in use has a check.</span></div>
+    <section aria-label="WP2" style="background: #1f1f23; border-radius: 25px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1"><span class="ms" style="font-size: 19px">search</span><input aria-label="WP2 search" placeholder="Search wallpapers" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 14px Rubik, sans-serif"></label>
+      <div style="display: flex; gap: 6px; font-size: 12px"><span style="padding: 4px 10px; border-radius: 1000px; background: #42455c; color: #dfe1fc">All</span><span style="padding: 4px 10px; border-radius: 1000px; border: 1px solid #46464f; color: #c6c5d1">nature</span><span style="padding: 4px 10px; border-radius: 1000px; border: 1px solid #46464f; color: #c6c5d1">space</span><span style="padding: 4px 10px; border-radius: 1000px; border: 1px solid #46464f; color: #c6c5d1">private</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{grid}}" as="w" hint-placeholder-count="9"><div aria-hidden="true" style="height: 62px; border-radius: 12px; background: {{w.c}}; box-shadow: {{w.ring}}; position: relative"><sc-if value="{{w.cur}}" hint-placeholder-val="{{false}}"><span style="position: absolute; right: 6px; top: 6px; width: 20px; height: 20px; border-radius: 1000px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 14px">check</span></span></sc-if></div></sc-for>
+      </div>
+    </section>
+  </div>
+
+  <!-- WP3 monitor map -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">WP3 · Your monitors</span><span style="font-size: 12px; color: #c6c5d1">Your three screens as drawn; pick one (or all), then a picture for it.</span></div>
+    <section aria-label="WP3" style="background: #1f1f23; border-radius: 25px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 6px; align-items: flex-end; justify-content: center; padding: 6px 0">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div aria-hidden="true" style="width: 86px; height: 48px; border-radius: 8px; background: #494d64"></div><span style="font-size: 11px; color: #c6c5d1">DP-2</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div aria-hidden="true" style="width: 116px; height: 48px; border-radius: 8px; background: #5b6078; box-shadow: 0 0 0 2px #bac3ff"></div><span style="font-size: 11px; color: #bac3ff; font-weight: 500">DP-1</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div aria-hidden="true" style="width: 86px; height: 48px; border-radius: 8px; background: #6e738d"></div><span style="font-size: 11px; color: #c6c5d1">DP-3</span></div>
+      </div>
+      <div style="display: flex; gap: 8px; overflow: hidden">
+        <sc-for list="{{thumbs}}" as="w" hint-placeholder-count="5"><div aria-hidden="true" style="width: 74px; height: 48px; flex-shrink: 0; border-radius: 10px; background: {{w.c}}; box-shadow: {{w.ring}}"></div></sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #c6c5d1"><span>Rotate every 30 min</span><span style="width: 34px; height: 20px; border-radius: 1000px; background: #bac3ff; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 1000px; background: #232c60"></span></span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cols = ['#494d64', '#5b6078', '#6e738d', '#363a4f', '#8087a2', '#4a4e69', '#5a5f7a', '#3b3f55', '#6a6f88'];
+    const ring = (on) => (on ? '0 0 0 3px #bac3ff' : 'none');
+    const strip = [0, 1, 2, 3, 4].map((i) => {
+      const d = Math.abs(i - 2);
+      return { c: cols[i], w: [180, 104, 70][d] + 'px', h: [120, 80, 56][d] + 'px', ring: ring(i === 2) };
+    });
+    const grid = cols.map((c, i) => ({ c, cur: i === 1, ring: ring(i === 1) }));
+    const thumbs = cols.slice(0, 5).map((c, i) => ({ c, ring: ring(i === 1) }));
+    return { strip, grid, thumbs };
+  }
+}
+</script>
+</body>
+</html>

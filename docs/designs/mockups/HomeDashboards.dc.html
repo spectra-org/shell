@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home dashboards: DB1 to DB3, DR1 to DR3</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainerLow #181926, surfaceContainer #1e2030 (bar, popouts, panels, app window),
+   surface #24273a (cards in a panel), surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5,
+   onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, primary tonal #424f72, onPrimary #181926, tertiary #eed49f,
+   peach #f5a97f, green #a6da95, mauve #c6a0f6, red #ed8796, teal #8bd5ca. Sizes from Look.qml: bar 48, pill 32, icon 20,
+   popout 320, padding 16, spacing 12, controls 32/40/48, radii 12/17/25, switch 40x24. Same blocks as HomeAssistant.dc.html and HomeOverview.dc.html (088). */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.cd{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.board{width:1440px;box-sizing:border-box;padding:40px 48px 56px;display:flex;flex-direction:column;gap:48px;font-family:Rubik,sans-serif;color:#cad3f5}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1280px}
+.qq{display:flex;flex-direction:column;gap:16px}
+.qq h2{margin:0;font-size:17px;font-weight:500}
+.qq h2>span{color:#a5adcb;font-weight:400;font-size:14px;margin-left:8px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:10px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab>b{font-weight:500;color:#cad3f5}
+.rec{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px/18px Rubik,sans-serif}
+.note{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.note>b{font-weight:500;color:#cad3f5}
+.verdict{margin:0;padding:14px 18px;border-radius:17px;background:#1e2030;font:400 13px/1.55 Rubik,sans-serif;color:#cad3f5;max-width:1300px}
+.verdict>b{font-weight:500}
+/* desktop with the vertical bar on the left */
+.desk{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 70% 30%,rgba(198,160,246,.18),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 60%,#181926)}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1e2030;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding-bottom:14px;box-sizing:border-box;z-index:2}
+.bar .clk{display:flex;flex-direction:column;align-items:center;font:500 15px/1.15 Rubik,sans-serif;color:#a5adcb}
+.bar .ic{font-size:20px;color:#a5adcb}
+.pill{width:32px;border-radius:1000px;background:#363a4f;display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;box-sizing:border-box}
+.pill>.ms{font-size:20px}
+.pill>.t{font:400 11px Rubik,sans-serif;color:#cad3f5;font-variant-numeric:tabular-nums}
+.pill.hover{box-shadow:0 0 0 2px #8aadf4}
+/* popout joined to the bar */
+.pop{position:absolute;left:48px;width:320px;background:#1e2030;border-radius:0 25px 25px 0;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.fil{position:absolute;left:0;width:17px;height:17px;display:block}
+.fil.t{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,#1e2030 17.5px)}
+.ph{display:flex;align-items:center;gap:8px;min-height:32px}
+.ph>b{flex:1;font:500 15px Rubik,sans-serif}
+.ph>.ms{font-size:20px;color:#a5adcb}
+.facts{display:flex;gap:6px;flex-wrap:wrap}
+.fact{height:32px;padding:0 10px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fact>.ms{font-size:16px;color:#a5adcb}
+.fact.sm{height:28px;padding:0 9px}
+.cap{font:500 11px Rubik,sans-serif;color:#a5adcb;padding:0 4px;text-transform:uppercase;letter-spacing:.04em}
+.lt{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:17px;background:#363a4f}
+.lt.off{background:transparent;box-shadow:inset 0 0 0 1px #363a4f}
+.lh{display:flex;align-items:center;gap:10px}
+.gl{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.gl>.ms{font-size:20px}
+.lh>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nm>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm>span{font:400 11px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.sw{width:40px;height:24px;border-radius:1000px;background:#8aadf4;position:relative;flex:none;display:block}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#181926}
+.sw.no{background:#494d64}
+.sw.no::after{right:auto;left:4px;background:#a5adcb}
+.sl{display:flex;align-items:center;gap:10px}
+.sl>.tr{flex:1;height:16px;border-radius:1000px;background:#494d64;position:relative;overflow:hidden}
+.sl>.tr>i{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;display:block}
+.sl>em{font-style:normal;font:500 12px Rubik,sans-serif;color:#a5adcb;width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.sl>.ms{font-size:16px;color:#a5adcb}
+.sws{display:flex;gap:8px;align-items:center}
+.sws>i{width:24px;height:24px;border-radius:1000px;display:block;flex:none}
+.sws>i.on{box-shadow:0 0 0 2px #363a4f,0 0 0 4px #cad3f5}
+.sws>.ms{font-size:20px;color:#a5adcb;margin-left:auto}
+.dd{height:32px;padding:0 10px 0 12px;border-radius:1000px;background:#494d64;display:flex;align-items:center;gap:8px;font:500 12px Rubik,sans-serif;box-sizing:border-box}
+.dd>.ms{font-size:16px;color:#a5adcb}
+.dd>.ms.l{color:#c6a0f6}
+.dd>span.v{flex:1}
+.dd.bg2{background:#363a4f}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:28px;padding:0 10px;border-radius:1000px;background:#494d64;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;flex:none;box-sizing:border-box}
+.chip>.ms{font-size:16px}
+.chip.on{background:#8aadf4;color:#181926}
+.chip.ton{background:#424f72}
+.chip.q{background:#363a4f}
+.chip.lg{height:36px;padding:0 14px;font-size:13px}
+.chip.lg>.ms{font-size:18px}
+.ib{width:32px;height:32px;border-radius:1000px;background:#494d64;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:20px;color:#cad3f5}
+.ib.q{background:transparent}
+.ib.q>.ms{color:#a5adcb}
+.ib.sm{width:28px;height:28px}
+.ib.sm>.ms{font-size:18px}
+.tgt{font:500 15px Rubik,sans-serif;font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+.pc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:1000px;background:#424f72;color:#cad3f5;font:500 11px Rubik,sans-serif;flex:none;white-space:nowrap}
+.pc>.ms{font-size:13px;color:#8aadf4}
+/* room switch bits */
+.rhead{display:flex;align-items:center;gap:6px;min-height:32px}
+.rname{display:flex;align-items:center;gap:4px;font:500 15px Rubik,sans-serif;padding:0 6px 0 10px;height:32px;border-radius:1000px;background:#363a4f;margin-left:-4px}
+.rname>.ms{font-size:18px;color:#a5adcb}
+.back{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:1000px;background:#424f72;font:500 12px Rubik,sans-serif;white-space:nowrap}
+.back>.ms{font-size:16px;color:#8aadf4}
+.menu{position:absolute;background:#363a4f;border-radius:17px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 28px rgba(0,0,0,.45);z-index:5;box-sizing:border-box}
+.mi{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;font:500 13px Rubik,sans-serif}
+.mi>.ms{font-size:20px;color:#a5adcb}
+.mi>span.n{flex:1;white-space:nowrap}
+.mi>em{font-style:normal;font:400 12px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mi.cur{background:#424f72}
+.mi.cur>.ms:first-child{color:#8aadf4}
+.mi .pcm{font-size:16px;color:#8aadf4}
+.rchips{display:flex;gap:6px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.rchips .chip.home{box-shadow:inset 0 0 0 1.5px #8aadf4;background:transparent}
+.dots{display:flex;gap:5px;justify-content:center}
+.dots>i{width:6px;height:6px;border-radius:1000px;background:#494d64;display:block}
+.dots>i.on{background:#8aadf4;width:16px}
+.dots>i.home{background:transparent;box-shadow:inset 0 0 0 1.5px #8aadf4}
+/* media row */
+.med{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:17px;background:#363a4f}
+.cv{width:40px;height:40px;border-radius:8px;flex:none;background:linear-gradient(135deg,#ed8796,#c6a0f6 60%,#8aadf4);display:block}
+.med>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pp{width:36px;height:36px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center;flex:none}
+.pp>.ms{font-size:22px;color:#181926}
+/* desktop widget (HD1 compact, floating) */
+.wid{position:absolute;background:#1e2030;border-radius:25px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ltrow{display:flex;gap:8px}
+.lchip{flex:1;height:40px;border-radius:1000px;display:flex;align-items:center;gap:8px;padding:0 12px;font:500 12px Rubik,sans-serif;background:#363a4f;color:#a5adcb;min-width:0;white-space:nowrap;overflow:hidden}
+.lchip>.ms{font-size:20px}
+.lchip.on{color:#cad3f5}
+/* app window, panel, drawer */
+.win{position:absolute;background:#1e2030;border-radius:12px;box-shadow:0 0 0 2px #8aadf4,0 18px 50px rgba(0,0,0,.5);box-sizing:border-box;padding:12px;display:flex;gap:12px;overflow:hidden}
+.sb{width:240px;flex:none;box-sizing:border-box;background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.sbt{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;font:500 15px Rubik,sans-serif}
+.sbt>.ms{font-size:22px;color:#8aadf4}
+.nv{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none}
+.nv>.ms{font-size:20px;color:#cad3f5}
+.nv>b{flex:1;font:500 13px Rubik,sans-serif;white-space:nowrap}
+.nv>em{font-style:normal;font:400 12px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums}
+.nv.on{background:#424f72}
+.nv .pcm{font-size:16px;color:#8aadf4}
+.sbh{display:flex;align-items:center;height:36px;padding:0 14px;margin-top:10px;border-top:1px solid #363a4f;font:500 11px Rubik,sans-serif;color:#a5adcb;text-transform:uppercase;letter-spacing:.04em}
+.sbf{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px 10px 2px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.sbf>.ms{font-size:16px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:8px 8px 8px 4px}
+.mh{display:flex;align-items:center;gap:10px;min-height:40px}
+.mh>b{font:500 22px Rubik,sans-serif;flex:1}
+.mh>b.s{font-size:17px}
+.strip{display:grid;gap:12px}
+.tile{background:#24273a;border-radius:17px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-width:0}
+.tile>.ms.big{font-size:28px}
+.tile>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.tile b{font:500 17px Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile span.s{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 12px Rubik,sans-serif;color:#181926;flex:none}
+.av.away{background:#494d64!important;color:#a5adcb}
+.grid{display:grid;gap:12px;align-items:start}
+.card{background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;box-sizing:border-box}
+.card.pcroom{box-shadow:inset 0 0 0 1.5px #424f72}
+.ch{display:flex;align-items:center;gap:10px}
+.ch>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ch>.nm>b{font:500 14px Rubik,sans-serif;display:flex;align-items:center;gap:6px}
+.ch>.nm>span{font:400 12px Rubik,sans-serif;color:#a5adcb}
+.kl{display:flex;align-items:center;gap:8px;font:400 12px Rubik,sans-serif;color:#a5adcb;min-height:28px}
+.kl>.ms{font-size:18px}
+.kl>span.t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl>b{font:500 13px Rubik,sans-serif;color:#cad3f5;font-variant-numeric:tabular-nums}
+.ghost{border-radius:17px;border:1.5px dashed #6e738d;padding:12px;font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb;display:flex;gap:8px;align-items:flex-start}
+.ghost>.ms{font-size:18px;color:#6e738d}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.6);z-index:1}
+.panel{position:absolute;background:#1e2030;border-radius:25px;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:16px;z-index:3;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden}
+.cols{display:grid;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.drawer{position:absolute;right:0;top:0;bottom:0;background:#1e2030;border-radius:25px 0 0 25px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;z-index:3;overflow:hidden}
+.fade{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:17px;background:#24273a}
+.rrow>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rrow>.nm>b{font:500 13px Rubik,sans-serif;display:flex;gap:6px;align-items:center}
+.rrow>.nm>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.rrow>.ms.chev{font-size:20px;color:#6e738d}
+.kbd{font:500 11px Rubik,sans-serif;color:#a5adcb;padding:2px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #494d64}
+/* dashboards (this board) */
+.frame{width:1000px;flex:none;background:#1e2030;border-radius:12px;box-sizing:border-box;padding:16px 12px 16px;display:flex;flex-direction:column;gap:16px}
+.c3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+.c3>.col{gap:12px}
+.flat{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hd{font:500 15px Rubik,sans-serif;padding:4px 4px 0;display:flex;align-items:center;gap:8px}
+.hd>.ms{font-size:18px;color:#a5adcb}
+.hd>em{font-style:normal;font:400 12px Rubik,sans-serif;color:#a5adcb;margin-left:auto}
+.lt .val{font:500 13px Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lh>.ex{font-size:20px;color:#6e738d;flex:none}
+.gl.n{background:#494d64}
+.gl.n>.ms{color:#cad3f5}
+.card .gl.n{background:#363a4f}
+.mtr{height:6px;border-radius:1000px;background:#494d64;position:relative;overflow:hidden;margin:0 2px}
+.mtr>i{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;display:block;background:#8bd5ca}
+/* placeholder for unsupported cards */
+.unsup{border-radius:17px;border:1.5px dashed #494d64;padding:12px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.unsup .lh{display:flex;align-items:center;gap:10px}
+.unsup .nm span{font-family:ui-monospace,monospace;font-size:11px}
+.oha{align-self:flex-start;height:28px;padding:0 12px 0 10px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;white-space:nowrap}
+.oha>.ms{font-size:16px;color:#8aadf4}
+/* HA-like tiles (DR2) */
+.tl{background:#24273a;border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:100px;box-sizing:border-box;min-width:0}
+.tl .top{display:flex;align-items:flex-start;justify-content:space-between}
+.tl .gl{width:36px;height:36px;background:#363a4f}
+.tl .gl>.ms{color:#a5adcb}
+.tl .nm{display:flex;flex-direction:column;gap:2px;margin-top:auto;min-width:0}
+.tl .nm>b{font:500 13px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .nm>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.tl .feat{height:36px;border-radius:12px;background:#363a4f;position:relative;overflow:hidden}
+.tl .feat>i{position:absolute;left:0;top:0;bottom:0;display:block;border-radius:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g2>.w{grid-column:span 2}
+/* media-control (big) */
+.mc{display:flex;gap:16px;align-items:stretch;min-width:0}
+.cvb{width:128px;height:128px;border-radius:12px;flex:none;display:block}
+.mci{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mci>b{font:500 17px Rubik,sans-serif}
+.mci>span.s{font:400 13px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mci>span.src{display:flex;align-items:center;gap:6px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.mci>span.src>.ms{font-size:14px;color:#a6da95}
+.prog{height:4px;border-radius:1000px;background:#494d64;position:relative;margin-top:auto}
+.prog>i{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;background:#8aadf4;display:block}
+.tm{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#a5adcb;font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl .sl{flex:1;max-width:200px;margin-left:auto}
+.cvs{width:40px;height:40px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;background:#494d64}
+.cvs>.ms{font-size:20px;color:#a5adcb}
+/* window bits: tabs, dashboard cards */
+.tabs{display:flex;gap:4px;padding:4px;border-radius:1000px;background:#24273a;align-self:flex-start}
+.tab{height:36px;padding:0 16px;border-radius:1000px;display:flex;align-items:center;gap:8px;font:500 13px Rubik,sans-serif;color:#a5adcb;white-space:nowrap}
+.tab>.ms{font-size:18px}
+.tab.on{background:#424f72;color:#cad3f5}
+.tab.on>.ms{color:#8aadf4}
+.dcard{background:#24273a;border-radius:17px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-width:0}
+.dcard>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dcard>.nm>b{font:500 14px Rubik,sans-serif}
+.dcard>.nm>span{font:400 12px Rubik,sans-serif;color:#a5adcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard>.ms.chev{font-size:20px;color:#6e738d}
+.gen{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:1000px;background:#363a4f;color:#a5adcb;font:500 10px Rubik,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.vnote{width:304px;flex:none;display:flex;flex-direction:column;gap:10px}
+</style>
+</helmet>
+<div class="board">
+
+<div class="intro">
+<h1>Home dashboards (088, round 1): your HA dashboards our way, and a generated Lights page</h1>
+<p>You (2026-11-22): go for round 1 of dashboards. Rendered from what <code class="cd">spectra-home dashboards</code> found on your HA: <b>Garden</b> (yaml, masonry: tile ×8, heading ×3, grid ×2, <code class="cd">custom:mushroom-template-card</code> ×2, 12 entities), <b>Music</b> (sections: media-control ×1, <code class="cd">custom:mini-media-player</code> ×2, <code class="cd">custom:mushroom-select-card</code> ×1), <b>Energy Now</b> (empty: hidden), <b>Map</b> (skipped). The garden entities are made up but plausible (3 irrigation valves as switches, 2 soil moisture sensors, 2 garden lights, the outdoor sensor). Same fake flat as the overview board, plus an <b>Outside</b> area for the garden lights. Real scale: the overview's app window (HO1, the default) is 1280 × 800, its content column 992 px. Two questions.</p>
+</div>
+
+<!-- ============ Q1 ============ -->
+<div class="qq">
+<h2>Q1 · Where dashboards live in the overview window <span>DB1 to DB3; the content is DR3 (Q2) in all three</span></h2>
+
+<!-- DB1 -->
+<div class="var">
+<p class="lab"><b>DB1 · A Dashboards group in the sidebar</b><span class="rec">recommended</span> · Garden open</p>
+<div class="desk" style="width:1344px;height:880px">
+<div class="win" style="left:32px;top:40px;width:1280px;height:800px">
+<div class="sb">
+<div class="sbt"><span class="ms">home</span>Home</div>
+<div class="nv"><span class="ms">grid_view</span><b>Overview</b></div>
+<div class="sbh">Rooms</div>
+<div class="nv"><span class="ms">desk</span><b>Office</b><span class="ms pcm">computer</span></div>
+<div class="nv"><span class="ms">weekend</span><b>Living room</b><em>21.8°</em></div>
+<div class="nv"><span class="ms">bed</span><b>Bedroom</b><em>19.6°</em></div>
+<div class="nv"><span class="ms">kitchen</span><b>Kitchen</b></div>
+<div class="nv"><span class="ms">bathtub</span><b>Bathroom</b><em>23.4°</em></div>
+<div class="nv"><span class="ms">yard</span><b>Outside</b><em>8.2°</em></div>
+<div class="sbh">Dashboards</div>
+<div class="nv"><span class="ms">lightbulb</span><b>Lights</b><em>6 on</em></div>
+<div class="nv on"><span class="ms">local_florist</span><b>Garden</b></div>
+<div class="nv"><span class="ms">music_note</span><b>Music</b></div>
+<div class="sbf"><span class="ms" style="color:#a6da95">cloud_done</span>home.example.org<span style="flex:1"></span><span class="ms o">open_in_new</span></div>
+</div>
+<div class="main">
+<div class="mh"><b>Garden</b><span class="chip q lg"><span class="ms o">edit</span>Edit in Home Assistant</span></div>
+<div data-use="garden-dr3"></div>
+</div>
+</div>
+</div>
+<p class="note" style="max-width:1300px">A third sidebar group under the rooms: the generated pages first (Lights now; Climate, Security, Energy later), then your dashboards in HA's sidebar order with their HA icons (<code class="cd">mdi:flower</code> → <span class="ms" style="font-size:13px">local_florist</span>). Energy Now (no cards) and Map (nothing we render) are left out; a dashboard with more than one view gets a view picker in its header. Same place the 088 plan named; one window, one way to move around (sidebar, Ctrl+1…9). Flaw: the sidebar gets long with many dashboards (it scrolls; the group folds).</p>
+</div>
+
+<!-- DB2 -->
+<div class="var">
+<p class="lab"><b>DB2 · Tabs on top</b> · Music open (the sidebar belongs to the Overview tab only)</p>
+<div class="desk" style="width:1344px;height:460px">
+<div class="win" style="left:32px;top:40px;width:1280px;height:380px;flex-direction:column;gap:16px;padding:16px">
+<div style="display:flex;align-items:center;gap:12px"><div class="tabs"><span class="tab"><span class="ms">grid_view</span>Overview</span><span class="tab"><span class="ms">lightbulb</span>Lights</span><span class="tab"><span class="ms">local_florist</span>Garden</span><span class="tab on"><span class="ms">music_note</span>Music</span></div><span style="flex:1"></span><span class="chip q lg"><span class="ms o">edit</span>Edit in Home Assistant</span></div>
+<div data-use="music-dr3"></div>
+</div>
+</div>
+<p class="note" style="max-width:1300px">Rooms live in the Overview tab (with its sidebar); every dashboard is a tab and gets the full 1248 px width. Closest to HA's own top bar of views, and dashboards feel equal to the overview. Flaws: two navigation systems in one window (tabs, then the sidebar inside one tab), the tab row overflows at about 6 dashboards, and a dashboard's own views need a second row of tabs.</p>
+</div>
+
+<!-- DB3 -->
+<div class="var">
+<p class="lab"><b>DB3 · Cards on the overview home</b> · a click opens the dashboard full, ← back</p>
+<div class="desk" style="width:1344px;height:600px">
+<div class="win" style="left:32px;top:40px;width:1280px;height:520px">
+<div class="sb">
+<div class="sbt"><span class="ms">home</span>Home</div>
+<div class="nv on"><span class="ms">grid_view</span><b>Overview</b></div>
+<div class="sbh">Rooms</div>
+<div class="nv"><span class="ms">desk</span><b>Office</b><span class="ms pcm">computer</span></div>
+<div class="nv"><span class="ms">weekend</span><b>Living room</b><em>21.8°</em></div>
+<div class="nv"><span class="ms">bed</span><b>Bedroom</b><em>19.6°</em></div>
+<div class="nv"><span class="ms">kitchen</span><b>Kitchen</b></div>
+<div class="nv"><span class="ms">bathtub</span><b>Bathroom</b><em>23.4°</em></div>
+<div class="nv"><span class="ms">yard</span><b>Outside</b><em>8.2°</em></div>
+</div>
+<div class="main">
+<div class="mh"><b>Good afternoon</b><span class="chip q lg"><span class="ms">lightbulb</span>All lights off</span></div>
+<div class="strip" style="grid-template-columns:1.1fr 1fr 1fr 1.1fr">
+<div class="tile"><span class="av" style="background:#8aadf4">A</span><span class="av away" style="margin-left:-6px">A</span><div><b>1 home</b><span class="s">Alice home · Anna away</span></div></div>
+<div class="tile"><span class="ms big" style="color:#f5a97f">emoji_objects</span><div><b>6 of 13 on</b><span class="s">in 4 rooms</span></div></div>
+<div class="tile"><span class="ms big" style="color:#f5a97f">bolt</span><div><b>412 W</b><span class="s">house now · PC 182 W</span></div></div>
+<div class="tile"><span class="ms big" style="color:#eed49f">partly_cloudy_day</span><div><b>8° · Partly cloudy</b><span class="s">weather.home · 11° / 3°</span></div></div>
+</div>
+<div style="display:flex;align-items:center;gap:8px"><span class="cap" style="padding:0 6px 0 2px">Scenes</span><span class="chip q lg"><span class="ms">movie</span>Movie</span><span class="chip q lg"><span class="ms">nights_stay</span>Evening</span><span class="chip q lg"><span class="ms">bedtime</span>Good night</span><span class="chip q lg"><span class="ms">directions_walk</span>Away</span></div>
+<span class="cap" style="margin-bottom:-8px">Dashboards</span>
+<div class="grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="dcard"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#f5a97f">lightbulb</span></span><span class="nm"><b>Lights <span class="gen">generated</span></b><span>6 of 13 on · 4 rooms</span></span><span class="ms chev">chevron_right</span></div>
+<div class="dcard"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#a6da95">local_florist</span></span><span class="nm"><b>Garden</b><span>1 valve open · 2 cards only in HA</span></span><span class="ms chev">chevron_right</span></div>
+<div class="dcard"><span class="cv" style="width:32px;height:32px;background:linear-gradient(135deg,#f5a97f,#ed8796 45%,#c6a0f6)"></span><span class="nm"><b>Music</b><span>Playing in 2 rooms · Dreams</span></span><span class="ms chev">chevron_right</span></div>
+</div>
+<span class="cap" style="margin-bottom:-8px">Rooms</span>
+<div class="grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="card pcroom" data-use="c-office"></div>
+<div class="card" data-use="c-living"></div>
+<div class="card" data-use="c-kitchen"></div>
+</div>
+</div>
+</div>
+</div>
+<p class="note" style="max-width:1300px">No new navigation: a row of dashboard cards between scenes and rooms, each with a one-line summary; a click opens it full in the content column (← or Backspace back, like a room). Discoverable and HA-like. Flaws: the overview grows a row and pushes the rooms down; a summary for your own dashboard is guesswork (counts, the first playing player); reaching Garden is always two clicks.</p>
+</div>
+</div>
+
+<!-- ============ Q2 ============ -->
+<div class="qq">
+<h2>Q2 · How a dashboard renders <span>DR1 to DR3, Garden (masonry) and Music (sections) in the 992 px content column; the media, select and placeholder blocks are the same in all three</span></h2>
+
+<!-- DR1 -->
+<div class="var">
+<p class="lab"><b>DR1 · Our rows in columns</b> (flat, like the HO2 room page)</p>
+<div class="row" style="gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="frame"><div class="mh"><b class="s">Garden</b></div><div data-use="garden-dr1"></div></div>
+<div class="frame"><div class="mh"><b class="s">Music</b></div><div data-use="music-dr1"></div></div>
+</div>
+<div class="vnote"><p class="note">Every card becomes one of our rows (tile → the light/switch row, sensors with the value at the end), headings and section titles become plain titles, no frame around a group. Masonry → our column flow (3 columns at 992 px, 2 under 900, 1 in a drawer); sections → the same columns, a section = its title and rows. Densest and closest to the popout; flaw: with no frames the groups blur together on a long dashboard, and HA's grid/section boundaries are lost.</p></div>
+</div>
+</div>
+
+<!-- DR2 -->
+<div class="var">
+<p class="lab"><b>DR2 · HA-style tiles</b> (square tiles in a grid)</p>
+<div class="row" style="gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="frame"><div class="mh"><b class="s">Garden</b></div><div data-use="garden-dr2"></div></div>
+<div class="frame"><div class="mh"><b class="s">Music</b></div><div data-use="music-dr2"></div></div>
+</div>
+<div class="vnote"><p class="note">Tiles like HA's tile card: glyph on top (tinted when on, a click toggles), name and state at the bottom, two per column; HA's tile features (the brightness bar) as a wide tile. Mini players as square tiles with their cover. Looks most like your HA, so it reads instantly; flaws: twice the height of DR1 for the same 8 entities, a sensor tile wastes a square on one number, and it is a second visual language next to our rooms and popout (rows).</p></div>
+</div>
+</div>
+
+<!-- DR3 -->
+<div class="var">
+<p class="lab"><b>DR3 · Section blocks with our rows</b><span class="rec">recommended</span></p>
+<div class="row" style="gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="frame"><div class="mh"><b class="s">Garden</b></div><div data-use="garden-dr3"></div></div>
+<div class="frame"><div class="mh"><b class="s">Music</b></div><div data-use="music-dr3"></div></div>
+</div>
+<div class="vnote"><p class="note">Each section (sections view) or each heading with the cards after it (masonry) becomes a block like the overview's room cards: the heading inside, our rows below (tiles → light/switch rows, sensors as quiet value lines, lights collapsed to HL1 rows). A block of only lights or switches gets a group switch in its header, like a room. Masonry → responsive columns of blocks; a section's <code class="cd">column_span</code> → block span (Music's player spans 2). Same look as the rooms, groups stay readable; flaw: grouping a masonry dashboard by its headings is our reading (cards before the first heading get a block without a title).</p></div>
+</div>
+</div>
+
+<p class="note" style="max-width:1300px"><b>All three:</b> <code class="cd">media-control</code> and <code class="cd">custom:mini-media-player</code> → our media row (cover, title, artist, play/pause, next, volume; media-control big with progress, shuffle and repeat), bound to the HA <code class="cd">media_player</code>; <code class="cd">custom:mushroom-select-card</code> → our select row (dropdown of the <code class="cd">input_select</code>/<code class="cd">select</code> options); <code class="cd">grid</code> → its cards in place; any card we can't render (here the two <code class="cd">custom:mushroom-template-card</code>, which need HA's templates) → a dashed placeholder with its type and <b>Open in Home Assistant</b> (that dashboard's URL in the browser). Read only in layout: editing stays in HA. Only the open view's entities are subscribed.</p>
+</div>
+
+<!-- ============ Lights page ============ -->
+<div class="qq">
+<h2>Generated · Lights <span>every light HA has, grouped by area in HA's order (the PC's room first), in DB1 + DR3; no question, shown for review</span></h2>
+<div class="var">
+<div class="desk" style="width:1344px;height:880px">
+<div class="win" style="left:32px;top:40px;width:1280px;height:800px">
+<div class="sb">
+<div class="sbt"><span class="ms">home</span>Home</div>
+<div class="nv"><span class="ms">grid_view</span><b>Overview</b></div>
+<div class="sbh">Rooms</div>
+<div class="nv"><span class="ms">desk</span><b>Office</b><span class="ms pcm">computer</span></div>
+<div class="nv"><span class="ms">weekend</span><b>Living room</b><em>21.8°</em></div>
+<div class="nv"><span class="ms">bed</span><b>Bedroom</b><em>19.6°</em></div>
+<div class="nv"><span class="ms">kitchen</span><b>Kitchen</b></div>
+<div class="nv"><span class="ms">bathtub</span><b>Bathroom</b><em>23.4°</em></div>
+<div class="nv"><span class="ms">yard</span><b>Outside</b><em>8.2°</em></div>
+<div class="sbh">Dashboards</div>
+<div class="nv on"><span class="ms">lightbulb</span><b>Lights</b><em>6 on</em></div>
+<div class="nv"><span class="ms">local_florist</span><b>Garden</b></div>
+<div class="nv"><span class="ms">music_note</span><b>Music</b></div>
+<div class="sbf"><span class="ms" style="color:#a6da95">cloud_done</span>home.example.org<span style="flex:1"></span><span class="ms o">open_in_new</span></div>
+</div>
+<div class="main">
+<div class="mh"><b>Lights <span class="gen" style="height:22px;padding:0 8px;font-size:11px;vertical-align:middle">generated</span></b><span style="font:400 13px Rubik;color:#a5adcb;margin-right:4px">6 of 13 on</span><span class="chip q lg"><span class="ms">lightbulb</span>All on</span><span class="chip q lg"><span class="ms o">light_off</span>All off</span></div>
+<div class="c3">
+<div class="col">
+<div class="card pcroom">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#c6a0f6">desk</span></span><span class="nm"><b>Office <span class="pc"><span class="ms">computer</span>this PC</span></b><span>2 of 3 on</span></span><span class="sw"></span></div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#c6a0f6"><span class="ms" style="color:#181926">fluorescent</span></span><span class="nm"><b>LumeHub</b><span>Aurora · 70 %</span></span><span class="sw"></span><span class="ms ex">expand_less</span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+<div class="sws"><i style="background:#ed8796"></i><i style="background:#f5a97f"></i><i style="background:#eed49f"></i><i style="background:#a6da95"></i><i style="background:#8aadf4"></i><i class="on" style="background:#c6a0f6"></i><span class="ms">palette</span></div>
+<div class="dd"><span class="ms l">auto_awesome</span><span class="v">Effect: Aurora</span><span class="ms">expand_more</span></div>
+</div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">desk</span></span><span class="nm"><b>Desk lamp</b><span>Warm · 45 %</span></span><span class="sw"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+<div class="dd bg2"><span class="ms l">theaters</span><span class="v">Scene: Evening glow</span><span class="ms">expand_more</span></div>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">weekend</span></span><span class="nm"><b>Living room</b><span>2 of 3 on</span></span><span class="sw"></span></div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">floor_lamp</span></span><span class="nm"><b>Floor lamp</b><span>Warm · 60 %</span></span><span class="sw"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#8aadf4"><span class="ms" style="color:#181926">tv_gen</span></span><span class="nm"><b>TV backlight</b><span>Rainbow · 80 %</span></span><span class="sw"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+</div>
+<div class="card">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#a5adcb">bed</span></span><span class="nm"><b>Bedroom</b><span>All off</span></span><span class="sw no"></span></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">table_lamp</span></span><span class="nm"><b>Bedside left</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">table_lamp</span></span><span class="nm"><b>Bedside right</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">kitchen</span></span><span class="nm"><b>Kitchen</b><span>1 of 2 on</span></span><span class="sw"></span></div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">light</span></span><span class="nm"><b>Counter</b><span>100 %</span></span><span class="sw"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+</div>
+<div class="card">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#8bd5ca">yard</span></span><span class="nm"><b>Outside</b><span>1 of 2 on</span></span><span class="sw"></span></div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">wb_twilight</span></span><span class="nm"><b>Path lights</b><span>40 %</span></span><span class="sw"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">lightbulb</span></span><span class="nm"><b>Terrace lights</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+</div>
+<div class="ghost"><span class="ms">visibility_off</span><span><b style="color:#cad3f5;font-weight:500">Annotation, not UI:</b> Bathroom and Hallway have no lights: no block. Lights without an area go last under "No area".</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p class="note" style="max-width:1300px">Each light is one HL1 row, collapsed (glyph in its colour, name, colour/effect and brightness, switch); the chevron or a click on the name opens HL1's slider, swatches and effect dropdown, one light at a time. Each room block has a group switch (on when any is on; off turns the room off, on restores the last state). Header: count, All on, All off. A room's scene select (LumeHub) sits at the end of its block. Built from discovery, not from HA's <code class="cd">light</code> strategy (our own reading of the same data). Later pages (Climate, Security, Energy) join the same Dashboards group.</p>
+</div>
+</div>
+
+<p class="verdict"><b>Recommendation: DB1 and DR3.</b> DB1 adds one sidebar group to the window you already picked as the default and is where the 088 plan put it: rooms and dashboards side by side, one way to move around, room for the generated pages to come. DR3 renders your dashboards with the blocks the overview already has (room-card blocks, light/switch rows, HL1, media rows), so Garden and Music look like Spectra, keep HA's grouping and need no second visual language. Keep DB2/DB3 as <code class="cd">[overview] dashboards = "sidebar" | "tabs" | "cards"</code> and DR1/DR2 as <code class="cd">[overview] dashboard_look = "blocks" | "rows" | "tiles"</code>.</p>
+</div>
+
+</div>
+
+<!-- shared fragments -->
+<template id="unsup">
+<div class="unsup"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">extension</span></span><span class="nm"><b>Template card</b><span>custom:mushroom-template-card</span></span></div><span class="oha"><span class="ms">open_in_new</span>Open in Home Assistant</span></div>
+</template>
+<template id="mc">
+<div class="mc"><span class="cvb" style="background:linear-gradient(135deg,#f5a97f,#ed8796 45%,#c6a0f6)"></span><div class="mci"><b>Dreams</b><span class="s">Fleetwood Mac · Rumours</span><span class="src"><span class="ms">graphic_eq</span>Living room speaker · Spotify</span><div class="prog"><i style="width:34%"></i></div><div class="tm"><span>1:27</span><span>4:17</span></div><div class="ctl"><span class="ib q"><span class="ms">shuffle</span></span><span class="ib q"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="ib q"><span class="ms">skip_next</span></span><span class="ib q"><span class="ms">repeat</span></span><div class="sl"><span class="ms">volume_up</span><span class="tr"><i style="width:45%;background:#8aadf4"></i></span><em>45%</em></div></div></div></div>
+</template>
+<template id="mm1">
+<div class="lt"><div class="lh"><span class="cv" style="background:linear-gradient(135deg,#a6da95,#8bd5ca 55%,#8aadf4)"></span><span class="nm"><b>Kitchen speaker</b><span>Khruangbin · Maria También</span></span><span class="pp" style="width:32px;height:32px"><span class="ms" style="font-size:20px">pause</span></span><span class="ib q sm"><span class="ms">skip_next</span></span></div><div class="sl"><span class="ms">volume_up</span><span class="tr"><i style="width:30%;background:#8aadf4"></i></span><em>30%</em></div></div>
+</template>
+<template id="mm2">
+<div class="lt"><div class="lh"><span class="cvs"><span class="ms">speaker</span></span><span class="nm"><b>Bedroom speaker</b><span>Idle</span></span><span class="ib"><span class="ms">play_arrow</span></span></div></div>
+</template>
+<template id="sel">
+<div class="lt"><div class="lh"><span class="gl n"><span class="ms">input</span></span><span class="nm"><b>Source</b><span>Kitchen speaker</span></span><span class="dd" style="width:124px;background:#494d64"><span class="ms l">queue_music</span><span class="v">Spotify</span><span class="ms">expand_more</span></span></div></div>
+</template>
+
+<!-- Garden, DR3 -->
+<template id="garden-dr3">
+<div class="c3">
+<div class="col">
+<div class="card">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#8bd5ca">water_drop</span></span><span class="nm"><b>Irrigation</b><span>1 of 3 valves open</span></span><span class="sw"></span></div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#8bd5ca"><span class="ms" style="color:#181926">water_drop</span></span><span class="nm"><b>Lawn valve</b><span>Watering · 6 min left</span></span><span class="sw"></span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">water_drop</span></span><span class="nm"><b>Beds valve</b><span>Off</span></span><span class="sw no"></span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">water_drop</span></span><span class="nm"><b>Hedge drip</b><span>Off · ran 06:00</span></span><span class="sw no"></span></div></div>
+<div class="kl" style="padding:0 4px"><span class="ms">grass</span><span class="t">Soil moisture · lawn</span><b>34 %</b></div>
+<div class="kl" style="padding:0 4px"><span class="ms">potted_plant</span><span class="t">Soil moisture · beds</span><b>41 %</b></div>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">wb_twilight</span></span><span class="nm"><b>Lights</b><span>1 of 2 on</span></span><span class="sw"></span></div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">wb_twilight</span></span><span class="nm"><b>Path lights</b><span>40 %</span></span><span class="sw"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">lightbulb</span></span><span class="nm"><b>Terrace lights</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+<div data-use="unsup"></div>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">partly_cloudy_day</span></span><span class="nm"><b>Weather</b></span></div>
+<div class="kl" style="padding:0 4px"><span class="ms">thermostat</span><span class="t">Outdoor temperature</span><b>8.2°</b></div>
+<div data-use="unsup"></div>
+</div>
+</div>
+</div>
+</template>
+
+<!-- Garden, DR1 -->
+<template id="garden-dr1">
+<div class="c3">
+<div class="flat">
+<div class="hd">Irrigation</div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#8bd5ca"><span class="ms" style="color:#181926">water_drop</span></span><span class="nm"><b>Lawn valve</b><span>Watering · 6 min left</span></span><span class="sw"></span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">water_drop</span></span><span class="nm"><b>Beds valve</b><span>Off</span></span><span class="sw no"></span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">water_drop</span></span><span class="nm"><b>Hedge drip</b><span>Off · ran 06:00</span></span><span class="sw no"></span></div></div>
+<div class="lt"><div class="lh"><span class="gl n"><span class="ms">grass</span></span><span class="nm"><b>Soil moisture · lawn</b><span>Moisture</span></span><b class="val">34 %</b></div></div>
+<div class="lt"><div class="lh"><span class="gl n"><span class="ms">potted_plant</span></span><span class="nm"><b>Soil moisture · beds</b><span>Moisture</span></span><b class="val">41 %</b></div></div>
+</div>
+<div class="flat">
+<div class="hd">Lights</div>
+<div class="lt"><div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">wb_twilight</span></span><span class="nm"><b>Path lights</b><span>40 %</span></span><span class="sw"></span><span class="ms ex">expand_more</span></div></div>
+<div class="lt off"><div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">lightbulb</span></span><span class="nm"><b>Terrace lights</b><span>Off</span></span><span class="sw no"></span><span class="ms ex">expand_more</span></div></div>
+<div data-use="unsup"></div>
+</div>
+<div class="flat">
+<div class="hd">Weather</div>
+<div class="lt"><div class="lh"><span class="gl n"><span class="ms">thermostat</span></span><span class="nm"><b>Outdoor temperature</b><span>Garden sensor</span></span><b class="val">8.2°</b></div></div>
+<div data-use="unsup"></div>
+</div>
+</div>
+</template>
+
+<!-- Garden, DR2 -->
+<template id="garden-dr2">
+<div class="c3">
+<div class="flat">
+<div class="hd">Irrigation</div>
+<div class="g2">
+<div class="tl"><div class="top"><span class="gl" style="background:#8bd5ca"><span class="ms" style="color:#181926">water_drop</span></span><span class="sw" style="transform:scale(.8);transform-origin:right top"></span></div><div class="nm"><b>Lawn valve</b><span>6 min left</span></div></div>
+<div class="tl"><div class="top"><span class="gl"><span class="ms o">water_drop</span></span></div><div class="nm"><b>Beds valve</b><span>Off</span></div></div>
+<div class="tl"><div class="top"><span class="gl"><span class="ms o">water_drop</span></span></div><div class="nm"><b>Hedge drip</b><span>Off</span></div></div>
+<div class="tl"><div class="top"><span class="gl"><span class="ms">grass</span></span></div><div class="nm"><b>Soil · lawn</b><span>34 %</span></div></div>
+<div class="tl"><div class="top"><span class="gl"><span class="ms">potted_plant</span></span></div><div class="nm"><b>Soil · beds</b><span>41 %</span></div></div>
+</div>
+</div>
+<div class="flat">
+<div class="hd">Lights</div>
+<div class="g2">
+<div class="tl w"><div class="top"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">wb_twilight</span></span></div><div class="nm"><b>Path lights</b><span>On · 40 %</span></div><div class="feat"><i style="width:40%;background:#eed49f"></i></div></div>
+<div class="tl"><div class="top"><span class="gl"><span class="ms o">lightbulb</span></span></div><div class="nm"><b>Terrace lights</b><span>Off</span></div></div>
+</div>
+<div data-use="unsup"></div>
+</div>
+<div class="flat">
+<div class="hd">Weather</div>
+<div class="g2">
+<div class="tl"><div class="top"><span class="gl"><span class="ms" style="color:#eed49f">thermostat</span></span></div><div class="nm"><b>Outdoor</b><span>8.2 °C</span></div></div>
+</div>
+<div data-use="unsup"></div>
+</div>
+</div>
+</template>
+
+<!-- Music, DR3 -->
+<template id="music-dr3">
+<div class="c3">
+<div class="card" style="grid-column:span 2"><div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#c6a0f6">weekend</span></span><span class="nm"><b>Living room</b></span></div><div data-use="mc"></div></div>
+<div class="card"><div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#c6a0f6">speaker_group</span></span><span class="nm"><b>Speakers</b><span>1 playing</span></span></div><div data-use="mm1"></div><div data-use="mm2"></div><div data-use="sel"></div></div>
+</div>
+</template>
+
+<!-- Music, DR1 -->
+<template id="music-dr1">
+<div class="c3">
+<div class="flat" style="grid-column:span 2"><div class="hd">Living room</div><div class="lt" style="padding:12px"><div data-use="mc"></div></div></div>
+<div class="flat"><div class="hd">Speakers</div><div data-use="mm1"></div><div data-use="mm2"></div><div data-use="sel"></div></div>
+</div>
+</template>
+
+<!-- Music, DR2 -->
+<template id="music-dr2">
+<div class="c3">
+<div class="flat" style="grid-column:span 2"><div class="hd">Living room</div><div class="tl"><div data-use="mc"></div></div></div>
+<div class="flat"><div class="hd">Speakers</div>
+<div class="g2">
+<div class="tl"><div class="top"><span class="cv" style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#a6da95,#8bd5ca 55%,#8aadf4)"></span><span class="pp" style="width:32px;height:32px"><span class="ms" style="font-size:20px">pause</span></span></div><div class="nm"><b>Kitchen</b><span>Khruangbin</span></div></div>
+<div class="tl"><div class="top"><span class="cvs" style="width:56px;height:56px;border-radius:12px;background:#363a4f"><span class="ms">speaker</span></span><span class="ib"><span class="ms">play_arrow</span></span></div><div class="nm"><b>Bedroom</b><span>Idle</span></div></div>
+<div class="tl w" style="min-height:0"><div class="top" style="align-items:center;gap:10px"><span class="gl"><span class="ms">input</span></span><div class="nm" style="margin:0;flex:1"><b>Source</b><span>Kitchen speaker</span></div></div><span class="dd" style="background:#363a4f"><span class="ms l">queue_music</span><span class="v">Spotify</span><span class="ms">expand_more</span></span></div>
+</div>
+</div>
+</div>
+</template>
+
+<!-- overview room cards (from HomeOverview) -->
+<template id="c-office">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#c6a0f6">desk</span></span><span class="nm"><b>Office <span class="pc"><span class="ms">computer</span>this PC</span></b><span>2 of 3 lights on</span></span><span class="sw"></span></div>
+<div class="kl"><span class="ms" style="color:#c6a0f6">theaters</span><span class="t">LumeHub scene</span><b>Evening glow</b></div>
+<div class="ltrow"><span class="lchip on" style="background:rgba(198,160,246,.22)"><span class="ms" style="color:#c6a0f6">fluorescent</span>LumeHub</span><span class="lchip on" style="background:rgba(238,212,159,.2)"><span class="ms" style="color:#eed49f">desk</span>Desk</span><span class="lchip"><span class="ms o">light</span>Ceiling</span></div>
+</template>
+<template id="c-living">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">weekend</span></span><span class="nm"><b>Living room</b><span>2 of 3 lights on</span></span><span class="sw"></span></div>
+<div class="facts"><span class="fact sm"><span class="ms">thermostat</span>21.8°</span><span class="fact sm"><span class="ms">humidity_percentage</span>52 %</span><span class="fact sm"><span class="ms" style="color:#f5a97f">bolt</span>64 W</span></div>
+<div class="ltrow"><span class="lchip on" style="background:rgba(238,212,159,.2)"><span class="ms" style="color:#eed49f">floor_lamp</span>Floor</span><span class="lchip on" style="background:rgba(138,173,244,.2)"><span class="ms" style="color:#8aadf4">tv_gen</span>TV</span><span class="lchip"><span class="ms o">light</span>Ceiling</span></div>
+</template>
+<template id="c-kitchen">
+<div class="ch"><span class="gl" style="background:#363a4f"><span class="ms" style="color:#eed49f">kitchen</span></span><span class="nm"><b>Kitchen</b><span>1 of 2 lights on</span></span><span class="sw"></span></div>
+<div class="kl"><span class="ms">coffee_maker</span><span class="t">Coffee machine · 0 W</span><span class="sw no" style="transform:scale(.85)"></span></div>
+</template>
+<script>
+// Fill each data-use slot with its shared fragment; repeat until none is left (fragments nest).
+for (var pass = 0; pass < 4; pass++) {
+  document.querySelectorAll('[data-use]').forEach(function (el) {
+    var t = document.getElementById(el.getAttribute('data-use'));
+    if (!t) return;
+    if (el.classList.length) { el.appendChild(t.content.cloneNode(true)); el.removeAttribute('data-use'); }
+    else { el.replaceWith(t.content.cloneNode(true)); }
+  });
+}
+</script>
+</x-dc>
+</body>
+</html>

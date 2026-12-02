@@ -1,0 +1,11 @@
+FrameGraph 1.0 FrameGraph.qml
+GameClips 1.0 GameClips.qml
+GameFps 1.0 GameFps.qml
+GameGpu 1.0 GameGpu.qml
+GameHeader 1.0 GameHeader.qml
+GameLoad 1.0 GameLoad.qml
+GameOverlayContent 1.0 GameOverlayContent.qml
+GameSound 1.0 GameSound.qml
+GameStrip 1.0 GameStrip.qml
+GameStripContent 1.0 GameStripContent.qml
+Sparkline 1.0 Sparkline.qml

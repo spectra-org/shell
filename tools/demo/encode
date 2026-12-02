@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Encodes the raw capture into the published files: demo.webm (VP9, two
+# passes), demo.mp4 (H.264, the fallback) and poster.png (the shell just
+# recoloured light by the wallpaper picker).
+#   tools/demo/encode <raw.mkv> <out dir>
+# DEMO_CRF (VP9, default 30) trades size for detail; 8 MB is the budget (149).
+set -euo pipefail
+raw=${1:?usage: encode <raw> <out dir>}
+out=${2:?usage: encode <raw> <out dir>}
+crf=${DEMO_CRF:-30}
+log=$(mktemp -d)
+trap 'rm -r -- "$log"' EXIT
+ff=(ffmpeg -hide_banner -loglevel error -y -i "$raw" -an)
+vp9=(-c:v libvpx-vp9 -b:v 0 -crf "$crf" -row-mt 1 -tile-columns 2 -g 240 -pix_fmt yuv420p -passlogfile "$log/vp9")
+"${ff[@]}" "${vp9[@]}" -pass 1 -deadline good -cpu-used 4 -f null /dev/null
+"${ff[@]}" "${vp9[@]}" -pass 2 -deadline good -cpu-used 1 "$out/demo.webm"
+"${ff[@]}" -c:v libx264 -preset slow -crf 20 -tune animation -pix_fmt yuv420p -movflags +faststart "$out/demo.mp4"
+ffmpeg -hide_banner -loglevel error -y -ss "${DEMO_POSTER_AT:-53.5}" -i "$raw" -frames:v 1 "$out/poster.png"
+for f in demo.webm demo.mp4 poster.png; do
+    [ -s "$out/$f" ] || {
+        echo "encode: no $f (DEMO_POSTER_AT past the end?)" >&2
+        exit 1
+    }
+done

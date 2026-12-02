@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launcher modes: LX1 to LX3 switching, LP1 to LP3 power, LW1 to LW3 wallpapers, calculator</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 095. The script at the end only builds the repeated rows. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, mantle/surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, onPrimary #181926, secondaryContainer #3b4261, onSecondaryContainer #cad3f5,
+   tertiary/yellow #eed49f, error/red #ed8796, green #a6da95, mauve #c6a0f6, peach #f5a97f, teal #8bd5ca.
+   Real scale: launcher 600 px content + 16 px padding (Look.padding), rows 56 px (36 px icon), gap 4, field 48 px pill,
+   drawer radius 25 (radiusLarge), fillets 17 (radiusNormal), joined to the bottom edge (your config: position bottom, look tint). */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{width:1440px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1240px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.var{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:0 28px;align-items:start}
+.vnote{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.vnote .id{display:flex;align-items:center;gap:8px}
+.vnote .id b{font:500 22px Rubik,sans-serif;color:#8aadf4}
+.vnote .id span{font:500 15px Rubik,sans-serif}
+.rec{font:500 11px Rubik,sans-serif;color:#181926;background:#a6da95;border-radius:1000px;padding:3px 8px;letter-spacing:.3px}
+.vnote p{margin:0;font:400 13px/1.55 Rubik,sans-serif;color:#a5adcb}
+.vnote p b{color:#cad3f5;font-weight:500}
+/* a screen's lower part, the drawer joined to its bottom edge */
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;min-height:200px;padding-top:40px;
+  background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%)}
+.scene .tag{position:absolute;left:14px;top:12px;font:500 12px Rubik,sans-serif;color:#a5adcb;background:rgba(24,25,38,.6);padding:4px 10px;border-radius:1000px}
+.drawer{position:relative;background:#1e2030;border-radius:25px 25px 0 0;padding:16px 16px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.drawer::before,.drawer::after{content:"";position:absolute;bottom:0;width:17px;height:17px}
+.drawer::before{left:-17px;background:radial-gradient(circle at 0 0,transparent 17px,#1e2030 17.5px)}
+.drawer::after{right:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,#1e2030 17.5px)}
+.row{position:relative;height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 12px;flex:none}
+.row.sel{background:rgba(202,211,245,.08)}
+.row .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.row .ic .ms{font-size:22px}
+.row .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.row .tx .n{font-size:15px;font-weight:500}
+.row .tx .d{font-size:12px;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.state{font:500 12px Rubik,sans-serif;border-radius:1000px;padding:4px 10px;background:#363a4f;color:#a5adcb;flex:none}
+.state.on{background:#8aadf4;color:#181926}
+.kbd{font:500 11px Rubik,sans-serif;color:#a5adcb;border:1px solid #494d64;border-radius:6px;padding:2px 6px;flex:none}
+.sect{font:500 12px Rubik,sans-serif;color:#a5adcb;padding:8px 12px 2px;letter-spacing:.3px;text-transform:uppercase}
+.field{margin-top:8px;height:48px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:12px;padding:0 16px;flex:none}
+.field .ms{font-size:20px;color:#a5adcb}
+.field .q{font-size:15px;flex:1}
+.field .q .ph{color:#6e738d}
+.field .q .pre{color:#8aadf4;font-weight:500}
+.caret{display:inline-block;width:2px;height:18px;background:#8aadf4;vertical-align:-3px;margin-left:1px}
+.chips{display:flex;gap:8px;margin-top:8px;align-items:center}
+.chip{height:32px;border-radius:1000px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;font:500 13px Rubik,sans-serif;color:#a5adcb;background:#24273a}
+.chip .ms{font-size:18px}
+.chip.on{background:#3b4261;color:#cad3f5}
+.chip.on .ms{color:#8aadf4}
+.chips .hint{margin-left:auto;font:400 12px Rubik,sans-serif;color:#6e738d}
+.note{font:400 12px Rubik,sans-serif;color:#6e738d;padding:4px 12px 0}
+/* wallpaper placeholders (not your files) */
+.wp{border-radius:12px;position:relative;overflow:hidden;flex:none}
+.w0{background:linear-gradient(180deg,#8aadf4 0%,#b7bdf8 40%,#494d64 41%,#363a4f 62%,#24273a 100%)}
+.w1{background:radial-gradient(circle at 70% 30%,#eed49f 0 12%,transparent 13%),linear-gradient(180deg,#f5a97f,#ee99a0 55%,#5b4a6b 56%,#2a2438)}
+.w2{background:radial-gradient(ellipse at 30% 80%,#8bd5ca 0 30%,transparent 31%),linear-gradient(135deg,#1e2030,#363a4f 60%,#8bd5ca)}
+.w3{background:linear-gradient(160deg,#c6a0f6,#7d6fb0 40%,#2b2845)}
+.w4{background:repeating-linear-gradient(115deg,#a6da95 0 18px,#8bd5ca 18px 36px),#a6da95}
+.w5{background:radial-gradient(circle at 50% 120%,#f5bde6 0 35%,#c6a0f6 36% 55%,#24273a 56%)}
+.w6{background:linear-gradient(0deg,#181926 0 30%,#363a4f 30% 31%,#1e2030 31%),#1e2030}
+.w6::after{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 20% 30%,#cad3f5 50%,transparent),radial-gradient(1px 1px at 60% 20%,#cad3f5 50%,transparent),radial-gradient(1.5px 1.5px at 80% 45%,#cad3f5 50%,transparent),radial-gradient(1px 1px at 40% 50%,#cad3f5 50%,transparent)}
+.w7{background:linear-gradient(180deg,#91d7e3,#7dc4e4 50%,#c6a0f6)}
+.w8{background:linear-gradient(200deg,#ed8796,#f5a97f 45%,#eed49f)}
+.w9{background:conic-gradient(from 200deg at 50% 60%,#363a4f,#8aadf4,#c6a0f6,#363a4f)}
+.w10{background:linear-gradient(180deg,#494d64,#6e738d 50%,#a5adcb)}
+.w11{background:radial-gradient(circle at 25% 35%,#a6da95 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#8bd5ca 0 22%,transparent 23%),#24273a}
+.badge{position:absolute;font:500 11px Rubik,sans-serif;background:rgba(24,25,38,.82);color:#cad3f5;border-radius:1000px;padding:3px 7px;display:flex;align-items:center;gap:3px}
+.badge .ms{font-size:13px;color:#8aadf4}
+.ring{box-shadow:0 0 0 3px #1e2030,0 0 0 6px #8aadf4}
+.btn{height:40px;border-radius:1000px;padding:0 20px;display:flex;align-items:center;gap:8px;font:500 14px Rubik,sans-serif}
+.foot{padding:20px 28px 0;font:400 12px/1.5 Rubik,sans-serif;color:#6e738d;border-top:1px solid #494d64;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Launcher modes (095)</h1>
+    <p>You (2026-11-22): <b>"a different mode in my launcher like Caelestia that gives access to shutdown, sleep, … and the wallpaper selector and whatever else makes sense"</b>, then <b>"color schemes no, not now … calculator is nice. wallpaper mode? give me mocks"</b>. Shown in your launcher: <b>bottom drawer, tint</b> (your config sets neither, so the 051 defaults), real scale. Modes: <b>Apps</b> (today), <b>Commands</b> (Spectra actions + power), <b>Wallpapers</b>, <b>Calculator</b> (inline, no question). Caelestia for reference: <b>&gt;</b> switches to actions, <b>&gt;wallpaper</b> a carousel with live preview, <b>&gt;calc</b> a qalc row, power actions run with no confirm and are hidden unless "dangerous actions" are on.</p>
+  </div>
+  <div class="decide"><b>Three questions</b><span><b>LX</b> how you switch modes · <b>LP</b> how power actions look and confirm · <b>LW</b> what the wallpaper mode is. Recommended: <b>LX2</b> chips (prefixes work too), <b>LP2</b> power strip with a confirm card, <b>LW1</b> grid with a monitor picker. The others stay config options.</span></div>
+  <div id="content"></div>
+  <div class="foot">Wallpapers are placeholders, not your files. Monitors: DP-1, DP-2, DP-3 with a different picture each (your setup's shape). Power commands: logind/systemd (<code>systemctl poweroff|reboot|suspend|hibernate</code>), lock = Spectra's lock, each replaceable in <code>[launcher.power.commands]</code>. Hibernate shows only when logind says it can.</div>
+</div>
+<script>
+const C = document.getElementById('content');
+const add = (h) => C.insertAdjacentHTML('beforeend', h);
+
+function icon(g, bg, fg, outline) { return `<span class="ic" style="background:${bg}"><span class="ms${outline?' o':''}" style="color:${fg}">${g}</span></span>`; }
+const cmdIc = (g, danger) => icon(g, danger ? 'rgba(237,135,150,.16)' : '#3b4261', danger ? '#ed8796' : '#cad3f5');
+function row(o) {
+  return `<div class="row${o.sel?' sel':''}" style="${o.style||''}">${o.ic}<div class="tx"><span class="n" style="${o.nc?'color:'+o.nc:''}">${o.n}</span>${o.d?`<span class="d">${o.d}</span>`:''}</div>${o.right||''}</div>`;
+}
+function field(q, opts={}) {
+  return `<div class="field"><span class="ms o">${opts.icon||'search'}</span><span class="q">${q}<span class="caret"></span></span>${opts.right||''}</div>`;
+}
+function chips(active, hint) {
+  const all = [['apps','Apps'],['terminal','Commands'],['wallpaper','Wallpapers']];
+  return `<div class="chips">${all.map(([g,n]) => `<span class="chip${n===active?' on':''}"><span class="ms">${g}</span>${n}</span>`).join('')}<span class="hint">${hint||'Ctrl+Tab next mode'}</span></div>`;
+}
+function scene(inner, w, tag, h) { return `<div class="scene" style="${h?'min-height:'+h+'px':''}">${tag?`<span class="tag">${tag}</span>`:''}<div class="drawer" style="width:${w}px">${inner}</div></div>`; }
+function variant(id, title, rec, notes, sceneHtml) {
+  add(`<div class="var"><div class="vnote"><div class="id"><b>${id}</b><span>${title}</span>${rec?'<span class="rec">RECOMMENDED</span>':''}</div>${notes.map(n=>`<p>${n}</p>`).join('')}</div><div>${sceneHtml}</div></div>`);
+}
+function q(id, text) { add(`<div class="qh"><b>${id}</b><span>${text}</span></div>`); }
+
+// The commands list (shared by LX1/LX2/LP)
+const st = (t, on) => `<span class="state${on?' on':''}">${t}</span>`;
+const commands = (sel=0) => [
+  {ic: cmdIc('do_not_disturb_on'), n:'Do not disturb', d:'Popups only for critical notifications', right: st('Off')},
+  {ic: cmdIc('sports_esports'), n:'Game mode', d:'On · Off · Auto (follows the game on screen)', right: st('Auto', true)},
+  {ic: cmdIc('visibility_off'), n:'Sharing mode', d:'Hide private things as if sharing the screen', right: st('Auto', true)},
+  {ic: cmdIc('screenshot_region'), n:'Screenshot', d:'Area · frozen · this monitor'},
+  {ic: cmdIc('radio_button_checked'), n:'Record screen', d:'Start · region · with sound'},
+  {ic: cmdIc('wallpaper'), n:'Wallpapers', d:'Pick or shuffle wallpapers', right:'<span class="kbd">Enter: open mode</span>'},
+].map((r,i)=>row({...r, sel:i===sel})).join('');
+
+// ---------- LX ----------
+q('LX', 'How you switch modes. Here: Commands open, nothing typed after the prefix. Tab stays "next result" (051) in all three.');
+variant('LX1','Prefixes only (Caelestia)', false,
+  ['Type <b>&gt;</b> for commands, <b>&gt;wall</b> for wallpapers, <b>=</b> to force the calculator. The placeholder says <b>Type "&gt;" for commands</b>.',
+   'Nothing new on screen; you have to know the prefixes. Backspace over <b>&gt;</b> goes back to apps.'],
+  scene(commands(0) + `<div class="sect">Power</div>` +
+        row({ic:cmdIc('lock'),n:'Lock',d:'Spectra lock screen'}) + row({ic:cmdIc('power_settings_new',true),n:'Shut down',d:'Asks first'}) +
+        field('<span class="pre">&gt;</span>'), 632, 'LX1 · commands via ">"'));
+variant('LX2','Mode chips + prefixes', true,
+  ['A chip row next to the field (bottom drawer: just above it): <b>Apps · Commands · Wallpapers</b>. <b>Ctrl+Tab</b> / <b>Ctrl+Shift+Tab</b> or <b>Alt+1…3</b> switch; a click too.',
+   'Typing <b>&gt;</b> or <b>&gt;wall</b> still works and moves the chip, so the prefixes are learnt by seeing them. Costs one 32 px row.'],
+  scene(commands(1) + `<div class="sect">Power</div>` +
+        row({ic:cmdIc('lock'),n:'Lock',d:'Spectra lock screen'}) + row({ic:cmdIc('power_settings_new',true),n:'Shut down',d:'Asks first'}) +
+        chips('Commands') + field('<span class="ph">Search commands</span>'), 632, 'LX2 · chips'));
+variant('LX3','One mixed list', false,
+  ['Apps, commands and the calculator answer together, in sections. Here: <b>"sh"</b>. <b>&gt;</b> narrows to commands only.',
+   'Fastest for "shut down" without thinking of modes; the app list gets noisier, and a power row can sit right under an app you meant (it still asks first).'],
+  scene(`<div class="sect">Apps</div>` +
+        row({ic:icon('photo_library','#f5a97f','#181926'),n:'Shotwell',d:'Organise and edit photos',sel:true}) +
+        row({ic:icon('terminal','#363a4f','#a6da95'),n:'Shell (foot)',d:'Terminal'}) +
+        `<div class="sect">Commands</div>` +
+        row({ic:cmdIc('power_settings_new',true),n:'Shut down',d:'Asks first'}) +
+        row({ic:cmdIc('screenshot_region'),n:'Screenshot',d:'Area · frozen · this monitor'}) +
+        row({ic:cmdIc('visibility_off'),n:'Sharing mode',d:'Hide private things as if sharing the screen',right:st('Auto',true)}) +
+        field('sh'), 632, 'LX3 · "sh"'));
+
+// ---------- Calculator ----------
+q('Calculator', 'No question: inline in Apps (and LX3), no prefix needed; <b>=</b> forces it. Enter copies the result (wl-copy, only when you press Enter).');
+variant('CA','Inline result row', false,
+  ['When the search parses as arithmetic the top row is the result; apps that also match list under it.',
+   'Engine (open): a small own evaluator (+ − × ÷ ^ %, brackets, sqrt, pi), or qalc (units, currencies; fetches rates from the net).'],
+  scene(row({ic:icon('calculate','#8aadf4','#181926'),n:'<span style="font-size:20px">= 1 036 800</span>',d:'1920 × 1080 / 2',sel:true,right:'<span class="kbd">Enter copies</span>'}) +
+        `<div class="sect">Apps</div>` + row({ic:icon('calculate','#363a4f','#eed49f'),n:'Calculator',d:'GNOME Calculator'}) +
+        field('1920*1080/2'), 632, 'calculator'));
+
+// ---------- LP ----------
+q('LP', 'Power actions and their confirm step. Guarded by default: shut down, reboot, log out, hibernate (shield). Lock and suspend run at once.');
+variant('LP1','Rows, Enter twice', false,
+  ['Power rows in the commands list like Caelestia. Enter on a guarded row turns it red: <b>"Press Enter again to shut down"</b> (4 s, then it settles back).',
+   'Compact, no extra screen; a double Enter by habit still gets through.'],
+  scene(`<div class="sect">Power</div>` +
+        row({ic:cmdIc('lock'),n:'Lock',d:'Spectra lock screen'}) +
+        row({ic:cmdIc('bedtime'),n:'Suspend',d:'Sleep, wake with a key'}) +
+        row({ic:cmdIc('restart_alt',true),n:'Reboot',d:'Asks first'}) +
+        row({ic:icon('power_settings_new','#ed8796','#181926'),n:'Press Enter again to shut down',nc:'#ed8796',d:'Esc or any other key cancels · 4 s',style:'background:rgba(237,135,150,.14)',right:'<span class="ms" style="font-size:22px;color:#ed8796">keyboard_return</span>'}) +
+        chips('Commands') + field('<span class="ph">power</span>'), 632, 'LP1 · confirm in the row'));
+const strip = (sel) => `<div style="display:flex;justify-content:space-between;padding:8px 12px 4px">` + [
+  ['lock','Lock'],['bedtime','Suspend'],['ac_unit','Hibernate'],['logout','Log out'],['restart_alt','Reboot'],['power_settings_new','Shut down']
+].map(([g,n],i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:80px"><span style="width:56px;height:56px;border-radius:1000px;display:flex;align-items:center;justify-content:center;background:${i===sel?'#3b4261':'#24273a'};${i===sel?'box-shadow:0 0 0 2px #1e2030,0 0 0 4px #8aadf4':''}"><span class="ms" style="font-size:26px;color:${i>=2?'#ed8796':'#cad3f5'}">${g}</span></span><span style="font-size:12px;color:${i===sel?'#cad3f5':'#a5adcb'}">${n}</span></div>`).join('') + `</div>`;
+variant('LP2','Power strip + confirm card', true,
+  ['A strip of round buttons on top of Commands (←/→ when the field is empty, or click). The rest of the commands list below.',
+   'A guarded one swaps the list for a card: <b>"Shut down?"</b>, what is open, <b>Cancel</b> selected, <b>Shut down</b> one → away. Hardest to hit by accident.'],
+  `<div style="display:flex;flex-direction:column;gap:16px">` +
+  scene(strip(-1) + `<div style="height:1px;background:#363a4f;margin:6px 12px"></div>` +
+        row({ic:cmdIc('do_not_disturb_on'),n:'Do not disturb',d:'Popups only for critical notifications',right:st('Off'),sel:true}) +
+        row({ic:cmdIc('sports_esports'),n:'Game mode',d:'On · Off · Auto',right:st('Auto',true)}) +
+        row({ic:cmdIc('screenshot_region'),n:'Screenshot',d:'Area · frozen · this monitor'}) +
+        chips('Commands') + field('<span class="ph">Search commands</span>'), 632, 'LP2 · commands with the strip') +
+  scene(`<div style="height:316px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+          <span style="width:72px;height:72px;border-radius:1000px;background:rgba(237,135,150,.16);display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:36px;color:#ed8796">power_settings_new</span></span>
+          <span style="font-size:22px;font-weight:500">Shut down?</span>
+          <span style="font-size:13px;color:#a5adcb;text-align:center;line-height:1.5">11 windows open on 3 monitors. Apps get asked to close;<br>unsaved work may be lost.</span>
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <span class="btn" style="background:#3b4261;color:#cad3f5;box-shadow:0 0 0 2px #1e2030,0 0 0 4px #8aadf4">Cancel</span>
+            <span class="btn" style="background:#ed8796;color:#181926"><span class="ms" style="font-size:20px">power_settings_new</span>Shut down</span>
+          </div>
+          <span style="font-size:12px;color:#6e738d">Enter on the selected button · ← → move · Esc back to the list</span>
+        </div>` + chips('Commands') + field('<span class="ph">Search commands</span>'), 632, 'LP2 · after Enter on Shut down'));
+variant('LP3','Countdown', false,
+  ['Enter starts a countdown in the row: <b>"Shutting down in 5 s"</b>, a bar drains; Esc (or closing the launcher) cancels; at 0 it runs.',
+   'One Enter, still a way back; you have to wait (or press Enter again to go now).'],
+  scene(`<div class="sect">Power</div>` +
+        row({ic:cmdIc('lock'),n:'Lock',d:'Spectra lock screen'}) +
+        row({ic:cmdIc('bedtime'),n:'Suspend',d:'Sleep, wake with a key'}) +
+        `<div class="row" style="background:rgba(237,135,150,.14);overflow:hidden">${icon('power_settings_new','#ed8796','#181926')}<div class="tx"><span class="n" style="color:#ed8796">Shutting down in 4 s</span><span class="d">Esc cancels · Enter now</span></div><span class="ms o" style="font-size:22px;color:#ed8796">timer</span><span style="position:absolute;left:0;bottom:0;height:3px;width:62%;background:#ed8796"></span></div>` +
+        chips('Commands') + field('<span class="ph">power</span>'), 632, 'LP3 · counting down'));
+
+// ---------- LW ----------
+q('LW', 'The wallpaper mode. Your shape: DP-1, DP-2, DP-3, a different picture on each. Every variant uses the 037 Wallpaper module (search, live preview, apply, Esc reverts, the sharing rules).');
+const thumbs = ['w0','w1','w2','w3','w4','w5','w6','w7','w8','w9','w10','w11'];
+const names = ['mountain-sketches','dunes-sunset','lagoon','violet-haze','stripes-green','pink-dome','night-roofs','sky-fade','warm-gradient','aurora','fog','moss'];
+const mon = (n, w, cur) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="wp ${w}" style="width:64px;height:36px;border-radius:6px;${cur?'box-shadow:0 0 0 2px #1e2030,0 0 0 4px #8aadf4':''}"></div><span style="font-size:11px;color:${cur?'#cad3f5':'#a5adcb'}">${n}</span></div>`;
+// LW1 grid
+let grid = `<div style="display:flex;align-items:center;gap:16px;padding:4px 12px 12px">
+  <span style="font-size:13px;color:#a5adcb">Apply to</span>
+  <span class="chip"><span class="ms">select_all</span>All</span>
+  ${mon('DP-1','w0',false)}${mon('DP-2','w5',true)}${mon('DP-3','w2',false)}
+  <span style="margin-left:auto;font-size:12px;color:#6e738d">Ctrl+← → target · each shows its current picture</span></div>`;
+grid += `<div style="display:grid;grid-template-columns:repeat(4,220px);gap:12px;padding:0 12px">`;
+for (let i=0;i<8;i++) {
+  const t = thumbs[i];
+  let b = '';
+  if (i===0) b = `<span class="badge" style="left:8px;top:8px"><span class="ms">monitor</span>DP-1</span>`;
+  if (i===5) b = `<span class="badge" style="left:8px;top:8px"><span class="ms">monitor</span>DP-2</span>`;
+  if (i===2) b = `<span class="badge" style="left:8px;top:8px"><span class="ms">monitor</span>DP-3</span>`;
+  const sel = i===3;
+  grid += `<div class="wp ${t}${sel?' ring':''}" style="width:220px;height:124px">${b}${sel?'<span class="badge" style="right:8px;bottom:8px"><span class="ms">visibility</span>previewing on DP-2</span>':''}</div>`;
+}
+grid += `</div><div style="display:flex;align-items:center;gap:8px;padding:12px 12px 0"><span style="font-size:14px;font-weight:500">violet-haze.jpg</span><span style="font-size:12px;color:#6e738d">ulrich.art/ · 3840 × 2160</span>
+  <span style="margin-left:auto;display:flex;gap:8px"><span class="chip"><span class="ms">shuffle</span>Random</span><span class="chip"><span class="ms">folder_open</span>Folder</span></span></div>`;
+variant('LW1','Grid with a monitor picker', true,
+  ['The drawer widens (about 970 px) into a 4-wide grid, two rows visible, scrolls. Badges show which picture is on which monitor.',
+   '<b>Apply to</b>: All, or one monitor (its tile shows its current picture). Arrows move, the selection previews live on the target, <b>Enter</b> applies, <b>Esc</b> reverts. <b>Random</b> picks for the target. Typing searches names.',
+   'Most to see at once; the widest drawer.'],
+  scene(grid + chips('Wallpapers','Ctrl+Tab next mode · Enter apply · Esc revert') + field('<span class="ph">Search wallpapers</span>'), 972, 'LW1 · Wallpapers, target DP-2'));
+// LW2 strip
+let strip2 = `<div style="display:flex;align-items:center;justify-content:center;gap:10px;height:170px;padding:0">`;
+[['w1',56,32,.6],['w2',108,61,.85],['w3',220,124,1],['w4',108,61,.85],['w5',56,32,.6]].forEach(([t,w,h,o],i)=>{
+  strip2 += `<div class="wp ${t}${i===2?' ring':''}" style="width:${w}px;height:${h}px;opacity:${o}"></div>`;
+});
+strip2 += `</div><div style="text-align:center;font-size:14px;font-weight:500">violet-haze.jpg</div><div style="text-align:center;font-size:12px;color:#6e738d;padding-top:2px">← → browse · Tab target · Enter apply · Ctrl+R random</div>`;
+variant('LW2','Compact strip', false,
+  ['The launcher keeps its 632 px. One strip, the centred picture larger and ringed (Caelestia\'s carousel, the 037 picker\'s look).',
+   'The target is a chip at the end of the field; <b>Tab</b> cycles <b>All → DP-1 → DP-2 → DP-3</b>. Shows five at a time; you don\'t see which monitor has what.'],
+  scene(strip2 + chips('Wallpapers') + field('<span class="ph">Search wallpapers</span>',{right:'<span class="chip on" style="height:30px"><span class="ms">monitor</span>DP-2</span>'}), 632, 'LW2 · Wallpapers, target DP-2'));
+// LW3 opens the picker
+const lw3a = scene(commands(5).replace(/Pick or shuffle wallpapers/, 'Opens the wallpaper picker').replace('Enter: open mode','Enter: open picker') + chips('Commands') + field('<span class="pre">&gt;</span>wall'), 632, 'LW3 · step 1: the row', 0);
+const lw3b = `<div class="scene" style="min-height:300px;align-items:center;padding:24px 0"><span class="tag">step 2: today's picker (037), the launcher closed</span>
+  <div style="background:#1e2030;border-radius:25px;padding:16px;width:620px;display:flex;flex-direction:column;gap:12px">
+   <div class="field" style="margin:0"><span class="ms o">search</span><span class="q"><span class="ph">Search wallpapers</span><span class="caret"></span></span></div>
+   <div style="display:flex;align-items:center;justify-content:center;gap:12px;height:150px">
+     <div class="wp w2" style="width:130px;height:73px;opacity:.7"></div><div class="wp w3 ring" style="width:220px;height:124px"></div><div class="wp w4" style="width:130px;height:73px;opacity:.7"></div></div>
+   <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">violet-haze.jpg</span><span style="color:#a5adcb">All monitors · Tab: this monitor</span></div>
+  </div></div>`;
+variant('LW3','A row that opens the picker', false,
+  ['No wallpaper mode: <b>Wallpapers</b> in Commands closes the launcher and opens the existing picker (spectra:wallpaper) on that monitor. <b>Random wallpaper</b> is its own row.',
+   'No new UI, nothing to keep in step; the picker only knows all monitors or this one (no DP-1/DP-3 from DP-2).'],
+  `<div style="display:flex;flex-direction:column;gap:16px">${lw3a}${lw3b}</div>`);
+</script>
+</body>
+</html>

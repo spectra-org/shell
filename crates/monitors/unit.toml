@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "Gives monitors roles (main, comms, media, left-of-main...) so config never needs a connector name."
+decisions = [25, 32, 120]
+options = ["programs.spectra.shell.settings.monitors"]
+config = "config.toml [monitors]"
+live = [
+  "nix develop -c cargo test -p spectra-monitors",
+  "nix develop -c tools/gallery/render.sh <out> all RuntimeChoices (the Show on map)",
+  "roles resolve as the tests say; the map shows each monitor at its place; remembered picks land in the temp monitors.json",
+]

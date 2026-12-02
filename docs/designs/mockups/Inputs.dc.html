@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Text fields I1 to I6</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+input::placeholder{color:#90909a}
+input{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px transparent inset!important;-webkit-text-fill-color:#e4e1e7;transition:background-color 99999s}
+</style>
+</helmet>
+<div style="width: 1440px; height: 780px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- I1 Tonal pill -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">I1 · Tonal pill</span><span style="font-size: 13px; color: #c6c5d1">Filled, icon inside, round go button. Focus: accent ring. Fits A.</span></div>
+    <label style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 6px 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1">
+      <span class="ms" style="font-size: 20px">search</span>
+      <input aria-label="I1 idle" placeholder="Search apps" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+    </label>
+    <label style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 6px 0 16px; border-radius: 1000px; background: #2a2a2e; box-shadow: 0 0 0 2px #bac3ff; color: #bac3ff">
+      <span class="ms" style="font-size: 20px">search</span>
+      <input aria-label="I1 focused" value="firefox" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+      <span style="width: 34px; height: 34px; border-radius: 1000px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 20px">arrow_forward</span></span>
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; box-shadow: 0 0 0 2px #ffb4ab; color: #ffb4ab">
+        <span class="ms" style="font-size: 20px">lock</span>
+        <input aria-label="I1 error" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+      </label>
+      <span style="font-size: 12px; color: #ffb4ab; padding-left: 16px">Wrong password</span>
+    </div>
+  </div>
+
+  <!-- I2 Outlined, label in the border -->
+  <div style="display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">I2 · Outlined, label on the edge</span><span style="font-size: 13px; color: #c6c5d1">Thin outline, the label sits in a gap in the border. Focus: 2 px accent edge. Fits B.</span></div>
+    <label style="position: relative; display: flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #90909a">
+      <input aria-label="I2 idle" placeholder="Search apps" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+    </label>
+    <label style="position: relative; display: flex; align-items: center; height: 48px; padding: 0 15px; border-radius: 12px; border: 2px solid #bac3ff">
+      <span style="position: absolute; left: 12px; top: -9px; padding: 0 4px; background: #1b1b1f; font-size: 12px; color: #bac3ff">Search</span>
+      <input aria-label="I2 focused" value="firefox" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+      <span class="ms" style="font-size: 20px; color: #c6c5d1">close</span>
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label style="position: relative; display: flex; align-items: center; height: 48px; padding: 0 15px; border-radius: 12px; border: 2px solid #ffb4ab">
+        <span style="position: absolute; left: 12px; top: -9px; padding: 0 4px; background: #1b1b1f; font-size: 12px; color: #ffb4ab">Password</span>
+        <input aria-label="I2 error" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+      </label>
+      <span style="font-size: 12px; color: #ffb4ab; padding-left: 16px">Wrong password</span>
+    </div>
+  </div>
+
+  <!-- I3 Underline -->
+  <div style="display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">I3 · Underline only</span><span style="font-size: 13px; color: #c6c5d1">No box at all, one line under the text. Focus: the line turns accent and thicker. Most minimal.</span></div>
+    <label style="display: flex; align-items: center; gap: 10px; height: 44px; border-bottom: 1px solid #46464f; color: #90909a">
+      <span class="ms" style="font-size: 20px">search</span>
+      <input aria-label="I3 idle" placeholder="Search apps" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 16px Rubik, sans-serif">
+    </label>
+    <label style="display: flex; align-items: center; gap: 10px; height: 43px; border-bottom: 2px solid #bac3ff; color: #bac3ff">
+      <span class="ms" style="font-size: 20px">search</span>
+      <input aria-label="I3 focused" value="firefox" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 16px Rubik, sans-serif">
+      <span style="font-size: 12px; color: #90909a">5 apps</span>
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 43px; border-bottom: 2px solid #ffb4ab; color: #ffb4ab">
+        <span class="ms" style="font-size: 20px">lock</span>
+        <input aria-label="I3 error" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 16px Rubik, sans-serif">
+      </label>
+      <span style="font-size: 12px; color: #ffb4ab">Wrong password</span>
+    </div>
+  </div>
+
+  <!-- I4 Inset well -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">I4 · Inset well</span><span style="font-size: 13px; color: #c6c5d1">Darker than its surface, as if pressed in. Focus: soft accent glow around it. Fits C.</span></div>
+    <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 10px; background: #0e0e12; box-shadow: inset 0 1px 3px rgba(0,0,0,0.6); color: #90909a">
+      <span class="ms" style="font-size: 19px">search</span>
+      <input aria-label="I4 idle" placeholder="Search apps" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+    </label>
+    <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 10px; background: #0e0e12; box-shadow: inset 0 1px 3px rgba(0,0,0,0.6), 0 0 0 1px #6a73ac, 0 0 14px rgba(186,195,255,0.25); color: #bac3ff">
+      <span class="ms" style="font-size: 19px">search</span>
+      <input aria-label="I4 focused" value="firefox" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+      <span style="font-size: 11px; color: #c6c5d1; padding: 2px 6px; border-radius: 4px; background: #2a2a2e">Enter</span>
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 10px; background: #0e0e12; box-shadow: inset 0 1px 3px rgba(0,0,0,0.6), 0 0 0 1px #93000a, 0 0 14px rgba(255,180,171,0.2); color: #ffb4ab">
+        <span class="ms" style="font-size: 19px">lock</span>
+        <input aria-label="I4 error" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+      </label>
+      <span style="font-size: 12px; color: #ffb4ab; padding-left: 14px">Wrong password</span>
+    </div>
+  </div>
+
+  <!-- I5 Accent tint -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">I5 · Accent tint</span><span style="font-size: 13px; color: #c6c5d1">A faint wash of the accent colour; text and icon take it on focus. Error turns the wash red. Colourful.</span></div>
+    <label style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 14px; background: rgba(186,195,255,0.07); color: #90909a">
+      <span class="ms" style="font-size: 20px">search</span>
+      <input aria-label="I5 idle" placeholder="Search apps" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 15px Rubik, sans-serif">
+    </label>
+    <label style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 14px; background: rgba(186,195,255,0.15); color: #bac3ff">
+      <span class="ms" style="font-size: 20px; font-variation-settings: 'FILL' 1">search</span>
+      <input aria-label="I5 focused" value="firefox" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #dfe0ff; font: 500 15px Rubik, sans-serif">
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 14px; background: rgba(255,180,171,0.14); color: #ffb4ab">
+        <span class="ms" style="font-size: 20px; font-variation-settings: 'FILL' 1">lock</span>
+        <input aria-label="I5 error" type="password" value="hunter22" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #ffdad6; font: 400 15px Rubik, sans-serif">
+      </label>
+      <span style="font-size: 12px; color: #ffb4ab; padding-left: 16px">Wrong password</span>
+    </div>
+  </div>
+
+  <!-- I6 Command bar -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">I6 · Command bar</span><span style="font-size: 13px; color: #c6c5d1">Big text, no box; key hints on the right, filter chips under it. For the launcher only.</span></div>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 17px; background: #2a2a2e">
+      <label style="display: flex; align-items: center; gap: 12px">
+        <span class="ms" style="font-size: 24px; color: #bac3ff">search</span>
+        <input aria-label="I6 focused" value="fire" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #e4e1e7; font: 400 22px Rubik, sans-serif">
+        <span style="font-size: 11px; color: #c6c5d1; padding: 3px 7px; border-radius: 6px; border: 1px solid #46464f">Esc</span>
+      </label>
+      <div style="display: flex; gap: 6px">
+        <span style="font-size: 12px; padding: 4px 10px; border-radius: 1000px; background: #42455c; color: #dfe1fc">Apps</span>
+        <span style="font-size: 12px; padding: 4px 10px; border-radius: 1000px; border: 1px solid #46464f; color: #c6c5d1">Files</span>
+        <span style="font-size: 12px; padding: 4px 10px; border-radius: 1000px; border: 1px solid #46464f; color: #c6c5d1">Calculator</span>
+      </div>
+    </div>
+    <span style="font-size: 12px; color: #90909a">Lock screen with I6: see I1 or I3 for the password field.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

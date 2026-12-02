@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "The notification server: popups, a history panel with several looks, per-app rules, do not disturb."
+decisions = [26, 27, 33, 34, 91, 104]
+options = ["programs.spectra.shell.settings.notifications"]
+config = "config.toml [notifications]"
+live = [
+  "nix develop -c cargo test -p spectra-notifications (store, rules, DND, images, run loop)",
+  "private bus only: env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE dbus-run-session -- env SPECTRA_PRIVATE_BUS=1 <test bin> private_bus --ignored --test-threads=1",
+  "nix develop -c tools/gallery/render.sh <out> all History,HistoryStacks,HistoryCaelestia,Popups and look at the PNGs",
+]

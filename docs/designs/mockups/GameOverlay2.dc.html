@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game overlay redo (GO, GD)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainerLow #181926, surfaceContainer #1e2030, surface #24273a, surfaceContainerHigh #363a4f,
+   surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926,
+   primaryContainer #424f72, secondaryContainer #414560, tertiary #c6a0f6, green #a6da95, yellow #eed49f, peach #f5a97f, red #ed8796, teal #8bd5ca */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+body .ms.ms,.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{width:1440px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1200px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:10px;padding:0 28px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:1100px}
+.vnote b{font-weight:500;color:#cad3f5}
+.row{display:flex;gap:24px;align-items:flex-start}
+.cap{font:500 12px Rubik,sans-serif;color:#a5adcb;margin:0 0 8px}
+.cap i{font-style:normal;color:#6e738d;font-weight:400}
+
+/* screens */
+.screen{position:relative;overflow:hidden;border-radius:10px;flex:none}
+.desk{background:linear-gradient(135deg,#363a4f 0%,#24273a 55%,#1e2030 100%)}
+.game{background:radial-gradient(ellipse at 30% 70%,#f5a97f55,transparent 55%),radial-gradient(ellipse at 75% 30%,#8bd5ca44,transparent 50%),linear-gradient(160deg,#5b4a72 0%,#2b2f45 50%,#151622 100%)}
+.game::after{content:'';position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(180deg,transparent,#0c0d14cc)}
+.winbox{position:absolute;border-radius:10px;background:#1e2030;border:1px solid #363a4f}
+.scrim{position:absolute;inset:0;background:#00000073;z-index:1}
+.screen .panel,.screen .hud{z-index:2}
+
+/* panel blocks */
+.panel{background:#1e2030;display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box}
+.joined{position:absolute;top:0;right:0;bottom:0;border-radius:24px 0 0 24px}
+.card{background:#24273a;border-radius:17px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.hdr{display:flex;align-items:center;gap:12px}
+.cover{width:48px;height:48px;border-radius:12px;flex:none;background:radial-gradient(circle at 30% 30%,#f5a97f,#ed8796 45%,#5b4a72 100%)}
+.ttl{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ttl b{font:500 16px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{font:400 12px Rubik,sans-serif;color:#a5adcb;display:flex;align-items:center;gap:4px}
+.ttl span .ms{font-size:14px}
+.ib{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;background:#363a4f;color:#cad3f5;flex:none}
+.ib .ms{font-size:18px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font:300 56px/1 Rubik,sans-serif;letter-spacing:-1px}
+.big span{font:400 14px Rubik,sans-serif;color:#a5adcb}
+.sub{display:flex;gap:14px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.sub b{font-weight:500;color:#cad3f5}
+.sec{font:500 11px Rubik,sans-serif;letter-spacing:1px;color:#a5adcb;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.sec .ms{font-size:15px}
+.kv{display:flex;align-items:center;gap:10px;font:400 13px Rubik,sans-serif}
+.kv>.ms{font-size:18px;color:#a5adcb;width:18px}
+.kv>span:not(.ms){flex:1;color:#a5adcb}
+.kv>b{font-weight:500;min-width:64px;text-align:right}
+.meter{height:6px;border-radius:3px;background:#363a4f;overflow:hidden;width:90px;flex:none}
+.meter>i{display:block;height:100%;border-radius:3px;background:#8aadf4}
+.btns{display:flex;gap:8px}
+.btn{height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:500 13px Rubik,sans-serif;background:#363a4f;color:#cad3f5;flex:1;white-space:nowrap}
+.btn .ms{font-size:18px}
+.btn.pri{background:#8aadf4;color:#181926;flex:1.6}
+.btn.sq{flex:none;width:40px;padding:0}
+.mix{display:flex;align-items:center;gap:10px;font:400 13px Rubik,sans-serif}
+.mix>.ms{font-size:18px;color:#a5adcb;width:18px}
+.mix>span:not(.ms){width:72px;color:#cad3f5}
+.slider{flex:1;height:6px;border-radius:3px;background:#363a4f;position:relative}
+.slider>i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#8aadf4}
+.slider>u{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#cad3f5}
+.mute{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;background:#363a4f;color:#cad3f5;flex:none}
+.mute.on{background:#ed8796;color:#181926}
+.mute .ms{font-size:18px}
+.away{display:flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:1000px;background:#414560;font:500 11px Rubik,sans-serif;color:#cad3f5}
+svg{display:block}
+
+/* tiles (GD2) */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:#24273a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.tile span{font:400 11px Rubik,sans-serif;color:#a5adcb;display:flex;align-items:center;gap:4px}
+.tile span .ms{font-size:14px}
+.tile b{font:500 20px Rubik,sans-serif}
+.tile b small{font:400 12px Rubik,sans-serif;color:#a5adcb;margin-left:2px}
+
+/* rings (GD3) */
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:10px;justify-items:center}
+.ring{display:flex;flex-direction:column;align-items:center;gap:4px;font:400 11px Rubik,sans-serif;color:#a5adcb}
+
+/* HUD (GO3) */
+.hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;height:34px;padding:0 14px;border-radius:1000px;background:#1e2030e6;font:500 13px Rubik,sans-serif;white-space:nowrap}
+.hud .ms{font-size:16px;color:#a5adcb}
+.hud em{font-style:normal;color:#a5adcb;font-weight:400}
+.hud .d{width:1px;height:16px;background:#494d64}
+.recdot{width:8px;height:8px;border-radius:50%;background:#ed8796;display:inline-block}
+</style>
+</helmet>
+
+<div class="board">
+  <div class="intro">
+    <h1>Game overlay redo · round 1 (092)</h1>
+    <p>The game mode panel (060, 048 S2) is out of step with the music app, the home popout and the notification history. Already fixed: the data no longer goes when you minimize the game (a <b>session</b> outlives it leaving the screen for <b>5 min</b>, <code>[gaming] session_grace_s</code>). Content I picked for you (change it freely): <b>FPS + frame-time graph</b>, <b>GPU temp / clock / power / VRAM</b>, <b>session time</b>, <b>clips</b> (save the last 30 s) + screenshot, a small <b>mixer</b> (game vs voice chat) with <b>mic mute</b>. Two questions; every variant you don't pick stays a config option.</p>
+  </div>
+  <div class="decide">
+    <b>To pick</b>
+    <span><b>GO</b> where it lives: GO1 side panel · GO2 overlay over the game · GO3 HUD strip. <b>GD</b> how the data looks: GD1 big FPS + frame-time graph · GD2 tiles · GD3 rings.</span>
+    <span>Recommended: <b>GO1 + GD1</b> (nothing covers the game on your three monitors; the number you look for is the biggest). FPS needs MangoHud in the game: one Steam launch option (092).</span>
+  </div>
+
+  <!-- ============ GO ============ -->
+  <div class="qh"><b>GO · where it lives</b><span>shown with GD1 content; real scale (crops of 2560×1440 screens)</span></div>
+
+  <div class="var">
+    <p class="lab"><b>GO1 · Side panel on the monitor beside the game</b><span class="rec"><span class="ms">star</span>recommended</span></p>
+    <p class="vnote">As today (060): joined to the right edge of the monitor next to the game, slides in with game mode, reserves its width. Redone inside (GD). <b>While the session is away</b> (game minimized) the panel slides out; the bar's game chip shows a paused glyph and the session time, one click brings the panel back without the game.</p>
+    <div class="row">
+      <div>
+        <p class="cap">side monitor · game on screen <i>(crop 820 × 900)</i></p>
+        <div class="screen desk" style="width:820px;height:900px">
+          <div class="winbox" style="left:20px;top:20px;width:400px;height:520px"></div>
+          <div class="panel joined" style="width:380px" data-panel="gd1"></div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">bar chip while away <i>(real size)</i></p>
+        <div style="background:#1e2030;border-radius:17px;padding:10px;width:200px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:1000px;background:#414560;font:500 12px Rubik,sans-serif"><span class="ms" style="font-size:16px">pause_circle</span>Hades II · 1:42</div>
+          <p class="vnote" style="font-size:11px">click: panel without the game; it ends 5 min after you left, or when the game quits</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="var">
+    <p class="lab"><b>GO2 · Overlay card over the game</b></p>
+    <p class="vnote">A shortcut (<code>spectra:game</code>, e.g. SUPER + G) drops a card over the game's own monitor with a light scrim, like Steam's or Xbox Game Bar. Takes the keyboard while open (Esc closes). Works on one monitor. Covers the game and steals focus from it, which some games pause on.</p>
+    <div class="screen game" style="width:1100px;height:964px">
+      <div class="scrim"></div>
+      <div class="panel" style="position:absolute;right:32px;top:32px;width:380px;border-radius:24px;box-shadow:0 12px 40px #0008" data-panel="gd1"></div>
+    </div>
+  </div>
+
+  <div class="var">
+    <p class="lab"><b>GO3 · HUD strip on the game</b></p>
+    <p class="vnote">A slim pill at the top of the game's monitor, always on while game mode is on (click-through, never focus). Spectra's MangoHud: FPS, frame time, GPU temp, session, recording. The shortcut expands it into GO2. Config <code>hud.entries</code>, position top/bottom, corner.</p>
+    <div class="screen game" style="width:1100px;height:200px">
+      <div class="hud"><span>144 <em>fps</em></span><span class="d"></span><span>6.9 <em>ms</em></span><span class="d"></span><span class="ms">memory</span><span>71°</span><span class="d"></span><span class="ms">timer</span><span>1:42:10</span><span class="d"></span><span class="recdot"></span><em>replay</em></div>
+    </div>
+  </div>
+
+  <!-- ============ GD ============ -->
+  <div class="qh"><b>GD · how the data looks</b><span>the panel at real size, 380 × 900</span></div>
+  <div class="var">
+    <div class="row">
+      <div>
+        <p class="lab"><b>GD1 · Big FPS + frame-time graph</b><span class="rec"><span class="ms">star</span>recommended</span></p>
+        <p class="vnote" style="width:380px;margin-bottom:8px">FPS as the hero with 1% low and frame time, a 2 min frame-time graph (spikes = stutter), then GPU rows, CPU/RAM sparklines, clips, mixer.</p>
+        <div class="panel" style="width:380px;height:900px;border-radius:24px" data-panel="gd1"></div>
+      </div>
+      <div>
+        <p class="lab"><b>GD2 · Tiles</b></p>
+        <p class="vnote" style="width:380px;margin-bottom:8px">Every value an equal tile with its sparkline (FPS, 1% low, GPU, VRAM, temp, power, CPU, RAM). Scans like a dashboard; nothing stands out, so FPS is no easier to find than RAM.</p>
+        <div class="panel" style="width:380px;height:900px;border-radius:24px" data-panel="gd2"></div>
+      </div>
+      <div>
+        <p class="lab"><b>GD3 · Rings</b></p>
+        <p class="vnote" style="width:380px;margin-bottom:8px">Ring gauges like the OSD discs (054) for GPU, CPU, RAM, VRAM, FPS as a number above. Calm and glanceable; no history, so stutter is invisible.</p>
+        <div class="panel" style="width:380px;height:900px;border-radius:24px" data-panel="gd3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<template id="t-head">
+  <div class="hdr">
+    <div class="cover"></div>
+    <div class="ttl"><b>Hades II</b><span><span class="ms">timer</span>1:42:10 this session</span></div>
+    <div class="ib"><span class="ms">more_horiz</span></div>
+  </div>
+</template>
+
+<template id="t-clips">
+  <div class="card">
+    <div class="sec"><span class="ms">movie</span>Clips<span style="flex:1"></span><span class="recdot"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">replay on</span></div>
+    <div class="btns">
+      <div class="btn pri"><span class="ms">history</span>Save last 30 s</div>
+      <div class="btn sq"><span class="ms">screenshot_monitor</span></div>
+      <div class="btn sq"><span class="ms">radio_button_checked</span></div>
+    </div>
+  </div>
+</template>
+
+<template id="t-mix">
+  <div class="card">
+    <div class="sec"><span class="ms">tune</span>Sound</div>
+    <div class="mix"><span class="ms">sports_esports</span><span>Game</span><div class="slider"><i style="width:72%"></i><u style="left:72%"></u></div></div>
+    <div class="mix"><span class="ms">headset_mic</span><span>Discord</span><div class="slider"><i style="width:48%"></i><u style="left:48%"></u></div></div>
+    <div class="mix"><span class="ms">mic</span><span>Mic</span><div class="slider"><i style="width:60%;background:#6e738d"></i><u style="left:60%"></u></div><div class="mute on"><span class="ms">mic_off</span></div></div>
+  </div>
+</template>
+
+<template id="gd1">
+  <slot-head></slot-head>
+  <div class="card">
+    <div class="big"><b>144</b><span>fps</span><span style="flex:1"></span><span style="font-size:12px">cap 144</span></div>
+    <div class="sub"><span>1% low <b>118</b></span><span>frame <b>6.9 ms</b></span><span>max <b>21 ms</b></span></div>
+    <svg width="320" height="84" data-graph="ft"></svg>
+    <div class="sub" style="justify-content:space-between"><span>2 min ago</span><span>now</span></div>
+  </div>
+  <div class="card">
+    <div class="sec"><span class="ms">memory</span>GPU · RX 7900 XTX</div>
+    <div class="kv"><span class="ms">device_thermostat</span><span>Temperature</span><div class="meter"><i style="width:71%;background:#eed49f"></i></div><b>71 °C</b></div>
+    <div class="kv"><span class="ms">speed</span><span>Clock</span><div class="meter"><i style="width:88%"></i></div><b>2.48 GHz</b></div>
+    <div class="kv"><span class="ms">bolt</span><span>Power</span><div class="meter"><i style="width:79%"></i></div><b>278 W</b></div>
+    <div class="kv"><span class="ms">sd_card</span><span>VRAM</span><div class="meter"><i style="width:46%"></i></div><b>11.2 / 24</b></div>
+  </div>
+  <div class="card" style="gap:6px">
+    <div class="kv"><span class="ms">developer_board</span><span>CPU</span><svg width="110" height="22" data-graph="cpu"></svg><b>42 %</b></div>
+    <div class="kv"><span class="ms">memory_alt</span><span>RAM</span><svg width="110" height="22" data-graph="ram"></svg><b>63 %</b></div>
+  </div>
+  <slot-clips></slot-clips>
+  <slot-mix></slot-mix>
+</template>
+
+<template id="gd2">
+  <slot-head></slot-head>
+  <div class="tiles">
+    <div class="tile"><span><span class="ms">speed</span>FPS</span><b>144</b><svg width="146" height="26" data-graph="fps"></svg></div>
+    <div class="tile"><span><span class="ms">trending_down</span>1% low</span><b>118</b><svg width="146" height="26" data-graph="low"></svg></div>
+    <div class="tile"><span><span class="ms">memory</span>GPU</span><b>97<small>%</small></b><svg width="146" height="26" data-graph="gpu"></svg></div>
+    <div class="tile"><span><span class="ms">sd_card</span>VRAM</span><b>11.2<small>GB</small></b><svg width="146" height="26" data-graph="vram"></svg></div>
+    <div class="tile"><span><span class="ms">device_thermostat</span>GPU temp</span><b>71<small>°C</small></b><svg width="146" height="26" data-graph="temp"></svg></div>
+    <div class="tile"><span><span class="ms">bolt</span>Power</span><b>278<small>W</small></b><svg width="146" height="26" data-graph="pow"></svg></div>
+    <div class="tile"><span><span class="ms">developer_board</span>CPU</span><b>42<small>%</small></b><svg width="146" height="26" data-graph="cpu"></svg></div>
+    <div class="tile"><span><span class="ms">memory_alt</span>RAM</span><b>63<small>%</small></b><svg width="146" height="26" data-graph="ram"></svg></div>
+  </div>
+  <slot-clips></slot-clips>
+  <slot-mix></slot-mix>
+</template>
+
+<template id="gd3">
+  <slot-head></slot-head>
+  <div class="card" style="align-items:center">
+    <div class="big"><b>144</b><span>fps</span></div>
+    <div class="sub"><span>1% low <b>118</b></span><span>frame <b>6.9 ms</b></span></div>
+  </div>
+  <div class="card">
+    <div class="rings">
+      <div class="ring"><svg width="96" height="96" data-ring="0.97" data-c="#8aadf4" data-t="97%"></svg>GPU</div>
+      <div class="ring"><svg width="96" height="96" data-ring="0.42" data-c="#c6a0f6" data-t="42%"></svg>CPU</div>
+      <div class="ring"><svg width="96" height="96" data-ring="0.63" data-c="#8bd5ca" data-t="63%"></svg>RAM</div>
+      <div class="ring"><svg width="96" height="96" data-ring="0.71" data-c="#eed49f" data-t="71°"></svg>GPU temp</div>
+    </div>
+  </div>
+  <slot-clips></slot-clips>
+  <slot-mix></slot-mix>
+</template>
+
+<script>
+// Static fill-in so a plain browser shows every board (the canvas runtime is not included).
+(function () {
+  const tpl = id => document.getElementById(id).innerHTML;
+  const parts = {"slot-head": tpl("t-head"), "slot-clips": tpl("t-clips"), "slot-mix": tpl("t-mix")};
+  document.querySelectorAll("[data-panel]").forEach(p => {
+    let h = tpl(p.dataset.panel);
+    for (const k in parts) h = h.split("<" + k + "></" + k + ">").join(parts[k]);
+    p.innerHTML = h;
+  });
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const series = (n, base, jitter, spikes) => Array.from({length: n}, (_, i) =>
+    base + (rnd() - 0.5) * jitter + (spikes && rnd() < spikes ? jitter * (2 + rnd() * 4) : 0));
+  const cfg = {ft: [120, 6.9, 1.2, 0.04, "#8aadf4", 0, 24], cpu: [40, 42, 14, 0, "#c6a0f6", 0, 100], ram: [40, 63, 3, 0, "#8bd5ca", 0, 100],
+    fps: [40, 140, 10, 0, "#8aadf4", 0, 160], low: [40, 118, 14, 0, "#8aadf4", 0, 160], gpu: [40, 95, 6, 0, "#8aadf4", 0, 100],
+    vram: [40, 11, 0.4, 0, "#8aadf4", 0, 24], temp: [40, 70, 3, 0, "#eed49f", 40, 90], pow: [40, 275, 20, 0, "#f5a97f", 0, 350]};
+  document.querySelectorAll("svg[data-graph]").forEach(s => {
+    const [n, base, jit, sp, col, lo, hi] = cfg[s.dataset.graph];
+    const w = +s.getAttribute("width"), h = +s.getAttribute("height");
+    const v = series(n, base, jit, sp);
+    const pts = v.map((y, i) => [i * w / (n - 1), h - 2 - Math.max(0, Math.min(1, (y - lo) / (hi - lo))) * (h - 4)]);
+    const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    let extra = "";
+    if (s.dataset.graph === "ft") {
+      const y60 = h - 2 - (16.7 / 24) * (h - 4);
+      extra = `<line x1="0" x2="${w}" y1="${y60}" y2="${y60}" stroke="#494d64" stroke-dasharray="3 4"/><text x="${w}" y="${y60 - 4}" fill="#6e738d" font-size="10" text-anchor="end" font-family="Rubik">16.7 ms</text>`;
+    }
+    s.innerHTML = extra + `<path d="${d} L${w} ${h} L0 ${h} Z" fill="${col}22"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  });
+  document.querySelectorAll("svg[data-ring]").forEach(s => {
+    const f = +s.dataset.ring, r = 38, c = 2 * Math.PI * r;
+    s.innerHTML = `<circle cx="48" cy="48" r="${r}" fill="none" stroke="#363a4f" stroke-width="8"/>` +
+      `<circle cx="48" cy="48" r="${r}" fill="none" stroke="${s.dataset.c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 48 48)"/>` +
+      `<text x="48" y="54" text-anchor="middle" fill="#cad3f5" font-size="18" font-weight="500" font-family="Rubik">${s.dataset.t}</text>`;
+  });
+})();
+</script>
+</x-dc>
+<script type="text/x-dc-component">
+class Component {
+renderVals() {
+const variants = [
+  { id: 'GO1', q: 0, title: 'Side panel on the monitor beside the game', recommended: true, note: 'As 060: joined to the right edge of the monitor next to the game, slides in with game mode, reserves its width. While the session is away the panel slides out and the bar chip shows a paused glyph with the session time; a click shows the panel without the game.' },
+  { id: 'GO2', q: 0, title: 'Overlay card over the game', note: 'spectra:game drops a card over the game monitor with a scrim, takes the keyboard, Esc closes. Works on one monitor; covers the game and takes focus (some games pause).' },
+  { id: 'GO3', q: 0, title: 'HUD strip on the game', note: 'A click-through pill at the top of the game monitor while game mode is on: FPS, frame time, GPU temp, session, recording. The shortcut expands it into GO2.' },
+  { id: 'GD1', q: 1, title: 'Big FPS + frame-time graph', recommended: true, note: 'FPS hero with 1% low, frame time and max; a 2 min frame-time graph with the 16.7 ms line; GPU card (temp, clock, power, VRAM as rows with meters); CPU/RAM sparklines; Clips (Save last 30 s, screenshot, record); Sound (game, voice chat, mic with mute).' },
+  { id: 'GD2', q: 1, title: 'Tiles', note: 'Eight equal tiles with sparklines, then Clips and Sound. Dashboard-like; nothing stands out.' },
+  { id: 'GD3', q: 1, title: 'Rings', note: 'FPS number, then ring gauges (GPU, CPU, RAM, GPU temp) like the OSD discs; no history.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

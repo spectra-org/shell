@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "Wallpapers drawn by the shell: one per monitor, a picker, sets of one per monitor, rotation, a safe picture per mode and during shares."
+decisions = [37, 95, 98, 120, 128]
+options = ["programs.spectra.shell.settings.wallpaper"]
+config = "config.toml [wallpaper]"
+live = [
+  "nix develop -c cargo test -p spectra-wallpaper (scan, resolve, modes, share linger, thumbnails)",
+  "nix develop -c tools/launcher-test/run.sh \"\" lag (picker lag probe; LAG_DIR or 200 generated pictures, temp dirs)",
+  "nix develop -c tools/gallery/render.sh <out> all LauncherModes,WallpaperSets,RuntimeChoices and look at the PNGs",
+]

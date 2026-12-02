@@ -1,0 +1,13 @@
+share-debug: +0 ms streams 0: live {} stale [] streams Some(0)
+share-debug: +0 ms hyprland window start -> Some("0x62c6ad219470")
+share-debug: +4700 ms privacy hold on
+share-debug: +4700 ms start Window Some("0x62c6ad219470"): live {Window("0x62c6ad219470")} stale [] streams Some(0)
+share-debug: +770 ms hyprland window stop -> Some("0x62c6ad219470")
+share-debug: +5471 ms stop Window Some("0x62c6ad219470"): live {} stale [] streams Some(0)
+share-debug: +1292 ms hyprland window start -> Some("0x62c6ad219470")
+share-debug: +5992 ms start Window Some("0x62c6ad219470"): live {Window("0x62c6ad219470")} stale [] streams Some(0)
+share-debug: +7992 ms published: sharing full [] regions [] workspaces [] windows ["0x62c6ad219470"] window true
+share-debug: +6756 ms hyprland window stop -> Some("0x62c6ad219470")
+share-debug: +11457 ms stop Window Some("0x62c6ad219470"): live {} stale [] streams Some(0)
+share-debug: +13457 ms published: not sharing
+share-debug: +13457 ms privacy hold released

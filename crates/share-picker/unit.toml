@@ -1,0 +1,15 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "binary"
+tier = "experimental"
+what = "Spectra's own screen-share picker for xdg-desktop-portal-hyprland: screens, windows, workspaces, region."
+decisions = [123, 138]
+options = [
+  "programs.spectra.sharePicker",
+  "programs.spectra.shell.settings.sharing",
+]
+config = "config.toml [sharing.picker]"
+live = [
+  "nix develop -c cargo test -p spectra-share-picker -p spectra-hyprland; nix develop -c tools/share-picker-test/run.sh",
+  "hand run without xdph: set XDPH_OUTPUT_SHARING_LIST (and the window/workspace lists) with fake ids, temp XDG_STATE_HOME, run the binary in a nested Hyprland",
+  "one [SELECTION] line or nothing is printed, it always ends by the timeout, and the log holds ids, never titles",
+]

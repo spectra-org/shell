@@ -1,0 +1,19 @@
+# 096 Fast start: no empty desktop while the shell waits for the daemon
+Status: done · Source: you (2026-11-22: "starts without wallpapers ... ~3 s later everything loads. I can't have it at all in production!!!!") + inferred (the fix)
+
+**Decision:** the shell never shows an empty desktop. Four parts (inferred, all four):
+- **State cache:** the daemon writes `$XDG_STATE_HOME/spectra/state-cache.json` (wallpaper, bar, dock, look, theme, roles, media, weather: the `state` fields unchanged, `version: 1`; atomic, 500 ms after a change, only once wallpaper and bar are known). The shell (`shell/core/StateCache.qml`) reads it blocking at load and shows it as `Daemon.state` (`cached: true`) until the live state comes, and shows the last live state's look again while the daemon is gone (tools/dev rebuilds). Missing, broken or another version: ignored.
+- **First state gated:** the daemon sends `hello` at once but the first `state` only when wallpaper and bar have been published (~13 ms; cap 1.5 s), so the cached look is never replaced by an empty one.
+- **Nothing blocks the daemon's start:** the logind connection (up to 5 s on a hung system bus) moved into the lock module (`spectra_lock::run_with`), which subscribes first and waits on its own.
+- **Fast retry:** the shell retries the socket after 100 ms, doubling to at most 1 s (was a flat 2 s), back to 100 ms after a connect. `tools/dev --watch` starts qs only once the first daemon answers (`spectra status`, at most 60 s). Background windows map only once their first image is decoded, so their first frame is the wallpaper, not the scrim colour.
+
+**Measured** (isolated: Xvfb, fake Hyprland, `SPECTRA_STARTUP_DEBUG=1` probe; times from launch):
+- Where the 3 s came from: tools/dev --watch starts qs at once, the daemon only after watchexec's `nix develop` (~1.8 s eval) and `cargo build` (no-op ~0.1 s) plus a calendar-service quit, then the shell's flat 2 s retry adds up to 2 s more. Measured with the daemon 3 s late: live state at +4.7 s (daemon up at +3.0 s; 1.7 s lost to the retry).
+- Production (`spectra shell`, release package): the daemon is ready in ~12-20 ms (modules created +5-11 ms, first wallpaper +12-19 ms); qs takes ~280 ms to load its QML; live state with wallpapers at +328 ms (before) / +337 ms (after, debug build). Already fast here; the risks were the 5 s logind wait in front of serving and a client connecting before wallpaper/bar existed.
+- Dev after (daemon 3 s late, without the tools/dev wait): cached look from QML load (+290 ms), live state +230-260 ms after the daemon starts (was +1.7 s). With the tools/dev wait qs connects on its first try.
+
+**Why:** the user saw seconds of bare desktop after every `tools/dev --watch` start and won't accept it in production. The cache makes the first frame right without any daemon; the gate keeps it right when the daemon answers; the rest shortens the wait.
+
+**Flaws:** the cache can be stale (a config changed while the shell was down: the old wallpaper or bar shows for a few ms, then the live one); the wallpaper's first frame waits for its decode (~50-150 ms for 4K) instead of showing the scrim. The X11 test harness cannot draw layer-shell windows, so "wallpaper in the first frame" is measured as "state with wallpapers known at QML load", not on screen; untested live on Hyprland. The cached wallpaper is whatever was shown last, a private one included when no share was running (it is in the user's own state dir, like wallpaper.json). The weather location name is in the file (as in weather.json). `spectra shell` still starts qs and the daemon together (no wait for the socket): qs takes ~280 ms to load, the daemon ~15 ms, and the gate covers the rest.
+
+**Open:** whether more of the shell (calendar widget, launcher counts) should come from the cache; a `spectra shell` that waits for its own socket before qs if a slower daemon start ever shows up.

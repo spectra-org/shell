@@ -1,0 +1,57 @@
+# The docs site's pictures of the look (147): the same desktop in each style.
+showcase = "SceneLauncher"
+
+[[card]]
+part = "Every surface"
+title = "Style"
+icon = "style"
+setting = "look.style"
+
+[[card.shot]]
+value = "filled"
+shot = "SceneLauncher"
+caption = "Surfaces filled with the scheme's containers."
+
+[[card.shot]]
+value = "outlined"
+shot = "SceneLauncher"
+style = "outlined"
+caption = "Surfaces drawn as outlines."
+
+[[card.shot]]
+value = "flat"
+shot = "SceneLauncher"
+style = "flat"
+caption = "Flat surfaces with smaller corners."
+
+# Chips without a picture of their own (they change only "Your changes").
+[[card]]
+part = "Every surface"
+title = "Font"
+setting = "look.font"
+
+[[card]]
+part = "Every surface"
+title = "Dark or light"
+setting = "theme.mode"
+
+[[card]]
+part = "Every surface"
+title = "Variant"
+setting = "theme.variant"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Where the colours come from"
+settings = [
+  "theme.source",
+  "theme.scheme",
+  "theme.wallpapers",
+  "theme.weight",
+  "theme.monitor",
+  "theme.follow_preview",
+]
+
+[[group]]
+title = "Colours"
+settings = ["theme.contrast", "theme.transition"]

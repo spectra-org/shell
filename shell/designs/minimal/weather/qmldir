@@ -1,0 +1,16 @@
+singleton WeatherLook 1.0 WeatherLook.qml
+WeatherCorner 1.0 WeatherCorner.qml
+WeatherCurve 1.0 WeatherCurve.qml
+WeatherDays 1.0 WeatherDays.qml
+WeatherForecast 1.0 WeatherForecast.qml
+WeatherHero 1.0 WeatherHero.qml
+WeatherHoursColumns 1.0 WeatherHoursColumns.qml
+WeatherHoursCurve 1.0 WeatherHoursCurve.qml
+WeatherMinimal 1.0 WeatherMinimal.qml
+WeatherRange 1.0 WeatherRange.qml
+WeatherTiles 1.0 WeatherTiles.qml
+WeatherTint 1.0 WeatherTint.qml
+WeatherGlow 1.0 WeatherGlow.qml
+WeatherNow 1.0 WeatherNow.qml
+WeatherLookBase 1.0 WeatherLookBase.qml
+WeatherPlace 1.0 WeatherPlace.qml

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Special workspace indicator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.bar{width:48px;height:420px;background:#1e2030;border-radius:0 25px 25px 0;display:flex;flex-direction:column;align-items:center;padding-top:8px;box-sizing:border-box;gap:8px;position:relative}
+.pill{width:32px;background:#363a4f;border-radius:16px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;box-sizing:border-box}
+.slot{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.dot{width:7px;height:7px;border-radius:50%;background:#cad3f5}
+.empty{width:4px;height:4px;border-radius:50%;background:#6e738d}
+.active{width:28px;background:#8aadf4;border-radius:14px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.adot{width:8px;height:8px;border-radius:50%;background:#181926}
+.aicon{font-size:18px;color:#181926}
+.icon{font-size:18px;color:#cad3f5}
+.col{display:flex;flex-direction:column;gap:14px;width:212px}
+.title{font:500 15px Rubik,sans-serif;color:#cad3f5;margin:0}
+.note{font:400 13px/1.45 Rubik,sans-serif;color:#a5adcb;margin:0}
+.stage{height:420px;display:flex}
+</style>
+</helmet>
+<div style="width:1240px;height:640px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:28px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Special workspace open: how the bar shows it</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">Bar at real size, WS2 dots look, workspace 2 active, the special workspace "magic" open. Glyph from the name (config map, else its first letter).</p>
+</div>
+<div style="display:flex;gap:28px">
+
+<div class="col">
+<div class="stage"><div class="bar">
+<div class="pill">
+<div class="slot"><div class="dot"></div></div>
+<div class="active"><div class="adot"></div><span class="ms aicon">language</span><span class="ms aicon">forum</span></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+</div>
+<div style="background:#554b72;border-radius:10px;padding:3px 4px;width:32px;box-sizing:border-box;font-size:11px;color:#cad3f5;text-align:center;overflow:hidden;white-space:nowrap">ma…</div>
+</div></div>
+<p class="title">SP0 · Today</p>
+<p class="note">A narrow text pill under the workspaces; the name is cut off. For reference.</p>
+</div>
+
+<div class="col">
+<div class="stage"><div class="bar">
+<div class="pill">
+<div class="slot"><div class="dot"></div></div>
+<div class="active"><div class="adot"></div><span class="ms aicon">language</span><span class="ms aicon">forum</span></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+</div>
+<div style="width:32px;height:32px;border-radius:16px;background:#554b72;display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:18px;color:#cad3f5">auto_awesome</span></div>
+</div></div>
+<p class="title">SP1 · Glyph pill below</p>
+<p class="note">Same width as the workspace pill, a glyph instead of text. Calm; workspaces unchanged. Click toggles it.</p>
+</div>
+
+<div class="col">
+<div class="stage"><div class="bar">
+<div class="pill" style="opacity:.45">
+<div class="slot"><div class="dot"></div></div>
+<div class="active" style="background:#6e738d"><div class="adot"></div><span class="ms aicon">language</span><span class="ms aicon">forum</span></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+</div>
+<div style="width:32px;height:32px;border-radius:16px;background:#c6a0f6;display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:18px;color:#181926">auto_awesome</span></div>
+</div></div>
+<p class="title">SP2 · Dim + focus pill</p>
+<p class="note">Workspaces fade back (what is underneath), the special pill is filled: clear where focus is, like Caelestia.</p>
+</div>
+
+<div class="col">
+<div class="stage"><div class="bar">
+<div class="pill">
+<div class="slot"><div class="dot"></div></div>
+<div class="active" style="background:#494d64"><div class="dot"></div><span class="ms icon">language</span><span class="ms icon">forum</span></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+<div style="width:16px;height:1px;background:#6e738d;margin:2px 0"></div>
+<div class="active" style="background:#c6a0f6;padding:5px 0"><span class="ms aicon">auto_awesome</span></div>
+</div>
+</div></div>
+<p class="title">SP3 · Slot in the pill</p>
+<p class="note">The special workspace becomes the active slot at the end of the same pill (after a thin line); workspace 2 keeps a quiet highlight.</p>
+</div>
+
+<div class="col">
+<div class="stage"><div class="bar">
+<div style="position:relative;display:flex;flex-direction:column;align-items:center">
+<div class="pill" style="opacity:.5;transform:scale(.8);transform-origin:top center">
+<div class="slot"><div class="dot"></div></div>
+<div class="active" style="background:#6e738d"><div class="adot"></div><span class="ms aicon">language</span><span class="ms aicon">forum</span></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+<div class="slot"><div class="empty"></div></div>
+<div class="slot"><div class="dot"></div></div>
+</div>
+<div style="position:absolute;top:56px;width:32px;height:32px;border-radius:16px;background:#c6a0f6;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #1e2030"><span class="ms" style="font-size:18px;color:#181926">auto_awesome</span></div>
+</div>
+</div></div>
+<p class="title">SP4 · Caelestia swap</p>
+<p class="note">Workspaces shrink and fade; the special glyph sits over them in place (Caelestia's look). Strongest; takes no extra space.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Assistant: HM1 to HM3, HL1 to HL3, HD1 and HD2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): surfaceContainer #1e2030 (bar, popouts, dock), surface #24273a, surfaceContainerHigh #363a4f,
+   surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb, outline #6e738d, primary #8aadf4, onPrimary #181926,
+   tertiary #eed49f (weather), peach #f5a97f, green #a6da95, mauve #c6a0f6, red #ed8796. Sizes from Look.qml: bar 48, bar pill 32,
+   bar icon 20, popout 200-320 wide, padding 16, spacing 12, controls 32/40/48, radii 12/17/25, switch 40x24. */
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.cd{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.board{width:1440px;box-sizing:border-box;padding:40px 48px 56px;display:flex;flex-direction:column;gap:40px;font-family:Rubik,sans-serif;color:#cad3f5}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1200px}
+.q{display:flex;flex-direction:column;gap:16px}
+.q h2{margin:0;font-size:17px;font-weight:500}
+.q h2>span{color:#a5adcb;font-weight:400;font-size:14px;margin-left:8px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:10px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab>b{font-weight:500;color:#cad3f5}
+.rec{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:1000px;background:#8aadf4;color:#181926;font:500 11px/18px Rubik,sans-serif}
+.note{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.note>b{font-weight:500;color:#cad3f5}
+/* desktop strip with the vertical bar on the left */
+.desk{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 70% 30%,rgba(198,160,246,.18),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 60%,#181926)}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1e2030;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding-bottom:14px;box-sizing:border-box}
+.bar .clk{display:flex;flex-direction:column;align-items:center;font:500 15px/1.15 Rubik,sans-serif;color:#a5adcb}
+.bar .ic{font-size:20px;color:#a5adcb}
+.pill{width:32px;border-radius:1000px;background:#363a4f;display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;box-sizing:border-box}
+.pill>.ms{font-size:20px}
+.pill>.t{font:400 11px Rubik,sans-serif;color:#cad3f5;font-variant-numeric:tabular-nums}
+.pill>.hl{width:16px;height:1px;background:#494d64;margin:3px 0;display:block}
+.pill.hover{box-shadow:0 0 0 2px #8aadf4}
+/* popout joined to the bar */
+.pop{position:absolute;left:48px;width:320px;background:#1e2030;border-radius:0 25px 25px 0;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px}
+.fil{position:absolute;left:0;width:17px;height:17px;display:block}
+.fil.t{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,#1e2030 17.5px)}
+.fil.b{bottom:-17px;background:radial-gradient(circle at 100% 100%,transparent 17px,#1e2030 17.5px)}
+.ph{display:flex;align-items:center;gap:8px}
+.ph>b{flex:1;font:500 15px Rubik,sans-serif}
+.ph>.ms{font-size:20px;color:#a5adcb}
+.facts{display:flex;gap:6px}
+.fact{height:32px;padding:0 10px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.fact>.ms{font-size:16px;color:#a5adcb}
+.cap{font:500 12px Rubik,sans-serif;color:#a5adcb;padding:0 4px}
+.lt{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:17px;background:#363a4f}
+.lt.off{background:transparent;box-shadow:inset 0 0 0 1px #363a4f}
+.lh{display:flex;align-items:center;gap:10px}
+.lh>.gl{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.lh>.gl>.ms{font-size:20px}
+.lh>.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nm>b{font:500 13px Rubik,sans-serif}
+.nm>span{font:400 11px Rubik,sans-serif;color:#a5adcb}
+.sw{width:40px;height:24px;border-radius:1000px;background:#8aadf4;position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:1000px;background:#181926}
+.sw.no{background:#494d64}
+.sw.no::after{right:auto;left:4px;background:#a5adcb}
+.sl{display:flex;align-items:center;gap:10px}
+.sl>.tr{flex:1;height:16px;border-radius:1000px;background:#494d64;position:relative;overflow:hidden}
+.sl>.tr>i{position:absolute;left:0;top:0;bottom:0;border-radius:1000px;display:block}
+.sl>em{font-style:normal;font:500 12px Rubik,sans-serif;color:#a5adcb;width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.sl>.ms{font-size:16px;color:#a5adcb}
+.sws{display:flex;gap:8px;align-items:center}
+.sws>i{width:24px;height:24px;border-radius:1000px;display:block;flex:none}
+.sws>i.on{box-shadow:0 0 0 2px #1e2030,0 0 0 4px #cad3f5}
+.sws>.ms{font-size:20px;color:#a5adcb;margin-left:auto}
+.dd{height:32px;padding:0 10px 0 12px;border-radius:1000px;background:#494d64;display:flex;align-items:center;gap:8px;font:500 12px Rubik,sans-serif}
+.dd>.ms{font-size:16px;color:#a5adcb}
+.dd>.ms.l{color:#c6a0f6}
+.dd>span.v{flex:1}
+.dd.bg2{background:#363a4f}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:28px;padding:0 10px;border-radius:1000px;background:#494d64;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.chip>.ms{font-size:16px}
+.chip.on{background:#8aadf4;color:#181926}
+.chip.lg{height:36px;padding:0 12px;font-size:13px;background:#363a4f}
+.chip.lg.on{background:#8aadf4}
+.sep{height:1px;background:#363a4f;display:block;margin:0 4px}
+/* dock */
+.dock{background:#1e2030;border-radius:25px 0 0 25px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px}
+.dsec{padding:12px;display:flex;flex-direction:column;gap:12px}
+.dhair{height:1px;background:#363a4f;margin:0 12px;display:block}
+.wx{display:flex;align-items:center;gap:14px}
+.wx>.ms{font-size:48px;color:#eed49f}
+.wx>b{font:300 40px Rubik,sans-serif}
+.wx>.t{font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.big{display:flex;align-items:flex-end;gap:16px}
+.big>b{font:300 40px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.big>.sub{display:flex;flex-direction:column;gap:2px;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb;padding-bottom:2px}
+.sub>em{font-style:normal;font:500 15px Rubik,sans-serif;color:#cad3f5}
+.pw{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:17px;background:#363a4f}
+.pw>.ms{font-size:20px;color:#f5a97f}
+.pw>div{display:flex;flex-direction:column;gap:1px}
+.pw b{font:500 15px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.pw div>span{font:400 11px Rubik,sans-serif;color:#a5adcb}
+.pw svg{margin-left:auto}
+.ltrow{display:flex;gap:8px}
+.lchip{flex:1;height:40px;border-radius:1000px;display:flex;align-items:center;gap:8px;padding:0 12px;font:500 12px Rubik,sans-serif;background:#363a4f;color:#a5adcb;min-width:0}
+.lchip>.ms{font-size:20px}
+.lchip.on{color:#cad3f5}
+/* sketch board */
+.term{background:#181926;border-radius:17px;padding:16px 18px;font:400 12.5px/1.6 ui-monospace,monospace;color:#cad3f5;white-space:pre;box-shadow:0 0 0 1px #363a4f}
+.term .p{color:#a6da95}.term .d{color:#6e738d}.term .k{color:#8aadf4}.term .y{color:#eed49f}
+.react{display:flex;flex-direction:column;gap:8px}
+.rr{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:17px;background:#363a4f;font:400 13px Rubik,sans-serif}
+.rr>.ms{font-size:20px}
+.rr>.ar{color:#6e738d;font-size:18px}
+.rr>b{font-weight:500;width:120px}
+/* today / later states, discovery note, thermostat stepper */
+.pair{display:flex;gap:12px}
+.st{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.tag{font:500 11px/18px Rubik,sans-serif;padding:0 8px;border-radius:1000px;background:#363a4f;color:#a5adcb}
+.tag.later{background:rgba(166,218,149,.18);color:#a6da95}
+.tg{font-weight:500;color:#cad3f5}
+.disc{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:25px;background:#1e2030}
+.dr{display:flex;gap:12px;align-items:flex-start;font:400 13px/1.45 Rubik,sans-serif;color:#cad3f5}
+.dr>.ms{font-size:20px;color:#8aadf4;flex:none}
+.ib{width:32px;height:32px;border-radius:1000px;background:#494d64;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:20px;color:#cad3f5}
+.tgt{font:500 15px Rubik,sans-serif;font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+</style>
+</helmet>
+<div class="board">
+
+<div class="intro">
+<h1>Home Assistant (088): the room the computer is in</h1>
+<p>Three questions, a few variants each, a pick per question. Fake room "Office": LumeHub strip (HA MQTT light with effects, plus its scene select), Desk lamp, Ceiling; that is all it has <b>today</b>. <b>Later</b> adds a temperature/humidity sensor, a thermostat and a smart plug for the PC; the UI is built from whatever HA reports for the area and changes with it. Real scale: bar 48 px, popout 320 px, dock section 420 px. Config idea: <code class="cd">[home.bar] look = "chip" | "glyph" | "weather"</code>, <code class="cd">[home] lights = "compact" | "wheel" | "scenes"</code>, <code class="cd">[home.widget] size = "compact" | "full"</code>.</p>
+</div>
+
+<!-- ============ Q1 ============ -->
+<div class="q">
+<h2>Q1 · The room in the bar <span>HM1 to HM3, each <b class="tg">today</b> (your Office now: lights and the LumeHub scene only) and <b class="tg">later</b> (after adding a temperature sensor, a thermostat and a smart plug)</span></h2>
+<div class="row">
+<div class="var" style="width:200px"><p class="lab"><b>HM1 · Room chip</b><span class="rec">recommended</span></p><div class="pair">
+<div class="st"><span class="tag today">today</span><div class="desk" style="width:72px;height:360px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div></div></div>
+<div class="st"><span class="tag later">later</span><div class="desk" style="width:72px;height:360px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">21°</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div></div></div>
+</div><p class="note">A pill: the bulb (lit while any light is on) over the room&#39;s °. Without a thermometer, the number of lights on.</p></div>
+<div class="var" style="width:200px"><p class="lab"><b>HM2 · Glyph only</b></p><div class="pair">
+<div class="st"><span class="tag today">today</span><div class="desk" style="width:72px;height:360px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="ms" style="font-size:20px;color:#f5a97f">emoji_objects</span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div></div></div>
+<div class="st"><span class="tag later">later</span><div class="desk" style="width:72px;height:360px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="ms" style="font-size:20px;color:#f5a97f">emoji_objects</span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div></div></div>
+</div><p class="note">Just the bulb, like the audio glyph; the same today and later. Quietest; everything else in the popout.</p></div>
+<div class="var" style="width:200px"><p class="lab"><b>HM3 · In the weather pill</b></p><div class="pair">
+<div class="st"><span class="tag today">today</span><div class="desk" style="width:72px;height:360px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span><i class="hl"></i><span class="ms" style="font-size:18px;color:#f5a97f">emoji_objects</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div></div></div>
+<div class="st"><span class="tag later">later</span><div class="desk" style="width:72px;height:360px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span><i class="hl"></i><span class="ms" style="font-size:18px;color:#f5a97f">emoji_objects</span><span class="t">21°</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div></div></div>
+</div><p class="note">Outside and inside in one pill, a line between; the room&#39;s ° joins once a thermometer exists. No new entry.</p></div>
+<div class="var" style="width:420px"><p class="lab"><b>How it adapts</b> · no question</p>
+<div class="disc">
+<div class="dr"><span class="ms">hub</span><span>Built from what HA has in the area: area → device → entity registries plus states, grouped by domain and device class.</span></div>
+<div class="dr"><span class="ms">view_agenda</span><span>One section per kind, in this order: climate, temperature/humidity, power, lights, scenes and selects, switches, fans, covers, media players. A kind with nothing in the room is simply not there, no placeholders.</span></div>
+<div class="dr"><span class="ms">sync</span><span>Live: Spectra subscribes to HA&#39;s registry updates and the entities&#39; states. Put a new sensor in Office in HA and it shows up within a second, no restart; remove it and its section goes.</span></div>
+<div class="dr"><span class="ms">tune</span><span>Config only overrides: <code class="cd">area</code>, and per entity pin, hide, order, rename (<code class="cd">[home.entities]</code>).</span></div>
+</div></div>
+</div>
+<div class="row">
+<div class="var" style="width:420px"><p class="lab"><b>Popout</b> · <b class="tg">today</b>: lights and the scene select</p>
+<div class="desk" style="width:420px;height:560px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill hover"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">2</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="pop" style="bottom:72px"><i class="fil t"></i>
+<div class="ph"><b>Office</b><span class="ms o">open_in_new</span></div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#c6a0f6"><span class="ms" style="color:#181926">fluorescent</span></span><span class="nm"><b>LumeHub</b><span>Aurora · 70 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+<div class="sws"><i style="background:#ed8796"></i><i style="background:#f5a97f"></i><i style="background:#eed49f"></i><i style="background:#a6da95"></i><i style="background:#8aadf4"></i><i class="on" style="background:#c6a0f6"></i><span class="ms">palette</span></div>
+<div class="dd"><span class="ms l">auto_awesome</span><span class="v">Effect: Aurora</span><span class="ms">expand_more</span></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">desk</span></span><span class="nm"><b>Desk lamp</b><span>Warm · 45 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:45%;background:#eed49f"></i></span><em>45%</em></div>
+</div>
+<div class="lt off">
+<div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span></div>
+</div>
+<div class="dd bg2"><span class="ms l">theaters</span><span class="v">LumeHub scene: Evening glow</span><span class="ms">expand_more</span></div>
+</div></div><p class="note">Header: room and HA link. No facts row: nothing to show yet. Lights in HL1 (Q2); an off light is one line.</p></div>
+<div class="var" style="width:420px"><p class="lab"><b>Popout</b> · <b class="tg">later</b>: + thermometer, thermostat, smart plug</p>
+<div class="desk" style="width:420px;height:900px"><div class="bar"><span class="pill"><span class="ms" style="color:#eed49f">partly_cloudy_day</span><span class="t">8°</span></span><span class="pill hover"><span class="ms" style="color:#f5a97f">emoji_objects</span><span class="t">21°</span></span><span class="ms ic">speaker</span><span class="clk"><span>14</span><span>55</span></span></div>
+<div class="pop" style="bottom:72px"><i class="fil t"></i>
+<div class="ph"><b>Office</b><span class="ms o">open_in_new</span></div>
+<div class="facts"><span class="fact"><span class="ms">thermostat</span>21.4°</span><span class="fact"><span class="ms">humidity_percentage</span>48 %</span><span class="fact"><span class="ms" style="color:#f5a97f">bolt</span>PC 182 W</span></div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#f5a97f"><span class="ms" style="color:#181926">heat</span></span><span class="nm"><b>Thermostat</b><span>Heating · now 21.4°</span></span><span class="ib"><span class="ms">remove</span></span><b class="tgt">21.5°</b><span class="ib"><span class="ms">add</span></span></div>
+<div class="chips"><span class="chip on"><span class="ms">local_fire_department</span>Heat</span><span class="chip"><span class="ms">autorenew</span>Auto</span><span class="chip"><span class="ms">power_settings_new</span>Off</span></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#c6a0f6"><span class="ms" style="color:#181926">fluorescent</span></span><span class="nm"><b>LumeHub</b><span>Aurora · 70 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+<div class="sws"><i style="background:#ed8796"></i><i style="background:#f5a97f"></i><i style="background:#eed49f"></i><i style="background:#a6da95"></i><i style="background:#8aadf4"></i><i class="on" style="background:#c6a0f6"></i><span class="ms">palette</span></div>
+<div class="dd"><span class="ms l">auto_awesome</span><span class="v">Effect: Aurora</span><span class="ms">expand_more</span></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">desk</span></span><span class="nm"><b>Desk lamp</b><span>Warm · 45 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:45%;background:#eed49f"></i></span><em>45%</em></div>
+</div>
+<div class="lt off">
+<div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span></div>
+</div>
+<div class="dd bg2"><span class="ms l">theaters</span><span class="v">LumeHub scene: Evening glow</span><span class="ms">expand_more</span></div>
+</div></div><p class="note">The facts row and the thermostat (target −/+, mode) appeared on their own. Power only from a sensor with device class power.</p></div>
+</div>
+</div>
+
+<!-- ============ Q2 ============ -->
+<div class="q">
+<h2>Q2 · Colour and effects <span>HL1 to HL3, the LumeHub light inside the popout (320 px)</span></h2>
+<div class="row">
+
+<div class="var" style="width:320px">
+<p class="lab"><b>HL1 · Compact</b><span class="rec">recommended</span></p>
+<div class="pop" style="position:static;border-radius:25px">
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#c6a0f6"><span class="ms" style="color:#181926">fluorescent</span></span><span class="nm"><b>LumeHub</b><span>Aurora · 70 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+<div class="sws"><i style="background:#ed8796"></i><i style="background:#f5a97f"></i><i style="background:#eed49f"></i><i style="background:#a6da95"></i><i style="background:#8aadf4"></i><i class="on" style="background:#c6a0f6"></i><span class="ms">palette</span></div>
+<div class="dd"><span class="ms l">auto_awesome</span><span class="v">Effect: Aurora</span><span class="ms">expand_more</span></div>
+</div>
+<div class="dd bg2"><span class="ms l">theaters</span><span class="v">Scene: Evening glow</span><span class="ms">expand_more</span></div>
+</div>
+<p class="note">Six swatches (scheme palette) and a picker for any colour; effect and scene as dropdowns. Small, fits 3 lights without scrolling.</p>
+</div>
+
+<div class="var" style="width:320px">
+<p class="lab"><b>HL2 · Wheel and chips</b></p>
+<div class="pop" style="position:static;border-radius:25px">
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#c6a0f6"><span class="ms" style="color:#181926">fluorescent</span></span><span class="nm"><b>LumeHub</b><span>Aurora · 70 %</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+<div style="display:flex;justify-content:center;padding:4px 0"><span style="width:148px;height:148px;border-radius:1000px;background:radial-gradient(circle,#fff 0,rgba(255,255,255,0) 70%),conic-gradient(#ed8796,#f5a97f,#eed49f,#a6da95,#91d7e3,#8aadf4,#c6a0f6,#f5bde6,#ed8796);position:relative;display:block"><i style="position:absolute;left:28px;top:44px;width:16px;height:16px;border-radius:1000px;border:3px solid #181926;background:#c6a0f6;display:block"></i></span></div>
+<div class="cap">Effect</div>
+<div class="chips"><span class="chip">Solid</span><span class="chip on">Aurora</span><span class="chip">Rainbow</span><span class="chip">Breathe</span><span class="chip">Fire</span><span class="chip">Twinkle</span><span class="chip">+4</span></div>
+</div>
+<div class="dd bg2"><span class="ms l">theaters</span><span class="v">Scene: Evening glow</span><span class="ms">expand_more</span></div>
+</div>
+<p class="note">Any colour in one drag, every effect one click. Tall: with 3 lights the popout scrolls, so it opens one light at a time.</p>
+</div>
+
+<div class="var" style="width:320px">
+<p class="lab"><b>HL3 · LumeHub first</b></p>
+<div class="pop" style="position:static;border-radius:25px">
+<div class="cap">LumeHub scene</div>
+<div class="chips"><span class="chip lg"><span class="ms">center_focus_strong</span>Focus</span><span class="chip lg on"><span class="ms">nights_stay</span>Evening glow</span><span class="chip lg"><span class="ms">sports_esports</span>Gaming</span><span class="chip lg"><span class="ms">celebration</span>Party</span></div>
+<span class="sep"></span>
+<div class="lh" style="display:flex;align-items:center;gap:10px"><span class="gl" style="width:32px;height:32px;border-radius:1000px;background:#c6a0f6;display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:20px;color:#181926">fluorescent</span></span><span style="flex:1;font:500 13px Rubik">LumeHub</span><i style="width:16px;height:16px;border-radius:1000px;background:#c6a0f6;display:block"></i><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+<div class="lh" style="display:flex;align-items:center;gap:10px"><span class="gl" style="width:32px;height:32px;border-radius:1000px;background:#eed49f;display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:20px;color:#181926">desk</span></span><span style="flex:1;font:500 13px Rubik">Desk lamp</span><i style="width:16px;height:16px;border-radius:1000px;background:#eed49f;display:block"></i><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:45%;background:#eed49f"></i></span><em>45%</em></div>
+</div>
+<p class="note">Scenes are the main control (they pick the effects); per light only switch, brightness and a colour dot (click: swatches). Best if you mostly switch scenes.</p>
+</div>
+
+</div>
+</div>
+
+<!-- ============ Q3 ============ -->
+<div class="q">
+<h2>Q3 · Room card in the dock <span>HD1 and HD2, the last section of a right-edge DK1 column (weather above it, "spaced" separation, 068), <b class="tg">today</b> and <b class="tg">later</b></span></h2>
+<div class="var"><p class="lab"><b>HD1 · Compact</b><span class="rec">recommended</span></p><div class="row" style="gap:24px">
+<div class="st"><span class="tag today">today</span><div class="dock" style="width:420px"><div class="dsec"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="t">Vienna<br>Partly cloudy · 11° / 3°</span></div></div>
+<i class="dhair"></i><div class="dsec"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font:500 15px Rubik">Office</b><span class="dd bg2" style="width:200px;box-sizing:border-box"><span class="ms l">theaters</span><span class="v">Evening glow</span><span class="ms">expand_more</span></span></div><div class="ltrow"><span class="lchip on" style="background:rgba(198,160,246,.22)"><span class="ms" style="color:#c6a0f6">fluorescent</span>LumeHub</span><span class="lchip on" style="background:rgba(238,212,159,.2)"><span class="ms" style="color:#eed49f">desk</span>Desk</span><span class="lchip"><span class="ms o">light</span>Ceiling</span></div></div></div></div>
+<div class="st"><span class="tag later">later</span><div class="dock" style="width:420px"><div class="dsec"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="t">Vienna<br>Partly cloudy · 11° / 3°</span></div></div>
+<i class="dhair"></i><div class="dsec"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font:500 15px Rubik">Office</b><span class="fact"><span class="ms">thermostat</span>21.4°</span><span class="fact"><span class="ms">humidity_percentage</span>48 %</span><span class="fact"><span class="ms" style="color:#f5a97f">bolt</span>182 W</span></div><div style="display:flex;align-items:center;gap:8px"><span class="ms" style="font-size:20px;color:#f5a97f">heat</span><span style="flex:1;font:400 13px Rubik;color:#a5adcb">Heating to</span><span class="ib"><span class="ms">remove</span></span><b class="tgt">21.5°</b><span class="ib"><span class="ms">add</span></span></div><div class="ltrow"><span class="lchip on" style="background:rgba(198,160,246,.22)"><span class="ms" style="color:#c6a0f6">fluorescent</span>LumeHub</span><span class="lchip on" style="background:rgba(238,212,159,.2)"><span class="ms" style="color:#eed49f">desk</span>Desk</span><span class="lchip"><span class="ms o">light</span>Ceiling</span></div></div></div></div>
+</div><p class="note" style="max-width:864px">Two or three lines: facts (when present), the thermostat as one stepper line, a chip per light (click toggles, right-click opens the popout&#39;s controls). Today the scene select sits in the header. Leaves the calendar its height.</p></div>
+<div class="var"><p class="lab"><b>HD2 · Full</b></p><div class="row" style="gap:24px;align-items:flex-end">
+<div class="st"><span class="tag today">today</span><div class="dock" style="width:420px"><div class="dsec"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="t">Vienna<br>Partly cloudy · 11° / 3°</span></div></div>
+<i class="dhair"></i><div class="dsec"><div class="ph" style="min-height:32px"><b>Office</b><span style="font:400 12px Rubik;color:#a5adcb">2 of 3 on</span></div><div class="lt">
+<div class="lh"><span class="gl" style="background:#c6a0f6"><span class="ms" style="color:#181926">fluorescent</span></span><span class="nm"><b>LumeHub</b><span>Aurora · Evening glow</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">desk</span></span><span class="nm"><b>Desk lamp</b><span>Warm</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:45%;background:#eed49f"></i></span><em>45%</em></div>
+</div>
+<div class="lt off">
+<div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span></div>
+</div><div class="dd bg2"><span class="ms l">theaters</span><span class="v">LumeHub scene: Evening glow</span><span class="ms">expand_more</span></div></div></div></div>
+<div class="st"><span class="tag later">later</span><div class="dock" style="width:420px"><div class="dsec"><div class="wx"><span class="ms">partly_cloudy_day</span><b>8°</b><span class="t">Vienna<br>Partly cloudy · 11° / 3°</span></div></div>
+<i class="dhair"></i><div class="dsec"><div class="big"><b>21.4°</b><span class="sub"><em>Office</em>48 % humidity</span></div><div class="lt">
+<div class="lh"><span class="gl" style="background:#f5a97f"><span class="ms" style="color:#181926">heat</span></span><span class="nm"><b>Thermostat</b><span>Heating · now 21.4°</span></span><span class="ib"><span class="ms">remove</span></span><b class="tgt">21.5°</b><span class="ib"><span class="ms">add</span></span></div>
+<div class="chips"><span class="chip on"><span class="ms">local_fire_department</span>Heat</span><span class="chip"><span class="ms">autorenew</span>Auto</span><span class="chip"><span class="ms">power_settings_new</span>Off</span></div>
+</div><div class="pw"><span class="ms">bolt</span><div><b>182 W</b><span>PC now · 1.9 kWh today</span></div><svg width="140" height="36" viewBox="0 0 140 36"><polyline fill="none" stroke="#f5a97f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="0,30 10,29 20,30 30,28 40,22 50,12 60,10 70,14 80,9 90,11 100,8 110,16 120,13 130,10 140,12"/></svg></div><div class="lt">
+<div class="lh"><span class="gl" style="background:#c6a0f6"><span class="ms" style="color:#181926">fluorescent</span></span><span class="nm"><b>LumeHub</b><span>Aurora · Evening glow</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:70%;background:#c6a0f6"></i></span><em>70%</em></div>
+</div>
+<div class="lt">
+<div class="lh"><span class="gl" style="background:#eed49f"><span class="ms" style="color:#181926">desk</span></span><span class="nm"><b>Desk lamp</b><span>Warm</span></span><span class="sw"></span></div>
+<div class="sl"><span class="ms">light_mode</span><span class="tr"><i style="width:45%;background:#eed49f"></i></span><em>45%</em></div>
+</div>
+<div class="lt off">
+<div class="lh"><span class="gl" style="background:#363a4f"><span class="ms o" style="color:#a5adcb">light</span></span><span class="nm"><b>Ceiling</b><span>Off</span></span><span class="sw no"></span></div>
+</div></div></div></div>
+</div><p class="note" style="max-width:864px">Every light with its slider; later the big temperature, the thermostat and power with the last hour as a sparkline. Tall: grows with every device you add.</p></div>
+</div>
+
+<!-- ============ Sketch ============ -->
+<div class="q">
+<h2>Sketch, no question · mode reactions and login</h2>
+<div class="row">
+
+<div class="var" style="width:640px">
+<p class="lab"><b>Mode reactions</b> · <code class="cd">[home.react]</code>: Spectra's modes call HA, nothing else leaves the computer</p>
+<div class="react">
+<div class="rr"><span class="ms" style="color:#ed8796">cast</span><b>Sharing on</b><span class="ms ar">arrow_forward</span>"On air" light red; off again when sharing ends</div>
+<div class="rr"><span class="ms" style="color:#8aadf4">lock</span><b>Lock / idle</b><span class="ms ar">arrow_forward</span>Office lights dim to 10 %; unlock restores what was on</div>
+<div class="rr"><span class="ms" style="color:#a6da95">sports_esports</span><b>Game mode</b><span class="ms ar">arrow_forward</span>LumeHub scene "Gaming"; back to the previous scene after</div>
+</div>
+<div class="term" style="white-space:pre">[home.react]
+sharing = { on  = "light.turn_on light.on_air color=red",
+            off = "light.turn_off light.on_air" }
+lock    = { on = "light.turn_on area:office brightness_pct=10", off = "restore" }
+gaming  = { on  = "select.select_option select.lumehub_scene Gaming",
+            off = "restore" }</div>
+<p class="note">"restore" = a snapshot (HA <code class="cd">scene.create</code>) taken when the mode starts. A mode's reaction runs once per change, never in a loop with HA's own automations.</p>
+</div>
+
+<div class="var" style="width:640px">
+<p class="lab"><b>Login</b> · <code class="cd">spectra home login</code> (opens the browser for HA's login, through Authelia)</p>
+<div class="term"><span class="p">~ ❯</span> spectra home login https://home.example.org
+Opening the browser to sign in to <span class="k">home.example.org</span> …
+<span class="d">(waiting on http://127.0.0.1:41837/cb, Ctrl+C to cancel)</span>
+Signed in as <span class="y">alice</span>.
+Created token "Spectra (desk)" (10 years, revoke it in HA: Profile → Security).
+Stored in the keyring as <span class="k">home/default</span>.
+Areas: Office, Living room, Bedroom, Kitchen
+
+Add to ~/.config/spectra/config.toml:
+<span class="d">[home]</span>
+<span class="d">enable = true</span>
+<span class="d">url = "https://home.example.org"</span>
+<span class="d">area = "office"</span>
+
+<span class="p">~ ❯</span> spectra home status
+connected   home.example.org (HA 2026.11)
+area        Office · 3 lights · 1 scene select (live)</div>
+</div>
+
+</div>
+</div>
+
+</div>
+</x-dc>
+</body>
+</html>

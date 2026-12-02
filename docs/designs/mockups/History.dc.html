@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification history H1 to H3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+input{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+button{font-family:Rubik,sans-serif}
+</style>
+</helmet>
+<div style="width: 1440px; height: 640px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- H1 grouped -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">H1 · Grouped by app</span><span style="font-size: 12px; color: #c6c5d1">One card per app (like N6), do-not-disturb and clear-all at the top.</span></div>
+    <section aria-label="H1" style="background: #131317; border-radius: 25px; padding: 14px; display: flex; flex-direction: column; gap: 10px; height: 470px; box-sizing: border-box">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="font-size: 17px; font-weight: 500; flex-grow: 1">Notifications</span><button aria-label="Do not disturb" style="width: 36px; height: 36px; border: 0; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 19px">notifications_paused</span></button><button style="height: 36px; padding: 0 14px; border: 0; border-radius: 1000px; background: #42455c; color: #dfe1fc; font-size: 13px; font-weight: 500">Clear all</button></div>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="background: #1f1f23; border-radius: 17px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #c6c5d1"><span class="ms f" style="font-size: 15px; color: {{g.c}}">{{g.i}}</span><span style="flex-grow: 1">{{g.app}}</span><span style="padding: 1px 7px; border-radius: 1000px; background: #2a2a2e; font-size: 11px">{{g.n}}</span><span class="ms" style="font-size: 16px">expand_more</span></div>
+          <span style="font-size: 14px; font-weight: 500">{{g.t}}</span>
+          <span style="font-size: 12px; color: #c6c5d1; line-height: 1.4">{{g.b}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <!-- H2 timeline -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">H2 · Timeline</span><span style="font-size: 12px; color: #c6c5d1">Newest first under Today / Yesterday, compact rows, search on top.</span></div>
+    <section aria-label="H2" style="background: #131317; border-radius: 25px; padding: 14px; display: flex; flex-direction: column; gap: 6px; height: 470px; box-sizing: border-box">
+      <label style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1; margin-bottom: 4px"><span class="ms" style="font-size: 18px">search</span><input aria-label="H2 search" placeholder="Search notifications" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 13px Rubik, sans-serif"></label>
+      <span style="font-size: 11px; color: #90909a; padding: 4px 8px; letter-spacing: 0.5px">TODAY</span>
+      <sc-for list="{{today}}" as="r" hint-placeholder-count="4">
+        <div style="display: flex; gap: 10px; padding: 8px; border-radius: 14px; background: #1f1f23">
+          <span style="width: 30px; height: 30px; border-radius: 9px; background: #2a2a2e; color: {{r.c}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 17px">{{r.i}}</span></span>
+          <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0; flex-grow: 1"><div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 500">{{r.t}}</span><span style="font-size: 11px; color: #90909a; font-variant-numeric: tabular-nums">{{r.time}}</span></div><span style="font-size: 12px; color: #c6c5d1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.b}}</span></div>
+        </div>
+      </sc-for>
+      <span style="font-size: 11px; color: #90909a; padding: 6px 8px 2px; letter-spacing: 0.5px">YESTERDAY</span>
+      <div style="display: flex; gap: 10px; padding: 8px; border-radius: 14px; background: #1f1f23"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2a2a2e; color: #a6da95; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 17px">system_update</span></span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">Rebuild finished</span><span style="font-size: 12px; color: #c6c5d1">nixos-rebuild switch took 3 min</span></div></div>
+    </section>
+  </div>
+
+  <!-- H3 filters -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">H3 · Filters + pinned urgent</span><span style="font-size: 12px; color: #c6c5d1">Chips per app; critical ones stay pinned on top until handled.</span></div>
+    <section aria-label="H3" style="background: #131317; border-radius: 25px; padding: 14px; display: flex; flex-direction: column; gap: 10px; height: 470px; box-sizing: border-box">
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px"><span style="padding: 5px 12px; border-radius: 1000px; background: #bac3ff; color: #232c60; font-weight: 500">All 7</span><span style="padding: 5px 12px; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7">Vesktop 3</span><span style="padding: 5px 12px; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7">Signal 2</span><span style="padding: 5px 12px; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7">System 2</span></div>
+      <div style="background: #1f1f23; border-radius: 17px; padding: 12px; display: flex; gap: 10px; box-shadow: 0 0 0 1px #93000a"><span class="ms f" style="font-size: 20px; color: #ffb4ab">battery_alert</span><div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-size: 13px; font-weight: 500">Mouse battery at 5%</span><span style="font-size: 12px; color: #c6c5d1">Pinned until dismissed</span></div><span class="ms" style="font-size: 18px; color: #c6c5d1">push_pin</span></div>
+      <sc-for list="{{today}}" as="r" hint-placeholder-count="4">
+        <div style="background: #1f1f23; border-radius: 17px; padding: 12px; display: flex; gap: 10px">
+          <span style="width: 34px; height: 34px; border-radius: 1000px; background: #42455c; color: #dfe1fc; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="ms f" style="font-size: 18px">{{r.i}}</span></span>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; font-weight: 500">{{r.t}}</span><span style="font-size: 12px; color: #c6c5d1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.b}}</span></div>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const groups = [
+      { app: 'Vesktop', i: 'forum', c: '#8aadf4', n: 3, t: 'Alex', b: 'Are we still on for tonight? I can bring the second controller.' },
+      { app: 'Signal', i: 'chat', c: '#7dc4e4', n: 2, t: 'Mum', b: 'Call me when you have a minute.' },
+      { app: 'Nextcloud', i: 'cloud_done', c: '#eed49f', n: 2, t: 'All files synced', b: '12 files updated in Documents' },
+    ];
+    const today = [
+      { i: 'forum', c: '#8aadf4', t: 'Alex', b: 'Are we still on for tonight?', time: '18:31' },
+      { i: 'chat', c: '#7dc4e4', t: 'Mum', b: 'Call me when you have a minute.', time: '17:02' },
+      { i: 'download', c: '#bac3ff', t: 'Download finished', b: 'nixos-26.11.iso', time: '15:40' },
+      { i: 'cloud_done', c: '#eed49f', t: 'All files synced', b: '12 files updated in Documents', time: '12:15' },
+    ];
+    return { groups, today };
+  }
+}
+</script>
+</body>
+</html>

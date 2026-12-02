@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weather X1 to X4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 480px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; background: #24273a; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- X1 -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">X1 · Now + hours</span><span style="font-size: 12px; color: #c6c5d1">Big temperature and icon, high/low, the next hours in a strip.</span></div>
+    <section aria-label="X1" style="background: #1f1f23; border-radius: 25px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 14px"><span class="ms f" style="font-size: 52px; color: #eed49f">partly_cloudy_day</span><div style="display: flex; flex-direction: column"><span style="font-size: 40px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums">8°</span><span style="font-size: 13px; color: #c6c5d1">Partly cloudy · 11° / 3°</span></div></div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 10px 6px; border-radius: 17px; background: #2a2a2e">
+        <sc-for list="{{hours}}" as="h" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; align-items: center; gap: 5px"><span style="font-size: 11px; color: #c6c5d1">{{h.t}}</span><span class="ms f" style="font-size: 20px; color: {{h.c}}">{{h.i}}</span><span style="font-size: 12px; font-variant-numeric: tabular-nums">{{h.v}}</span></div></sc-for>
+      </div>
+    </section>
+  </div>
+
+  <!-- X2 -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">X2 · Chip</span><span style="font-size: 12px; color: #c6c5d1">Icon and temperature in a small pill. For the bar, the lock screen, or a quiet widget.</span></div>
+    <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+      <section aria-label="X2" style="background: #1f1f23; border-radius: 1000px; padding: 6px 14px 6px 8px; display: flex; align-items: center; gap: 8px"><span class="ms f" style="font-size: 22px; color: #eed49f">partly_cloudy_day</span><span style="font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums">8°</span><span style="font-size: 12px; color: #c6c5d1">11° / 3°</span></section>
+      <section aria-label="X2 in the bar" style="background: #1f1f23; border-radius: 1000px; padding: 8px 0; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 3px"><span class="ms f" style="font-size: 18px; color: #eed49f">partly_cloudy_day</span><span style="font-size: 11px; font-variant-numeric: tabular-nums">8°</span></section>
+      <span style="font-size: 11px; color: #90909a">Below: the same in the vertical bar.</span>
+    </div>
+  </div>
+
+  <!-- X3 -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">X3 · Week</span><span style="font-size: 12px; color: #c6c5d1">Days as rows with a bar between low and high, like phone weather apps.</span></div>
+    <section aria-label="X3" style="background: #1f1f23; border-radius: 25px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="5">
+        <div style="display: grid; grid-template-columns: 44px 26px 30px minmax(0, 1fr) 30px; align-items: center; gap: 8px; height: 34px">
+          <span style="font-size: 13px">{{d.d}}</span><span class="ms f" style="font-size: 20px; color: {{d.c}}">{{d.i}}</span><span style="font-size: 12px; color: #c6c5d1; text-align: right; font-variant-numeric: tabular-nums">{{d.lo}}</span>
+          <div style="height: 5px; border-radius: 1000px; background: #353438; position: relative"><div style="position: absolute; top: 0; bottom: 0; left: {{d.from}}; right: {{d.to}}; border-radius: 1000px; background: #bac3ff"></div></div>
+          <span style="font-size: 12px; font-variant-numeric: tabular-nums">{{d.hi}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <!-- X4 -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">X4 · Just text</span><span style="font-size: 12px; color: #c6c5d1">Straight on the wallpaper, no box. Pairs with M4.</span></div>
+    <section aria-label="X4" style="padding: 8px 4px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 56px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums">8°</span><span class="ms" style="font-size: 30px; color: #e4e1e7">partly_cloudy_day</span></div>
+      <span style="font-size: 14px; color: #c6c5d1">Partly cloudy · feels like 5°</span>
+      <span style="font-size: 13px; color: #90909a">Rain from 16:00 · 11° / 3°</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sun = '#eed49f', rain = '#8aadf4', cloud = '#c6c5d1';
+    const hours = [
+      { t: 'Now', i: 'partly_cloudy_day', c: sun, v: '8°' },
+      { t: '15', i: 'cloud', c: cloud, v: '9°' },
+      { t: '16', i: 'rainy', c: rain, v: '8°' },
+      { t: '17', i: 'rainy', c: rain, v: '7°' },
+      { t: '18', i: 'cloud', c: cloud, v: '6°' },
+    ];
+    const days = [
+      { d: 'Today', i: 'partly_cloudy_day', c: sun, lo: '3°', hi: '11°', from: '20%', to: '30%' },
+      { d: 'Thu', i: 'rainy', c: rain, lo: '4°', hi: '9°', from: '28%', to: '42%' },
+      { d: 'Fri', i: 'cloud', c: cloud, lo: '2°', hi: '8°', from: '12%', to: '46%' },
+      { d: 'Sat', i: 'sunny', c: sun, lo: '0°', hi: '12°', from: '0%', to: '22%' },
+      { d: 'Sun', i: 'weather_snowy', c: '#e4e1e7', lo: '-2°', hi: '4°', from: '0%', to: '60%' },
+    ];
+    return { hours, days };
+  }
+}
+</script>
+</body>
+</html>

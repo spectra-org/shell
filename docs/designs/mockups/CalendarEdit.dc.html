@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar editing: ED1 to ED4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.desk{border-radius:17px;padding:32px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),radial-gradient(circle at 60% 40%,rgba(139,213,202,.08),transparent 40%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.row{display:flex;gap:40px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:8px}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5}
+.sz{margin:0;font:400 12px/1.4 Rubik,sans-serif;color:#6e738d}
+.sz b{font-weight:500;color:#a5adcb}
+.card{background:#1e2030;border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(24,25,38,.55);font-family:Rubik,sans-serif;color:#cad3f5}
+.hdr{display:flex;align-items:center;gap:8px;min-height:32px}
+.mon{flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5;white-space:nowrap}
+.mon small{font:400 13px Rubik,sans-serif;color:#6e738d;margin-left:6px}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center;flex:none}
+.ib .ms{font-size:20px;color:#cad3f5}
+.tb{height:32px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none}
+.tb .ms{font-size:16px;color:#8aadf4}
+.seg{display:flex;background:#363a4f;border-radius:1000px;padding:4px;gap:4px}
+.seg>span{flex:1;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.seg>span>.ms{font-size:16px;color:#a5adcb}
+.seg>.on{background:#8aadf4;color:#181926}
+.seg>.on>.ms{color:#181926}
+.seg.hd{width:280px;flex:none}
+.wk{display:grid;grid-template-columns:repeat(7,1fr)}
+.wk>span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:38px}
+.c{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:3px}
+.n{width:26px;height:26px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:400 13px Rubik,sans-serif;color:#cad3f5}
+.out .n{color:#6e738d}
+.out .dots{opacity:.45}
+.today .n{background:#8aadf4;color:#181926;font-weight:500}
+.dots{display:flex;gap:3px;height:5px;align-items:center}
+.d{width:5px;height:5px;border-radius:1000px;display:block}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}.s{background:#91d7e3}
+.more{font:500 9px Rubik,sans-serif;color:#a5adcb;line-height:5px}
+.span{align-self:stretch;height:4px;background:#f5a97f;display:block}
+.sl{margin-left:14px;border-radius:2px 0 0 2px}
+.sr{margin-right:14px;border-radius:0 2px 2px 0}
+.foot{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.foot>.ms{font-size:14px;color:#6e738d}
+.foot>.gap{flex:1}
+.dayh{display:flex;align-items:baseline;gap:8px}
+.dayh>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.dayh>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.list{display:flex;flex-direction:column;gap:4px}
+.allday{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:12px;font:500 12px Rubik,sans-serif}
+.allday>.ms{font-size:16px}
+.allday>em{font-style:normal;font-weight:400;margin-left:auto;font-size:11px;opacity:.8}
+.adm{background:rgba(198,160,246,.16);color:#c6a0f6}
+.adp{background:rgba(245,169,127,.16);color:#f5a97f}
+.ev{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 6px;border-radius:12px;background:#363a4f}
+.ev>.bar{width:4px;height:26px;border-radius:2px;display:block}
+.tm{width:38px;display:flex;flex-direction:column;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.tm>i{font-style:normal;font-weight:400;font-size:11px;color:#6e738d}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tt{font:500 13px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.tt>.ms{font-size:13px;color:#a5adcb}
+.sub{font:400 11px Rubik,sans-serif;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.past{opacity:.45}
+.now{display:flex;align-items:center;gap:6px;height:12px;font:500 10px Rubik,sans-serif;color:#ed8796}
+.now>.ln{flex:1;height:2px;background:#ed8796;border-radius:1px;display:block}
+.now>.dt{width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.wh{display:grid;grid-template-columns:44px repeat(7,97px)}
+.wh>.h{display:flex;flex-direction:column;align-items:center;gap:2px;height:40px}
+.wh>.h>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.wh>.h>b{width:22px;height:22px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.wh>.h.t>b{background:#8aadf4;color:#181926}
+.wh>.h.t>span{color:#8aadf4}
+.adrow{display:grid;grid-template-columns:44px repeat(7,97px);height:26px;align-items:center;border-bottom:1px solid #363a4f}
+.adrow>.cap{font:400 10px Rubik,sans-serif;color:#6e738d}
+.chip{margin:0 2px;height:20px;border-radius:6px;padding:0 6px;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#181926;white-space:nowrap;overflow:hidden}
+.chip>.ms{font-size:13px;color:#181926}
+.scroll{position:relative;height:312px;overflow:hidden}
+.hl{position:absolute;left:44px;right:0;height:1px;background:#363a4f;display:block}
+.hlab{position:absolute;left:0;width:36px;text-align:right;font:400 10px Rubik,sans-serif;color:#6e738d;margin-top:-6px}
+.vl{position:absolute;top:0;bottom:0;width:1px;background:rgba(54,58,79,.6);display:block}
+.blk{position:absolute;border-radius:6px;padding:3px 6px;box-sizing:border-box;overflow:hidden;font:500 11px/1.25 Rubik,sans-serif;color:#181926;display:flex;flex-direction:column;border:1px solid #1e2030;white-space:nowrap}
+.blk>i{font-style:normal;font-weight:400;font-size:10px;opacity:.8}
+.blk .ms{font-size:12px;color:#181926}
+.bg{background:#a6da95}.bp{background:#f5a97f}.bm{background:#c6a0f6}
+.nowl{position:absolute;left:44px;right:0;height:1px;background:rgba(237,135,150,.35);display:block}
+.nowt{position:absolute;height:2px;background:#ed8796;display:block}
+.nowd{position:absolute;width:8px;height:8px;border-radius:1000px;background:#ed8796;display:block}
+.thumb{position:absolute;right:0;width:3px;border-radius:2px;background:#494d64;display:block}
+.grp{display:flex;flex-direction:column;gap:4px}
+.gh{display:flex;align-items:baseline;gap:6px;padding:4px 2px 2px}
+.gh>b{font:500 12px Rubik,sans-serif;color:#cad3f5}
+.gh>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.gh.t>b{color:#8aadf4}
+.ar{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:12px;background:#363a4f}
+.ar>.tm2{width:38px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.ar>.tt{flex:1;font-size:13px}
+.ar>.d{width:8px;height:8px}
+.ar>.in{font:400 11px Rubik,sans-serif;color:#8aadf4}
+.earlier{display:flex;align-items:center;gap:4px;height:22px;padding:0 10px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.earlier>.ms{font-size:14px;color:#6e738d}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 8px;border-radius:17px}
+.sd>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.sd>b{width:30px;height:30px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:500 14px Rubik,sans-serif;color:#cad3f5}
+.sd.t{background:#363a4f}
+.sd.t>span{color:#8aadf4}
+.sd.t>b{background:#8aadf4;color:#181926}
+.sd.pastd>b{color:#6e738d}
+.sd.pastd>.dots{opacity:.45}
+.stage{position:relative}
+.ghost{position:absolute;left:0;top:0;width:340px;height:440px;border:2px dashed rgba(138,173,244,.55);border-radius:25px;box-sizing:border-box;display:block}
+.growtag{position:absolute;left:300px;top:196px;display:flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 6px;border-radius:1000px;background:#8aadf4;font:500 11px Rubik,sans-serif;color:#181926}
+.growtag>.ms{font-size:18px;color:#181926}
+.anchor{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:1000px;background:#8aadf4;box-shadow:0 0 0 3px rgba(138,173,244,.3);display:block}
+.flow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:56px;align-self:center}
+.flow>.ms{font-size:32px;color:#8aadf4}
+.flow>span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center}
+.notebox{width:460px;box-sizing:border-box;padding:20px;border-radius:17px;background:rgba(30,32,48,.7);display:flex;flex-direction:column;gap:10px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.notebox>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.notebox>p{margin:0}
+.notebox code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.tbl{display:grid;grid-template-columns:40px 70px 1fr;gap:6px 12px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.tbl>b{font-weight:500;color:#cad3f5}
+.off>.ms{color:#eed49f}
+.chips{display:flex;align-items:center;gap:4px}
+.chips>.gap{flex:1}
+.chips>.ms{font-size:14px;color:#6e738d}
+.cc{height:24px;padding:0 8px 0 6px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:5px;font:500 11px Rubik,sans-serif;color:#cad3f5;flex:none}
+.cc>.dt{width:8px;height:8px;border-radius:1000px;display:block}
+.cc.hid{background:transparent;box-shadow:inset 0 0 0 1px #494d64;color:#6e738d}
+.cc.hid>.dt{background:transparent;opacity:.7}
+.ib.act{background:#8aadf4}
+.ib.act>.ms{color:#181926}
+.stage{position:relative}
+.menu{position:absolute;width:268px;background:#1e2030;border-radius:17px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;box-shadow:0 14px 36px rgba(24,25,38,.7);border:1px solid #363a4f}
+.menu>.acct{display:flex;align-items:baseline;gap:6px;padding:6px 6px 2px}
+.menu>.acct>b{font:500 12px Rubik,sans-serif;color:#cad3f5}
+.menu>.acct>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.mr{display:flex;align-items:center;gap:10px;height:34px;padding:0 6px 0 8px;border-radius:12px}
+.mr>.dt{width:10px;height:10px;border-radius:1000px;display:block;flex:none}
+.mr>.nm{flex:1;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.mr>.ct{font:400 11px Rubik,sans-serif;color:#6e738d}
+.mr.hid>.nm{color:#6e738d}
+.mr.hid>.dt{background:transparent;opacity:.7}
+.sw{position:relative;width:36px;height:20px;border-radius:1000px;background:#8aadf4;display:block;flex:none}
+.sw>i{position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:1000px;background:#181926;display:block}
+.sw.off{background:#494d64}
+.sw.off>i{left:3px;right:auto;background:#a5adcb}
+.menu>.mfoot{display:flex;align-items:center;gap:6px;padding:8px 6px 2px;border-top:1px solid #363a4f;margin-top:4px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.menu>.mfoot>.ms{font-size:14px;color:#6e738d}
+.side{width:156px;flex:none;display:flex;flex-direction:column;gap:2px;padding-right:12px;border-right:1px solid #363a4f}
+.side>.sh{font:500 11px Rubik,sans-serif;color:#6e738d;padding:6px 4px 4px;text-transform:uppercase;letter-spacing:.06em}
+.side>.sa{font:400 11px Rubik,sans-serif;color:#6e738d;padding:8px 4px 2px}
+.ck{display:flex;align-items:center;gap:8px;height:30px;padding:0 6px;border-radius:10px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.ck>.bx{width:16px;height:16px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none}
+.ck>.bx>.ms{font-size:14px;color:#181926}
+.ck.hid{color:#6e738d}
+.ck.hid>.bx{background:transparent}
+.pop{position:absolute;width:300px;background:#1e2030;border-radius:17px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 36px rgba(24,25,38,.7);border:1px solid #363a4f}
+.pop>.arrow{position:absolute;top:-7px;left:40px;width:12px;height:12px;background:#1e2030;border-left:1px solid #363a4f;border-top:1px solid #363a4f;transform:rotate(45deg);display:block}
+.pr{display:flex;gap:12px;align-items:flex-start;font:400 13px/1.4 Rubik,sans-serif;color:#cad3f5}
+.pr>.ms{font-size:18px;color:#a5adcb;margin-top:1px}
+.pr small{display:block;font-size:11px;color:#6e738d}
+.pact{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5;align-self:flex-start}
+.pact>.ms{font-size:16px;color:#f5a97f}
+.hint{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.hint>.ms{font-size:14px;color:#6e738d}
+.showb{height:22px;padding:0 8px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#cad3f5}
+.showb>.ms{font-size:14px;color:#8aadf4}
+.rec{width:460px;box-sizing:border-box;padding:20px;border-radius:17px;background:rgba(30,32,48,.7);display:flex;flex-direction:column;gap:10px;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.rec>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.rec>p{margin:0}
+.rec code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.scrn{position:relative;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #363a4f;background:radial-gradient(circle at 20% 30%,rgba(198,160,246,.22),transparent 45%),radial-gradient(circle at 70% 85%,rgba(138,173,244,.18),transparent 50%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.scrn>.win{position:absolute;box-sizing:border-box;border-radius:10px;border:2px solid #494d64;background:#24273a;display:block}
+.dock{position:absolute;right:0;top:0;bottom:0;width:480px;background:#1e2030;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px;font-family:Rubik,sans-serif;color:#cad3f5}
+.dfil{position:absolute;width:25px;height:25px;display:block}
+.dfil.t{top:0;background:radial-gradient(circle at 0 100%,transparent 25px,#1e2030 25.5px)}
+.dfil.b{bottom:0;background:radial-gradient(circle at 0 0,transparent 25px,#1e2030 25.5px)}
+.dsep{height:1px;background:#363a4f;display:block;margin:12px 0;flex:none}
+.cap2{display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.cap2>.ms{font-size:16px;color:#a5adcb}
+.dim{opacity:.35}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.recb{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:middle}
+.recb>.ms{font-size:14px;color:#181926}
+.cnt{height:32px;padding:0 10px 0 8px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#cad3f5;flex:none}
+.cnt>.ms{font-size:18px;color:#cad3f5}
+.cnt.act{background:#8aadf4;color:#181926}
+.cnt.act>.ms{color:#181926}
+.cnt>em{font-style:normal;font-weight:400;color:#a5adcb}
+.cnt.act>em{color:#181926;opacity:.75}
+.sheet{background:#24273a;border-radius:17px;border:1px solid #363a4f;padding:8px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 30px rgba(24,25,38,.55)}
+.shh{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px}
+.shh>b{flex:1;font:500 13px Rubik,sans-serif;color:#cad3f5}
+.tbtn{height:26px;padding:0 10px;border-radius:1000px;display:flex;align-items:center;gap:4px;font:500 11px Rubik,sans-serif;color:#8aadf4}
+.tbtn>.ms{font-size:15px;color:#8aadf4}
+.tbtn.fill{background:#8aadf4;color:#181926}
+.tbtn.fill>.ms{color:#181926}
+.tbtn.ton{background:#363a4f;color:#cad3f5}
+.tbtn.ton>.ms{color:#cad3f5}
+.tbtn.red{color:#ed8796}.tbtn.red>.ms{color:#ed8796}
+.acc{display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.acc>b{font-weight:500;color:#a5adcb}
+.acc>.ms{font-size:14px;color:#6e738d}
+.crow{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 10px;border-radius:12px}
+.crow.hov{background:rgba(202,211,245,.08)}
+.crow>.sq{width:14px;height:14px;border-radius:4px;display:block;flex:none}
+.crow>.nt{flex:1;min-width:0;display:flex;flex-direction:column}
+.crow>.nt>b{font:500 13px Rubik,sans-serif;color:#cad3f5;display:flex;align-items:center;gap:4px}
+.crow>.nt>b>.ms{font-size:13px;color:#6e738d}
+.crow>.nt>span{font:400 11px Rubik,sans-serif;color:#6e738d}
+.crow.hid>.nt>b{color:#6e738d}
+.crow.hid>.sq{background:transparent !important}
+.shf{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;border-top:1px solid #363a4f;margin-top:4px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.shf>.ms{font-size:14px;color:#6e738d}
+.ctx{position:absolute;width:176px;background:#1e2030;border:1px solid #363a4f;border-radius:12px;padding:4px;box-shadow:0 12px 30px rgba(24,25,38,.7);display:flex;flex-direction:column}
+.ctx>span{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:8px;font:400 12px Rubik,sans-serif;color:#cad3f5}
+.ctx>span>.ms{font-size:16px;color:#a5adcb}
+.ctx>span.h{background:rgba(202,211,245,.08)}
+.hdots{display:flex;align-items:center;gap:2px}
+.hd{width:24px;height:24px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.hd>i{width:10px;height:10px;border-radius:1000px;display:block}
+.hd.hov{background:rgba(202,211,245,.1)}
+.tip{position:absolute;padding:6px 10px;border-radius:8px;background:#363a4f;font:400 11px/1.4 Rubik,sans-serif;color:#cad3f5;white-space:nowrap;box-shadow:0 8px 20px rgba(24,25,38,.6)}
+.tip>b{font-weight:500}
+.tip>span{color:#a5adcb}
+.mini{display:flex;flex-direction:column;gap:6px}
+.mini>.c2{background:#1e2030;border-radius:17px;padding:12px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(24,25,38,.55)}
+.mini>.c2>.mon{font-size:15px}
+.focus{display:flex;gap:6px;align-items:center}
+.fc{height:28px;padding:0 12px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.fc>.ms{font-size:16px;color:#a5adcb}
+.fc.on{background:#8aadf4;color:#181926}
+.fc.on>.ms{color:#181926}
+.fc>.dd{display:flex;gap:2px}
+.fc>.dd>i{width:6px;height:6px;border-radius:1000px;display:block}
+.drawer{position:absolute;top:0;bottom:0;background:#1e2030;box-sizing:border-box;padding:24px 12px 24px 16px;display:flex;flex-direction:column;gap:2px;font-family:Rubik,sans-serif}
+.shade{position:absolute;inset:0;background:rgba(24,25,38,.5);border-radius:inherit;display:block}
+.flip{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.flip>.ms{font-size:28px;color:#8aadf4}
+.sel{height:32px;padding:0 10px 0 12px;border-radius:12px;background:#363a4f;display:flex;align-items:center;gap:8px;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.sel>.ms{font-size:18px;color:#a5adcb;margin-left:auto}
+.sel>i{width:10px;height:10px;border-radius:1000px;display:block}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>label{font:400 11px Rubik,sans-serif;color:#6e738d}
+.inp{height:36px;padding:0 12px;border-radius:12px;background:#363a4f;display:flex;align-items:center;gap:8px;font:400 13px Rubik,sans-serif;color:#cad3f5;box-sizing:border-box}
+.inp>.ms{font-size:18px;color:#a5adcb}
+.inp.foc{box-shadow:inset 0 0 0 2px #8aadf4}
+.inp>.ph{color:#6e738d}
+.inp>.car{width:2px;height:18px;background:#8aadf4;display:block;margin-left:-6px}
+.tok{color:#8aadf4;border-bottom:1.5px solid #8aadf4}
+
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pc{height:26px;padding:0 10px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:5px;font:500 11px Rubik,sans-serif;color:#cad3f5}
+.pc>.ms{font-size:14px;color:#a5adcb}
+.pc>i{width:8px;height:8px;border-radius:1000px;display:block}
+.ghostev{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 6px;border-radius:12px;border:1.5px dashed #a6da95;background:rgba(166,218,149,.08);box-sizing:border-box}
+.ghostev>.bar{width:4px;height:26px;border-radius:2px;display:block;background:#a6da95}
+.snack{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border-radius:12px;background:#cad3f5;color:#181926;font:400 12px Rubik,sans-serif;box-shadow:0 10px 24px rgba(24,25,38,.6)}
+.snack>b{font-weight:500}
+.snack>.gap{flex:1}
+.snack>.ub{height:28px;padding:0 10px;border-radius:1000px;font:500 12px Rubik,sans-serif;color:#1e66f5;display:flex;align-items:center}
+.ring{width:18px;height:18px;border-radius:1000px;background:conic-gradient(#181926 0 62%,rgba(24,25,38,.2) 62% 100%);-webkit-mask:radial-gradient(circle,transparent 6px,#000 6.5px);mask:radial-gradient(circle,transparent 6px,#000 6.5px);display:block}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font:400 12px/1.45 Rubik,sans-serif}
+.banner>.ms{font-size:18px}
+.banner.info{background:rgba(138,173,244,.12);color:#cad3f5}.banner.info>.ms{color:#8aadf4}
+.banner.warn{background:rgba(238,212,159,.12);color:#cad3f5}.banner.warn>.ms{color:#eed49f}
+.banner b{font-weight:500}
+.acts{display:flex;gap:6px;align-items:center}
+.acts>.gap{flex:1}
+.iconb{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.iconb>.ms{font-size:18px;color:#cad3f5}
+.iconb.red>.ms{color:#ed8796}
+.wg{position:relative}
+.wgcol{position:absolute;top:0;bottom:0;width:1px;background:rgba(54,58,79,.6);display:block}
+.sel3{position:absolute;border-radius:6px;background:rgba(166,218,149,.22);border:1.5px dashed #a6da95;box-sizing:border-box;padding:3px 5px;font:500 10px/1.3 Rubik,sans-serif;color:#a6da95}
+.handle{position:absolute;left:50%;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:#a6da95;display:block}
+.cursor{position:absolute;font-size:20px;color:#cad3f5;text-shadow:0 1px 3px #181926}
+.ro{display:inline-flex;align-items:center;gap:3px;font:400 10px Rubik,sans-serif;color:#6e738d}
+.ro>.ms{font-size:12px;color:#6e738d}
+</style>
+</helmet>
+<div style="width:1440px;height:3300px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Calendar editing: ED1 to ED4, add, change and delete events in the shell</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">067 step 2. Today the widget is read-only; the build gets an "Open in Nextcloud" button first (bottom row). These are for later. Friday 20 November 2026, 13:40; the same calendars as before (<span style="color:#a6da95">Personal</span>, <span style="color:#c6a0f6">Family</span>, <span style="color:#91d7e3">Holidays</span> read-only, <span style="color:#f5a97f">Work</span>). Real scale.</p>
+</div>
+
+<div class="desk">
+
+<!-- Row A: ED2 -->
+<div class="var">
+<p class="lab"><b>ED2 · Edit in the event popover</b><span class="recb"><span class="ms">thumb_up</span>recommended</span> · floating M, agenda; three steps</p>
+<p class="vnote" style="width:1200px">The popover that already opens on a click (067) gets three actions: <b>edit</b>, <b>delete</b>, <b>open in Nextcloud</b>. Edit turns the same popover into a small form in place: title, day, start and end, all day, calendar, location, notes. Enter saves, Esc cancels; "More options" opens ED4. Delete is instant with <b>Undo</b> for 6 s (the DELETE is only sent when the time runs out or the card closes). Read-only calendars (Holidays) show no edit or delete. Repeating events: edit and delete only via Nextcloud for now (right).</p>
+<p class="flaw" style="width:1200px"><b>Flaws:</b> the popover stays inside the card (067), so at S the form is cramped and opens as ED4 instead; typing needs the keyboard grab the popover already takes; an undo that delays the DELETE means a quit within 6 s must still send it (or drop it: inferred, send it).</p>
+<div class="row" style="gap:20px">
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<p class="sz"><b>1 · Click on Dentist</b>: the popover, now with actions</p>
+<div class="stage">
+<div class="card" style="width:400px;height:520px">
+<div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">add</span></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="ar past"><i class="d g"></i><span class="tm2">12:30</span><span class="tt">Lunch with Sam</span></div>
+<div class="ar" style="box-shadow:inset 0 0 0 2px #8aadf4"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+</div>
+<div class="pop" style="left:50px;top:290px;width:320px">
+<i class="arrow"></i>
+<div style="display:flex;align-items:center;gap:10px"><i style="width:4px;height:22px;border-radius:2px;background:#a6da95;display:block"></i><b style="font:500 15px Rubik,sans-serif;color:#cad3f5;flex:1">Dentist</b></div>
+<div class="pr"><span class="ms">schedule</span><span>Fri 20 Nov · 14:00 to 14:45<small>in 20 min</small></span></div>
+<div class="pr"><span class="ms">location_on</span><span>Dr. Weber, Mariahilfer Str. 88</span></div>
+<div class="pr"><span class="ms">event</span><span>Personal<small>nextcloud</small></span></div>
+<div class="acts" style="border-top:1px solid #363a4f;padding-top:10px"><span class="iconb"><span class="ms">edit</span></span><span class="iconb red"><span class="ms">delete</span></span><span class="gap"></span><span class="tbtn ton"><span class="ms">open_in_new</span>Nextcloud</span></div>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<p class="sz"><b>2 · Edit</b>: the popover becomes the form, in place</p>
+<div class="stage">
+<div class="card" style="width:400px;height:520px">
+<div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">add</span></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="ar past"><i class="d g"></i><span class="tm2">12:30</span><span class="tt">Lunch with Sam</span></div>
+<div class="ar" style="box-shadow:inset 0 0 0 2px #8aadf4"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+</div>
+<div class="shade" style="border-radius:25px"></div>
+<div class="pop" style="left:20px;top:96px;width:360px;gap:8px">
+<span class="inp foc" style="font-weight:500;font-size:14px">Dentist<i class="car" style="margin-left:0"></i></span>
+<div style="display:flex;gap:6px;align-items:center"><span class="inp" style="flex:1"><span class="ms">calendar_today</span>Fri 20 Nov</span><span class="inp">14:00</span><span style="color:#6e738d">–</span><span class="inp">14:45</span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:0 4px;font:400 12px Rubik,sans-serif;color:#a5adcb"><span>All day</span><i class="sw off"><i></i></i><span style="flex:1"></span><span class="sel" style="width:150px"><i style="background:#a6da95"></i>Personal<span class="ms">expand_more</span></span></div>
+<span class="inp"><span class="ms">location_on</span>Dr. Weber, Mariahilfer Str. 88</span>
+<span class="inp"><span class="ms">notes</span><span class="ph">Add notes</span></span>
+<div class="acts" style="padding-top:4px"><span class="tbtn"><span class="ms">tune</span>More options</span><span class="gap"></span><span class="tbtn ton" style="height:32px">Cancel</span><span class="tbtn fill" style="height:32px;padding:0 16px"><span class="ms">check</span>Save</span></div>
+<div class="hint"><span class="ms">keyboard</span>Enter saves · Esc cancels · Tab moves</div>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<p class="sz"><b>3 · Delete</b>: gone at once, Undo for 6 s</p>
+<div class="stage">
+<div class="card" style="width:400px;height:520px">
+<div class="hdr"><span class="mon">November</span><span class="ib"><span class="ms">add</span></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="allday adm"><span class="ms">cake</span>Mum's birthday<em>all day</em></div>
+<div class="ar past"><i class="d g"></i><span class="tm2">12:30</span><span class="tt">Lunch with Sam</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div style="flex:1"></div>
+<div class="snack"><span class="ms" style="font-size:18px;color:#181926">delete</span>Deleted&nbsp;<b>Dentist</b><span class="gap"></span><i class="ring"></i><span class="ub">Undo</span></div>
+</div>
+</div>
+</div>
+
+</div>
+<div class="row" style="gap:20px;margin-top:8px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<p class="sz"><b>Repeating event</b> (Team standup, weekly): no in-place edit yet</p>
+<div class="pop" style="position:relative;width:400px">
+<div style="display:flex;align-items:center;gap:10px"><i style="width:4px;height:22px;border-radius:2px;background:#a6da95;display:block"></i><b style="font:500 15px Rubik,sans-serif;color:#cad3f5;flex:1">Team standup</b><span class="ms" style="font-size:18px;color:#a5adcb">repeat</span></div>
+<div class="pr"><span class="ms">schedule</span><span>Mon 23 Nov · 09:30 to 09:45<small>every weekday</small></span></div>
+<div class="banner info"><span class="ms">info</span><span>Repeating events change in Nextcloud for now: <b>this one</b> or <b>all</b> needs care with the rule (later: "Only this one" / "All").</span></div>
+<div class="acts"><span class="gap"></span><span class="tbtn fill" style="height:32px"><span class="ms">open_in_new</span>Edit in Nextcloud</span></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<p class="sz"><b>Read-only calendar</b> (Holidays): only Nextcloud</p>
+<div class="pop" style="position:relative;width:400px">
+<div style="display:flex;align-items:center;gap:10px"><i style="width:4px;height:22px;border-radius:2px;background:#91d7e3;display:block"></i><b style="font:500 15px Rubik,sans-serif;color:#cad3f5;flex:1">Christmas Day</b><span class="ro"><span class="ms">lock</span>read-only</span></div>
+<div class="pr"><span class="ms">schedule</span><span>Fri 25 Dec · all day</span></div>
+<div class="pr"><span class="ms">event</span><span>Holidays<small>subscription</small></span></div>
+<div class="acts"><span class="gap"></span><span class="tbtn ton"><span class="ms">open_in_new</span>Nextcloud</span></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<p class="sz"><b>Saving</b>: the row shows it until the server answers</p>
+<div class="card" style="width:400px;padding:12px">
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist (moved)</span><span class="ms" style="font-size:16px;color:#a5adcb">cloud_upload</span></div>
+<div class="ar" style="box-shadow:inset 0 0 0 1.5px #ed8796"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span style="font:500 11px Rubik,sans-serif;color:#ed8796">not saved · retry</span></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Row B: ED1, ED3 -->
+<div class="row">
+
+<div class="var" style="width:580px">
+<p class="lab"><b>ED1 · Quick add</b> · docked, typing</p>
+<p class="vnote">The <b>+</b> in the header (or typing while the widget has the keyboard) opens one line. Words are read as you type and shown as chips before anything is saved: <b>today, tomorrow, Monday, 21.11.</b>, times <b>13:00, 1pm, 13-14</b>, <b>all day</b>, <b>@place</b>, <b>#calendar</b>. Each chip can be clicked to fix it; the calendar chip is a picker (default: the "new events go to" calendar). A dashed ghost shows where it lands. Enter adds, Tab opens the ED2 form with it filled in.</p>
+<p class="flaw"><b>Flaws:</b> parsing is guesswork (and English first; German "morgen" etc. later); a typo silently becomes title text, so the chips must be read; no end time means a default length (1 h).</p>
+<div class="scrn" style="width:560px;height:800px">
+<i class="win" style="left:-60px;top:24px;width:100px;height:752px"></i>
+<i class="dfil t" style="right:480px"></i><i class="dfil b" style="right:480px"></i>
+<div class="dock">
+<div class="hdr"><span class="mon">November<small>2026</small></span><span class="ib act"><span class="ms">add</span></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<span class="inp foc" style="height:40px"><span class="ms">add</span><span style="white-space:nowrap">Lunch with Anna <span class="tok">tomorrow 13:00</span> <span class="tok">@Café Central</span> <span class="tok" style="color:#c6a0f6;border-color:#c6a0f6">#family</span></span><i class="car" style="margin-left:0"></i></span>
+<div class="pchips"><span class="pc"><span class="ms">title</span>Lunch with Anna</span><span class="pc"><span class="ms">calendar_today</span>Sat 21 Nov</span><span class="pc"><span class="ms">schedule</span>13:00 – 14:00</span><span class="pc"><span class="ms">location_on</span>Café Central</span><span class="pc"><i style="background:#c6a0f6"></i>Family<span class="ms">expand_more</span></span></div>
+<div class="hint"><span class="ms">keyboard_return</span>Enter adds · Tab: more fields · Esc closes</div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span><span class="ms">view_week</span>Week</span><span class="on"><span class="ms">view_agenda</span>Agenda</span></div>
+<div class="grp">
+<div class="gh t"><b>Today</b><span>Fri 20</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">14:00</span><span class="tt">Dentist</span><span class="in">in 20 min</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">19:00</span><span class="tt">Dinner at Mum's</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Tomorrow</b><span>Sat 21</span></div>
+<div class="ar"><i class="d g"></i><span class="tm2">09:00</span><span class="tt">Farmers market</span></div>
+<div class="ghostev" style="height:30px;padding:0 10px;gap:10px"><i class="d m" style="width:8px;height:8px"></i><span style="width:38px;font:500 12px Rubik,sans-serif;color:#a5adcb">13:00</span><span style="font:500 13px Rubik,sans-serif;color:#cad3f5">Lunch with Anna</span><span style="margin-left:auto;font:400 11px Rubik,sans-serif;color:#6e738d">new</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">15:00</span><span class="tt">Kids' party</span></div>
+</div>
+<div class="grp">
+<div class="gh"><b>Sunday</b><span>22 Nov</span></div>
+<div class="ar"><i class="d m"></i><span class="tm2">11:00</span><span class="tt">Brunch with Tom</span></div>
+</div>
+<i class="dsep"></i>
+<div class="dim" style="display:flex;flex-direction:column;gap:8px"><span class="cap2"><span class="ms">location_on</span>Vienna</span><div style="display:flex;align-items:center;gap:14px"><span class="ms" style="font-size:48px;color:#c6a0f6">cloud</span><span style="font:300 40px Rubik,sans-serif">8°C</span><span style="font:400 12px/1.4 Rubik,sans-serif;color:#a5adcb">Cloudy · H 11° L 3°<br>Feels like 6°C</span></div></div>
+</div>
+</div>
+</div>
+
+<div class="var" style="width:580px">
+<p class="lab"><b>ED3 · Drag on the week grid</b> · docked, week, dragging Thu 14:00 to 15:30</p>
+<p class="vnote">In the week view (and the L/expanded week) a drag over empty time draws the event, snapping to 15 min; a click makes a 1 h one. Letting go opens a small popover: a title line, the chips from ED1, Enter saves. Later: drag a block to move it, its edges to resize. Month and agenda use ED1 (a double-click on a day starts ED1 on that day).</p>
+<p class="flaw"><b>Flaws:</b> only in the week view; 56 px columns in the dock are tight targets; drag clashes with scrolling the grid (wheel scrolls, drag creates); moving blocks later means a PUT per drop.</p>
+<div class="scrn" style="width:560px;height:800px">
+<i class="win" style="left:-60px;top:24px;width:100px;height:752px"></i>
+<i class="dfil t" style="right:480px"></i><i class="dfil b" style="right:480px"></i>
+<div class="dock">
+<div class="hdr"><span class="mon">Nov 16 – 22<small>2026</small></span><span class="ib"><span class="ms">add</span></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="seg"><span><span class="ms">calendar_month</span>Month</span><span class="on"><span class="ms">view_week</span>Week</span><span><span class="ms">view_agenda</span>Agenda</span></div>
+<div style="display:grid;grid-template-columns:36px repeat(7,56px)">
+<span></span>
+<span style="display:flex;flex-direction:column;align-items:center;font:400 11px Rubik,sans-serif;color:#6e738d">Mon<b style="font:500 13px Rubik,sans-serif;color:#cad3f5">16</b></span>
+<span style="display:flex;flex-direction:column;align-items:center;font:400 11px Rubik,sans-serif;color:#6e738d">Tue<b style="font:500 13px Rubik,sans-serif;color:#cad3f5">17</b></span>
+<span style="display:flex;flex-direction:column;align-items:center;font:400 11px Rubik,sans-serif;color:#6e738d">Wed<b style="font:500 13px Rubik,sans-serif;color:#cad3f5">18</b></span>
+<span style="display:flex;flex-direction:column;align-items:center;font:400 11px Rubik,sans-serif;color:#a6da95">Thu<b style="font:500 13px Rubik,sans-serif;color:#a6da95">19</b></span>
+<span style="display:flex;flex-direction:column;align-items:center;gap:2px;font:400 11px Rubik,sans-serif;color:#8aadf4">Fri<b style="width:22px;height:22px;border-radius:1000px;background:#8aadf4;color:#181926;display:flex;align-items:center;justify-content:center;font:500 13px Rubik,sans-serif">20</b></span>
+<span style="display:flex;flex-direction:column;align-items:center;font:400 11px Rubik,sans-serif;color:#6e738d">Sat<b style="font:500 13px Rubik,sans-serif;color:#cad3f5">21</b></span>
+<span style="display:flex;flex-direction:column;align-items:center;font:400 11px Rubik,sans-serif;color:#6e738d">Sun<b style="font:500 13px Rubik,sans-serif;color:#cad3f5">22</b></span>
+</div>
+<div class="wg" style="height:336px;position:relative;border-top:1px solid #363a4f">
+<i class="hl" style="left:36px;top:0"></i><span class="hlab" style="top:0">12:00</span>
+<i class="hl" style="left:36px;top:48px"></i><span class="hlab" style="top:48px">13:00</span>
+<i class="hl" style="left:36px;top:96px"></i><span class="hlab" style="top:96px">14:00</span>
+<i class="hl" style="left:36px;top:144px"></i><span class="hlab" style="top:144px">15:00</span>
+<i class="hl" style="left:36px;top:192px"></i><span class="hlab" style="top:192px">16:00</span>
+<i class="hl" style="left:36px;top:240px"></i><span class="hlab" style="top:240px">17:00</span>
+<i class="hl" style="left:36px;top:288px"></i><span class="hlab" style="top:288px">18:00</span>
+<i class="wgcol" style="left:92px"></i><i class="wgcol" style="left:148px"></i><i class="wgcol" style="left:204px"></i><i class="wgcol" style="left:260px"></i><i class="wgcol" style="left:316px"></i><i class="wgcol" style="left:372px"></i>
+<div class="blk bg" style="left:150px;top:0;width:52px;height:48px">Lunch<i>12:00</i></div>
+<div class="blk bg past" style="left:262px;top:24px;width:52px;height:48px;opacity:.45">Lunch<i>12:30</i></div>
+<div class="blk bg" style="left:262px;top:96px;width:52px;height:36px">Dentist<i>14:00</i></div>
+<div class="blk bm" style="left:318px;top:144px;width:52px;height:96px">Kids' party<i>15:00</i></div>
+<div class="blk bm" style="left:262px;top:240px;width:52px;height:96px">Dinner<i>19:00</i></div>
+<i class="nowl" style="left:36px;top:80px"></i><i class="nowt" style="left:260px;width:56px;top:79px"></i><i class="nowd" style="left:256px;top:76px"></i>
+<div class="sel3" style="left:206px;top:96px;width:52px;height:72px">14:00<br>15:30</div>
+<i class="handle" style="left:232px;top:164px"></i>
+<span class="ms cursor" style="left:236px;top:160px">drag_pan</span>
+<div class="pop" style="left:36px;top:186px;width:360px;gap:8px">
+<span class="inp foc"><span class="ph">Title</span><i class="car"></i></span>
+<div class="pchips"><span class="pc"><span class="ms">calendar_today</span>Thu 19 Nov</span><span class="pc"><span class="ms">schedule</span>14:00 – 15:30</span><span class="pc"><i style="background:#a6da95"></i>Personal<span class="ms">expand_more</span></span></div>
+<div class="acts"><span class="tbtn"><span class="ms">tune</span>More options</span><span class="gap"></span><span class="tbtn fill" style="height:30px"><span class="ms">check</span>Add</span></div>
+</div>
+</div>
+<i class="dsep"></i>
+<div class="dim" style="display:flex;flex-direction:column;gap:8px"><span class="cap2"><span class="ms">location_on</span>Vienna</span><div style="display:flex;align-items:center;gap:14px"><span class="ms" style="font-size:48px;color:#c6a0f6">cloud</span><span style="font:300 40px Rubik,sans-serif">8°C</span><span style="font:400 12px/1.4 Rubik,sans-serif;color:#a5adcb">Cloudy · H 11° L 3°<br>Feels like 6°C</span></div></div>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- Row C: ED4 -->
+<div class="row">
+
+<div class="var" style="width:860px">
+<p class="lab"><b>ED4 · Editor sheet</b> · floating M, the sheet slides up over the whole card; docked it covers the calendar section</p>
+<p class="vnote">The full form: everything ED2 has plus repeat (simple presets only: none, daily, weekly on this day, monthly, yearly), reminder, time zone (collapsed unless it differs from yours) and longer notes. Opened by "More options" in ED1, ED2, ED3, or by a double-click on an event. Delete sits at the bottom, with the same Undo. The right card: what a <b>conflict</b> looks like (the server changed the event since it was opened) and a repeat rule too complex to edit here.</p>
+<p class="flaw"><b>Flaws:</b> the most work; a full form in a desktop widget is where "simple" ends; repeat presets cover the common cases only; editing all of a repeating series rewrites the rule, editing one needs an override (RECURRENCE-ID).</p>
+<div class="row" style="gap:20px">
+<div class="card" style="width:420px;gap:10px">
+<div class="hdr"><span class="iconb"><span class="ms">close</span></span><span class="mon" style="margin-left:4px">Edit event</span><span class="tbtn fill" style="height:32px;padding:0 16px"><span class="ms">check</span>Save</span></div>
+<span class="inp" style="height:44px;font:500 16px Rubik,sans-serif">Dentist</span>
+<span class="sel"><i style="background:#a6da95"></i>Personal<span style="font-weight:400;color:#6e738d;margin-left:4px">nextcloud</span><span class="ms">expand_more</span></span>
+<div style="display:flex;align-items:center;gap:10px;padding:2px 4px;font:400 12px Rubik,sans-serif;color:#a5adcb"><span class="ms" style="font-size:18px">wb_sunny</span><span style="flex:1">All day</span><i class="sw off"><i></i></i></div>
+<div class="fld"><label>Starts</label><div style="display:flex;gap:6px"><span class="inp" style="flex:1"><span class="ms">calendar_today</span>Fri 20 Nov 2026</span><span class="inp" style="width:80px">14:00</span></div></div>
+<div class="fld"><label>Ends</label><div style="display:flex;gap:6px"><span class="inp" style="flex:1"><span class="ms">calendar_today</span>Fri 20 Nov 2026</span><span class="inp" style="width:80px">14:45</span></div></div>
+<div style="display:flex;gap:6px"><div class="fld" style="flex:1"><label>Repeat</label><span class="sel"><span class="ms" style="margin:0;font-size:16px">repeat</span>Does not repeat<span class="ms">expand_more</span></span></div><div class="fld" style="flex:1"><label>Reminder</label><span class="sel"><span class="ms" style="margin:0;font-size:16px">notifications</span>15 min before<span class="ms">expand_more</span></span></div></div>
+<div class="fld"><label>Location</label><span class="inp"><span class="ms">location_on</span>Dr. Weber, Mariahilfer Str. 88, 1060 Vienna</span></div>
+<div class="fld"><label>Notes</label><span class="inp" style="height:64px;align-items:flex-start;padding-top:10px"><span class="ph">Bring the insurance card</span></span></div>
+<div class="acts" style="border-top:1px solid #363a4f;padding-top:10px"><span class="tbtn red"><span class="ms">delete</span>Delete event</span><span class="gap"></span><span class="tbtn ton"><span class="ms">open_in_new</span>Nextcloud</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="card" style="width:420px;gap:10px">
+<div class="hdr"><span class="iconb"><span class="ms">close</span></span><span class="mon" style="margin-left:4px">Edit event</span><span class="tbtn fill" style="height:32px;padding:0 16px;opacity:.38"><span class="ms">check</span>Save</span></div>
+<div class="banner warn"><span class="ms">sync_problem</span><span style="flex:1"><b>Changed in Nextcloud</b> while you were editing: it now starts at <b>14:30</b>.<br><span style="display:flex;gap:6px;margin-top:8px"><span class="tbtn ton">Use theirs</span><span class="tbtn ton">Keep mine</span><span class="tbtn">Save mine as a copy</span></span></span></div>
+<span class="inp" style="height:44px;font:500 16px Rubik,sans-serif">Dentist</span>
+<div class="fld"><label>Starts</label><div style="display:flex;gap:6px"><span class="inp" style="flex:1"><span class="ms">calendar_today</span>Fri 20 Nov 2026</span><span class="inp" style="width:80px">14:00</span></div></div>
+</div>
+<div class="card" style="width:420px;gap:10px">
+<div class="fld"><label>Repeat</label><span class="sel" style="opacity:.6"><span class="ms" style="margin:0;font-size:16px">repeat</span>Every 2nd Tuesday, until March<span class="ms">lock</span></span></div>
+<div class="banner info"><span class="ms">info</span><span>This rule is more than the presets. Times, title and place can change here (for all of them); the rule itself in Nextcloud.</span></div>
+<div class="acts"><span class="gap"></span><span class="tbtn ton"><span class="ms">open_in_new</span>Edit the rule in Nextcloud</span></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Writing to CalDAV: risks</b> (every variant)</p>
+<div class="rec" style="width:400px">
+<b>What each action sends, and what can go wrong</b>
+<p><b style="color:#cad3f5;font-weight:500">Add:</b> <code>PUT</code> a new <code>.ics</code> with <code>If-None-Match: *</code>. <b style="color:#cad3f5;font-weight:500">Edit:</b> <code>PUT</code> with <code>If-Match: &lt;etag&gt;</code>. <b style="color:#cad3f5;font-weight:500">Delete:</b> <code>DELETE</code> with <code>If-Match</code>. A <code>412</code> = changed elsewhere: the conflict card, never a silent overwrite (067).</p>
+<p><b style="color:#cad3f5;font-weight:500">Keep what we don't understand:</b> an edit must patch the server's own iCalendar (alarms, attendees, X- properties, other overrides), not rebuild it from our model, or it deletes data. The cache has to keep the raw object and its ETag.</p>
+<p><b style="color:#cad3f5;font-weight:500">Repeats:</b> "only this one" = a <code>RECURRENCE-ID</code> override or an <code>EXDATE</code> in the same object; "all" = the rule. Easy to get wrong, so Nextcloud first.</p>
+<p><b style="color:#cad3f5;font-weight:500">Also:</b> read-only calendars (no write privilege, subscriptions) get no edit buttons; invitations with attendees go to Nextcloud (scheduling is out of scope); time zones (write a TZID we know); the app password needs write access (Login Flow v2 gives full access, fine); an edit while offline fails visibly and is not queued (inferred).</p>
+</div>
+</div>
+
+</div>
+
+<!-- Row D -->
+<div class="row">
+
+<div class="var" style="width:860px">
+<p class="lab"><b>Built first: Open in Nextcloud</b> · the fallback that stays for everything complex</p>
+<p class="vnote">An <b>open_in_new</b> button in the header opens the account's calendar in the browser at the shown day (Nextcloud: <code style="font:400 11px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">/apps/calendar/timeGridDay/2026-11-20</code>, month view for month). The popover's button opens the event's day the same way; a link straight to the event (<code style="font:400 11px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px">…/edit/popover/&lt;base64 object path&gt;/&lt;recurrence id&gt;</code>) to verify against the installed Nextcloud. One account: no question; several: the event's account, or the first for the header. Opens with xdg-open (ships with spectra).</p>
+<div class="row" style="gap:20px">
+<div class="card" style="width:420px">
+<div class="hdr"><span class="mon">November<small>2026</small></span><span class="ib act"><span class="ms">open_in_new</span></span><span class="ib"><span class="ms">chevron_left</span></span><span class="ib"><span class="ms">chevron_right</span></span><span class="tb"><span class="ms">today</span>Today</span></div>
+<div class="tip" style="position:relative;align-self:flex-start;margin-left:146px;margin-top:-6px"><b>Open in Nextcloud</b> <span>· cloud.example.org</span></div>
+</div>
+<div class="pop" style="position:relative;width:320px">
+<div style="display:flex;align-items:center;gap:10px"><i style="width:4px;height:22px;border-radius:2px;background:#a6da95;display:block"></i><b style="font:500 15px Rubik,sans-serif;color:#cad3f5;flex:1">Dentist</b></div>
+<div class="pr"><span class="ms">schedule</span><span>Fri 20 Nov · 14:00 to 14:45</span></div>
+<div class="acts"><span class="gap"></span><span class="tbtn fill" style="height:32px"><span class="ms">open_in_new</span>Edit in Nextcloud</span></div>
+</div>
+</div>
+</div>
+
+<div class="var">
+<p class="lab"><b>Recommendation</b> (inferred, to confirm)</p>
+<div class="rec" style="width:400px">
+<b>ED2 to change and delete, ED1 to add; ED4 behind "More options"</b>
+<p>ED2 puts edit and delete where you already look at an event, as the same small card, with Undo instead of a confirm dialog. ED1 is the fastest way to add and shares its chips and the small form with ED2, so it is one component, not two. ED4 is the "everything" page for both, built after. ED3 is a nice extra for the week view.</p>
+<p><b style="color:#cad3f5;font-weight:500">Order:</b> 0 Open in Nextcloud (now) · 1 delete and edit of single events (ED2) · 2 quick add (ED1) · 3 ED4 with repeat presets and reminders · 4 ED3 drag.</p>
+<p><b style="color:#cad3f5;font-weight:500">Config (sketch):</b> <code>[calendar] edit = true</code> (false = read-only, Nextcloud button only), <code>default_calendar = "nextcloud/personal"</code>, <code>[calendar.widget] undo_sec = 6</code>.</p>
+</div>
+</div>
+
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

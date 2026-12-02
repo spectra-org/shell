@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monitor pick: MP1 menu, MP2 map</title>
+<!-- Static HTML: open it in any browser. 120: runtime choices are remembered in state, the config gives the defaults.
+     Made-up tracks and places. Catppuccin Macchiato, sizes from Look.qml (padding 16, spacing 12, controls 32/40, radii 12/17/25, menu 220 wide). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--low:#181926;--win:#1e2030;--pane:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--pric:#424f72;--red:#ed8796;--green:#a6da95;--yellow:#eed49f;--mauve:#c6a0f6;--teal:#8bd5ca;--peach:#f5a97f}
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;line-height:1;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px}
+.board{width:1440px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1300px}
+code{font:400 12px ui-monospace,monospace;background:var(--hi);border-radius:6px;padding:1px 5px}
+.qh{display:flex;gap:12px;align-items:baseline;padding-top:24px;border-top:1px solid var(--hi2)}
+.qh>b{font:500 20px Rubik;color:var(--yellow)}
+.qh span{font-size:13px;color:var(--tx2)}
+.lab{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.lab>b:first-child{color:var(--pri);font-size:18px;font-weight:500;margin-right:6px}
+.lab b{color:var(--tx);font-weight:500}
+.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.flaw{margin:0;font-size:12px;color:var(--tx2)}.flaw b{color:#ee99a0;font-weight:500}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.cap{font-size:12px;color:var(--tx3);margin-top:8px}
+
+/* Context: the three monitors at 1:8 */
+.desk{display:flex;gap:10px;align-items:flex-start;padding:20px;background:var(--low);border-radius:17px;width:max-content}
+.mon{position:relative;background:var(--win);border:2px solid var(--hi);border-radius:8px;box-sizing:border-box}
+.mon .nm{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--tx2)}
+.mon .nm small{color:var(--tx3)}
+.mon .bar{position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--hi);border-radius:6px 0 0 6px}
+.mon .w{position:absolute;right:8px;top:8px;width:45px;height:18px;border-radius:4px;background:var(--pric);border:1px solid var(--pri)}
+
+/* The floating media card (MW2-like) */
+.card{position:relative;width:360px;height:140px;border-radius:25px;background:var(--pane);box-sizing:border-box;padding:16px;display:flex;gap:12px;overflow:hidden;flex:none}
+.cover{width:108px;height:108px;border-radius:17px;background:linear-gradient(135deg,#c6a0f6,#8aadf4);flex:none}
+.meta{flex:1;display:flex;flex-direction:column;min-width:0}
+.meta .t{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .a{font-size:13px;color:var(--tx2)}
+.meta .sp{flex:1}
+.ctl{display:flex;gap:4px;align-items:center}
+.ib{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--tx2)}
+.ib.pp{background:var(--pri);color:var(--onpri)}
+.prog{height:4px;border-radius:2px;background:var(--hi);margin:8px 0 4px;position:relative}
+.prog::after{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--pri);border-radius:2px}
+.cursor{position:absolute;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:14px solid #fff;transform:rotate(-30deg);filter:drop-shadow(0 1px 1px #0008);z-index:5}
+
+/* MP1 menu (CalendarMenu rows) */
+.menu{position:absolute;width:220px;background:var(--hi);border-radius:17px;padding:4px;box-sizing:border-box;box-shadow:0 8px 24px #0006;z-index:4}
+.mh{height:28px;display:flex;align-items:center;padding:0 12px;font-size:12px;color:var(--tx3)}
+.mr{height:32px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:999px;font-size:13px;position:relative}
+.mr .ms{color:var(--tx2)}
+.mr .lbl{flex:1;display:flex;flex-direction:column;line-height:1.1}
+.mr .lbl small{font-size:10px;color:var(--tx3)}
+.mr.on{color:var(--pri)}.mr.on .ms{color:var(--pri)}
+.mr.lit::before{content:"";position:absolute;inset:0;border-radius:999px;background:var(--tx);opacity:.08}
+.mr.tall{height:40px}
+.msep{height:1px;background:var(--hi2);margin:4px 8px}
+
+/* MP2 overlay */
+.ov{position:absolute;inset:0;background:var(--pane);border-radius:inherit;padding:12px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;z-index:3}
+.ov .ttl{font-size:12px;color:var(--tx2);height:16px;line-height:16px}
+.map{display:flex;gap:6px;align-items:flex-start;justify-content:center}
+.mm{border-radius:8px;background:var(--hi);box-sizing:border-box;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative}
+.mm b{font-weight:500;font-size:11px;white-space:nowrap}
+.mm small{font-size:10px;color:var(--tx3)}
+.mm.cur{background:var(--pric);border-color:var(--pri)}
+.mm.cur small{color:var(--tx2)}
+.mm.hov{background:var(--hi2)}
+.ft{display:flex;align-items:center;gap:8px;margin-top:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:var(--hi);font-size:12px;color:var(--tx)}
+.chip .ms{font-size:16px;color:var(--tx2)}
+.chip.dim{opacity:.38}
+.ft .grow{flex:1;font-size:11px;color:var(--tx3)}
+.ft .x{width:28px;height:28px;border-radius:999px;display:grid;place-items:center;color:var(--tx2)}
+.ft .x .ms{font-size:18px}
+
+/* Docked column (panel dock, spaced) */
+.dock{width:400px;background:var(--win);border-radius:25px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.sec{position:relative;background:var(--pane);border-radius:17px;padding:16px;box-sizing:border-box;overflow:hidden}
+.sec h4{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--tx2)}
+.days{display:flex;gap:6px}
+.days span{flex:1;height:44px;border-radius:12px;background:var(--hi);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--tx2)}
+.days span b{font-size:14px;color:var(--tx);font-weight:500}
+.days span.td{background:var(--pric)}
+.tiles{display:flex;gap:8px}
+.tile{flex:1;height:64px;border-radius:12px;background:var(--hi);padding:8px 10px;box-sizing:border-box;font-size:11px;color:var(--tx2)}
+.tile b{display:block;font-size:20px;color:var(--tx);font-weight:400;margin-top:4px}
+.motion{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--tx2)}
+.motion .fr{width:200px;height:64px;border-radius:8px;background:var(--low);position:relative;overflow:hidden;border:1px solid var(--hi)}
+.motion .fr i{position:absolute;top:10px;width:60px;height:40px;border-radius:6px;background:var(--pric);border:1px solid var(--pri)}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Monitor pick: MP1 menu, MP2 map</h1>
+    <p>120 (runtime choices remembered in state, config as defaults): move a desktop widget (media, weather, calendar, music; a floating card or a docked section) to another monitor without editing config.toml. Right-click the widget opens the choice. The choice is remembered in Spectra's state as a stable selector (the monitor's <b>serial</b>, else its <b>description</b>, else the <b>connector</b>), so it survives a cable or port change; the widget's config <code>monitor</code> key stays the default, and "Default" / "Use the config's monitor" drops the saved choice.</p>
+  </div>
+
+  <div>
+    <div class="desk">
+      <div class="mon" style="width:320px;height:180px"><div class="bar"></div><div class="w"></div><div class="nm">AOC CQ27G4 <small>· DP-2 · 0x0002 · 2560×1440</small></div></div>
+      <div class="mon" style="width:430px;height:180px"><div class="bar"></div><div class="nm">AOC U34G2G4R3 <small>· DP-1 · main · 3440×1440</small></div></div>
+      <div class="mon" style="width:320px;height:180px"><div class="bar"></div><div class="nm">AOC CQ27G4 <small>· DP-3 · 0x0003 · 2560×1440</small></div></div>
+    </div>
+    <div class="cap">Context, 1:8: your three monitors, bar left on each; the media card (blue) on DP-2. The two CQ27G4 share a description, so their serials tell them apart.</div>
+  </div>
+
+  <!-- MP1 -->
+  <div class="qh"><b>MP1</b><span>Menu: right-click the widget, a small menu inside the card</span></div>
+  <p class="lab"><b>MP1</b> Rows like <b>CalendarMenu</b> (control height 32, icon + label, the checked row in primary, 220 wide). Header "Show on", one row per monitor with its model and a small second line (connector, "main"), the current one checked. Below a separator, "Use the config's monitor", shown only while a choice is saved. Familiar and compact; but two identical "AOC CQ27G4" rows only differ by their small line, and the list says nothing about where the monitors are.</p>
+  <div class="row">
+    <div>
+      <div class="card" style="overflow:visible">
+        <div class="cover"></div>
+        <div class="meta"><div class="t">Lanterns in the Shallows</div><div class="a">Low Tide Choir</div><div class="sp"></div><div class="prog"></div><div class="ctl"><span class="ib"><span class="ms">skip_previous</span></span><span class="ib pp"><span class="ms">pause</span></span><span class="ib"><span class="ms">skip_next</span></span></div></div>
+        <div class="menu" style="left:130px;top:24px">
+          <div class="mh">Show on</div>
+          <div class="mr tall on"><span class="ms">check</span><span class="lbl">AOC CQ27G4<small>DP-2 · left</small></span></div>
+          <div class="mr tall lit"><span class="ms">desktop_windows</span><span class="lbl">AOC U34G2G4R3<small>DP-1 · main</small></span></div>
+          <div class="mr tall"><span class="ms">desktop_windows</span><span class="lbl">AOC CQ27G4<small>DP-3 · right</small></span></div>
+          <div class="msep"></div>
+          <div class="mr"><span class="ms">restart_alt</span><span class="lbl">Use the config's monitor</span></div>
+        </div>
+        <div class="cursor" style="left:220px;top:104px"></div>
+      </div>
+      <div class="cap" style="margin-top:96px">Saved choice (DP-2), the middle row hovered.</div>
+    </div>
+    <div>
+      <div class="card" style="overflow:visible">
+        <div class="cover" style="background:linear-gradient(135deg,#f5a97f,#eed49f)"></div>
+        <div class="meta"><div class="t">Night Pilots</div><div class="a">Low Tide Choir</div><div class="sp"></div><div class="prog"></div><div class="ctl"><span class="ib"><span class="ms">skip_previous</span></span><span class="ib pp"><span class="ms">play_arrow</span></span><span class="ib"><span class="ms">skip_next</span></span></div></div>
+        <div class="menu" style="left:130px;top:24px">
+          <div class="mh">Show on</div>
+          <div class="mr tall on"><span class="ms">check</span><span class="lbl">AOC CQ27G4<small>DP-2 · left</small></span></div>
+          <div class="mr tall"><span class="ms">desktop_windows</span><span class="lbl">AOC U34G2G4R3<small>DP-1 · main</small></span></div>
+          <div class="mr tall"><span class="ms">desktop_windows</span><span class="lbl">AOC CQ27G4<small>DP-3 · right</small></span></div>
+        </div>
+      </div>
+      <div class="cap" style="margin-top:96px">Nothing saved (the config's monitor): no reset row.</div>
+    </div>
+  </div>
+  <p class="flaw"><b>Flaw</b> the menu overflows a 140 px card; it is drawn above the card (its own popup), unlike MP2 which stays inside.</p>
+
+  <!-- MP2 -->
+  <div class="qh"><b>MP2</b><span>Map: right-click, an overlay over the card with the monitors to scale</span></div>
+  <p class="lab"><b>MP2</b><span class="rec">recommended · being built</span> The overlay covers the card (surface colour, the card's radius): a small title "Show on", a to-scale mini map of the monitors side by side (rounded rectangles sized by width and height, aligned at the top, the model centred, the connector small under it), the widget's current monitor filled <b>primaryContainer</b> with a <b>primary</b> ring, hover <b>surfaceContainerHighest</b>. Footer: a "Default" chip (back to the config's monitor; dimmed while nothing is saved) and a close (×) icon button. Clicking a monitor moves the widget: it slides out here and in there. Esc or a click outside closes. The two CQ27G4 are told apart by where they are, not by text.</p>
+  <div class="row">
+    <div>
+      <div class="card">
+        <div class="cover"></div>
+        <div class="meta"><div class="t">Lanterns in the Shallows</div></div>
+        <div class="ov">
+          <div class="ttl">Show on</div>
+          <div class="map">
+            <div class="mm cur" style="width:92px;height:54px"><b>AOC CQ27G4</b><small>DP-2</small></div>
+            <div class="mm hov" style="width:124px;height:54px"><b>AOC U34G2G4R3</b><small>DP-1 · main</small></div>
+            <div class="mm" style="width:92px;height:54px"><b>AOC CQ27G4</b><small>DP-3</small></div>
+          </div>
+          <div class="ft"><span class="chip"><span class="ms">restart_alt</span>Default</span><span class="grow">config: DP-1</span><span class="x"><span class="ms">close</span></span></div>
+        </div>
+        <div class="cursor" style="left:180px;top:62px"></div>
+      </div>
+      <div class="cap">Floating media card, 360 × 140. Saved on DP-2 (config says DP-1), DP-1 hovered.</div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="cover"></div>
+        <div class="ov">
+          <div class="ttl">Show on</div>
+          <div class="map">
+            <div class="mm" style="width:92px;height:54px"><b>AOC CQ27G4</b><small>DP-2</small></div>
+            <div class="mm cur" style="width:124px;height:54px"><b>AOC U34G2G4R3</b><small>DP-1 · main</small></div>
+            <div class="mm" style="width:92px;height:54px"><b>AOC CQ27G4</b><small>DP-3</small></div>
+          </div>
+          <div class="ft"><span class="chip dim"><span class="ms">restart_alt</span>Default</span><span class="grow">config: DP-1</span><span class="x"><span class="ms">close</span></span></div>
+        </div>
+      </div>
+      <div class="cap">Nothing saved: on the config's monitor, "Default" dimmed.</div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="cover"></div>
+        <div class="ov">
+          <div class="ttl">Show on</div>
+          <div class="map">
+            <div class="mm cur" style="width:92px;height:54px"><b>AOC CQ27G4</b><small>DP-2</small></div>
+            <div class="mm" style="width:124px;height:54px"><b>AOC U34G2G4R3</b><small>DP-1 · main</small></div>
+            <div class="mm" style="width:92px;height:54px;opacity:.38;border:2px dashed var(--hi2);background:none"><small>DP-3</small><small>off</small></div>
+          </div>
+          <div class="ft"><span class="chip"><span class="ms">restart_alt</span>Default</span><span class="grow">config: DP-1</span><span class="x"><span class="ms">close</span></span></div>
+        </div>
+      </div>
+      <div class="cap">Inferred extra: a monitor that is off (or the saved one, unplugged) shows dashed and cannot be picked.</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="dock">
+        <div class="sec"><h4>Calendar</h4><div class="days"><span>Mo<b>23</b></span><span class="td">Tu<b>24</b></span><span>We<b>25</b></span><span>Th<b>26</b></span><span>Fr<b>27</b></span><span>Sa<b>28</b></span><span>Su<b>29</b></span></div></div>
+        <div class="sec"><h4>Weather</h4><div class="tiles"><div class="tile">Now<b>4°</b></div><div class="tile">Feels<b>1°</b></div><div class="tile">Rain<b>20%</b></div></div></div>
+        <div class="sec" style="height:140px;padding:0">
+          <div class="ov" style="border-radius:17px;padding:12px 16px">
+            <div class="ttl">Show media on</div>
+            <div class="map">
+            <div class="mm cur" style="width:96px;height:54px"><b>AOC CQ27G4</b><small>DP-2</small></div>
+            <div class="mm" style="width:130px;height:54px"><b>AOC U34G2G4R3</b><small>DP-1 · main</small></div>
+            <div class="mm hov" style="width:96px;height:54px"><b>AOC CQ27G4</b><small>DP-3</small></div>
+            </div>
+            <div class="ft"><span class="chip dim"><span class="ms">restart_alt</span>Default</span><span class="grow">config: DP-2</span><span class="x"><span class="ms">close</span></span></div>
+          </div>
+          <div class="cursor" style="left:320px;top:62px"></div>
+        </div>
+      </div>
+      <div class="cap">Docked: the overlay covers only the right-clicked section (the section's radius 17); the title names the section. Moving it takes the section out of this dock and into the dock (or a floating card, as configured) on the other monitor.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;max-width:600px">
+      <p class="lab"><b style="font-size:14px;color:var(--tx)">Motion</b> after a click: the overlay closes, the widget slides out toward the picked monitor's side and slides in there from the same side (Look's widget motion, as when a widget hides in game mode).</p>
+      <div class="motion">
+        <div class="fr"><i style="left:120px"></i></div><span class="ms">arrow_forward</span>
+        <div class="fr"><i style="left:180px;opacity:.4"></i></div><span class="ms">arrow_forward</span>
+        <div class="fr"><i style="left:-20px;opacity:.4"></i></div><span class="ms">arrow_forward</span>
+        <div class="fr"><i style="left:20px"></i></div>
+      </div>
+      <p class="lab"><b style="font-size:14px;color:var(--tx)">Stored</b> in <code>$XDG_STATE_HOME/spectra/</code> per widget: <code>{ serial: "0x0002" }</code> (else <code>{ description: "AOC U34G2G4R3 …" }</code>, else <code>{ connector: "DP-3" }</code>). If the saved monitor is unplugged, the widget falls back to the config's monitor until it comes back.</p>
+      <p class="flaw"><b>Flaw</b> the map's labels are 10-11 px at this card width; a monitor narrower than ~70 px in the map shows only its connector. <b>Open</b> whether a widget may sit on several monitors at once (the config allows a list; the map picks one).</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

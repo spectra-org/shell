@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tray popout attached to the bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 620px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; background: #1e2030; font-family: Rubik, sans-serif; color: #cad3f5">
+
+  <!-- Flush bar, attached popout -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">Flush bar (filled, flat): attached</span><span style="font-size: 12px; color: #a5adcb">The popout grows out of the bar's edge; curved inward corners where they meet.</span></div>
+    <div aria-hidden="true" style="height: 500px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45"></div>
+      <div style="position: absolute; left: 7px; top: 150px; width: 34px; padding: 10px 0; border-radius: 1000px; background: #363a4f; display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span style="width: 20px; height: 20px; border-radius: 6px; background: #8aadf4"></span>
+        <span style="width: 28px; height: 28px; border-radius: 1000px; background: #494d64; display: flex; align-items: center; justify-content: center"><span style="width: 20px; height: 20px; border-radius: 6px; background: #eed49f"></span></span>
+        <span style="width: 20px; height: 20px; border-radius: 6px; background: #a6da95"></span>
+      </div>
+      <div style="position: absolute; left: 48px; top: 112px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #2c2f45 16.5px)"></div>
+      <div style="position: absolute; left: 48px; top: 128px; width: 230px; padding: 12px; box-sizing: border-box; background: #2c2f45; border-radius: 0 17px 17px 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 8px 6px"><span style="font-size: 13px; font-weight: 500">Nextcloud</span><span style="font-size: 11px; color: #a5adcb">id: Nextcloud</span></div>
+        <sc-for list="{{menu}}" as="m" hint-placeholder-count="5">
+          <sc-if value="{{m.sep}}" hint-placeholder-val="{{false}}"><span style="height: 1px; margin: 4px 8px; background: #494d64"></span></sc-if>
+          <sc-if value="{{m.item}}" hint-placeholder-val="{{true}}"><div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px; background: {{m.bg}}; color: {{m.fg}}"><span class="ms" style="font-size: 18px">{{m.i}}</span><span style="font-size: 13px; flex-grow: 1">{{m.t}}</span><sc-if value="{{m.sub}}" hint-placeholder-val="{{false}}"><span class="ms" style="font-size: 18px">chevron_right</span></sc-if></div></sc-if>
+        </sc-for>
+      </div>
+      <div style="position: absolute; left: 48px; top: 382px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 100%, transparent 16px, #2c2f45 16.5px)"></div>
+    </div>
+  </div>
+
+  <!-- Floating bar -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">Floating bar (outlined): beside it</span><span style="font-size: 12px; color: #a5adcb">The bar floats, so the popout floats too, with the same gap and outline.</span></div>
+    <div aria-hidden="true" style="height: 500px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 10px; top: 10px; bottom: 10px; width: 46px; background: #24273a; border: 1px solid #494d64; border-radius: 1000px; box-sizing: border-box"></div>
+      <div style="position: absolute; left: 16px; top: 150px; width: 34px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span style="width: 20px; height: 20px; border-radius: 6px; background: #8aadf4"></span>
+        <span style="width: 28px; height: 28px; border-radius: 1000px; background: #363a4f; display: flex; align-items: center; justify-content: center"><span style="width: 20px; height: 20px; border-radius: 6px; background: #eed49f"></span></span>
+        <span style="width: 20px; height: 20px; border-radius: 6px; background: #a6da95"></span>
+      </div>
+      <div style="position: absolute; left: 66px; top: 128px; width: 230px; padding: 12px; box-sizing: border-box; background: #24273a; border: 1px solid #494d64; border-radius: 17px; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 8px 6px"><span style="font-size: 13px; font-weight: 500">Nextcloud</span><span style="font-size: 11px; color: #a5adcb">id: Nextcloud</span></div>
+        <sc-for list="{{menu}}" as="m" hint-placeholder-count="5">
+          <sc-if value="{{m.sep}}" hint-placeholder-val="{{false}}"><span style="height: 1px; margin: 4px 8px; background: #494d64"></span></sc-if>
+          <sc-if value="{{m.item}}" hint-placeholder-val="{{true}}"><div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px; background: {{m.bgOut}}; color: {{m.fg}}"><span class="ms" style="font-size: 18px">{{m.i}}</span><span style="font-size: 13px; flex-grow: 1">{{m.t}}</span><sc-if value="{{m.sub}}" hint-placeholder-val="{{false}}"><span class="ms" style="font-size: 18px">chevron_right</span></sc-if></div></sc-if>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submenu -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">A submenu open</span><span style="font-size: 12px; color: #a5adcb">It replaces the list in the same popout; "Back" returns. The shape resizes smoothly.</span></div>
+    <div aria-hidden="true" style="height: 500px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #2c2f45"></div>
+      <div style="position: absolute; left: 7px; top: 150px; width: 34px; padding: 10px 0; border-radius: 1000px; background: #363a4f; display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span style="width: 20px; height: 20px; border-radius: 6px; background: #8aadf4"></span>
+        <span style="width: 28px; height: 28px; border-radius: 1000px; background: #494d64; display: flex; align-items: center; justify-content: center"><span style="width: 20px; height: 20px; border-radius: 6px; background: #eed49f"></span></span>
+        <span style="width: 20px; height: 20px; border-radius: 6px; background: #a6da95"></span>
+      </div>
+      <div style="position: absolute; left: 48px; top: 140px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 16px, #2c2f45 16.5px)"></div>
+      <div style="position: absolute; left: 48px; top: 156px; width: 230px; padding: 12px; box-sizing: border-box; background: #2c2f45; border-radius: 0 17px 17px 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 6px; border-radius: 1000px; background: #414560; color: #cad3f5; align-self: flex-start"><span class="ms" style="font-size: 18px">chevron_left</span><span style="font-size: 13px">Back</span></div>
+        <span style="height: 4px"></span>
+        <sc-for list="{{sub}}" as="m" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 1000px; color: #cad3f5"><span class="ms" style="font-size: 18px">{{m.i}}</span><span style="font-size: 13px">{{m.t}}</span></div></sc-for>
+      </div>
+      <div style="position: absolute; left: 48px; top: 332px; width: 16px; height: 16px; background: radial-gradient(circle at 100% 100%, transparent 16px, #2c2f45 16.5px)"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const e = (i, t, o = {}) => ({ item: true, sep: false, i, t, sub: !!o.sub, bg: o.hover ? '#363a4f' : 'transparent', bgOut: o.hover ? '#2c2f45' : 'transparent', fg: o.off ? '#6e738d' : '#cad3f5' });
+    const menu = [
+      e('folder_open', 'Open folder', { hover: true }),
+      e('language', 'Open in browser'),
+      e('sync', 'Sync now', { off: true }),
+      { item: false, sep: true },
+      e('settings', 'Settings', { sub: true }),
+      e('logout', 'Quit Nextcloud'),
+    ];
+    const sub = [{ i: 'tune', t: 'General' }, { i: 'account_circle', t: 'Account' }, { i: 'info', t: 'About' }];
+    return { menu, sub };
+  }
+}
+</script>
+</body>
+</html>

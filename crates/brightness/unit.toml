@@ -1,0 +1,16 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "Monitor brightness: external monitors over DDC/CI (ddcutil), laptop panels via brightnessctl."
+decisions = [41, 107]
+options = [
+  "programs.spectra.shell.settings.brightness",
+  "programs.spectra.brightness",
+  "programs.spectra.users",
+]
+config = "config.toml [brightness]"
+live = [
+  "nix develop -c cargo test -p spectra-brightness (fake runner: ddcutil/brightnessctl parsing, detection retry, per-monitor writers)",
+  "live checks keep [brightness] enable = false: never run ddcutil or brightnessctl on real hardware",
+  "nix develop -c tools/gallery/render.sh <out> all Osd,OsdDrawer for the brightness ring with fake values",
+]

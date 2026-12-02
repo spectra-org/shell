@@ -1,0 +1,11 @@
+#!/bin/sh
+# Regenerate the typed Nix options from the Rust config types
+# (nix/options/generated/*.nix) and the options reference (docs/options.md).
+# Run after changing a config type, then commit both. New files must be
+# `git add`ed before the docs step (a flake sees only tracked files).
+set -eu
+cd "$(dirname "$0")/../.."
+SPECTRA_BLESS=1 nix develop -c cargo test -q -p spectra --test all nix_options
+out=$(nix build --no-link --print-out-paths .#docs)
+install -m 644 "$out/options.md" docs/options.md
+echo "updated nix/options/generated/ and docs/options.md"

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tray groups TG1 to TG5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 620px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; background: #24273a; font-family: Rubik, sans-serif; color: #cad3f5">
+  <sc-for list="{{variants}}" as="v" hint-placeholder-count="5">
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 17px; background: #1e2030">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-height: 76px"><span style="font-size: 15px; font-weight: 500">{{v.title}}</span><span style="font-size: 12px; color: #a5adcb; line-height: 1.4">{{v.note}}</span></div>
+      <div style="display: flex; justify-content: space-around; align-items: flex-start">
+        <sc-for list="{{v.states}}" as="s" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <span style="font-size: 11px; color: #a5adcb">{{s.label}}</span>
+            <div style="width: 48px; height: 400px; background: #2c2f45; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 14px; box-sizing: border-box">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: {{v.outerGap}}; padding: {{v.pad}}; width: {{v.pillW}}; border-radius: 1000px; background: {{v.pillBg}}; box-sizing: border-box">
+                <sc-for list="{{s.groups}}" as="g" hint-placeholder-count="2">
+                  <sc-if value="{{g.isDivider}}" hint-placeholder-val="{{false}}"><span style="width: {{v.divW}}; height: {{v.divH}}; border-radius: 1000px; background: {{v.divBg}}"></span></sc-if>
+                  <sc-if value="{{g.isGroup}}" hint-placeholder-val="{{true}}">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: {{v.groupPad}}; width: {{v.groupW}}; border-radius: 1000px; background: {{v.groupBg}}; box-sizing: border-box">
+                      <sc-for list="{{g.items}}" as="i" hint-placeholder-count="2"><span style="width: 20px; height: 20px; border-radius: 6px; background: {{i.c}}; color: #181926; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 13px">{{i.i}}</span></span></sc-for>
+                      <sc-if value="{{g.chevron}}" hint-placeholder-val="{{false}}"><span class="ms" style="font-size: 20px; color: #a5adcb; transform: {{g.rot}}">expand_less</span></sc-if>
+                    </div>
+                  </sc-if>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chat = [{ i: 'forum', c: '#8aadf4' }, { i: 'chat', c: '#7dc4e4' }];
+    const sync = [{ i: 'cloud_done', c: '#eed49f' }, { i: 'phone_iphone', c: '#a6da95' }];
+    const hidden = [{ i: 'shield', c: '#c6a0f6' }, { i: 'sync', c: '#8bd5ca' }, { i: 'bolt', c: '#f5a97f' }];
+    const group = (items, chevron, rot) => ({ isGroup: true, isDivider: false, items, chevron, rot });
+    const div = { isGroup: false, isDivider: true, items: [], chevron: false, rot: 'none' };
+    const states = (withDivider) => {
+      const sep = withDivider ? [div] : [];
+      return [
+        { label: 'Closed', groups: [group(chat, false, 'none'), ...sep, group(sync, false, 'none'), ...sep, group([], true, 'rotate(180deg)')] },
+        { label: 'Opened', groups: [group(chat, false, 'none'), ...sep, group(sync, false, 'none'), ...sep, group(hidden, true, 'none')] },
+      ];
+    };
+    const base = { pad: '10px 0', pillW: '34px', pillBg: '#363a4f', outerGap: '10px', divW: '0', divH: '0', divBg: 'transparent', groupPad: '0', groupW: 'auto', groupBg: 'transparent' };
+    const variants = [
+      { ...base, title: 'TG1 · Divider', note: 'One pill; a thin line between groups (as proposed in 050).', divW: '14px', divH: '1px', divBg: '#6e738d', states: states(true) },
+      { ...base, title: 'TG2 · Gap only', note: 'One pill; a bigger gap between groups than between icons, no line.', outerGap: '22px', states: states(false) },
+      { ...base, title: 'TG3 · Inner pills', note: 'One pill; each group sits in a slightly lighter inner pill.', pad: '4px 0', outerGap: '4px', groupPad: '8px 0', groupW: '26px', groupBg: '#494d64', states: states(false) },
+      { ...base, title: 'TG4 · Separate pills', note: 'No outer pill; each group is its own pill, with a gap between.', pillBg: 'transparent', pad: '0', outerGap: '8px', groupPad: '10px 0', groupW: '34px', groupBg: '#363a4f', states: states(false) },
+      { ...base, title: 'TG5 · No pill, dots', note: 'Icons straight on the bar; a small dot between groups. Most minimal.', pillBg: 'transparent', pad: '0', divW: '4px', divH: '4px', divBg: '#6e738d', states: states(true) },
+    ];
+    return { variants };
+  }
+}
+</script>
+</body>
+</html>

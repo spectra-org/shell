@@ -1,0 +1,8 @@
+singleton BarConfig BarConfig.qml
+singleton Clock Clock.qml
+singleton Tray Tray.qml
+Workspaces Workspaces.qml
+singleton AppSymbols AppSymbols.qml
+singleton Specials Specials.qml
+singleton MenuSymbols MenuSymbols.qml
+singleton TrayPlacement TrayPlacement.qml

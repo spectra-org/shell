@@ -1,0 +1,17 @@
+# 080 Rebuilds don't interrupt: the player and qs survive daemon restarts
+Status: done · Source: you (2026-11-21: "music is stopping very often when an agent works on it, causing the shell to crash; then the player resumes and takes 3 seconds to get sound back") + inferred
+
+**Cause:** every crates/ change makes `tools/dev --watch` rebuild and restart `spectra shell` (daemon + qs child): qs restarts (the "crash"), and 075's handover replaces the player whenever its build differs, so mpv starts again and re-buffers (~3 s of silence).
+
+**Decision (inferred):**
+- **The player is only replaced when the daemon↔player link version differs**, not on every new build. Player code changes then take effect on `spectra music restart` (new CLI: hand over now, carries on playing) or the next start. `[music] player_handover = "link"` (default) | `"build"` (the 075 behaviour, for working on the player itself).
+- **qs survives a daemon restart under `tools/dev --watch`:** watch mode restarts only the daemon; qs keeps running and reconnects to the socket (it already does on `hello`). A plain `spectra shell` keeps its supervisor behaviour.
+- A handover, when it happens, starts the new mpv and preloads the stream before the old one stops (shorter gap).
+
+**Flaws:** after a rebuild the running player may be older code than the daemon until `spectra music restart`; qs reloads QML by itself anyway, so a stale qs is not a concern.
+
+**Open:** none.
+
+**Built (2026-11-21, part 1):** `[music] player_handover = "link"` (default) | `"build"` (`run::hand_over`: another link version always hands over, another build only with "build"); `music` action `player_restart` and `spectra music restart` (the daemon sends the player `quit` with handover; the new one carries on). `tools/dev --watch` restarts only `spectra daemon` (internal round `--watch-daemon`); one qs runs from the saved environment the whole time, restarted a second after it exits, its pid in the temp dir, killed on exit; Ctrl+C stops both; refused while a daemon answers. The old `--watch-run` round stays, so a `tools/dev --watch` started before this keeps working until restarted. `spectra shell` unchanged. Checked with a copy of the repo, a fake qs and a temp socket/config/state and fake Hyprland sockets: a rebuild restarted the daemon (new pid, socket answered again) with the fake qs on its one pid; SIGINT to the group stopped qs, daemon, socket and the temp dir.
+
+**Built (part 2):** the handover without a gap (`engine/handover.rs`): a player quitting with a handover while playing writes `music/handover.wait`, gives up socket, lock and MPRIS, and keeps its mpv playing (`Linger`); the new one loads the track paused where the old one is now (saved position + time since the save), shows as playing meanwhile, and on mpv `playback-restart` (new `PlayerEvent::Restarted`; checked with real mpv: it fires for a paused load and after a seek) seeks to the position of that moment, plays and removes the marker; the old one stops within 25 ms of that (or when its track ends or changes, mpv dies, or after 20 s). A new player that does not carry on removes a stale marker; pausing during the takeover keeps it paused. Tests: the fake-player handover and `player_restart` tests check the paused load at the old position, no Stop for the old one until `Restarted`, then Seek, Pause(false) and the old one's Stop. Not checked live with sound (no audio in checks).

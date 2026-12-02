@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home area: HA1 to HA2 where the computer's room is chosen</title>
+<!-- Static HTML: open it in any browser. 121 (you, 2026-11-24): nothing in the Nix config names things it doesn't declare; the room is chosen in the app from Home Assistant's areas.
+     Made-up home, areas and server only. Catppuccin Macchiato, sizes from Look.qml (padding 16, spacing 12, controls 32/40, radii 12/17/25). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--low:#181926;--win:#1e2030;--pane:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--pric:#424f72;--sec:#3b4261;--red:#ed8796;--green:#a6da95;--yellow:#eed49f;--ter:#c6a0f6}
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;line-height:1;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px}
+.board{width:1440px;box-sizing:border-box;padding:40px 50px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.decide{border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;background:var(--win);font-size:13px;line-height:1.6}
+.decide b{color:var(--yellow);font-weight:500}
+code{font:400 12px ui-monospace,monospace;background:var(--hi);border-radius:6px;padding:1px 5px}
+.lab{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:1300px}
+.lab>b:first-child{color:var(--pri);font-size:18px;font-weight:500;margin-right:6px}
+.lab b{color:var(--tx);font-weight:500}
+.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--green);color:var(--onpri);font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}
+.opt{background:var(--hi2);color:var(--tx)}
+.flaw{margin:0;font-size:12px;color:var(--tx2)}.flaw b{color:#ee99a0;font-weight:500}
+.col{display:flex;flex-direction:column;gap:12px}
+/* The overview window (window place), the accounts page in it */
+.win{width:1200px;height:700px;background:var(--win);border-radius:25px;display:flex;overflow:hidden;box-sizing:border-box}
+.side{width:240px;background:var(--low);padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:1;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;min-width:0}
+.hl{font-size:28px;font-weight:400;display:flex;align-items:center;gap:8px}
+.list{width:300px;display:flex;flex-direction:column;gap:4px}
+.acc{display:flex;align-items:center;gap:12px;height:56px;padding:0 12px;border-radius:12px}
+.acc.on{background:var(--sec)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--pric);display:grid;place-items:center;color:var(--pri)}
+.acc .n{font-size:14px}.acc .s{font-size:12px;color:var(--tx2)}
+.split{display:flex;gap:24px;flex:1;min-height:0}
+.det{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}
+.dh{display:flex;align-items:center;gap:12px}.dh .t{font-size:20px}.dh .s{font-size:13px;color:var(--tx2)}
+.facts{display:grid;grid-template-columns:120px 1fr;gap:8px 16px;font-size:13px}.facts .k{color:var(--tx2)}
+.card{background:var(--pane);border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center}
+.card .sub{font-size:12px;color:var(--tx2)}
+.dd{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;background:var(--hi);font-size:13px;width:280px;box-sizing:border-box}
+.dd .ms{font-size:18px;color:var(--ter)}.dd .x{margin-left:auto;color:var(--tx2)}
+.menu{width:280px;background:var(--hi);border-radius:12px;padding:4px;display:flex;flex-direction:column;box-sizing:border-box}
+.menu div{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;font-size:13px}
+.menu .ms{font-size:18px;color:var(--tx2)}
+.menu .cur{background:var(--sec)}.menu .cur .ms{color:var(--pri)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;background:var(--sec);font-size:13px;width:max-content}
+.btn .ms{font-size:18px}
+.banner{display:flex;align-items:center;gap:12px;background:var(--pric);border-radius:12px;padding:10px 14px;font-size:13px}
+.banner .ms{color:var(--pri)}
+.nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;font-size:14px}
+.nav .ms{color:var(--tx2)}.nav.on{background:var(--sec)}.nav.on .ms{color:var(--pri)}
+.nav .d{margin-left:auto;font-size:12px;color:var(--tx2)}
+.cap{font-size:12px;color:var(--tx2);padding:12px 12px 4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:var(--pane);border-radius:17px;height:96px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+.tile .ms{color:var(--pri);font-size:24px}.tile .s{font-size:12px;color:var(--tx2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--pric);font-size:13px}
+.chip .ms{font-size:18px;color:var(--pri)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:var(--hi);font-size:20px}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Home: where the computer's room is chosen (121)</h1>
+    <p>Today the room comes from <code>programs.spectra.home.settings.area = "bedroom"</code>, a name that exists only in Home Assistant. Now the room is picked in the app from the areas HA reports and kept in the app's state (<code>~/.local/state/spectra/home/choices.json</code>, per account, beside <code>accounts.json</code>). The config's <code>area</code> stays as an optional default: existing configs keep working. Until a room is set the overview opens on its Accounts page by itself (as today for "nothing connected").</p>
+  </div>
+  <div class="decide"><b>To decide:</b> where the room is picked: HA1 (a card on the account's page, the app's settings) or HA2 (on the rooms themselves). Recommended and built: <b>HA1</b> (inferred, not picked by you yet); HA2 stays an unbuilt option.</div>
+
+  <div class="col">
+    <p class="lab"><b>HA1</b><span class="rec">recommended · built</span><b>A "This computer" card on the account's page.</b> The overview window → Accounts → the account in use: under its facts a card with the room as a dropdown of every HA area (none-with-nothing-to-show included), and where the value comes from. "Use the default" goes back to the config's <code>area</code> (shown only when there is one and the app chose another). While no room is set a banner says so and the card is first.</p>
+    <div class="win">
+      <div class="main">
+        <div class="hl"><span class="ms" style="font-size:24px;color:var(--tx2)">arrow_back</span>Accounts</div>
+        <div class="split">
+          <div class="list">
+            <div class="acc on"><div class="av"><span class="ms">home</span></div><div><div class="n">default</div><div class="s">Connected · ha.example.org</div></div></div>
+            <div class="acc"><div class="av" style="background:var(--hi)"><span class="ms" style="color:var(--tx2)">add</span></div><div class="n">Add account</div></div>
+          </div>
+          <div class="det">
+            <div class="dh"><div class="av" style="width:48px;height:48px"><span class="ms">home</span></div><div><div class="t">default</div><div class="s">Home Assistant · ha.example.org</div></div><span class="ms" style="margin-left:auto;color:var(--tx2)">open_in_new</span></div>
+            <div class="facts"><span class="k">Server</span><span>https://ha.example.org</span><span class="k">Sign-in</span><span>Home Assistant's sign-in (token in the keyring)</span><span class="k">State</span><span>Connected · 2026.11.2</span></div>
+            <div class="card">
+              <h3><span class="ms" style="font-size:18px;color:var(--pri)">computer</span>This computer</h3>
+              <div class="sub">The room this computer is in: its lights and sensors fill the bar, the popout and the widget.</div>
+              <div style="display:flex;gap:24px;align-items:flex-start">
+                <div class="col" style="gap:4px">
+                  <div class="dd"><span class="ms">bed</span>Bedroom<span class="ms x">expand_less</span></div>
+                  <div class="menu">
+                    <div><span class="ms">chair</span>Living room</div>
+                    <div class="cur"><span class="ms">bed</span>Bedroom</div>
+                    <div><span class="ms">desk</span>Office</div>
+                    <div><span class="ms">kitchen</span>Kitchen</div>
+                    <div><span class="ms">garage</span>Garage</div>
+                  </div>
+                </div>
+                <div class="col" style="gap:8px;font-size:12px;color:var(--tx2)">
+                  <span>Chosen here · the config's default: Office</span>
+                  <span class="btn"><span class="ms">undo</span>Use the default (Office)</span>
+                </div>
+              </div>
+            </div>
+            <div class="btn"><span class="ms">network_check</span>Test connection</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="lab">The same card while no room is set (a fresh install, or the chosen area was removed in HA):</p>
+    <div class="card" style="width:820px">
+      <div class="banner"><span class="ms">help</span>Which room is this computer in? Pick it below; the bar and the widget show that room.</div>
+      <h3><span class="ms" style="font-size:18px;color:var(--pri)">computer</span>This computer</h3>
+      <div class="dd"><span class="ms">help</span>Choose a room…<span class="ms x">expand_more</span></div>
+      <div class="sub">5 areas in Home Assistant.</div>
+    </div>
+    <p class="flaw"><b>Flaw:</b> the room sits on the account page, a place you open rarely; nothing on the room pages tells you it can be changed there.</p>
+  </div>
+
+  <div class="col">
+    <p class="lab"><b>HA2</b><span class="rec opt">option · not built</span><b>On the rooms.</b> Each room page's header gets "This computer is here" (a tonal chip; the room in use shows "This computer" filled); with no room set the overview shows a room grid "Which room is this computer in?" first. The sidebar keeps its computer mark.</p>
+    <div class="win">
+      <div class="side">
+        <div class="nav" style="font-size:20px"><span class="ms" style="color:var(--pri)">home</span>Home</div>
+        <div class="nav"><span class="ms">grid_view</span>Overview</div>
+        <div class="cap">Rooms</div>
+        <div class="nav"><span class="ms">chair</span>Living room<span class="d">21°</span></div>
+        <div class="nav on"><span class="ms">desk</span>Office<span class="d">20°</span></div>
+        <div class="nav"><span class="ms">bed</span>Bedroom <span class="ms" style="font-size:16px;color:var(--pri)">computer</span><span class="d">19°</span></div>
+        <div class="nav"><span class="ms">kitchen</span>Kitchen</div>
+      </div>
+      <div class="main">
+        <div style="display:flex;align-items:center;gap:12px"><span class="ms" style="color:var(--tx2)">arrow_back</span><span class="pill"><span class="ms" style="color:var(--pri)">desk</span>Office<span class="ms" style="color:var(--tx2)">expand_more</span></span><span class="chip" style="margin-left:auto"><span class="ms">computer</span>This computer is here</span></div>
+        <div class="grid">
+          <div class="tile"><span class="ms">lightbulb</span><div>Desk lamp<div class="s">On · 60%</div></div></div>
+          <div class="tile"><span class="ms">lightbulb</span><div>Ceiling<div class="s">Off</div></div></div>
+          <div class="tile"><span class="ms">thermostat</span><div>Temperature<div class="s">20.4 °C</div></div></div>
+          <div class="tile"><span class="ms">humidity_percentage</span><div>Humidity<div class="s">48 %</div></div></div>
+        </div>
+        <p class="lab" style="margin-top:12px">First run (no room set), in place of the overview grid:</p>
+        <div style="font-size:20px">Which room is this computer in?</div>
+        <div class="grid">
+          <div class="tile"><span class="ms">chair</span><div>Living room<div class="s">4 lights</div></div></div>
+          <div class="tile"><span class="ms">bed</span><div>Bedroom<div class="s">2 lights · 19°</div></div></div>
+          <div class="tile"><span class="ms">desk</span><div>Office<div class="s">2 lights · 20°</div></div></div>
+          <div class="tile"><span class="ms">kitchen</span><div>Kitchen<div class="s">3 lights</div></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="flaw"><b>Flaw:</b> two places to build and a button on every room page for a choice made once; areas with nothing to show are not rooms, so they can't be picked.</p>
+  </div>
+</div>
+</body>
+</html>

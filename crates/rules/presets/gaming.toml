@@ -1,0 +1,9 @@
+# Preset "gaming": a game on screen (127). idle.hold comes from
+# [idle] except_modes, the wallpaper from [wallpaper.modes].
+
+[modes.gaming]
+label = "Gaming"
+icon = "sports_esports"
+priority = 10
+active_while = "game.active"
+set = { "stats.panel" = true }

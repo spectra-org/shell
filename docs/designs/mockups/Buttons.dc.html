@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buttons K1 to K5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+button{font-family:Rubik,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1440px; height: 400px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- K1 filled pills -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 64px"><span style="font-size: 15px; font-weight: 500">K1 · Filled pills</span><span style="font-size: 12px; color: #c6c5d1">Main action in accent, others tonal. Fits A.</span></div>
+    <button style="height: 38px; border: 0; border-radius: 1000px; background: #bac3ff; color: #232c60; font-size: 14px; font-weight: 500">Reply</button>
+    <button style="height: 38px; border: 0; border-radius: 1000px; background: #42455c; color: #dfe1fc; font-size: 14px; font-weight: 500">Mark read</button>
+    <div style="display: flex; gap: 8px">
+      <button aria-label="Previous" style="width: 40px; height: 40px; border: 0; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px">skip_previous</span></button>
+      <button aria-label="Pause" style="width: 52px; height: 40px; border: 0; border-radius: 1000px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 24px; font-variation-settings: 'FILL' 1">pause</span></button>
+      <button aria-label="Next" style="width: 40px; height: 40px; border: 0; border-radius: 1000px; background: #2a2a2e; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px">skip_next</span></button>
+    </div>
+  </div>
+
+  <!-- K2 outlined -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 64px"><span style="font-size: 15px; font-weight: 500">K2 · Outlined</span><span style="font-size: 12px; color: #c6c5d1">Thin outline; main action outlined in accent. Fits B.</span></div>
+    <button style="height: 38px; border: 1px solid #bac3ff; border-radius: 1000px; background: transparent; color: #bac3ff; font-size: 14px; font-weight: 500">Reply</button>
+    <button style="height: 38px; border: 1px solid #46464f; border-radius: 1000px; background: transparent; color: #e4e1e7; font-size: 14px">Mark read</button>
+    <div style="display: flex; gap: 8px">
+      <button aria-label="Previous" style="width: 40px; height: 40px; border: 1px solid #46464f; border-radius: 1000px; background: transparent; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px; font-variation-settings: 'wght' 300">skip_previous</span></button>
+      <button aria-label="Pause" style="width: 40px; height: 40px; border: 1px solid #bac3ff; border-radius: 1000px; background: transparent; color: #bac3ff; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px; font-variation-settings: 'wght' 300">pause</span></button>
+      <button aria-label="Next" style="width: 40px; height: 40px; border: 1px solid #46464f; border-radius: 1000px; background: transparent; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px; font-variation-settings: 'wght' 300">skip_next</span></button>
+    </div>
+  </div>
+
+  <!-- K3 text buttons -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 64px"><span style="font-size: 15px; font-weight: 500">K3 · Text only</span><span style="font-size: 12px; color: #c6c5d1">No shape until hover; main action in accent. Most minimal.</span></div>
+    <div style="display: flex; gap: 18px; height: 38px; align-items: center">
+      <button style="height: 32px; padding: 0 4px; border: 0; background: transparent; color: #bac3ff; font-size: 14px; font-weight: 500">Reply</button>
+      <button style="height: 32px; padding: 0 4px; border: 0; background: transparent; color: #c6c5d1; font-size: 14px">Mark read</button>
+    </div>
+    <div style="display: flex; gap: 18px; height: 38px; align-items: center">
+      <button style="height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: #2a2a2e; color: #c6c5d1; font-size: 14px">On hover</button>
+    </div>
+    <div style="display: flex; gap: 14px; align-items: center">
+      <button aria-label="Previous" style="border: 0; background: transparent; color: #c6c5d1; padding: 0"><span class="ms" style="font-size: 24px">skip_previous</span></button>
+      <button aria-label="Pause" style="border: 0; background: transparent; color: #bac3ff; padding: 0"><span class="ms" style="font-size: 30px; font-variation-settings: 'FILL' 1">pause_circle</span></button>
+      <button aria-label="Next" style="border: 0; background: transparent; color: #c6c5d1; padding: 0"><span class="ms" style="font-size: 24px">skip_next</span></button>
+    </div>
+  </div>
+
+  <!-- K4 small rounded rectangles -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 64px"><span style="font-size: 15px; font-weight: 500">K4 · Compact blocks</span><span style="font-size: 12px; color: #c6c5d1">Small corners, raised fill, accent text for the main action. Fits C.</span></div>
+    <div style="display: flex; gap: 6px">
+      <button style="flex-grow: 1; height: 32px; border: 0; border-radius: 6px; background: #2a2a2e; color: #bac3ff; font-size: 13px; font-weight: 500">Reply</button>
+      <button style="flex-grow: 1; height: 32px; border: 0; border-radius: 6px; background: #2a2a2e; color: #e4e1e7; font-size: 13px">Mark read</button>
+    </div>
+    <button style="height: 32px; border: 0; border-radius: 6px; background: #bac3ff; color: #232c60; font-size: 13px; font-weight: 500">Unlock</button>
+    <div style="display: flex; gap: 6px">
+      <button aria-label="Previous" style="width: 34px; height: 32px; border: 0; border-radius: 6px; background: #2a2a2e; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 20px">skip_previous</span></button>
+      <button aria-label="Pause" style="width: 34px; height: 32px; border: 0; border-radius: 6px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 20px; font-variation-settings: 'FILL' 1">pause</span></button>
+      <button aria-label="Next" style="width: 34px; height: 32px; border: 0; border-radius: 6px; background: #2a2a2e; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 20px">skip_next</span></button>
+    </div>
+  </div>
+
+  <!-- K5 segmented group -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 64px"><span style="font-size: 15px; font-weight: 500">K5 · Joined group</span><span style="font-size: 12px; color: #c6c5d1">Related actions share one pill, split by thin lines.</span></div>
+    <div style="display: flex; height: 38px; border-radius: 1000px; background: #2a2a2e; overflow: hidden">
+      <button style="flex-grow: 1; border: 0; background: #42455c; color: #dfe1fc; font-size: 14px; font-weight: 500">Reply</button>
+      <span style="width: 1px; background: #131317"></span>
+      <button style="flex-grow: 1; border: 0; background: transparent; color: #e4e1e7; font-size: 14px">Mark read</button>
+    </div>
+    <div style="display: flex; height: 38px; border-radius: 1000px; background: #2a2a2e; overflow: hidden; align-self: flex-start">
+      <button aria-label="Previous" style="width: 46px; border: 0; background: transparent; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px">skip_previous</span></button>
+      <span style="width: 1px; background: #131317"></span>
+      <button aria-label="Pause" style="width: 54px; border: 0; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px; font-variation-settings: 'FILL' 1">pause</span></button>
+      <span style="width: 1px; background: #131317"></span>
+      <button aria-label="Next" style="width: 46px; border: 0; background: transparent; color: #e4e1e7; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 22px">skip_next</span></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

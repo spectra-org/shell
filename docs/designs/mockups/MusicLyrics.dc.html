@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music lyrics: LY1 to LY3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0;background:#24273a}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.desk{border-radius:17px;padding:24px;display:flex;flex-direction:column;gap:40px;background:radial-gradient(circle at 12% 18%,rgba(198,160,246,.20),transparent 42%),radial-gradient(circle at 88% 84%,rgba(138,173,244,.18),transparent 48%),linear-gradient(160deg,#2b2f48,#1e2030 58%,#181926)}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:#a5adcb}
+.lab b{font-weight:500;color:#cad3f5;font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#a6da95;color:#181926;font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.rec>.ms{font-size:13px;color:#181926}
+.vnote{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.vnote b{font-weight:500;color:#cad3f5}
+.flaw{margin:0;font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb}
+.flaw b{font-weight:500;color:#ee99a0}
+.verdict{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.verdict b{font-weight:500;color:#cad3f5}
+code{font:400 12px ui-monospace,monospace;color:#cad3f5;background:#363a4f;border-radius:6px;padding:1px 5px}
+.decide{border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.5 Rubik,sans-serif;color:#cad3f5}
+.var{display:flex;flex-direction:column;gap:16px}
+.vtxt{display:flex;flex-direction:column;gap:6px;max-width:1100px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.st{display:flex;flex-direction:column;gap:8px;flex:none}
+.stack{display:flex;flex-direction:column;gap:16px;flex:none}
+.cap{margin:0;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.cap>i{font-style:normal;color:#6e738d;font-weight:400}
+.ann{display:inline-flex;align-items:center;gap:6px;font:500 11px Rubik,sans-serif;color:#181926;background:#eed49f;border-radius:1000px;height:22px;padding:0 10px;white-space:nowrap}
+.ann>.ms{font-size:14px;color:#181926}
+/* the music window (072): surfaceContainer, radiusLarge, padding 16 */
+.win{position:relative;box-sizing:border-box;background:#1e2030;border-radius:25px;padding:16px;display:flex;flex-direction:column;gap:12px;font-family:Rubik,sans-serif;color:#cad3f5;overflow:hidden}
+.np1{width:560px;height:880px}
+.side{width:360px;height:800px;background:#2a2e44;border-radius:17px}
+.crop{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.hd{height:40px;display:flex;align-items:center;justify-content:space-between;flex:none}
+.hd>span:nth-child(2){font:400 13px Rubik,sans-serif;color:#cad3f5}
+.ib{width:40px;height:40px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ib>.ms{font-size:24px;color:#cad3f5}
+.ib.on{background:#424f72}
+.ib.on>.ms{color:#cad3f5}
+.ib.off>.ms{color:#cad3f5;opacity:.38}
+.cv{flex:none;border-radius:17px;background:radial-gradient(14% 14% at 70% 30%,#eed49f 97%,transparent 100%),linear-gradient(#8aadf4 0,#7f9fe0 58%,#8bd5ca 58%,#8bd5ca 63%,#5b6f9e 63%)}
+.cv.s{border-radius:12px}
+.cv.xs{border-radius:8px}
+.tt{display:flex;align-items:center;gap:8px;flex:none}
+.tt>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tt>span>b{font:500 17px Rubik,sans-serif}
+.tt>span>i{font:400 13px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.tt.sm>span>b{font-size:15px}
+.tt>.ms{font-size:22px;color:#eed49f;width:40px;text-align:center}
+.sk{display:flex;flex-direction:column;gap:6px;flex:none}
+.sk>.tr{height:6px;border-radius:1000px;background:#494d64;position:relative}
+.sk>.tr>b{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:1000px;background:#8aadf4}
+.sk>.tm{display:flex;justify-content:space-between;font:400 11px Rubik,sans-serif;color:#cad3f5}
+.ct{display:flex;justify-content:center;align-items:center;gap:8px;height:48px;flex:none}
+.ct>.gl{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ct>.gl>.ms{font-size:24px;color:#cad3f5}
+.ct>.cb{width:40px;height:40px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.ct>.cb>.ms{font-size:22px;color:#cad3f5}
+.ct>.pp{width:60px;height:48px;border-radius:1000px;background:#8aadf4;display:flex;align-items:center;justify-content:center}
+.ct>.pp>.ms{font-size:26px;color:#181926}
+.vol{display:flex;align-items:center;gap:8px;padding:0 16px;flex:none}
+.vol>.ms{font-size:20px;color:#cad3f5}
+.vol>i{flex:1;height:6px;border-radius:1000px;background:linear-gradient(90deg,#8aadf4 64%,#494d64 64%)}
+.ft{margin-top:auto;height:60px;border-radius:17px;background:#363a4f;display:flex;align-items:center;gap:12px;padding:0 12px;flex:none}
+.ft>span{flex:1;display:flex;flex-direction:column;gap:2px}
+.ft>span>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.ft>span>b{font:500 13px Rubik,sans-serif}
+.ft>em{font:500 13px Rubik,sans-serif;font-style:normal;color:#8aadf4;background:#424f72;height:32px;border-radius:1000px;padding:0 12px;display:flex;align-items:center;gap:6px}
+.ft>em>.ms{font-size:18px;color:#8aadf4}
+/* lyrics lines: past outline (dim), current primary, upcoming onSurface */
+.ly{position:relative;display:flex;flex-direction:column;gap:12px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent)}
+.ly>p{margin:0;font:500 24px/1.3 Rubik,sans-serif;color:#cad3f5}
+.ly>p.pa{color:#6e738d}
+.ly>p.cu{color:#8aadf4}
+.ly.m>p{font-size:17px}
+.ly.m{gap:10px}
+.ly.pl>p{font:400 15px/1.5 Rubik,sans-serif;color:#cad3f5}
+.ly.pl{gap:0;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.ly.pl>p.gap{height:14px}
+/* LY1: the cover turned into lyrics */
+.flip{width:528px;height:496px;flex:none;border-radius:17px;background:#363a4f;box-sizing:border-box;padding:12px 32px;display:flex;flex-direction:column}
+.flip>.ly{flex:1}
+/* NP2 tabs */
+.tabs{display:flex;gap:4px;height:32px;background:#1e2030;border-radius:1000px;padding:4px;flex:none}
+.tabs>span{flex:1;border-radius:1000px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px Rubik,sans-serif;color:#a5adcb}
+.tabs>span>.ms{font-size:16px}
+.tabs>span.on{background:#8aadf4;color:#181926}
+.tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:#363a4f;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.tag>.ms{font-size:13px;color:#a5adcb}
+/* "No lyrics" */
+.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.none>.ms{font-size:32px;color:#6e738d}
+.none>b{font:500 15px Rubik,sans-serif;color:#cad3f5}
+.none>span:not(.ms){font:400 12px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:300px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:1000px;background:#363a4f;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.btn>.ms{font-size:18px}
+.tip{position:absolute;background:#494d64;color:#cad3f5;font:400 12px Rubik,sans-serif;border-radius:6px;padding:6px 10px;white-space:nowrap}
+/* LY2 full lyrics view: a surface-role wash, no cover colours */
+.full{background:linear-gradient(180deg,#363a4f 0,#24273a 38%,#1e2030 100%)}
+.mini{display:flex;align-items:center;gap:12px;flex:none}
+.mini>span:not(.ms){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mini>span>b{font:500 15px Rubik,sans-serif}
+.mini>span>i{font:400 13px Rubik,sans-serif;font-style:normal;color:#8aadf4}
+.mini>.ms{font-size:22px;color:#eed49f;width:40px;text-align:center}
+/* LY3 karaoke strip */
+.kar{flex:none;border-radius:17px;background:#363a4f;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-sizing:border-box;height:100px;justify-content:center}
+.kar>span{font:400 13px Rubik,sans-serif;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kar>b{font:500 17px Rubik,sans-serif;color:#8aadf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kar>em{font:400 13px Rubik,sans-serif;font-style:normal;color:#cad3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kar.nl>span{color:#a5adcb}
+.qh{display:flex;align-items:center;gap:8px;font:500 12px Rubik,sans-serif;color:#a5adcb;flex:none}
+.qh>small{font:400 11px Rubik,sans-serif;color:#6e738d}
+.qr{display:flex;align-items:center;gap:10px;height:48px;flex:none}
+.qr>.ms{font-size:18px;color:#6e738d}
+.qr>span:not(.ms){flex:1;display:flex;flex-direction:column;gap:1px}
+.qr>span>b{font:400 13px Rubik,sans-serif}
+.qr>span>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.qr>small{font:400 11px Rubik,sans-serif;color:#a5adcb;padding-right:8px}
+/* media widget dock section (068/073), real size */
+.dock{position:relative;width:384px;box-sizing:border-box;padding:12px;background:#1e2030;border-radius:25px 0 0 25px;font-family:Rubik,sans-serif;color:#cad3f5}
+.dock::after{content:"";position:absolute;right:-2px;top:-16px;bottom:-16px;border-right:2px dashed #494d64}
+.sec{width:360px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px}
+.mh{display:flex;gap:16px;align-items:center}
+.mh>.cv{width:76px;height:76px;border-radius:12px}
+.mh .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mh .tx>b{font:500 15px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .tx>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.mh .tx>em{font:400 12px Rubik,sans-serif;font-style:normal;color:#6e738d;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.mh .tx>em>.ms{font-size:16px;color:#6e738d}
+.mh .tx>em.lyr{color:#8aadf4;display:block;text-overflow:ellipsis}
+.mh .tx>em.lyr>.ms{color:#8aadf4;vertical-align:-3px;margin-right:4px}
+.mh>.ms{font-size:22px;color:#eed49f}
+.sec .ct{height:40px}
+.sec .ct>.pp{width:52px;height:40px}
+.sec .ct>.pp>.ms{font-size:24px}
+.un{height:48px;border-radius:12px;background:#363a4f;display:flex;align-items:center;padding:0 12px;gap:8px;box-sizing:border-box}
+.un>span:not(.ms){flex:1;display:flex;flex-direction:column;gap:2px}
+.un>span>i{font:400 11px Rubik,sans-serif;font-style:normal;color:#a5adcb}
+.un>span>b{font:400 13px Rubik,sans-serif}
+.un>.ms{font-size:20px;color:#cad3f5}
+.yn{display:flex;gap:40px;align-items:flex-start}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif" id="board">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Music lyrics: LY1 to LY3</h1>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#a5adcb">076: where the own player shows lyrics. Real size, filled style, Look.qml scale: NP1 is the narrow music window (560 × 880, drawer/dock/widget), NP2 the wide window's right column (360 wide). Synced lyrics at 1:49: <b style="color:#8aadf4;font-weight:500">the current line in primary</b>, past lines dim (outline), upcoming normal (onSurface); the view follows, holding the current line about a third from the top (scroll away and a "Back to current" pill appears; a click on a line seeks there). Invented lyrics.</p>
+</div>
+<div class="decide"><b>What to decide</b>
+<span>1. Which look: <b style="font-weight:500">LY1</b> the cover turns into lyrics (recommended), <b style="font-weight:500">LY2</b> a full lyrics view, <b style="font-weight:500">LY3</b> a three-line karaoke strip, always on. The others stay as <code>[music.lyrics] look</code> options.</span>
+<span>2. The media widget: also show the current line there for the own player? Yes or no (the strip at the bottom; yes recommended).</span>
+</div>
+<div class="desk">
+
+<!-- LY1 -->
+<div class="var">
+<div class="vtxt">
+<p class="lab"><b>LY1 · The cover turns into lyrics</b><span class="rec"><span class="ms">thumb_up</span>recommended</span></p>
+<p class="vnote">NP1: a <b>lyrics</b> button in the header (top right, empty today) flips the big cover into a lyrics card of the same size; title, seek, controls and up next stay where they are. Remembered: the next track opens on lyrics again. NP2: the right column's "Up next" heading becomes two tabs, <b>Up next | Lyrics</b> (the column's queue today has no tabs). Lines are 24 Medium, a new Look role between headline 17 and display 40.</p>
+<p class="flaw"><b>Flaws:</b> in NP2 the lyrics get only the room under the cover (about 8 lines; the cover could shrink while the tab is open). A new type size on the scale. Nothing to see at a glance unless you open it.</p>
+</div>
+<div class="row">
+<div class="st"><p class="cap">(a) NP1, synced <i>· lyrics button on</i></p>
+<div class="win np1">
+<div class="hd"><span class="ib"><span class="ms">expand_more</span></span><span>Playing from Glass Harbour</span><span class="ib on"><span class="ms">lyrics</span></span></div>
+<div class="flip"><div class="ly">
+<p class="pa">And watched the water learn their names</p>
+<p class="pa">The tide came in without a sound</p>
+<p class="pa">It took the light but not the flames</p>
+<p class="cu">Hold the rope, the boat is drifting</p>
+<p>Every harbour knows the way</p>
+<p>Low and slow, the shallows shifting</p>
+<p>Carry what the night won't say</p>
+<p>We were young and salt-eyed, singing</p>
+<p>Counting buoys like falling stars</p>
+</div></div>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="ft"><i class="cv xs" style="width:40px;height:40px"></i><span><i>Up next</i><b>Salt on the Wires</b></span><em><span class="ms">queue_music</span>Queue · 8</em></div>
+</div></div>
+<div class="st"><p class="cap">(b) NP2 column, plain lyrics <i>· Lyrics tab</i></p>
+<div class="win side">
+<i class="cv" style="width:328px;height:328px"></i>
+<div class="tt sm"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct" style="height:40px"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp" style="width:52px;height:40px"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="tabs"><span><span class="ms">queue_music</span>Up next · 8</span><span class="on"><span class="ms">lyrics</span>Lyrics</span></div>
+<span class="tag" style="align-self:flex-start"><span class="ms">notes</span>Not synced</span>
+<div class="ly pl" style="flex:1">
+<p>We hung our lanterns on the pier</p>
+<p>And watched the water learn their names</p>
+<p>The tide came in without a sound</p>
+<p>It took the light but not the flames</p>
+<p class="gap"></p>
+<p>Hold the rope, the boat is drifting</p>
+<p>Every harbour knows the way</p>
+<p>Low and slow, the shallows shifting</p>
+</div>
+</div></div>
+<div class="stack">
+<div class="st"><p class="cap">(c) NP1 header, no lyrics <i>· button dimmed, hover</i></p>
+<div class="win" style="width:312px;height:112px;padding:16px 16px 0 16px">
+<div class="hd"><span class="ib"><span class="ms">expand_more</span></span><span>Playing from Glass…</span><span class="ib off"><span class="ms">lyrics</span></span></div>
+<span class="tip" style="right:12px;top:62px">No lyrics for this track</span>
+</div></div>
+<div class="st"><p class="cap">(d) NP2 Lyrics tab, no lyrics</p>
+<div class="win" style="width:312px;height:220px;background:#2a2e44;border-radius:17px">
+<div class="tabs"><span><span class="ms">queue_music</span>Up next · 8</span><span class="on"><span class="ms">lyrics</span>Lyrics</span></div>
+<div class="none" style="flex:1"><span class="ms o">lyrics</span><b>No lyrics</b><span>Add .lrc files next to the music, or turn on <code>online</code> (LRCLIB).</span></div>
+</div></div>
+<p class="vnote" style="width:312px">Clicking a line seeks; the wheel scrolls away from the current line, and the view comes back 4 s later or with the pill.</p>
+</div>
+</div>
+</div>
+
+<!-- LY2 -->
+<div class="var">
+<div class="vtxt">
+<p class="lab"><b>LY2 · A full lyrics view</b></p>
+<p class="vnote">The lyrics button (or a click on the cover) replaces the whole now playing: the cover shrinks to a 56 px row at the top, lyrics fill the window, seek and three controls sit at the bottom. The background is a wash of surface roles (surfaceContainerHigh fading into surfaceContainer), no cover colours (Theme roles only). In the wide window the lyrics take the library area on the left and NP2 stays in the column.</p>
+<p class="flaw"><b>Flaws:</b> one more screen to go in and out of (Esc goes back); the volume and up next are hidden while it's open; the "immersive" look of other players comes from cover colours, which we leave out, so it is calmer than Apple Music's.</p>
+</div>
+<div class="row">
+<div class="st"><p class="cap">(a) NP1 window, synced</p>
+<div class="win np1 full">
+<div class="hd"><span class="ib"><span class="ms">arrow_back</span></span><span>Lyrics</span><span class="ib on"><span class="ms">lyrics</span></span></div>
+<div class="mini"><i class="cv xs" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="ly" style="flex:1;padding:0 16px">
+<p class="pa">We hung our lanterns on the pier</p>
+<p class="pa">And watched the water learn their names</p>
+<p class="pa">The tide came in without a sound</p>
+<p class="pa">It took the light but not the flames</p>
+<p class="cu">Hold the rope, the boat is drifting</p>
+<p>Every harbour knows the way</p>
+<p>Low and slow, the shallows shifting</p>
+<p>Carry what the night won't say</p>
+<p>We were young and salt-eyed, singing</p>
+<p>Counting buoys like falling stars</p>
+<p>Half the town was still believing</p>
+<p>All the sea was ever ours</p>
+</div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span></div>
+</div></div>
+<div class="stack">
+<div class="st"><p class="cap">(b) plain lyrics <i>· top of the window</i></p>
+<div class="win full crop" style="width:560px;height:440px">
+<div class="hd"><span class="ib"><span class="ms">arrow_back</span></span><span>Lyrics</span><span class="ib on"><span class="ms">lyrics</span></span></div>
+<div class="mini"><i class="cv xs" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<span class="tag" style="align-self:flex-start;margin-left:16px"><span class="ms">notes</span>Not synced</span>
+<div class="ly m" style="flex:1;padding:0 16px;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)">
+<p>We hung our lanterns on the pier</p>
+<p>And watched the water learn their names</p>
+<p>The tide came in without a sound</p>
+<p>It took the light but not the flames</p>
+<p style="height:6px"></p>
+<p>Hold the rope, the boat is drifting</p>
+<p>Every harbour knows the way</p>
+</div>
+</div></div>
+<div class="st"><p class="cap">(c) no lyrics <i>· top of the window</i></p>
+<div class="win full crop" style="width:560px;height:390px">
+<div class="hd"><span class="ib"><span class="ms">arrow_back</span></span><span>Lyrics</span><span class="ib on"><span class="ms">lyrics</span></span></div>
+<div class="mini"><i class="cv xs" style="width:56px;height:56px"></i><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="none" style="flex:1"><span class="ms o">lyrics</span><b>No lyrics for this track</b><span>Add .lrc files next to the music, or turn on <code>online</code> (LRCLIB).</span><span class="btn"><span class="ms">arrow_back</span>Back to the cover</span></div>
+</div></div>
+</div>
+</div>
+</div>
+
+<!-- LY3 -->
+<div class="var">
+<div class="vtxt">
+<p class="lab"><b>LY3 · Karaoke strip, always on</b></p>
+<p class="vnote">Three lines under the controls in both NP1 and NP2: the previous one dim, the current one in primary (17 Medium), the next one normal; the lines slide up as the song goes. Always visible, no button; the NP1 cover gives up 100 px for it. A click on the strip opens the full text in a sheet.</p>
+<p class="flaw"><b>Flaws:</b> plain lyrics can't follow the song, so the strip only offers the sheet; with "No lyrics" the strip either stays as an empty line (steady height, shown) or folds away (the window jumps); a long line is cut with "…".</p>
+</div>
+<div class="row">
+<div class="st"><p class="cap">(a) NP1, synced</p>
+<div class="win np1">
+<div class="hd"><span class="ib"><span class="ms">expand_more</span></span><span>Playing from Glass Harbour</span><span class="ib"></span></div>
+<i class="cv" style="width:396px;height:396px;align-self:center"></i>
+<div class="tt"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="kar"><span>It took the light but not the flames</span><b>Hold the rope, the boat is drifting</b><em>Every harbour knows the way</em></div>
+<div class="vol"><span class="ms">volume_down</span><i></i><span class="ms">volume_up</span></div>
+<div class="ft"><i class="cv xs" style="width:40px;height:40px"></i><span><i>Up next</i><b>Salt on the Wires</b></span><em><span class="ms">queue_music</span>Queue · 8</em></div>
+</div></div>
+<div class="st"><p class="cap">(b) NP2 column, synced</p>
+<div class="win side">
+<i class="cv" style="width:328px;height:328px"></i>
+<div class="tt sm"><span><b>Lanterns in the Shallows</b><i>Low Tide Choir · Glass Harbour</i></span><span class="ms o">star</span></div>
+<div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div>
+<div class="ct" style="height:40px"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp" style="width:52px;height:40px"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms">repeat</span></span></div>
+<div class="kar"><span>It took the light but not the flames</span><b>Hold the rope, the boat is drifting</b><em>Every harbour knows the way</em></div>
+<div class="qh">UP NEXT<small>8 tracks</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv xs" style="width:40px;height:40px"></i><span><b>Salt on the Wires</b><i>Low Tide Choir</i></span><small>3:21</small></div>
+<div class="qr"><span class="ms">drag_indicator</span><i class="cv xs" style="width:40px;height:40px"></i><span><b>Ferryman's Waltz</b><i>Low Tide Choir</i></span><small>5:02</small></div>
+</div></div>
+<div class="stack">
+<div class="st"><p class="cap">(c) plain lyrics <i>· strip only</i></p>
+<div class="win" style="width:312px;padding:12px"><div class="kar nl"><span>Lyrics aren't synced for this track</span><span class="btn" style="margin-top:6px"><span class="ms">notes</span>Show lyrics</span></div></div></div>
+<div class="st"><p class="cap">(d) no lyrics <i>· strip only, steady height</i></p>
+<div class="win" style="width:312px;padding:12px"><div class="kar nl"><span style="color:#6e738d"><span class="ms o" style="font-size:16px;vertical-align:-3px">lyrics</span> No lyrics</span></div></div></div>
+</div>
+</div>
+</div>
+
+<!-- media widget yes/no -->
+<div class="var">
+<div class="vtxt">
+<p class="lab"><b>Also in the media widget?</b> <span style="color:#6e738d">(question 2, separate from the look)</span><span class="rec"><span class="ms">thumb_up</span>yes recommended</span></p>
+<p class="vnote">For the own player only, while a <b>synced</b> line is playing: the current line takes the player line's place under the artist (no extra height, steady height kept). Between lines and with plain or no lyrics the player line ("Spectra") shows as today. Hidden while sharing. Would be <code>[media.widget] lyrics = true</code>.</p>
+<p class="flaw"><b>Flaws:</b> the line changes every few seconds in the corner of your eye; at 12 px a long line is cut.</p>
+</div>
+<div class="yn">
+<div class="st"><p class="cap">Yes: the current line</p>
+<div class="dock"><div class="sec"><div class="mh"><i class="cv"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em class="lyr"><span class="ms o">lyrics</span>Hold the rope, the boat is drifting</em></div><span class="ms o">star</span></div><div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+<div class="st"><p class="cap">No: as today</p>
+<div class="dock"><div class="sec"><div class="mh"><i class="cv"></i><div class="tx"><b>Lanterns in the Shallows</b><span>Low Tide Choir</span><em><span class="ms o">headphones</span>Spectra</em></div><span class="ms o">star</span></div><div class="sk"><span class="tr"><b></b></span><span class="tm"><span>1:49</span><span>4:47</span></span></div><div class="ct"><span class="gl"><span class="ms">shuffle</span></span><span class="cb"><span class="ms">skip_previous</span></span><span class="pp"><span class="ms">pause</span></span><span class="cb"><span class="ms">skip_next</span></span><span class="gl"><span class="ms o">library_music</span></span></div><div class="un"><span><i>Up next</i><b>Salt on the Wires</b></span><span class="ms">chevron_right</span></div></div></div></div>
+</div>
+</div>
+
+</div>
+<p class="verdict"><b>Recommendation: LY1, and yes for the widget.</b> LY1 adds no new screen and no new space: lyrics live where the cover is (narrow) or beside the queue (wide), one button or tab away, and the controls never move. LY3 is the "always there" choice but costs cover size and is useless with plain lyrics; LY2 is the most immersive but hides volume and queue. The others stay as <code>[music.lyrics] look = "cover" | "full" | "strip"</code>.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4060}}'>
+class Component extends DCLogic {
+renderVals() {
+// The readable spec: every variant with its title and note (the board above is static).
+const variants = [
+  { id: 'LY1', title: 'The cover turns into lyrics', recommended: true, note: 'NP1: a lyrics button in the header flips the big cover into a lyrics card (24 Medium lines, current in primary, past dim, follows). NP2: the column gets Up next | Lyrics tabs. Trade-off: NP2 has about 8 lines of room; a new type size.' },
+  { id: 'LY2', title: 'A full lyrics view', note: 'Lyrics replace the whole now playing: cover as a 56 px row on top, lyrics fill, seek and three controls at the bottom; a surface-role wash. Wide: takes the library area. Trade-off: hides volume and queue; one more screen.' },
+  { id: 'LY3', title: 'Karaoke strip, always on', note: 'Previous, current and next line in a 100 px card under the controls, NP1 and NP2. Trade-off: smaller cover; plain lyrics only offer a sheet; long lines cut.' },
+  { id: 'MW', title: 'Media widget line (yes/no)', note: 'Own player, synced only: the current line replaces the player line under the artist; no extra height.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspaces with window icons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 520px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- W4i dots + symbols -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 84px"><span style="font-size: 15px; font-weight: 500">W4i · Dots + symbols</span><span style="font-size: 12px; color: #c6c5d1">W4, but a workspace with windows shows their symbols. Active pill grows around its symbols. Empty: ring.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; width: 32px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; width: 26px; border-radius: 1000px; background: #bac3ff; color: #232c60"><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="2"><span class="ms" style="font-size: 16px; font-variation-settings: 'FILL' 1">{{i.sym}}</span></sc-for></div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; color: #c6c5d1"><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="1"><span class="ms" style="font-size: 16px">{{i.sym}}</span></sc-for></div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><span style="width: 8px; height: 8px; border-radius: 1000px; border: 1.5px solid #6f6f78; box-sizing: border-box"></span></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W4j dots + real app icons -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 84px"><span style="font-size: 15px; font-weight: 500">W4j · Dots + app icons</span><span style="font-size: 12px; color: #c6c5d1">Same, but the apps' own colourful icons from your icon theme (Papirus) instead of symbols.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; width: 32px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0; width: 26px; border-radius: 1000px; background: #42455c; box-shadow: 0 0 0 2px #bac3ff"><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="2"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{i.col}}; color: #1e2030; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 13px; font-variation-settings: 'FILL' 1">{{i.sym}}</span></span></sc-for></div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 5px"><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="1"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{i.col}}; color: #1e2030; display: flex; align-items: center; justify-content: center; opacity: 0.85"><span class="ms" style="font-size: 13px; font-variation-settings: 'FILL' 1">{{i.sym}}</span></span></sc-for></div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><span style="width: 8px; height: 8px; border-radius: 1000px; border: 1.5px solid #6f6f78; box-sizing: border-box"></span></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W4k dots, one icon + count -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 84px"><span style="font-size: 15px; font-weight: 500">W4k · One icon + count</span><span style="font-size: 12px; color: #c6c5d1">Keeps the bar short: the main window's symbol, a small number when there are more.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; width: 32px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="position: relative; width: 26px; height: 34px; border-radius: 1000px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 16px; font-variation-settings: 'FILL' 1">{{w.first}}</span><sc-if value="{{w.more}}" hint-placeholder-val="{{false}}"><span style="position: absolute; right: -5px; top: -4px; min-width: 14px; height: 14px; border-radius: 1000px; background: #f1b3e5; color: #4c1f48; font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{w.extra}}</span></sc-if></div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="position: relative; color: #c6c5d1"><span class="ms" style="font-size: 16px">{{w.first}}</span><sc-if value="{{w.more}}" hint-placeholder-val="{{false}}"><span style="position: absolute; right: -8px; top: -4px; font-size: 9px; color: #c6c5d1">{{w.extra}}</span></sc-if></div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><span style="width: 8px; height: 8px; border-radius: 1000px; border: 1.5px solid #6f6f78; box-sizing: border-box"></span></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W4l dots bar + icons popout on active only -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 84px"><span style="font-size: 15px; font-weight: 500">W4l · Icons only when active</span><span style="font-size: 12px; color: #c6c5d1">Plain W4 dots; only the active workspace opens up to show its symbols.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; width: 32px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; width: 26px; border-radius: 1000px; background: #bac3ff; color: #232c60"><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="2"><span class="ms" style="font-size: 16px; font-variation-settings: 'FILL' 1">{{i.sym}}</span></sc-for></div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><span style="width: 8px; height: 8px; border-radius: 1000px; background: #c6c5d1"></span></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><span style="width: 8px; height: 8px; border-radius: 1000px; border: 1.5px solid #6f6f78; box-sizing: border-box"></span></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W1i growing pill with icons -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 84px"><span style="font-size: 15px; font-weight: 500">W1i · Growing pill + icons</span><span style="font-size: 12px; color: #c6c5d1">W1's numbers stay; symbols sit under each number that has windows.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; width: 34px; border-radius: 1000px; background: #2a2a2e">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 0; width: 26px; border-radius: 1000px; background: #bac3ff; color: #232c60"><span style="font-size: 13px; font-weight: 600">{{w.n}}</span><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="2"><span class="ms" style="font-size: 15px; font-variation-settings: 'FILL' 1">{{i.sym}}</span></sc-for></div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; color: #c6c5d1"><span style="font-size: 13px; color: #e4e1e7">{{w.n}}</span><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="1"><span class="ms" style="font-size: 15px">{{i.sym}}</span></sc-for></div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><div style="width: 26px; height: 24px; color: #6f6f78; font-size: 13px; display: flex; align-items: center; justify-content: center">{{w.n}}</div></sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- W3i edge marker with icons -->
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 17px; background: #1b1b1f">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 84px"><span style="font-size: 15px; font-weight: 500">W3i · Edge marker + icons</span><span style="font-size: 12px; color: #c6c5d1">Symbols instead of numbers; the edge bar marks the active one, a dash an empty one.</span></div>
+    <div style="align-self: center; display: flex; flex-direction: column; width: 40px; background: #0e0e12; border-radius: 8px; padding: 4px 0">
+      <sc-for list="{{ws}}" as="w" hint-placeholder-count="6">
+        <sc-if value="{{w.active}}" hint-placeholder-val="{{false}}"><div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; color: #bac3ff"><span style="position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: #bac3ff"></span><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="2"><span class="ms" style="font-size: 16px; font-variation-settings: 'FILL' 1">{{i.sym}}</span></sc-for></div></sc-if>
+        <sc-if value="{{w.used}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; color: #c6c5d1"><sc-for list="{{w.icons}}" as="i" hint-placeholder-count="1"><span class="ms" style="font-size: 16px">{{i.sym}}</span></sc-for></div></sc-if>
+        <sc-if value="{{w.empty}}" hint-placeholder-val="{{true}}"><div style="height: 22px; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 2px; border-radius: 2px; background: #46464f"></span></div></sc-if>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const apps = {
+      term: { sym: 'terminal', col: '#a6da95' },
+      web: { sym: 'language', col: '#f5a97f' },
+      chat: { sym: 'forum', col: '#8aadf4' },
+      code: { sym: 'code', col: '#c6a0f6' },
+      music: { sym: 'music_note', col: '#ed8796' },
+      game: { sym: 'sports_esports', col: '#8bd5ca' },
+    };
+    const layout = [['term', 'web'], ['web', 'chat', 'code'], [], ['music'], [], ['game']];
+    const ws = layout.map((names, i) => {
+      const n = i + 1;
+      const icons = names.map((k) => apps[k]);
+      const active = n === 2;
+      return {
+        n,
+        icons,
+        first: icons[0] ? icons[0].sym : '',
+        more: icons.length > 1,
+        extra: '+' + (icons.length - 1),
+        active,
+        used: !active && icons.length > 0,
+        empty: !active && icons.length === 0,
+      };
+    });
+    return { ws };
+  }
+}
+</script>
+</body>
+</html>

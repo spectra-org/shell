@@ -1,0 +1,19 @@
+[package]
+name = "spectra-vault-client"
+version = "0.7.4"
+edition.workspace = true
+license.workspace = true
+
+# The daemon's side of the vault app (105): keeps the vault service running
+# while the vault is on, through its protocol only. Nothing of the vault
+# (items, account names, state) passes the daemon.
+[dependencies]
+anyhow = "1.0.104"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+spectra-core = { path = "../core" }
+spectra-servicekit = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0", default-features = false }
+spectra-vault-core = { git = "https://github.com/spectra-org/vault", tag = "v0.4.4" }
+
+[dev-dependencies]
+tempfile = "3.27.0"

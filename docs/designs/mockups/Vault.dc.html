@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vault: VL1 to VL2 launcher list, VU1 to VU2 unlock, VS1 SSH confirm</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 105. Made-up items and accounts only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047), real scale as LauncherModes: launcher 600 px content + 16 px padding,
+   rows 56 px (36 px icon), gap 4, field 48 px pill, drawer radius 25, fillets 17, joined to the bottom edge (tint look). */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.board{width:1440px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1240px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.var{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:0 28px;align-items:start}
+.vnote{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.vnote .id{display:flex;align-items:center;gap:8px}
+.vnote .id b{font:500 22px Rubik,sans-serif;color:#8aadf4}
+.vnote .id span{font:500 15px Rubik,sans-serif}
+.rec{font:500 11px Rubik,sans-serif;color:#181926;background:#a6da95;border-radius:1000px;padding:3px 8px;letter-spacing:.3px}
+.vnote p{margin:0;font:400 13px/1.55 Rubik,sans-serif;color:#a5adcb}
+.vnote p b{color:#cad3f5;font-weight:500}
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;min-height:200px;padding-top:40px;background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%)}
+.scene.top{align-items:flex-start;padding:0 0 40px}
+.scene .tag{position:absolute;left:14px;top:12px;font:500 12px Rubik,sans-serif;color:#a5adcb;background:rgba(24,25,38,.6);padding:4px 10px;border-radius:1000px}
+.drawer{position:relative;background:#1e2030;border-radius:25px 25px 0 0;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;width:632px}
+.drawer.wide{width:900px}
+.drawer::before,.drawer::after{content:"";position:absolute;bottom:0;width:17px;height:17px}
+.drawer::before{left:-17px;background:radial-gradient(circle at 0 0,transparent 17px,#1e2030 17.5px)}
+.drawer::after{right:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,#1e2030 17.5px)}
+.row{position:relative;height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 12px;flex:none}
+.row.sel{background:rgba(202,211,245,.08)}
+.row .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:#363a4f}
+.row .ic .ms{font-size:22px;color:#8aadf4}
+.row .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.row .tx .n{font-size:15px;font-weight:500}
+.row .tx .d{font-size:12px;color:#6e738d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct{font:500 11px Rubik,sans-serif;border-radius:1000px;padding:3px 8px;background:#363a4f;color:#a5adcb;flex:none}
+.acct.w{background:#3b4261;color:#c6a0f6}
+.kbd{font:500 11px Rubik,sans-serif;color:#a5adcb;border:1px solid #494d64;border-radius:6px;padding:2px 6px;flex:none}
+.sect{font:500 12px Rubik,sans-serif;color:#a5adcb;padding:8px 12px 2px;letter-spacing:.3px;text-transform:uppercase}
+.field{margin-top:8px;height:48px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;gap:12px;padding:0 16px;flex:none}
+.field .ms{font-size:20px;color:#a5adcb}
+.field .q{font-size:15px;flex:1}
+.field .q .ph{color:#6e738d}
+.field .q .pre{color:#8aadf4;font-weight:500}
+.caret{display:inline-block;width:2px;height:18px;background:#8aadf4;vertical-align:-3px;margin-left:1px}
+.hints{display:flex;gap:14px;padding:6px 12px 0;font:400 12px Rubik,sans-serif;color:#6e738d;flex-wrap:wrap}
+.hints span{display:flex;gap:6px;align-items:center}
+.totp{font:500 15px Rubik,sans-serif;letter-spacing:2px;color:#a6da95;flex:none}
+.pie{width:16px;height:16px;border-radius:50%;background:conic-gradient(#a6da95 0 62%,#363a4f 62%);flex:none}
+.split{display:flex;gap:12px}
+.split .list{flex:1;display:flex;flex-direction:column;gap:4px}
+.detail{width:300px;flex:none;background:#24273a;border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.detail h3{margin:0;font:500 17px Rubik,sans-serif}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv .k{font:500 11px Rubik,sans-serif;color:#6e738d;text-transform:uppercase;letter-spacing:.3px}
+.kv .v{font:400 14px Rubik,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:36px;border-radius:1000px;padding:0 14px;display:flex;align-items:center;gap:6px;font:500 13px Rubik,sans-serif;background:#363a4f;color:#cad3f5}
+.btn.p{background:#8aadf4;color:#181926}
+.btn .ms{font-size:18px}
+.card{background:#1e2030;border-radius:25px;padding:24px;width:420px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.card h2{margin:0;font:500 18px Rubik,sans-serif}
+.card p{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.lockic{width:48px;height:48px;border-radius:16px;background:#3b4261;display:flex;align-items:center;justify-content:center}
+.lockic .ms{font-size:28px;color:#8aadf4}
+.dim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.toast{margin-top:16px;background:#1e2030;border-radius:25px;padding:16px 18px;width:480px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.toast .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.toast .tx b{font:500 15px Rubik,sans-serif}
+.toast .tx span{font:400 13px/1.45 Rubik,sans-serif;color:#a5adcb}
+.mono{font-family:ui-monospace,monospace;font-size:12px;color:#a5adcb}
+.foot{padding:20px 28px 0;font:400 12px/1.5 Rubik,sans-serif;color:#6e738d;border-top:1px solid #494d64;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Vault in the launcher (105)</h1>
+    <p>You (2026-11-23): "yes, build it". A launcher mode for the Bitwarden-compatible vault: <b>"*"</b> (or <b>&gt;vault </b>) switches to it. Items for the window you came from come first (its class against the items' <b>app://class</b> URIs and names; only the class is used). Rows never show passwords; the service copies or types them itself. Two accounts here: <b>Personal</b> and <b>Work</b> (made up).</p>
+  </div>
+  <div class="decide"><b>Pick one per question (recommendations built as defaults, the others stay options):</b>
+    <span><b>Q1 list:</b> VL1 rows with action hints (recommended) · VL2 rows + a detail pane. <b>Q2 unlock:</b> VU1 the launcher field becomes the password field (recommended) · VU2 an unlock card in the middle. <b>Q3 SSH:</b> VS1 a confirm card at the top (one variant).</span></div>
+
+  <div class="qh"><b>Q1</b><span>The vault list. Enter copies the password (cleared after 30 s), Shift+Enter the username, Ctrl+Enter the TOTP code, Alt+Enter types (only with <b>[vault.type] enable = true</b>), Ctrl+O shows the item.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VL1</b><span>Rows with hints</span><span class="rec">RECOMMENDED</span></div>
+      <p>The launcher as it is; a section "For Firefox" on top when the window you came from matches. Each row: name, <b>username · domain</b> (hidden while sharing), the account chip, and the live TOTP code with its timer when the item has one. A hint line under the list. Smallest change to the launcher you know.</p></div>
+    <div class="scene"><span class="tag">came from: firefox · bottom drawer, tint</span>
+      <div class="drawer">
+        <div class="sect">For firefox</div>
+        <div class="row sel"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Forge</span><span class="d">alice · forge.test.local</span></div><span class="totp">482 913</span><span class="pie"></span><span class="acct">Personal</span></div>
+        <div class="sect">All items</div>
+        <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Mail</span><span class="d">alice@test.local · mail.test.local</span></div><span class="acct">Personal</span></div>
+        <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Tracker</span><span class="d">a.smith · tracker.corp.test</span></div><span class="totp">071 554</span><span class="pie"></span><span class="acct w">Work</span></div>
+        <div class="row"><div class="ic"><span class="ms">terminal</span></div><div class="tx"><span class="n">git signing key</span><span class="d">SSH key · ed25519</span></div><span class="acct">Personal</span></div>
+        <div class="row"><div class="ic"><span class="ms">sticky_note_2</span></div><div class="tx"><span class="n">Wi-Fi at home</span><span class="d">Secure note</span></div><span class="acct">Personal</span></div>
+        <div class="hints"><span><span class="kbd">Enter</span>password</span><span><span class="kbd">⇧ Enter</span>username</span><span><span class="kbd">Ctrl Enter</span>code</span><span><span class="kbd">Alt Enter</span>type</span><span><span class="kbd">Ctrl O</span>show</span></div>
+        <div class="field"><span class="ms">key</span><span class="q"><span class="pre">*</span>for<span class="caret"></span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VL2</b><span>Rows + detail pane</span></div>
+      <p>The launcher grows wider in vault mode; the selected item shows on the right with buttons (Copy password, username, code, Type, Reveal). More discoverable, but the launcher changes width between modes.</p></div>
+    <div class="scene"><span class="tag">came from: firefox</span>
+      <div class="drawer wide">
+        <div class="split">
+          <div class="list">
+            <div class="sect">For firefox</div>
+            <div class="row sel"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Forge</span><span class="d">alice · forge.test.local</span></div><span class="acct">Personal</span></div>
+            <div class="sect">All items</div>
+            <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Mail</span><span class="d">alice@test.local</span></div><span class="acct">Personal</span></div>
+            <div class="row"><div class="ic"><span class="ms">key</span></div><div class="tx"><span class="n">Tracker</span><span class="d">a.smith</span></div><span class="acct w">Work</span></div>
+          </div>
+          <div class="detail"><h3>Forge</h3>
+            <div class="kv"><span class="k">Username</span><span class="v">alice</span></div>
+            <div class="kv"><span class="k">Password</span><span class="v">••••••••••</span></div>
+            <div class="kv"><span class="k">Code</span><span class="v"><span class="totp">482 913</span><span class="pie"></span></span></div>
+            <div class="kv"><span class="k">Website</span><span class="v">forge.test.local</span></div>
+            <div class="btns"><span class="btn p"><span class="ms">content_copy</span>Password</span><span class="btn">Username</span><span class="btn">Code</span><span class="btn"><span class="ms">keyboard</span>Type</span></div>
+          </div>
+        </div>
+        <div class="field"><span class="ms">key</span><span class="q"><span class="pre">*</span>for<span class="caret"></span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qh"><b>Q2</b><span>Unlocking. Locked accounts show one row each ("Unlock Work"); the service unlocks with the master password, a PIN you set, or the keyring (option).</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VU1</b><span>The field turns into the password</span><span class="rec">RECOMMENDED</span></div>
+      <p>Enter on "Unlock Personal" (or typing in vault mode while all are locked) turns the launcher field into a masked field with the account's name; Enter unlocks, Esc goes back to the search. A wrong password shakes the field and says so. No new surface. The password passes through the shell process once (see 105 Flaws).</p></div>
+    <div class="scene"><span class="tag">vault mode, Personal locked</span>
+      <div class="drawer">
+        <div class="row"><div class="ic"><span class="ms">lock</span></div><div class="tx"><span class="n">Unlock Work</span><span class="d">a.smith@corp.test · locked</span></div><span class="acct w">Work</span></div>
+        <div class="row sel"><div class="ic"><span class="ms">lock_open</span></div><div class="tx"><span class="n">Unlock Personal</span><span class="d">alice@test.local · master password</span></div><span class="acct">Personal</span></div>
+        <div class="field"><span class="ms">password</span><span class="q"><span class="pre">Personal</span> ●●●●●●●●●<span class="caret"></span></span><span class="kbd">PIN: Tab</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VU2</b><span>An unlock card</span></div>
+      <p>A card over the desktop (dimmed behind), like a polkit prompt: account, field, "Use PIN", Unlock. Also used when something else asks (the SSH agent while locked). Clearer, but one more surface.</p></div>
+    <div class="scene" style="align-items:center;padding:40px 0"><div class="dim"></div><span class="tag">over the desktop</span>
+      <div class="card" style="position:relative">
+        <div class="lockic"><span class="ms">lock</span></div>
+        <h2>Unlock Personal</h2><p>alice@test.local · test.local</p>
+        <div class="field" style="margin:0"><span class="ms">password</span><span class="q"><span class="ph">Master password</span><span class="caret"></span></span></div>
+        <div class="btns" style="justify-content:flex-end"><span class="btn">Use PIN</span><span class="btn">Cancel</span><span class="btn p">Unlock</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qh"><b>Q3</b><span>The SSH agent (off by default) asks before a key signs. Only what the agent knows: the key, the asking program (its process name) and, when ssh sends it, the host key's fingerprint.</span></div>
+  <div class="var">
+    <div class="vnote"><div class="id"><b>VS1</b><span>Confirm card at the top</span><span class="rec">ONLY VARIANT</span></div>
+      <p>A card under the bar on the focused monitor; Enter allows once, Shift+Enter allows for 10 minutes ("remember"), Esc or 30 s deny. While the vault is locked the card first asks to unlock (VU1's field inside the card).</p></div>
+    <div class="scene top"><span class="tag" style="top:auto;bottom:12px">top of the focused monitor</span>
+      <div class="toast"><div class="lockic" style="width:40px;height:40px;border-radius:13px"><span class="ms" style="font-size:22px">terminal</span></div>
+        <div class="tx"><b>ssh wants "git signing key"</b><span>ED25519 · SHA256:x1Fq…9Lk · Personal</span><span class="mono">host key SHA256:4Zt…aQ0</span>
+          <div class="btns" style="margin-top:6px"><span class="btn">Deny</span><span class="btn">10 min</span><span class="btn p">Allow</span></div></div></div>
+    </div>
+  </div>
+  <div class="foot">Not drawn: accounts and login (2FA) come from the shared accounts kit (106); until it lands, <span class="mono">spectra-vault login</span> on the command line. Typing is off by default and checks the focused window again 300 ms before it types.</div>
+</div>
+</body>
+</html>

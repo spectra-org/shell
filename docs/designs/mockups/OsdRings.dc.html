@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OSD rings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 640px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; background: #1e2030; font-family: Rubik, sans-serif; color: #cad3f5">
+  <sc-for list="{{variants}}" as="v" hint-placeholder-count="4">
+    <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-height: 70px"><span style="font-size: 15px; font-weight: 500">{{v.title}}</span><span style="font-size: 12px; color: #a5adcb; line-height: 1.4">{{v.note}}</span></div>
+      <div aria-hidden="true" style="flex: 1; border-radius: 14px; background: linear-gradient(135deg, #363a4f, #24273a 60%, #3b3450); position: relative; overflow: hidden">
+        <!-- vertical, at the right edge -->
+        <div style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: {{v.gap}}; padding: {{v.pad}}; border-radius: {{v.rad}}; background: {{v.bg}}; box-shadow: {{v.shadow}}">
+          <sc-for list="{{v.items}}" as="i" hint-placeholder-count="3">
+            <sc-if value="{{v.rings}}" hint-placeholder-val="{{true}}">
+              <span style="position: relative; width: 56px; height: 56px; border-radius: 1000px; background: {{v.disc}}; box-shadow: {{v.discShadow}}; display: flex; align-items: center; justify-content: center">
+                <span style="position: absolute; inset: 4px; border-radius: 1000px; background: conic-gradient({{i.c}} {{i.deg}}, #494d64 0); -webkit-mask: radial-gradient(circle, transparent 20px, #000 20.5px); mask: radial-gradient(circle, transparent 20px, #000 20.5px)"></span>
+                <span class="ms" style="font-size: 22px; color: {{i.ic}}">{{i.n}}</span>
+              </span>
+            </sc-if>
+            <sc-if value="{{v.sliders}}" hint-placeholder-val="{{false}}">
+              <span style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+                <span style="position: relative; width: 24px; height: 176px; border-radius: 1000px; background: #494d64; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: {{i.pct}}; background: {{i.c}}; border-radius: 1000px"></span></span>
+                <span class="ms" style="font-size: 20px; color: {{i.ic}}">{{i.n}}</span>
+              </span>
+            </sc-if>
+          </sc-for>
+        </div>
+        <!-- horizontal, at the top -->
+        <div style="position: absolute; top: 16px; left: 16px; display: flex; flex-direction: row; gap: {{v.gap}}; padding: {{v.pad}}; border-radius: {{v.rad}}; background: {{v.bg}}; box-shadow: {{v.shadow}}">
+          <sc-for list="{{v.items}}" as="i" hint-placeholder-count="3">
+            <sc-if value="{{v.rings}}" hint-placeholder-val="{{true}}">
+              <span style="position: relative; width: 44px; height: 44px; border-radius: 1000px; background: {{v.disc}}; box-shadow: {{v.discShadow}}; display: flex; align-items: center; justify-content: center">
+                <span style="position: absolute; inset: 3px; border-radius: 1000px; background: conic-gradient({{i.c}} {{i.deg}}, #494d64 0); -webkit-mask: radial-gradient(circle, transparent 15px, #000 15.5px); mask: radial-gradient(circle, transparent 15px, #000 15.5px)"></span>
+                <span class="ms" style="font-size: 18px; color: {{i.ic}}">{{i.n}}</span>
+              </span>
+            </sc-if>
+            <sc-if value="{{v.sliders}}" hint-placeholder-val="{{false}}">
+              <span style="display: flex; flex-direction: row; align-items: center; gap: 8px">
+                <span class="ms" style="font-size: 20px; color: {{i.ic}}">{{i.n}}</span>
+                <span style="position: relative; width: 60px; height: 16px; border-radius: 1000px; background: #494d64; overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{i.pct}}; background: {{i.c}}; border-radius: 1000px"></span></span>
+              </span>
+            </sc-if>
+          </sc-for>
+        </div>
+        <span style="position: absolute; left: 16px; bottom: 12px; font-size: 11px; color: #a5adcb">top: horizontal · right edge: vertical</span>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [
+      { n: 'volume_up', c: '#8aadf4', ic: '#8aadf4', v: 0.54 },
+      { n: 'mic', c: '#c6a0f6', ic: '#c6a0f6', v: 0.80 },
+      { n: 'light_mode', c: '#b7bdf8', ic: '#b7bdf8', v: 0.70 },
+    ].map(i => ({ ...i, deg: (i.v * 360) + 'deg', pct: (i.v * 100) + '%' }));
+    const base = { items, rings: true, sliders: false, disc: 'transparent', discShadow: 'none', shadow: '0 6px 18px rgba(0,0,0,.4)' };
+    const variants = [
+      { ...base, title: 'OR1 · Rings on a card', note: 'O4: one ring per value, its symbol in the middle (like the bar audio ring). A rounded card (not a pill) behind them.',
+        gap: '8px', pad: '12px', rad: '24px', bg: '#2c2f45' },
+      { ...base, title: 'OR2 · Rings, each its own disc', note: 'No shared card: every ring sits on its own round disc with a soft shadow. Nothing oval at all.',
+        gap: '10px', pad: '0', rad: '0', bg: 'transparent', shadow: 'none', disc: '#2c2f45', discShadow: '0 4px 12px rgba(0,0,0,.4)' },
+      { ...base, title: 'OR3 · Bare rings', note: 'Just the rings and symbols on the desktop, no background. Quietest; can be hard to see on a busy wallpaper.',
+        gap: '10px', pad: '0', rad: '0', bg: 'transparent', shadow: 'none' },
+      { ...base, rings: false, sliders: true, title: 'O1 · Sliders on a card', note: 'Today’s sliders, but on a rounded card instead of the oval pill.',
+        gap: '8px', pad: '12px', rad: '24px', bg: '#2c2f45' },
+    ];
+    return { variants };
+  }
+}
+</script>
+</body>
+</html>

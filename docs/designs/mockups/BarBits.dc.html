@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bar clock, tray, volume</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 520px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 16px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- Clocks -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">C1 · Stacked</span><span style="font-size: 11px; color: #c6c5d1">Hours over minutes. Today's.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; font-size: 15px; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums"><span>18</span><span>33</span></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">C2 · In a chip</span><span style="font-size: 11px; color: #c6c5d1">Tinted pill around it, like A.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; padding: 8px 0; width: 34px; border-radius: 1000px; background: #42455c; color: #dfe1fc; font-size: 15px; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums"><span>18</span><span>33</span></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">C3 · With date</span><span style="font-size: 11px; color: #c6c5d1">Time, then weekday and day small under it.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-variant-numeric: tabular-nums"><div style="display: flex; flex-direction: column; align-items: center; font-size: 15px; font-weight: 500; line-height: 1.15"><span>18</span><span>33</span></div><span style="width: 14px; height: 1px; background: #46464f"></span><div style="display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #c6c5d1; line-height: 1.2"><span>Wed</span><span>18</span></div></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">C4 · Sideways</span><span style="font-size: 11px; color: #c6c5d1">Written along the bar, reads like 18:33.</span></div>
+    <div style="width: 30px; height: 64px; display: flex; align-items: center; justify-content: center"><span style="transform: rotate(-90deg); font-size: 15px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums">18:33</span></div>
+  </div>
+
+  <!-- Tray -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">Y1 · All icons</span><span style="font-size: 11px; color: #c6c5d1">Every tray app, real colours. Today's.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 9px"><sc-for list="{{tray}}" as="t" hint-placeholder-count="6"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{t.c}}; color: #1e2030; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 12px">{{t.i}}</span></span></sc-for></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">Y2 · Collapsed</span><span style="font-size: 11px; color: #c6c5d1">Pinned ones stay, the rest behind a "+4" that opens them.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 9px"><sc-for list="{{pinned}}" as="t" hint-placeholder-count="2"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{t.c}}; color: #1e2030; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 12px">{{t.i}}</span></span></sc-for><span style="width: 26px; height: 22px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1; font-size: 10px; display: flex; align-items: center; justify-content: center">+4</span></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">Y3 · Monochrome</span><span style="font-size: 11px; color: #c6c5d1">Icons in one colour (symbolic), grouped in a pill.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; width: 32px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1"><sc-for list="{{tray}}" as="t" hint-placeholder-count="6"><span class="ms" style="font-size: 17px">{{t.i}}</span></sc-for></div>
+  </div>
+
+  <!-- Volume -->
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">V1 · Icon + number</span><span style="font-size: 11px; color: #c6c5d1">Today's; scroll changes it.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #c6c5d1; font-variant-numeric: tabular-nums"><span class="ms f" style="font-size: 20px; color: #bac3ff">volume_up</span><span>54</span></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">V2 · Mini slider</span><span style="font-size: 11px; color: #c6c5d1">A short level bar in the bar, icon under it.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 6px; height: 54px; border-radius: 1000px; background: #353438; position: relative"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 54%; border-radius: 1000px; background: #bac3ff"></div></div><span class="ms" style="font-size: 18px; color: #c6c5d1">volume_up</span></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 10px; border-radius: 17px; background: #1b1b1f; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px; align-self: stretch"><span style="font-size: 14px; font-weight: 500">V3 · Ring</span><span style="font-size: 11px; color: #c6c5d1">Level as a ring around the icon; muted crosses it out.</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <div style="width: 32px; height: 32px; border-radius: 1000px; background: conic-gradient(#bac3ff 0 54%, #353438 54% 100%); display: flex; align-items: center; justify-content: center"><div style="width: 26px; height: 26px; border-radius: 1000px; background: #1b1b1f; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 15px; color: #bac3ff">volume_up</span></div></div>
+      <div style="width: 32px; height: 32px; border-radius: 1000px; background: #353438; display: flex; align-items: center; justify-content: center"><div style="width: 26px; height: 26px; border-radius: 1000px; background: #1b1b1f; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 15px; color: #ffb4ab">volume_off</span></div></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tray = [
+      { i: 'forum', c: '#8aadf4' },
+      { i: 'chat', c: '#7dc4e4' },
+      { i: 'sync', c: '#8bd5ca' },
+      { i: 'phone_iphone', c: '#a6da95' },
+      { i: 'shield', c: '#c6a0f6' },
+      { i: 'cloud_done', c: '#eed49f' },
+    ];
+    return { tray, pinned: tray.slice(0, 2) };
+  }
+}
+</script>
+</body>
+</html>

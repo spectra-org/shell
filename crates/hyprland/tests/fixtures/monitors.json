@@ -1,0 +1,5 @@
+[
+ {"id":1,"name":"DP-2","description":"AOC CQ27G4 0x0002","make":"AOC","model":"CQ27G4","serial":"0x0002","x":-2560,"y":0,"width":2560,"height":1440,"activeWorkspace":{"id":2,"name":"2"},"specialWorkspace":{"id":0,"name":""}},
+ {"id":0,"name":"DP-1","description":"AOC U34G2G4R3 0x0001","make":"AOC","model":"U34G2G4R3","serial":"0x0001","x":0,"y":0,"width":3440,"height":1440,"activeWorkspace":{"id":1,"name":"1"},"specialWorkspace":{"id":-98,"name":"special:magic"}},
+ {"id":2,"name":"DP-3","description":"AOC CQ27G4 0x0003","make":"AOC","model":"CQ27G4","serial":"0x0003","x":3440,"y":0,"width":2560,"height":1440,"activeWorkspace":{"id":3,"name":"3"},"specialWorkspace":{"id":0,"name":""}}
+]

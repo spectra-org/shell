@@ -1,0 +1,61 @@
+# The docs site's pictures of the weather widget (147): gallery `Page` or `Page--cell`.
+# The look is global state, so no picture per value yet: the docked widget at its default.
+showcase = "SceneDockClose--weather"
+
+# The widget's part: its picture, and its visual settings as chips that change
+# only "Your changes" (no picture per value yet).
+[[card]]
+part = "The widget"
+title = "The widget"
+icon = "partly_cloudy_day"
+[[card.shot]]
+label = "Docked"
+shot = "SceneDockClose--weather"
+caption = "The widget docked at the right edge (`place = \"dock\"`), in its default look."
+
+[[card]]
+part = "The widget"
+title = "Look"
+setting = "weather.widget.look"
+
+[[card]]
+part = "The widget"
+title = "Hours and days"
+setting = "weather.widget.hours"
+
+[[card]]
+part = "The widget"
+title = "Units"
+setting = "weather.units"
+
+[[card]]
+part = "The widget"
+title = "Place"
+setting = "weather.widget.place"
+
+[[card]]
+part = "The widget"
+title = "Corner"
+setting = "weather.widget.position"
+
+[[card]]
+part = "The widget"
+title = "Docked shape"
+setting = "weather.widget.dock"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Where and how often"
+settings = [
+  "weather.enable",
+  "weather.location",
+  "weather.name",
+  "weather.ip_lookup",
+  "weather.provider",
+  "weather.refresh_min",
+  "weather.modes",
+]
+
+[[group]]
+title = "The widget"
+settings = ["weather.widget"]

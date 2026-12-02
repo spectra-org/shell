@@ -1,0 +1,65 @@
+[package]
+name = "spectra"
+version = "0.7.4"
+edition.workspace = true
+license.workspace = true
+autotests = false
+
+[lib]
+name = "spectra"
+path = "src/lib.rs"
+
+# The integration tests link as one binary: tests/all.rs takes the
+# files in tests/ as modules; a new file needs a `mod` line there.
+[[test]]
+name = "all"
+path = "tests/all.rs"
+
+[[bin]]
+name = "spectra"
+path = "src/main.rs"
+
+[dependencies]
+async-signal = "0.2.14"
+anyhow = "1.0.104"
+clap = { version = "4", features = ["derive"] }
+spectra-audio = { path = "../audio" }
+spectra-bar = { path = "../bar" }
+spectra-brightness = { path = "../brightness" }
+spectra-calendar-client = { path = "../calendar-client" }
+spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.3.2" }
+spectra-music-client = { path = "../music-client" }
+spectra-music-core = { git = "https://github.com/spectra-org/music", tag = "v0.4.2" }
+spectra-home-client = { path = "../home-client" }
+spectra-home-core = { git = "https://github.com/spectra-org/home", tag = "v0.3.2" }
+spectra-vault-client = { path = "../vault-client" }
+spectra-vault-core = { git = "https://github.com/spectra-org/vault", tag = "v0.4.4" }
+spectra-theming-core = { git = "https://github.com/spectra-org/theming", tag = "v0.5.3" }
+spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-capture = { path = "../capture" }
+spectra-core = { path = "../core" }
+spectra-gaming = { path = "../gaming" }
+spectra-hyprland = { path = "../hyprland" }
+spectra-idle = { path = "../idle" }
+spectra-launcher = { path = "../launcher" }
+spectra-lock = { path = "../lock" }
+spectra-osd = { path = "../osd" }
+spectra-theme = { path = "../theme" }
+spectra-media = { path = "../media" }
+spectra-monitors = { path = "../monitors" }
+spectra-notifications = { path = "../notifications" }
+spectra-sharing = { path = "../sharing" }
+spectra-share-picker = { path = "../share-picker" }
+spectra-rules = { path = "../rules" }
+spectra-stats = { path = "../stats" }
+spectra-wallpaper = { path = "../wallpaper" }
+spectra-weather = { path = "../weather" }
+rustix = { version = "1", features = ["process", "termios"] }
+serde = { version = "1.0.229", features = ["derive"] }
+schemars = "1.2.3"
+serde_json = "1.0.154"
+toml = "1.1.8"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+spectra-lint = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }

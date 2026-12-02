@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PR1 as toggles and the wallpaper monitor switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+input{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+button{font-family:Rubik,sans-serif}
+</style>
+</helmet>
+<div style="width: 1440px; height: 640px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- Privacy toggles -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">PR1 · Chips that are switches</span><span style="font-size: 12px; color: #c6c5d1">Click a chip to block or allow. No panel: hover shows who is using it. Screen share is an indicator only.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <sc-for list="{{states}}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px; border-radius: 17px; background: #1b1b1f">
+          <span style="font-size: 13px; font-weight: 500; text-align: center">{{s.title}}</span>
+          <div style="width: 48px; height: 150px; background: #1f1f23; border-radius: 14px; display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 6px; box-shadow: 0 0 0 1px #2a2a2e">
+            <sc-for list="{{s.chips}}" as="c" hint-placeholder-count="2"><span style="width: 34px; height: 30px; border-radius: 1000px; background: {{c.bg}}; color: {{c.fg}}; box-shadow: {{c.ring}}; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 17px">{{c.i}}</span></span></sc-for>
+            <span style="width: 18px; height: 1px; background: #46464f; margin: 4px 0"></span>
+            <span style="width: 8px; height: 22px; border-radius: 1000px; background: #bac3ff"></span>
+          </div>
+          <span style="font-size: 11px; color: #c6c5d1; text-align: center; line-height: 1.4">{{s.note}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 1000px; background: #1f1f23; align-self: flex-start; box-shadow: 0 8px 24px rgba(0,0,0,0.4)"><span class="ms f" style="font-size: 16px; color: #ffdcbe">mic</span><span style="font-size: 12px">Vesktop, Firefox · click to block</span></div>
+    <span style="font-size: 11px; color: #90909a">Hover tooltip. Camera: shows who uses it; blocking it is an open question (see the chat).</span>
+  </div>
+
+  <!-- Wallpaper target -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">Wallpaper: search, live preview, which monitors</span><span style="font-size: 12px; color: #c6c5d1">In every picker design: a search field, the desktop previews live, and a switch for where it goes. Default: all monitors.</span></div>
+    <section aria-label="Wallpaper target" style="background: #1f1f23; border-radius: 25px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px; border-radius: 1000px; background: #2a2a2e; color: #c6c5d1"><span class="ms" style="font-size: 19px">search</span><input aria-label="Search wallpapers" value="forest" style="flex-grow: 1; min-width: 0; border: 0; outline: 0; color: #e4e1e7; font: 400 14px Rubik, sans-serif"><span style="font-size: 11px; color: #90909a">4 found</span></label>
+      <div style="display: flex; height: 38px; border-radius: 1000px; background: #2a2a2e; padding: 3px; gap: 3px">
+        <span style="flex: 1 1 0; border-radius: 1000px; background: #bac3ff; color: #232c60; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px"><span class="ms" style="font-size: 17px">select_all</span>All monitors</span>
+        <span style="flex: 1 1 0; border-radius: 1000px; color: #e4e1e7; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px"><span class="ms" style="font-size: 17px">center_focus_strong</span>Focused · DP-1</span>
+        <span style="flex: 1 1 0; border-radius: 1000px; color: #e4e1e7; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px"><span class="ms" style="font-size: 17px">checklist</span>Choose</span>
+      </div>
+      <span style="font-size: 12px; color: #c6c5d1">Choose: tap screens to add or remove them</span>
+      <div style="display: flex; gap: 8px; align-items: flex-end; justify-content: center">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div aria-hidden="true" style="width: 110px; height: 62px; border-radius: 8px; background: #494d64; box-shadow: 0 0 0 2px #bac3ff; position: relative"><span style="position: absolute; right: 5px; top: 5px; width: 18px; height: 18px; border-radius: 1000px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 13px">check</span></span></div><span style="font-size: 11px; color: #bac3ff">DP-2</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div aria-hidden="true" style="width: 148px; height: 62px; border-radius: 8px; background: #5b6078; box-shadow: 0 0 0 2px #bac3ff; position: relative"><span style="position: absolute; right: 5px; top: 5px; width: 18px; height: 18px; border-radius: 1000px; background: #bac3ff; color: #232c60; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 13px">check</span></span></div><span style="font-size: 11px; color: #bac3ff">DP-1</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div aria-hidden="true" style="width: 110px; height: 62px; border-radius: 8px; background: #6e738d; box-shadow: 0 0 0 1px #46464f"></div><span style="font-size: 11px; color: #c6c5d1">DP-3</span></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #c6c5d1"><span style="width: 8px; height: 8px; border-radius: 1000px; background: #a6da95"></span>Previewing on DP-1 and DP-2 · Enter to keep, Esc to undo</div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const off = { bg: 'transparent', fg: '#90909a', ring: 'inset 0 0 0 1px #46464f' };
+    const micUse = { i: 'mic', bg: '#8a4a12', fg: '#ffdcbe', ring: 'none' };
+    const micBlock = { i: 'mic_off', bg: 'transparent', fg: '#ffb4ab', ring: 'inset 0 0 0 1.5px #ffb4ab' };
+    const camIdle = { i: 'videocam', ...off };
+    const share = { i: 'screen_share', bg: '#93000a', fg: '#ffdad6', ring: 'none' };
+    const states = [
+      { title: 'Nothing in use', chips: [{ i: 'mic', ...off }, camIdle], note: 'Dim outlines, or hidden until used (a setting)' },
+      { title: 'Mic in use', chips: [micUse, camIdle], note: 'Filled orange. Click blocks it for all apps' },
+      { title: 'Mic blocked', chips: [micBlock, camIdle], note: 'Crossed out in red until you allow it again' },
+      { title: 'Sharing', chips: [share, micUse], note: 'Share chip on top: indicator only' },
+    ];
+    return { states };
+  }
+}
+</script>
+</body>
+</html>

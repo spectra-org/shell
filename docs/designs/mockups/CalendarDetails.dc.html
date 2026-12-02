@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar details: E, T, P and the popover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+body{margin:0}
+a{color:#8aadf4}a:hover{color:#b7bdf8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.row{display:flex;gap:28px;align-items:flex-start}
+.var{display:flex;flex-direction:column;gap:8px}
+.title{margin:0;font:500 15px Rubik,sans-serif;color:#cad3f5}
+.note{margin:0;font:400 12px/1.4 Rubik,sans-serif;color:#a5adcb}
+.cap{margin:0;font:400 11px Rubik,sans-serif;color:#6e738d}
+.card{background:#1e2030;border-radius:25px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(24,25,38,.55);font-family:Rubik,sans-serif;color:#cad3f5}
+.frag{background:#1e2030;border-radius:17px;padding:8px;width:432px;box-sizing:border-box}
+.wk{display:grid;grid-template-columns:repeat(4,104px)}
+.wk span{font:400 11px Rubik,sans-serif;color:#6e738d;padding:0 0 4px 6px}
+.cells{display:grid;grid-template-columns:repeat(4,104px);grid-auto-rows:108px;border-top:1px solid #363a4f}
+.cell{border-right:1px solid #363a4f;padding:4px;display:flex;flex-direction:column;gap:2px;box-sizing:border-box;min-width:0}
+.cell:last-child{border-right:0}
+.num{width:22px;height:22px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:400 12px Rubik,sans-serif;color:#cad3f5;margin-bottom:2px}
+.today .num{background:#8aadf4;color:#181926;font-weight:500}
+.more{font:500 10px Rubik,sans-serif;color:#a5adcb;padding:1px 4px}
+.e1{display:flex;align-items:center;gap:5px;height:18px;padding:0 4px;font:400 11px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden}
+.e1 .d{width:6px;height:6px;border-radius:1000px;flex:none;display:block}
+.e1 b{font-weight:500;color:#a5adcb}
+.e2{height:18px;padding:0 6px;border-radius:6px;font:500 11px/18px Rubik,sans-serif;white-space:nowrap;overflow:hidden}
+.e2.fill{color:#181926}
+.e3{display:flex;align-items:center;height:18px;padding:0 6px 0 5px;border-radius:4px;background:#363a4f;border-left:3px solid;font:400 11px Rubik,sans-serif;color:#cad3f5;white-space:nowrap;overflow:hidden}
+.g{background:#a6da95}.p{background:#f5a97f}.m{background:#c6a0f6}.s{background:#91d7e3}
+.tg{background:rgba(166,218,149,.18);color:#a6da95}.tp{background:rgba(245,169,127,.18);color:#f5a97f}.tm{background:rgba(198,160,246,.18);color:#c6a0f6}
+.bg{border-left-color:#a6da95}.bp{border-left-color:#f5a97f}.bm{border-left-color:#c6a0f6}
+.mini{display:grid;grid-template-columns:repeat(7,40px)}
+.mini span{font:400 11px Rubik,sans-serif;color:#6e738d;text-align:center;padding-bottom:4px}
+.mc{height:44px;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:3px;box-sizing:border-box;border-radius:12px}
+.mn{width:28px;height:28px;border-radius:1000px;display:flex;align-items:center;justify-content:center;font:400 13px Rubik,sans-serif;color:#cad3f5;box-sizing:border-box}
+.dots{display:flex;gap:3px;height:5px}
+.dots i{width:5px;height:5px;border-radius:1000px;display:block}
+.t1today .mn{background:#8aadf4;color:#181926;font-weight:500}
+.t1sel .mn{background:#494d64}
+.t2today .mn{box-shadow:inset 0 0 0 2px #8aadf4;color:#8aadf4;font-weight:500}
+.t2sel{background:#363a4f}
+.share{display:flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:1000px;background:rgba(237,135,150,.16);color:#ed8796;font:500 11px Rubik,sans-serif;align-self:flex-start}
+.share .ms{font-size:14px}
+.hdr{display:flex;align-items:center;gap:8px;height:32px}
+.mon{flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5}
+.ib{width:32px;height:32px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.ib .ms{font-size:20px;color:#cad3f5}
+.ev{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 6px;border-radius:12px;background:#363a4f}
+.ev .bar{width:4px;height:26px;border-radius:2px;display:block}
+.tmc{width:38px;display:flex;flex-direction:column;font:500 12px Rubik,sans-serif;color:#cad3f5}
+.tmc i{font-style:normal;font-weight:400;font-size:11px;color:#6e738d}
+.blank{height:10px;border-radius:5px;background:#494d64;display:block}
+.busy{background:#6e738d}
+.list{display:flex;flex-direction:column;gap:4px}
+.foot{display:flex;align-items:center;gap:6px;font:400 11px Rubik,sans-serif;color:#6e738d}
+.foot .ms{font-size:14px;color:#6e738d}
+.pop{width:340px;background:#1e2030;border-radius:17px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 36px rgba(24,25,38,.7);border:1px solid #363a4f;position:relative}
+.pop .arrow{position:absolute;top:-7px;left:40px;width:12px;height:12px;background:#1e2030;border-left:1px solid #363a4f;border-top:1px solid #363a4f;transform:rotate(45deg)}
+.pr{display:flex;gap:12px;align-items:flex-start;font:400 13px/1.4 Rubik,sans-serif;color:#cad3f5}
+.pr .ms{font-size:18px;color:#a5adcb;margin-top:1px}
+.pr small{display:block;font-size:11px;color:#6e738d}
+</style>
+</helmet>
+<div style="width:1440px;height:800px;box-sizing:border-box;padding:40px 48px;background:#24273a;display:flex;flex-direction:column;gap:24px;font-family:Rubik,sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:24px;font-weight:500;color:#cad3f5">Calendar details: event chips, today and selection, privacy, event popover</h1>
+<p style="margin:0;font-size:14px;color:#a5adcb">Month cells at the size a large month view would use (Thu 19 to Sun 22, today Fri 20 with seven events). The compact cards in CalendarWidget use dots instead.</p>
+</div>
+
+<div class="row">
+
+<!-- E1 -->
+<div class="var">
+<p class="title">E1 · Dot and title</p>
+<p class="note">Quietest: a calendar dot, the start time, the title. All-day without a time.</p>
+<div class="frag">
+<div class="wk"><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="cells">
+<div class="cell"><span class="num">19</span><span class="e1"><i class="d p"></i><b>09:00</b>Vendor call</span><span class="e1"><i class="d m"></i><b>16:30</b>Kids' swim…</span></div>
+<div class="cell today"><span class="num">20</span><span class="e1"><i class="d m"></i>Mum's birthday</span><span class="e1"><i class="d p"></i><b>09:30</b>Sprint rev…</span><span class="e1"><i class="d p"></i><b>10:00</b>1:1 with L…</span><span class="more">+4 more</span></div>
+<div class="cell"><span class="num">21</span><span class="e1"><i class="d g"></i><b>09:00</b>Farmers m…</span><span class="e1"><i class="d m"></i><b>15:00</b>Kids' party</span></div>
+<div class="cell"><span class="num">22</span><span class="e1"><i class="d m"></i><b>11:00</b>Brunch wi…</span></div>
+</div>
+</div>
+</div>
+
+<!-- E2 -->
+<div class="var">
+<p class="title">E2 · Filled bars</p>
+<p class="note">All-day and multi-day events solid in the calendar colour; timed ones tinted. Loudest.</p>
+<div class="frag">
+<div class="wk"><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="cells">
+<div class="cell"><span class="num">19</span><span class="e2 tp">Vendor call</span><span class="e2 tm">Kids' swimming</span></div>
+<div class="cell today"><span class="num">20</span><span class="e2 fill m">Mum's birthday</span><span class="e2 tp">Sprint review</span><span class="e2 tp">1:1 with Lena</span><span class="more">+4 more</span></div>
+<div class="cell"><span class="num">21</span><span class="e2 tg">Farmers market</span><span class="e2 tm">Kids' party</span></div>
+<div class="cell"><span class="num">22</span><span class="e2 tm">Brunch with Tom</span></div>
+</div>
+</div>
+</div>
+
+<!-- E3 -->
+<div class="var">
+<p class="title">E3 · Stripe on surface</p>
+<p class="note">A surface chip with a left stripe in the calendar colour: even rows, colour as a hint only.</p>
+<div class="frag">
+<div class="wk"><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+<div class="cells">
+<div class="cell"><span class="num">19</span><span class="e3 bp">Vendor call</span><span class="e3 bm">Kids' swimming</span></div>
+<div class="cell today"><span class="num">20</span><span class="e3 bm">Mum's birthday</span><span class="e3 bp">Sprint review</span><span class="e3 bp">1:1 with Lena</span><span class="more">+4 more</span></div>
+<div class="cell"><span class="num">21</span><span class="e3 bg">Farmers market</span><span class="e3 bm">Kids' party</span></div>
+<div class="cell"><span class="num">22</span><span class="e3 bm">Brunch with Tom</span></div>
+</div>
+</div>
+</div>
+
+</div>
+
+<div class="row">
+
+<!-- T1 / T2 -->
+<div class="var" style="width:300px">
+<p class="title">T1 · Filled circle · T2 · Ring</p>
+<p class="note">Today is Fri 20, Sun 22 is selected.</p>
+<div class="card" style="gap:8px">
+<p class="cap">T1: today primary filled, selection a quiet circle</p>
+<div class="mini"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+<div class="mc"><span class="mn">16</span><span class="dots"><i class="p"></i></span></div>
+<div class="mc"><span class="mn">17</span><span class="dots"><i class="p"></i><i class="g"></i></span></div>
+<div class="mc"><span class="mn">18</span><span class="dots"><i class="p"></i><i class="g"></i></span></div>
+<div class="mc"><span class="mn">19</span><span class="dots"><i class="p"></i><i class="m"></i></span></div>
+<div class="mc t1today"><span class="mn">20</span><span class="dots"><i class="m"></i><i class="p"></i><i class="g"></i></span></div>
+<div class="mc"><span class="mn">21</span><span class="dots"><i class="g"></i><i class="m"></i></span></div>
+<div class="mc t1sel"><span class="mn">22</span><span class="dots"><i class="m"></i></span></div>
+</div>
+<p class="cap" style="margin-top:8px">T2: today a primary ring, selection a surface cell</p>
+<div class="mini"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+<div class="mc"><span class="mn">16</span><span class="dots"><i class="p"></i></span></div>
+<div class="mc"><span class="mn">17</span><span class="dots"><i class="p"></i><i class="g"></i></span></div>
+<div class="mc"><span class="mn">18</span><span class="dots"><i class="p"></i><i class="g"></i></span></div>
+<div class="mc"><span class="mn">19</span><span class="dots"><i class="p"></i><i class="m"></i></span></div>
+<div class="mc t2today"><span class="mn">20</span><span class="dots"><i class="m"></i><i class="p"></i><i class="g"></i></span></div>
+<div class="mc"><span class="mn">21</span><span class="dots"><i class="g"></i><i class="m"></i></span></div>
+<div class="mc t2sel"><span class="mn">22</span><span class="dots"><i class="m"></i></span></div>
+</div>
+</div>
+</div>
+
+<!-- P1 -->
+<div class="var" style="width:340px">
+<p class="title">P1 · Busy blocks</p>
+<p class="note">While sharing (default "busy"): times and grey blocks stay, titles, places and colours go.</p>
+<div class="card">
+<div class="hdr"><span class="mon">Friday 20</span><span class="share"><span class="ms">screen_share</span>sharing</span></div>
+<div class="list">
+<div class="ev" style="height:30px"><span class="tmc" style="color:#6e738d">all day</span><i class="blank" style="width:110px"></i></div>
+<div class="ev"><i class="bar busy"></i><span class="tmc">09:30<i>10:30</i></span><i class="blank" style="width:150px"></i></div>
+<div class="ev"><i class="bar busy"></i><span class="tmc">10:00<i>11:00</i></span><i class="blank" style="width:120px"></i></div>
+<div class="ev"><i class="bar busy"></i><span class="tmc">12:30<i>13:30</i></span><i class="blank" style="width:140px"></i></div>
+<div class="ev"><i class="bar busy"></i><span class="tmc">14:00<i>14:45</i></span><i class="blank" style="width:100px"></i></div>
+<div class="ev"><i class="bar busy"></i><span class="tmc">16:00<i>17:00</i></span><i class="blank" style="width:130px"></i></div>
+</div>
+<div class="foot"><span class="ms">visibility_off</span>details hidden until sharing ends</div>
+</div>
+</div>
+
+<!-- P2 -->
+<div class="var" style="width:280px">
+<p class="title">P2 · Hidden card</p>
+<p class="note">sharing = "hidden": the whole widget becomes one calm card of the same size.</p>
+<div class="card" style="height:300px;align-items:center;justify-content:center;gap:8px;text-align:center">
+<span style="width:48px;height:48px;border-radius:1000px;background:#363a4f;display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:24px;color:#a5adcb">visibility_off</span></span>
+<span style="font:500 15px Rubik,sans-serif;color:#cad3f5">Calendar hidden while sharing</span>
+<span style="font:400 12px/1.4 Rubik,sans-serif;color:#6e738d;max-width:200px">It comes back when the screen share ends.</span>
+</div>
+</div>
+
+<!-- Popover -->
+<div class="var" style="width:340px">
+<p class="title">Event popover</p>
+<p class="note">Click an event: a read-only card under it. Esc or a click outside closes it.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="ev" style="box-shadow:inset 0 0 0 2px #8aadf4"><i class="bar g"></i><span class="tmc">14:00<i>14:45</i></span><span style="font:500 13px Rubik,sans-serif;color:#cad3f5">Dentist</span></div>
+<div class="pop">
+<i class="arrow"></i>
+<div style="display:flex;align-items:center;gap:10px"><i style="width:12px;height:12px;border-radius:4px;background:#a6da95;display:block"></i><span style="flex:1;font:500 17px Rubik,sans-serif;color:#cad3f5">Dentist</span><span class="ms" style="font-size:20px;color:#6e738d">close</span></div>
+<div class="pr"><span class="ms">schedule</span><span>Friday 20 November, 14:00 – 14:45<small>in 20 min · 45 min long</small></span></div>
+<div class="pr"><span class="ms">event</span><span>Personal<small>Nextcloud · cloud.example.org</small></span></div>
+<div class="pr"><span class="ms">location_on</span><span>Dr. Weber, Mariahilfer Str. 88, 1060 Vienna</span></div>
+<div class="pr"><span class="ms">notes</span><span style="color:#a5adcb">Check-up and cleaning. Bring the X-ray from March.</span></div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

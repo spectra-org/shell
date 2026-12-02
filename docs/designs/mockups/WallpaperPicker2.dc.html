@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>More wallpaper pickers WP4 to WP6</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 560px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- WP4 live preview -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">WP4 · Live preview</span><span style="font-size: 12px; color: #c6c5d1">The real desktop shows the picture you're on; a slim filmstrip at the bottom. Enter keeps it, Esc goes back.</span></div>
+    <div aria-hidden="true" style="height: 300px; border-radius: 14px; background: #6e738d; position: relative; overflow: hidden">
+      <div style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 1000px; background: rgba(19,19,23,0.7); font-size: 11px">Preview · forest-dusk.jpg</div>
+      <div style="position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 8px; border-radius: 17px; background: rgba(19,19,23,0.82); display: flex; gap: 6px; align-items: center">
+        <sc-for list="{{film}}" as="w" hint-placeholder-count="7"><span style="flex: 1 1 0; height: {{w.h}}; border-radius: 8px; background: {{w.c}}; box-shadow: {{w.ring}}"></span></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- WP5 cover flow -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">WP5 · Cover flow</span><span style="font-size: 12px; color: #c6c5d1">Pictures as tilted cards; the middle one faces you. Scroll or arrows spin it.</span></div>
+    <section aria-label="WP5" style="height: 300px; border-radius: 25px; background: #1f1f23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; perspective: 700px; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 0">
+        <sc-for list="{{flow}}" as="w" hint-placeholder-count="5"><div aria-hidden="true" style="width: {{w.w}}; height: {{w.h}}; margin: 0 {{w.m}}; border-radius: 12px; background: {{w.c}}; transform: {{w.t}}; box-shadow: {{w.ring}}; flex-shrink: 0"></div></sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 14px; font-weight: 500">forest-dusk.jpg</span><span style="font-size: 12px; color: #c6c5d1">3440 × 1440 · nature</span></div>
+    </section>
+  </div>
+
+  <!-- WP6 side drawer -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">WP6 · Side drawer</span><span style="font-size: 12px; color: #c6c5d1">A tall drawer slides in from the screen edge: folders on top, a column of pictures with names.</span></div>
+    <div aria-hidden="true" style="height: 300px; border-radius: 14px; background: #24273a; position: relative; overflow: hidden">
+      <div style="position: absolute; right: 0; top: 0; bottom: 0; width: 210px; background: #1f1f23; border-radius: 17px 0 0 17px; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; gap: 5px; font-size: 11px"><span style="padding: 3px 9px; border-radius: 1000px; background: #42455c; color: #dfe1fc">nature</span><span style="padding: 3px 9px; border-radius: 1000px; border: 1px solid #46464f; color: #c6c5d1">space</span><span style="padding: 3px 9px; border-radius: 1000px; border: 1px solid #46464f; color: #c6c5d1">all</span></div>
+        <sc-for list="{{drawer}}" as="w" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 12px; background: {{w.bg}}"><span style="width: 64px; height: 40px; border-radius: 8px; background: {{w.c}}; flex-shrink: 0"></span><span style="font-size: 12px">{{w.n}}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cols = ['#494d64', '#5b6078', '#6e738d', '#363a4f', '#8087a2', '#4a4e69', '#5a5f7a'];
+    const ring = (on) => (on ? '0 0 0 3px #bac3ff' : 'none');
+    const film = cols.map((c, i) => ({ c, h: i === 2 ? '54px' : '40px', ring: ring(i === 2) }));
+    const flow = [0, 1, 2, 3, 4].map((i) => {
+      const d = i - 2;
+      return {
+        c: cols[i],
+        w: d === 0 ? '170px' : '120px',
+        h: d === 0 ? '110px' : '90px',
+        m: d === 0 ? '6px' : '-18px',
+        t: d === 0 ? 'none' : 'rotateY(' + (d < 0 ? 50 : -50) + 'deg) scale(' + (Math.abs(d) === 1 ? 0.95 : 0.85) + ')',
+        ring: ring(d === 0),
+      };
+    });
+    const names = ['forest-dusk.jpg', 'lake-mist.jpg', 'pines.png', 'ridge.jpg'];
+    const drawer = names.map((n, i) => ({ n, c: cols[i + 1], bg: i === 0 ? '#42455c' : 'transparent' }));
+    return { film, flow, drawer };
+  }
+}
+</script>
+</body>
+</html>

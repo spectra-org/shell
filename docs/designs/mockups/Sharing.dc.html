@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sharing indicator SH1 to SH4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+body{margin:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.f{font-variation-settings:'FILL' 1}
+a{color:#bac3ff}a:hover{color:#dfe0ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 400px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; background: #131317; font-family: Rubik, sans-serif; color: #e4e1e7">
+
+  <!-- SH1 strip -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">SH1 · Strip</span><span style="font-size: 12px; color: #c6c5d1">Today's red strip, in theme colours, saying what is shared.</span></div>
+    <div aria-hidden="true" style="height: 180px; border-radius: 12px; background: #24273a; overflow: hidden; position: relative">
+      <div style="height: 26px; background: #93000a; color: #ffdad6; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 500"><span style="width: 7px; height: 7px; border-radius: 1000px; background: #ffb4ab"></span>Sharing DP-1</div>
+      <div style="position: absolute; left: 10px; right: 10px; top: 36px; bottom: 10px; border-radius: 10px; background: #181926"></div>
+    </div>
+  </div>
+
+  <!-- SH2 corner pill -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">SH2 · Corner pill</span><span style="font-size: 12px; color: #c6c5d1">A small pill in a corner, a slowly pulsing dot. Takes no space.</span></div>
+    <div aria-hidden="true" style="height: 180px; border-radius: 12px; background: #24273a; position: relative">
+      <div style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; border-radius: 10px; background: #181926"></div>
+      <div style="position: absolute; right: 18px; top: 18px; height: 28px; padding: 0 12px; border-radius: 1000px; background: #93000a; color: #ffdad6; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; box-shadow: 0 0 0 4px rgba(255,180,171,0.15)"><span style="width: 7px; height: 7px; border-radius: 1000px; background: #ffb4ab"></span>DP-1</div>
+    </div>
+  </div>
+
+  <!-- SH3 bar accent -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">SH3 · In the bar</span><span style="font-size: 12px; color: #c6c5d1">The bar itself shows it: an alert ring and a share icon at the top.</span></div>
+    <div aria-hidden="true" style="height: 180px; border-radius: 12px; background: #24273a; position: relative">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 40px; background: #1f1f23; border-radius: 12px 0 0 12px; box-shadow: inset -2px 0 0 #ffb4ab; display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 8px">
+        <span style="width: 28px; height: 28px; border-radius: 1000px; background: #93000a; color: #ffdad6; display: flex; align-items: center; justify-content: center"><span class="ms f" style="font-size: 16px">screen_share</span></span>
+        <span style="width: 8px; height: 22px; border-radius: 1000px; background: #bac3ff"></span>
+        <span style="width: 8px; height: 8px; border-radius: 1000px; background: #c6c5d1"></span>
+      </div>
+      <div style="position: absolute; left: 50px; right: 10px; top: 10px; bottom: 10px; border-radius: 10px; background: #181926"></div>
+    </div>
+  </div>
+
+  <!-- SH4 monitor map -->
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-height: 52px"><span style="font-size: 15px; font-weight: 500">SH4 · Monitor map</span><span style="font-size: 12px; color: #c6c5d1">Your three screens drawn small; the shared one in the alert colour.</span></div>
+    <div aria-hidden="true" style="height: 180px; border-radius: 12px; background: #24273a; position: relative">
+      <div style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; border-radius: 10px; background: #181926"></div>
+      <div style="position: absolute; right: 18px; bottom: 18px; padding: 10px 12px; border-radius: 14px; background: #1f1f23; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.4)">
+        <span style="font-size: 11px; color: #ffb4ab; display: flex; align-items: center; gap: 5px"><span class="ms f" style="font-size: 13px">screen_share</span>Sharing</span>
+        <div style="display: flex; gap: 3px; align-items: flex-end">
+          <span style="width: 30px; height: 17px; border-radius: 3px; background: #46464f"></span>
+          <span style="width: 42px; height: 17px; border-radius: 3px; background: #ffb4ab"></span>
+          <span style="width: 30px; height: 17px; border-radius: 3px; background: #46464f"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "The daemon's only link to Hyprland: windows, workspaces, monitors, screen-share events, DPMS and focus."
+decisions = [9, 16, 104]
+options = []
+config = ""
+live = [
+  "nix develop -c cargo test -p spectra-hyprland (a fake Hyprland socket; fixtures in tests/fixtures)",
+  "for compositor bugs only: a nested Hyprland with the root AGENTS.md flags and no-op systemctl, talked to via hyprctl -i",
+  "WindowsChanged carries classes, pids and workspaces, never titles; a window share yields an address only",
+]

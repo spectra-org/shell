@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share indicator: SI1 to SI4 look, SC1 to SC3 scope (SH1 today kept)</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 101. The script builds the monitors:
+     every monitor is drawn at real size (2560 x 1440, your three 1440p screens) and scaled down for the overviews;
+     the close-ups are uncropped real-scale pieces of the same monitor. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer (bar) #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, onPrimary #181926, error #ed8796, errorContainer #604456,
+   onErrorContainer #f4dbd6, tertiary #c6a0f6, yellow #eed49f, green #a6da95.
+   Real scale, your setup: bar on the left of every monitor, filled (Look.barWidth 48, padding 8),
+   corners = "all" (fillets 25 into the screen, opposite corners rounded), entries
+   workspaces, spacer, home, tray:chat, tray, clock, audio, modes; no [monitors] comms, so today's strip
+   (SH1, Look.sharingStrip 26) shows on every monitor. */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{width:1440px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1300px}
+.intro b{font-weight:500;color:#cad3f5}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb}
+.var{display:flex;flex-direction:column;gap:12px;padding:0 28px}
+.vnote{display:flex;gap:24px;align-items:flex-start}
+.vnote .id{display:flex;align-items:center;gap:8px;flex:none;width:300px}
+.vnote .id b{font:500 22px Rubik,sans-serif;color:#8aadf4}
+.vnote .id span{font:500 15px Rubik,sans-serif}
+.rec{white-space:nowrap;font:500 11px Rubik,sans-serif;color:#181926;background:#a6da95;border-radius:1000px;padding:3px 8px;letter-spacing:.3px}
+.today{white-space:nowrap;font:500 11px Rubik,sans-serif;color:#181926;background:#a5adcb;border-radius:1000px;padding:3px 8px}
+.vnote .txt{display:flex;flex-direction:column;gap:4px}
+.vnote p{margin:0;font:400 13px/1.55 Rubik,sans-serif;color:#a5adcb}
+.vnote p b{color:#cad3f5;font-weight:500}
+.over{display:flex;gap:16px}
+.mwrap{display:flex;flex-direction:column;gap:6px}
+.mlabel{font:500 12px Rubik,sans-serif;color:#a5adcb}
+.mlabel .sh{color:#ed8796}
+.scaled{position:relative;overflow:hidden;border-radius:4px;flex:none}
+.scaled>.mon{position:absolute;left:0;top:0;transform-origin:0 0}
+.crops{display:flex;gap:16px}
+.crop{position:relative;overflow:hidden;border-radius:10px;flex:none;outline:1px solid #494d64}
+.crop>.mon{position:absolute}
+.crop .tag{position:absolute;left:auto;right:12px;bottom:10px;font:500 12px Rubik,sans-serif;color:#a5adcb;background:rgba(24,25,38,.75);padding:4px 10px;border-radius:1000px;z-index:50}
+/* one monitor at real size */
+.mon{width:2560px;height:1440px;overflow:hidden}
+.wall{position:absolute;inset:0}
+.wa{background:radial-gradient(ellipse at 75% 20%,#c6a0f6 0 8%,transparent 30%),linear-gradient(160deg,#363a4f 0%,#2b2845 45%,#1b1d2b 100%)}
+.wb{background:radial-gradient(ellipse at 30% 80%,#8bd5ca55 0 20%,transparent 45%),linear-gradient(135deg,#1e2030,#363a4f 60%,#494d64)}
+.wc{background:linear-gradient(200deg,#5b4a6b,#363a4f 45%,#1e2030)}
+.bar{position:absolute;left:0;width:48px;background:#1e2030;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0 12px;box-sizing:border-box;z-index:5}
+.fil{position:absolute;left:48px;width:25px;height:25px;z-index:5}
+.fil.t{background:radial-gradient(circle at 100% 100%,transparent 25px,var(--bar,#1e2030) 25.5px)}
+.fil.b{background:radial-gradient(circle at 100% 0,transparent 25px,var(--bar,#1e2030) 25.5px)}
+.corner{position:absolute;right:0;width:25px;height:25px;z-index:5}
+.corner.t{top:0;background:radial-gradient(circle at 0 100%,transparent 25px,#1e2030 25.5px)}
+.corner.b{bottom:0;background:radial-gradient(circle at 0 0,transparent 25px,#1e2030 25.5px)}
+.ws{width:32px;border-radius:16px;background:#363a4f;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
+.ws .d{width:8px;height:8px;border-radius:50%;background:#cad3f5}
+.ws .d.q{width:6px;height:6px;background:#6e738d}
+.ws .act{width:32px;border-radius:16px;background:#8aadf4;display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px 0}
+.ws .act .ms{font-size:20px;color:#181926}
+.ws .ms{font-size:20px;color:#cad3f5}
+.bot{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bot .ms{font-size:20px;color:#cad3f5}
+.chipb{width:32px;border-radius:16px;background:#363a4f;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font:500 11px Rubik,sans-serif}
+.clock{font:500 14px/1.35 Rubik,sans-serif;text-align:center}
+.ringv{width:32px;height:32px;border-radius:50%;background:conic-gradient(#8aadf4 0 62%,#494d64 62%);display:flex;align-items:center;justify-content:center}
+.ringv::before{content:"";position:absolute}
+.ringv>span{width:26px;height:26px;border-radius:50%;background:#1e2030;display:flex;align-items:center;justify-content:center}
+.ringv .ms{font-size:16px;color:#8aadf4}
+.win{position:absolute;background:#24273a;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #494d64}
+.win.f{box-shadow:0 0 0 2px #8aadf4}
+.win .hd{height:44px;background:#1e2030;display:flex;align-items:center;gap:10px;padding:0 16px;font:500 15px Rubik,sans-serif;color:#a5adcb}
+.win .ln{height:12px;border-radius:6px;background:#363a4f;margin:18px 24px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.tiles>div{height:300px;border-radius:12px;background:#363a4f;display:flex;align-items:center;justify-content:center}
+.tiles .ms{font-size:72px;color:#6e738d}
+/* indicators */
+.strip{position:absolute;left:0;right:0;top:0;height:26px;background:#604456;display:flex;align-items:center;justify-content:center;gap:8px;font:500 13px Rubik,sans-serif;color:#f4dbd6;z-index:6}
+.dot{width:8px;height:8px;border-radius:50%;background:#ed8796}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.si1{width:32px;height:32px;border-radius:16px;background:#604456;display:flex;align-items:center;justify-content:center;position:relative}
+.si1 .ms{font-size:20px;color:#ed8796}
+.si1 .dot{position:absolute;top:2px;right:2px;width:7px;height:7px;box-shadow:0 0 0 2px #604456}
+.frame{position:absolute;left:48px;top:0;right:0;bottom:0;border:3px solid #ed8796;border-left-width:3px;border-radius:25px 25px 25px 25px;z-index:7;pointer-events:none}
+.tab{position:absolute;top:0;right:40px;height:30px;padding:0 14px 0 12px;background:#604456;border-radius:0 0 14px 14px;display:flex;align-items:center;gap:8px;font:500 13px Rubik,sans-serif;color:#f4dbd6;z-index:7}
+.tab .ms{font-size:16px;color:#ed8796}
+.tab::before,.tab::after{content:"";position:absolute;top:0;width:14px;height:14px}
+.tab::before{left:-14px;background:radial-gradient(circle at 0 100%,transparent 14px,#604456 14.5px)}
+.tab::after{right:-14px;background:radial-gradient(circle at 100% 100%,transparent 14px,#604456 14.5px)}
+.pop{position:absolute;left:48px;width:300px;background:#1e2030;border-radius:0 17px 17px 0;padding:14px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;z-index:8}
+.pop::before,.pop::after{content:"";position:absolute;left:0;width:17px;height:17px}
+.pop::before{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,#1e2030 17.5px)}
+.pop::after{bottom:-17px;background:radial-gradient(circle at 100% 100%,transparent 17px,#1e2030 17.5px)}
+.pop .t{display:flex;align-items:center;gap:8px;font:500 15px Rubik,sans-serif}
+.pop .t .ms{font-size:20px;color:#ed8796}
+.pop .r{display:flex;align-items:center;gap:10px;font:400 13px Rubik,sans-serif;color:#cad3f5;background:#363a4f;border-radius:12px;padding:8px 10px}
+.pop .r .ms{font-size:18px;color:#a5adcb}
+.pop .r i{font-style:normal;color:#6e738d;margin-left:auto;font-size:11px}
+.pop .n{font:400 12px Rubik,sans-serif;color:#6e738d}
+.foot{padding:20px 28px 0;font:400 12px/1.5 Rubik,sans-serif;color:#6e738d;border-top:1px solid #494d64;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Share indicator (101)</h1>
+    <p>You (2026-11-23): <b>"screenshare currently displays an ugly-ish giant bar on all screens, I hate that."</b> That is the sharing strip <b>SH1</b> (029, look from 048: <code>SharingStrip.qml</code>): a 26 px errorContainer band across the <b>full width</b> of the top edge that <b>reserves its height</b> (every window moves down 26 px), on the <b>comms</b> monitor, and on <b>every</b> monitor when no <code>[monitors] comms</code> is set (your config sets only <code>media</code>). The bar's <b>modes</b> entry already shows a plain <span class="ms" style="font-size:16px;vertical-align:-3px">screen_share</span> glyph at the same time, so the strip is the second indicator. Shown on your setup: three 1440p monitors, bar on the left, filled, corners "all"; a share of <b>DP-1</b> by a call app (monitor names are examples).</p>
+  </div>
+  <div class="decide"><b>Two questions</b><span><b>SI</b> what the indicator looks like · <b>SC</b> on which monitors. Recommended: <b>SI1</b> a red chip in the bar (the modes glyph turns into it; hover names what is shared) on <b>SC1</b> every bar. SH1 (today's strip) stays as <code>[sharing] indicator = "strip"</code>, and <code>"none"</code> leaves only the plain modes glyph. Privacy while sharing (widgets hiding content, popups held back, 010/030) is unchanged in every variant.</span></div>
+  <div id="content"></div>
+  <div class="foot">What the indicator can say: the share kind and monitor from Hyprland's <code>screencastv2</code> (009: monitor, region, window; never the window title). <b>Which app</b> shares is not known today: Hyprland does not send it. It may be found in PipeWire (the app's stream linked to xdg-desktop-portal-hyprland's screencast node, its <code>application.name</code>), unverified, so the app row is marked "if found". <b>Stop or pause</b>: not possible from Spectra (049: stopping is the sharing app's job; xdph offers no stop), so no click action; a click opens the same card as hover.</div>
+</div>
+<script>
+const W = 2560, H = 1440;
+const MONS = [{name:'DP-1', wall:'wa'}, {name:'DP-2', wall:'wb'}, {name:'DP-3', wall:'wc'}];
+const SHARED = 'DP-1';
+
+// One monitor at real size. o.ind: 'sh1'|'si1'|'si2'|'si3'|'si4'|'none'; o.on: this monitor shows it; o.pop: SI1 card.
+function mon(m, o) {
+  const shared = m.name === SHARED;
+  const top = o.ind === 'sh1' && o.on ? 26 : 0;            // the strip reserves its height
+  const barCol = o.ind === 'si4' && o.on ? '#604456' : '#1e2030';
+  let modes;
+  if (o.ind === 'si1' && o.on) modes = `<div class="si1"><span class="ms">screen_share</span><span class="dot pulse"></span></div>`;
+  else if ((o.ind === 'si2' || o.ind === 'si4') && o.on) modes = `<span class="ms" style="color:#ed8796">screen_share</span>`;
+  else modes = `<span class="ms">screen_share</span>`;
+  const wsBg = o.ind === 'si4' && o.on ? '#7a5468' : '#363a4f';
+  const bar = `<div class="bar" style="top:${top}px;height:${H - top}px;background:${barCol}">
+    <div class="ws" style="background:${wsBg}"><span class="d"></span><span class="ms">public</span>
+      <div class="act"><span class="d" style="background:#181926"></span><span class="ms">terminal</span><span class="ms">code</span></div>
+      <span class="d q"></span><span class="d"></span><span class="ms">sports_esports</span><span class="d q"></span></div>
+    <div class="bot">
+      <div class="chipb" style="background:${wsBg}"><span class="ms" style="font-size:18px">home</span>21°</div>
+      <span class="ms" style="color:#b7bdf8">forum</span>
+      <span class="ms" style="color:#a5adcb">cloud_sync</span>
+      <span class="ms" style="color:#a5adcb">bluetooth</span>
+      <div class="clock">08<br>22</div>
+      <div class="ringv"><span><span class="ms">speaker</span></span></div>
+      ${modes}
+    </div></div>
+    <div class="fil t" style="top:${top}px;--bar:${barCol}"></div><div class="fil b" style="bottom:0;--bar:${barCol}"></div>
+    <div class="corner t" style="top:${top}px"></div><div class="corner b"></div>`;
+  const g = 10, x0 = 48 + g, y0 = top + g, uw = W - x0 - g, uh = H - y0 - g;
+  let wins;
+  if (m.name === 'DP-1') wins = `<div class="win"style="left:${x0}px;top:${y0}px;width:${uw * .62}px;height:${uh}px"><div class="hd"><span class="ms o" style="font-size:18px">code</span>editor</div>${'<div class="ln" style="width:%"></div>'.repeat(1).replace('%', '40%')}<div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div><div class="ln" style="width:62%"></div><div class="ln" style="width:30%"></div></div>
+     <div class="win" style="left:${x0 + uw * .62 + g}px;top:${y0}px;width:${uw * .38 - g}px;height:${uh}px"><div class="hd"><span class="ms o" style="font-size:18px">terminal</span>terminal</div><div class="ln" style="width:50%"></div><div class="ln" style="width:35%"></div></div>`;
+  else if (m.name === 'DP-2') wins = `<div class="win" style="left:${x0}px;top:${y0}px;width:${uw}px;height:${uh}px"><div class="hd"><span class="ms o" style="font-size:18px">forum</span>call app: sharing DP-1</div><div class="tiles"><div><span class="ms">person</span></div><div><span class="ms">desktop_windows</span></div></div></div>`;
+  else wins = `<div class="win" style="left:${x0}px;top:${y0}px;width:${uw}px;height:${uh}px"><div class="hd"><span class="ms o" style="font-size:18px">public</span>browser</div><div class="ln" style="width:60%"></div><div class="ln" style="width:45%"></div></div>`;
+  let ind = '';
+  if (o.ind === 'sh1' && o.on) ind = `<div class="strip"><span class="dot"></span>Sharing ${SHARED}</div>`;
+  if (o.ind === 'si2' && o.on) ind = `<div class="frame"></div>`;
+  if (o.ind === 'si3' && o.on) ind = `<div class="tab"><span class="dot pulse"></span>Sharing ${shared ? 'this screen' : SHARED}</div>`;
+  if (o.pop && o.on) ind += `<div class="pop" style="bottom:12px">
+      <div class="t"><span class="ms">screen_share</span>Sharing</div>
+      <div class="r"><span class="ms">monitor</span>${SHARED}, the whole screen</div>
+      <div class="r"><span class="ms">forum</span>Vesktop<i>if found</i></div>
+      <div class="n">Stop it in the app. Widgets show less while sharing.</div></div>`;
+  return `<div class="mon" style="position:absolute"><div class="wall ${m.wall}"></div>${wins}${bar}${ind}</div>`;
+}
+// which monitors show it: 'all' | 'shared' | 'comms' (comms = DP-3 as an example)
+function on(m, scope) { return scope === 'all' || (scope === 'shared' && m.name === SHARED) || (scope === 'comms' && m.name === 'DP-3'); }
+function overview(ind, scope) {
+  const s = 1 / 6, w = Math.round(W * s), h = Math.round(H * s);
+  return `<div class="over">${MONS.map(m => `<div class="mwrap"><div class="mlabel">${m.name}${m.name === SHARED ? ' <span class="sh">· shared</span>' : ''}</div>
+    <div class="scaled" style="width:${w}px;height:${h}px">${mon(m, {ind, on: on(m, scope)}).replace('style="position:absolute"', `style="transform:scale(${s})"`)}</div></div>`).join('')}</div>`;
+}
+// real-scale piece of the shared monitor: x, y = its top-left, w, h = size
+function crop(ind, x, y, w, h, tag, extra = {}) {
+  const m = MONS[0];
+  return `<div class="crop" style="width:${w}px;height:${h}px">${mon(m, Object.assign({ind, on: true}, extra)).replace('style="position:absolute"', `style="left:${-x}px;top:${-y}px"`)}<span class="tag">${tag}</span></div>`;
+}
+// the bottom of each monitor's bar at real scale, to see the chip per monitor
+function barCrops(ind, scope) {
+  return `<div class="crops">${MONS.map(m => `<div class="mwrap"><div class="mlabel">${m.name}${m.name === SHARED ? ' <span class="sh">· shared</span>' : ''}, real scale</div><div class="crop" style="width:200px;height:150px">${mon(m, {ind, on: on(m, scope)}).replace('style="position:absolute"', `style="left:0;top:${-(H - 150)}px"`)}</div></div>`).join('')}</div>`;
+}
+const content = document.getElementById('content');
+function q(id, text) { content.insertAdjacentHTML('beforeend', `<div class="qh"><b>${id}</b><span>${text}</span></div>`); }
+function variant(id, name, badge, notes, body) {
+  const b = badge === 'rec' ? '<span class="rec">RECOMMENDED</span>' : badge === 'today' ? '<span class="today">TODAY, KEPT</span>' : '';
+  content.insertAdjacentHTML('beforeend', `<div class="var" style="margin-top:12px"><div class="vnote"><div class="id"><b>${id}</b><span>${name}</span>${b}</div><div class="txt">${notes.map(n => `<p>${n}</p>`).join('')}</div></div>${body}</div>`);
+}
+
+q('SI', 'What it looks like. Overview: your three monitors at 1:6; under it, the shared monitor at real scale.');
+variant('SH1', 'Strip across the top (today)', 'today',
+  ['26 px errorContainer band over the full width, "● Sharing DP-1", <b>reserves its height</b>: windows jump down 26 px when a share starts and back when it ends. Without <code>[monitors] comms</code>: on <b>every</b> monitor (your case). Kept as <code>indicator = "strip"</code>.'],
+  overview('sh1', 'all') + `<div class="crops">${crop('sh1', 0, 0, 1384, 220, 'SH1 · top-left of DP-1, real scale')}</div>`);
+variant('SI1', 'A red chip in the bar', 'rec',
+  ['The <b>modes</b> entry\'s plain <span class="ms" style="font-size:15px;vertical-align:-3px">screen_share</span> glyph becomes a 32 px errorContainer chip with the glyph in error red and a slowly pulsing dot (049 PR1\'s share chip). Nothing reserves space, nothing moves.',
+   'Hover (or a click) opens a card out of the bar like the audio popout: what is shared (<b>DP-1, the whole screen</b> / a region / a window), the app <b>if found</b>, "Stop it in the app".',
+   'Needs <b>modes</b> in your [bar] entries (it is). Without it the chip shows as its own entry <code>"sharing"</code> (inferred: added at the end when neither is listed, so a share is never invisible).'],
+  overview('si1', 'all') + `<div class="crops">${crop('si1', 0, H - 330, 560, 330, 'SI1 · bar bottom, real scale')}${crop('si1', 0, H - 330, 560, 330, 'hover', {pop: true})}</div>`);
+variant('SI2', 'A thin red frame on the shared monitor', '',
+  ['A 3 px error line around the shared monitor\'s usable area, following the bar\'s fillets and corners; the modes glyph turns red; other monitors only show the plain glyph. Click-through, reserves nothing.',
+   'Says <b>which screen</b> at a glance. A window share has no monitor (Hyprland gives only the title, 009), so a frame round the shared window is not possible: window shares fall back to SI1. The frame is in the stream too (viewers see a red border).'],
+  overview('si2', 'shared') + `<div class="crops">${crop('si2', 0, 0, 900, 260, 'SI2 · top-left of DP-1')}${crop('si2', W - 460, H - 260, 460, 260, 'bottom-right')}</div>`);
+variant('SI3', 'A small tab from the top edge', '',
+  ['A 30 px tab joined to the top edge near the right corner of the shared monitor (fillets like the launcher drawer): "● Sharing this screen"; on the others "Sharing DP-1" (with SC1). About 150 px wide, click-through, reserves nothing.',
+   'Covers the top 20 px of the window under it (window gaps are 10 px); in the stream too.'],
+  overview('si3', 'all') + `<div class="crops">${crop('si3', W - 700, 0, 700, 200, 'SI3 · top-right of DP-1')}</div>`);
+variant('SI4', 'The bar turns red', '',
+  ['The shared monitor\'s whole bar (and its fillets) takes errorContainer while sharing; the modes glyph red. No new shape, nothing moves, very visible from the corner of your eye.',
+   'A 48 px coloured column is still big, and it fights the bar\'s own accents (active workspace in primary).'],
+  overview('si4', 'shared') + `<div class="crops">${crop('si4', 0, 0, 700, 360, 'SI4 · top-left of DP-1')}</div>`);
+variant('none', 'Nothing extra', '',
+  ['<code>indicator = "none"</code>: only today\'s plain modes glyph (and nothing at all when modes is not in the bar). Privacy rules still apply.'],
+  barCrops('none', 'all'));
+
+q('SC', 'On which monitors (for SI1 and SI3; SI2 and SI4 mark the shared monitor by nature).');
+variant('SC1', 'Every bar', 'rec',
+  ['Where you look, you see it. The chip is 32 px, so three of them cost nothing. A window share (no monitor) shows on every bar in all three.'],
+  barCrops('si1', 'all'));
+variant('SC2', 'Only the shared monitor', '',
+  ['The chip only on DP-1\'s bar: says which screen is out. A window share or a manual <code>spectra mode sharing on</code> (no monitor): every bar.'],
+  barCrops('si1', 'shared'));
+variant('SC3', 'Only the comms monitor (029 today)', '',
+  ['<code>[monitors] comms = "DP-3"</code> (example): the chip only there, every bar without a comms role (your case today).'],
+  barCrops('si1', 'comms'));
+
+// Round 5 (you, 2026-11-23: "the workspace share indicator is ugly: make the whole thing encased, not
+// only the knob"): how a shared workspace (workspace 4 here) is marked in its own monitor's bar, 2x.
+function wsPill(mark, active) {
+  const slot = (n, used, sym) => {
+    const shared = n === 4 || (active && n === 2);
+    const act = n === 2;
+    const tint = mark === 'tint' && shared && !act;
+    const ink = act ? '#181926' : tint ? '#ed8796' : used ? '#cad3f5' : '#6e738d';
+    let s = `<div style="position:relative;width:32px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;border-radius:16px;${act ? 'background:#8aadf4;' : ''}${tint ? 'background:rgba(237,135,150,.3);' : ''}">`;
+    s += `<span style="width:${used || act ? 8 : 6}px;height:${used || act ? 8 : 6}px;border-radius:50%;background:${ink}"></span>`;
+    for (const g of sym) s += `<span class="ms" style="font-size:20px;color:${ink}">${g}</span>`;
+    if (shared && mark === 'encase') s += `<span style="position:absolute;inset:0;border:2px solid #ed8796;border-radius:16px"></span>`;
+    if (shared && mark === 'dot') s += `<span style="position:absolute;left:3px;top:3px;width:22px;height:22px;border:2px solid #ed8796;border-radius:50%"></span>`;
+    if (shared && mark === 'tint' && act) s += `<span style="position:absolute;inset:0;border:2px solid #ed8796;border-radius:16px"></span>`;
+    return s + '</div>';
+  };
+  return `<div style="width:48px;background:#1e2030;padding:8px 0;display:flex;justify-content:center;border-radius:10px;transform:scale(2);transform-origin:top left;margin:0 60px 280px 0">
+    <div style="width:32px;background:#363a4f;border-radius:16px;display:flex;flex-direction:column;align-items:center;padding:4px 0">
+    ${slot(1, true, ['public'])}${slot(2, true, ['terminal', 'code'])}${slot(3, false, [])}${slot(4, true, ['sports_esports'])}${slot(5, false, [])}</div></div>`;
+}
+q('WS-R', 'A shared workspace in the bar (round 5): only on the bar of the monitor that has it, only that workspace (matched by Hyprland id and monitor). 2x.');
+variant('WS-R1', 'Encased', 'rec',
+  ['A 2 px red outline round the whole slot, its window symbols included; over the active pill too. <code>workspace_mark = "encase"</code> (default).'],
+  `<div style="display:flex">${wsPill('encase', false)}${wsPill('encase', true)}</div>`);
+variant('WS-R2', 'Tinted', '',
+  ['The slot\'s background red at 30 %, its dot and symbols red; the active one (blue pill) gets the outline instead. <code>"tint"</code>.'],
+  `<div style="display:flex">${wsPill('tint', false)}${wsPill('tint', true)}</div>`);
+variant('WS-R3', 'Ring on the dot', '',
+  ['Round 4\'s ring round the dot only (you: "ugly"), kept as <code>"dot"</code>; <code>"none"</code> marks nothing.'],
+  `<div style="display:flex">${wsPill('dot', false)}${wsPill('dot', true)}</div>`);
+</script>
+</body>
+</html>

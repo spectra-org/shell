@@ -1,0 +1,274 @@
+#!/usr/bin/env bash
+# Records the demo video (149): the daemon, this shell and Spectra's apps on a
+# real Hyprland nested in a headless labwc at 1920x1080@60, with invented data
+# (local throwaway servers for music, calendar and passwords, generated
+# wallpapers, a cached weather report, a fake MPRIS player, fake tray items,
+# notifications on the private bus) and a fixed clock, driven by scenario.sh;
+# all inside tools/sandbox and a device jail (stage.sh). Writes demo.webm
+# (VP9), demo.mp4 (H.264) and poster.png.
+#   nix run .#demo-video -- [--out DIR]                      (the flake's build)
+# DIR defaults to $XDG_CACHE_HOME/spectra/demo, where spectra-org/spectra-org.github.io/tools/site/serve finds it.
+#   nix run .#demo-video -- --bin DIR --shell-dir shell      (a cargo build, this tree's shell)
+#   --software: pixman and Qt's software renderer even with a GPU (no shaders)
+#   --slow N: play the story N times slower (clock.c's slow motion: every
+#     process's clocks, sleeps and timeouts), for a machine that cannot
+#     render it in real time (llvmpipe); the video still plays at its speed
+#   --keep: keep the raw capture (raw.mkv) and the logs beside the outputs
+#   --frames: also write a PNG per scene (frames/) for checking
+# Hyprland 0.57 or newer: DEMO_HYPRLAND, else the Hyprland on PATH.
+# Needs (the flake app provides them): labwc, wf-recorder, wtype, ffmpeg,
+# magick, kitty, navidrome, radicale, vaultwarden, pipewire, wireplumber, python3 with
+# dbus-python, pygobject (GTK 3) and pywayland, qs, dbus, at-spi2-core, and the clock
+# shim (DEMO_CLOCK_LIB, else built from clock.c with cc), the design's fonts
+# (DEMO_FONT_DIR, else the shell dir's assets/fonts).
+set -Eeuo pipefail
+# On a failure the logs land in DIR/logs (the stage's runtime dir dies with
+# the sandbox).
+logs_out() {
+    [ -n "${rt:-}" ] && [ -n "${out:-}" ] && [ -d "$out" ] || return 0
+    mkdir -p "$out/logs"
+    cp "$rt"/*.log "$rt"/hypr/*/hyprland.log "$out/logs/" 2>/dev/null || true
+    # The apps' own logs (spectra/<app>/app.log and the like).
+    local f
+    while IFS= read -r f; do
+        cp "$f" "$out/logs/$(basename "$(dirname "$f")")-$(basename "$f")"
+    done < <(find "${XDG_STATE_HOME:-/nonexistent}/spectra" -name '*.log' 2>/dev/null)
+    # --keep: the capture so far, to see where it broke.
+    if [ "${keep_raw:-0}" = 1 ] && [ -n "${rec:-}" ] && kill -INT "$rec" 2>/dev/null; then
+        sleep 2
+        cp "${raw:?}" "$out/logs/" 2>/dev/null || true
+    fi
+}
+trap 'echo "record: failed: $BASH_COMMAND" >&2; logs_out' ERR
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "${SPECTRA_SANDBOX:-}" != 1 ]; then
+    # Found before the sandbox, which drops the user's profiles from PATH.
+    DEMO_HYPRLAND=${DEMO_HYPRLAND:-$(command -v Hyprland || true)}
+    [ -n "$DEMO_HYPRLAND" ] && DEMO_HYPRLAND=$(readlink -f "$DEMO_HYPRLAND")
+    export DEMO_HYPRLAND
+    # The real cache dir, before the sandbox points XDG_CACHE_HOME at a temp one.
+    export DEMO_OUT=${DEMO_OUT:-${XDG_CACHE_HOME:-$HOME/.cache}/spectra/demo}
+fi
+. "$here/../lib/sandbox.sh"
+# DEMO_VGEM=1: render with llvmpipe on vgem (a VM without a GPU, nix/vm/demo-video.nix).
+# shellcheck disable=SC2034 # read by sandbox_reexec
+SANDBOX_OPTS=()
+[ "${DEMO_VGEM:-}" != 1 ] || SANDBOX_OPTS=(--vgem)
+sandbox_reexec "$0" "$@"
+args=("$@")
+
+repo=${DEMO_REPO:-$(cd "$here/../.." && pwd)}
+bin=${DEMO_BIN:-${CARGO_TARGET_DIR:-$repo/target}/release}
+shell_dir=${DEMO_SHELL_DIR:-$repo/shell}
+out=${DEMO_OUT:-$PWD/demo-out}
+keep_raw=0 frames=0 software=0 slow=${DEMO_SLOW:-1}
+while [ $# -gt 0 ]; do
+    case $1 in
+    --bin) bin=$2 && shift ;;
+    --shell-dir) shell_dir=$2 && shift ;;
+    --out) out=$2 && shift ;;
+    --software) software=1 ;;
+    --slow) slow=$2 && shift ;;
+    --keep) keep_raw=1 ;;
+    --frames) frames=1 ;;
+    *) echo "record: unknown argument $1" >&2 && exit 2 ;;
+    esac
+    shift
+done
+bin=$(realpath "$bin") shell_dir=$(realpath "$shell_dir")
+[ -x "$bin/spectra" ] || {
+    echo "record: no $bin/spectra (cargo build --release --workspace --bins, or nix run .#demo-video)" >&2
+    exit 1
+}
+hypr=${DEMO_HYPRLAND:-}
+[ -x "$hypr" ] || {
+    echo "record: no Hyprland (DEMO_HYPRLAND or Hyprland on PATH)" >&2
+    exit 1
+}
+v=$("$hypr" --version 2>/dev/null | grep -oE '^Hyprland [0-9]+\.[0-9]+' | cut -d' ' -f2)
+[ "${v%%.*}" -gt 0 ] || [ "${v#*.}" -ge 57 ] || {
+    echo "record: Hyprland $v is too old: 0.57 or newer (its Wayland backend nests in labwc)" >&2
+    exit 1
+}
+mkdir -p "$out" && out=$(realpath "$out")
+node=
+if [ "$software" = 0 ]; then
+    for n in /dev/dri/renderD*; do
+        [ -e "$n" ] && node=$n && break
+    done
+fi
+. "$here/stage.sh"
+jail_reexec "$node" "$(readlink -f "$0")" "${args[@]}"
+rt=$XDG_RUNTIME_DIR
+PATH=$bin:$(dirname "$hypr"):$PATH
+export PATH TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8
+export SPECTRA_MUSIC=${SPECTRA_MUSIC:-$bin/spectra-music} SPECTRA_CALENDAR=${SPECTRA_CALENDAR:-$bin/spectra-calendar} \
+    SPECTRA_VAULT=${SPECTRA_VAULT:-$bin/spectra-vault}
+. "$here/desk.sh"
+. "$here/servers.sh"
+. "$here/pointer.sh"
+. "$here/scenario.sh"
+. "$here/checks.sh"
+# The parts: each may define <part>_config <file> (lines added to config.toml),
+# <part>_up (servers, services), <part>_windows and scenario_<part> (a check).
+# DEMO_PARTS (space-separated) picks some, for checking one part alone.
+read -r -a parts <<<"${DEMO_PARTS:-sound music calendar vault tray}"
+for p in "${parts[@]}"; do
+    # shellcheck source=/dev/null
+    [ ! -f "$here/$p.sh" ] || . "$here/$p.sh"
+done
+each() {
+    local p
+    for p in "${parts[@]}"; do
+        if declare -F "${p}_$1" >/dev/null; then "${p}_$1" "${@:2}"; fi
+    done
+}
+
+wait_for() {
+    for _ in $(seq 150); do
+        [ -S "$1" ] && return 0
+        sleep 0.1
+    done
+    echo "record: no $1" >&2
+    return 1
+}
+
+# The fixed clock: the recording starts at $clock on the daemon's, the
+# shell's and the apps' wall clock, $lead seconds from now (the time the
+# start takes).
+clock="2026-12-04 10:24:00"
+lead=${DEMO_LEAD:-95}
+epoch=$(date -u -d "$clock" +%s)
+start=$(($(date +%s) + lead))
+clock_lib=${DEMO_CLOCK_LIB:-$rt/clock.so}
+[ -n "${DEMO_CLOCK_LIB:-}" ] || cc -shared -fPIC -O2 -o "$clock_lib" "$here/clock.c"
+fake=(env LD_PRELOAD="$clock_lib" DEMO_CLOCK_OFFSET=$((epoch - start)))
+if [ "$slow" != 1 ]; then
+    # Every process from here on gets the shim (real time until the story
+    # starts); `fake` adds the fixed wall clock.
+    export DEMO_CLOCK_FILE=$rt/clock.bin LD_PRELOAD=$clock_lib
+    env -u LD_PRELOAD python3 "$here/slow.py" "$DEMO_CLOCK_FILE" 1
+fi
+
+echo "record: building the desk" >&2
+pics=$HOME/Pictures/Wallpapers
+make_wallpapers "$pics"
+make_apps "$rt/share"
+mkdir -p "$XDG_STATE_HOME/spectra"
+# Fetched before the daemon starts on the shifted clock (a report from the
+# future is fetched again, and the sandbox has no network).
+make_weather "$XDG_STATE_HOME/spectra/weather.json" "$((epoch - lead - 120))"
+make_config "$SPECTRA_CONFIG" "$pics"
+each config "$SPECTRA_CONFIG"
+# As the installed shell gets them: theming's own icons first (its icons
+# target), the design's fonts by file (the package's assets/fonts; a source
+# tree has them only after `nix develop`, so DEMO_FONT_DIR).
+export XDG_DATA_DIRS=$XDG_STATE_HOME/spectra/theming/share:$rt/share${DEMO_DATA_DIRS:+:$DEMO_DATA_DIRS} QS_ICON_THEME=Papirus-Dark
+fonts=${DEMO_FONT_DIR:-$shell_dir/assets/fonts}
+[ -f "$fonts/MaterialSymbolsRounded.ttf" ] || {
+    echo "record: no fonts in $fonts (DEMO_FONT_DIR, or nix develop once)" >&2
+    exit 1
+}
+export SPECTRA_FONT_DIR=$fonts
+export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$rt/no-system-bus"
+
+echo "record: the stage" >&2
+host_up "$rt" "$node"
+hypr_config "$rt/hyprland.lua"
+hypr_up "$rt" "$hypr" "$rt/hyprland.lua"
+export WAYLAND_DISPLAY=$HYPR_WL HYPRLAND_INSTANCE_SIGNATURE=$HYPR_SIG
+qt=(QT_QPA_PLATFORM=wayland)
+[ -n "$node" ] || qt+=(QT_QUICK_BACKEND=software)
+
+echo "record: servers and services" >&2
+servers_up "$rt" "$epoch"
+each up "$rt" "$epoch"
+python3 "$here/fake_player.py" "$repo/tools/gallery/icons/covers" "$start" 2>"$rt/player.log" &
+
+"${fake[@]}" spectra daemon >"$rt/daemon.log" 2>&1 &
+daemon_pid=$!
+wait_for "$SPECTRA_SOCKET"
+env "${qt[@]}" SPECTRA_LOCK_PREVIEW=1 "${fake[@]}" qs -p "$shell_dir/shell.qml" >"$rt/qs.log" 2>&1 &
+qs_pid=$!
+for _ in $(seq 100); do
+    grep -q 'Configuration Loaded' "$rt/qs.log" && break
+    sleep 0.2
+done
+echo "record: windows" >&2
+windows_up "$rt"
+each windows "$rt"
+pointer_up "$rt"
+# shellcheck disable=SC2046 # one class per word
+check_windows $(part_windows "${parts[@]}")
+# Thumbnails, the weather, the first theme and the windows settle until the start.
+[ "$(date +%s)" -lt "$start" ] || echo "record: the start took more than ${lead} s; the clock runs late" >&2
+kill -0 "$qs_pid" || {
+    tail -30 "$rt/qs.log" >&2
+    exit 1
+}
+
+echo "record: recording ($([ -n "$node" ] && echo "GPU $node" || echo software)$([ "$slow" = 1 ] || echo ", ${slow}x slower"))" >&2
+raw=$rt/raw.mkv
+# The key frames are always cut (the checks look at them); --frames keeps them.
+export DEMO_T0=$((start * 1000000000)) DEMO_HERE=$here DEMO_REPO=$repo DEMO_SHELL=$shell_dir DEMO_PICS=$pics \
+    DEMO_FRAMES=$rt/frames DEMO_RT=$rt
+mkdir -p "$rt/frames"
+at 0.0
+[ "$slow" = 1 ] || env -u LD_PRELOAD python3 "$here/slow.py" "$DEMO_CLOCK_FILE" "$slow"
+# The host's output (Hyprland's window, fullscreen): a capture of Hyprland
+# itself would be a screencast there, and Spectra would go into sharing mode.
+WAYLAND_DISPLAY=wayland-0 wf-recorder -o HEADLESS-1 -r 60 -c libx264 -p preset=ultrafast -p crf=8 -x yuv420p -f "$raw" \
+    >"$rt/wf.log" 2>&1 &
+rec=$!
+scenario
+stop_ms=$((($(date +%s%N) - DEMO_T0) / 1000000))
+[ "$slow" = 1 ] || env -u LD_PRELOAD python3 "$here/slow.py" "$DEMO_CLOCK_FILE" 1
+# The cut and the encode on real clocks.
+unset LD_PRELOAD
+# --keep: which processes ran with the clock shim.
+[ "$keep_raw" = 0 ] || for p in /proc/[0-9]*; do
+    grep -q clock "$p/maps" 2>/dev/null && echo "shim: $(cat "$p/comm")" || echo "none: $(cat "$p/comm" 2>/dev/null)"
+done >"$rt/preload.log" 2>/dev/null
+kill -INT "$rec"
+for _ in $(seq 100); do
+    kill -0 "$rec" 2>/dev/null || break
+    sleep 0.1
+done
+kill -0 "$rec" 2>/dev/null && echo "record: wf-recorder did not stop on SIGINT" >&2 && kill -KILL "$rec"
+wait "$rec" || true
+
+[ "$keep_raw" = 0 ] || cp "$raw" "$rt"/*.log "$rt"/hypr/*/hyprland.log "$out/"
+if [ -s "$rt/frames.txt" ]; then
+    # The capture's first frame comes a little after "at 0": the video ends
+    # at the stop, so its start is the stop minus its length.
+    len=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$raw")
+    frac=${len#*.}000
+    lag=$((stop_ms - 10#${len%%.*} * 1000 - 10#${frac:0:3}))
+    echo "record: the capture starts ${lag} ms after the scenario" >&2
+    while read -r ms name; do
+        ms=$((ms > lag ? ms - lag : 0))
+        ffmpeg -nostdin -hide_banner -loglevel error -y -ss "$((ms / 1000)).$(printf '%03d' $((ms % 1000)))" -i "$raw" \
+            -frames:v 1 "$rt/frames/$name.png"
+    done <"$rt/frames.txt"
+fi
+
+echo "record: checking" >&2
+ok=1
+check_alive qs="$qs_pid" daemon="$daemon_pid" || ok=0
+check_qs_log "$rt/qs.log" || ok=0
+check_late "$rt/late.txt" || ok=0
+if [ -s "$rt/frames.txt" ]; then check_frames "$rt/frames" "$rt/frames.txt" || ok=0; fi
+if [ "$frames" = 1 ] || [ "$ok" = 0 ]; then
+    mkdir -p "$out/frames"
+    cp "$rt"/frames/*.png "$out/frames/" 2>/dev/null || true
+fi
+[ "$ok" = 1 ] || {
+    logs_out
+    echo "record: the checks failed: no video (logs and frames in $out)" >&2
+    exit 1
+}
+[ -n "${DEMO_NO_ENCODE:-}" ] && exit 0
+
+echo "record: encoding" >&2
+"$here/encode" "$raw" "$out"
+ls -l "$out"

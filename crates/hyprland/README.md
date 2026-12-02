@@ -1,0 +1,20 @@
+# spectra-hyprland
+
+The Hyprland adapter: the only Rust code that talks to Hyprland. It turns Hyprland's sockets into bus events (windows, monitors, screen shares) and carries out the few dispatches the daemon needs (DPMS, focusing a notification's window). Swapping the compositor means replacing this crate.
+
+## How it works now
+- Sockets: `$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/` (`.socket.sock` for requests, `.socket2.sock` for events); without them, or when the first fetch fails, the task ends with an error, and a failed task stops the daemon.
+- Snapshot: `j/monitors` + `j/clients` parsed (`parse.rs`, pure) into `Snapshot` (monitors; windows with class, pid, content type, workspace, monitor, hidden); published as `WindowsChanged` at start and on every change. Event bursts coalesce (50 ms quiet, at most 250 ms); title-only events are ignored; an unchanged snapshot is not published.
+- Screen shares (`cast.rs`): `screencastv2>>STATE,KIND,TARGET` lines go out as screencast events for `crates/sharing`. Hyprland names a window share by its title; the title is matched against `j/clients` here and only the window's address leaves (when exactly one window has that title), plus its rounding, rounding_power and border via `getprop` (again on `configreloaded`).
+- Dispatches (Lua syntax): `Dpms(on)` -> `hl.dsp.dpms`, `FocusApp` -> `hl.dsp.window.move` (bring to the active workspace) and `hl.dsp.focus` by address (`focus.rs`, pure plan; titles never read).
+- `capture_monitors()`: the monitors right now (focus, refresh rate, scale) for the recorder and monitor shots; handed to `crates/capture` as a function by the daemon.
+- Special workspaces have no id in Hyprland 0.57.1; one is made from the name.
+- The shell talks to Hyprland on its own through `Quickshell.Hyprland` in `shell/modules/` (never in designs).
+- History: decisions 009 (screen share from the screencast event; titles stay here), 016 (Hyprland now, contained in one crate), 104 (focus a notification's window) (docs/decisions/).
+
+## Files
+- `src/lib.rs`: the loops (windows, casts, dispatch) and `capture_monitors`; `src/feature.rs`: the daemon feature
+- `src/ipc.rs`: socket access; `src/parse.rs`: JSON -> Snapshot
+- `src/cast.rs`: screencast lines, title -> address, window look
+- `src/focus.rs`: which window a notification focuses, and the dispatches
+- `tests/fixtures/`: recorded `j/clients` and `j/monitors`

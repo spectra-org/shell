@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dynamic scheme (DV, DM)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Board chrome in Catppuccin Macchiato (047). Every desktop cell below sets the 28 roles (+ 9 palette roles) as CSS variables
+   from its own scheme: Catppuccin Macchiato (today) or one generated from the wallpaper. Generated values are real:
+   matugen 4.2.0 (built on the material-colors crate, the same Material Color Utilities algorithm Caelestia uses through
+   materialyoucolor-python), dark, source colour index 0, on the placeholder wallpapers W1-W4 defined in this file. */
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5}
+body .ms.ms,.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{width:3880px;padding:28px 0 40px;display:flex;flex-direction:column;gap:20px}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1500px}
+.intro b{font-weight:500;color:#cad3f5}
+.flaws{margin:0 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:2400px}
+.flaws>div{background:#1e2030;border-radius:17px;padding:14px 18px}
+.flaws h3{margin:0 0 6px;font:500 14px Rubik,sans-serif;color:#8aadf4}
+.flaws h3.bad{color:#ed8796}
+.flaws ul{margin:0;padding-left:18px;font:400 12.5px/1.55 Rubik,sans-serif;color:#a5adcb}
+.flaws li b{color:#cad3f5;font-weight:500}
+.decide{margin:0 28px;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:#1e2030;max-width:2400px}
+.decide>b{font:500 15px Rubik,sans-serif;color:#eed49f}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:#cad3f5}
+.decide>span>b{font-weight:500}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid #494d64;margin-top:8px}
+.qh>b{font:500 20px Rubik,sans-serif;color:#eed49f;flex:none}
+.qh>span{font:400 13px Rubik,sans-serif;color:#a5adcb}
+.grid{display:grid;grid-template-columns:200px repeat(4,900px);gap:16px 16px;padding:0 28px;align-items:start}
+.colh{display:flex;flex-direction:column;gap:3px}
+.colh b{font:500 16px Rubik,sans-serif}
+.colh span{font:400 12.5px/1.45 Rubik,sans-serif;color:#a5adcb}
+.rec{margin-left:8px;font:500 11px Rubik,sans-serif;color:#181926;background:#eed49f;border-radius:1000px;padding:2px 8px;vertical-align:2px}
+.rowh{display:flex;flex-direction:column;gap:6px}
+.rowh b{font:500 15px Rubik,sans-serif}
+.rowh span{font:400 12px/1.45 Rubik,sans-serif;color:#a5adcb}
+.thumb{width:200px;height:113px;border-radius:10px;overflow:hidden;display:block}
+.auto{font:500 11px Rubik,sans-serif;color:#181926;background:#a6da95;border-radius:1000px;padding:2px 8px;align-self:flex-start}
+.cap{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:400 12px Rubik,sans-serif;color:#a5adcb}
+.cap b{color:#cad3f5;font-weight:500}
+.sw{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;align-items:center;font:400 11px Rubik,sans-serif;color:#a5adcb}
+.sw i{display:inline-block;width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff14}
+.sw .sep{width:10px}
+.sw .ct{margin-left:10px}
+.sw .ct b{color:#cad3f5;font-weight:500}
+.sw .ct.warn b{color:#ed8796}
+
+/* ---- a desktop cell, real scale; every colour is a role variable ---- */
+.cell{position:relative;width:900px;height:720px;overflow:hidden;border-radius:10px;flex:none;color:var(--onSurface);transition:none}
+.wp{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fil{position:absolute;width:25px;height:25px}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--surfaceContainer);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:12px;box-sizing:border-box}
+.wsp{width:32px;border-radius:1000px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0}
+.wsp i{width:8px;height:8px;border-radius:1000px;background:var(--outline);display:block}
+.wsp i.on{height:24px;background:var(--primary)}
+.wsp .ms{font-size:14px;color:var(--onSurfaceVariant)}
+.tray{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tray .ms{font-size:18px}
+.clock{font:500 15px/1.15 Rubik,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.launch{position:absolute;bottom:0;left:78px;width:400px;background:var(--surfaceContainer);border-radius:25px 25px 0 0;padding:14px 14px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.lrow{display:flex;align-items:center;gap:12px;height:52px;padding:0 10px;border-radius:17px}
+.lrow.on{background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.lrow .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.lrow .ic .ms{font-size:20px}
+.lrow .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lrow .tx b{font:500 14px Rubik,sans-serif}
+.lrow .tx span{font:400 11.5px Rubik,sans-serif;color:var(--onSurfaceVariant)}
+.lrow .heart{color:var(--tertiary);font-size:16px}
+.field{margin-top:8px;height:44px;border-radius:1000px;background:var(--surfaceContainerHigh);display:flex;align-items:center;gap:10px;padding:0 16px;font:400 14px Rubik,sans-serif}
+.field .ms{font-size:20px;color:var(--onSurfaceVariant)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--primary);vertical-align:-3px;margin-left:1px}
+.dock{position:absolute;right:0;top:0;bottom:0;width:412px;background:var(--surfaceContainer);border-radius:25px 0 0 25px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column}
+.gap{height:24px;position:relative;flex:none}
+.gap::after{content:'';position:absolute;left:0;right:0;top:12px;height:1px;background:var(--outlineVariant)}
+.sec{position:relative}
+.t-cap{font:400 11px Rubik,sans-serif}
+.t-lab{font:500 12px Rubik,sans-serif}
+.t-body{font:400 13px Rubik,sans-serif}
+.t-title{font:500 15px Rubik,sans-serif}
+.t-head{font:500 17px Rubik,sans-serif}
+.dim{color:var(--onSurfaceVariant)}.out{color:var(--outline)}.pri{color:var(--primary)}
+.hdr{display:flex;align-items:center;gap:6px;font:500 11px Rubik,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--onSurfaceVariant)}
+.hdr .ms{font-size:15px}
+.cbtn{width:32px;height:32px;border-radius:1000px;background:var(--surfaceContainerHigh);display:flex;align-items:center;justify-content:center;color:var(--onSurfaceVariant)}
+.cbtn .ms{font-size:18px}
+.ag{display:flex;align-items:center;gap:10px;height:34px;padding:0 4px}
+.ag i{width:8px;height:8px;border-radius:1000px;flex:none}
+.ag .tm{width:40px;font:400 12px Rubik,sans-serif;color:var(--onSurfaceVariant);font-variant-numeric:tabular-nums}
+.ag .ti{font:400 13px Rubik,sans-serif;flex:1}
+.ag .ms{font-size:15px;color:var(--onSurfaceVariant)}
+.ag.now{background:var(--surface);border-radius:12px}
+.tile{background:var(--surface);border-radius:17px;padding:12px 14px;box-sizing:border-box}
+.chipi{border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.hgrid{display:grid}
+.hgrid>div{display:flex;flex-direction:column;align-items:center}
+.art{border-radius:12px;flex:none;position:relative}
+.bub{position:absolute;right:6px;top:6px;display:flex}
+.bub span{width:22px;height:22px;border-radius:1000px;background:var(--surfaceContainer);border:2px solid var(--surfaceContainer);display:flex;align-items:center;justify-content:center;margin-left:-6px;color:var(--onSurfaceVariant)}
+.bub span .ms{font-size:13px}
+.bub span.on{background:var(--primary);color:var(--onPrimary)}
+.lyr{display:flex;align-items:center;gap:6px;font:500 13px Rubik,sans-serif;color:var(--primary);background:var(--surface);border-radius:12px;padding:8px 12px}
+.lyr .ms{font-size:16px}
+.track{height:4px;border-radius:2px;background:var(--surfaceContainerHigh);position:relative;flex:1}
+.track>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--primary)}
+.track>b{position:absolute;top:-4px;width:4px;height:12px;border-radius:2px;background:var(--primary)}
+.ctl{display:flex;align-items:center;gap:6px;justify-content:center;position:relative}
+.ctl .ib{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--onSurfaceVariant)}
+.ctl .ib .ms{font-size:24px}
+.play{width:64px;height:48px;border-radius:17px;background:var(--primary);color:var(--onPrimary);display:flex;align-items:center;justify-content:center}
+.play .ms{font-size:28px}
+.vol{position:absolute;right:0;display:flex;align-items:center;gap:6px;color:var(--onSurfaceVariant)}
+.vol .ms{font-size:18px}
+.vol .track{width:56px;flex:none}
+.upn{display:flex;align-items:center;gap:10px;height:40px}
+
+/* Q2 monitors diagram (1:6.67 of 2560x1440) */
+.mons{display:flex;gap:36px;padding:0 28px;align-items:flex-start;flex-wrap:wrap}
+.mopt{display:flex;flex-direction:column;gap:10px;width:1240px}
+.mopt .row{display:flex;gap:10px;align-items:flex-end}
+.mon{position:relative;width:384px;height:216px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 2px #494d64}
+.mon .mb{position:absolute;left:0;top:0;bottom:0;width:8px}
+.mon .md{position:absolute;right:0;top:0;bottom:0;width:62px;border-radius:6px 0 0 6px}
+.mon .mt{position:absolute;left:14px;top:10px;font:500 12px Rubik,sans-serif;color:#fff;text-shadow:0 1px 3px #000c}
+.mon .mf{position:absolute;left:14px;bottom:10px;font:500 11px Rubik,sans-serif;color:#181926;background:#eed49f;border-radius:1000px;padding:2px 8px}
+.mon .mx{position:absolute;left:16px;top:34px;width:150px;height:8px;border-radius:4px}
+.vnote{margin:0;font:400 13px/1.5 Rubik,sans-serif;color:#a5adcb;max-width:1240px}
+.lab{margin:0;font:500 16px Rubik,sans-serif}
+</style>
+</helmet>
+
+<!-- The placeholder wallpapers (no user files). Rendered to PNG for matugen with ImageMagick from these exact shapes. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="W1" viewBox="0 0 1920 1080">
+<defs><linearGradient id="w1s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3936"/><stop offset=".45" stop-color="#5f8f74"/><stop offset=".62" stop-color="#d3d6a2"/></linearGradient>
+<radialGradient id="w1g" cx=".68" cy=".5" r=".35"><stop offset="0" stop-color="#f4ecc0" stop-opacity=".9"/><stop offset="1" stop-color="#f4ecc0" stop-opacity="0"/></radialGradient></defs>
+<rect width="1920" height="1080" fill="url(#w1s)"/><rect width="1920" height="1080" fill="url(#w1g)"/>
+<circle cx="1310" cy="540" r="70" fill="#f6efcf"/>
+<path d="M0 640 L220 520 L420 610 L640 470 L900 600 L1120 500 L1400 620 L1650 520 L1920 600 V1080 H0Z" fill="#4f7d68"/>
+<path d="M0 760 L180 650 L380 730 L600 620 L820 740 L1060 640 L1300 760 L1560 660 L1920 740 V1080 H0Z" fill="#2c5446"/>
+<path d="M0 880 L140 800 L300 860 L520 770 L760 880 L980 800 L1240 900 L1500 810 L1720 880 L1920 830 V1080 H0Z" fill="#14302a"/>
+<path d="M0 990 L260 940 L560 1000 L900 950 L1260 1010 L1600 960 L1920 1000 V1080 H0Z" fill="#0a1d19"/>
+</symbol>
+<symbol id="W2" viewBox="0 0 1920 1080">
+<defs><linearGradient id="w2s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a4c"/><stop offset=".35" stop-color="#86386e"/><stop offset=".6" stop-color="#ee7f4c"/><stop offset=".75" stop-color="#f8c574"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#w2s)"/>
+<circle cx="980" cy="760" r="150" fill="#ffd88c"/>
+<path d="M0 760 L300 690 L620 780 L900 720 L1240 800 L1560 700 L1920 770 V1080 H0Z" fill="#5a2246"/>
+<path d="M0 880 L360 820 L700 900 L1080 830 L1440 910 L1920 840 V1080 H0Z" fill="#331232"/>
+<path d="M0 980 L500 940 L1000 1000 L1500 950 L1920 990 V1080 H0Z" fill="#1c0a20"/>
+</symbol>
+<symbol id="W3" viewBox="0 0 1920 1080">
+<defs><linearGradient id="w3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030c1a"/><stop offset=".55" stop-color="#0b2a4c"/><stop offset="1" stop-color="#0f4a72"/></linearGradient>
+<radialGradient id="w3g" cx=".3" cy=".3" r=".4"><stop offset="0" stop-color="#3cc1dd" stop-opacity=".55"/><stop offset="1" stop-color="#3cc1dd" stop-opacity="0"/></radialGradient></defs>
+<rect width="1920" height="1080" fill="url(#w3s)"/><rect width="1920" height="1080" fill="url(#w3g)"/>
+<circle cx="580" cy="320" r="46" fill="#d6eef7"/>
+<path d="M0 720 C300 680 500 760 800 720 S1400 680 1920 730 V1080 H0Z" fill="#0d3a5e"/>
+<path d="M0 820 C320 780 620 860 960 820 S1560 780 1920 830 V1080 H0Z" fill="#082c4a"/>
+<path d="M0 930 C360 890 700 970 1060 930 S1640 890 1920 940 V1080 H0Z" fill="#051d33"/>
+</symbol>
+<symbol id="W4" viewBox="0 0 1920 1080">
+<rect width="1920" height="1080" fill="#e8e3d6"/>
+<g fill="none" stroke="#7d786c" stroke-width="3" stroke-linejoin="round">
+<path d="M80 760 L340 420 L470 560 L700 300 L930 620 L1080 470 L1330 760"/>
+<path d="M900 780 L1180 380 L1330 520 L1520 340 L1840 780"/>
+<path d="M300 470 L360 520 M650 360 L720 420 M1160 420 L1220 480 M1500 380 L1560 430" stroke-width="2"/>
+<path d="M40 840 H1880" stroke-width="2" opacity=".6"/>
+</g>
+<g stroke="#9a9488" stroke-width="1.5" opacity=".7">
+<path d="M380 600 L420 560 M400 640 L460 580 M420 680 L500 600 M1230 600 L1270 560 M1250 650 L1310 590 M1270 700 L1350 620"/>
+</g>
+</symbol>
+</svg>
+
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Dynamic scheme: colours from the wallpaper (098)</h1>
+    <p>Your setup at real scale (bar left with workspaces, the chat tray group, home chip, clock and audio ring; the DP-2 dock on the right: calendar agenda, weather <b>tiles</b> (WW2) with the curve (WH1), media <b>app</b> look (MW2) with bubbles (MS3); the launcher open), once per scheme. Columns: today's <b>Catppuccin Macchiato</b>, then three Material scheme variants generated from the wallpaper. Rows: four placeholder wallpapers. Colours are real output of the Material algorithm (matugen 4.2 = the <b>material-colors</b> crate), dark mode, mapped to Spectra's roles (surfaces one step lighter, see the note). Palette roles (sun yellow, rain sky, calendar dots) are Catppuccin's hues harmonised toward the primary (at most 15°, as Material's harmonize). Swatches under each cell: primary, secondary, tertiary, primaryContainer, the four surfaces, onSurface, outline, error, then the 9 palette roles; contrast of body text and of the accent on the bar.</p>
+  </div>
+
+  <div class="flaws">
+    <div><h3>How Caelestia does it (caelestia-cli, GPL-3.0)</h3><ul>
+      <li><b>Scheme "dynamic"</b> is one more scheme name beside its 13 fixed ones (catppuccin, gruvbox …); <code>caelestia scheme set -n dynamic -v &lt;variant&gt; -m dark|light</code>.</li>
+      <li><b>Source colour:</b> a 128 px thumbnail, Celebi quantizer (128 colours), Material's <b>Score</b> (hue proportion + chroma near 48, a disliked-colour fix), the best one = seed. Via materialyoucolor-python.</li>
+      <li><b>Variants:</b> all nine (tonalspot, vibrant, expressive, fidelity, fruitsalad, monochrome, neutral, rainbow, content); default tonalspot. <b>Smart</b> (on unless --no-smart): colourfulness &lt; 10 neutral, &lt; 20 content, else tonalspot; mode light when the image's average tone &gt; 60.</li>
+      <li><b>When:</b> on every <code>caelestia wallpaper -f</code> (one wallpaper for all monitors); cached per image hash / variant / mode. Hovering the picker previews (<code>-p</code>, a second palette).</li>
+      <li><b>Shell:</b> watches <code>scheme.json</code>, every rect and text has <code>Behavior on color</code> (a cross-fade).</li>
+      <li><b>Other apps:</b> fixed templates written to their config dirs, each opt-in: terminals (OSC sequences into every /dev/pts), Hyprland border vars, GTK (gtk.css + dconf), Qt colours, btop, htop, nvtop, fuzzel, cava, Discord, Spicetify, Zed, Warp, Chromium policy; plus user templates and a post-hook.</li>
+    </ul></div>
+    <div><h3>Proposal (decision 098)</h3><ul>
+      <li><code>[theme] source = "scheme"</code> (today) | <code>"wallpaper"</code>; <code>variant</code>, <code>mode = "dark"</code>, <code>monitor = "main"</code>.</li>
+      <li><b>One writer:</b> the daemon's theme module computes it and writes theme.json as today; shell, music, calendar and home read it unchanged.</li>
+      <li><b>Rust:</b> the <code>material-colors</code> crate (MIT/Apache, no required deps, the engine matugen uses) with the <code>image</code> crate we already have; a ~150-line adapter maps Material roles to ours.</li>
+      <li><b>Cached</b> per wallpaper (path + mtime + size, like the thumbnails) and variant; the thumbnail cache already has a 640 px JPEG to read.</li>
+      <li><b>Cross-fade</b> of every role in Theme.qml (one Behavior per role, not per item), ~400 ms.</li>
+      <li><b>Contrast check:</b> text and accents raised to 4.5:1 / 3:1 against their surfaces before writing.</li>
+    </ul></div>
+    <div><h3 class="bad">What to watch</h3><ul>
+      <li><b>Dull wallpapers invent colour:</b> W4 is a grey pencil sketch; tonalspot and vibrant make it olive-yellow (Material falls back on the hue it finds). Content and neutral stay grey. Your default is <code>mountain-sketches.jpg</code>, likely this case.</li>
+      <li><b>Content on a grey seed</b> gives a near-white <code>primaryContainer</code> (W4, DV3: the sun chip): the yellow glyph on it is unreadable. The contrast check has to catch pairs like this, not only text on surfaces.</li>
+      <li><b>Material surfaces are darker and greyer</b> than Catppuccin's: the bar is near-black with a tint, cards barely lift. Spectra uses <code>surface</code> as the card on the bar's <code>surfaceContainer</code> (047), the reverse of Material; the adapter shifts the surfaces one step (shown).</li>
+      <li><b>Hues in fixed places</b> (sun yellow, rain sky, calendar dots, error red) must stay readable as what they mean: harmonised, never replaced.</li>
+      <li><b>Sharing</b> swaps your wallpaper to <code>bluegalaxy.jpg</code>; the theme holds while sharing (no recolour flash on share start).</li>
+    </ul></div>
+  </div>
+
+  <div class="decide"><b>Decide (2 questions)</b>
+    <span><b>Q1 · variant default:</b> DV1 tonalspot (Material and Caelestia default), DV2 vibrant, DV3 content (stays closest to the wallpaper's own colour), <b>DV4 auto</b> (Caelestia's smart: tonalspot, content or neutral by how colourful the wallpaper is; green badge = what auto picks). <b>Recommended: DV4 auto</b>, every variant stays a config value.</span>
+    <span><b>Q2 · which wallpaper drives it with three monitors:</b> <b>DM1 the main monitor's</b> (one theme everywhere, recommended), DM2 the focused monitor's, DM3 per monitor.</span>
+  </div>
+
+  <div class="qh"><b>Q1 · Variant</b><span>DV1 tonalspot · DV2 vibrant · DV3 content · DV4 auto (badge) · next to today's Catppuccin Macchiato</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="qh"><b>Q2 · Which wallpaper drives it</b><span>three monitors, each with its own wallpaper (only with per-monitor picks or rotation; today all three show your default). Diagram scale 1:6.7.</span></div>
+  <div class="mons" id="mons"></div>
+</div>
+</x-dc>
+
+<script>
+const MAT = {
+"w1-co": {"primary":"#a5d0be","onPrimary":"#0c372a","primaryContainer":"#2c5446","onPrimaryContainer":"#c8f4e1","secondary":"#b9cac2","onSecondary":"#25342d","secondaryContainer":"#3d4c46","onSecondaryContainer":"#d7e8df","tertiary":"#c3c3ea","onTertiary":"#2c2e4c","tertiaryContainer":"#484a6a","onTertiaryContainer":"#e9e8ff","surface":"#121413","surfaceContainerLowest":"#0c0f0d","surfaceContainerLow":"#1a1c1b","surfaceContainer":"#1e201f","surfaceContainerHigh":"#282a29","surfaceContainerHighest":"#333534","onSurface":"#e2e3e0","onSurfaceVariant":"#c0c8c3","outline":"#8b938e","outlineVariant":"#414845","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#2c5446"},
+"w1-ts": {"primary":"#89d6b9","onPrimary":"#00382a","primaryContainer":"#00513e","onPrimaryContainer":"#a4f2d5","secondary":"#b2ccc0","onSecondary":"#1e352c","secondaryContainer":"#344c42","onSecondaryContainer":"#cee9dc","tertiary":"#a7cce1","onTertiary":"#0b3445","tertiaryContainer":"#274b5d","onTertiaryContainer":"#c3e8fe","surface":"#0f1512","surfaceContainerLowest":"#0a0f0d","surfaceContainerLow":"#171d1a","surfaceContainer":"#1b211e","surfaceContainerHigh":"#252b28","surfaceContainerHighest":"#303633","onSurface":"#dee4df","onSurfaceVariant":"#bfc9c3","outline":"#89938e","outlineVariant":"#404944","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#2c5446"},
+"w1-vi": {"primary":"#00e0b0","onPrimary":"#00382a","primaryContainer":"#00513e","onPrimaryContainer":"#2cffca","secondary":"#a0d0c8","onSecondary":"#013732","secondaryContainer":"#204e49","onSecondaryContainer":"#bcece4","tertiary":"#8cd2d7","onTertiary":"#003739","tertiaryContainer":"#004f53","onTertiaryContainer":"#a8eff3","surface":"#0a1611","surfaceContainerLowest":"#05100c","surfaceContainerLow":"#121e19","surfaceContainer":"#16221d","surfaceContainerHigh":"#202c27","surfaceContainerHighest":"#2b3732","onSurface":"#d8e6de","onSurfaceVariant":"#bccac2","outline":"#86948d","outlineVariant":"#3d4944","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#2c5446"},
+"w2-co": {"primary":"#feacea","onPrimary":"#54174b","primaryContainer":"#713166","onPrimaryContainer":"#ffd9f2","secondary":"#e3bbd6","onSecondary":"#43273c","secondaryContainer":"#5b3d53","onSecondaryContainer":"#fed4f0","tertiary":"#ffb3b0","onTertiary":"#5d171a","tertiaryContainer":"#7d2f30","onTertiaryContainer":"#ffdbd9","surface":"#171215","surfaceContainerLowest":"#120d10","surfaceContainerLow":"#201a1e","surfaceContainer":"#241e22","surfaceContainerHigh":"#2f282c","surfaceContainerHighest":"#3a3337","onSurface":"#ebdfe5","onSurfaceVariant":"#d4c2cc","outline":"#9c8c96","outlineVariant":"#50434b","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#713166"},
+"w2-ts": {"primary":"#f4b2e2","onPrimary":"#4e1e46","primaryContainer":"#67355d","onPrimaryContainer":"#ffd7f1","secondary":"#dcbed1","onSecondary":"#3e2a39","secondaryContainer":"#56404f","onSecondaryContainer":"#f9daed","tertiary":"#f5b9a4","onTertiary":"#4c2618","tertiaryContainer":"#663c2c","onTertiaryContainer":"#ffdbcf","surface":"#181216","surfaceContainerLowest":"#120c10","surfaceContainerLow":"#201a1e","surfaceContainer":"#241e22","surfaceContainerHigh":"#2f282c","surfaceContainerHighest":"#3a3337","onSurface":"#ecdfe5","onSurfaceVariant":"#d2c2ca","outline":"#9b8d95","outlineVariant":"#4e444a","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#713166"},
+"w2-vi": {"primary":"#ffaceb","onPrimary":"#5d0055","primaryContainer":"#830079","onPrimaryContainer":"#ffd7f1","secondary":"#ebb8cf","onSecondary":"#482537","secondaryContainer":"#613b4e","onSecondaryContainer":"#ffd8e8","tertiary":"#feb2c4","onTertiary":"#52202f","tertiaryContainer":"#6d3545","onTertiaryContainer":"#ffd9e0","surface":"#1a1018","surfaceContainerLowest":"#150b12","surfaceContainerLow":"#231820","surfaceContainer":"#271c24","surfaceContainerHigh":"#32272f","surfaceContainerHighest":"#3d3139","onSurface":"#f1dde8","onSurfaceVariant":"#d4c1cc","outline":"#9d8c96","outlineVariant":"#50434c","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#713166"},
+"w3-co": {"primary":"#a2cbf1","onPrimary":"#003351","primaryContainer":"#134262","onPrimaryContainer":"#afd8ff","secondary":"#b9c8d9","onSecondary":"#23323f","secondaryContainer":"#3c4b58","onSecondaryContainer":"#d6e6f7","tertiary":"#e1b9eb","onTertiary":"#42244d","tertiaryContainer":"#52335c","onTertiaryContainer":"#efc6f8","surface":"#121416","surfaceContainerLowest":"#0c0e11","surfaceContainerLow":"#1a1c1e","surfaceContainer":"#1e2022","surfaceContainerHigh":"#282a2d","surfaceContainerHighest":"#333537","onSurface":"#e2e2e5","onSurfaceVariant":"#c2c7ce","outline":"#8c9198","outlineVariant":"#42474d","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#134262"},
+"w3-ts": {"primary":"#99ccfa","onPrimary":"#003351","primaryContainer":"#074b72","onPrimaryContainer":"#cce5ff","secondary":"#b8c8da","onSecondary":"#23323f","secondaryContainer":"#394857","onSecondaryContainer":"#d4e4f6","tertiary":"#d1bfe7","onTertiary":"#372a4a","tertiaryContainer":"#4e4161","onTertiaryContainer":"#eddcff","surface":"#101418","surfaceContainerLowest":"#0b0f12","surfaceContainerLow":"#181c20","surfaceContainer":"#1c2024","surfaceContainerHigh":"#272a2e","surfaceContainerHighest":"#313539","onSurface":"#e0e2e8","onSurfaceVariant":"#c2c7ce","outline":"#8c9198","outlineVariant":"#42474e","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#134262"},
+"w3-vi": {"primary":"#93ccff","onPrimary":"#003351","primaryContainer":"#004b73","onPrimaryContainer":"#cce5ff","secondary":"#b7c7ea","onSecondary":"#21304c","secondaryContainer":"#374764","onSecondaryContainer":"#d7e2ff","tertiary":"#bec3fa","onTertiary":"#272c5a","tertiaryContainer":"#3e4372","onTertiaryContainer":"#dfe0ff","surface":"#0c141b","surfaceContainerLowest":"#070f16","surfaceContainerLow":"#151c24","surfaceContainer":"#192028","surfaceContainerHigh":"#232b32","surfaceContainerHighest":"#2e363d","onSurface":"#dce3ed","onSurfaceVariant":"#bfc7d1","outline":"#8a919b","outlineVariant":"#404850","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#134262"},
+"w4-co": {"primary":"#e6e1d3","onPrimary":"#333027","primaryContainer":"#cac5b8","onPrimaryContainer":"#38352c","secondary":"#cac6bf","onSecondary":"#32302c","secondaryContainer":"#484742","onSecondaryContainer":"#e4dfd9","tertiary":"#dfe3da","onTertiary":"#2d322b","tertiaryContainer":"#c3c7be","onTertiaryContainer":"#323730","surface":"#141312","surfaceContainerLowest":"#0f0e0d","surfaceContainerLow":"#1c1b1a","surfaceContainer":"#201f1e","surfaceContainerHigh":"#2b2a29","surfaceContainerHighest":"#363433","onSurface":"#e6e2e0","onSurfaceVariant":"#cbc6bc","outline":"#949087","outlineVariant":"#49473f","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#cac5b8"},
+"w4-ne": {"primary":"#cdc7ac","onPrimary":"#34311e","primaryContainer":"#4b4732","onPrimaryContainer":"#eae3c6","secondary":"#ccc6b5","onSecondary":"#333124","secondaryContainer":"#4a4739","onSecondaryContainer":"#e8e2d0","tertiary":"#cfc7a2","onTertiary":"#353117","tertiaryContainer":"#4c472b","onTertiaryContainer":"#ece3bd","surface":"#141311","surfaceContainerLowest":"#0f0e0c","surfaceContainerLow":"#1c1b19","surfaceContainer":"#211f1d","surfaceContainerHigh":"#2b2a27","surfaceContainerHighest":"#363532","onSurface":"#e6e2dd","onSurfaceVariant":"#cac6c1","outline":"#93908c","outlineVariant":"#484643","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#cac5b8"},
+"w4-ts": {"primary":"#d6c870","onPrimary":"#373100","primaryContainer":"#504700","onPrimaryContainer":"#f3e489","secondary":"#cfc7a2","onSecondary":"#353117","secondaryContainer":"#4c472b","onSecondaryContainer":"#ece3bd","tertiary":"#a7d0b6","onTertiary":"#123725","tertiaryContainer":"#294e3a","onTertiaryContainer":"#c3ecd1","surface":"#15130c","surfaceContainerLowest":"#100e07","surfaceContainerLow":"#1d1c13","surfaceContainer":"#212017","surfaceContainerHigh":"#2c2a21","surfaceContainerHighest":"#37352b","onSurface":"#e8e2d4","onSurfaceVariant":"#ccc6b5","outline":"#959181","outlineVariant":"#4a4739","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#cac5b8"},
+"w4-vi": {"primary":"#dfc700","onPrimary":"#373100","primaryContainer":"#504700","onPrimaryContainer":"#fee400","secondary":"#c8ca94","onSecondary":"#30330b","secondaryContainer":"#47491f","onSecondaryContainer":"#e4e6ae","tertiary":"#b9cf8d","onTertiary":"#263504","tertiaryContainer":"#3b4c19","onTertiaryContainer":"#d5eba6","surface":"#161406","surfaceContainerLowest":"#100e03","surfaceContainerLow":"#1e1c0e","surfaceContainer":"#222011","surfaceContainerHigh":"#2d2a1b","surfaceContainerHighest":"#383525","onSurface":"#e9e2cb","onSurfaceVariant":"#cdc6b0","outline":"#96917c","outlineVariant":"#4a4736","error":"#ffb4ab","onError":"#690005","errorContainer":"#93000a","onErrorContainer":"#ffdad6","sourceColor":"#cac5b8"},
+};
+const CAT = {"primary":"#8aadf4","onPrimary":"#181926","primaryContainer":"#424f72","onPrimaryContainer":"#cad3f5","secondary":"#b7bdf8","onSecondary":"#181926","secondaryContainer":"#414560","onSecondaryContainer":"#cad3f5","tertiary":"#c6a0f6","onTertiary":"#181926","tertiaryContainer":"#554b72","onTertiaryContainer":"#cad3f5","surface":"#24273a","surfaceContainerLowest":"#181926","surfaceContainerLow":"#181926","surfaceContainer":"#1e2030","surfaceContainerHigh":"#363a4f","surfaceContainerHighest":"#494d64","onSurface":"#cad3f5","onSurfaceVariant":"#a5adcb","outline":"#6e738d","outlineVariant":"#494d64","error":"#ed8796","onError":"#181926","errorContainer":"#604456","onErrorContainer":"#f4dbd6",
+  "red":"#ed8796","peach":"#f5a97f","yellow":"#eed49f","green":"#a6da95","teal":"#8bd5ca","sky":"#91d7e3","blue":"#8aadf4","mauve":"#c6a0f6","pink":"#f5bde6"};
+const PAL = ["red","peach","yellow","green","teal","sky","blue","mauve","pink"];
+
+// ---- colour maths (OKLab for harmonising, WCAG for contrast)
+const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const lin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const delin = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+function toLch(h) {
+  const [r, g, b] = hex2rgb(h).map(lin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(A, B), Math.atan2(B, A) * 180 / Math.PI];
+}
+function fromLch([L, C, H]) {
+  const A = C * Math.cos(H * Math.PI / 180), B = C * Math.sin(H * Math.PI / 180);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return "#" + rgb.map(c => Math.round(Math.min(1, Math.max(0, delin(c))) * 255).toString(16).padStart(2, "0")).join("");
+}
+function harmonize(from, to) {
+  const a = toLch(from), b = toLch(to);
+  let d = ((b[2] - a[2]) % 360 + 540) % 360 - 180;
+  a[2] += Math.sign(d) * Math.min(Math.abs(d) * 0.5, 15);
+  return fromLch(a);
+}
+function lum(h) { const [r, g, b] = hex2rgb(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+function contrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+// Material roles -> Spectra roles (047 uses surface as the card on surfaceContainer: one step lighter than Material)
+function spectra(m) {
+  const s = Object.assign({}, m);
+  s.surface = m.surfaceContainerHigh;
+  s.surfaceContainerHigh = m.surfaceContainerHighest;
+  s.surfaceContainerHighest = m.outlineVariant;
+  for (const p of PAL) s[p] = harmonize(CAT[p], m.primary);
+  s.blue = m.primary;
+  return s;
+}
+
+const ms = (n, size, color, outline) => `<span class="ms${outline ? " o" : ""}" style="font-size:${size}px${color ? ";color:" + color : ""}">${n}</span>`;
+const deg = t => `${t}°`;
+// a concave fillet (a corner curving into the screen); at = centre of the cut-out circle
+const fil = (at, c) => `background:radial-gradient(circle at ${at},transparent 24.5px,${c} 25px)`;
+
+function bar() {
+  return `<div class="bar">
+    <div class="wsp"><i class="on"></i>${ms("terminal", 14)}<i></i>${ms("public", 14)}<i></i><i></i></div>
+    <div class="tray">${["forum", "chat", "mail"].map(g => ms(g, 18, "var(--primary)")).join("")}</div>
+    <div style="flex:1"></div>
+    <div class="tray" style="gap:2px">${ms("home", 18, "var(--onSurfaceVariant)")}<span class="t-cap dim">21°</span></div>
+    <div class="tray">${["cloud", "bluetooth", "wifi"].map(g => ms(g, 18, "var(--onSurfaceVariant)")).join("")}</div>
+    <div class="clock">14<br>32</div>
+    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="var(--surfaceContainerHigh)" stroke-width="3"/><circle cx="14" cy="14" r="11" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${0.62 * 69.1} 69.1" transform="rotate(-90 14 14)"/><text x="14" y="18" text-anchor="middle" font-family="Material Symbols Rounded" font-size="12" fill="var(--onSurfaceVariant)">volume_up</text></svg>
+    ${ms("sports_esports", 18, "var(--outline)", 1)}
+  </div>
+  <div class="fil" style="left:48px;top:0;${fil("100% 100%", "var(--surfaceContainer)")}"></div>
+  <div class="fil" style="left:48px;bottom:0;${fil("100% 0", "var(--surfaceContainer)")}"></div>`;
+}
+
+function launcher() {
+  const apps = [["Firefox", "Web Browser", "linear-gradient(135deg,#ffbd4f,#ff3750 60%,#9059ff)", "public", true], ["Files", "Access and organise files", "linear-gradient(135deg,#7ab6f9,#3d7fd6)", "folder", false], ["Fish", "Friendly interactive shell", "linear-gradient(135deg,#3c3f4a,#1f2128)", "terminal", false], ["Firewall", "Firewall configuration", "linear-gradient(135deg,#e06c5b,#a8332a)", "shield", false]];
+  return `<div class="launch">${apps.map(([n, d, bg, g, fav], i) => `<div class="lrow${i ? "" : " on"}"><span class="ic" style="background:${bg}">${ms(g, 20)}</span><span class="tx"><b>${n}</b><span>${d}</span></span>${fav ? ms("favorite", 16, "var(--tertiary)") : ""}</div>`).join("")}
+    <div class="field">${ms("search", 20)}<span>fi<span class="caret"></span></span><span style="flex:1"></span><span class="t-cap out">4 apps</span></div></div>
+    <div class="fil" style="left:53px;bottom:0;${fil("0 0", "var(--surfaceContainer)")}"></div>
+    <div class="fil" style="left:478px;bottom:0;${fil("100% 0", "var(--surfaceContainer)")}"></div>`;
+}
+
+function curve(w, hs, h) {
+  const n = hs.length, mn = Math.min(...hs), mx = Math.max(...hs), span = Math.max(1, mx - mn);
+  const cx = i => (i + 0.5) * w / n, cy = v => h - 8 - (v - mn) / span * (h - 26);
+  let d = "";
+  hs.forEach((v, i) => { const X = cx(i), Y = cy(v); if (!i) d = `M${X} ${Y}`; else { const px = cx(i - 1), py = cy(hs[i - 1]), m = (px + X) / 2; d += ` C${m} ${py} ${m} ${Y} ${X} ${Y}`; } });
+  const id = "g" + Math.random().toString(36).slice(2, 7);
+  const lab = hs.map((v, i) => `<circle cx="${cx(i)}" cy="${cy(v)}" r="${i ? 2.5 : 4}" fill="${i ? "var(--onSurface)" : "var(--primary)"}"/><text x="${cx(i)}" y="${cy(v) - 8}" fill="var(--onSurface)" font-size="12" font-weight="500" font-family="Rubik" text-anchor="middle">${deg(v)}</text>`).join("");
+  return `<svg width="${w}" height="${h}" style="display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".22"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs><path d="${d} L${cx(n - 1)} ${h} L${cx(0)} ${h} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="var(--primary)" stroke-width="2"/>${lab}</svg>`;
+}
+
+function dock() {
+  const W = 388;
+  const cal = `<div class="sec"><div style="display:flex;align-items:center;gap:8px"><span class="t-head">November</span><span class="t-body out">2026</span><span style="flex:1"></span>${["layers", "add", "open_in_new"].map(i => `<span class="cbtn">${ms(i, 18)}</span>`).join("")}</div>
+    <div class="hdr" style="margin:10px 0 4px">Today · Mon 23</div>
+    <div class="ag"><i style="background:var(--blue)"></i><span class="tm">09:00</span><span class="ti">Stand-up</span></div>
+    <div class="ag now"><i style="background:var(--green)"></i><span class="tm">13:00</span><span class="ti">Lunch with Anna</span>${ms("group", 15)}</div>
+    <div class="ag"><i style="background:var(--peach)"></i><span class="tm">18:30</span><span class="ti">Climbing</span></div></div>`;
+  const small = (ic, a, b) => `<div class="tile" style="display:flex;align-items:center;gap:10px;padding:8px 12px"><span class="chipi" style="width:32px;height:32px;background:var(--surfaceContainerHigh)">${ms(ic, 18, "var(--onSurfaceVariant)")}</span><div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span class="t-lab">${a}</span><span class="t-cap dim">${b}</span></div></div>`;
+  const hs = [8, 9, 9, 8, 7, 6, 5, 5];
+  const wea = `<div class="sec"><div style="display:flex;align-items:center;justify-content:space-between"><span class="hdr">${ms("location_on", 15)}Vienna</span><span class="t-cap out">14:05</span></div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:10px">
+      <div class="tile" style="display:flex;align-items:center;gap:12px;grid-row:span 2"><span class="chipi" style="width:52px;height:52px;background:var(--primaryContainer)">${ms("partly_cloudy_day", 30, "var(--yellow)")}</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font:300 44px/1 Rubik,sans-serif">8°</span><span class="t-body dim">Partly cloudy</span></div></div>
+      ${small("thermostat", "H 11° · L 3°", "feels 6°")}${small("water_drop", "70% at 17", "rain")}</div>
+    <div class="tile" style="margin-top:8px;padding:10px 0">
+      <div class="hgrid" style="grid-template-columns:repeat(8,1fr)">${["partly_cloudy_day", "cloud", "rainy", "rainy", "cloud", "partly_cloudy_night", "clear_night", "clear_night"].map((g, i) => `<div>${ms(g, 18, g === "rainy" ? "var(--sky)" : i ? "var(--onSurfaceVariant)" : "var(--onSurface)")}</div>`).join("")}</div>
+      ${curve(W, hs, 58)}
+      <div class="hgrid" style="grid-template-columns:repeat(8,1fr)">${[14, 15, 16, 17, 18, 19, 20, 21].map((h, i) => `<div class="t-cap ${i ? "out" : "pri"}" style="${i ? "" : "font-weight:500"}">${i ? h : "Now"}</div>`).join("")}</div></div></div>`;
+  const art = "radial-gradient(circle at 68% 36%,#eed49f 0 12%,transparent 13%),linear-gradient(180deg,#8aadf4 0%,#b7bdf8 48%,#8bd5ca 50%,#2f5d78 100%)";
+  const med = `<div class="sec" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;gap:14px;align-items:center"><div class="art" style="width:88px;height:88px;background:${art}"><div class="bub"><span class="on">${ms("headphones", 13)}</span><span>${ms("public", 13)}</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="t-head" style="flex:1">Lanterns in the Shallows</span>${ms("star", 18, "var(--tertiary)")}</div><span class="t-body dim">Low Tide Choir</span><span class="t-cap out">Harbour Lights</span></div></div>
+    <div class="lyr">${ms("lyrics", 16)}<span>Hold the rope, the boat is drifting</span></div>
+    <div style="display:flex;align-items:center;gap:10px"><span class="t-cap out">1:49</span><div class="track"><i style="width:37%"></i><b style="left:calc(37% - 2px)"></b></div><span class="t-cap out">4:47</span></div>
+    <div class="ctl"><span class="ib">${ms("skip_previous", 24)}</span><span class="play">${ms("pause", 28)}</span><span class="ib">${ms("skip_next", 24)}</span><span class="vol">${ms("volume_up", 18)}<span class="track"><i style="width:62%"></i></span></span></div></div>`;
+  return `<div class="dock">${cal}<div class="gap"></div>${wea}<div class="gap"></div>${med}</div>
+    <div class="fil" style="right:412px;top:0;${fil("0 100%", "var(--surfaceContainer)")}"></div>
+    <div class="fil" style="right:412px;bottom:0;${fil("0 0", "var(--surfaceContainer)")}"></div>`;
+}
+
+const vars = s => Object.entries(s).map(([k, v]) => `--${k}:${v}`).join(";");
+function cell(w, s) {
+  return `<div class="cell" style="${vars(s)}"><svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><use href="#${w}" width="1920" height="1080"/></svg>${bar()}${launcher()}${dock()}</div>`;
+}
+function swatches(s, src) {
+  const main = ["primary", "secondary", "tertiary", "primaryContainer", "surfaceContainerLow", "surfaceContainer", "surface", "surfaceContainerHigh", "onSurface", "outline", "error"];
+  const t = contrast(s.onSurface, s.surfaceContainer), a = contrast(s.primary, s.surfaceContainer), dm = contrast(s.onSurfaceVariant, s.surface);
+  const c = (n, v, min) => `<span class="ct${v < min ? " warn" : ""}">${n} <b>${v.toFixed(1)}:1</b></span>`;
+  return `<div class="sw">${main.map(n => `<i title="${n}" style="background:${s[n]}"></i>`).join("")}<span class="sep"></span>${PAL.map(n => `<i title="${n}" style="background:${s[n]}"></i>`).join("")}
+    ${c("text", t, 4.5)}${c("dim on card", dm, 4.5)}${c("accent", a, 3)}${src ? `<span class="ct">source <b style="color:${src}">●</b> ${src}</span>` : ""}</div>`;
+}
+
+const WALLS = [
+  {id: "W1", key: "w1", name: "W1 · Forest dusk", note: "greens, a pale sun haze", cf: 22.3, auto: "ts"},
+  {id: "W2", key: "w2", name: "W2 · Sunset", note: "violet to orange, very colourful", cf: 62.4, auto: "ts"},
+  {id: "W3", key: "w3", name: "W3 · Night sea", note: "deep blues, a cyan glow", cf: 35.5, auto: "ts"},
+  {id: "W4", key: "w4", name: "W4 · Pencil sketch", note: "grey lines on warm paper (like a sketch wallpaper)", cf: 5.0, auto: "ne"},
+];
+const COLS = [
+  {k: "cat", id: "today", t: "Catppuccin Macchiato", n: "[theme] source = \"scheme\" (today, stays the default until you switch)."},
+  {k: "ts", id: "DV1", t: "tonalspot", n: "Material's default: calm primary from the seed, secondary and tertiary muted. Caelestia's default."},
+  {k: "vi", id: "DV2", t: "vibrant", n: "Saturated primary and a hue-shifted tertiary; louder accents, more tinted surfaces."},
+  {k: "co", id: "DV3", t: "content", n: "Keeps the seed's own chroma (fidelity-like): closest to the picture, grey stays grey."},
+];
+
+let g = `<div></div>` + COLS.map(c => `<div class="colh"><b>${c.id === "today" ? "" : c.id + " · "}${c.t}</b><span>${c.n}</span></div>`).join("");
+for (const w of WALLS) {
+  g += `<div class="rowh"><svg class="thumb" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><use href="#${w.id}" width="1920" height="1080"/></svg><b>${w.name}</b><span>${w.note}</span><span>colourfulness ${w.cf} (Caelestia's measure)</span><span class="auto">DV4 auto → ${w.auto === "ne" ? "neutral" : "tonalspot"}</span>${w.auto === "ne" ? `<span>neutral, not a column:</span>${swatches(spectra(MAT[w.key + "-ne"]), null).replace(/<span class="ct[^]*$/, "</div>")}` : ""}</div>`;
+  for (const c of COLS) {
+    const raw = c.k === "cat" ? null : MAT[`${w.key}-${c.k}`];
+    const s = raw ? spectra(raw) : CAT;
+    const isAuto = c.k === w.auto;
+    g += `<div><p class="cap"><b>${c.id === "today" ? "Catppuccin" : c.id}</b> on ${w.id}${isAuto ? `<span class="auto">auto picks this</span>` : ""}</p>${cell(w.id, s)}${swatches(s, raw ? raw.sourceColor : null)}</div>`;
+  }
+}
+document.getElementById("grid").innerHTML = g;
+
+// ---- Q2: three monitors
+function mon(name, wall, s, focus, extra) {
+  return `<div class="mon"><svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><use href="#${wall}" width="1920" height="1080"/></svg><div class="mb" style="background:${s.surfaceContainer}"></div>${extra ? `<div class="md" style="background:${s.surfaceContainer}"><div style="margin:8px 6px;height:30px;border-radius:5px;background:${s.surface}"></div><div style="margin:0 6px;height:6px;border-radius:3px;background:${s.primary}"></div></div>` : ""}<span class="mt">${name}</span><span class="mx" style="background:${s.primary}"></span>${focus ? `<span class="mf">focused</span>` : ""}</div>`;
+}
+const S = k => spectra(MAT[k]);
+const opts = [
+  ["DM1", "The main monitor's wallpaper (recommended)", "One theme for every monitor, the apps and the lock: the wallpaper on the monitor `[theme] monitor` names (default \"main\", any monitor spec: \"DP-1\", \"media\"). Changes only when that wallpaper changes. Fits theme.json (one set of roles). Flaw: the other monitors' wallpapers may clash.",
+    [mon("DP-1 · main", "W3", S("w3-ts"), false), mon("DP-2 · media (dock)", "W1", S("w3-ts"), true, 1), mon("DP-3", "W2", S("w3-ts"), false)]],
+  ["DM2", "The focused monitor's wallpaper", "The whole desktop recolours whenever focus moves to a monitor with another wallpaper. Lively, but a cross-fade on every focus change is distracting and the apps' windows change colour under you.",
+    [mon("DP-1 · main", "W3", S("w1-ts"), false), mon("DP-2 · media (dock)", "W1", S("w1-ts"), true, 1), mon("DP-3", "W2", S("w1-ts"), false)]],
+  ["DM3", "Per monitor", "Each monitor's bar, dock and widgets from its own wallpaper. Prettiest; costs most: theme.json grows a set per monitor, Theme becomes per-screen in every QML piece, and popups, the lock and the app windows need a rule for which set they take.",
+    [mon("DP-1 · main", "W3", S("w3-ts"), false), mon("DP-2 · media (dock)", "W1", S("w1-ts"), true, 1), mon("DP-3", "W2", S("w2-ts"), false)]],
+];
+document.getElementById("mons").innerHTML = opts.map(([id, t, n, ms_]) => `<div class="mopt"><p class="lab"><b>${id}</b> · ${t}${id === "DM1" ? '<span class="rec">recommended</span>' : ""}</p><p class="vnote">${n}</p><div class="row">${ms_.join("")}</div></div>`).join("");
+</script>
+
+<script>
+// Spec for the canvas runtime (same shape as the other boards).
+class Component {
+renderVals() {
+const variants = [
+  { id: 'DV1', q: 0, title: 'tonalspot', note: 'Material and Caelestia default; calm primary, muted secondary/tertiary. Invents colour on dull wallpapers (W4 olive).' },
+  { id: 'DV2', q: 0, title: 'vibrant', note: 'Saturated primary, tinted surfaces; loudest. W4 turns bright yellow.' },
+  { id: 'DV3', q: 0, title: 'content', note: 'Keeps the seed chroma: closest to the picture; grey stays grey.' },
+  { id: 'DV4', q: 0, title: 'auto', recommended: true, note: "Caelestia's smart pick: colourfulness < 10 neutral, < 20 content, else tonalspot." },
+  { id: 'DM1', q: 1, title: "main monitor's wallpaper", recommended: true, note: 'One theme everywhere; [theme] monitor = "main" (any monitor spec).' },
+  { id: 'DM2', q: 1, title: "focused monitor's wallpaper", note: 'Recolours on every focus change between monitors.' },
+  { id: 'DM3', q: 1, title: 'per monitor', note: 'Each monitor its own set; theme.json and Theme per screen.' },
+];
+return { variants };
+}
+}
+</script>
+</body>
+</html>

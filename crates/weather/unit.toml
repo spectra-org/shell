@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "Weather from Open-Meteo: a desktop widget, a lock screen entry and a bar entry."
+decisions = [43, 56, 68, 97]
+options = ["programs.spectra.shell.settings.weather"]
+config = "config.toml [weather]"
+live = [
+  "nix develop -c cargo test -p spectra-weather (fake HTTP: geocoding, ip lookup, fetch, backoff, cache, units)",
+  "live checks keep [weather] enable = false: never contact ip-api.com or Open-Meteo",
+  "nix develop -c tools/gallery/render.sh <out> all WeatherLooks,WeatherHours,DockWidgets (fake data) and look at the PNGs",
+]

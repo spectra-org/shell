@@ -1,0 +1,16 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "Screenshots (area, frozen, monitor), screen recording and game clips, with Caelestia's tools."
+decisions = [44, 92]
+options = [
+  "programs.spectra.shell.settings.screenshot",
+  "programs.spectra.shell.settings.record",
+  "programs.spectra.recording",
+]
+config = "config.toml [screenshot], [record], [gaming.clips]"
+live = [
+  "nix develop -c cargo test -p spectra-capture (fake Tools: no grim, slurp, wl-copy or recorder starts)",
+  "temp-socket daemon with [screenshot] and [record] enable = false: spectra status shows capture off, spectra record says so",
+  "never run grim, slurp, swappy, wl-copy, notify-send or gpu-screen-recorder for real; the unit tests cover the argv",
+]

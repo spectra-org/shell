@@ -1,0 +1,27 @@
+singleton HistorySizes HistorySizes.qml
+HistoryPanel HistoryPanel.qml
+HistoryPanelContent HistoryPanelContent.qml
+HistoryRow HistoryRow.qml
+NotifAvatar NotifAvatar.qml
+NotificationCard NotificationCard.qml
+PopupStack PopupStack.qml
+PopupStackContent PopupStackContent.qml
+HistoryAppIcon HistoryAppIcon.qml
+HistoryListLooks HistoryListLooks.qml
+HistoryLine HistoryLine.qml
+HistoryAppCard HistoryAppCard.qml
+HistoryLook HistoryLook.qml
+HistoryCards HistoryCards.qml
+HistoryCardsHeader HistoryCardsHeader.qml
+HistoryEmpty HistoryEmpty.qml
+HistorySwipe HistorySwipe.qml
+HistoryActionRow HistoryActionRow.qml
+HistoryBadgedPicture HistoryBadgedPicture.qml
+HistoryLargePicture HistoryLargePicture.qml
+HistoryStackCard HistoryStackCard.qml
+HistoryStack HistoryStack.qml
+HistoryStacks HistoryStacks.qml
+HistoryGroupLine HistoryGroupLine.qml
+HistoryGroup HistoryGroup.qml
+HistoryDndRow HistoryDndRow.qml
+HistoryCaelestia HistoryCaelestia.qml
