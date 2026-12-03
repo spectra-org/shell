@@ -169,7 +169,8 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 148 | [Shell memory: fewer mapped windows, cheaper GPU contexts](148-shell-windows-memory.md) | done (phases 1, 2; phase 3 open) |
 | 149 | [Demo video: recorded from code in a sandbox](149-demo-video.md) | done; publishing superseded by 151 |
 | 150 | [The publish: order, the owner's script, the monorepo after](150-publish.md) | accepted (tooling merged; you run the publish) |
-| 151 | [Demo video: recorded by CI on bigger releases](151-demo-video-on-release.md) | done (workflows untested until a real release) |
+| 151 | [Demo video: recorded by CI on bigger releases](151-demo-video-on-release.md) | done (workflows untested until a real release); trigger superseded by 152 |
+| 152 | [Releases from tags: a pushed tag becomes a GitHub Release](152-releases-from-tags.md) | accepted (built; runs only on GitHub) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
