@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs round 7</title>
+<!-- 147 round 7: reactions (R1-R3), app looks (A1-A3), theming's place (T1-T3), the site's palette (S1-S3).
+     Static HTML; the script at the end builds the frames from the data blocks (the same data the built site would read:
+     the presets, the registered reaction kinds, pictures.toml, app.toml). Frames at real scale: desktop 1280 px, phone 390 px.
+     Pictures: gallery renders (filled; Macchiato for dark, Latte for light) as WebP in assets/docs-round7/. gaming-* and plain-*
+     come from two scene pages made for this mockup only (a game window with the stats panel; the sharing scene with no mode on). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+/* ---------- the board (not the site) ---------- */
+:root{--b-bg:#e6e9ef;--b-card:#eff1f5;--b-tx:#4c4f69;--b-tx2:#5c5f77;--b-tx3:#8c8fa1;--b-pri:#1e66f5;--b-line:#ccd0da;--b-shadow:#0003;--b-rec:#40a02b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--b-bg:#1e2030;--b-card:#24273a;--b-tx:#cad3f5;--b-tx2:#a5adcb;--b-tx3:#6e738d;--b-pri:#8aadf4;--b-line:#363a4f;--b-shadow:#0006;--b-rec:#a6da95;color-scheme:dark}}
+:root[data-theme="dark"]{--b-bg:#1e2030;--b-card:#24273a;--b-tx:#cad3f5;--b-tx2:#a5adcb;--b-tx3:#6e738d;--b-pri:#8aadf4;--b-line:#363a4f;--b-shadow:#0006;--b-rec:#a6da95;color-scheme:dark}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:var(--b-bg);font-family:Rubik,system-ui,sans-serif;color:var(--b-tx)}
+.top-board{padding:32px 16px 8px;max-width:1440px;box-sizing:border-box}
+.top-board h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.lead{margin:0 0 12px;color:var(--b-tx2);font-size:14px;line-height:1.6;max-width:1100px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--b-tx2);margin:8px 0}
+.ctl button{font:inherit;font-weight:500;border:0;border-radius:1000px;height:32px;padding:0 16px;background:var(--b-line);color:var(--b-tx);cursor:pointer}
+.ctl button.on{background:var(--b-pri);color:var(--b-card)}
+.toc-board{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+.toc-board a{color:var(--b-pri);text-decoration:none;background:var(--b-card);padding:6px 12px;border-radius:1000px}
+.scrollx{overflow-x:auto;overflow-y:hidden;max-width:100vw}
+.board{width:1440px;box-sizing:border-box;padding:40px 80px 64px;display:flex;flex-direction:column;gap:28px;border-top:2px solid var(--b-line)}
+.board>h2{margin:0;font-size:32px;font-weight:300}
+.board>h2 b{font-weight:500;color:var(--b-pri)}
+.ask{margin:0;font-size:14px;color:var(--b-tx2);line-height:1.6;max-width:1180px}
+.ask q{color:var(--b-tx)}
+.variant{display:flex;flex-direction:column;gap:16px;padding-top:20px;border-top:1px solid var(--b-line)}
+.variant>h3{margin:0;font-size:26px;font-weight:300}
+.variant>h3 b{font-weight:500;color:var(--b-pri)}
+.variant>h3 .rec{font-size:12px;font-weight:500;vertical-align:middle;margin-left:8px;padding:3px 10px;border-radius:1000px;background:var(--b-rec);color:var(--b-card)}
+.note{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.note div{background:var(--b-card);border-radius:17px;padding:14px 16px;font-size:13px;line-height:1.55;color:var(--b-tx2)}
+.note b{display:block;color:var(--b-tx);font-weight:500;margin-bottom:4px}
+.note code,.ask code{font-family:'JetBrains Mono',monospace;font-size:12px}
+.cap{font-size:12px;color:var(--b-tx3);margin:0 0 6px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.col{display:flex;flex-direction:column}
+.frame{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--b-line),0 12px 40px var(--b-shadow);flex:none}
+.frame.desk{width:1280px}
+.frame.phone{width:390px;border-radius:28px}
+.frame.clip{max-height:820px}
+.frame.clip.phone{max-height:1200px}
+.verdict{background:var(--b-card);border-radius:17px;padding:16px 20px;font-size:14px;line-height:1.6;border-left:4px solid var(--b-rec)}
+.verdict b{font-weight:500}
+
+/* ---------- the site's palettes (scheme roles only) ---------- */
+/* Catppuccin, as built today (from crates/core/schemes) */
+.pal-cat.dk{--primary:#8aadf4;--on-primary:#181926;--primary-container:#424f72;--on-primary-container:#cad3f5;--secondary-container:#414560;--on-secondary-container:#cad3f5;--tertiary:#c6a0f6;--tertiary-container:#554b72;--surface:#24273a;--surface-container-lowest:#181926;--surface-container-low:#181926;--surface-container:#1e2030;--surface-container-high:#363a4f;--surface-container-highest:#494d64;--on-surface:#cad3f5;--on-surface-variant:#a5adcb;--outline:#6e738d;--outline-variant:#494d64;--error:#ed8796;--error-container:#604456;--on-error-container:#f4dbd6;--green:#a6da95;--peach:#f5a97f;--shadow:#000000;--scrim:#000000;color-scheme:dark}
+.pal-cat.lt{--primary:#1e66f5;--on-primary:#eff1f5;--primary-container:#bccdf8;--on-primary-container:#4c4f69;--secondary-container:#d0d6fb;--on-secondary-container:#4c4f69;--tertiary:#8839ef;--tertiary-container:#dcc8f9;--surface:#eff1f5;--surface-container-lowest:#dce0e8;--surface-container-low:#dce0e8;--surface-container:#e6e9ef;--surface-container-high:#ccd0da;--surface-container-highest:#bcc0cc;--on-surface:#4c4f69;--on-surface-variant:#5c5f77;--outline:#8c8fa1;--outline-variant:#bcc0cc;--error:#d20f39;--error-container:#f2c5cf;--on-error-container:#4c4f69;--green:#40a02b;--peach:#fe640b;--shadow:#000000;--scrim:#000000;color-scheme:light}
+/* S1: the system's colours. Surfaces from Canvas/CanvasText (they follow color-scheme), the accent from AccentColor where the
+   browser has it, else the fallback. color-mix makes the containers. */
+.pal-sys{--acc-fallback:#3d6ee0;--acc-text-fallback:#ffffff;--primary:var(--acc-fallback);--on-primary:var(--acc-text-fallback);
+  --surface:Canvas;--on-surface:CanvasText;--surface-container-lowest:color-mix(in srgb,CanvasText 7%,Canvas);--surface-container-low:color-mix(in srgb,CanvasText 4%,Canvas);
+  --surface-container:color-mix(in srgb,CanvasText 5%,Canvas);--surface-container-high:color-mix(in srgb,CanvasText 11%,Canvas);--surface-container-highest:color-mix(in srgb,CanvasText 17%,Canvas);
+  --on-surface-variant:color-mix(in srgb,CanvasText 70%,Canvas);--outline:color-mix(in srgb,CanvasText 45%,Canvas);--outline-variant:color-mix(in srgb,CanvasText 18%,Canvas);
+  --primary-container:color-mix(in srgb,var(--primary) 22%,Canvas);--on-primary-container:CanvasText;--secondary-container:color-mix(in srgb,var(--primary) 16%,Canvas);--on-secondary-container:CanvasText;
+  --tertiary:var(--primary);--tertiary-container:color-mix(in srgb,var(--primary) 22%,Canvas);--error:#d33a4a;--error-container:color-mix(in srgb,#d33a4a 20%,Canvas);--on-error-container:CanvasText;--green:#3c9a46;--peach:#e0782f;--shadow:#000000;--scrim:#000000}
+@supports (color:AccentColor){.pal-sys{--primary:AccentColor;--on-primary:AccentColorText}}
+.pal-sys.dk{color-scheme:dark}.pal-sys.lt{color-scheme:light}
+/* S2/S3: neutral greys and one Spectra accent (the mark's blue-violet) */
+.pal-neu.dk{--primary:#9aa8ff;--on-primary:#14151f;--primary-container:#323a6b;--on-primary-container:#e3e6ff;--secondary-container:#2e3040;--on-secondary-container:#e4e4ea;--tertiary:#c4a6ff;--tertiary-container:#3e3458;--surface:#1c1c1f;--surface-container-lowest:#121214;--surface-container-low:#17171a;--surface-container:#202024;--surface-container-high:#2a2a2f;--surface-container-highest:#36363c;--on-surface:#e6e6ea;--on-surface-variant:#a8a8b2;--outline:#76767f;--outline-variant:#3a3a41;--error:#f2899a;--error-container:#5a2c35;--on-error-container:#ffdde2;--green:#8fd39a;--peach:#f0a675;--shadow:#000000;--scrim:#000000;color-scheme:dark}
+.pal-neu.lt{--primary:#3f4fd1;--on-primary:#ffffff;--primary-container:#dfe2ff;--on-primary-container:#1d2366;--secondary-container:#e4e5ee;--on-secondary-container:#26272f;--tertiary:#7a48d6;--tertiary-container:#ece2ff;--surface:#fafafb;--surface-container-lowest:#eeeef1;--surface-container-low:#f3f3f5;--surface-container:#f2f2f4;--surface-container-high:#e3e3e8;--surface-container-highest:#d6d6dd;--on-surface:#1c1c21;--on-surface-variant:#55555f;--outline:#8a8a94;--outline-variant:#d2d2d9;--error:#c22d44;--error-container:#ffdde2;--on-error-container:#3e0a14;--green:#2f8a3c;--peach:#c4581b;--shadow:#000000;--scrim:#000000;color-scheme:light}
+
+/* ---------- the site (from site/sass: the frame, the controls, a part) ---------- */
+.site{background:var(--surface-container-lowest);color:var(--on-surface);font-family:Rubik,sans-serif;font-size:13px;line-height:1.6}
+.site *{box-sizing:border-box}
+.site a{color:var(--primary);text-decoration:none}
+.site h1,.site h2,.site h3,.site h4{margin:0;font-weight:500;line-height:1.25}
+.site p{margin:0}
+.site.dk .pl,.site.lt .pd{display:none}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga';display:inline-block;font-size:20px;vertical-align:middle;font-variation-settings:'FILL' 0}
+.ms.f{font-variation-settings:'FILL' 1}
+.s-top{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;background:var(--surface-container-lowest)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;font-size:17px;color:var(--on-surface)}
+.mark .m-tile{fill:var(--surface-container-high)}.mark .accent{stroke:var(--tertiary)}.mark .accent-f{fill:var(--tertiary)}.mark .ink{stroke:var(--primary)}.mark .ink-f{fill:var(--primary)}
+.s-parts{display:flex;gap:4px;margin-left:16px}
+.s-parts span{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:1000px;font-weight:500;color:var(--on-surface-variant);white-space:nowrap}
+.s-parts span.on{color:var(--on-secondary-container);background:var(--secondary-container)}
+.s-search{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:1000px;background:var(--surface-container-high);color:var(--on-surface-variant);min-width:200px;margin-left:auto}
+.s-search kbd{margin-left:auto;font:inherit;font-size:11px;padding:0 6px;border-radius:6px;background:var(--surface-container-highest)}
+.s-pill{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 10px 0 14px;border-radius:1000px;background:var(--surface-container-high);color:var(--on-surface);font-weight:500;white-space:nowrap}
+.s-seg{display:flex;align-items:center;gap:0;height:40px;padding:4px;border-radius:1000px;background:var(--surface-container-high)}
+.s-seg span{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:1000px;color:var(--on-surface-variant);font-size:12px;font-weight:500;white-space:nowrap}
+.s-seg span.on{background:var(--primary);color:var(--on-primary)}
+.s-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:1000px;background:var(--surface-container-high);color:var(--on-surface-variant);flex:none}
+.s-doc{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;padding:0 16px 16px 0;align-items:start}
+.s-doc.wide{grid-template-columns:minmax(0,1fr);padding:0 16px 16px}
+.s-side{display:flex;flex-direction:column;gap:2px;padding:16px 12px 24px 16px}
+.s-side h5{margin:8px 0 2px 12px;font-size:11px;font-weight:400;color:var(--on-surface-variant)}
+.s-side a{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:1000px;color:var(--on-surface-variant);cursor:pointer}
+.s-side a .ms{font-size:18px}
+.s-side a.on{font-weight:500;color:var(--on-secondary-container);background:var(--secondary-container)}
+.s-side a.new{box-shadow:inset 0 0 0 1px var(--primary)}
+.s-side a small{margin-left:auto;font-size:10px;color:var(--outline)}
+.s-page{background:var(--surface);border-radius:25px;padding:40px 48px 48px;display:flex;flex-direction:column;gap:24px;min-width:0}
+.s-hello h1{font-size:24px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.s-hello h1 .ms{font-size:28px;color:var(--primary)}
+.s-hello p{font-size:15px;color:var(--on-surface-variant);max-width:720px}
+.crumb{font-size:12px;color:var(--on-surface-variant);display:flex;gap:6px;align-items:center}
+.sect{font-size:17px;display:flex;align-items:center;gap:8px}
+.sect .ms{color:var(--primary)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:1000px;background:var(--surface-container-high);color:var(--on-surface-variant);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;border:0;font-family:inherit}
+.chip .ms{font-size:18px}
+.chip small{font-size:10px;font-weight:400;opacity:.8}
+.chip.on{background:var(--primary);color:var(--on-primary)}
+code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--surface-container-high);padding:1px 6px;border-radius:6px}
+.muted{color:var(--on-surface-variant)}
+.small{font-size:12px}
+.code{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6;background:var(--surface-container-lowest);border-radius:12px;padding:12px 14px;white-space:pre;overflow:auto;color:var(--on-surface)}
+.code .k{color:var(--primary)}.code .s{color:var(--green)}.code .cm{color:var(--outline)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:1px 8px;border-radius:1000px;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.badge.pri{background:var(--primary-container);color:var(--on-primary-container)}
+.badge.err{background:var(--error-container);color:var(--on-error-container)}
+.badge .ms{font-size:14px}
+.card{background:var(--surface-container);border-radius:17px;padding:16px}
+/* a part: the 16:9 stack and the chips beside it (configure/_try.scss) */
+.try{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.try.single{grid-template-columns:minmax(0,1fr)}
+.stack{display:grid;aspect-ratio:16/9;overflow:hidden;border-radius:17px;background:var(--surface-container)}
+.stack>.view{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transition:opacity 0s 180ms,visibility 0s 180ms;position:relative}
+.stack>.view.on{opacity:1;visibility:visible;z-index:1;transition:opacity 180ms ease}
+.stack img{display:block;width:100%;height:100%;object-fit:cover}
+.caps{display:grid;margin-top:8px}
+.caps>p{grid-area:1/1;visibility:hidden;font-size:13px;color:var(--on-surface-variant)}
+.caps>p.on{visibility:visible}
+.panel{display:flex;flex-direction:column;gap:16px;padding:16px;border-radius:25px;background:var(--surface-container)}
+.knob .name{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;margin-bottom:8px;font-weight:500}
+.knob .name code{font-size:11px;font-weight:400;background:none;padding:0;color:var(--outline)}
+.tag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:500;padding:2px 10px;border-radius:1000px;background:var(--surface-container-lowest);color:var(--on-surface)}
+.tag.after{background:var(--primary);color:var(--on-primary)}
+
+/* phone */
+.phone .s-top{padding:0 12px;gap:8px}
+.phone .s-doc,.phone .s-doc.wide{grid-template-columns:minmax(0,1fr);padding:0 8px 8px}
+.phone .s-page{padding:24px 16px 32px;gap:20px}
+.phone .try{grid-template-columns:minmax(0,1fr)}
+.phone .s-hello h1{font-size:21px}
+.phone .s-hello p{font-size:14px}
+
+/* ---------- R: reactions ---------- */
+.story{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:25px;background:var(--surface-container)}
+.story-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.story-h .ms{font-size:26px;color:var(--primary)}
+.story-h h3{font-size:19px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:10px;align-items:center}
+.flow>.when{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 14px}
+.flow>.arrow{color:var(--outline);text-align:center}
+.when{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:17px;background:var(--surface);height:100%;justify-content:center}
+.when .k{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--primary)}
+.when p{font-size:14px;line-height:1.4}
+.shot{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--surface)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.does{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.does>div{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface)}
+.does .ms{color:var(--primary);font-size:20px;margin-top:1px}
+.does b{font-weight:500;display:block}
+.does span{color:var(--on-surface-variant);font-size:12px}
+.does code{font-size:10.5px}
+.ends{font-size:12px;color:var(--on-surface-variant)}
+.phone .flow{grid-template-columns:minmax(0,1fr)}
+.phone .flow>.arrow{transform:rotate(90deg);height:16px}
+.phone .flow>.when{flex-wrap:wrap;row-gap:4px}
+.s-page>.does>div,.s-page>.items>div{background:var(--surface-container)}
+.note strong{font-weight:500;color:var(--b-tx)}
+.phone .does{grid-template-columns:minmax(0,1fr)}
+.modeseg{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:1000px;background:var(--surface-container-high);width:max-content;max-width:100%}
+.modeseg .chip{background:transparent}
+.modeseg .chip.on{background:var(--primary);color:var(--on-primary)}
+.phone .modeseg{border-radius:20px;width:auto}
+.delta{display:flex;flex-direction:column;gap:6px}
+.delta>div{display:none;flex-direction:column;gap:6px}
+.delta>div.on{display:flex}
+.delta .line{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:8px 10px;border-radius:12px;background:var(--surface)}
+.delta .line .ms{font-size:18px;color:var(--primary)}
+.pri-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--on-surface-variant)}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.items>div{padding:12px;border-radius:12px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.items .h{display:flex;align-items:center;gap:6px;font-weight:500}
+.items .h .ms{color:var(--primary);font-size:18px}
+.phone .items{grid-template-columns:minmax(0,1fr)}
+.line-list{display:flex;flex-direction:column}
+.line-list>div{display:grid;grid-template-columns:230px 250px minmax(0,1fr);gap:12px;padding:8px 4px;border-bottom:1px solid var(--surface-container-high);font-size:12.5px}
+.line-list code{background:none;padding:0;color:var(--primary)}
+.phone .line-list>div{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- A: app looks ---------- */
+.steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.steps .nav{width:36px;height:36px;border-radius:1000px;border:0;background:var(--surface-container-high);color:var(--on-surface);display:grid;place-items:center;cursor:pointer}
+.steps .now{font-weight:500;font-size:15px;min-width:220px}
+.steps .now small{font-weight:400;color:var(--on-surface-variant);margin-left:6px}
+.foot{display:inline-block;width:30px;height:18px;border-radius:4px;background:var(--surface-container-highest);position:relative;flex:none;overflow:hidden}
+.foot i{position:absolute;background:currentColor;border-radius:2px}
+.foot.full i{inset:2px 2px 2px 6px}
+.foot.center i{left:9px;right:6px;top:4px;bottom:4px}
+.foot.edge i{right:2px;top:2px;bottom:2px;width:9px}
+.foot.side i{right:0;top:0;bottom:0;width:9px;border-radius:0}
+.foot.corner i{right:3px;bottom:3px;width:9px;height:6px}
+.foot.bar i{left:2px;top:0;bottom:0;width:3px}
+.chip .foot{color:var(--primary)}
+.chip.on .foot{color:var(--on-primary);background:color-mix(in srgb,var(--on-primary) 25%,transparent)}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.thumb{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:12px;background:transparent;border:0;cursor:pointer;color:var(--on-surface-variant);font:inherit;font-size:11.5px;text-align:left}
+.thumb .t{aspect-ratio:16/9;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--outline-variant)}
+.thumb .t img{display:block;width:100%;height:100%;object-fit:cover}
+.thumb.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.thumb.on .t{box-shadow:0 0 0 2px var(--primary)}
+.phone .thumbs{display:flex;overflow-x:auto;gap:8px}
+.phone .thumb{flex:0 0 132px}
+.tier{display:flex;flex-direction:column;gap:6px}
+.tier h6{margin:0;font-size:11px;font-weight:500;color:var(--on-surface-variant);display:flex;align-items:center;gap:6px}
+.apptabs{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- T: theming ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-weight:500;padding:6px 10px;color:var(--on-surface-variant);border-bottom:1px solid var(--outline-variant)}
+.tbl td{padding:6px 10px;border-bottom:1px solid var(--surface-container-high);vertical-align:top}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:17px;background:var(--primary-container);color:var(--on-primary-container)}
+.callout .ms{font-size:22px}
+.callout b{font-weight:500}
+.appcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.appcards>div{padding:14px;border-radius:17px;background:var(--surface-container);display:flex;flex-direction:column;gap:6px}
+.appcards .h{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px}
+.appcards .h .ms{color:var(--primary)}
+.tool{display:flex;gap:16px;align-items:center;padding:16px;border-radius:17px;background:var(--surface-container);border:1px dashed var(--outline)}
+.tool .ms{font-size:28px;color:var(--tertiary)}
+.phone .appcards{grid-template-columns:minmax(0,1fr)}
+.pointer{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--surface-container);font-size:13px}
+
+/* ---------- S: palette ---------- */
+.schmenu{position:relative}
+.schmenu .menu{position:absolute;right:0;top:46px;z-index:5;min-width:220px;padding:6px;border-radius:17px;background:var(--surface-container-high);box-shadow:0 12px 32px color-mix(in srgb,var(--shadow) 35%,transparent);display:flex;flex-direction:column;gap:2px}
+.schmenu .menu span{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;font-size:12.5px;color:var(--on-surface)}
+.schmenu .menu span.on{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:500}
+.schmenu .menu .sw{width:14px;height:14px;border-radius:1000px;flex:none}
+.sw.neu{background:linear-gradient(135deg,var(--surface-container-highest) 50%,var(--primary) 50%)}
+.sw.cat{background:var(--cat-swatch)}
+.pal-neu{--cat-swatch:#c6a0f6}
+.live{font-size:12px;padding:10px 12px;border-radius:12px;background:var(--surface-container);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.live i{display:inline-block;width:18px;height:18px;border-radius:1000px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="top-board">
+  <h1>Docs round 7</h1>
+  <p class="lead">The docs site (147), four things to pick: how <b>reactions</b> are shown (R), how the apps' <b>looks</b> are shown (A), where <b>theming</b> goes (T), the site's own <b>palette</b> (S). Each frame is the site at real scale (desktop 1280 px, phone 390 px), built from the same data the generator would read; every picture is a real gallery render. Chips, steppers and the mode switch work. Each variant has a note saying what data it reads; each board ends with a recommendation.</p>
+  <div class="ctl">Frames: <button data-all="dk">Dark</button><button data-all="lt">Light</button><button data-all="mix" class="on">Desktop dark, phone light</button> <span>(S has its own fixed dark and light frames)</span></div>
+  <div class="toc-board"><a href="#R">R · Reactions</a><a href="#A">A · App looks</a><a href="#T">T · Theming</a><a href="#S">S · Site palette</a></div>
+</div>
+
+<div class="scrollx"><section class="board" id="R">
+  <h2><b>R</b> · Modes and their reactions</h2>
+  <p class="ask"><q>reactions arent properly presented</q>. Today "Modes and rules" is one Configure page with a showcase picture and the <code>reactions</code>, <code>modes</code>, <code>rules</code>, <code>privacy</code> settings as lines. The idea behind Spectra (something happens → a mode → the desktop reacts) is not visible. Shipped modes, from <code>crates/rules/presets/*.toml</code>: <b>Gaming</b> (<code>game.active</code>, priority 10), <b>Sharing</b> (<code>sharing.active</code>, priority 100, plus the hidden privacy mode on <code>sharing.held</code>), <b>Locked</b> (<code>lock.locked</code>, priority 90, never by hand). What they do: the preset's <code>set</code> plus the settings features add from their own keys (<code>[idle] except_modes</code> → <code>idle.hold</code>, <code>[media] pause_on_lock</code> → <code>media.paused</code>, <code>[wallpaper.modes]</code>, <code>[osd|weather|media] modes</code>).</p>
+
+  <div class="variant">
+    <h3><b>R1</b> · A story per mode: when → before → after → what changed <span class="rec">recommended</span></h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Configure › Modes and rules (top of the page)</p><div class="frame desk" id="r1d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · the sharing story</p><div class="frame phone" id="r1p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>The page opens with one card per shipped mode, in priority order of what people meet first (gaming, sharing, locked). Each card reads left to right as a sentence: <i>when</i> the condition holds, the desk <i>before</i>, the desk <i>after</i>, then <i>what Spectra does</i>, one line per held setting, with where it comes from. Under the cards, "Your own modes" lists every setting a mode can hold and every condition, then the existing settings lines. The two pictures are 16:9 and fixed, so nothing moves.</div>
+        <div><b>Data it reads</b>The presets (<code>label</code>, <code>icon</code>, <code>priority</code>, <code>manual</code>, <code>active_while</code>, <code>set</code>); the registry from <code>Feature::reactions()</code> (each condition's and setting's <code>doc</code>, each <code>ModeSet</code>'s <code>source</code>, e.g. <code>config: idle.except_modes</code>); the sharing preset's <code>[items.*]</code> (<code>label</code>, <code>icon</code>, <code>hides</code>) and <code>[privacy.share] live</code>'s default. New: a <code>[[mode]]</code> entry in <code>crates/rules/docs/pictures.toml</code> naming the before and after scenes; the scenes need two gallery pages (a game with the stats panel; the sharing desk with no mode), made for this mockup and not committed yet. The wording "When", "Before", "After", "Spectra does" is the template's.</div>
+        <div><b>Flaws</b>Gaming's "before" is the sharing desk without a mode and its "after" adds the game window, so the game itself is part of the change. A held setting with no visible effect (<code>idle.hold</code>) is only a line. Combinations (sharing while gaming) are one sentence about priorities, not a picture.</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>R2</b> · A page per mode</h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Configure › Sharing mode (a new group "Modes" in the list)</p><div class="frame desk" id="r2d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · Gaming mode</p><div class="frame phone" id="r2p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>The Configure list gets a group "Modes" with a page per shipped mode, "Your own modes" and "Rules". A mode's page starts with its condition as a sentence and one part: the desk with an <i>Off · On</i> chip pair (the mode's state is the value; each has its picture), then "What it does" as cards, then that mode's own settings lines (for sharing: <code>privacy.share.*</code>, the delays, the indicator). Screen sharing's indicator settings stay on the Screen sharing page.</div>
+        <div><b>Data it reads</b>Same as R1, per mode. The sharing page's cards are the <code>[items.*]</code> with <code>live</code> → "Per share" and the others → "Always hidden" (<code>[privacy.share] live</code>'s default: all but lock and passwords). The lines are the schema's keys under the mode's prefixes, named in pictures.toml's <code>[[group]]</code> as today.</div>
+        <div><b>Flaws</b>Five more pages, and a reader has to open three to see the idea. Sharing mode and Screen sharing overlap (privacy is the mode's, the indicator the feature's), so one of them links to the other. Most room, so the best place for the sharing privacy items.</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>R3</b> · One desk, a mode switch</h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · on the Overview under "What it does" (or the top of Modes and rules)</p><div class="frame desk" id="r3d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390</p><div class="frame phone" id="r3p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>A segmented switch with the shipped modes' icons and labels (and "No mode") over one big desk; switching swaps the picture and the list beside it says what changed against "No mode". Under it, the priorities as one line. It plays like the real thing: a visitor flips sharing on and sees the passwords and the calendar go.</div>
+        <div><b>Data it reads</b>The presets' <code>label</code>, <code>icon</code>, <code>priority</code>; the conditions' <code>doc</code>; the held settings' <code>doc</code> or, for sharing, the items' <code>hides</code>. Pictures: the same <code>[[mode]]</code> scenes as R1 (one "No mode" scene shared by all, the locked one is the lock).</div>
+        <div><b>Flaws</b>Shows only the shipped modes; your own modes and rules need a page anyway. The list is a diff against "No mode", so two modes at once can't be shown. Lock isn't on "the same desk" (it covers it).</div>
+      </div></div>
+  </div>
+  <div class="verdict"><b>Recommendation: R1</b> as the top of "Modes and rules" (it shows the idea, what each mode does and where it comes from on one page, and keeps "Your own modes" and the settings below it), plus <b>R3</b>'s switch on the Overview as the one interactive taste of it (same data, same pictures, no second copy of anything). R2 only if the sharing privacy items need their own page later.</div>
+</section></div>
+
+<div class="scrollx"><section class="board" id="A">
+  <h2><b>A</b> · The apps' looks and places</h2>
+  <p class="ask"><q>apps: designs variants not properly portrayed</q>. Today an app's part has text chips (<code>window</code>, <code>float</code>, …) beside one picture; you have to click every chip to learn that "dock" takes the full height and "widget" stays on the desktop. Kept from earlier rounds: every chip changes its picture, one picture at a time (no sheet), real values only, a fixed 16:9 box (no flicker, no page movement), no settings tables. Real values and pictures: music <code>place</code> (window, float, drawer, dock, widget), <code>layout.nav</code>, <code>layout.now_playing</code>; calendar <code>window.view</code>; home <code>overview.place</code>, <code>widget.look</code>; Passwords has no visual setting (one picture). Click the app names in the side list to switch apps.</p>
+
+  <div class="variant">
+    <h3><b>A1</b> · A stepper through the places, with the footprint on every chip</h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Apps › Music</p><div class="frame desk" id="a1d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · Apps › Home</p><div class="frame phone" id="a1p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>Each part's picture takes the page's full width (the biggest view of the desk) with a stepper over it: ‹ › walk through the values in order, "2 of 5" and the value's caption. The chips under it carry a small footprint (how much of the desk the value takes: whole screen, centre, edge, full-height side, corner), so the difference is visible before a click.</div>
+        <div><b>Data it reads</b>pictures.toml's cards (<code>setting</code>, each <code>value</code>'s <code>shot</code> and <code>caption</code>), the schema's default (marked "default"). New: an optional <code>area</code> per value in pictures.toml (<code>full</code>, <code>center</code>, <code>edge</code>, <code>side</code>, <code>corner</code>; a small hand-written fact, like <code>like</code>), drawn by CSS.</div>
+        <div><b>Flaws</b>The settings no longer sit beside the picture (SP2's "the picture is the settings" becomes "under the picture"); "Your changes" moves below too. A part with three settings shows three stacked pictures, the page gets long.</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>A2</b> · Real thumbnails as the chips, one big stage <span class="rec">recommended</span></h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Apps › Music</p><div class="frame desk" id="a2d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · Apps › Calendar</p><div class="frame phone" id="a2p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>SP2 as built, but the chips of a setting whose values have their own scene are small thumbnails of those very scenes, labelled with the value. Click one and the big stage shows it. On a phone the thumbnails are a strip that scrolls sideways under the stage. Settings without scenes of their own (close-ups) keep text chips.</div>
+        <div><b>Data it reads</b>Nothing new: the thumbnails are the pictures each chip already has (the same WebP, scaled by the browser; they load together with the stage, as today). The generator marks a card <code>thumbs</code> when all its values are whole scenes (not <code>*Close</code>).</div>
+        <div><b>Flaws</b>The rule "no grids of all options at once": this is a picker, not a sheet, but it does show every value small at once. Thumbnails of the same window that differ in a sidebar (navigation) are hard to tell apart at 140 px, so those stay text chips (the generator can't know; a <code>thumbs = false</code> per card).</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>A3</b> · The places ordered by how much of the desk they take</h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Apps › Home</p><div class="frame desk" id="a3d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · Apps › Music</p><div class="frame phone" id="a3p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>"Where it opens" becomes its own section with the values grouped in tiers: <i>A window</i>, <i>Over the desktop</i>, <i>From an edge</i>, <i>On the desktop</i>; each tier's chips under its heading, one stage. The settings inside the window (navigation, now playing, views) follow as a second part, "Inside the window".</div>
+        <div><b>Data it reads</b>pictures.toml's cards; new: a <code>tier</code> per value (four fixed names in the template) and a part name per card. The tiers' order is fixed, values keep the schema's order inside a tier.</div>
+        <div><b>Flaws</b>The tiers are hand-written facts per value (they can go wrong when a place changes); for calendar and Passwords there is no place to tier, so it is plain SP2 there. The headings make the panel taller than the picture on small values.</div>
+      </div></div>
+  </div>
+  <div class="verdict"><b>Recommendation: A2.</b> It needs no new data (the pictures each chip already has become the chip), keeps SP2's layout and "Your changes", and answers "what does dock look like?" before the click. Add A1's footprints only if thumbnails turn out too small on the real pages.</div>
+</section></div>
+
+<div class="scrollx"><section class="board" id="T">
+  <h2><b>T</b> · Where theming goes</h2>
+  <p class="ask"><q>im confused about theming being an extra app. thats weird</q>. Theming (<code>spectra-theming</code>) has no window: it makes <i>other</i> programs (kitty, btop, tmux, Hyprland, GTK, Zen and web pages, Signal, Discord, …) follow Spectra's colours live, and runs without the shell (it follows a theme.json; Spectra's by default). Today it is the fifth entry in Apps, next to Music and Calendar. Its facts (<code>docs/app.toml</code>: <code>alone</code>, <code>shell_adds</code>, <code>standalone</code>, <code>with_shell</code>, the programs table) stay as they are in every variant; only the place and the framing change.</p>
+
+  <div class="variant">
+    <h3><b>T1</b> · "Other programs" under Configure › Colours and wallpaper</h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Configure › Other programs</p><div class="frame desk" id="t1d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · Configure › Theme and look (its pointer)</p><div class="frame phone" id="t1p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>The theming unit's page moves to Configure, in "Colours and wallpaper" beside Wallpaper and "Theme and look", titled "Other programs". It opens with a "Works without the shell" box (from <code>alone</code> and <code>standalone</code>), then the programs table, the Nix lines and the settings. "Theme and look" ends with one line pointing to it. Apps lists only apps with a window.</div>
+        <div><b>Data it reads</b>The unit's <code>docs/intro.md</code> (<code>kind = "app"</code> becomes <code>kind = "tool"</code>, <code>group = "Colours and wallpaper"</code>, <code>title = "Other programs"</code>), <code>docs/app.toml</code> unchanged. "Theme and look"'s intro says "with the theming app"; it would say "other programs" and link.</div>
+        <div><b>Flaws</b>Someone who wants only theming (no shell) won't look under Configure; the "Works without the shell" box is the only hint, and Apps' matrix loses its row.</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>T2</b> · Stays in Apps, as a tool with its own badge</h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Apps (overview)</p><div class="frame desk" id="t2d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · Apps (overview)</p><div class="frame phone" id="t2p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>The Apps overview splits into "Apps" (the four with a window, as cards) and "Works with any desktop" (theming, a wide dashed card with the badge "No window · recolours other programs"). The side list does the same with a small heading. Its page stays at Apps › Theming.</div>
+        <div><b>Data it reads</b><code>kind = "tool"</code> in the intro's front matter picks the section; the badge text is the template's; the card's lines are <code>alone</code> and the programs count from app.toml.</div>
+        <div><b>Flaws</b>It still sits under "Apps", which was the confusing part; "Theme and look" says nothing about it.</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>T3</b> · Both: Configure holds the page, Apps points to it <span class="rec">recommended</span></h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · Apps (overview), the pointer under the apps</p><div class="frame desk clip" id="t3d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone 390 · Configure › Other programs</p><div class="frame phone" id="t3p"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:820px">
+        <div><b>What it is</b>T1's page (Configure › Colours and wallpaper › Other programs, with "Works without the shell" at the top), and in Apps one line under the apps' matrix: "Not an app window: theming makes other programs follow these colours, with or without the shell → Other programs". The matrix row "Theming" goes (it was the only row with no window).</div>
+        <div><b>Data it reads</b>As T1; the pointer line is the template's, the link from the tool's front matter.</div>
+        <div><b>Flaws</b>Two places mention it (one page, one line); that's the price of being findable from both questions ("how do I make kitty match?" and "what can I install on its own?").</div>
+      </div></div>
+  </div>
+  <div class="verdict"><b>Recommendation: T3.</b> Theming answers "how do my other programs get these colours", which is a Configure question next to "Theme and look"; the one line in Apps keeps it findable for people who want it without the shell. Page title "Other programs" (the intro's own words) rather than "Theming".</div>
+</section></div>
+
+<div class="scrollx"><section class="board" id="S">
+  <h2><b>S</b> · The site's own palette</h2>
+  <p class="ask"><q>im kinda bothered by the site using some kind of catppuccin theme instead of following my system (or alternatively having a more neutral theme)</q>. The same page in each: Configure › Screen sharing, its indicator part with the four chips, the header with Light · Dark · Auto. Dark and light frames are fixed here (the buttons at the top don't change them). The pictures stay the gallery's Catppuccin renders in every variant (they show the shell's default scheme, not the site's).</p>
+  <div class="live" id="acc-live"></div>
+
+  <div class="variant">
+    <h3><b>S1</b> · Follow the system: light/dark from the system, accent from <code>AccentColor</code></h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · dark (system colours, live in this browser)</p><div class="frame desk clip fixed" id="s1d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · light</p><div class="frame desk clip fixed" id="s1l"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone · dark</p><div class="frame phone clip fixed" id="s1pd"></div></div><div class="col"><p class="cap">Phone · light</p><div class="frame phone clip fixed" id="s1pl"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:560px">
+        <div><b>What it is</b>Light or dark from <code>prefers-color-scheme</code> (as Auto does today); surfaces from the CSS system colours <code>Canvas</code>/<code>CanvasText</code> (mixed into the container roles with <code>color-mix</code>); the accent from <code>AccentColor</code>/<code>AccentColorText</code>, with a fallback blue. These frames use exactly that CSS: what you see is what this browser returns.</div>
+        <div><b>The support facts</b> (MDN browser-compat-data v8.1.11, 2026-11-26, <code>css.types.color.system-color.accentcolor</code>; MDN <code>&lt;system-color&gt;</code>): Firefox 103+ and Safari 16.5+ support both, but <strong>return a fixed value</strong> (blue; text white in Firefox, black in Safari). Chrome/Edge 149+ return a fixed blue too, <strong>except in installed web apps on the user's initial profile</strong> (crbug 40229450); Chrome on Android: no. MDN: <q>To reduce the risk of fingerprinting, some browsers return a fixed value for AccentColor and AccentColorText unless they are used in certain restricted circumstances.</q> So on a normal web page on Linux (Firefox, Zen, Chromium) the accent is never yours; <code>Canvas</code> is only the browser's plain white or near-black.</div>
+        <div><b>With Zen theming</b>The <code>spectra-docs</code> web style sets every role variable on <code>:root[data-spectra-docs]</code> with <code>!important</code>, so it wins over the system colours as it wins over Catppuccin today; Light · Dark · Auto then does nothing (the style also sets <code>color-scheme</code>). <b>Flaws</b>"Following the system" only ever means light/dark; the result is a generic browser grey with a stock blue, and system colours can't be checked for contrast at build time.</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>S2</b> · Neutral grey with one Spectra accent <span class="rec">recommended</span></h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · dark</p><div class="frame desk clip fixed" id="s2d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · light</p><div class="frame desk clip fixed" id="s2l"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone · dark</p><div class="frame phone clip fixed" id="s2pd"></div></div><div class="col"><p class="cap">Phone · light</p><div class="frame phone clip fixed" id="s2pl"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:560px">
+        <div><b>What it is</b>A site scheme of its own: neutral greys (no blue or purple cast in the surfaces), one accent from the Spectra mark (a blue-violet, <code>--primary</code>; the mark's second colour as <code>--tertiary</code>), light and dark, Light · Dark · Auto as today (Auto = <code>prefers-color-scheme</code>, so it does follow the system's light/dark).</div>
+        <div><b>How</b>A scheme file <code>site/schemes/neutral.json</code> (light and dark), the same roles, generated into <code>_schemes.scss</code> like the Catppuccin ones; nothing else changes. Contrast checked at build (it is a fixed file). <b>With Zen theming</b>the <code>spectra-docs</code> style overrides the same roles, so with theming on the site turns into your desktop's colours; without it, it is neutral.</div>
+        <div><b>Flaws</b>The pictures keep the shell's Catppuccin colours on a neutral page (they show the shell as it ships, which is honest, but less one look). A colour of our own to maintain (one file).</div>
+      </div></div>
+  </div>
+
+  <div class="variant">
+    <h3><b>S3</b> · Neutral by default, Catppuccin kept as a choice</h3>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · dark, the scheme menu open</p><div class="frame desk clip fixed" id="s3d"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Desktop 1280 · light, Catppuccin picked</p><div class="frame desk clip fixed" id="s3l"></div></div></div>
+    <div class="row"><div class="col"><p class="cap">Phone · dark</p><div class="frame phone clip fixed" id="s3pd"></div></div><div class="col"><p class="cap">Phone · light</p><div class="frame phone clip fixed" id="s3pl"></div></div>
+      <div class="note" style="grid-template-columns:1fr;max-width:560px">
+        <div><b>What it is</b>S2's neutral scheme by default, and a palette button beside Light · Dark · Auto with "Neutral" and "Catppuccin" (the shell's default scheme, so the page matches its pictures). Remembered per browser like the light/dark choice; set before the first paint.</div>
+        <div><b>How</b>Both schemes generated into <code>_schemes.scss</code> under <code>[data-palette]</code>; ~10 more lines of JS. <b>With Zen theming</b>the style's <code>!important</code> roles win over both; the menu could show a third, disabled row "Your desktop (Zen)" when it detects them (a computed <code>--primary</code> that is neither scheme's).</div>
+        <div><b>Flaws</b>A second header control (round 3 replaced a scheme menu with SW3 because the header was busy); two palettes to check on every page.</div>
+      </div></div>
+  </div>
+  <div class="verdict"><b>Recommendation: S2.</b> "Follow the system" (S1) can't deliver an accent on the web: every browser hides <code>AccentColor</code> from normal pages, so it is light/dark only, which Auto already does. A neutral palette answers the second half of the request, and the Zen style still makes the site yours where it can. S3 only if you want the Catppuccin look back for comparison with the pictures.</div>
+</section></div>
+
+<script>
+/* ===================== data (what the generator would read) ===================== */
+const IMG = n => `<img class="pd" alt="" src="assets/docs-round7/${n}-d.webp"><img class="pl" alt="" src="assets/docs-round7/${n}-l.webp">`;
+const MARK = `<svg class="mark" viewBox="0 0 128 128" width="28" height="28" aria-hidden="true"><rect x="8" y="8" width="112" height="112" rx="28" class="m-tile"/><g transform="translate(64 64) scale(0.64) translate(-64 -64)"><path d="M57.3 63.0 A23 23 0 1 1 83.9 29.5" class="accent" fill="none" stroke-width="22"/><circle cx="83.9" cy="29.5" r="11" class="accent-f"/><path d="M70.7 65.0 A23 23 0 1 1 44.1 98.5" class="ink" fill="none" stroke-width="22"/><circle cx="44.1" cy="98.5" r="11" class="ink-f"/></g></svg>`;
+
+// Configure's list: each unit's intro (title, icon, group, order).
+const CONFIGURE = [
+  ["On your desktop", [["Bar","view_sidebar"],["Launcher","apps"],["Lock screen","lock"],["Notifications","notifications"],["Media","play_circle"],["Weather","partly_cloudy_day"],["On-screen display","tune"]]],
+  ["Colours and wallpaper", [["Wallpaper","wallpaper"],["Theme and look","palette"]]],
+  ["Modes: games, sharing, away", [["Modes and rules","contrast"],["Screen sharing","screen_share"],["Gaming","sports_esports"],["System stats","monitoring"],["Idle","bedtime"]]],
+  ["Screens and devices", [["Brightness","brightness_6"],["Monitors","monitor"],["Screenshots and recording","screenshot_region"]]],
+];
+const APPLIST = [["Music","music_note"],["Calendar","calendar_month"],["Home","home"],["Passwords","key"],["Theming","format_paint"]];
+
+// The presets (crates/rules/presets) and the registry's docs (Feature::reactions()).
+const MODES = [
+  {name:"gaming", label:"Gaming", icon:"sports_esports", priority:10, manual:true,
+   when:[["game.active","A game is on screen"]], before:"plain", after:"gaming",
+   does:[["monitoring","stats.panel","true","The stats panel samples and shows (the gaming preset holds it on)","preset"],
+         ["bedtime","idle.hold","true","With <code>mode = \"context\"</code>: no idle actions","config: idle.except_modes"]],
+   can:[["wallpaper","wallpaper.image","The picture every monitor shows while held","config: wallpaper.modes"],
+        ["tune","osd.hidden","The OSD does not show","config: osd.modes"]]},
+  {name:"sharing", label:"Sharing", icon:"screen_share", priority:100, manual:true,
+   when:[["sharing.active","A screen share is on (after its show delay)"]],
+   hold:["sharing.held","A share is starting, on or just over (the privacy hold: from its first moment until the hide delay after the last one)"],
+   before:"plain", after:"sharing",
+   does:[["bedtime","idle.hold","true","With <code>mode = \"context\"</code>: no idle actions","config: idle.except_modes"]],
+   can:[]},
+  {name:"locked", label:"Locked", icon:"lock", priority:90, manual:false,
+   when:[["lock.locked","The session is locked (as the shell reports it)"]], before:"desktop", after:"lock",
+   does:[],
+   can:[["pause_circle","media.paused","Players pause while held; what Spectra paused resumes after","config: media.pause_on_lock"]]},
+];
+// [items.*] of presets/sharing.toml; live = [privacy.share] live's default.
+const ITEMS = [["notifications","Notifications","Popups, and quiet as do not disturb",true],["music_note","Music","Track, artist and cover",true],["calendar_month","Calendar","Event names (busy only)",true],["wallpaper","Wallpaper","Private wallpapers; a safe one instead",true],["lock","Lock screen","Its entries at a glance",false],["key","Passwords","Vault rows and accounts",false]];
+// Settings any mode can hold (the registry), for "Your own modes".
+const SETTINGS = [["stats.panel","The stats panel samples and shows"],["idle.hold","With mode = \"context\": no idle actions"],["notifications.dnd","Do not disturb while held; the user's own switch again after"],["media.paused","Players pause while held; what Spectra paused resumes after"],["media.hidden","The media widget is hidden"],["weather.hidden","The weather widget is hidden"],["osd.hidden","The OSD does not show"],["wallpaper.image","The picture every monitor shows while held"],["wallpaper.group","A wallpaper set applied while held, as if picked"],["theme.hold","Wallpaper colours stay as they are"],["theme.mode","Light or dark over [theme] mode"]];
+const CONDS = [["game.active","A game is on screen"],["sharing.active","A screen share is on (after its show delay)"],["sharing.window_only","Only windows are shared"],["lock.locked","The session is locked"],["focus.class","The focused window's class is one of these"],["audio.capture","One of these apps records from a microphone"]];
+
+// The apps' pictures.toml (round 6) and their schema defaults.
+const APPS = {
+  Music:{icon:"music_note", intro:"An app of its own for your Navidrome (or any Subsonic) and Audiobookshelf servers: albums, playlists, lyrics, podcasts and audiobooks, with a service that keeps playing when the window is closed. It looks like the shell and runs with or without it.",
+    parts:[
+      {title:"Where it opens", setting:"place", def:"window", place:true, values:[
+        ["window","m-window","An app window, here tiled: the navigation in a sidebar, now playing in the right panel.","full","A window"],
+        ["float","m-float","A box in the middle of the screen, over a dimmed desktop.","center","Over the desktop"],
+        ["drawer","m-drawer","A drawer out of the screen edge.","edge","From an edge"],
+        ["dock","m-dock","A full-height panel on the screen edge; windows make room.","side","From an edge"],
+        ["widget","m-widget","A card on the desktop, always there.","corner","On the desktop"]]},
+      {title:"Navigation", section:"Inside the window", setting:"layout.nav", def:"sidebar", thumbs:false, values:[["sidebar","m-window",""],["rail","m-rail",""],["tabs","m-tabs",""],["bottom","m-bottom",""]]},
+      {title:"Now playing", setting:"layout.now_playing", def:"panel", thumbs:false, values:[["panel","m-window",""],["bar","m-nowbar",""],["bar+panel","m-nowbarpanel",""]]}]},
+  Calendar:{icon:"calendar_month", intro:"Your CalDAV calendars (Nextcloud and others) in a window with week, month and year views, a widget on the desktop and your next events on the lock screen. Events can be added and changed from the shell.",
+    parts:[{title:"Opens on", setting:"window.view", def:"week", values:[["week","c-week","The week, the calendars in the sidebar."],["day","c-day",""],["month","c-month",""],["agenda","c-agenda",""],["year","c-year",""]]}]},
+  Home:{icon:"home", intro:"The room this computer is in, from Home Assistant: lights and climate in the bar, a widget and an overview of every room. Modes can react too, for example dim the lights while a film plays.",
+    parts:[
+      {title:"Where it opens", setting:"overview.place", def:"window", place:true, values:[
+        ["window","h-window","The home overview as an app window: the room's lights and facts.","full","A window"],
+        ["panel","h-panel","A panel in the middle of the screen.","center","Over the desktop"],
+        ["drawer","h-drawer","A drawer out of the right edge.","edge","From an edge"]]},
+      {title:"Widget", section:"The widget", setting:"widget.look", def:"compact", thumbs:false, values:[["compact","h-compact","The room's widget docked at the right edge, close up."],["full","h-full","The room's widget docked at the right edge, close up."]]}]},
+  Passwords:{icon:"key", intro:"A password manager for your Bitwarden or Vaultwarden account: the Passwords app, a fill hotkey, a bubble at login fields, one-time codes, an SSH agent and passkeys. Secrets stay in the vault's own processes.",
+    parts:[], showcase:"passwords"},
+};
+// The theming unit (theming/docs: intro.md, app.toml).
+const THEMING = {
+  intro:"Other programs follow Spectra's colours live: kitty, btop, tmux, Hyprland, GTK, Zen and its web pages, Signal, Discord and more. Every change can be taken back with one command.",
+  alone:"Follows a theme.json of your own (<code>theme</code>)", shell_adds:"Follows the shell's colours and wallpaper live",
+  standalone:["It follows a theme.json: Spectra's by default. Without the shell, point <code>theme</code> at a theme.json of your own.","Pick the programs with <code>programs.spectra.theming.apps</code> (none by default); <code>spectra-theming off</code> gives every program its own colours back, <code>revert</code> removes everything it wrote."],
+  rows:[["kitty","Reloads live"],["btop","Reloads live"],["tmux","Reloads live"],["fish (and starship with your template)","At the next prompt"],["Neovim","Reloads live"],["Obsidian","Live, a snippet in each vault you add"],["Hyprland","Live"],["GTK apps","Live for GTK 4.20+ (needs the NixOS part)"],["Qt apps (Kvantum), dconf","At the app's start; experimental"],["Spectra's app icons","With the colours"],["Zen and web pages","Live (Catppuccin userstyles for the sites you pick)"],["qutebrowser","Live"],["Vesktop (Discord)","Live"],["Signal, Element, Teams","Live, with the patched package"],["Prism Launcher","Live with the patched package"],["Other tools (base16)","A palette file; yazi, bat, delta, fzf, atuin and lsd follow the terminal"]],
+};
+const APPMATRIX = [["Music","music_note","The window, the player and the CLI","Opens as a drawer, dock panel or widget; the media card","spectra-music"],["Calendar","calendar_month","The window (week, month, year, agenda) and the CLI","A desktop widget, events on the lock screen","spectra-calendar"],["Home","home","Only the service and the CLI: no window of its own yet","Everything you see: bar entry, popout, widget, overview","spectra-home"],["Passwords","key","Everything: the app, fill, the bubble, SSH agent, passkeys","Shortcuts, locks with the session, hides names while sharing","spectra-vault"]];
+// Screen sharing's indicator (crates/sharing/docs/pictures.toml) for S.
+const SHARE = {title:"Indicator", setting:"sharing.indicator.look", def:"chip", values:[["chip","s-chip","A chip in the bar; the red frame round what's shared, calendar details and the music titles hidden."],["tab","s-tab","A tab on the top edge says what is shared."],["bar","s-bar","The whole bar turns red."],["none","s-none","No sign in the bar; the frame stays if it is on."]]};
+
+/* ===================== the site's frame ===================== */
+let uid = 0;
+function header(o){
+  const sec = ["Overview","Get started","Configure","Apps","Reference"];
+  if (o.phone) return `<header class="s-top"><span class="logo">${MARK}</span><span style="margin-left:auto" class="s-icon"><i class="ms">search</i></span>${o.palette?`<span class="s-icon"><i class="ms">palette</i></span>`:""}<span class="s-icon"><i class="ms">${o.lt?"light_mode":"dark_mode"}</i></span><span class="s-icon"><i class="ms">menu</i></span></header>`;
+  const pal = o.palette ? `<span class="schmenu"><span class="s-pill"><i class="ms" style="font-size:18px;margin-right:4px">palette</i>${o.palette}<i class="ms" style="font-size:18px">expand_more</i></span>${o.menu?`<span class="menu"><span class="${o.palette==="Neutral"?"on":""}"><i class="sw neu"></i>Neutral<i class="ms" style="margin-left:auto;font-size:16px">${o.palette==="Neutral"?"check":""}</i></span><span class="${o.palette==="Catppuccin"?"on":""}"><i class="sw cat"></i>Catppuccin</span></span>`:""}</span>` : "";
+  return `<header class="s-top"><span class="logo">${MARK}Spectra</span><nav class="s-parts">${sec.map(s=>`<span class="${s===o.section?"on":""}">${s}</span>`).join("")}</nav><span class="s-search"><i class="ms" style="font-size:18px">search</i>Search<kbd>/</kbd></span><span class="s-pill">v0.7<i class="ms" style="font-size:18px">expand_more</i></span>${pal}<span class="s-seg"><span class="${o.lt?"on":""}">Light</span><span class="${o.lt?"":"on"}">Dark</span><span>Auto</span></span></header>`;
+}
+function side(kind, cur, opts={}){
+  if (kind==="apps"){
+    let h = `<nav class="s-side"><h5>Apps</h5>`;
+    const list = opts.noTheming ? APPLIST.filter(a=>a[0]!=="Theming") : APPLIST;
+    for (const [t,i] of list){
+      if (opts.toolHead && t==="Theming") h += `<h5>Works with any desktop</h5>`;
+      h += `<a class="${t===cur?"on":""}" data-app="${t}"><i class="ms">${i}</i>${t}</a>`;
+    }
+    return h + `</nav>`;
+  }
+  let h = `<nav class="s-side">`;
+  const groups = opts.groups || CONFIGURE;
+  for (const [g, items] of groups){
+    h += `<h5>${g}</h5>`;
+    for (const [t,i,cls] of items) h += `<a class="${t===cur?"on":""} ${cls||""}"><i class="ms">${i}</i>${t}</a>`;
+  }
+  return h + `</nav>`;
+}
+function site(el, o){
+  const lt = o.lt ?? false;
+  const pal = o.pal || "pal-cat";
+  el.innerHTML = `<div class="site ${pal} ${lt?"lt":"dk"}">${header({...o, lt})}<div class="s-doc ${o.side && !o.phone ? "" : "wide"}">${o.side && !o.phone ? o.side : ""}<main class="s-page">${o.page}</main></div></div>`;
+}
+
+/* ===================== parts (chips beside a 16:9 stack) ===================== */
+function stack(values, onIdx){ return `<div class="stack">${values.map((v,i)=>`<div class="view ${i===onIdx?"on":""}" data-v="${i}">${IMG(v[1])}</div>`).join("")}</div>`; }
+function caps(values, onIdx){ return `<div class="caps">${values.map((v,i)=>`<p class="${i===onIdx?"on":""}" data-v="${i}">${v[2]||"&nbsp;"}</p>`).join("")}</div>`; }
+function chipsFor(p, onIdx, foot){ return `<div class="chips">${p.values.map((v,i)=>`<button class="chip ${i===onIdx?"on":""}" data-pick="${i}">${foot&&v[3]?`<span class="foot ${v[3]}"><i></i></span>`:""}${v[0]}${v[0]===p.def?" <small>default</small>":""}</button>`).join("")}</div>`; }
+function knob(p, inner){ return `<div class="knob"><div class="name">${p.title} <code>${p.setting}</code></div>${inner}</div>`; }
+function changes(){ return `<div class="knob" style="border-top:1px solid var(--outline-variant);padding-top:12px"><div class="name">Your changes</div><div class="code"><span class="cm"># nothing changed yet</span></div></div>`; }
+// SP2 as built: one stage per part, every setting's chips in the panel.
+function sp2(p, opts={}){
+  const id = "p"+(uid++);
+  let panel = knob(p, chipsFor(p, 0, opts.foot));
+  return `<div class="try" data-try="${id}">${`<div>${stack(p.values,0)}${caps(p.values,0)}</div>`}<div class="panel">${panel}${changes()}</div></div>`;
+}
+
+/* ===================== R ===================== */
+const ICON = Object.fromEntries(MODES.map(m=>[m.name,m.icon]));
+function doesLines(m){
+  let h = "";
+  if (m.name==="sharing"){
+    for (const [ic,l,hides] of ITEMS) h += `<div><i class="ms">${ic}</i><div><b>${l}</b><span>${hides}</span></div></div>`;
+  }
+  for (const [ic,key,val,doc,src] of m.does) h += `<div><i class="ms">${ic}</i><div><b>${doc}</b><span><code>${key} = ${val}</code> · ${src}</span></div></div>`;
+  if (!h) h = `<div><i class="ms">lock</i><div><b>The lock screen itself</b><span>Nothing else is held by default.</span></div></div>`;
+  return h;
+}
+function story(m, opts={}){
+  const after = {gaming:"Gaming on", sharing:"Sharing on", locked:"Locked"}[m.name];
+  const can = m.can.length ? `<div class="ends"><b>Can also:</b> ${m.can.map(c=>`${c[2]} (<code>${c[1]}</code>, ${c[3]})`).join("; ")}.</div>` : "";
+  const hold = m.hold ? `<div class="ends"><i class="ms" style="font-size:16px">visibility_off</i> The privacy part starts earlier: <b>${m.hold[1]}</b> (<code>${m.hold[0]}</code>).</div>` : "";
+  return `<div class="story">
+    <div class="story-h"><i class="ms f">${m.icon}</i><h3>${m.label}</h3><span class="badge">priority ${m.priority}</span><span class="badge">${m.manual?`by hand: <code style="background:none;padding:0">spectra mode ${m.name} on|off|auto</code>`:"never by hand"}</span></div>
+    <div class="flow">
+      <div class="when"><span class="k">When</span><p>${m.when[0][1]}</p><code style="width:max-content;font-size:10.5px">${m.when[0][0]}</code></div>
+      <div class="shot">${IMG(m.before)}<span class="tag">Before</span></div>
+      <div class="arrow"><i class="ms">arrow_forward</i></div>
+      <div class="shot">${IMG(m.after)}<span class="tag after">${after}</span></div>
+    </div>
+    <div class="k" style="font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--primary)">Spectra does</div>
+    <div class="does">${doesLines(m)}</div>${hold}${can}
+    <div class="ends">Ends when it no longer holds.</div>
+  </div>`;
+}
+const RULES_INTRO = "A game on screen switches to gaming mode, a screen share to sharing mode, the lock to locked mode: each mode holds a set of settings, like popups waiting or private things hidden. Change what the shipped modes do, add your own, and write rules that run actions when something happens.";
+function ownModes(){
+  return `<h2 class="sect"><i class="ms">add_circle</i>Your own modes</h2>
+  <p class="muted">A <code>[modes.&lt;name&gt;]</code> holds any of these settings while its <code>active_while</code> holds (or by hand):</p>
+  <div class="chips">${SETTINGS.map(s=>`<span class="chip" title="${s[1]}">${s[0]}</span>`).join("")}</div>
+  <p class="muted">Conditions: ${CONDS.map(c=>`<code>${c[0]}</code>`).join(" ")} <code>time</code> <code>days</code> <code>mode</code></p>
+  <div class="code"><span class="k">[modes.meeting]</span>
+label = <span class="s">"Meeting"</span>
+priority = 50
+set = { <span class="s">"idle.hold"</span> = true }</div>
+  <h2 class="sect"><i class="ms">tune</i>Other settings</h2><p class="muted small">reactions · modes · rules · privacy (the lines as today)</p>`;
+}
+function r1(el, phone){
+  const page = phone
+    ? `<div class="s-hello"><h1><i class="ms">contrast</i>Modes and rules</h1><p>${RULES_INTRO}</p></div>${story(MODES[1])}`
+    : `<div class="s-hello"><h1><i class="ms">contrast</i>Modes and rules</h1><p>${RULES_INTRO}</p></div>
+       <h2 class="sect"><i class="ms">bolt</i>What the shipped modes do</h2>${MODES.map(m=>story(m)).join("")}
+       <div class="pri-row"><i class="ms" style="font-size:16px">stacks</i>Two at once: the higher priority wins a setting · Sharing 100 · Locked 90 · Gaming 10</div>${ownModes()}`;
+  site(el, {section:"Configure", phone, side:side("configure","Modes and rules"), page});
+}
+function r2(el, phone){
+  const groups = [CONFIGURE[0], CONFIGURE[1], ["Modes", [["Gaming mode","sports_esports","new"],["Sharing mode","screen_share","new"],["Locked mode","lock","new"],["Your own modes","add_circle","new"],["Rules","bolt","new"]]], ["Modes: games, sharing, away",[["Screen sharing","screen_share"],["Gaming","sports_esports"],["System stats","monitoring"],["Idle","bedtime"]]], CONFIGURE[3]];
+  const m = phone ? MODES[0] : MODES[1];
+  const p = {title:"Mode", setting:`mode ${m.name}`, def:"off", values:[["off",m.before,"No mode on."],["on",m.after,m.name==="sharing"?"Sharing on: the passwords' rows and the calendar's names hidden, the music titles gone, the red frame.":"Gaming on: the stats panel on the right edge, the dock slid out."]]};
+  const id = "p"+(uid++);
+  const tryp = `<div class="try" data-try="${id}"><div>${stack(p.values,1)}${caps(p.values,1)}</div><div class="panel"><div class="knob"><div class="name">${m.label} mode</div><div class="chips"><button class="chip" data-pick="0">Off</button><button class="chip on" data-pick="1">On</button></div></div><p class="muted small">${m.manual?`By hand: <code>spectra mode ${m.name} on|off|auto</code>`:"Never by hand."}</p></div></div>`;
+  let body;
+  if (m.name==="sharing"){
+    body = `<h2 class="sect"><i class="ms">visibility_off</i>What a share hides</h2>
+    <p class="muted">From the share's first moment (<code>${m.hold[0]}</code>) until it is over. "Per share" items can be shown for one share from the share card or <code>spectra privacy</code>.</p>
+    <div class="items">${ITEMS.map(([ic,l,h,live])=>`<div><span class="h"><i class="ms">${ic}</i>${l}<span class="badge ${live?"":"err"}" style="margin-left:auto">${live?"Per share":"Always hidden"}</span></span><span class="muted small">${h}</span></div>`).join("")}</div>
+    <h2 class="sect"><i class="ms">tune</i>Settings</h2>
+    <div class="line-list">${[["privacy.share.hide","[\"notifications\", \"music\", \"calendar\", \"wallpaper\", \"lock\", \"passwords\"]","Hidden from every share. Default: all."],["privacy.share.live","[\"notifications\", \"music\", \"calendar\", \"wallpaper\"]","May be shown or hidden for one share; the rest is locked to hide."],["privacy.share.window_shares","\"same\"","A window-only share hides the same (same), or only hide_for_window (relaxed)."],["privacy.share.hide_for_window","[\"passwords\"]","Hidden from a window-only share with window_shares = \"relaxed\"."],["sharing.show_delay_ms","2000","How long a share must be on before sharing mode starts, in ms."],["idle.except_modes","[\"gaming\", \"sharing\"]","With mode = \"context\": no idle actions while one of these modes is on."]].map(r=>`<div><code>${r[0]}</code><span class="muted">${r[1]}</span><span>${r[2]}</span></div>`).join("")}</div>`;
+  } else {
+    body = `<h2 class="sect"><i class="ms">bolt</i>What it does</h2><div class="does">${doesLines(m)}</div><div class="ends"><b>Can also:</b> ${m.can.map(c=>`${c[2]} (<code>${c[1]}</code>)`).join("; ")}.</div>`;
+  }
+  const page = `<div class="crumb">Configure <i class="ms" style="font-size:14px">chevron_right</i> Modes</div><div class="s-hello"><h1><i class="ms">${m.icon}</i>${m.label} mode</h1><p>On while: <b>${m.when[0][1].toLowerCase()}</b>. Priority ${m.priority}.</p></div>${tryp}${body}`;
+  site(el, {section:"Configure", phone, side:side("configure","Sharing mode",{groups}), page});
+}
+function r3(el, phone){
+  const start = phone ? 0 : 2;
+  const states = [["No mode","do_not_disturb_off","plain",[]],...MODES.map(m=>[m.label,m.icon,m.after,m])];
+  const id = "p"+(uid++);
+  const delta = states.map((s,i)=>{
+    if (!s[3].name) return `<div class="${i===start?"on":""}" data-v="${i}"><div class="line"><i class="ms">info</i>Your desk as it is. Pick a mode to see what Spectra changes.</div></div>`;
+    const m = s[3];
+    let lines = `<div class="line"><i class="ms">bolt</i><span><b>When:</b> ${m.when[0][1]}</span></div>`;
+    if (m.name==="sharing") lines += ITEMS.map(([ic,l,h])=>`<div class="line"><i class="ms">${ic}</i><span><b>${l}</b> · ${h}</span></div>`).join("");
+    lines += m.does.map(([ic,k,v,doc])=>`<div class="line"><i class="ms">${ic}</i><span>${doc}</span></div>`).join("");
+    if (m.name==="locked") lines += `<div class="line"><i class="ms">lock</i><span>The lock screen; nothing else by default</span></div>`;
+    return `<div class="${i===start?"on":""}" data-v="${i}">${lines}</div>`;
+  }).join("");
+  const seg = `<div class="modeseg">${states.map((s,i)=>`<button class="chip ${i===start?"on":""}" data-pick="${i}"><i class="ms ${i?"f":""}">${s[1]}</i>${s[0]}</button>`).join("")}</div>`;
+  const vals = states.map(s=>[s[0],s[2],""]);
+  const page = `<div class="s-hello"><h1>What it does</h1><p>Spectra notices what is going on and switches a mode; the desktop reacts. Try it:</p></div>
+    <div class="try" data-try="${id}" style="grid-template-columns:minmax(0,1fr) ${phone?"":"300px"}">
+      <div style="display:flex;flex-direction:column;gap:12px">${seg}${stack(vals,start)}</div>
+      <div class="panel"><div class="name" style="font-weight:500">What changed</div><div class="delta">${delta}</div></div>
+    </div>
+    <div class="pri-row"><i class="ms" style="font-size:16px">stacks</i>Two at once: the higher priority wins · Sharing 100 · Locked 90 · Gaming 10 · <a>Modes and rules</a></div>`;
+  site(el, {section:"Overview", phone, page});
+}
+
+/* ===================== A ===================== */
+function appPage(name, variant, phone){
+  const a = APPS[name];
+  let h = `<div class="s-hello"><h1><i class="ms">${a.icon}</i>${name}</h1><p>${a.intro}</p></div>`;
+  if (!a.parts.length){
+    return h + `<h2 class="sect"><i class="ms">image</i>The app</h2><div class="try single"><div>${stack([["",a.showcase,""]],0)}${caps([["",a.showcase,"Passwords while unlocked: the list, one login open."]],0)}</div></div><p class="muted small">No look or place to pick: one picture.</p>`;
+  }
+  if (variant==="A1"){
+    for (const p of a.parts){
+      const id = "p"+(uid++);
+      h += `<h2 class="sect"><i class="ms">${p.place?"open_in_new":"tune"}</i>${p.title} <code style="font-size:11px">${p.setting}</code></h2>
+      <div class="try single" data-try="${id}" data-stepper>
+        <div class="steps"><button class="nav" data-step="-1"><i class="ms">chevron_left</i></button><button class="nav" data-step="1"><i class="ms">chevron_right</i></button>
+        <span class="now" data-now>${p.values[0][0]}<small>1 of ${p.values.length}</small></span></div>
+        <div>${stack(p.values,0)}${caps(p.values,0)}</div>
+        ${chipsFor(p,0,true)}
+      </div>`;
+    }
+    return h + `<div class="panel" style="max-width:520px">${changes()}</div>`;
+  }
+  if (variant==="A2"){
+    const id = "p"+(uid++);
+    const first = a.parts[0];
+    // one stage for the whole part: every value of every setting stacked.
+    const all = a.parts.flatMap(p=>p.values);
+    let panel = "", n = 0;
+    for (const p of a.parts){
+      const base = n;
+      const isThumb = p.thumbs!==false;
+      const inner = isThumb
+        ? `<div class="thumbs">${p.values.map((v,i)=>`<button class="thumb ${base+i===0?"on":""}" data-pick="${base+i}"><span class="t">${IMG(v[1])}</span>${v[0]}${v[0]===p.def?" · default":""}</button>`).join("")}</div>`
+        : `<div class="chips">${p.values.map((v,i)=>`<button class="chip" data-pick="${base+i}">${v[0]}${v[0]===p.def?" <small>default</small>":""}</button>`).join("")}</div>`;
+      panel += knob(p, inner);
+      n += p.values.length;
+    }
+    return h + `<h2 class="sect"><i class="ms">${a.icon}</i>The ${name==="Calendar"?"window":name==="Home"?"overview":"library"}</h2><div class="try" data-try="${id}"><div>${stack(all,0)}${caps(all,0)}</div><div class="panel">${panel}${changes()}</div></div>`;
+  }
+  // A3
+  const place = a.parts.find(p=>p.place);
+  if (place){
+    const id = "p"+(uid++);
+    const tiers = ["A window","Over the desktop","From an edge","On the desktop"];
+    const tierIcon = {"A window":"select_window","Over the desktop":"filter_center_focus","From an edge":"border_right","On the desktop":"widgets"};
+    const panel = tiers.filter(t=>place.values.some(v=>v[4]===t)).map(t=>`<div class="tier"><h6><i class="ms" style="font-size:15px">${tierIcon[t]}</i>${t}</h6><div class="chips">${place.values.map((v,i)=>v[4]===t?`<button class="chip ${i===0?"on":""}" data-pick="${i}"><span class="foot ${v[3]}"><i></i></span>${v[0]}${v[0]===place.def?" <small>default</small>":""}</button>`:"").join("")}</div></div>`).join("");
+    h += `<h2 class="sect"><i class="ms">open_in_new</i>Where it opens <code style="font-size:11px">${place.setting}</code></h2><div class="try" data-try="${id}"><div>${stack(place.values,0)}${caps(place.values,0)}</div><div class="panel">${panel}</div></div>`;
+  }
+  const rest = a.parts.filter(p=>!p.place);
+  if (rest.length){
+    const id = "p"+(uid++);
+    const all = rest.flatMap(p=>p.values);
+    let panel = "", n = 0;
+    for (const p of rest){ const b=n; panel += knob(p, `<div class="chips">${p.values.map((v,i)=>`<button class="chip ${b+i===0?"on":""}" data-pick="${b+i}">${v[0]}${v[0]===p.def?" <small>default</small>":""}</button>`).join("")}</div>`); n+=p.values.length; }
+    h += `<h2 class="sect"><i class="ms">tune</i>${rest[0].section||"The window"}</h2><div class="try" data-try="${id}"><div>${stack(all,0)}${caps(all,0)}</div><div class="panel">${panel}${changes()}</div></div>`;
+  }
+  return h;
+}
+function aFrame(el, variant, app, phone){
+  const draw = name => {
+    site(el, {section:"Apps", phone, side:side("apps", name), page: (phone?`<div class="apptabs">${Object.keys(APPS).map(n=>`<button class="chip ${n===name?"on":""}" data-app="${n}">${n}</button>`).join("")}</div>`:"") + appPage(name, variant, phone)});
+  };
+  el._draw = draw; draw(app);
+}
+
+/* ===================== T ===================== */
+function otherPrograms(phone){
+  return `<div class="crumb">Configure <i class="ms" style="font-size:14px">chevron_right</i> Colours and wallpaper</div>
+  <div class="s-hello"><h1><i class="ms">format_paint</i>Other programs</h1><p>${THEMING.intro}</p></div>
+  <div class="callout"><i class="ms">public</i><div><b>Works without the shell.</b> ${THEMING.standalone[0]} With the shell: ${THEMING.shell_adds.toLowerCase()}.</div></div>
+  <h2 class="sect"><i class="ms">checklist</i>Programs it recolours</h2>
+  <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Program</th><th>How it updates</th></tr></thead><tbody>${THEMING.rows.slice(0, phone?7:99).map(r=>`<tr><td>${r[0]}</td><td class="muted">${r[1]}</td></tr>`).join("")}</tbody></table></div>
+  <h2 class="sect"><i class="ms">code</i>Turn it on</h2>
+  <div class="code">programs.spectra.theming = {
+  enable = <span class="k">true</span>;
+  apps = [ <span class="s">"kitty"</span> <span class="s">"gtk"</span> <span class="s">"zen"</span> ];
+};</div><p class="muted small">${THEMING.standalone[1]}</p>`;
+}
+const GROUPS_T = [CONFIGURE[0], ["Colours and wallpaper", [["Wallpaper","wallpaper"],["Theme and look","palette"],["Other programs","format_paint","new"]]], CONFIGURE[2], CONFIGURE[3]];
+function themeLookPointer(){
+  return `<div class="s-hello"><h1><i class="ms">palette</i>Theme and look</h1><p>The colours come from a scheme file (Catppuccin Macchiato by default, Latte for light) or from your wallpaper, light or dark. The look (filled, outlined or flat) and the font apply to the shell and every Spectra app, and with the theming app other programs follow too.</p></div>
+  ${sp2({title:"Style", setting:"look.style", def:"filled", values:[["filled","launcher","Surfaces filled with the scheme's containers."]]})}
+  <div class="pointer"><i class="ms" style="color:var(--primary)">format_paint</i><span>Other programs (kitty, GTK, Zen, …) can follow these colours too: <a>Other programs</a></span></div>`;
+}
+function appsOverview(variant, phone){
+  let h = `<div class="s-hello"><h1>Apps</h1><p>Apps that share the shell's look. Each one is its own package with its own Home Manager module, window and background service, so it works <b>without the Spectra shell</b> too; with the shell it adds widgets, bar entries and lock screen cards. Each has its own settings file (<code>music.toml</code>, …).</p></div>`;
+  if (variant==="T2"){
+    h += `<h2 class="sect"><i class="ms">apps</i>Apps</h2><div class="appcards">${APPMATRIX.map(a=>`<div><span class="h"><i class="ms">${a[1]}</i>${a[0]}</span><span class="muted small"><b>Alone:</b> ${a[2]}</span><span class="muted small"><b>With the shell:</b> ${a[3]}</span><code style="width:max-content">${a[4]}</code></div>`).join("")}</div>
+    <h2 class="sect"><i class="ms">public</i>Works with any desktop</h2>
+    <div class="tool"><i class="ms">format_paint</i><div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:500;font-size:15px">Theming <span class="badge pri">No window · recolours other programs</span></span><span class="muted">${THEMING.intro}</span><span class="small"><b>Alone:</b> ${THEMING.alone} · <b>With the shell:</b> ${THEMING.shell_adds} · ${THEMING.rows.length} programs</span></div></div>`;
+    return h;
+  }
+  // T3: the matrix as built, without theming, and the pointer line.
+  h += `<div class="card"><h3 style="font-size:15px;margin-bottom:8px"><i class="ms" style="color:var(--primary)">table_view</i> On their own or with the shell</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>App</th><th>On its own</th><th>The shell adds</th><th>Home Manager module</th></tr></thead><tbody>${APPMATRIX.map(a=>`<tr><td><a><i class="ms" style="font-size:16px">${a[1]}</i> ${a[0]}</a></td><td>${a[2]}</td><td>${a[3]}</td><td><code>${a[4]}</code></td></tr>`).join("")}</tbody></table></div></div>
+  <div class="pointer"><i class="ms" style="color:var(--tertiary)">format_paint</i><span><b>Not an app window:</b> theming makes other programs (kitty, GTK, Zen, Signal, …) follow these colours, with or without the shell. <a>Configure › Other programs</a></span></div>`;
+  return h;
+}
+
+/* ===================== S ===================== */
+function sharePage(phone){
+  const id = "p"+(uid++);
+  return `<div class="s-hello"><h1><i class="ms">screen_share</i>Screen sharing</h1><p>Spectra knows when you share your screen and what: a monitor, a window or a region. The bar shows it, the shared monitor gets a frame, and sharing mode hides private things (notifications, wallpapers, apps you name) until you stop.</p></div>
+  <h2 class="sect"><i class="ms">screen_share</i>While you share</h2>
+  <div class="try" data-try="${id}"><div>${stack(SHARE.values,0)}${caps(SHARE.values,0)}</div><div class="panel">${knob(SHARE, chipsFor(SHARE,0))}${changes()}</div></div>`;
+}
+function sFrame(el, pal, lt, phone, extra={}){
+  site(el, {section:"Configure", phone, lt, pal, side:side("configure","Screen sharing"), page:sharePage(phone), ...extra});
+}
+
+/* ===================== build ===================== */
+const $ = id => document.getElementById(id);
+r1($("r1d"), false); r1($("r1p"), true);
+r2($("r2d"), false); r2($("r2p"), true);
+r3($("r3d"), false); r3($("r3p"), true);
+aFrame($("a1d"),"A1","Music",false); aFrame($("a1p"),"A1","Home",true);
+aFrame($("a2d"),"A2","Music",false); aFrame($("a2p"),"A2","Calendar",true);
+aFrame($("a3d"),"A3","Home",false); aFrame($("a3p"),"A3","Music",true);
+site($("t1d"), {section:"Configure", side:side("configure","Other programs",{groups:GROUPS_T}), page:otherPrograms(false)});
+site($("t1p"), {section:"Configure", phone:true, page:themeLookPointer()});
+site($("t2d"), {section:"Apps", side:side("apps","",{toolHead:true}), page:appsOverview("T2",false)});
+site($("t2p"), {section:"Apps", phone:true, page:appsOverview("T2",true)});
+site($("t3d"), {section:"Apps", side:side("apps","",{noTheming:true}), page:appsOverview("T3",false)});
+site($("t3p"), {section:"Configure", phone:true, page:otherPrograms(true)});
+sFrame($("s1d"),"pal-sys",false,false); sFrame($("s1l"),"pal-sys",true,false);
+sFrame($("s1pd"),"pal-sys",false,true); sFrame($("s1pl"),"pal-sys",true,true);
+sFrame($("s2d"),"pal-neu",false,false); sFrame($("s2l"),"pal-neu",true,false);
+sFrame($("s2pd"),"pal-neu",false,true); sFrame($("s2pl"),"pal-neu",true,true);
+sFrame($("s3d"),"pal-neu",false,false,{palette:"Neutral",menu:true}); sFrame($("s3l"),"pal-cat",true,false,{palette:"Catppuccin"});
+sFrame($("s3pd"),"pal-neu",false,true,{palette:"Neutral"}); sFrame($("s3pl"),"pal-neu",true,true,{palette:"Neutral"});
+
+// What this browser returns for AccentColor (S1's facts, live).
+(function(){
+  const probe = document.createElement("span"); probe.style.color = "AccentColor"; document.body.appendChild(probe);
+  const ok = CSS.supports("color","AccentColor"); const c = getComputedStyle(probe).color; probe.remove();
+  $("acc-live").innerHTML = `<b>This browser:</b> <code>CSS.supports("color", "AccentColor")</code> = ${ok}; <code>AccentColor</code> computes to <i style="background:${c}"></i> <code>${c}</code> (a page can't get the system accent; see S1's note).`;
+})();
+
+/* ===================== interaction ===================== */
+function setOn(root, idx){
+  root.querySelectorAll(":scope .stack>.view, :scope .caps>p, :scope .delta>div").forEach(e=>e.classList.toggle("on", +e.dataset.v===idx));
+  root.querySelectorAll("[data-pick]").forEach(e=>e.classList.toggle("on", +e.dataset.pick===idx));
+  const now = root.querySelector("[data-now]");
+  if (now){ const n = root.querySelectorAll(".stack>.view").length; const name = root.querySelectorAll("[data-pick]")[idx].firstChild; now.innerHTML = `${root.querySelectorAll("[data-pick]")[idx].textContent.replace(" default","")}<small>${idx+1} of ${n}</small>`; }
+  root._idx = idx;
+}
+document.addEventListener("click", e=>{
+  const pick = e.target.closest("[data-pick]");
+  if (pick){ setOn(pick.closest("[data-try]"), +pick.dataset.pick); return; }
+  const step = e.target.closest("[data-step]");
+  if (step){ const t = step.closest("[data-try]"); const n = t.querySelectorAll(".stack>.view").length; setOn(t, ((t._idx||0) + +step.dataset.step + n) % n); return; }
+  const app = e.target.closest("[data-app]");
+  if (app){ const fr = app.closest(".frame"); if (fr && fr._draw) { const lt = fr.querySelector(".site").classList.contains("lt"); fr._draw(app.dataset.app); fr.querySelector(".site").classList.toggle("lt",lt); fr.querySelector(".site").classList.toggle("dk",!lt); } return; }
+  const all = e.target.closest("[data-all]");
+  if (all){
+    document.querySelectorAll("[data-all]").forEach(b=>b.classList.toggle("on", b===all));
+    document.querySelectorAll(".frame:not(.fixed) .site").forEach(s=>{
+      const phone = s.closest(".frame").classList.contains("phone");
+      const lt = all.dataset.all==="lt" || (all.dataset.all==="mix" && phone);
+      s.classList.toggle("lt", lt); s.classList.toggle("dk", !lt);
+    });
+  }
+});
+// aFrame redraws keep their scheme through the click handler; set the start state.
+document.querySelector('[data-all="mix"]').click();
+// a frame's own frames keep the _draw on the .frame element
+for (const id of ["a1d","a1p","a2d","a2p","a3d","a3p"]) { const f=$(id); f._draw = f._draw || null; }
+</script>
+</body>
+</html>

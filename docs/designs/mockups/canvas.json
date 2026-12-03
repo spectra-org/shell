@@ -729,6 +729,14 @@
       "h": 49000,
       "page": "docssite",
       "title": "Docs site: round 4 (version picker VP1 to VP3 beside SW3, the banner on master and older versions), round 3 (settings SP1 to SP3 on lock and notifications, scheme switch SW1 to SW3), DS4 (built, round 2: DS1 navigation, one big picture), DS3+ (first pick), DS1 to DS3, desktop and phone, dark and light"
+    },
+    "DocsRound7.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 33300,
+      "page": "docsround7",
+      "title": "Docs site round 7: reactions R1 to R3 (a story per mode, a page per mode, one desk with a mode switch), app looks A1 to A3 (stepper with footprints, real thumbnails as chips, places by how much of the desk they take), theming T1 to T3 (Configure page, Apps tool badge, both), site palette S1 to S3 (system colours and AccentColor, neutral with one accent, neutral with Catppuccin as a choice), desktop and phone, dark and light"
     }
   },
   "createdOnFiles": {
@@ -900,7 +908,8 @@
     "SharePrivacy.dc.html",
     "SharePickerMonitors.dc.html",
     "AppIcons2.dc.html",
-    "DocsSite.dc.html"
+    "DocsSite.dc.html",
+    "DocsRound7.dc.html"
   ],
   "pages": [
     {
@@ -1094,6 +1103,10 @@
     {
       "id": "docssite",
       "name": "Docs site"
+    },
+    {
+      "id": "docsround7",
+      "name": "Docs round 7"
     }
   ],
   "title": "spectra look options"
