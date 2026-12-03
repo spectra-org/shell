@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files Date Groups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Static HTML: open it in any browser (the script at the end builds the windows from one data set).
+     157: Files sort per folder, Downloads newest first, date groups DG1-DG4, on FM1 (153) with MS1's header (156).
+     Made-up files; "today" is Thu 2026-12-03. Catppuccin Macchiato, sizes from Look.qml. Real scale. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400;600&amp;display=block">
+<style>
+:root{
+  color-scheme:dark;
+  --low:#181926;      /* surfaceContainerLowest */
+  --win:#1e2030;      /* surfaceContainer */
+  --pane:#24273a;     /* surface */
+  --hi:#363a4f;       /* surfaceContainerHigh */
+  --hi2:#494d64;      /* surfaceContainerHighest, outlineVariant */
+  --tx:#cad3f5;       /* onSurface */
+  --tx2:#a5adcb;      /* onSurfaceVariant */
+  --tx3:#6e738d;      /* outline */
+  --pri:#8aadf4; --onpri:#181926; --pric:#424f72; --onpric:#cad3f5;
+  --sec:#b7bdf8; --secc:#414560; --ter:#c6a0f6; --terc:#554b72;
+  --red:#ed8796; --errc:#5b3a48; --peach:#f5a97f; --yellow:#eed49f; --green:#a6da95; --teal:#8bd5ca; --sky:#91d7e3; --mauve:#c6a0f6;
+  --scrim:rgba(24,25,38,.55); --shadow:rgba(0,0,0,.45);
+  --sans:Rubik,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pane);font-family:var(--sans);color:var(--tx);padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;flex:none}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{max-width:1440px;margin:0 auto;display:flex;flex-direction:column}
+.intro{display:flex;flex-direction:column;gap:8px}
+.intro h1{margin:0;font-size:24px;font-weight:500;text-wrap:balance}
+.intro p{margin:0;font-size:14px;line-height:1.55;color:var(--tx2);max-width:1200px}
+.intro b,.vnote b,td b{font-weight:500;color:var(--tx)}
+code{font:400 12px var(--mono);color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 5px}
+.decide{margin-top:20px;border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:6px;background:var(--win)}
+.decide>b{font:500 15px var(--sans);color:var(--yellow)}
+.decide>span{font:400 13px/1.6 var(--sans);color:var(--tx)}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding-top:24px;border-top:1px solid var(--hi2);margin-top:32px}
+.qh>b{font:500 20px var(--sans);color:var(--yellow)}
+.qh>span{font:400 13px var(--sans);color:var(--tx2)}
+.qh>.rec,.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:1000px;background:var(--green);color:var(--onpri);font:500 11px var(--sans);margin-left:6px;vertical-align:2px}
+.vnote{margin:12px 0 0;font:400 13px/1.6 var(--sans);color:var(--tx2);max-width:1200px}
+.vnote .flaw{color:#ee99a0;font-weight:500}
+.cell{display:flex;flex-direction:column;gap:8px;margin-top:20px;min-width:0}
+.cap{margin:0;font:500 13px/1.5 var(--sans);color:var(--tx)}
+.cap>i{font-style:normal;color:var(--tx2);font-weight:400;font-size:12px}
+.scroll{overflow-x:auto;padding:4px 4px 16px}
+.pair{display:flex;gap:24px;align-items:flex-start}
+.pair>.side{display:flex;flex-direction:column;gap:12px;min-width:240px;max-width:520px;font:400 12px/1.6 var(--sans);color:var(--tx2)}
+
+/* audit table */
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;font:400 12px/1.5 var(--sans);min-width:980px;width:100%}
+th{text-align:left;font:500 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);padding:8px 10px;border-bottom:1px solid var(--hi2)}
+td{padding:7px 10px;border-bottom:1px solid var(--hi);vertical-align:top;color:var(--tx2)}
+td:first-child{color:var(--tx);white-space:nowrap}
+.ok,.part,.no,.none{display:inline-block;min-width:66px;padding:0 6px;border-radius:1000px;font:500 11px/18px var(--sans);text-align:center;margin-right:6px}
+.ok{background:#3b4d3f;color:var(--green)}.part{background:#504a3c;color:var(--yellow)}.no{background:var(--errc);color:var(--red)}.none{background:var(--hi);color:var(--tx3)}
+
+/* ---------- the window (an xdg toplevel; Hyprland draws border and rounding) ---------- */
+.app{position:relative;background:var(--win);border-radius:12px;box-shadow:0 0 0 2px var(--hi2),0 16px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;flex:none;font-family:var(--sans)}
+.c-head{display:flex;align-items:center;gap:4px;height:48px;padding:0 16px;flex:none;white-space:nowrap}
+.c-path{display:flex;align-items:center;font:500 15px var(--sans);min-width:0;white-space:nowrap}
+.c-path .lead{font-size:20px;color:var(--pri);margin-right:8px}
+.cr{display:inline-flex;align-items:center;height:32px;padding:0 2px;border-radius:1000px;color:var(--tx2);font-weight:400}
+.cr.last{color:var(--tx);font-weight:500}
+.cr.hov{background:var(--hi);padding:0 8px;color:var(--tx)}
+.sp{flex:1;min-width:8px}
+.tab{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:500 12px var(--sans);color:var(--tx2);background:var(--pane)}
+.tab .n{font:500 11px var(--sans);color:var(--tx3)}
+.tab.on{background:var(--pric);color:var(--onpric)}
+.tab.on .n{color:var(--pri)}
+.tab .x{font-size:16px;color:var(--tx2);margin-right:-4px}
+.chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:400 12px var(--sans);background:var(--secc);color:var(--tx)}
+.chip .ms{font-size:16px;color:var(--sec)}
+/* the new chrome: plain icon buttons (the kit's IconButton sm, kind plain) */
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:1000px;color:var(--tx2);flex:none}
+.ib .ms{font-size:20px}
+.ib.off{color:var(--hi2)}
+.ib.hov{background:var(--hi);color:var(--tx)}
+.ib.on{background:var(--pric);color:var(--onpric)}
+.ib.pri{color:var(--pri)}
+.ib .badge{position:absolute;right:1px;top:1px;min-width:16px;height:16px;padding:0 4px;border-radius:1000px;background:var(--pri);color:var(--onpri);font:500 10px/16px var(--sans);text-align:center}
+.ib .ring{position:absolute;inset:4px;border-radius:50%;border:2px solid var(--hi2);border-top-color:var(--pri)}
+.gapx{width:8px;flex:none}
+.vsep{width:1px;height:20px;background:var(--hi2);margin:0 6px;flex:none}
+.sfield{display:flex;align-items:center;gap:8px;height:32px;width:220px;padding:0 12px;border-radius:1000px;background:var(--pane);font:400 12px var(--sans);color:var(--tx3);flex:none}
+.sfield .ms{font-size:16px;color:var(--tx2)}
+.sfield.on{box-shadow:inset 0 0 0 2px var(--pri);color:var(--tx)}
+.sfield .kbd{margin-left:auto}
+.fade{opacity:1}
+.ghost{opacity:.0}
+.c-body{flex:1;display:flex;gap:12px;padding:0 16px;min-height:0}
+.col{flex:1 0 0;min-width:0;background:var(--pane);border-radius:17px;padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.col.p{flex-grow:1}.col.c{flex-grow:4}.col.v{flex-grow:3}
+.col.side{flex:none;width:208px;padding:8px 8px}
+.row{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:1000px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap;position:relative;flex:none}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row .lm{font:400 11px var(--sans);color:var(--tx3);font-variant-numeric:tabular-nums}
+.row.dir .nm{font-weight:500}
+.row.cur{background:var(--pric)}
+.row.cur .lm{color:var(--tx2)}
+.row.par{background:var(--hi)}
+.row.hov{background:var(--hi)}
+.row.sel{background:var(--terc)}
+.row.sel.cur{background:var(--pric);box-shadow:inset 0 0 0 2px var(--ter)}
+.row .chk{font-size:16px;color:var(--ter)}
+.mk{position:absolute;left:-6px;top:8px;width:4px;height:16px;border-radius:2px}
+.mk.sel{background:var(--ter)}.mk.copy{background:var(--green)}.mk.cut{background:var(--red)}
+.sec{font:500 11px var(--sans);color:var(--tx3);padding:10px 10px 4px;flex:none}
+.cap-bar{width:48px;height:4px;border-radius:2px;background:var(--hi2);overflow:hidden;flex:none}.cap-bar>i{display:block;height:100%;background:var(--pri)}
+.row .tail{font-size:16px;color:var(--tx2)}
+.c-status{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;flex:none;font:400 12px var(--sans);color:var(--tx2);white-space:nowrap}
+.mode{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:1000px;font:500 11px var(--sans);letter-spacing:.06em;background:var(--pri);color:var(--onpri)}
+.st-name{color:var(--tx);font-weight:500}
+.perm{font:400 12px var(--mono);letter-spacing:.02em}
+.perm .t{color:var(--pri)}.perm .r{color:var(--yellow)}.perm .w{color:var(--red)}.perm .x{color:var(--green)}.perm .d{color:var(--tx3)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px var(--sans)}
+.pill .ms{font-size:14px}
+.pill.ter .ms{color:var(--ter)}.pill.grn .ms{color:var(--green)}
+.act{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 12px var(--sans)}
+.act .ms{font-size:16px;color:var(--tx2)}
+.act.hov{background:var(--hi2)}
+.act.icon{padding:0;width:32px;justify-content:center}
+/* preview */
+.pv-img{flex:none;aspect-ratio:3/2;max-width:100%;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f5a97f 0%,#c6a0f6 48%,#424f72 62%,#24273a 100%)}
+.pv-img .sun{position:absolute;left:50%;top:30%;width:22%;aspect-ratio:1;border-radius:50%;background:#eed49f;transform:translateX(-50%)}
+.pv-img .sea{position:absolute;left:0;right:0;top:56%;bottom:0;background:linear-gradient(180deg,#8aadf4,#363a4f)}
+.pv-meta{display:flex;flex-direction:column;gap:4px;padding:12px 4px 4px;font:400 12px var(--sans);color:var(--tx2)}
+.pv-meta>div{display:flex;gap:8px}.pv-meta b{width:84px;font-weight:400;color:var(--tx3)}
+/* overlays */
+.scrimw{position:absolute;inset:0;background:var(--scrim)}
+.menu{position:absolute;background:var(--hi);border-radius:12px;box-shadow:0 12px 32px var(--shadow);padding:6px;display:flex;flex-direction:column;z-index:3}
+.mi{display:flex;align-items:center;gap:12px;height:32px;padding:0 10px;border-radius:8px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap}
+.mi .ms{font-size:20px;color:var(--tx2)}
+.mi .k{margin-left:auto;padding-left:16px}
+.mi.hov{background:var(--hi2)}
+.mi.dim{color:var(--tx3)}
+.mi.danger,.mi.danger .ms{color:var(--red)}
+.mi .r{margin-left:auto;font-size:16px;color:var(--pri)}
+.mh{font:500 11px var(--sans);color:var(--tx3);padding:8px 10px 4px}
+.mline{height:1px;background:var(--hi2);margin:5px 4px}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:var(--hi2);color:var(--tx);font:500 11px var(--mono)}
+.mi.hov .kbd{background:var(--pane)}
+.ov{position:absolute;background:var(--hi);border-radius:17px;box-shadow:0 12px 32px var(--shadow);display:flex;flex-direction:column;overflow:hidden;z-index:3}
+.ov-t{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;font:500 15px var(--sans);flex:none}
+.field{display:flex;align-items:center;gap:8px;height:40px;margin:0 16px 16px;padding:0 12px;border-radius:12px;background:var(--pane);font:400 15px var(--sans);color:var(--tx);box-shadow:inset 0 0 0 2px var(--pri)}
+.field .hl{background:var(--pric);border-radius:2px}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:-3px;margin:0 1px}
+.vimode{margin-left:auto;font:500 11px var(--sans);color:var(--tx3)}
+.btns{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 20px;border-radius:1000px;font:500 13px var(--sans);background:var(--pane);color:var(--tx)}
+.btn.p{background:var(--pri);color:var(--onpri)}
+.tip{position:absolute;z-index:4;padding:4px 8px;border-radius:8px;background:var(--low);color:var(--tx);font:400 11px var(--sans);white-space:nowrap;box-shadow:0 4px 12px var(--shadow)}
+.tip .kbd{height:16px;min-width:16px;font-size:10px;margin-left:6px;background:var(--hi)}
+.cursor{position:absolute;z-index:5;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:18px solid var(--tx);transform:rotate(-28deg);filter:drop-shadow(0 1px 1px #000)}
+.finger{position:absolute;z-index:5;width:44px;height:44px;border-radius:50%;background:rgba(202,211,245,.18);box-shadow:0 0 0 2px rgba(202,211,245,.45)}
+.callout{position:absolute;z-index:6;font:500 11px var(--sans);color:var(--onpri);background:var(--yellow);border-radius:1000px;padding:2px 8px;white-space:nowrap}
+
+/* touch (MS4): rows 48, targets 48 */
+.app.touch .c-head{height:56px;gap:4px}
+.app.touch .ib{width:48px;height:48px}
+.app.touch .ib .ms{font-size:24px}
+.app.touch .row{height:48px;font-size:15px;padding:0 12px;gap:12px}
+.app.touch .row .ms{font-size:24px}
+.app.touch .row .lm{font-size:12px}
+.app.touch .tab{height:40px}
+.app.touch .mi{height:48px;font-size:15px}
+.app.touch .mi .ms{font-size:24px}
+.selbox{width:24px;height:24px;border-radius:50%;border:2px solid var(--tx3);flex:none}
+.selbox.on{border:0;background:var(--ter);display:inline-flex;align-items:center;justify-content:center}
+.selbox.on .ms{font-size:18px!important;color:var(--onpri)!important}
+.bbar{display:flex;align-items:stretch;justify-content:space-around;height:72px;padding:8px 16px;flex:none;background:var(--hi);border-radius:17px 17px 0 0}
+.bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:72px;border-radius:12px;font:500 12px var(--sans);color:var(--tx)}
+.bb .ms{font-size:24px;color:var(--tx2)}
+.bb.danger,.bb.danger .ms{color:var(--red)}
+.edge{position:absolute;left:-22px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:var(--pric);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;z-index:4;box-shadow:0 6px 18px var(--shadow)}
+.edge .ms{color:var(--onpric)}
+.osk{position:absolute;left:0;right:0;bottom:0;height:208px;background:var(--low);padding:10px 8px;display:flex;flex-direction:column;gap:8px;z-index:4}
+.osk>div{display:flex;gap:6px;justify-content:center}
+.osk i{display:flex;align-items:center;justify-content:center;width:62px;height:40px;border-radius:8px;background:var(--hi);font:400 15px var(--sans);font-style:normal;color:var(--tx)}
+.osk i.w{width:180px}.osk i.m{width:90px;background:var(--hi2)}.osk i.p{background:var(--pri);color:var(--onpri);width:90px}
+.drawer{position:absolute;left:0;top:0;bottom:0;width:320px;background:var(--hi);border-radius:0 17px 17px 0;box-shadow:12px 0 32px var(--shadow);padding:12px 8px;display:flex;flex-direction:column;z-index:3;overflow:hidden}
+.drawer .row{height:48px;font-size:15px;gap:12px;padding:0 12px}
+.drawer .row .ms{font-size:24px}
+.strip{height:auto}
+/* 157: date groups */
+.mode.vis{background:var(--ter)}
+.row.first::before{content:"";position:absolute;left:8px;right:8px;top:-1px;height:1px;background:var(--hi2)}
+.row.first.rule0::before{display:none}
+.glabel{display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;flex:none;font:500 11px var(--sans);color:var(--tx2);letter-spacing:.02em}
+.glabel .n{color:var(--tx3);font-weight:400}
+.glabel .ln{flex:1;height:1px;background:var(--hi2)}
+.glabel.stick{position:absolute;left:8px;right:8px;top:8px;z-index:2;background:var(--pane);box-shadow:0 6px 8px -6px var(--shadow);border-radius:0}
+.row .gl{font:500 11px var(--sans);color:var(--pri);margin-right:6px}
+.row.cur .gl{color:var(--onpric)}
+.row .lm.short{min-width:64px;text-align:right}
+.gpill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px var(--sans)}
+.gpill .ms{font-size:14px;color:var(--pri)}
+.hoverline{position:absolute;left:8px;right:8px;height:3px;background:var(--pri);border-radius:2px;z-index:2;opacity:.7}
+.scrolled-note{position:absolute;right:14px;top:10px;z-index:3}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}
+pre.code{margin:0;background:var(--win);border-radius:12px;padding:14px 16px;font:400 12px/1.6 var(--mono);color:var(--tx);overflow-x:auto;box-shadow:0 0 0 1px var(--hi2)}
+pre.code .c{color:var(--tx3)}pre.code .k{color:var(--pri)}pre.code .s{color:var(--green)}pre.code .b{color:var(--peach)}
+.cfg h3{margin:0 0 8px;font:500 13px var(--sans);color:var(--tx)}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Files: Downloads newest first, date groups DG1 to DG4 (157)</h1>
+    <p>Your words: "can it somehow remember the sorting, id like downloads to have a proper when i downloaded it sorting with the most recent on top. maybe even some separation per day/month year like some uis have it, but must be unobstructing with the functionality". Proposed: sort rules per folder in Files' config, with one rule built in for Downloads (sorted by <b>birth time</b>, newest first, grouped by date). A sort you change with <code>,</code> keys or the View menu holds for that folder until the service stops.</p>
+    <p>The groups are labels, never rows: <code>j</code>/<code>k</code>, counts, <code>gg</code>/<code>G</code>, pages, scrolloff, <code>v</code>/<code>V</code>, the rubber band, Shift+click, drag, filter, find and search all move over files only; <code>6/17</code> counts files; the preview pane is the same. Windows at real scale: main view 1200 × 720, states 1200 × 520, narrow 800 × 600. Made-up files; today is Thursday 2026-12-03.</p>
+  </div>
+  <div class="decide">
+    <b>Pick one</b>
+    <span><b>DG1</b> inline label row · <b>DG2</b> sticky label (DG1 plus the top group pinned while scrolling) · <b>DG3</b> label in the date column, no extra rows (recommended) · <b>DG4</b> hairline only, the group in the status line.</span>
+    <span><b>Also:</b> a sort changed at runtime: session only (recommended) or kept per folder (<code>[sort] remember = "state"</code>); groups only where a rule asks (recommended) or for every date sort; whether the Downloads rule also holds in its subfolders (recommended no).</span>
+  </div>
+
+  <div class="qh"><b>Which time is "when I downloaded it"</b><span>what Linux gives, and what yazi calls it</span></div>
+  <div class="tbl" id="times"></div>
+
+  <div class="qh"><b>Config and the View menu</b><span>declarative rules, the Downloads rule built in</span></div>
+  <div class="cfg">
+    <div><h3>files.toml (the built-in default, written out)</h3><pre class="code"><span class="c"># one rule per folder; setting the list replaces the default</span>
+[[sort.folder]]
+<span class="k">path</span>      = <span class="s">"download"</span>   <span class="c"># XDG name, ~/path or /path</span>
+<span class="k">by</span>        = <span class="s">"btime"</span>      <span class="c"># yazi's names</span>
+<span class="k">reverse</span>   = <span class="b">true</span>         <span class="c"># newest first, as , B</span>
+<span class="k">dir_first</span> = <span class="b">false</span>
+<span class="k">linemode</span>  = <span class="s">"btime"</span>
+<span class="k">groups</span>    = <span class="s">"date"</span>
+<span class="k">subfolders</span> = <span class="b">false</span>
+
+[sort]
+<span class="k">remember</span> = <span class="s">"session"</span>     <span class="c"># or "state" (sort.json)</span>
+
+[mgr]
+<span class="k">groups</span> = <span class="s">"off"</span>            <span class="c"># or "date": every date sort</span></pre></div>
+    <div><h3>Nix (home module)</h3><pre class="code">programs.spectra.files.settings.sort.folder = [
+  { <span class="k">path</span> = <span class="s">"download"</span>; <span class="k">by</span> = <span class="s">"btime"</span>; <span class="k">reverse</span> = <span class="b">true</span>;
+    <span class="k">dir_first</span> = <span class="b">false</span>; <span class="k">groups</span> = <span class="s">"date"</span>; }
+  { <span class="k">path</span> = <span class="s">"~/Pictures/Screenshots"</span>; <span class="k">by</span> = <span class="s">"mtime"</span>;
+    <span class="k">reverse</span> = <span class="b">true</span>; }
+];</pre></div>
+  </div>
+  <div id="viewmenu"></div>
+
+  <div id="variants"></div>
+</div>
+<script>
+const IC={dir:['folder','var(--pri)'],img:['image','var(--yellow)'],zip:['folder_zip','var(--peach)'],pdf:['picture_as_pdf','var(--red)'],md:['description','var(--tx2)'],txt:['article','var(--tx2)'],iso:['album','var(--teal)'],vid:['movie','var(--mauve)'],bin:['memory','var(--tx2)'],doc:['article','var(--sky)']};
+const PARENT=[{n:'Desktop',t:'dir'},{n:'Documents',t:'dir'},{n:'Downloads',t:'dir'},{n:'Music',t:'dir'},{n:'Pictures',t:'dir'},{n:'Projects',t:'dir'},{n:'Videos',t:'dir'}];
+// g: group, s: short time (DG3), f: full btime (linemode)
+const F=[
+ {n:'invoice-2026-11.pdf',t:'pdf',g:'Today',s:'14:02',f:'2026-12-03 14:02',sz:'182 kB'},
+ {n:'spectra-demo.mp4',t:'vid',g:'Today',s:'11:47',f:'2026-12-03 11:47',sz:'48 MB'},
+ {n:'Screenshot 2026-12-03 09-12-44.png',t:'img',g:'Today',s:'09:12',f:'2026-12-03 09:12',sz:'1.4 MB'},
+ {n:'hyprland-0.57.1.tar.gz',t:'zip',g:'Yesterday',s:'22:31',f:'2026-12-02 22:31',sz:'21 MB'},
+ {n:'flight-tickets.pdf',t:'pdf',g:'Yesterday',s:'18:05',f:'2026-12-02 18:05',sz:'96 kB'},
+ {n:'IMG_4410.jpg',t:'img',g:'Yesterday',s:'08:40',f:'2026-12-02 08:40',sz:'3.9 MB'},
+ {n:'nixos-minimal-26.05.iso',t:'iso',g:'This week',s:'Tue 10:15',f:'2026-12-01 10:15',sz:'1.2 GB'},
+ {n:'receipt-ikea.pdf',t:'pdf',g:'This week',s:'Mon 09:01',f:'2026-11-30 09:01',sz:'64 kB'},
+ {n:'catppuccin-wallpapers',t:'dir',g:'Last week',s:'27 Nov',f:'2026-11-27 16:40',sz:''},
+ {n:'cover-letter.odt',t:'doc',g:'Last week',s:'25 Nov',f:'2026-11-25 20:12',sz:'38 kB'},
+ {n:'qml-notes.md',t:'md',g:'Last week',s:'24 Nov',f:'2026-11-24 13:55',sz:'4.2 kB'},
+ {n:'thesis-draft-v3.pdf',t:'pdf',g:'November',s:'14 Nov',f:'2026-11-14 09:30',sz:'2.8 MB'},
+ {n:'mixtape.zip',t:'zip',g:'November',s:'9 Nov',f:'2026-11-09 23:04',sz:'212 MB'},
+ {n:'firmware-update.bin',t:'bin',g:'October',s:'21 Oct',f:'2026-10-21 17:20',sz:'16 MB'},
+ {n:'boarding-pass.pdf',t:'pdf',g:'October',s:'3 Oct',f:'2026-10-03 06:15',sz:'120 kB'},
+ {n:'tax-return-2025.pdf',t:'pdf',g:'2025',s:'2025-04-02',f:'2025-04-02 11:10',sz:'640 kB'},
+ {n:'old-phone-backup.zip',t:'zip',g:'2025',s:'2025-01-18',f:'2025-01-18 19:45',sz:'3.1 GB'}];
+const COUNT={};F.forEach(f=>COUNT[f.g]=(COUNT[f.g]||0)+1);
+const PERM='<span class="perm"><span class="t">-</span><span class="r">r</span><span class="w">w</span><span class="d">-</span><span class="r">r</span><span class="d">--</span><span class="r">r</span><span class="d">--</span></span>';
+const K=k=>`<span class="kbd">${k}</span>`;
+const ms=(n,c,st)=>`<span class="ms ${c||''}" ${st?`style="${st}"`:''}>${n}</span>`;
+function icon(t){const [n,c]=IC[t];return ms(n,'',`color:${c}`)}
+function ib(n,cls,extra){return `<span class="ib ${cls||''}">${ms(n,'o')}${extra||''}</span>`}
+
+function header(o){
+  let L=ib('arrow_back')+ib('arrow_forward','off')+ib('arrow_upward')+`<span class="gapx"></span>`+ib('explore','pri');
+  const parts=o.narrow?[['…/',''],['Downloads','last']]:[['~/',''],['Downloads','last']];
+  const path=`<div class="c-path"><span class="gapx"></span>${parts.map(p=>`<span class="cr ${p[1]}">${p[0]}</span>`).join('')}</div>`;
+  let R='';
+  if(!o.narrow)R+=`<span class="tab on"><span class="n">1</span>Downloads</span><span class="tab"><span class="n">2</span>Projects</span><span class="gapx"></span><span class="sfield">${ms('search','o')}Search Downloads${K('/')}</span><span class="gapx"></span>`;
+  else R+=`<span class="tab on"><span class="n">1</span>2 tabs ${ms('expand_more','x')}</span><span class="gapx"></span>`+ib('search');
+  R+=ib('create_new_folder')+ib('tune',o.hot==='view'?'on':'')+ib('checklist')+ib('more_vert');
+  return `<div class="c-head">${L}${path}<span class="sp"></span>${R}</div>`}
+
+// one row; v = variant, first = first row of its group
+function frow(f,i,o,first){
+  const st=[];if(f.t==='dir')st.push('dir');if(i===o.cur)st.push('cur');if((o.sel||[]).includes(i))st.push('sel');
+  if((o.v==='DG3'||o.v==='DG4')&&first&&!o.noRule)st.push('first');
+  if((o.v==='DG3'||o.v==='DG4')&&first&&o.topRow===i)st.push('rule0');
+  let lm;
+  if(o.v==='DG3')lm=(first?`<span class="gl">${f.g}</span>`:'')+`<span class="lm short">${f.s}</span>`;
+  else lm=`<span class="lm">${o.narrow?f.s:f.f}</span>`;
+  const chk=(o.sel||[]).includes(i)?ms('check_circle','chk'):'';
+  return `<div class="row ${st.join(' ')}">${icon(f.t)}<span class="nm">${f.n}</span>${chk}${lm}</div>`}
+function glabel(g,cls){return `<div class="glabel ${cls||''}">${g}<span class="n">${COUNT[g]}</span><span class="ln"></span></div>`}
+function list(o){
+  let h='',prev=null;const from=o.from||0;
+  for(let i=from;i<F.length;i++){const f=F[i];const first=f.g!==prev;
+    if(first&&(o.v==='DG1'||o.v==='DG2')&&!(o.v==='DG2'&&o.stickTop&&i===from))h+=glabel(f.g);
+    h+=frow(f,i,Object.assign({topRow:from},o),first&&i!==0);prev=f.g}
+  if(o.v==='DG2'&&o.stickTop)h=glabel(F[from].g,'stick')+`<div style="height:24px;flex:none"></div>`+h;
+  return h}
+function preview(o){
+  const f=F[o.cur];
+  if(f&&f.t==='img')return `<div class="pv-img"><div class="sun"></div><div class="sea"></div></div><div class="pv-meta"><div><b>Dimensions</b>4032 × 3024</div><div><b>Size</b>${f.sz}</div><div><b>Created</b>${f.f}</div><div><b>Modified</b>2024-07-30 18:12</div></div><p class="vnote" style="font-size:11px;margin:8px 4px 0">Modified is the server's date (the browser kept Last-Modified); Created is when it arrived here.</p>`;
+  return `<div class="pv-meta" style="padding-top:8px"><div><b>Name</b>${f?f.n:''}</div><div><b>Size</b>${f?f.sz:''}</div><div><b>Created</b>${f?f.f:''}</div></div>`}
+function body(o){
+  let cols='';
+  if(!o.narrow)cols+=`<div class="col p">${PARENT.map((f,i)=>`<div class="row dir ${i===2?'par':''}">${icon('dir')}<span class="nm">${f.n}</span></div>`).join('')}</div>`;
+  cols+=`<div class="col c" style="${o.narrow?'flex-grow:5':''}">${list(o)}${o.inner||''}</div>`;
+  cols+=`<div class="col v">${preview(o)}</div>`;
+  return `<div class="c-body">${cols}</div>`}
+function status(o){
+  const vis=o.sel&&o.sel.length;
+  let L=`<span class="mode ${vis?'vis':''}">${vis?'VIS':'NOR'}</span>`;
+  if(vis)L+=`<span class="pill ter">${ms('check_circle')}${o.sel.length} selected</span>`;
+  else L+=`<span>${F[o.cur].sz}</span><span class="st-name">${F[o.cur].n}</span>`;
+  if(o.v==='DG4')L+=`<span class="gpill">${ms('event','o')}${F[o.cur].g}</span>`;
+  const pos=o.from?'53%':'Top';
+  return `<div class="c-status">${L}<span class="sp"></span>${PERM}<span>${pos}</span><span>${o.cur+1}/${F.length}</span></div>`}
+function win(o){return `<div class="app" style="width:${o.w}px;height:${o.h}px">${header(o)}${body(o)}${status(o)}${o.over||''}</div>`}
+function menu(x,y,w,items){return `<div class="menu" style="left:${x}px;top:${y}px;width:${w}px">${items.map(it=>{
+  if(it==='-')return '<div class="mline"></div>';
+  if(it.h)return `<div class="mh">${it.h}</div>`;
+  const right=it.r?ms(it.r,'r'):it.k?`<span class="k">${K(it.k)}</span>`:'';
+  return `<div class="mi ${it.c||''}">${ms(it.i||'check','o',it.i?'':'visibility:hidden')}<span>${it.t}</span>${right}</div>`}).join('')}</div>`}
+function tip(x,y,t){return `<div class="tip" style="left:${x}px;top:${y}px">${t}</div>`}
+function callout(x,y,t){return `<div class="callout" style="left:${x}px;top:${y}px">${t}</div>`}
+function cell(cap,html,side){return `<div class="cell"><p class="cap">${cap}</p><div class="scroll">${side?`<div class="pair">${html}<div class="side">${side}</div></div>`:html}</div></div>`}
+
+// ---------- times ----------
+const T=[
+ ['btime (birth)','<b>when the file arrived here</b>: set once when the file is made; a browser\'s <code>.part</code> renamed in place keeps it; a move on one disk keeps it; a copy or a move from another disk gets the arrival time','ext4 (your /, /home, /mnt/games, /mnt/data), btrfs, xfs, f2fs, bcachefs, vfat (files); <b>none</b> on GVfs/sshfs FUSE and most NFS → falls back to mtime','<code>btime</code>, <code>, b</code> / <code>, B</code> (reverse = newest first)'],
+ ['mtime (modified)','last write; <b>wget</b> sets it to the server\'s Last-Modified by default, <code>curl -R</code> too; tar, unzip, <code>rsync -a</code>, <code>cp -p</code> restore old ones: a 2019 PDF downloaded today sorts into 2019','every file system','<code>mtime</code>, <code>, m</code> / <code>, M</code>'],
+ ['ctime (changed)','any change of the inode: chmod, rename, xattrs (browsers write <code>user.xdg.origin.url</code>); near arrival at first, wrong later','every file system','none (not used)'],
+];
+document.getElementById('times').innerHTML=`<table><thead><tr><th>Time</th><th>What it means</th><th>Where it exists</th><th>yazi's name and keys</th></tr></thead><tbody>${T.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table><p class="vnote"><b>Proposed:</b> Downloads sorts by <code>btime</code>, newest first; a file without one (0) uses its <code>mtime</code>. The View menu's "Created" gets the hint "when it arrived here".</p>`;
+
+const VIEW=[{h:'Sort by'},{t:'Name',k:', a'},{t:'Modified',k:', m'},{t:'Size',k:', s'},{t:'Type (extension)',k:', e'},{t:'Created · when it arrived here',k:', b',r:'radio_button_checked'},'-',{i:'swap_vert',t:'Reverse order (newest first)',r:'check'},{i:'folder',t:'Folders first'},{i:'calendar_month',t:'Group by date',r:'check',c:'hov'},'-',{i:'rule_settings',t:'Downloads rule (config) in use',c:'dim'},{i:'undo',t:'Back to this folder\'s default',c:'dim'},'-',{h:'Shown beside each name'},{t:'Size',k:'m s'},{t:'Modified',k:'m m'},{t:'Created',k:'m b',r:'radio_button_checked'},{t:'Nothing',k:'m n'},'-',{i:'visibility',t:'Hidden files',k:'.'}];
+document.getElementById('viewmenu').innerHTML=cell('The View menu (MS1\'s <span class="ms o" style="font-size:14px">tune</span> button) in Downloads <i>(new: "when it arrived here", Group by date, which rule is in use and "Back to this folder\'s default", live once a runtime sort differs from the rule; shown with DG3)</i>',
+  win({w:1200,h:720,v:'DG3',cur:0,hot:'view',over:menu(888,44,296,VIEW)}));
+
+// ---------- variants ----------
+const V=[];
+V.push({id:'DG1',name:'Inline label',sub:'a 24 px label row with a hairline before each group',note:`<b>DG1:</b> each group starts with a small label row ("Today 3 ───"), caption size, <code>onSurfaceVariant</code>, the count in <code>outline</code>. The cursor never lands on it: <code>j</code> from <i>Screenshot…</i> goes straight to <i>hyprland…</i>. A visual range covers files only, so the label shows as a gap in the band. <span class="flaw">Flaws:</span> each group costs 24 px (in this Downloads 7 labels, about 5 rows fewer on a 720 px window); the mouse's row-from-y math and the band must skip labels; a long scroll loses which group you are in.`,
+ cells:[
+  ['Main view <i>(cursor on IMG_4410.jpg; 6/17 counts files only)</i>',win({w:1200,h:720,v:'DG1',cur:5,over:callout(312,180,'j skips the label')})],
+  ['Visual selection across a group <i>(V from spectra-demo.mp4, then 3j: 4 files, the label is not selected)</i>',win({w:1200,h:520,v:'DG1',cur:4,sel:[1,2,3,4]})],
+  ['Narrow, 800 × 600 <i>(no parent column; the date beside names shortens)</i>',win({w:800,h:600,v:'DG1',cur:3,narrow:true})],
+ ]});
+V.push({id:'DG2',name:'Sticky label',sub:'DG1, and the top group\'s label stays pinned while you scroll',note:`<b>DG2:</b> DG1's label rows, plus the label of the group at the top stays pinned at the column's top (the next label pushes it out as it arrives). You always see which group you are in. <span class="flaw">Flaws:</span> everything of DG1, plus an overlay that follows the list's scroll and its 1000-row windows; the pinned label covers part of a row while it is pushed out.`,
+ cells:[
+  ['Main view, at the top <i>(the same as DG1 until you scroll)</i>',win({w:1200,h:720,v:'DG2',cur:5})],
+  ['Scrolled down <i>(Last week pinned at the top; the cursor on thesis-draft-v3.pdf)</i>',win({w:1200,h:520,v:'DG2',cur:11,from:9,stickTop:true})],
+  ['Visual selection across a group <i>(scrolled: from qml-notes.md into November)</i>',win({w:1200,h:520,v:'DG2',cur:12,sel:[10,11,12],from:9,stickTop:true})],
+  ['Narrow, 800 × 600',win({w:800,h:600,v:'DG2',cur:13,from:9,stickTop:true,narrow:true})],
+ ]});
+V.push({id:'DG3',name:'Label in the date column',sub:'no extra rows; the first file of a group names it',rec:1,note:`<b>DG3:</b> rows keep FM1's 32 px rhythm, nothing is inserted. The date column shows a short time ("14:02", "Tue 10:15", "14 Nov", "2025-04-02"), and the first file of each group carries the group's name before it, in <code>primary</code>; a hairline marks the top edge of that row. Cursor, counts, band, drag and scroll work exactly as now, because the list did not change; only the linemode text did. <span class="flaw">Flaws:</span> the label is on a file's row, so it scrolls away with it; with linemode <code>size</code> there is only the hairline (the label goes to the status line as in DG4); the short times need the group to be read.`,
+ cells:[
+  ['Main view <i>(cursor on IMG_4410.jpg)</i>',win({w:1200,h:720,v:'DG3',cur:5})],
+  ['Visual selection across a group <i>(4 files; the band runs over the hairline as one block)</i>',win({w:1200,h:520,v:'DG3',cur:4,sel:[1,2,3,4]})],
+  ['Narrow, 800 × 600',win({w:800,h:600,v:'DG3',cur:3,narrow:true}),'Recommended: it adds nothing to step over, so it cannot get in the way; the short times also fit a narrow window better than the full date.'],
+ ]});
+V.push({id:'DG4',name:'Hairline only',sub:'a faint line between groups; the cursor\'s group in the status line',note:`<b>DG4:</b> the quietest. A 1 px <code>outlineVariant</code> line where the group changes; the full date stays beside each name; the status line shows the cursor's group ("Yesterday"); hovering a line shows its name. <span class="flaw">Flaws:</span> you read the group only at the cursor or by hovering; the lines alone do not say whether a gap is a day or a year.`,
+ cells:[
+  ['Main view <i>(the pointer on the line above Last week)</i>',win({w:1200,h:720,v:'DG4',cur:5,inner:`<div class="hoverline" style="top:263px"></div>`,over:tip(420,322,'Last week · 3 files')})],
+  ['Visual selection across a group',win({w:1200,h:520,v:'DG4',cur:4,sel:[1,2,3,4]})],
+  ['Narrow, 800 × 600',win({w:800,h:600,v:'DG4',cur:3,narrow:true})],
+ ]});
+document.getElementById('variants').innerHTML=V.map(v=>`<div class="qh"><b>${v.id} · ${v.name}</b>${v.rec?'<span class="rec">recommended</span>':''}<span>${v.sub}</span></div><p class="vnote">${v.note}</p>${v.cells.map(c=>cell(c[0],c[1],c[2])).join('')}`).join('');
+</script>
+</body>
+</html>

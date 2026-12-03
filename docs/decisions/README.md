@@ -175,6 +175,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 154 | [Docks and the bar launcher reach the screen edge](154-edge-gaps.md) | done; amends 068 (cards), 051 (LP4) |
 | 155 | [Files round 2: the look and sizes, places and devices, network](155-files-round-2.md) | accepted (FR looks rejected, FM1 stays; PL3; network over GVfs, every practical backend; Nautilus's password choices); round 3 built (drives at once, notifications, pins and hiding as state, root over ssh with sudo, previews not rendered during a share) |
 | 156 | [Files for mouse and touch users](156-files-mouse-touch.md) | accepted (MS1 header toolbar, picked; the parent column hides below 880 px, Settings a read-only page; MS2–MS4 not built; the Places button opens Places, its popup on a right click) |
+| 157 | [Files: sort per folder, Downloads newest first, date groups](157-files-sort-per-folder.md) | proposed (DG1–DG4 mockup; recommended: config rules with Downloads built in, runtime sorts session-only, btime with mtime fallback, DG3) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
