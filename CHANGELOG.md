@@ -1,4 +1,32 @@
 # Changelog
+## 0.8.0 - 2026-12-03
+
+### Changes
+- nix: docs-in-sync prints the difference when options.md is stale (3941994)
+- nix: docs-in-sync ignores runs of blank lines (GitHub's runners render extra ones) (5132107)
+- ci: a pushed tag becomes a GitHub Release (152); demo.yml called after a vX.Y.0 release (1c7ba0e)
+- bar: the QML fallback's tray tint is spread, like the Rust default (119) (dfcbd0b)
+- decisions: 154, docks and the bar launcher reach the screen edge (f9c3ed7)
+- minimal: docks of cards from both corners and the bar launcher reach the screen edge (154) (c62e6ba)
+- decisions: 154 done (e4a4574)
+- gallery: stopped clocks, dock section props and workspace overrides for the scenes (876948a)
+- gallery: a picture per value for the docs site's chips (457b043)
+- weather: the services it talks to on the docs site, what each reads and sends (5eca35f)
+- gallery: scenes of game mode, a screenshot and a brightness key for the docs site (07c88c3)
+- decisions: 147 round 7 (1c25207)
+- decisions: 147 round 7's mockup link (8a9526e)
+- rules: rules list --json names the share items; the docs get the modes (147 round 7) (e940b34)
+- gallery: the desk with no mode and in game mode for the docs site's mode switch (e7fe9e5)
+- decisions: 147 round 7 picks built (R3, A1, T3, S2) (6ab0f7c)
+- sharing, stats: the share marks and frames for given workspaces and monitors, the game panel's dock rule in Stats (e98fe47)
+- gallery: pages set the daemon state (galleryState, galleryStates) and the services answer from it; a sharing render that shows a private fake text fails (396c215)
+- gallery: close-ups framed so no element is cut at their edges (147 round 7) (bb4d7d6)
+- gallery: the weather's docked shape tall enough that the panel shows running on (1aee948)
+- decisions: 147 round 7 fixes: no cut-off pictures, the mode list's height, the pictures still missing (a9ed868)
+- nix, cargo: the apps at music v0.4.3, calendar v0.3.3, home v0.3.3, theming v0.5.4, vault v0.4.5 (59bd13a)
+- nix, spectra, tools: Files (153) at files v0.1.0: spectra-files-core and the flake input, files.toml in config schema|check and the generated options, the home module imports Files' module and the NixOS module its FileChooser portal, homeManagerModules/nixosModules.spectra-files, .#spectra-files, the docs' schemas and options, tools/workspace and tools/dev-apps know files; running.md entry (ba67ced)
+- nix, cargo: files at v0.1.1 (its Nix options with icons at the top level) (01671ec)
+
 ## 0.7.5 - 2026-12-02
 
 ### Changes
