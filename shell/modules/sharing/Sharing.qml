@@ -87,17 +87,20 @@ Singleton {
         return (m === "tint" || m === "dot" || m === "none") ? m : "encase";
     }
     function marksOn(monitor: string): var {
+        return root.marksIn(monitor, Hyprland.workspaces.values.map(w => ({
+                    id: w.id,
+                    name: w.name,
+                    monitor: w.monitor?.name ?? ""
+                })));
+    }
+    // The same for given workspaces ([{id, name, monitor}]).
+    function marksIn(monitor: string, workspaces: var): var {
         if (!root.active || root.workspaceMark === "none")
             return {
                 ids: [],
                 specials: []
             };
-        const wss = Hyprland.workspaces.values.map(w => ({
-                    id: w.id,
-                    name: w.name,
-                    monitor: w.monitor?.name ?? ""
-                }));
-        return S.marks(root.share?.workspaces ?? [], wss, monitor);
+        return S.marks(root.share?.workspaces ?? [], workspaces, monitor);
     }
 
     // The look shown on monitor `name` while sharing: "chip", "tab", "bar" or "".
@@ -136,6 +139,12 @@ Singleton {
                 size: o.size
             };
         }) : [];
+        return root.framesIn(mon, wins, gap, line);
+    }
+    // The same for a given monitor and windows (frame.js's `mon` and `wins`).
+    function framesIn(mon: var, wins: var, gap: real, line: real): var {
+        if (!root.active || !(root.indicator.frame ?? false))
+            return [];
         return F.frames(root.indicator, root.share, mon, wins, gap, line);
     }
 

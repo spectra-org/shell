@@ -25,6 +25,15 @@ Singleton {
     readonly property string stripEdge: Daemon.state?.gaming?.strip_edge ?? "top"
     // [gaming.mixer] voice: the voice chat apps' names.
     readonly property var voice: Daemon.state?.gaming?.voice ?? []
+
+    // The side panel is on monitor `screen` at the dock's `edge`, and there
+    // takes the widget dock's place ([gaming] dock = "replace").
+    function panelOn(screen: string, edge: string): bool {
+        return root.active && root.place === "panel" && root.monitor === screen && edge === "right";
+    }
+    function dockReplaced(screen: string, edge: string): bool {
+        return root.panelOn(screen, edge) && root.dock !== "stack";
+    }
     readonly property var cpu: Daemon.state?.stats?.cpu ?? null
     readonly property var ram: Daemon.state?.stats?.ram ?? null
     readonly property var gpu: Daemon.state?.stats?.gpu ?? null

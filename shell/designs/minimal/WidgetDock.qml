@@ -40,8 +40,8 @@ PanelWindow {
     readonly property bool merged: (bar.enable ?? true) && (bar.position ?? "left") === edge
     readonly property real barReserve: Look.barWidth + 2 * Look.barMargin
     readonly property var column: Dock.column(screenName, edge)
-    readonly property bool gameHere: Stats.active && Stats.place === "panel" && Stats.monitor === screenName && edge === "right"
-    readonly property bool replaced: gameHere && Stats.dock !== "stack"
+    readonly property bool gameHere: Stats.panelOn(screenName, edge)
+    readonly property bool replaced: Stats.dockReplaced(screenName, edge)
     readonly property bool wanted: dock.fitting.length > 0 && !replaced
     readonly property bool up: wanted || dock.progress > 0
 
