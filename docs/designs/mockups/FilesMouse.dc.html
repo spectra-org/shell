@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files Mouse and Touch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Static HTML: open it in any browser (the script at the end builds the windows from one data set).
+     156: Files for mouse and touch users, on FM1 (153). Made-up files, drives and servers.
+     Catppuccin Macchiato, sizes from Look.qml (space 4/8/12/16/24, controls 32/40/48, icons 16/20/24,
+     radii 12/17/25, type caption 11, label 12, body 13, title 15, headline 17). Real scale. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400;600&amp;display=block">
+<style>
+/* Layout: one long board; each window at real scale inside its own sideways scroller. Theme roles (Catppuccin Macchiato, 047); a single dark look on purpose. */
+:root{
+  color-scheme:dark;
+  --low:#181926;      /* surfaceContainerLowest */
+  --win:#1e2030;      /* surfaceContainer */
+  --pane:#24273a;     /* surface */
+  --hi:#363a4f;       /* surfaceContainerHigh */
+  --hi2:#494d64;      /* surfaceContainerHighest, outlineVariant */
+  --tx:#cad3f5;       /* onSurface */
+  --tx2:#a5adcb;      /* onSurfaceVariant */
+  --tx3:#6e738d;      /* outline */
+  --pri:#8aadf4; --onpri:#181926; --pric:#424f72; --onpric:#cad3f5;
+  --sec:#b7bdf8; --secc:#414560; --ter:#c6a0f6; --terc:#554b72;
+  --red:#ed8796; --errc:#5b3a48; --peach:#f5a97f; --yellow:#eed49f; --green:#a6da95; --teal:#8bd5ca; --sky:#91d7e3; --mauve:#c6a0f6;
+  --scrim:rgba(24,25,38,.55); --shadow:rgba(0,0,0,.45);
+  --sans:Rubik,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pane);font-family:var(--sans);color:var(--tx);padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;flex:none}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{max-width:1440px;margin:0 auto;display:flex;flex-direction:column}
+.intro{display:flex;flex-direction:column;gap:8px}
+.intro h1{margin:0;font-size:24px;font-weight:500;text-wrap:balance}
+.intro p{margin:0;font-size:14px;line-height:1.55;color:var(--tx2);max-width:1200px}
+.intro b,.vnote b,td b{font-weight:500;color:var(--tx)}
+code{font:400 12px var(--mono);color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 5px}
+.decide{margin-top:20px;border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:6px;background:var(--win)}
+.decide>b{font:500 15px var(--sans);color:var(--yellow)}
+.decide>span{font:400 13px/1.6 var(--sans);color:var(--tx)}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding-top:24px;border-top:1px solid var(--hi2);margin-top:32px}
+.qh>b{font:500 20px var(--sans);color:var(--yellow)}
+.qh>span{font:400 13px var(--sans);color:var(--tx2)}
+.qh>.rec,.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:1000px;background:var(--green);color:var(--onpri);font:500 11px var(--sans);margin-left:6px;vertical-align:2px}
+.vnote{margin:12px 0 0;font:400 13px/1.6 var(--sans);color:var(--tx2);max-width:1200px}
+.vnote .flaw{color:#ee99a0;font-weight:500}
+.cell{display:flex;flex-direction:column;gap:8px;margin-top:20px;min-width:0}
+.cap{margin:0;font:500 13px/1.5 var(--sans);color:var(--tx)}
+.cap>i{font-style:normal;color:var(--tx2);font-weight:400;font-size:12px}
+.scroll{overflow-x:auto;padding:4px 4px 16px}
+.pair{display:flex;gap:24px;align-items:flex-start}
+.pair>.side{display:flex;flex-direction:column;gap:12px;min-width:240px;max-width:520px;font:400 12px/1.6 var(--sans);color:var(--tx2)}
+
+/* audit table */
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;font:400 12px/1.5 var(--sans);min-width:980px;width:100%}
+th{text-align:left;font:500 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);padding:8px 10px;border-bottom:1px solid var(--hi2)}
+td{padding:7px 10px;border-bottom:1px solid var(--hi);vertical-align:top;color:var(--tx2)}
+td:first-child{color:var(--tx);white-space:nowrap}
+.ok,.part,.no,.none{display:inline-block;min-width:66px;padding:0 6px;border-radius:1000px;font:500 11px/18px var(--sans);text-align:center;margin-right:6px}
+.ok{background:#3b4d3f;color:var(--green)}.part{background:#504a3c;color:var(--yellow)}.no{background:var(--errc);color:var(--red)}.none{background:var(--hi);color:var(--tx3)}
+
+/* ---------- the window (an xdg toplevel; Hyprland draws border and rounding) ---------- */
+.app{position:relative;background:var(--win);border-radius:12px;box-shadow:0 0 0 2px var(--hi2),0 16px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;flex:none;font-family:var(--sans)}
+.c-head{display:flex;align-items:center;gap:4px;height:48px;padding:0 16px;flex:none;white-space:nowrap}
+.c-path{display:flex;align-items:center;font:500 15px var(--sans);min-width:0;white-space:nowrap}
+.c-path .lead{font-size:20px;color:var(--pri);margin-right:8px}
+.cr{display:inline-flex;align-items:center;height:32px;padding:0 2px;border-radius:1000px;color:var(--tx2);font-weight:400}
+.cr.last{color:var(--tx);font-weight:500}
+.cr.hov{background:var(--hi);padding:0 8px;color:var(--tx)}
+.sp{flex:1;min-width:8px}
+.tab{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:500 12px var(--sans);color:var(--tx2);background:var(--pane)}
+.tab .n{font:500 11px var(--sans);color:var(--tx3)}
+.tab.on{background:var(--pric);color:var(--onpric)}
+.tab.on .n{color:var(--pri)}
+.tab .x{font-size:16px;color:var(--tx2);margin-right:-4px}
+.chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:400 12px var(--sans);background:var(--secc);color:var(--tx)}
+.chip .ms{font-size:16px;color:var(--sec)}
+/* the new chrome: plain icon buttons (the kit's IconButton sm, kind plain) */
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:1000px;color:var(--tx2);flex:none}
+.ib .ms{font-size:20px}
+.ib.off{color:var(--hi2)}
+.ib.hov{background:var(--hi);color:var(--tx)}
+.ib.on{background:var(--pric);color:var(--onpric)}
+.ib.pri{color:var(--pri)}
+.ib .badge{position:absolute;right:1px;top:1px;min-width:16px;height:16px;padding:0 4px;border-radius:1000px;background:var(--pri);color:var(--onpri);font:500 10px/16px var(--sans);text-align:center}
+.ib .ring{position:absolute;inset:4px;border-radius:50%;border:2px solid var(--hi2);border-top-color:var(--pri)}
+.gapx{width:8px;flex:none}
+.vsep{width:1px;height:20px;background:var(--hi2);margin:0 6px;flex:none}
+.sfield{display:flex;align-items:center;gap:8px;height:32px;width:220px;padding:0 12px;border-radius:1000px;background:var(--pane);font:400 12px var(--sans);color:var(--tx3);flex:none}
+.sfield .ms{font-size:16px;color:var(--tx2)}
+.sfield.on{box-shadow:inset 0 0 0 2px var(--pri);color:var(--tx)}
+.sfield .kbd{margin-left:auto}
+.fade{opacity:1}
+.ghost{opacity:.0}
+.c-body{flex:1;display:flex;gap:12px;padding:0 16px;min-height:0}
+.col{flex:1 0 0;min-width:0;background:var(--pane);border-radius:17px;padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.col.p{flex-grow:1}.col.c{flex-grow:4}.col.v{flex-grow:3}
+.col.side{flex:none;width:208px;padding:8px 8px}
+.row{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:1000px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap;position:relative;flex:none}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row .lm{font:400 11px var(--sans);color:var(--tx3);font-variant-numeric:tabular-nums}
+.row.dir .nm{font-weight:500}
+.row.cur{background:var(--pric)}
+.row.cur .lm{color:var(--tx2)}
+.row.par{background:var(--hi)}
+.row.hov{background:var(--hi)}
+.row.sel{background:var(--terc)}
+.row.sel.cur{background:var(--pric);box-shadow:inset 0 0 0 2px var(--ter)}
+.row .chk{font-size:16px;color:var(--ter)}
+.mk{position:absolute;left:-6px;top:8px;width:4px;height:16px;border-radius:2px}
+.mk.sel{background:var(--ter)}.mk.copy{background:var(--green)}.mk.cut{background:var(--red)}
+.sec{font:500 11px var(--sans);color:var(--tx3);padding:10px 10px 4px;flex:none}
+.cap-bar{width:48px;height:4px;border-radius:2px;background:var(--hi2);overflow:hidden;flex:none}.cap-bar>i{display:block;height:100%;background:var(--pri)}
+.row .tail{font-size:16px;color:var(--tx2)}
+.c-status{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;flex:none;font:400 12px var(--sans);color:var(--tx2);white-space:nowrap}
+.mode{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:1000px;font:500 11px var(--sans);letter-spacing:.06em;background:var(--pri);color:var(--onpri)}
+.st-name{color:var(--tx);font-weight:500}
+.perm{font:400 12px var(--mono);letter-spacing:.02em}
+.perm .t{color:var(--pri)}.perm .r{color:var(--yellow)}.perm .w{color:var(--red)}.perm .x{color:var(--green)}.perm .d{color:var(--tx3)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px var(--sans)}
+.pill .ms{font-size:14px}
+.pill.ter .ms{color:var(--ter)}.pill.grn .ms{color:var(--green)}
+.act{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 12px var(--sans)}
+.act .ms{font-size:16px;color:var(--tx2)}
+.act.hov{background:var(--hi2)}
+.act.icon{padding:0;width:32px;justify-content:center}
+/* preview */
+.pv-img{flex:none;aspect-ratio:3/2;max-width:100%;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f5a97f 0%,#c6a0f6 48%,#424f72 62%,#24273a 100%)}
+.pv-img .sun{position:absolute;left:50%;top:30%;width:22%;aspect-ratio:1;border-radius:50%;background:#eed49f;transform:translateX(-50%)}
+.pv-img .sea{position:absolute;left:0;right:0;top:56%;bottom:0;background:linear-gradient(180deg,#8aadf4,#363a4f)}
+.pv-meta{display:flex;flex-direction:column;gap:4px;padding:12px 4px 4px;font:400 12px var(--sans);color:var(--tx2)}
+.pv-meta>div{display:flex;gap:8px}.pv-meta b{width:84px;font-weight:400;color:var(--tx3)}
+/* overlays */
+.scrimw{position:absolute;inset:0;background:var(--scrim)}
+.menu{position:absolute;background:var(--hi);border-radius:12px;box-shadow:0 12px 32px var(--shadow);padding:6px;display:flex;flex-direction:column;z-index:3}
+.mi{display:flex;align-items:center;gap:12px;height:32px;padding:0 10px;border-radius:8px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap}
+.mi .ms{font-size:20px;color:var(--tx2)}
+.mi .k{margin-left:auto;padding-left:16px}
+.mi.hov{background:var(--hi2)}
+.mi.dim{color:var(--tx3)}
+.mi.danger,.mi.danger .ms{color:var(--red)}
+.mi .r{margin-left:auto;font-size:16px;color:var(--pri)}
+.mh{font:500 11px var(--sans);color:var(--tx3);padding:8px 10px 4px}
+.mline{height:1px;background:var(--hi2);margin:5px 4px}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:var(--hi2);color:var(--tx);font:500 11px var(--mono)}
+.mi.hov .kbd{background:var(--pane)}
+.ov{position:absolute;background:var(--hi);border-radius:17px;box-shadow:0 12px 32px var(--shadow);display:flex;flex-direction:column;overflow:hidden;z-index:3}
+.ov-t{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;font:500 15px var(--sans);flex:none}
+.field{display:flex;align-items:center;gap:8px;height:40px;margin:0 16px 16px;padding:0 12px;border-radius:12px;background:var(--pane);font:400 15px var(--sans);color:var(--tx);box-shadow:inset 0 0 0 2px var(--pri)}
+.field .hl{background:var(--pric);border-radius:2px}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:-3px;margin:0 1px}
+.vimode{margin-left:auto;font:500 11px var(--sans);color:var(--tx3)}
+.btns{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 20px;border-radius:1000px;font:500 13px var(--sans);background:var(--pane);color:var(--tx)}
+.btn.p{background:var(--pri);color:var(--onpri)}
+.tip{position:absolute;z-index:4;padding:4px 8px;border-radius:8px;background:var(--low);color:var(--tx);font:400 11px var(--sans);white-space:nowrap;box-shadow:0 4px 12px var(--shadow)}
+.tip .kbd{height:16px;min-width:16px;font-size:10px;margin-left:6px;background:var(--hi)}
+.cursor{position:absolute;z-index:5;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:18px solid var(--tx);transform:rotate(-28deg);filter:drop-shadow(0 1px 1px #000)}
+.finger{position:absolute;z-index:5;width:44px;height:44px;border-radius:50%;background:rgba(202,211,245,.18);box-shadow:0 0 0 2px rgba(202,211,245,.45)}
+.callout{position:absolute;z-index:6;font:500 11px var(--sans);color:var(--onpri);background:var(--yellow);border-radius:1000px;padding:2px 8px;white-space:nowrap}
+
+/* touch (MS4): rows 48, targets 48 */
+.app.touch .c-head{height:56px;gap:4px}
+.app.touch .ib{width:48px;height:48px}
+.app.touch .ib .ms{font-size:24px}
+.app.touch .row{height:48px;font-size:15px;padding:0 12px;gap:12px}
+.app.touch .row .ms{font-size:24px}
+.app.touch .row .lm{font-size:12px}
+.app.touch .tab{height:40px}
+.app.touch .mi{height:48px;font-size:15px}
+.app.touch .mi .ms{font-size:24px}
+.selbox{width:24px;height:24px;border-radius:50%;border:2px solid var(--tx3);flex:none}
+.selbox.on{border:0;background:var(--ter);display:inline-flex;align-items:center;justify-content:center}
+.selbox.on .ms{font-size:18px!important;color:var(--onpri)!important}
+.bbar{display:flex;align-items:stretch;justify-content:space-around;height:72px;padding:8px 16px;flex:none;background:var(--hi);border-radius:17px 17px 0 0}
+.bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:72px;border-radius:12px;font:500 12px var(--sans);color:var(--tx)}
+.bb .ms{font-size:24px;color:var(--tx2)}
+.bb.danger,.bb.danger .ms{color:var(--red)}
+.edge{position:absolute;left:-22px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:var(--pric);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;z-index:4;box-shadow:0 6px 18px var(--shadow)}
+.edge .ms{color:var(--onpric)}
+.osk{position:absolute;left:0;right:0;bottom:0;height:208px;background:var(--low);padding:10px 8px;display:flex;flex-direction:column;gap:8px;z-index:4}
+.osk>div{display:flex;gap:6px;justify-content:center}
+.osk i{display:flex;align-items:center;justify-content:center;width:62px;height:40px;border-radius:8px;background:var(--hi);font:400 15px var(--sans);font-style:normal;color:var(--tx)}
+.osk i.w{width:180px}.osk i.m{width:90px;background:var(--hi2)}.osk i.p{background:var(--pri);color:var(--onpri);width:90px}
+.drawer{position:absolute;left:0;top:0;bottom:0;width:320px;background:var(--hi);border-radius:0 17px 17px 0;box-shadow:12px 0 32px var(--shadow);padding:12px 8px;display:flex;flex-direction:column;z-index:3;overflow:hidden}
+.drawer .row{height:48px;font-size:15px;gap:12px;padding:0 12px}
+.drawer .row .ms{font-size:24px}
+.strip{height:auto}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Files for mouse and touch: MS1 to MS4 (156)</h1>
+    <p>Mouse support (153, round 4) made clicks work on what is drawn, but FM1 draws almost nothing to click: back and forward need the mouse's side buttons, Places, search, sort, the view, help and Connect to server have no button at all. These variants add what a Nautilus user looks for, on FM1 and in its sizes, so a keyboard user can keep the calm look. Every control runs a command the keys already run (yazi's or Files' own); the tooltip of each shows its key, so the mouse teaches the keys.</p>
+    <p>All windows at real scale: main view 1200 × 720, states 1200 × 520, narrow 800 × 600. Made-up files. Each variant shows the main view, how Places is reached, a selection with its actions, the new-folder flow and the narrow window.</p>
+  </div>
+  <div class="decide">
+    <b>Pick one</b>
+    <span><b>MS1</b> header toolbar · <b>MS2</b> places sidebar · <b>MS3</b> adaptive chrome (recommended: MS1's toolbar, shown while you use the mouse or touch, gone at the next key) · <b>MS4</b> touch layer (recommended as an addition to MS3: it switches on by itself when you touch the screen).</span>
+    <span><b>Also:</b> the default of <code>[window] chrome</code> (<code>auto</code> recommended) and whether the parent column hides below 880 px.</span>
+  </div>
+
+  <div class="qh"><b>Audit</b><span>what a Nautilus user does with the mouse, and how a mouse-only user does it in Files today (branch <code>mouse</code>)</span></div>
+  <div class="tbl" id="audit"></div>
+
+  <div class="qh"><b>Today</b><span>FM1 as built: what a mouse user sees</span></div>
+  <div id="today"></div>
+
+  <div id="variants"></div>
+</div>
+
+<script>
+// ---------- data ----------
+const IC={dir:['folder','var(--pri)'],img:['image','var(--yellow)'],zip:['folder_zip','var(--peach)'],pdf:['picture_as_pdf','var(--red)'],md:['description','var(--tx2)'],txt:['article','var(--tx2)'],gpx:['route','var(--teal)'],vid:['movie','var(--mauve)'],aud:['audio_file','var(--sky)']};
+const PARENT=[{n:'Family',t:'dir'},{n:'Holiday 2026',t:'dir'},{n:'Scans',t:'dir'},{n:'Screenshots',t:'dir'},{n:'Wallpapers',t:'dir'},{n:'avatar.png',t:'img'}];
+const CUR=[{n:'edits',t:'dir',sz:'14'},{n:'raw',t:'dir',sz:'212'},{n:'videos',t:'dir',sz:'6'},{n:'beach-sunset.jpg',t:'img',sz:'4.1 MB'},{n:'clips.zip',t:'zip',sz:'318 MB'},{n:'harbour-morning.jpg',t:'img',sz:'3.8 MB'},{n:'lighthouse.jpg',t:'img',sz:'5.2 MB'},{n:'map.pdf',t:'pdf',sz:'1.2 MB'},{n:'notes.md',t:'md',sz:'2.3 kB'},{n:'packing-list.txt',t:'txt',sz:'612 B'},{n:'route.gpx',t:'gpx',sz:'88 kB'},{n:'timelapse.mp4',t:'vid',sz:'142 MB'},{n:'voice-memo.m4a',t:'aud',sz:'3.1 MB'}];
+const PLACES=[
+  {h:'Places'},{i:'home',n:'Home'},{i:'desktop_windows',n:'Desktop'},{i:'description',n:'Documents'},{i:'download',n:'Downloads'},{i:'photo_library',n:'Pictures',on:1},{i:'delete',n:'Trash',tail:'12'},{i:'code',n:'Projects'},
+  {h:'Devices'},{i:'storage',n:'File system'},{i:'usb',n:'KINGSTON',bar:33,out:'eject'},{i:'hard_drive',n:'Backup',tail:'locked'},
+  {h:'Network'},{i:'dns',n:'me on nas.lan',out:'link_off'},{i:'add_link',n:'Connect to server…'}];
+const PERM='<span class="perm"><span class="t">-</span><span class="r">r</span><span class="w">w</span><span class="d">-</span><span class="r">r</span><span class="d">--</span><span class="r">r</span><span class="d">--</span></span>';
+const K=k=>`<span class="kbd">${k}</span>`;
+const ms=(n,c,st)=>`<span class="ms ${c||''}" ${st?`style="${st}"`:''}>${n}</span>`;
+
+function icon(t){const [n,c]=IC[t];return ms(n,'',`color:${c}`)}
+function row(f,o){o=o||{};const st=[];
+  if(f.t==='dir')st.push('dir');if(o.cur)st.push('cur');if(o.par)st.push('par');if(o.sel)st.push('sel');if(o.hov)st.push('hov');
+  const box=o.box?(o.sel?`<span class="selbox on">${ms('check')}</span>`:'<span class="selbox"></span>'):'';
+  const mk=o.mark?`<span class="mk ${o.mark}"></span>`:'';
+  const chk=o.sel&&!o.box?ms('check_circle','chk'):'';
+  const lm=o.lm&&f.sz?`<span class="lm">${f.sz}</span>`:'';
+  return `<div class="row ${st.join(' ')}">${mk}${box}${icon(f.t)}<span class="nm">${f.n}</span>${chk}${lm}</div>`}
+function placeRow(p,o){o=o||{};if(p.h)return `<div class="sec">${p.h}</div>`;
+  const tail=p.bar?`<span class="cap-bar"><i style="width:${p.bar}%"></i></span>`:p.tail?`<span class="lm" style="font:400 11px var(--sans);color:var(--tx3)">${p.tail}</span>`:'';
+  const out=p.out&&o.outs!==false?ms(p.out,'tail o'):'';
+  return `<div class="row ${p.on&&o.mark?'par':''} ${o.hov===p.n?'hov':''}">${ms(p.i,'o','color:var(--tx2)')}<span class="nm" style="font-weight:400">${p.n}</span>${tail}${out}</div>`}
+
+function ib(n,cls,extra){return `<span class="ib ${cls||''}">${ms(n,'o')}${extra||''}</span>`}
+// header: o.chrome none|full|strip, o.places 'button'|'lead'|'side'|'drawer', o.narrow, o.touch
+function header(o){
+  const t=o.touch, full=o.chrome!=='none';
+  let L='';
+  if(o.places==='drawer')L+=ib('menu',o.hot==='drawer'?'on':'');
+  if(o.places==='side')L+=ib('left_panel_close',o.hot==='side'?'hov':'');
+  if(full)L+=ib('arrow_back',o.hot==='back'?'hov':'')+ib('arrow_forward','off')+ib('arrow_upward',o.hot==='up'?'hov':'');
+  if(full&&(o.places==='button'))L+=`<span class="gapx"></span>`+ib('explore','pri '+(o.hot==='places'?'on':''));
+  let lead='';
+  if(o.places==='lead'||!full) lead=full&&o.places==='lead'?`<span class="ib pri ${o.hot==='places'?'on':'hov'}" style="margin-right:4px">${ms('folder_open')}</span>`:ms('folder_open','lead');
+  else if(o.places!=='button') lead='';
+  const parts=o.narrow?[['…/',''],['Holiday 2026','last']]:[['~/',''],['Pictures/',o.hot==='crumb'?'hov':''],['Holiday 2026','last']];
+  const path=`<div class="c-path">${lead}${full?'<span class="gapx"></span>':''}${parts.map(p=>`<span class="cr ${p[1]}">${p[0]}</span>`).join('')}</div>`;
+  let R='';
+  if(!o.narrow||!full)R+=`<span class="tab on"><span class="n">1</span>Holiday 2026</span><span class="tab ${o.hot==='tab'?'hov':''}" style="${o.hot==='tab'?'background:var(--hi)':''}"><span class="n">2</span>Downloads${o.hot==='tab'?ms('close','x o'):''}</span>`;
+  else R+=`<span class="tab on"><span class="n">1</span>2 tabs ${ms('expand_more','x')}</span>`;
+  if(full){
+    R+=`<span class="gapx"></span>`;
+    if(o.narrow||t)R+=ib('search',o.hot==='search'?'on':'');
+    else R+=`<span class="sfield ${o.hot==='search'?'on':''}">${ms('search','o')}${o.hot==='search'?'<span style="color:var(--tx)">sun<span class="caret"></span></span>':'Search Holiday 2026'}${o.hot==='search'?'':K('/')}</span><span class="gapx"></span>`;
+    R+=ib('create_new_folder',o.hot==='new'?'on':'')+ib('tune',o.hot==='view'?'on':'');
+    R+=ib('checklist',o.hot==='tasks'?'on':'',o.tasks?`<span class="badge">${o.tasks}</span>`:'');
+    R+=ib('more_vert',o.hot==='more'?'on':'');
+  } else R+=ib('add','', '');
+  return `<div class="c-head">${L}${path}<span class="sp"></span>${R}</div>`}
+
+function preview(){return `<div class="pv-img"><div class="sun"></div><div class="sea"></div></div><div class="pv-meta"><div><b>Dimensions</b>2400 × 1600</div><div><b>Size</b>4.1 MB</div><div><b>Modified</b>2026-08-14 11:33</div></div>`}
+function body(o){
+  const rows=Math.floor((o.h-(o.touch?56:48)-48-16)/(o.touch?48:32))+1;
+  let cols='';
+  if(o.places==='side')cols+=`<div class="col side">${PLACES.map(p=>placeRow(p,{mark:1,hov:o.sideHov})).join('')}</div>`;
+  if(!o.noParent)cols+=`<div class="col p">${PARENT.map((f,i)=>row(f,{par:i===1})).join('')}</div>`;
+  const sel=o.sel||[];
+  cols+=`<div class="col c" ${o.cflex?`style="flex-grow:${o.cflex}"`:''}>${CUR.slice(0,rows).map((f,i)=>row(f,{cur:i===(o.cur??3),sel:sel.includes(i),hov:o.hovRow===i,lm:true,box:o.box})).join('')}</div>`;
+  if(!o.noPreview)cols+=`<div class="col v">${preview()}</div>`;
+  return `<div class="c-body">${cols}</div>`}
+function status(o){
+  if(o.bbar)return o.bbar;
+  let L=`<span class="mode">NOR</span>`;
+  if(o.sel&&o.sel.length>1){
+    L+=`<span class="pill ter">${ms('check_circle')}${o.sel.length} selected${ms('close','o','font-size:14px;color:var(--tx2)')}</span>`;
+    if(o.selActs!==false)L+=`<span class="gapx"></span><span class="act">${ms('content_cut','o')}Cut</span><span class="act hov">${ms('content_copy','o')}Copy</span><span class="act">${ms('drive_file_move','o')}Move to…</span><span class="act">${ms('delete','o')}Trash</span><span class="act icon">${ms('more_horiz')}</span>`;
+  } else L+=`<span>4.1 MB</span><span class="st-name">beach-sunset.jpg</span>`;
+  if(o.tasksPill)L+=`<span class="pill">${ms('progress_activity')}1 task</span>`;
+  return `<div class="c-status">${L}<span class="sp"></span>${PERM}<span>Top</span><span>4/13</span></div>`}
+function win(o){
+  return `<div class="app ${o.touch?'touch':''}" style="width:${o.w}px;height:${o.h}px">${header(o)}${body(o)}${status(o)}${o.over||''}</div>`}
+function menu(x,y,w,items,extra){return `<div class="menu" style="left:${x}px;top:${y}px;width:${w}px;${extra||''}">${items.map(it=>{
+  if(it==='-')return '<div class="mline"></div>';
+  if(it.h)return `<div class="mh">${it.h}</div>`;
+  const right=it.r?ms(it.r,'r'):it.k?`<span class="k">${K(it.k)}</span>`:'';
+  return `<div class="mi ${it.c||''}">${ms(it.i||'check','o',it.i?'':'visibility:hidden')}<span>${it.t}</span>${right}</div>`}).join('')}</div>`}
+function tip(x,y,t,k){return `<div class="tip" style="left:${x}px;top:${y}px">${t}${k?K(k):''}</div>`}
+function cell(cap,html,side){return `<div class="cell"><p class="cap">${cap}</p><div class="scroll">${side?`<div class="pair">${html}<div class="side">${side}</div></div>`:html}</div></div>`}
+
+// ---------- shared menus ----------
+const VIEW=[{h:'Sort by'},{t:'Name',k:', n',r:'radio_button_checked'},{t:'Modified',k:', m'},{t:'Size',k:', s'},{t:'Type (extension)',k:', e'},{t:'Created',k:', b'},'-',{i:'swap_vert',t:'Reverse order'},{i:'folder',t:'Folders first',r:'check'},'-',{h:'Shown beside each name'},{t:'Size',k:'m s',r:'radio_button_checked'},{t:'Modified',k:'m m'},{t:'Permissions',k:'m p'},{t:'Owner',k:'m o'},{t:'Nothing',k:'m n'},'-',{i:'visibility',t:'Hidden files',k:'.'}];
+const MORE=[{i:'tab',t:'New tab',k:'t t'},{i:'add_link',t:'Connect to server…',k:'g n'},{i:'terminal',t:'Open terminal here'},{i:'link',t:'Copy folder path',k:'c d'},'-',{i:'checklist',t:'Tasks',k:'w'},{i:'keyboard',t:'Keys and help',k:'~'},{i:'settings',t:'Settings (files.toml)'},'-',{i:'close',t:'Close window',k:'q'}];
+const NEW=[{i:'create_new_folder',t:'New folder…',k:'a'},{i:'note_add',t:'New file…',k:'a'},'-',{i:'content_paste',t:'Paste here',k:'p',c:'dim'}];
+const SEARCH=[{i:'filter_alt',t:'Filter this folder',k:'f',c:'hov'},{i:'search',t:'Find the next name',k:'/'},{i:'travel_explore',t:'Search names in subfolders',k:'s'},{i:'manage_search',t:'Search inside files',k:'S'}];
+function placesPop(x,y){return menu(x,y,300,[...PLACES.map(p=>p.h?{h:p.h}:{i:p.i,t:p.n,r:p.out,c:p.n==='Pictures'?'hov':''}),'-',{i:'explore',t:'Open Places',k:'g p'}])}
+function newBox(x,y,buttons,w){return `<div class="ov" style="left:${x}px;top:${y}px;width:${w||420}px"><div class="ov-t" style="font-size:13px;color:var(--tx2)">New folder:</div><div class="field"><span class="hl">Untitled folder</span><span class="caret"></span><span class="vimode">INS</span></div>${buttons?`<div class="btns"><span class="btn">Cancel</span><span class="btn p">Create</span></div>`:''}</div>`}
+
+// ---------- audit ----------
+const A=[
+ ['Back, forward','part','mouse side buttons only; nothing on screen, so a touchpad or touch user has none','toolbar ← → (and the side buttons, swipe on touch)'],
+ ['Up one folder','part','click the parent crumb; above <code>~</code> there is no crumb, so / and /home are out of reach','toolbar ↑; crumbs'],
+ ['Jump to a parent folder','ok','click a crumb in the header','same'],
+ ['Home, Documents, Downloads…','part','the <code>~</code> crumb only; the other places need <code>g p</code>','Places button: a popup of every place'],
+ ['Places, drives, phones','no','Places opens only from a server chip or the ROOT pill','Places button; Open Places at the popup\'s foot'],
+ ['Mount, unmount, eject','no','built in Places (button on the row, right-click), but Places is out of reach','eject on the row in the popup; Places as now'],
+ ['Connect to a server','no','the Connect row in Places, out of reach','⋯ → Connect to server…; the popup\'s Network'],
+ ['Pin a server or folder','no','right-click in Places only','same, Places reachable'],
+ ['Open, enter a folder','ok','double click; one click in the parent column or the preview','same; one tap on touch'],
+ ['Open with…','ok','right-click → Open with…','same'],
+ ['Select one, several, a range, all','ok','click, Ctrl, Shift, rubber band; right-click empty → Select all','same; on touch long-press starts a selection'],
+ ['Invert selection','no','no item (yazi has toggle_all)','right-click empty → Invert selection'],
+ ['Cut, copy, paste, copy path','ok','right-click menu','also the selection bar\'s actions'],
+ ['Move to… / Copy to…','none','not in Files (drag and drop only)','new: picks a folder in a picker overlay, runs drop'],
+ ['Rename','ok','right-click → Rename… (Enter to confirm)','same, with Cancel / Rename buttons'],
+ ['Trash, delete permanently','ok','right-click menu','also the selection bar'],
+ ['New folder, new file','ok','right-click a row or empty space (Enter to confirm)','the New button; buttons in the box'],
+ ['Drag and drop','ok','move, Ctrl copies, Ctrl+Shift links; tabs and crumbs take drops','same'],
+ ['Filter, find, search','no','f, /, s, S are keys only','the search field and its menu'],
+ ['Sort','no',', keys only','the View menu'],
+ ['Size, date… beside names','no','m keys only (linemode)','the View menu'],
+ ['Show hidden files','ok','right-click empty → Show hidden files','also the View menu'],
+ ['New tab, switch tab','ok','+ and a click on a tab (tabs show from two)','same; ⋯ → New tab'],
+ ['Close a tab','part','middle click only, no × on the tab','× on the hovered tab'],
+ ['Task list (copies, progress)','part','the pill, only while a task runs; finished and failed tasks are out of reach','the Tasks button, a badge while running'],
+ ['Help, keys','no','~ or F1 only','⋯ → Keys and help'],
+ ['Settings','no','config file only (declarative, 153)','⋯ → Settings opens files.toml in your editor'],
+ ['Open terminal here','no','yazi\'s shell keys only','⋯ → Open terminal here'],
+ ['Properties','ok','the preview column shows the facts','same'],
+ ['Restore from trash, empty trash','none','not in Files, keys neither','not in this round (later)'],
+ ['Picker (Open, Save)','ok','Open, Cancel and the type filter are buttons','same'],
+];
+const lab={ok:'possible',part:'partly',no:'impossible',none:'not in Files'};
+document.getElementById('audit').innerHTML=`<table><thead><tr><th>Action (Nautilus)</th><th>Files today, mouse only</th><th>MS3 + MS4 (recommended)</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a[0]}</td><td><span class="${a[1]}">${lab[a[1]]}</span>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table>`;
+
+document.getElementById('today').innerHTML=cell('FM1 today <i>(as the gallery renders it on branch mouse; the only on-screen controls are the crumbs, the tabs and +, and the status pills)</i>',
+  win({w:1200,h:520,chrome:'none',hovRow:5}));
+
+// ---------- variants ----------
+const V=[];
+// MS1
+V.push({id:'MS1',name:'Header toolbar',sub:'FM1\'s 48 px header gets the tools; nothing else changes',note:`<b>MS1:</b> the header holds ← → ↑ (yazi's <code>back</code>, <code>forward</code>, <code>leave</code>), a Places button (a popup of every place, drive and server; its foot opens PL3's Places folder), the crumbs, the tabs, a search field (filter, find, search) and four plain icons: <b>New</b>, <b>View</b> (sort, what shows beside names, hidden files), <b>Tasks</b> (a badge while one runs), <b>⋯</b> (new tab, connect to server, terminal, copy path, help, settings). A selection grows action chips in the status line. Plain icons in <code>onSurfaceVariant</code>, no containers: the header gets busier, the columns don't change. <span class="flaw">Flaws:</span> always on, so keyboard users see ten more icons; the header is full at 1200 px and needs the narrow rules below 1000 px; not touch-sized.`,
+ cells:[
+  ['Main view <i>(View menu open)</i>',win({w:1200,h:720,chrome:'full',places:'button',hot:'view',over:menu(904,44,280,VIEW)})],
+  ['Places <i>(click the compass: every place in one popup; eject on the row; Open Places for the full folder)</i>',win({w:1200,h:520,chrome:'full',places:'button',hot:'places',over:placesPop(120,44)})],
+  ['Selection <i>(Ctrl+click or a rubber band: the selected pill grows Cut, Copy, Move to…, Trash, ⋯; right-click still works)</i>',win({w:1200,h:520,chrome:'full',places:'button',sel:[3,5,6],cur:6})],
+  ['New folder <i>(New → New folder…: yazi\'s create input at the cursor, with Cancel and Create when the mouse opened it; Enter still works)</i>',win({w:1200,h:520,chrome:'full',places:'button',hot:'new',over:menu(976,44,220,NEW)+newBox(150,200,true)})],
+  ['Narrow, 800 × 600 <i>(the parent column hides below 880 px; crumbs shorten to … /; search and tabs become buttons)</i>',win({w:800,h:600,chrome:'full',places:'button',narrow:true,noParent:true,hot:'more',over:menu(536,44,250,MORE)}),'⋯ menu: everything that has no button of its own. Each item shows its key.'],
+ ]});
+// MS2
+V.push({id:'MS2',name:'Places sidebar',sub:'PL1\'s column on by default, plus MS1\'s tools',note:`<b>MS2:</b> Nautilus's layout: a 208 px Places column at the left (PL1 from 155, sections, capacity bars, eject buttons), toggled by the panel button and <code>[places] column</code>, on by default. The header gets MS1's tools without the Places button. Selection and new folder as MS1. <span class="flaw">Flaws:</span> the sidebar takes 220 px from the three columns (the parent column drops to ~110 px at 1200, names cut after 9 characters); it duplicates the Places folder (two ways to show the same list); off by default would hide it from exactly the users it is for; at 800 px it must become a drawer anyway.`,
+ cells:[
+  ['Main view <i>(⋯ menu open)</i>',win({w:1200,h:720,chrome:'full',places:'side',hot:'more',over:menu(936,44,250,MORE)})],
+  ['Places <i>(always there; a right-click on a drive: its menu as in Places, 153)</i>',win({w:1200,h:520,chrome:'full',places:'side',sideHov:'KINGSTON',over:menu(200,262,230,[{i:'open_in_new',t:'Open',k:'l'},{i:'tab',t:'Open in new tab',k:'t t'},'-',{i:'link_off',t:'Unmount',k:'U'},{i:'eject',t:'Eject',k:'E',c:'hov'},'-',{i:'visibility_off',t:'Hide',k:'d'}])})],
+  ['Selection <i>(as MS1)</i>',win({w:1200,h:520,chrome:'full',places:'side',sel:[3,5,6],cur:6})],
+  ['New folder <i>(as MS1, from right-click on empty space)</i>',win({w:1200,h:520,chrome:'full',places:'side',over:menu(560,196,240,[{i:'create_new_folder',t:'New folder…',k:'a',c:'hov'},{i:'note_add',t:'New file…',k:'a'},'-',{i:'select_all',t:'Select all',k:'Ctrl a'},{i:'flip',t:'Invert selection',k:'Ctrl r'},{i:'visibility',t:'Show hidden files',k:'.'},'-',{i:'tab',t:'Open in new tab',k:'t t'}])})],
+  ['Narrow, 800 × 600 <i>(the sidebar becomes a drawer over the columns)</i>',win({w:800,h:600,chrome:'full',places:'drawer',narrow:true,noParent:true,hot:'drawer',over:`<div class="scrimw" style="top:0"></div><div class="drawer" style="width:260px">${PLACES.map(p=>placeRow(p,{mark:1})).join('')}</div>`}),'The same drawer MS4 uses on touch.'],
+ ]});
+// MS3
+const keyStrip=`<div class="app" style="width:1200px;height:48px">${header({chrome:'none',w:1200,h:48})}</div>`;
+V.push({id:'MS3',name:'Adaptive chrome',sub:'MS1\'s toolbar, shown while you use the pointer, gone at the next key',rec:1,note:`<b>MS3:</b> the last input decides. With keys the header is FM1 exactly (top strip). The moment the pointer moves in the window, or a finger touches it, MS1's tools fade in (Look's small animation, 150 ms) and the crumbs slide right by the arrows' width; the tabs and the columns stay put. The next key press that runs a command fades them out again; hovering the header keeps them. FM1's folder icon becomes the Places button (a popup as MS1), so Places is one click away in both states. Status-line action chips show only while the selection came from the mouse. <code>[window] chrome = "auto" | "always" | "never"</code>, default <code>auto</code>; <code>always</code> is MS1. <span class="flaw">Flaws:</span> a header that changes by itself can surprise (someone who reaches for the mouse mid-flow sees it appear); a nudge of the mouse shows it until the next key; the crumbs move by 104 px when it appears; two states to test in the gallery.`,
+ cells:[
+  ['Keys: FM1 unchanged <i>(the header after any key; only the folder icon is now a button)</i>',keyStrip],
+  ['Pointer: the tools appear <i>(search field focused, its menu says what each kind does)</i>',win({w:1200,h:720,chrome:'full',places:'lead',hot:'search',over:menu(752,44,260,SEARCH)})],
+  ['Places <i>(a click on the folder icon, in both states)</i>',win({w:1200,h:520,chrome:'full',places:'lead',hot:'places',over:placesPop(16,44)})],
+  ['Selection <i>(a rubber band: chips in the status line; a keyboard selection shows only the pill, as today)</i>',win({w:1200,h:520,chrome:'full',places:'lead',sel:[5,6,7],cur:7})],
+  ['New folder <i>(as MS1; the box has buttons because the mouse opened it)</i>',win({w:1200,h:520,chrome:'full',places:'lead',over:newBox(150,200,true)+tip(1060,54,'New folder or file','a')})],
+  ['Narrow, 800 × 600 <i>(as MS1\'s narrow rules)</i>',win({w:800,h:600,chrome:'full',places:'lead',narrow:true,noParent:true,hot:'new',over:menu(540,44,220,NEW)}),'Recommended. Keyboard users keep FM1; mouse and touch users get every action. With MS4\'s touch layer it is ready for a touchscreen without a redesign.'],
+ ]});
+// MS4
+const touchBar=`<div class="bbar"><span class="bb">${ms('content_cut','o')}Cut</span><span class="bb">${ms('content_copy','o')}Copy</span><span class="bb">${ms('drive_file_move','o')}Move to…</span><span class="bb">${ms('share','o')}Open with</span><span class="bb danger">${ms('delete','o')}Trash</span><span class="bb">${ms('more_horiz')}More</span></div>`;
+const touchSelHead=`<div class="c-head" style="height:56px">${ib('close')}<span style="font:500 15px var(--sans);margin-left:8px">3 selected</span><span class="sp"></span>${ib('select_all')}${ib('flip')}</div>`;
+const osk=`<div class="osk"><div>${'qwertyuiop'.split('').map(c=>`<i>${c}</i>`).join('')}</div><div>${'asdfghjkl'.split('').map(c=>`<i>${c}</i>`).join('')}</div><div><i class="m">⇧</i>${'zxcvbnm'.split('').map(c=>`<i>${c}</i>`).join('')}<i class="m">⌫</i></div><div><i class="m">123</i><i class="w"> </i><i class="m">.</i><i class="p">Create</i></div></div>`;
+V.push({id:'MS4',name:'Touch layer',sub:'bigger targets, a selection bar, long-press, swipe back; on by itself at the first touch',note:`<b>MS4:</b> for a touchscreen (and a big-cursor mouse user). Rows and buttons 48 px (Look's <code>control.lg</code>), the header 56; the parent column hides (it is too small to hit) and returns as the ← button and a swipe from the left edge (back); Places is a drawer (☰ or a swipe from the edge in Places). Long-press = right-click and starts a selection: each row gets a round check, the header turns into "3 selected" with select all and invert, and a bottom bar carries the actions with labels. A tap opens; a folder opens on one tap. New folder: a centred box with big buttons above the on-screen keyboard. <code>[window] density = "auto" | "compact" | "touch"</code>: <code>auto</code> switches on a touch event and back on the next mouse move or key (inferred). <span class="flaw">Flaws:</span> about 9 rows at 720 px instead of 19; no on-screen keyboard exists in Spectra yet (the touch milestone); swipe needs Quickshell's touch events, untested; long-press delays a drag start on touch.`,
+ cells:[
+  ['Main view, touch <i>(rows 48; swipe from the left edge goes back)</i>',win({w:1200,h:720,chrome:'full',touch:true,places:'drawer',noParent:true,cflex:5,over:`<div class="edge">${ms('arrow_back')}</div><div class="finger" style="left:-10px;top:330px"></div>`})],
+  ['Places <i>(☰ or a swipe: a drawer with 48 px rows)</i>',win({w:1200,h:520,chrome:'full',touch:true,places:'drawer',noParent:true,cflex:5,hot:'drawer',over:`<div class="scrimw"></div><div class="drawer">${PLACES.map(p=>placeRow(p,{mark:1})).join('')}</div>`})],
+  ['Selection <i>(long-press a row: checks, a header of its own, the action bar)</i>',`<div class="app touch" style="width:1200px;height:520px">${touchSelHead}${body({w:1200,h:520+24,touch:true,noParent:true,cflex:5,sel:[3,5,6],cur:-1,box:true})}${touchBar}<div class="finger" style="left:300px;top:312px"></div></div>`],
+  ['New folder <i>(a centred box with big buttons; the on-screen keyboard below)</i>',win({w:1200,h:520,chrome:'full',touch:true,places:'drawer',noParent:true,cflex:5,over:`<div class="scrimw"></div>${newBox(380,40,true,440)}${osk}`})],
+  ['Narrow, 800 × 600 <i>(list and preview; ☰ for Places)</i>',win({w:800,h:600,chrome:'full',touch:true,places:'drawer',narrow:true,noParent:true,cflex:5,over:menu(380,150,300,[{i:'open_in_new',t:'Open'},{i:'apps',t:'Open with…'},'-',{i:'check_circle',t:'Select'},{i:'drive_file_move',t:'Move to…'},{i:'edit',t:'Rename…'},{i:'delete',t:'Move to trash',c:'danger'}])+`<div class="finger" style="left:356px;top:128px"></div>`}),'Long-press on a file: the right-click menu at touch size. On a phone-sized window the preview would hide too (not planned).'],
+ ]});
+
+document.getElementById('variants').innerHTML=V.map(v=>`<div class="qh"><b>${v.id} · ${v.name}</b>${v.rec?'<span class="rec">recommended</span>':''}<span>${v.sub}</span></div><p class="vnote">${v.note}</p>${v.cells.map(c=>cell(c[0],c[1],c[2])).join('')}`).join('');
+</script>
+</body>
+</html>

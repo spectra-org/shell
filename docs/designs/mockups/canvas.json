@@ -753,6 +753,14 @@
       "h": 16900,
       "page": "filesapp",
       "title": "Files round 2 (155): phase 1 now and what is off; looks FR1 tuned cards, FR2 dense, FR3 airy, FR4 one panel (recommended), each with help, FR4 and FR2 at 1600 x 900; places PL1 column, PL2 devices popup, PL3 Places folder (recommended) with LUKS; network NW1 connect (ssh config hosts, password, host key), NW2 remote folder and lost connection"
+    },
+    "FilesMouse.dc.html": {
+      "x": 3400,
+      "y": 0,
+      "w": 1480,
+      "h": 16000,
+      "page": "filesapp",
+      "title": "Files for mouse and touch (156): the mouse-only audit, FM1 today; MS1 header toolbar, MS2 places sidebar, MS3 adaptive chrome (recommended), MS4 touch layer (recommended with MS3); each with main view, Places, selection, new folder, 800 px"
     }
   },
   "createdOnFiles": {
@@ -927,7 +935,8 @@
     "DocsSite.dc.html",
     "DocsRound7.dc.html",
     "FilesApp.dc.html",
-    "FilesApp2.dc.html"
+    "FilesApp2.dc.html",
+    "FilesMouse.dc.html"
   ],
   "pages": [
     {
