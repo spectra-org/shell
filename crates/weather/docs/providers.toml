@@ -1,0 +1,28 @@
+# The docs site's providers of the weather (147): what each reads and sends.
+# Facts from src/adapters (open_meteo.rs, ip_api.rs); no account anywhere.
+
+[[provider]]
+type = "Weather"
+name = "Open-Meteo forecast (api.open-meteo.com)"
+reads = "Current weather, the hours and the next 7 days, sunrise and sunset"
+sends = "The place's latitude and longitude"
+sign_in = "None"
+setting = "weather.provider"
+
+[[provider]]
+type = "Place and location"
+name = "Open-Meteo geocoding (geocoding-api.open-meteo.com)"
+when = "Once, when `location` is a place name"
+reads = "The place's coordinates"
+sends = "The place name"
+sign_in = "None"
+setting = "weather.location"
+
+[[provider]]
+type = "Place and location"
+name = "ip-api.com"
+when = "When `location` is unset (`ip_lookup = false` turns it off)"
+reads = "Your approximate city and coordinates"
+sends = "Your IP address (the request itself, over plain HTTP)"
+sign_in = "None"
+setting = "weather.ip_lookup"
