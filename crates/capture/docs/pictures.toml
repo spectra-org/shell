@@ -1,0 +1,22 @@
+# The docs site's pictures of screenshots and recording (147): gallery `Page` or `Page--cell`.
+# SceneCaptureClose: the notification after a screenshot, close up. The area
+# picker is a layer window of its own the gallery cannot draw yet.
+showcase = "SceneCaptureClose--screenshot"
+
+[[card]]
+part = "After a screenshot"
+title = "The notification"
+icon = "screenshot_region"
+
+[[card.shot]]
+shot = "SceneCaptureClose--screenshot"
+caption = "With the default `after` (the clipboard): the shot, Edit to open it in the editor, Save to keep it as a file."
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Screenshots"
+settings = ["screenshot"]
+
+[[group]]
+title = "Recording"
+settings = ["record"]

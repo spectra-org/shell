@@ -1,2 +1,12 @@
-# The docs site's pictures of the stats panel (147).
-# None yet: the Stats page is a sheet of three panels, and a picture shows one value.
+# The docs site's pictures of the stats panel (147): gallery `Page` or `Page--cell`.
+# SceneGameClose--stats: the top of the game overlay's side panel, close up.
+showcase = "SceneGameClose--stats"
+
+[[card]]
+part = "In the game overlay"
+title = "The stats"
+icon = "monitoring"
+
+[[card.shot]]
+shot = "SceneGameClose--stats"
+caption = "The game and its session, the frame rate with the worst frame times of the last two minutes, the GPU, then CPU and RAM."

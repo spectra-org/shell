@@ -1,0 +1,12 @@
+# The docs site's pictures of brightness (147): gallery `Page` or `Page--cell`.
+# SceneOsdClose--brightness: the OSD as a brightness key shows it, close up.
+showcase = "SceneOsdClose--brightness"
+
+[[card]]
+part = "On a brightness key"
+title = "The OSD"
+icon = "brightness_6"
+
+[[card.shot]]
+shot = "SceneOsdClose--brightness"
+caption = "The on-screen display with its default entries, volume and brightness (its look and place are the OSD's settings)."

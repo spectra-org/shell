@@ -1,2 +1,59 @@
 # The docs site's pictures of gaming (147): gallery `Page` or `Page--cell`.
-# None yet: the overlay's pages are sheets of states, and a picture shows one value.
+# SceneGaming: the monitor beside the game with the side panel open;
+# SceneGameClose: the HUD strip over the game, one half of its monitor per edge.
+# `overlay.place` has no chips: "card" is not built (the config refuses it).
+showcase = "SceneGaming--panel-replace"
+
+[[card]]
+part = "Side panel"
+title = "The widget dock"
+icon = "side_navigation"
+setting = "gaming.dock"
+
+[[card.shot]]
+value = "replace"
+shot = "SceneGaming--panel-replace"
+caption = "The panel on the monitor beside the game; the widget dock on that edge slides out for it."
+
+[[card.shot]]
+value = "stack"
+shot = "SceneGaming--panel-stack"
+caption = "The widget dock stays, moved beside the panel."
+
+[[card]]
+part = "HUD strip"
+title = "Edge"
+icon = "sports_esports"
+setting = "gaming.overlay.strip_edge"
+
+[[card.shot]]
+value = "top"
+shot = "SceneGameClose--strip-top"
+caption = "With `place = \"strip\"`: a pill over the game on its own monitor (here the top half): frame rate, frame time, GPU temperature, the session and the replay dot."
+
+[[card.shot]]
+value = "bottom"
+shot = "SceneGameClose--strip-bottom"
+caption = "The strip at the bottom edge (here the bottom half of the game's monitor)."
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Finding the game"
+settings = [
+  "gaming.games",
+  "gaming.launchers",
+  "gaming.not_games",
+  "gaming.session_grace_s",
+]
+
+[[group]]
+title = "The overlay"
+settings = ["gaming.overlay"]
+
+[[group]]
+title = "Clips"
+settings = ["gaming.clips"]
+
+[[group]]
+title = "Sound"
+settings = ["gaming.mixer"]
