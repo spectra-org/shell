@@ -171,7 +171,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 150 | [The publish: order, the owner's script, the monorepo after](150-publish.md) | accepted (tooling merged; you run the publish) |
 | 151 | [Demo video: recorded by CI on bigger releases](151-demo-video-on-release.md) | done (workflows untested until a real release); trigger superseded by 152 |
 | 152 | [Releases from tags: a pushed tag becomes a GitHub Release](152-releases-from-tags.md) | accepted (built; runs only on GitHub) |
-| 153 | [Files: a file manager app that works like yazi](153-files-app.md) | accepted (FM1; phase 1 built in the files repo, unpublished: the window, the FileChooser portal) |
+| 153 | [Files: a file manager app that works like yazi](153-files-app.md) | accepted (FM1; phase 1 built in the files repo, unpublished: the window, the FileChooser portal; mouse support on files `mouse`) |
 | 154 | [Docks and the bar launcher reach the screen edge](154-edge-gaps.md) | done; amends 068 (cards), 051 (LP4) |
 | 155 | [Files round 2: the look and sizes, places and devices, network](155-files-round-2.md) | accepted (FR looks rejected, FM1 stays; PL3; network over GVfs, every practical backend; Nautilus's password choices); round 3 built (drives at once, notifications, pins and hiding as state, root over ssh with sudo, previews not rendered during a share) |
 
