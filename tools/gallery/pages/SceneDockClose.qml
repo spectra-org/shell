@@ -24,6 +24,13 @@ Page {
             w: 800,
             h: 450
         })
+    // The weather's docked shape: tall enough that the panel runs on under it.
+    readonly property var tall: ({
+            x: 960,
+            y: 0,
+            w: 960,
+            h: 540
+        })
 
     function weather(label, props) {
         return {
@@ -50,8 +57,12 @@ Page {
             hours: "toggle"
         }),
         {
+            label: "weather panel",
+            crop: tall
+        },
+        {
             label: "weather card",
-            crop: upper,
+            crop: tall,
             sections: [
                 {
                     group: "weather",

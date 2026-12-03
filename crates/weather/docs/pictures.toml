@@ -87,7 +87,7 @@ setting = "weather.widget.dock"
 
 [[card.shot]]
 value = "panel"
-shot = "SceneDockClose--weather"
+shot = "SceneDockClose--weather-panel"
 caption = "The dock runs the full height of the screen."
 
 [[card.shot]]
