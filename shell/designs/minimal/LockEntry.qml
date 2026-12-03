@@ -62,6 +62,8 @@ Loader {
         enabled: entry.name === "clock" || entry.name === "date"
         precision: SystemClock.Minutes
     }
+    // The calendar's stopped clock when set (gallery only), else the wall clock.
+    readonly property var now: Calendar.fixedNow ?? clock.date
 
     // Light clock, fixed-width digits (larger in the split layout).
     Component {
@@ -69,7 +71,7 @@ Loader {
         Label {
             role: entry.large ? "clockLarge" : "clock"
             tabular: true
-            text: Qt.formatDateTime(clock.date, "hh:mm")
+            text: Qt.formatDateTime(entry.now, "hh:mm")
         }
     }
 
@@ -81,7 +83,7 @@ Loader {
             color: Theme.onSurfaceVariant
             font.capitalization: entry.large ? Font.AllUppercase : Font.MixedCase
             font.letterSpacing: entry.large ? Look.space.xs / 2 : 0
-            text: entry.large ? Qt.formatDate(clock.date, "dddd · d MMMM") : Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
+            text: entry.large ? Qt.formatDate(entry.now, "dddd · d MMMM") : Qt.formatDate(entry.now, "dddd, d MMMM yyyy")
         }
     }
 

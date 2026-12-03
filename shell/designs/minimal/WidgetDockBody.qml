@@ -39,7 +39,8 @@ import "home"
 // It slides out of the edge with SideDrawer's motion, the content riding
 // with the outer side.
 //   edge:     "left" | "right"
-//   sections: Dock.column() entries [{group, look, top, size}]
+//   sections: Dock.column() entries [{group, look, top, size}]; `props`
+//             (gallery only) sets those properties on the section's widget
 //   shown:    open (animates)
 //   merged:   on the bar's edge
 //   inset:    px drawn under the bar (merged and flush)
@@ -371,6 +372,7 @@ Item {
                         id: loader
                         width: parent.width
                         sourceComponent: section.group === "calendar" ? calendar : section.group === "weather" ? weather : section.group === "home" ? home : media
+                        onLoaded: Object.assign(item, section.modelData.props ?? {})
                     }
 
                     // A right click the section leaves alone opens "Show on" (120).

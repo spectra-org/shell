@@ -96,7 +96,8 @@ Singleton {
             low: 3,
             humidity: 81,
             wind: 14,
-            updated: nowSec - 600
+            // At the gallery's fixed now (the bar clock's), so pictures repeat.
+            updated: calendarNow.getTime() / 1000 - 600
         })
 
     // History: several apps, one critical entry, entries from

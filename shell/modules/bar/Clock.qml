@@ -7,7 +7,9 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property var date: clock.date
+    // A Date that stops the clock (gallery only: its pictures stay the same).
+    property var fixed: null
+    readonly property var date: fixed ?? clock.date
 
     SystemClock {
         id: clock

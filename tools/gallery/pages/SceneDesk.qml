@@ -13,7 +13,10 @@ import "../shell/modules/calendar"
 // the dock leave, inside Hyprland's outer gap. `bar` is merged over the
 // bar's config (position "right" puts the dock on the left). Gallery only.
 //   dock, modes, shareLook, music (FakeMusic.use opts), bar, trayItems,
-//   privacyFake, volume, muted
+//   privacyFake, volume, muted, workspaceSpecial (an open special
+//   workspace's name), workspaceMarks and workspaceMark (shared
+//   workspaces, BarContent), sections (the dock's; a section's `props`
+//   set its widget's properties, e.g. {look: "cover"}), mediaPlayers
 //   areaX, areaY, areaW, areaH (read): the work area
 Item {
     id: desk
@@ -27,6 +30,32 @@ Item {
     property var privacyFake: null
     property real volume: 0.54
     property bool muted: false
+    property string workspaceSpecial: ""
+    property var workspaceMarks: null
+    property string workspaceMark: ""
+    // Media first, so it is kept at 1080; the calendar fills between.
+    property var sections: [
+        {
+            group: "media",
+            look: "panel",
+            top: false,
+            size: 360
+        },
+        {
+            group: "weather",
+            look: "panel",
+            top: true,
+            size: 360
+        },
+        {
+            group: "calendar",
+            look: "panel",
+            top: true,
+            size: "m",
+            height: 310
+        }
+    ]
+    property var mediaPlayers: [own]
     default property alias windows: windowLayer.data
     property alias overlay: overlayLayer.data
     readonly property alias player: own
@@ -96,7 +125,9 @@ Item {
             }
         ]
         workspaceSlots: Fake.workspaceSlots
-        workspaceSpecial: ""
+        workspaceSpecial: desk.workspaceSpecial
+        workspaceMarks: desk.workspaceMarks
+        workspaceMark: desk.workspaceMark
         modes: desk.modes
         shareLook: desk.shareLook
     }
@@ -122,32 +153,11 @@ Item {
         width: implicitWidth
         height: parent.height
         edge: desk.barRight ? "left" : "right"
-        // Media first, so it is kept at 1080; the calendar fills between.
-        sections: [
-            {
-                group: "media",
-                look: "panel",
-                top: false,
-                size: 360
-            },
-            {
-                group: "weather",
-                look: "panel",
-                top: true,
-                size: 360
-            },
-            {
-                group: "calendar",
-                look: "panel",
-                top: true,
-                size: "m",
-                height: 310
-            }
-        ]
+        sections: desk.sections
         calendarView: "agenda"
         screenName: "DP-1"
         mediaPlayer: own
-        mediaPlayers: [own]
+        mediaPlayers: desk.mediaPlayers
     }
 
     Item {
