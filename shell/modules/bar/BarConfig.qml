@@ -35,7 +35,7 @@ Singleton {
                 submenu: "title",
                 menu_icons: "glyphs",
                 recolour: true,
-                tint: "primary",
+                tint: "spread",
                 tint_strength: 0.6,
                 move_menu: false
             },
