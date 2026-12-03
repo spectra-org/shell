@@ -4,22 +4,6 @@ showcase = "SceneLaunchers--tint-bottom"
 
 [[card]]
 part = "The launcher"
-title = "Look"
-icon = "style"
-setting = "launcher.look"
-
-[[card.shot]]
-value = "tint"
-shot = "SceneLaunchers--tint-bottom"
-caption = "The selection is a sliding tint."
-
-[[card.shot]]
-value = "filled"
-shot = "SceneLaunchers--filled-bottom"
-caption = "The selection is a filled pill."
-
-[[card]]
-part = "The launcher"
 title = "Where it opens"
 icon = "vertical_align_bottom"
 setting = "launcher.position"
@@ -47,6 +31,10 @@ value = "corner"
 shot = "SceneLaunchers--tint-corner"
 
 # The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "Look"
+settings = ["launcher.look"]
+
 [[group]]
 title = "Apps"
 settings = [

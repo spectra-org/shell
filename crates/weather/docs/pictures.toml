@@ -1,47 +1,99 @@
 # The docs site's pictures of the weather widget (147): gallery `Page` or `Page--cell`.
-# The look is global state, so no picture per value yet: the docked widget at its default.
+# SceneDockClose: the docked widget close up, one per value of its look,
+# hours and docked shape; SceneWidgets: the floating widget on a whole
+# desktop, one per corner.
 showcase = "SceneDockClose--weather"
-
-# The widget's part: its picture, and its visual settings as chips that change
-# only "Your changes" (no picture per value yet).
-[[card]]
-part = "The widget"
-title = "The widget"
-icon = "partly_cloudy_day"
-[[card.shot]]
-label = "Docked"
-shot = "SceneDockClose--weather"
-caption = "The widget docked at the right edge (`place = \"dock\"`), in its default look."
 
 [[card]]
 part = "The widget"
 title = "Look"
+icon = "partly_cloudy_day"
 setting = "weather.widget.look"
+
+[[card.shot]]
+value = "tiles"
+shot = "SceneDockClose--weather"
+caption = "The widget docked at the right edge: the facts as tiles."
+
+[[card.shot]]
+value = "hero"
+shot = "SceneDockClose--weather-hero"
+
+[[card.shot]]
+value = "minimal"
+shot = "SceneDockClose--weather-minimal"
 
 [[card]]
 part = "The widget"
 title = "Hours and days"
 setting = "weather.widget.hours"
 
-[[card]]
-part = "The widget"
-title = "Units"
-setting = "weather.units"
+[[card.shot]]
+value = "curve"
+shot = "SceneDockClose--weather"
+
+[[card.shot]]
+value = "columns"
+shot = "SceneDockClose--weather-columns"
+
+[[card.shot]]
+value = "toggle"
+shot = "SceneDockClose--weather-toggle"
 
 [[card]]
 part = "The widget"
 title = "Place"
 setting = "weather.widget.place"
 
+[[card.shot]]
+value = "float"
+shot = "SceneWidgets--weather-top-right"
+caption = "A card floating on the desktop, at its corner."
+
+[[card.shot]]
+value = "dock"
+shot = "SceneDockClose--weather"
+caption = "Docked at the screen edge with the other widgets."
+
 [[card]]
 part = "The widget"
 title = "Corner"
 setting = "weather.widget.position"
 
+[[card.shot]]
+value = "top-left"
+shot = "SceneWidgets--weather-top-left"
+
+[[card.shot]]
+value = "top-right"
+shot = "SceneWidgets--weather-top-right"
+
+[[card.shot]]
+value = "center"
+shot = "SceneWidgets--weather-center"
+
+[[card.shot]]
+value = "bottom-left"
+shot = "SceneWidgets--weather-bottom-left"
+
+[[card.shot]]
+value = "bottom-right"
+shot = "SceneWidgets--weather-bottom-right"
+
 [[card]]
 part = "The widget"
 title = "Docked shape"
 setting = "weather.widget.dock"
+
+[[card.shot]]
+value = "panel"
+shot = "SceneDockClose--weather"
+caption = "The dock runs the full height of the screen."
+
+[[card.shot]]
+value = "card"
+shot = "SceneDockClose--weather-card"
+caption = "The dock is only as tall as the widget."
 
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]
@@ -51,6 +103,7 @@ settings = [
   "weather.location",
   "weather.name",
   "weather.ip_lookup",
+  "weather.units",
   "weather.provider",
   "weather.refresh_min",
   "weather.modes",

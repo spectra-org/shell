@@ -19,6 +19,21 @@ value = "push"
 shot = "SceneLock"
 
 [[card]]
+part = "Locking"
+title = "Entries as"
+setting = "lock.widgets"
+
+[[card.shot]]
+value = "cards"
+shot = "SceneLock"
+caption = "The weather and today's calendar as cards on the right."
+
+[[card.shot]]
+value = "chips"
+shot = "SceneLockChips"
+caption = "The same entries as one-line chips."
+
+[[card]]
 part = "A wrong password"
 title = "A wrong password"
 icon = "error"
@@ -27,27 +42,6 @@ icon = "error"
 label = "Lockout"
 shot = "LockError"
 caption = "A wrong password, a lockout or a slow check: the message takes two lines under the field, nothing moves."
-
-# Chips without a picture of their own (they change only "Your changes").
-[[card]]
-part = "Locking"
-title = "Animate"
-setting = "lock.animation"
-
-[[card]]
-part = "Locking"
-title = "Fades in from"
-setting = "lock.lock_from"
-
-[[card]]
-part = "Locking"
-title = "Fades out to"
-setting = "lock.unlock_to"
-
-[[card]]
-part = "Locking"
-title = "Entries as"
-setting = "lock.widgets"
 
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]
@@ -71,6 +65,10 @@ settings = [
   "lock.blur",
   "lock.color",
 ]
+
+[[group]]
+title = "Motion"
+settings = ["lock.animation", "lock.lock_from", "lock.unlock_to"]
 
 [[group]]
 title = "Commands and checks"

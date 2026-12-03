@@ -47,6 +47,16 @@ part = "History"
 title = "Place"
 setting = "notifications.history.place"
 
+[[card.shot]]
+value = "drawer"
+shot = "SceneHistory--stacks"
+caption = "A drawer out of the right edge, full height."
+
+[[card.shot]]
+value = "float"
+shot = "SceneHistory--float"
+caption = "A floating card off the right edge."
+
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]
 title = "Popups"

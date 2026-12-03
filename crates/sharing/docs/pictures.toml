@@ -1,5 +1,6 @@
 # The docs site's pictures of screen sharing (147): gallery `Page` or `Page--cell`.
-# SceneShare: the whole shared desktop, one scene per indicator look.
+# SceneShare: the whole shared desktop, one scene per indicator look and
+# without the frame; SceneShareClose: the workspaces, one per mark.
 showcase = "SceneSharing"
 
 [[card]]
@@ -28,16 +29,41 @@ value = "none"
 shot = "SceneShare--none"
 caption = "No sign in the bar; the frame stays if it is on."
 
-# Chips without a picture of their own (they change only "Your changes").
 [[card]]
 part = "While you share"
 title = "Workspace mark"
 setting = "sharing.indicator.workspace_mark"
 
+[[card.shot]]
+value = "encase"
+shot = "SceneShareClose--mark-encase"
+caption = "Workspace 1 shared: a red outline round its slot."
+
+[[card.shot]]
+value = "tint"
+shot = "SceneShareClose--mark-tint"
+
+[[card.shot]]
+value = "dot"
+shot = "SceneShareClose--mark-dot"
+
+[[card.shot]]
+value = "none"
+shot = "SceneShareClose--mark-none"
+
 [[card]]
 part = "While you share"
 title = "Red frame"
 setting = "sharing.indicator.frame"
+
+[[card.shot]]
+value = true
+shot = "SceneShare--chip"
+
+[[card.shot]]
+value = false
+shot = "SceneShare--chip-no-frame"
+caption = "No frame round what is shared."
 
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]

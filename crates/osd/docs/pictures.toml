@@ -1,5 +1,6 @@
 # The docs site's pictures of the OSD (147): gallery `Page` or `Page--cell`.
-# SceneOsdClose: the right edge of the desktop, one close-up per look.
+# SceneOsdClose: the right edge of the desktop, one close-up per look and
+# the drawer laid out horizontally.
 showcase = "SceneOsdClose--drawer"
 
 [[card]]
@@ -32,3 +33,17 @@ shot = "SceneOsdClose--sliders"
 part = "The OSD"
 title = "Direction"
 setting = "osd.orientation"
+
+[[card.shot]]
+value = "auto"
+shot = "SceneOsdClose--drawer"
+caption = "Vertical on a side edge, where the OSD shows."
+like = "vertical"
+
+[[card.shot]]
+value = "vertical"
+shot = "SceneOsdClose--drawer"
+
+[[card.shot]]
+value = "horizontal"
+shot = "SceneOsdClose--horizontal"

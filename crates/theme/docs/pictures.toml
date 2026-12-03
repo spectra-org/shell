@@ -1,4 +1,5 @@
-# The docs site's pictures of the look (147): the same desktop in each style.
+# The docs site's pictures of the look (147): the same desktop in each style and
+# font (SceneFontInter, SceneFontGeist: SceneLauncher in that font).
 showcase = "SceneLauncher"
 
 [[card]]
@@ -24,21 +25,22 @@ shot = "SceneLauncher"
 style = "flat"
 caption = "Flat surfaces with smaller corners."
 
-# Chips without a picture of their own (they change only "Your changes").
 [[card]]
 part = "Every surface"
 title = "Font"
 setting = "look.font"
 
-[[card]]
-part = "Every surface"
-title = "Dark or light"
-setting = "theme.mode"
+[[card.shot]]
+value = "rubik"
+shot = "SceneLauncher"
 
-[[card]]
-part = "Every surface"
-title = "Variant"
-setting = "theme.variant"
+[[card.shot]]
+value = "inter"
+shot = "SceneFontInter"
+
+[[card.shot]]
+value = "geist"
+shot = "SceneFontGeist"
 
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]
@@ -54,4 +56,4 @@ settings = [
 
 [[group]]
 title = "Colours"
-settings = ["theme.contrast", "theme.transition"]
+settings = ["theme.mode", "theme.variant", "theme.contrast", "theme.transition"]

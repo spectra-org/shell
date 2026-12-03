@@ -1,5 +1,6 @@
 # The docs site's pictures of the bar (147): gallery `Page` or `Page--cell`.
-# SceneBar: whole desktops; SceneBarClose: close-ups of the bar on the same desk.
+# SceneBar: whole desktops; SceneBarClose: close-ups of the bar on the same desk;
+# SceneTrayClose: a tray menu open beside it.
 # `part`: a section of the page with its own picture; its cards' chips swap it.
 showcase = "SceneBar--left"
 
@@ -17,27 +18,6 @@ shot = "SceneBar--left"
 value = "right"
 shot = "SceneBar--right"
 caption = "The bar on the right; the widget dock moves to the left."
-
-[[card]]
-part = "The bar"
-title = "Corners"
-icon = "rounded_corner"
-setting = "bar.corners"
-
-[[card.shot]]
-value = "all"
-shot = "SceneBar--all"
-caption = "The bar's corners and the two screen corners away from it."
-
-[[card.shot]]
-value = "round"
-shot = "SceneBar--round"
-caption = "Only the bar's own two corners."
-
-[[card.shot]]
-value = "square"
-shot = "SceneBar--square"
-caption = "No rounding."
 
 [[card]]
 part = "Tray"
@@ -134,26 +114,61 @@ value = "always"
 shot = "SceneBarClose--privacy-always"
 caption = "Always, dimmed while nothing uses them."
 
-# Chips without a picture of their own (they change only "Your changes").
 [[card]]
 part = "Tray"
 title = "Groups"
 setting = "bar.tray.look"
+
+[[card.shot]]
+value = "pills"
+shot = "SceneBarClose--tray-pills"
+caption = "Here two groups: the chat apps, then the rest; each group its own pill."
+
+[[card.shot]]
+value = "divider"
+shot = "SceneBarClose--tray-divider"
+caption = "One pill, a thin line between the groups."
 
 [[card]]
 part = "Tray"
 title = "Menu icons"
 setting = "bar.tray.menu_icons"
 
+[[card.shot]]
+value = "glyphs"
+shot = "SceneTrayClose--menu-glyphs"
+caption = "A tray item's menu open: theme glyphs in place of the app's icons."
+
+[[card.shot]]
+value = "tint"
+shot = "SceneTrayClose--menu-tint"
+
+[[card.shot]]
+value = "app"
+shot = "SceneTrayClose--menu-app"
+
 [[card]]
 part = "Workspaces"
 title = "Special workspaces"
 setting = "bar.workspaces.special.place"
 
+[[card.shot]]
+value = "pill"
+shot = "SceneBarClose--special-pill"
+caption = "A special workspace (here: chat) open."
+
+[[card.shot]]
+value = "inline"
+shot = "SceneBarClose--special-inline"
+
+[[card.shot]]
+value = "swap"
+shot = "SceneBarClose--special-swap"
+
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]
 title = "The bar"
-settings = ["bar.enable", "bar.entries", "bar.clock"]
+settings = ["bar.enable", "bar.entries", "bar.corners", "bar.clock"]
 
 [[group]]
 title = "Workspaces"

@@ -1,47 +1,117 @@
 # The docs site's pictures of the media widget (147): gallery `Page` or `Page--cell`.
-# The look is global state, so no picture per value yet: the docked player at its default.
+# SceneDockClose: the docked player close up, one per value of its look,
+# switcher (with a second player) and docked shape; SceneWidgets: the
+# floating player on a whole desktop, one per corner.
 showcase = "SceneDockClose--media"
-
-# The widget's part: its picture, and its visual settings as chips that change
-# only "Your changes" (no picture per value yet).
-[[card]]
-part = "The widget"
-title = "The widget"
-icon = "album"
-[[card.shot]]
-label = "Docked"
-shot = "SceneDockClose--media"
-caption = "The player docked at the right edge (`place = \"dock\"`), in its default look."
 
 [[card]]
 part = "The widget"
 title = "Look"
+icon = "album"
 setting = "media.widget.look"
+
+[[card.shot]]
+value = "app"
+shot = "SceneDockClose--media"
+caption = "Spectra's own player docked at the right edge, the app's look."
+
+[[card.shot]]
+value = "cover"
+shot = "SceneDockClose--media-cover"
+caption = "The cover fills the top, the title over it."
+
+[[card.shot]]
+value = "lyrics"
+shot = "SceneDockClose--media-lyrics"
+caption = "The current lyric line large, under the title."
 
 [[card]]
 part = "The widget"
 title = "Player switcher"
 setting = "media.widget.switcher"
 
+[[card.shot]]
+value = "bubbles"
+shot = "SceneDockClose--switcher-bubbles"
+
+[[card.shot]]
+value = "below"
+shot = "SceneDockClose--switcher-below"
+
+[[card.shot]]
+value = "chips"
+shot = "SceneDockClose--switcher-chips"
+
+[[card.shot]]
+value = "dots"
+shot = "SceneDockClose--switcher-dots"
+
+[[card.shot]]
+value = "header"
+shot = "SceneDockClose--switcher-header"
+
+[[card.shot]]
+value = "pill"
+shot = "SceneDockClose--switcher-pill"
+
+[[card.shot]]
+value = "tabs"
+shot = "SceneDockClose--switcher-tabs"
+
 [[card]]
 part = "The widget"
 title = "Place"
 setting = "media.widget.place"
+
+[[card.shot]]
+value = "float"
+shot = "SceneWidgets--media-bottom-right"
+caption = "A card floating on the desktop, at its corner."
+
+[[card.shot]]
+value = "dock"
+shot = "SceneDockClose--media"
+caption = "Docked at the screen edge with the other widgets."
 
 [[card]]
 part = "The widget"
 title = "Corner"
 setting = "media.widget.position"
 
+[[card.shot]]
+value = "top-left"
+shot = "SceneWidgets--media-top-left"
+
+[[card.shot]]
+value = "top-right"
+shot = "SceneWidgets--media-top-right"
+
+[[card.shot]]
+value = "center"
+shot = "SceneWidgets--media-center"
+
+[[card.shot]]
+value = "bottom-left"
+shot = "SceneWidgets--media-bottom-left"
+
+[[card.shot]]
+value = "bottom-right"
+shot = "SceneWidgets--media-bottom-right"
+
 [[card]]
 part = "The widget"
 title = "Docked shape"
 setting = "media.widget.dock"
 
-[[card]]
-part = "The widget"
-title = "Book seek bar"
-setting = "media.widget.spoken_bar"
+[[card.shot]]
+value = "panel"
+shot = "SceneDockClose--media"
+caption = "The dock runs the full height of the screen."
+
+[[card.shot]]
+value = "card"
+shot = "SceneDockClose--media-card"
+caption = "The dock is only as tall as the widget."
 
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]
