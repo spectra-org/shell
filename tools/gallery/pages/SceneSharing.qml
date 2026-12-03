@@ -13,8 +13,11 @@ SceneDesk {
     id: desk
 
     readonly property var galleryState: FakeModes.sharing({}, {})
+    // Passwords open (off for the close-ups, where its edge would stand cut).
+    property bool passwords: true
 
     SceneWindow {
+        visible: desk.passwords
         x: desk.areaX
         y: desk.areaY
         width: desk.areaW

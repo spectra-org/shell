@@ -71,7 +71,7 @@ caption = "A card floating on the desktop, at its corner."
 [[card.shot]]
 value = "dock"
 shot = "SceneDockClose--media"
-caption = "Docked at the screen edge with the other widgets."
+caption = "Docked in the widget dock at the screen edge."
 
 [[card]]
 part = "The widget"

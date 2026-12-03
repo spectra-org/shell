@@ -5,8 +5,9 @@ import "../shell/modules/bar"
 // Close-ups of the bar on the hero desk (the docs site, 147): one per value
 // of the tray's tint and look, the workspaces' look and special place, the
 // volume look and when the privacy chips show; the part of the bar the
-// setting changes with the desktop beside it, 16:9, grabbed 1280 px wide
-// (SceneCase crop), so the change fills a good part of the picture. The
+// setting changes with the desktop beside it, 16:9 (SceneCase crop), tight
+// round the bar's group, so the change fills a good part of the picture; no
+// window, so nothing is cut at a crop's edge. The
 // tray's looks with two groups (the chat apps, unnamed so the "tray" entry
 // shows them, and the rest), where they differ.
 Page {
@@ -15,22 +16,24 @@ Page {
     readonly property var upper: ({
             x: 0,
             y: 0,
-            w: 640,
-            h: 360
+            w: 576,
+            h: 324
         })
     readonly property var trayArea: ({
             x: 0,
-            y: 560,
-            w: 640,
-            h: 360
+            y: 612,
+            w: 544,
+            h: 306
         })
     readonly property var lower: ({
             x: 0,
-            y: 720,
-            w: 640,
-            h: 360
+            y: 830,
+            w: 448,
+            h: 252
         })
     readonly property var entries: ["workspaces", "spacer", "tray", "weather", "clock", "audio", "modes"]
+    // The lower close-ups without the tray: it would stand cut at their top.
+    readonly property var lowerEntries: ["workspaces", "spacer", "weather", "clock", "audio", "modes"]
     readonly property var idle: ({
             micApps: [],
             micBlocked: false,
@@ -92,9 +95,11 @@ Page {
         return {
             label: "audio " + v,
             crop: lower,
-            bar: part("audio", {
+            bar: Object.assign({
+                entries: page.lowerEntries
+            }, part("audio", {
                 look: v
-            })
+            }))
         };
     }
     function privacy(v, fake) {
@@ -103,7 +108,7 @@ Page {
             crop: lower,
             fake: Object.assign({}, idle, fake),
             bar: {
-                entries: ["workspaces", "spacer", "tray", "privacy", "clock", "audio", "modes"],
+                entries: ["workspaces", "spacer", "privacy", "clock", "audio", "modes"],
                 privacy: {
                     show: v
                 }
@@ -128,7 +133,7 @@ Page {
                 label: modelData.label
                 crop: modelData.crop
 
-                SceneDesktop {
+                SceneDesk {
                     bar: Object.assign({
                         entries: page.entries
                     }, c.modelData.bar)

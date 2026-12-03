@@ -9,4 +9,4 @@ icon = "monitoring"
 
 [[card.shot]]
 shot = "SceneGameClose--stats"
-caption = "The game and its session, the frame rate with the worst frame times of the last two minutes, the GPU, then CPU and RAM."
+caption = "The game and its session, the frame rate with the worst frame times of the last two minutes, then the GPU (CPU and RAM follow below)."

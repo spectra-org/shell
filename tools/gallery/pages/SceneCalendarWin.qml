@@ -7,13 +7,15 @@ import "../shell/modules/calendar"
 // week_start). Nothing is selected, so the sidebar shows. The calendar
 // reads its config and view from singletons, so each value is a page of
 // its own (SceneCalendar<Value>). Gallery only.
-//   view, sidebar, info
+//   view, sidebar, info, winW, winH
 SceneDesk {
     id: desk
 
     property string view: "week"
     property bool sidebar: true
     property var info: ({})
+    property int winW: 1536
+    property int winH: 864
 
     dock: false
 
@@ -35,8 +37,8 @@ SceneDesk {
     Component.onDestruction: CalendarLink.info = Fake.calendarInfo
 
     SceneWindow {
-        width: 1536
-        height: 864
+        width: desk.winW
+        height: desk.winH
         x: desk.areaX + (desk.areaW - width) / 2
         y: desk.areaY + (desk.areaH - height) / 2
         active: true
@@ -44,8 +46,8 @@ SceneDesk {
 
         CalendarWindowPage {
             margin: 0
-            winW: 1536
-            winH: 864
+            winW: desk.winW
+            winH: desk.winH
             view: desk.view
             sidebar: desk.sidebar
         }

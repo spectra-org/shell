@@ -7,15 +7,15 @@ import "../shell/designs/minimal/notifications"
 // After a screenshot, close up (the docs site, 147): the notification the
 // daemon sends with the default `after` (copied to the clipboard; Edit and
 // Save, the shot as its picture) at the top right of the main monitor, as
-// SceneNotifications puts popups. 16:9, grabbed 1920 px wide (SceneCase crop).
+// SceneNotifications puts popups. 16:9 (SceneCase crop), right of the window.
 Page {
     SceneCase {
         label: "screenshot"
         crop: ({
-                x: 960,
+                x: 1440,
                 y: 0,
-                w: 960,
-                h: 540
+                w: 480,
+                h: 270
             })
 
         SceneDesk {

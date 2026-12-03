@@ -7,21 +7,22 @@ import "../shell/designs/minimal"
 // per value of their docked settings (the others at their defaults): the
 // looks, the weather's hours, the player switcher (with a second player,
 // Firefox, so it shows) and the docked shape ("card": the widget alone,
-// only as tall as itself). 16:9, grabbed 1920 px wide (SceneCase crop).
+// only as tall as itself). No window and only these two in the dock, so no
+// element is cut at a crop's edge. 16:9 (SceneCase crop).
 Page {
     id: page
 
     readonly property var upper: ({
-            x: 960,
+            x: 1216,
             y: 0,
-            w: 960,
-            h: 540
+            w: 704,
+            h: 396
         })
     readonly property var lower: ({
-            x: 960,
-            y: 540,
-            w: 960,
-            h: 540
+            x: 1120,
+            y: 630,
+            w: 800,
+            h: 450
         })
 
     function weather(label, props) {
@@ -111,7 +112,7 @@ Page {
                 label: modelData.label
                 crop: modelData.crop
 
-                SceneDesktop {
+                SceneDesk {
                     id: desk
                     sections: c.modelData.sections ?? [
                         {
@@ -127,13 +128,6 @@ Page {
                             top: true,
                             size: 360,
                             props: c.modelData.weather ?? {}
-                        },
-                        {
-                            group: "calendar",
-                            look: "panel",
-                            top: true,
-                            size: "m",
-                            height: 310
                         }
                     ]
                     mediaPlayers: c.modelData.media?.switcher ? [desk.player, firefox] : [desk.player]

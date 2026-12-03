@@ -4,8 +4,8 @@ import "../shell/designs/minimal"
 // A tray item's menu open beside the bar on the hero desk, close up (the
 // docs site, 147): one per [bar.tray] menu_icons value, the same fake menu
 // (TrayMenu's shapes in saturated app colours, away from the scheme's, so
-// the tint shows), 16:9, grabbed 1280 px wide (SceneCase crop). No
-// SystemTray, no real menu.
+// the tint shows), 16:9, grabbed 1280 px wide (SceneCase crop): the whole tray
+// and the menu, no window cut at the edge. No SystemTray, no real menu.
 Page {
     id: page
 
@@ -54,12 +54,12 @@ Page {
                 label: "menu " + modelData
                 crop: ({
                         x: 0,
-                        y: 520,
+                        y: 560,
                         w: 640,
                         h: 360
                     })
 
-                SceneDesktop {
+                SceneDesk {
                     id: desk
                     bar: ({
                             entries: ["workspaces", "spacer", "tray", "weather", "clock", "audio", "modes"]
