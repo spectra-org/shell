@@ -54,4 +54,5 @@ Status: accepted (2026-12-03, you: "your choices are good (FM1)"); phase 1 built
 - `docs/running.md`: a files entry (the CLI, the portal setup, its checks).
 
 **Flaws:** a second file manager beside yazi to maintain, chasing yazi's keymap between versions; no Lua means no yazi plugins; a GUI loses yazi's density (32 px rows); the picker is not modal to the asking app (Quickshell); a pick shows no thumbnails yet, which GTK's dialog has; the portal needs a NixOS option (portals.conf is system-wide on NixOS) besides the home module; the service forgets the window's tabs when it stops after 30 s idle.
+**Round 2 (155, proposed):** the look and sizes (FR4 one panel), places and devices (PL3, a Places folder), network locations through GVfs; it answers this list's mounts, remote file systems and compact rows.
 **Open:** read your yazi config or not (phase 2 `read`); the default folder handler (`xdg-mime default spectra-files.desktop inode/directory`, off); drag and drop into Files; mounts and removable drives (udisks2); remote file systems (SFTP behind a `Provider` port); a compact row option or FM2 for density; thumbnails in the shared freedesktop cache.

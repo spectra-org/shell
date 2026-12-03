@@ -173,6 +173,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 152 | [Releases from tags: a pushed tag becomes a GitHub Release](152-releases-from-tags.md) | accepted (built; runs only on GitHub) |
 | 153 | [Files: a file manager app that works like yazi](153-files-app.md) | accepted (FM1; phase 1 built in the files repo, unpublished: the window, the FileChooser portal) |
 | 154 | [Docks and the bar launcher reach the screen edge](154-edge-gaps.md) | done; amends 068 (cards), 051 (LP4) |
+| 155 | [Files round 2: the look and sizes, places and devices, network](155-files-round-2.md) | proposed (mockup FilesApp2: FR4, PL3, GVfs recommended) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

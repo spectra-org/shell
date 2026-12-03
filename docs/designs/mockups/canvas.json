@@ -745,6 +745,14 @@
       "h": 6000,
       "page": "filesapp",
       "title": "Files app (153): FM1 cards (recommended), FM2 terminal-close, FM3 rail + tab strip, FM4 floating panel; states: visual selection, tasks, rename, help, image preview, which, confirm, search; the status line"
+    },
+    "FilesApp2.dc.html": {
+      "x": 1600,
+      "y": 0,
+      "w": 1690,
+      "h": 16900,
+      "page": "filesapp",
+      "title": "Files round 2 (155): phase 1 now and what is off; looks FR1 tuned cards, FR2 dense, FR3 airy, FR4 one panel (recommended), each with help, FR4 and FR2 at 1600 x 900; places PL1 column, PL2 devices popup, PL3 Places folder (recommended) with LUKS; network NW1 connect (ssh config hosts, password, host key), NW2 remote folder and lost connection"
     }
   },
   "createdOnFiles": {
@@ -918,7 +926,8 @@
     "AppIcons2.dc.html",
     "DocsSite.dc.html",
     "DocsRound7.dc.html",
-    "FilesApp.dc.html"
+    "FilesApp.dc.html",
+    "FilesApp2.dc.html"
   ],
   "pages": [
     {
