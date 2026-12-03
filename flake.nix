@@ -94,7 +94,7 @@
             };
         };
         files = {
-            url = "git+https://github.com/spectra-org/files?ref=refs/tags/v0.1.0";
+            url = "git+https://github.com/spectra-org/files?ref=refs/tags/v0.1.1";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
