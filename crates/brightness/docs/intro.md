@@ -2,6 +2,7 @@
 title = "Brightness"
 icon = "brightness_6"
 sections = ["brightness"]
+nix = ["programs.spectra.brightness", "programs.spectra.users"]
 order = 150
 group = "Screens and devices"
 +++

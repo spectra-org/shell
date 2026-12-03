@@ -2,6 +2,7 @@
 title = "Screen sharing"
 icon = "screen_share"
 sections = ["sharing"]
+nix = ["programs.spectra.sharePicker"]
 order = 110
 group = "Modes: games, sharing, away"
 +++

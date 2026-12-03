@@ -10,6 +10,48 @@
     fragmentsIn = root:
         lib.mapAttrs' (n: _: lib.nameValuePair n (root + "/${n}/docs"))
         (lib.filterAttrs (n: t: t == "directory" && builtins.pathExists (root + "/${n}/docs/intro.md")) (builtins.readDir root));
+    # Every `programs.spectra.*` option of the NixOS and home-manager modules
+    # but the generated `settings` (the schemas document those). The apps'
+    # modules come from the inputs, so --override-input reaches them.
+    nixOptions = pkgs: let
+        nixos =
+            (inputs.nixpkgs.lib.nixosSystem {
+                inherit (pkgs.stdenv.hostPlatform) system;
+                modules = [
+                    ../modules/nixos/recording.nix
+                    ../modules/nixos/brightness.nix
+                    ../modules/nixos/steam.nix
+                    "${inputs.vault}/nix/nixos"
+                    "${inputs.theming}/nix/nixos"
+                ];
+            }).options;
+        home =
+            (lib.evalModules {
+                modules =
+                    [
+                        (import ../stubs.nix {inherit lib;}).hm
+                        ../modules/home/shell
+                        "${inputs.vault}/browser/nix/home"
+                        {_module.args.pkgs = pkgs;}
+                    ]
+                    ++ map (a: "${inputs.${a}}/nix/home") ["music" "calendar" "home" "vault" "theming"];
+            }).options;
+        text = v:
+            if v == null
+            then null
+            else if builtins.isAttrs v && v ? text
+            then v.text
+            else builtins.toJSON v;
+        list = module: opts:
+            map (o: {
+                inherit module;
+                inherit (o) name description type;
+                default = text (o.default or null);
+                example = text (o.example or null);
+            }) (lib.filter (o: o.visible && !o.internal && !(lib.hasInfix ".settings" o.name))
+                (lib.optionAttrSetToDocList opts.programs.spectra));
+    in
+        list "nixos" nixos ++ list "home-manager" home;
 in {
     flake.lib.docs = {
         fragments = fragmentsIn ../../crates;
@@ -51,6 +93,7 @@ in {
                 chmod u+w $out
                 cp ${../../docs/examples/home.nix} $out/home.nix
             '';
+            nix-options = pkgs.writeText "nix-options.json" (builtins.toJSON (nixOptions pkgs));
         };
     };
 }

@@ -19266,8 +19266,10 @@ null or one of “float”, “tile”, “rules”
 
 ## programs\.spectra\.brightness\.enable
 
-Whether to enable i2c for external monitors, so ` spectra brightness ` and the
-brightness keys reach them through ddcutil (for ` users `)\.
+Whether to enable i2c access for external monitors, so ` spectra brightness ` and the
+brightness keys can dim them too (DDC/CI through ddcutil)\. Turns on
+` hardware.i2c ` and adds the users in ` programs.spectra.users ` to its
+group\.
 
 
 
@@ -19300,7 +19302,10 @@ true
 
 
 Whether to enable gpu-screen-recorder’s capability wrapper, so recording and game
-clips start without a password prompt\.
+clips start without asking for your password\. Without it the
+recorder asks polkit (pkexec) for the right to capture the screen
+every time a recording or the clip buffer starts\. Sets
+` programs.gpu-screen-recorder.enable `\.
 
 
 
@@ -19332,11 +19337,13 @@ true
 
 
 
-Whether to enable MangoHud in Steam’s runtime with Spectra’s MangoHud\.conf, for the game
-overlay’s FPS in Proton and Vulkan games\. Sets
-` programs.steam.package ` with mkDefault: if you set it yourself, add
-` extraPkgs = p: [ p.mangohud ] ` and the ` extraProfile ` line from 092
-there instead\.
+Whether to enable MangoHud in Steam’s runtime, so the game overlay shows the frame rate
+of Steam games (Proton and native Vulkan)\. MangoHud draws nothing:
+Spectra’s MangoHud\.conf only logs, and the overlay reads the log\. Sets
+` programs.steam.package ` with mkDefault; if you set it yourself, add
+` extraPkgs = p: [ p.mangohud ] ` and
+` extraProfile = "export MANGOHUD=1 MANGOHUD_CONFIGFILE=$HOME/.config/spectra/MangoHud.conf" `
+to yours\.
 
 
 

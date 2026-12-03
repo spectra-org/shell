@@ -9,8 +9,10 @@ in {
     imports = [((import ../../sources.nix).kit + "/nix/modules/nixos/common.nix")];
 
     options.programs.spectra.brightness.enable = lib.mkEnableOption ''
-        i2c for external monitors, so `spectra brightness` and the
-        brightness keys reach them through ddcutil (for `users`)'';
+        i2c access for external monitors, so `spectra brightness` and the
+        brightness keys can dim them too (DDC/CI through ddcutil). Turns on
+        `hardware.i2c` and adds the users in `programs.spectra.users` to its
+        group'';
 
     config = lib.mkIf top.brightness.enable {
         hardware.i2c.enable = true;

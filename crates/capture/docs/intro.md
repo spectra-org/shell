@@ -2,6 +2,7 @@
 title = "Screenshots and recording"
 icon = "screenshot_region"
 sections = ["screenshot", "record"]
+nix = ["programs.spectra.recording"]
 order = 170
 group = "Screens and devices"
 +++

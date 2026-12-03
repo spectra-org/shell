@@ -2,6 +2,7 @@
 title = "System stats"
 icon = "monitoring"
 sections = ["stats"]
+nix = ["programs.spectra.steam.mangohud", "programs.spectra.gaming.mangohudConfig"]
 order = 130
 group = "Modes: games, sharing, away"
 +++

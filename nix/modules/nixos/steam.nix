@@ -6,11 +6,13 @@
     ...
 }: {
     options.programs.spectra.steam.mangohud.enable = lib.mkEnableOption ''
-        MangoHud in Steam's runtime with Spectra's MangoHud.conf, for the game
-        overlay's FPS in Proton and Vulkan games. Sets
-        `programs.steam.package` with mkDefault: if you set it yourself, add
-        `extraPkgs = p: [ p.mangohud ]` and the `extraProfile` line from 092
-        there instead'';
+        MangoHud in Steam's runtime, so the game overlay shows the frame rate
+        of Steam games (Proton and native Vulkan). MangoHud draws nothing:
+        Spectra's MangoHud.conf only logs, and the overlay reads the log. Sets
+        `programs.steam.package` with mkDefault; if you set it yourself, add
+        `extraPkgs = p: [ p.mangohud ]` and
+        `extraProfile = "export MANGOHUD=1 MANGOHUD_CONFIGFILE=$HOME/.config/spectra/MangoHud.conf"`
+        to yours'';
 
     config = lib.mkIf config.programs.spectra.steam.mangohud.enable {
         programs.steam.package = lib.mkDefault (pkgs.steam.override {

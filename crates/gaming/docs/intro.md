@@ -2,6 +2,7 @@
 title = "Gaming"
 icon = "sports_esports"
 sections = ["gaming"]
+nix = ["programs.spectra.gaming.packages", "programs.spectra.gaming.vulkanPackages", "programs.spectra.recording"]
 order = 120
 group = "Modes: games, sharing, away"
 +++
