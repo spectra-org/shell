@@ -2,27 +2,17 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/sharing"
-import "../shell/modules/calendar"
-import "../shell/modules/sharing/frame.js" as F
+import "../shell/modules/sharing"
 
-// Sharing mode, this whole monitor shared: the indicator in `shareLook`
-// (default: the chip in the bar's modes entry), the frame round the usable area, the calendar busy, the music
-// titles hidden, no popups, and Passwords with its private details out.
-// `frame` false: no red frame ([sharing.indicator] frame).
+// Sharing mode, this whole monitor shared (the mode switch's picture), with
+// Passwords open. The page sets the state only (FakeModes.sharing); the
+// indicator, the frame, the busy calendar, the hidden titles and Passwords'
+// private details out are the modules' and the services' own rules.
+// SceneShare and SceneShareClose build it in their own states.
 SceneDesk {
     id: desk
 
-    property bool frame: true
-
-    modes: ["sharing"]
-    music: ({
-            hidden: true
-        })
-
-    Component.onCompleted: CalendarLink.info = Object.assign({}, Fake.calendarInfo, {
-        private: "busy"
-    })
-    Component.onDestruction: CalendarLink.info = Fake.calendarInfo
+    readonly property var galleryState: FakeModes.sharing({}, {})
 
     SceneWindow {
         x: desk.areaX
@@ -36,24 +26,14 @@ SceneDesk {
             winW: desk.areaW
             winH: desk.areaH
             selected: "personal:gh"
-            sharing: true
         }
     }
 
     overlay: [
+        // Hyprland's monitor as the frame wants it (no Hyprland here).
         SharingFrames {
             anchors.fill: parent
-            frames: F.frames({
-                frame: desk.frame,
-                frame_monitors: "shared"
-            }, {
-                monitors: ["DP-1"],
-                window: false,
-                full: ["DP-1"],
-                regions: [],
-                workspaces: [],
-                windows: []
-            }, {
+            frames: Sharing.framesIn({
                 name: "DP-1",
                 id: 0,
                 x: 0,
@@ -67,7 +47,7 @@ SceneDesk {
         },
         // The tab look: joined to the top edge near the right.
         SharingTabContent {
-            visible: desk.shareLook === "tab"
+            visible: Sharing.lookOn("DP-1") === "tab"
             x: desk.width - width - Look.space.xxl
             label: "Sharing this screen"
             pulse: false

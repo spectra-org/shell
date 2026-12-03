@@ -21,6 +21,11 @@ import "pages"
 //   GALLERY_PAGES: comma-separated page names (default: all)
 //   GALLERY_CELLS: 1 also writes each labelled cell (Cells) of a page
 //                  as <page>-<style>--<label slug>.png
+// A page sets state, never behaviour: `galleryState` is laid over the fake
+// daemon state (modes, sharing, stats, config) before the page is built, and
+// the apps' services answer from it (FakeServices); `galleryStates`
+// ({label: state}) builds the page once per label (Cells.variant names its
+// cell). A render with sharing on fails if it draws a private fake text.
 ShellRoot {
     id: root
 
@@ -34,6 +39,12 @@ ShellRoot {
         return want.length > 0 ? want : allPages;
     }
     property int index: -1
+    // The page's states: labels, {label: state}, the one built now (-1: not
+    // read yet) and the state laid over Fake.state.
+    property var variants: []
+    property var states: ({})
+    property int variant: -1
+    property var extra: ({})
 
     // The look (Look.style), the weather and the lock config come from the
     // daemon state. There is no daemon here: Daemon drops its state (and
@@ -70,23 +81,21 @@ ShellRoot {
             style: root.style,
             font: loader.item?.galleryFont ?? root.font
         }, root.themeOverride ?? {});
-        if (Daemon.state?.look?.style !== root.style) {
-            Daemon.state = Fake.state(root.style, root.font);
+        const key = root.style + "|" + JSON.stringify(root.extra);
+        if (Daemon.state?._gallery !== key) {
+            Daemon.state = Object.assign(Fake.state(root.style, root.font), root.extra, {
+                _gallery: key
+            });
             Weather.forecast = {
                 hourly: Fake.weatherHourly,
                 daily: Fake.weatherDaily
             };
         }
         // The calendar service (090): CalendarLink drops its state on every
-        // failed connect too.
-        if (CalendarLink.info === null) {
-            CalendarLink.info = Fake.calendarInfo;
-            CalendarLink.reply = {
-                from: "2026-10-26",
-                to: "2026-12-07",
-                hidden: false,
-                events: Fake.calendarEvents
-            };
+        // failed connect too; it answers for the mode (FakeServices).
+        if (CalendarLink.info === null || (CalendarLink.info.private ?? "none") !== FakeServices.calendarPrivate) {
+            CalendarLink.info = FakeServices.calendarInfo();
+            CalendarLink.reply = FakeServices.calendarReply();
         }
     }
 
@@ -110,14 +119,50 @@ ShellRoot {
             Qt.quit();
             return;
         }
+        variants = [];
+        states = {};
+        variant = -1;
+        extra = {};
+        Cells.variant = "";
         Cells.clear();
         loader.source = "pages/" + pages[index] + ".qml";
+    }
+
+    // Builds the page again in its state number `i`.
+    function build(i: int) {
+        // The old page goes first (its deferred calls with it), then the
+        // state, then the new page.
+        loader.source = "";
+        variant = i;
+        extra = states[variants[i]];
+        Cells.variant = variants[i];
+        Cells.clear();
+        fakeState();
+        reload.restart();
+    }
+    Timer {
+        id: first
+        interval: 300
+        onTriggered: root.build(0)
+    }
+    Timer {
+        id: reload
+        interval: 100
+        onTriggered: loader.source = "pages/" + root.pages[root.index] + ".qml"
+    }
+
+    // After a page's grabs: its next state, else the next page.
+    function done() {
+        if (variant + 1 < variants.length)
+            build(variant + 1);
+        else
+            next();
     }
 
     // One cell after another (grabToImage is asynchronous), then the next page.
     function grabCells(name: string, left: var) {
         if (left.length === 0) {
-            next();
+            done();
             return;
         }
         const c = left[0];
@@ -144,6 +189,20 @@ ShellRoot {
         Loader {
             id: loader
             onLoaded: {
+                if (root.variant < 0) {
+                    const many = item.galleryStates ?? null;
+                    const one = item.galleryState ?? null;
+                    if (many !== null || one !== null) {
+                        root.states = many ?? {
+                            "": one
+                        };
+                        root.variants = Object.keys(root.states);
+                        // Built once more in its state, once its own deferred calls ran.
+                        first.restart();
+                        return;
+                    }
+                    root.variant = 0;
+                }
                 root.fakeState();
                 grab.restart();
             }
@@ -162,6 +221,11 @@ ShellRoot {
             onTriggered: {
                 const name = root.pages[root.index];
                 const path = root.out + "/" + name + "-" + root.style + ".png";
+                if (FakeServices.sharing) {
+                    const leaks = FakeServices.leaks(loader.item);
+                    if (leaks.length > 0)
+                        console.warn("GALLERY FAIL " + name + (Cells.variant ? " (" + Cells.variant + ")" : "") + " shows private text while sharing: " + leaks.join(", "));
+                }
                 loader.item.grabToImage(r => {
                     r.saveToFile(path);
                     console.log("GALLERY WROTE " + path);

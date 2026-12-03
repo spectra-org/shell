@@ -9,6 +9,9 @@ import QtQuick
 // cell, never a pixel crop. A cell's picture is its body, without the label.
 QtObject {
     property var items: []
+    // The page's state being built (galleryStates, shell.qml): a page's one
+    // case takes it as its label.
+    property string variant: ""
 
     function add(label: string, body: Item) {
         items = items.concat([

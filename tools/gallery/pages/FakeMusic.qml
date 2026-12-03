@@ -406,7 +406,8 @@ Singleton {
 
     function info(opts) {
         const o = opts ?? {};
-        const hidden = o.hidden === true;
+        // The service hides titles while sharing (FakeServices); a page may ask for it.
+        const hidden = o.hidden ?? FakeServices.musicHidden;
         // Hidden: only id, duration and starred; text "", ids and numbers null.
         const spoken = o.spoken === "bare" ? FakeSpoken.bareTrack : o.spoken === "book" ? FakeSpoken.bookTrack : o.spoken === "episode" ? FakeSpoken.episodeTrack : null;
         const t = spoken !== null ? spoken : hidden ? Object.assign({}, glassTracks[1], {

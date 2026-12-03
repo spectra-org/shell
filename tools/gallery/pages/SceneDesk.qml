@@ -4,6 +4,9 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
 import "../shell/modules/calendar"
+import "../shell/modules/music"
+import "../shell/modules/sharing"
+import "../shell/modules/stats"
 
 // A whole 1920 x 1080 desktop for the scene pages (the docs site's
 // overview): the wallpaper, the windows (children, in the layer below the
@@ -12,19 +15,19 @@ import "../shell/modules/calendar"
 // (launcher, popups, the share frame). The work area is what the bar and
 // the dock leave, inside Hyprland's outer gap. `bar` is merged over the
 // bar's config (position "right" puts the dock on the left). Gallery only.
-//   dock, modes, shareLook, music (FakeMusic.use opts), bar, trayItems,
-//   privacyFake, volume, muted, workspaceSpecial (an open special
-//   workspace's name), workspaceMarks and workspaceMark (shared
-//   workspaces, BarContent), sections (the dock's; a section's `props`
-//   set its widget's properties, e.g. {look: "cover"}), mediaPlayers
-//   panelWidth (the game's stats panel on the right edge: the dock moves
-//   beside it), areaX, areaY, areaW, areaH (read): the work area
+// Modes come from the daemon state (the page's galleryState, shell.qml) as
+// live: the bar's modes and share indicator, the shared workspaces, game
+// mode's side panel (Stats) with the dock gone or beside it, the music and
+// calendar as their services answer (FakeServices).
+//   dock (false: no widget dock), music (FakeMusic.use opts), bar,
+//   trayItems, privacyFake, volume, muted, workspaceSpecial (an open
+//   special workspace's name), sections (the dock's; a section's `props`
+//   set its widget's properties, e.g. {look: "cover"}), mediaPlayers,
+//   areaX, areaY, areaW, areaH (read): the work area
 Item {
     id: desk
 
     property bool dock: true
-    property var modes: []
-    property string shareLook: "chip"
     property var music: ({})
     property var bar: ({})
     property var trayItems: null
@@ -32,9 +35,6 @@ Item {
     property real volume: 0.54
     property bool muted: false
     property string workspaceSpecial: ""
-    property var workspaceMarks: null
-    property string workspaceMark: ""
-    property real panelWidth: 0
     // Media first, so it is kept at 1080; the calendar fills between.
     property var sections: [
         {
@@ -68,9 +68,14 @@ Item {
         entries: ["workspaces", "spacer", "weather", "clock", "audio", "modes"]
     }, desk.bar)
     readonly property bool barRight: barCfg.position === "right"
+    readonly property string dockEdge: barRight ? "left" : "right"
+    // Game mode's side panel on this monitor, the dock gone for it or beside it.
+    readonly property bool gamePanel: Stats.panelOn("DP-1", dockEdge)
+    readonly property bool dockShown: dock && !Stats.dockReplaced("DP-1", dockEdge)
+    readonly property real panelWidth: gamePanel ? Look.statsWidth : 0
     readonly property int gapsOut: 10
     readonly property real barReserve: Look.barWidth + 2 * Look.barMargin
-    readonly property real dockReserve: dock ? dockBody.zoneWidth : 0
+    readonly property real dockReserve: dockShown ? dockBody.zoneWidth : 0
     readonly property real areaX: (barRight ? dockReserve : barReserve) + gapsOut
     readonly property real areaY: gapsOut
     readonly property real areaW: width - barReserve - dockReserve - panelWidth - 2 * gapsOut
@@ -87,7 +92,7 @@ Item {
         identity: "Spectra"
         dbusName: "org.mpris.MediaPlayer2.spectra"
         // While hidden, the service publishes MPRIS without track text or cover.
-        readonly property bool hidden: desk.music.hidden === true
+        readonly property bool hidden: Music.hidden
         trackTitle: hidden ? "" : "Lanterns in the Shallows"
         trackArtist: hidden ? "" : "Low Tide Choir"
         trackAlbum: hidden ? "" : "Glass Harbour"
@@ -128,10 +133,12 @@ Item {
         ]
         workspaceSlots: Fake.workspaceSlots
         workspaceSpecial: desk.workspaceSpecial
-        workspaceMarks: desk.workspaceMarks
-        workspaceMark: desk.workspaceMark
-        modes: desk.modes
-        shareLook: desk.shareLook
+        // Hyprland's workspaces as the fake slots, all on this monitor.
+        workspaceMarks: Sharing.marksIn("DP-1", Fake.workspaceSlots.map(w => ({
+                    id: w.id,
+                    name: String(w.id),
+                    monitor: "DP-1"
+                })))
     }
 
     // Corners "all": the screen corners away from the bar (under the dock
@@ -150,7 +157,7 @@ Item {
 
     WidgetDockBody {
         id: dockBody
-        visible: desk.dock
+        visible: desk.dockShown
         x: desk.barRight ? 0 : parent.width - width - desk.panelWidth
         width: implicitWidth
         height: parent.height
@@ -160,6 +167,21 @@ Item {
         screenName: "DP-1"
         mediaPlayer: own
         mediaPlayers: desk.mediaPlayers
+    }
+
+    // The game overlay's side panel (StatsPanel: the drawer open), fake stats.
+    SideDrawer {
+        visible: desk.gamePanel
+        x: desk.width - width
+        width: implicitWidth
+        height: desk.height
+        fullWidth: Look.statsWidth
+        Component.onCompleted: _progress = 1
+
+        FakeGamePanel {
+            anchors.fill: parent
+            color: "transparent"
+        }
     }
 
     Item {

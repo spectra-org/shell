@@ -9,6 +9,7 @@ import "../shell/modules/wallpaper"
 Item {
     id: scene
 
+    readonly property var galleryState: FakeModes.locked()
     width: 1920
     height: 1080
 

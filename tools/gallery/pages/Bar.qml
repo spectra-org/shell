@@ -12,6 +12,8 @@ import "../shell/modules/bar"
 Page {
     id: page
 
+    // The mode shown: game mode.
+    readonly property var galleryState: FakeModes.gaming({})
     readonly property var cases: [
         {
             label: "left, all",

@@ -28,3 +28,5 @@ SceneGame SceneGame.qml
 FakeGamePanel FakeGamePanel.qml
 FakeGameStrip FakeGameStrip.qml
 SceneGamePanel SceneGamePanel.qml
+singleton FakeServices FakeServices.qml
+singleton FakeModes FakeModes.qml

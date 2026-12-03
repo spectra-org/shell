@@ -1,27 +1,24 @@
 import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
-import "../shell/modules/calendar"
+import "../shell/modules/music"
 
-// The DP-2 column (as DockWidgets) while sharing: the calendar is busy,
-// and its "sharing" chip stays out of the dock.
+// The DP-2 column (as DockWidgets) while sharing: the calendar is busy, the
+// music without titles (both as their services answer, FakeServices), and
+// its "sharing" chip stays out of the dock.
 Page {
-    Component.onCompleted: {
-        FakeMusic.use({});
-        CalendarLink.info = Object.assign({}, Fake.calendarInfo, {
-            private: "busy"
-        });
-    }
-    Component.onDestruction: CalendarLink.info = Fake.calendarInfo
+    readonly property var galleryState: FakeModes.sharing({}, {})
+
+    Component.onCompleted: FakeMusic.use({})
 
     FakePlayer {
         id: own
         identity: "Spectra"
         dbusName: "org.mpris.MediaPlayer2.spectra"
-        trackTitle: "Lanterns in the Shallows"
-        trackArtist: "Low Tide Choir"
-        trackAlbum: "Glass Harbour"
-        trackArtUrl: "file://" + FakeMusic.cover(1)
+        trackTitle: Music.hidden ? "" : "Lanterns in the Shallows"
+        trackArtist: Music.hidden ? "" : "Low Tide Choir"
+        trackAlbum: Music.hidden ? "" : "Glass Harbour"
+        trackArtUrl: Music.hidden ? "" : "file://" + FakeMusic.cover(1)
         isPlaying: false
         position: 109
         length: 287

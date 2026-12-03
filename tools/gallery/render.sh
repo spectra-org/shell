@@ -72,7 +72,7 @@ for s in $styles; do
     # Problems: everything that is not the expected effect of the isolation
     # (no Hyprland, D-Bus, UPower, Wayland, PipeWire, daemon; placeholder pictures).
     problems=$(grep -E "GALLERY FAIL|ERROR|WARN|TypeError|ReferenceError" <<<"$log" |
-        grep -vE "HYPRLAND_INSTANCE_SIGNATURE|DBus|wl_display|global_shortcuts|GlobalShortcut|pipewire|Socket error|window masks|Cannot open: file:///nonexistent|Could not start UPower" || true)
+        grep -vE "HYPRLAND_INSTANCE_SIGNATURE|quickshell.hyprland.ipc|DBus|wl_display|global_shortcuts|GlobalShortcut|pipewire|Socket error|window masks|Cannot open: file:///nonexistent|Could not start UPower" || true)
     if [ -n "$problems" ]; then
         echo "$problems" >&2
         status=1

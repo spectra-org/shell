@@ -1045,7 +1045,7 @@ Singleton {
                 },
                 dnd: false
             },
-            modes: ["gaming"],
+            modes: [],
             weather: weatherInfo,
             calendar: calendarInfo,
             lock: {

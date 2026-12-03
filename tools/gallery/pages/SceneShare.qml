@@ -1,27 +1,33 @@
 import QtQuick
 import "../shell/designs/minimal"
 
-// Sharing mode on a whole desktop, one scene per indicator look (the docs
+// Sharing mode on a whole desktop, one state per indicator look (the docs
 // site, 147): the chip, the tab, the bar turning red, nothing (the frame
 // alone); and the chip without the red frame.
+//   (states) chip, tab, bar, none, chip no frame
 Page {
-    Grid {
-        columns: 2
-        spacing: Look.space.xl
+    readonly property var galleryStates: ({
+            "chip": FakeModes.sharing({
+                look: "chip"
+            }, {}),
+            "tab": FakeModes.sharing({
+                look: "tab"
+            }, {}),
+            "bar": FakeModes.sharing({
+                look: "bar"
+            }, {}),
+            "none": FakeModes.sharing({
+                look: "none"
+            }, {}),
+            "chip no frame": FakeModes.sharing({
+                look: "chip",
+                frame: false
+            }, {})
+        })
 
-        Repeater {
-            model: [["chip", true], ["tab", true], ["bar", true], ["none", true], ["chip", false]]
+    SceneCase {
+        label: Cells.variant
 
-            SceneCase {
-                id: c
-                required property var modelData
-                label: modelData[0] + (modelData[1] ? "" : " no frame")
-
-                SceneSharing {
-                    shareLook: c.modelData[0]
-                    frame: c.modelData[1]
-                }
-            }
-        }
+        SceneSharing {}
     }
 }

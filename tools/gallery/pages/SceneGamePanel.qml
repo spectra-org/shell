@@ -2,19 +2,11 @@ import QtQuick
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/music"
 
-// The monitor beside the game in game mode (the scene pages): the bar's
-// gaming chip, the music app floating, the side panel open on the right
-// edge with fake stats (FakeGamePanel), the widget dock gone or beside it.
-// Gallery only.
-//   dockStays: [gaming] dock = "stack"
+// The monitor beside the game in game mode (the scene pages): the music app
+// floating; the bar's gaming chip, the side panel (fake stats) and the
+// dock gone or beside it come from the state (FakeModes.gaming). Gallery only.
 SceneDesk {
     id: desk
-
-    property bool dockStays: false
-
-    modes: ["gaming"]
-    dock: dockStays
-    panelWidth: Look.statsWidth
 
     SceneWindow {
         x: desk.areaX + 60
@@ -32,19 +24,6 @@ SceneDesk {
                     view: "home"
                 }
             ]
-        }
-    }
-
-    overlay: SideDrawer {
-        x: desk.width - width
-        width: implicitWidth
-        height: desk.height
-        fullWidth: Look.statsWidth
-        Component.onCompleted: _progress = 1
-
-        FakeGamePanel {
-            anchors.fill: parent
-            color: "transparent"
         }
     }
 }

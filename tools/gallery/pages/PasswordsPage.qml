@@ -12,7 +12,7 @@ import "../shell/modules/vault"
 // The Passwords* pages set it.
 //   selected: the item id shown ("" none); shown: {field: value} shown;
 //   edit: "" | "item" (edit `selected`) | "new"; generator: the popover open
-//   category, query, workLocked, sharing, history, label (none: no caption);
+//   category, query, workLocked, history, label (none: no caption);
 //   winW, winH: the window size
 Page {
     id: page
@@ -24,7 +24,8 @@ Page {
     property string category: "all"
     property string query: ""
     property bool workLocked: true
-    property bool sharing: false
+    // The vault service's privacy while sharing (FakeServices: the state's mode).
+    readonly property bool sharing: FakeServices.vaultPrivate
     property bool history: false
     property string label: ""
     property int winW: 1600
@@ -51,27 +52,28 @@ Page {
             },
             accounts: [Object.assign({}, acc, {
                     name: "personal",
-                    email: "alice@example.org",
+                    email: sharing ? "" : "alice@example.org",
                     server: "vault.example.org",
                     status: "unlocked",
                     items: 15,
                     synced: Date.now() / 1000 - 120
                 }), Object.assign({}, acc, {
                     name: "work",
-                    email: "alice@contoso.com",
+                    email: sharing ? "" : "alice@contoso.com",
                     server: "bitwarden.eu",
                     status: workLocked ? "locked" : "unlocked",
                     items: workLocked ? 0 : 4,
                     synced: Date.now() / 1000 - 3600
                 })]
         })
+    // A row as vault-service's search::row sends it: no username or host while private.
     function it(id, name, kind, sub, extra) {
-        return Object.assign({
+        const row = Object.assign({
             id: "personal:" + id,
             account: "personal",
             name: name,
             kind: kind,
-            subtitle: sharing ? "" : sub,
+            subtitle: sub,
             host: "",
             has_password: kind === "login",
             has_username: kind === "login",
@@ -86,6 +88,10 @@ Page {
             reused: false,
             revised: "2026-10-12T09:00:00Z"
         }, extra ?? {});
+        return sharing ? Object.assign(row, {
+            subtitle: "",
+            host: ""
+        }) : row;
     }
     readonly property var personal: [it("dc", "Discord", "login", "alice.dev"), it("gh", "GitHub", "login", "alice-dev", {
             host: "github.com",
@@ -221,6 +227,7 @@ Page {
             selected: edit === "new" ? "" : selected,
             detail: edit === "new" ? null : (sharing && d ? Object.assign({}, d, {
                     username: "",
+                    uris: [],
                     links: [],
                     passkeys: [],
                     code: null
