@@ -1,5 +1,5 @@
 # 154 Docks and the bar launcher reach the screen edge
-Status: accepted (built on branch `dock-gap`, your live test open) · Source: you (2026-12-03, on the demo video: "the dock … not being as high as the monitor it's on, it has a weird gap on bottom, this shouldn't happen, same goes for the launcher when it is on top right beside the bar"); the rules inferred
+Status: done (you, 2026-12-03: "the gap thing too", merged) · Source: you (2026-12-03, on the demo video: "the dock … not being as high as the monitor it's on, it has a weird gap on bottom, this shouldn't happen, same goes for the launcher when it is on top right beside the bar"); the rules inferred
 
 **Decision:** a piece joined to a screen edge never stops a fillet or two short of the opposite edge (065's rule, extended):
 - **Dock (068):** a column of cards (`dock = "card"`) is a panel (full height, fillets at both ends) when it holds sections from both a top and a bottom corner (each sits at its corner, as in a panel), or when the cards would end within two fillets (`Look.barFillet`) of the far edge. A short card from one corner stays a card (DK2).
