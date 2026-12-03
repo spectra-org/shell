@@ -1,5 +1,5 @@
 # 051 Launcher: Caelestia look, where it opens
-Status: done · Source: you + inferred
+Status: done (`bar` joins the top edge, 154) · Source: you + inferred
 
 **Decision:** The minimal design's launcher (035, 048 L1) follows Caelestia's (you: "i really like how caelestias launcher is … more or less use their one"), with a choice of look and of where it opens (you: "i want all", picked on the canvas's Launcher page, 2026-11-19).
 

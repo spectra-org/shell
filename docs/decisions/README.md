@@ -69,7 +69,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 048 | [Minimal design: styles, variants, placement](048-minimal-look.md) | done (step 1); steps 2 and 3 open |
 | 049 | [Privacy chips: share, microphone, camera](049-privacy-chips.md) | done (PR1 2026-11-27; round 2 PC2 merged 2026-11-29) |
 | 050 | [Tray: Caelestia-style groups and hover popouts](050-tray-popouts.md) | done |
-| 051 | [Launcher: Caelestia look, where it opens](051-launcher-look.md) | done |
+| 051 | [Launcher: Caelestia look, where it opens](051-launcher-look.md) | done; `bar` at the top edge amended by 154 |
 | 052 | [Bar audio: output indicator and switch](052-bar-audio-output.md) | done |
 | 053 | [Caelestia's shortcuts as a second name](053-caelestia-shortcuts.md) | done; `launcherInterrupt` amended by 140 |
 | 054 | [OSD: rings, no oval pill](054-osd-rings.md) | done; always-mapped window superseded by 148 |
@@ -86,7 +86,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 065 | [Bar popouts join the screen edge instead of a gap](065-popout-edge.md) | done |
 | 066 | [The project is called Spectra](066-name-spectra.md) | done |
 | 067 | [Calendar: CalDAV accounts, desktop widget, lock screen entry](067-calendar.md) | done; service and window superseded by 090, 103 |
-| 068 | [Desktop widgets can dock: part of the frame, by choice](068-docked-widgets.md) | done; dock windows on every screen superseded by 148 |
+| 068 | [Desktop widgets can dock: part of the frame, by choice](068-docked-widgets.md) | done; dock windows on every screen superseded by 148; cards amended by 154 |
 | 069 | [Calendar: add, edit, delete in the shell; the calendars sheet](069-calendar-edit.md) | done |
 | 070 | [Shared calendars carry a share mark](070-shared-calendars.md) | done |
 | 071 | [Async runtime: smol instead of tokio](071-smol-runtime.md) | done |
@@ -171,6 +171,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 150 | [The publish: order, the owner's script, the monorepo after](150-publish.md) | accepted (tooling merged; you run the publish) |
 | 151 | [Demo video: recorded by CI on bigger releases](151-demo-video-on-release.md) | done (workflows untested until a real release); trigger superseded by 152 |
 | 152 | [Releases from tags: a pushed tag becomes a GitHub Release](152-releases-from-tags.md) | accepted (built; runs only on GitHub) |
+| 154 | [Docks and the bar launcher reach the screen edge](154-edge-gaps.md) | accepted (built on `dock-gap`; your live test open); amends 068 (cards), 051 (LP4) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

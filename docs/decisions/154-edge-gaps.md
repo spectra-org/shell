@@ -1,0 +1,13 @@
+# 154 Docks and the bar launcher reach the screen edge
+Status: accepted (built on branch `dock-gap`, your live test open) · Source: you (2026-12-03, on the demo video: "the dock … not being as high as the monitor it's on, it has a weird gap on bottom, this shouldn't happen, same goes for the launcher when it is on top right beside the bar"); the rules inferred
+
+**Decision:** a piece joined to a screen edge never stops a fillet or two short of the opposite edge (065's rule, extended):
+- **Dock (068):** a column of cards (`dock = "card"`) is a panel (full height, fillets at both ends) when it holds sections from both a top and a bottom corner (each sits at its corner, as in a panel), or when the cards would end within two fillets (`Look.barFillet`) of the far edge. A short card from one corner stays a card (DK2).
+- **Launcher at `position = "bar"` (051 LP4):** joined to the screen's top edge like a bar popout near it (065): square where bar, launcher and top edge meet, its outer corner a fillet along the top edge. It used to opt out of 065 and sit `Look.radiusNormal` (17 px) below the top.
+
+**Why (numbers):** the demo docks three cards on the right of a 1920×1080 screen (calendar 300 px and weather from top-right, media from bottom-right). The dock window spans the full 1080 px (anchored top and bottom, `ExclusionMode.Ignore`); the card was as tall as its sections, 1048 px, joined to the top only, so 32 px of wallpaper showed under it, cut by its bottom fillet; media, set to a bottom corner, sat under weather. The window, the zone window, the exclusive zones and 148's unmapping were not involved. The bar launcher's box started at y = 17 (`BarPopoutBody` with `joinEdges: false`, `anchorY: 0` clamps to one fillet). Your own config docks as panels (the default), so it was demo-only for the dock; the launcher gap shows for anyone with `position = "bar"`.
+
+**Flaws:** a card column with top and bottom sections can no longer be drawn as one short card (it never could show the bottom one at its corner); outlined (floating) docks and launcher keep their gap, as 065. The wide wallpaper picker at `bottom` still overlaps a dock on the far edge (it centres beside the bar only; seen in the demo, not changed here).
+**Open:** your live test; whether the picker should keep clear of a dock.
+
+**Built:** `WidgetDockBody.look` (`spans`, `nearlyFull`), `LauncherFrame` (no `joinEdges: false`). Probe `tools/edge-test` (flake check `edge-test`: both dock edges, the nearly full and the short card, the bar launcher at y = 0 beside the bar; 11 of its 20 checks fail on the old QML). Gallery page `DockCards`.

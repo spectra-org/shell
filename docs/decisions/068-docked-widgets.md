@@ -1,5 +1,5 @@
 # 068 Desktop widgets can dock: part of the frame, by choice
-Status: done · Source: you (2026-11-20) + inferred
+Status: done (cards from both corners or nearly full: a panel, 154) · Source: you (2026-11-20) + inferred
 
 **Decision:** A desktop widget (calendar 067, weather 043, media 042) can float on the desktop as today or be **docked**: joined to a screen edge as one shape in the bar's surface colour, with the bar's fillets, reserving its space so tiled windows make room (you: "be an obstruction, part of the rest of the framework like the game overview is, but as a choice"). Mockup: `docs/designs/mockups/DockedWidgets.dc.html`, picks DK1 (default) and DK2 (option).
 
