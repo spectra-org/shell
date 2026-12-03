@@ -737,6 +737,14 @@
       "h": 33300,
       "page": "docsround7",
       "title": "Docs site round 7: reactions R1 to R3 (a story per mode, a page per mode, one desk with a mode switch), app looks A1 to A3 (stepper with footprints, real thumbnails as chips, places by how much of the desk they take), theming T1 to T3 (Configure page, Apps tool badge, both), site palette S1 to S3 (system colours and AccentColor, neutral with one accent, neutral with Catppuccin as a choice), desktop and phone, dark and light"
+    },
+    "FilesApp.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6000,
+      "page": "filesapp",
+      "title": "Files app (153): FM1 cards (recommended), FM2 terminal-close, FM3 rail + tab strip, FM4 floating panel; states: visual selection, tasks, rename, help, image preview, which, confirm, search; the status line"
     }
   },
   "createdOnFiles": {
@@ -909,7 +917,8 @@
     "SharePickerMonitors.dc.html",
     "AppIcons2.dc.html",
     "DocsSite.dc.html",
-    "DocsRound7.dc.html"
+    "DocsRound7.dc.html",
+    "FilesApp.dc.html"
   ],
   "pages": [
     {
@@ -1107,6 +1116,10 @@
     {
       "id": "docsround7",
       "name": "Docs round 7"
+    },
+    {
+      "id": "filesapp",
+      "name": "Files app"
     }
   ],
   "title": "spectra look options"

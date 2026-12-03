@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files app: FM1 to FM4</title>
+<!-- Static HTML: open it in any browser (the small script at the end builds the windows from one data set).
+     153: a file manager app that works like yazi (keys, modes, three columns) in Spectra's look.
+     Made-up files and folders. Catppuccin Macchiato, sizes from Look.qml (space 4/8/12/16/24, controls 32/40/48,
+     icons 16/20/24, radii 12/17/25, type caption 11, label 12, body 13, title 15, headline 17). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400;600&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047) */
+:root{
+  --low:#181926;      /* surfaceContainerLowest */
+  --win:#1e2030;      /* surfaceContainer */
+  --pane:#24273a;     /* surface */
+  --hi:#363a4f;       /* surfaceContainerHigh */
+  --hi2:#494d64;      /* surfaceContainerHighest, outlineVariant */
+  --tx:#cad3f5;       /* onSurface */
+  --tx2:#a5adcb;      /* onSurfaceVariant */
+  --tx3:#6e738d;      /* outline */
+  --pri:#8aadf4; --onpri:#181926; --pric:#424f72; --onpric:#cad3f5;
+  --sec:#b7bdf8; --secc:#414560; --ter:#c6a0f6; --terc:#554b72;
+  --red:#ed8796; --peach:#f5a97f; --yellow:#eed49f; --green:#a6da95; --teal:#8bd5ca; --sky:#91d7e3; --mauve:#c6a0f6; --pink:#f5bde6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pane);font-family:Rubik,sans-serif;color:var(--tx);padding:28px 0 60px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;flex:none}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{width:1440px;margin:0 auto}
+.intro{display:flex;flex-direction:column;gap:8px;padding:0 28px}
+.intro h1{margin:0;font-size:24px;font-weight:500}
+.intro p{margin:0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:1200px}
+.intro b,.vnote b{font-weight:500;color:var(--tx)}
+code{font:400 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 5px}
+.decide{margin:20px 28px 0;border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;background:var(--win)}
+.decide>b{font:500 15px Rubik,sans-serif;color:var(--yellow)}
+.decide>span{font:400 13px/1.6 Rubik,sans-serif;color:var(--tx)}
+.qh{display:flex;align-items:baseline;gap:12px;padding:24px 28px 0;border-top:1px solid var(--hi2);margin-top:28px}
+.qh>b{font:500 20px Rubik,sans-serif;color:var(--yellow)}
+.qh>span{font:400 13px Rubik,sans-serif;color:var(--tx2)}
+.var{display:flex;flex-direction:column;gap:12px;padding:20px 28px 0}
+.lab{margin:0;font:400 13px/1.4 Rubik,sans-serif;color:var(--tx2)}
+.lab b{font-weight:500;color:var(--tx);font-size:15px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:var(--green);color:var(--onpri);font:500 11px Rubik,sans-serif;margin-left:6px;vertical-align:1px}
+.vnote{margin:0;font:400 12px/1.6 Rubik,sans-serif;color:var(--tx2);max-width:1200px}
+.vnote .flaw{color:#ee99a0;font-weight:500}
+.grid2{display:grid;grid-template-columns:680px 680px;gap:24px;padding:20px 28px 0}
+.cell{display:flex;flex-direction:column;gap:8px}
+.cap{margin:0;font:500 13px/1.5 Rubik,sans-serif;color:var(--tx)}
+.cap>i{font-style:normal;color:var(--tx2);font-weight:400;font-size:12px}
+
+/* ---------- the window (an xdg toplevel; Hyprland draws border and rounding) ---------- */
+.app{position:relative;background:var(--win);border-radius:12px;box-shadow:0 0 0 2px var(--hi2),0 16px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;flex:none;font-family:Rubik,sans-serif}
+
+/* FM1 cards (also FM3 and the states) */
+.c-head{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;flex:none}
+.c-path{display:flex;align-items:center;gap:4px;font:500 15px Rubik;min-width:0;white-space:nowrap}
+.c-path .dim{color:var(--tx2);font-weight:400}
+.c-path .ms{font-size:20px;color:var(--pri);margin-right:4px}
+.sp{flex:1}
+.tabs{display:flex;gap:4px}
+.tab{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:500 12px Rubik;color:var(--tx2);background:var(--pane)}
+.tab .n{font:500 11px Rubik;color:var(--tx3)}
+.tab.on{background:var(--pric);color:var(--onpric)}
+.tab.on .n{color:var(--pri)}
+.chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:400 12px Rubik;background:var(--secc);color:var(--tx)}
+.chip .ms{font-size:16px;color:var(--sec)}
+.c-body{flex:1;display:flex;gap:12px;padding:0 16px;min-height:0}
+.col{flex:1 0 0;min-width:0;background:var(--pane);border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:0;overflow:hidden;position:relative}
+.col.p{flex-grow:1}.col.c{flex-grow:4}.col.v{flex-grow:3}
+.row{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:1000px;font:400 13px Rubik;color:var(--tx);white-space:nowrap;position:relative;flex:none}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row .lm{font:400 11px Rubik;color:var(--tx3)}
+.row.dir .nm{font-weight:500}
+.row.cur{background:var(--pric)}
+.row.cur .lm{color:var(--tx2)}
+.row.par{background:var(--hi)}
+.row.sel{background:var(--terc)}
+.row.sel.cur{background:var(--pric);box-shadow:inset 0 0 0 2px var(--ter)}
+.mk{position:absolute;left:-6px;top:8px;width:4px;height:16px;border-radius:2px}
+.mk.sel{background:var(--ter)}.mk.copy{background:var(--green)}.mk.cut{background:var(--red)}
+.row .chk{font-size:16px;color:var(--ter)}
+.c-status{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;flex:none;font:400 12px Rubik;color:var(--tx2);white-space:nowrap}
+.mode{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:1000px;font:500 11px Rubik;letter-spacing:.06em;background:var(--pri);color:var(--onpri)}
+.mode.sel{background:var(--ter)}.mode.uns{background:var(--red)}
+.st-name{color:var(--tx);font-weight:500}
+.perm{font:400 12px 'JetBrains Mono',monospace;letter-spacing:.02em}
+.perm .t{color:var(--pri)}.perm .r{color:var(--yellow)}.perm .w{color:var(--red)}.perm .x{color:var(--green)}.perm .d{color:var(--tx3)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px Rubik}
+.pill .ms{font-size:14px}
+.pill.ter .ms{color:var(--ter)}.pill.grn .ms{color:var(--green)}.pill.red .ms{color:var(--red)}
+
+/* preview pieces */
+.pv-img{flex:1;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f5a97f 0%,#c6a0f6 48%,#424f72 62%,#24273a 100%)}
+.pv-img .sun{position:absolute;left:50%;top:30%;width:22%;aspect-ratio:1;border-radius:50%;background:#eed49f;transform:translateX(-50%)}
+.pv-img .sea{position:absolute;left:0;right:0;top:56%;bottom:0;background:linear-gradient(180deg,#8aadf4,#363a4f)}
+.pv-img .glint{position:absolute;left:44%;right:44%;top:58%;height:3px;background:#eed49f;border-radius:2px;opacity:.8}
+.pv-img .glint.b{left:40%;right:40%;top:62%;opacity:.5}
+.pv-img .glint.c{left:46%;right:46%;top:66%;opacity:.35}
+.pv-img.fit{flex:none;aspect-ratio:3/2}
+.pv-meta{display:flex;flex-direction:column;gap:4px;padding:12px 4px 4px;font:400 12px Rubik;color:var(--tx2)}
+.pv-meta>div{display:flex;gap:8px}.pv-meta b{width:84px;font-weight:400;color:var(--tx3)}
+.pv-text{font:400 12px/20px 'JetBrains Mono',monospace;color:var(--tx);padding:4px 8px;white-space:pre;overflow:hidden}
+.pv-text .h{color:var(--pri);font-weight:600}.pv-text .l{color:var(--tx3)}.pv-text .k{color:var(--mauve)}.pv-text .s{color:var(--green)}
+
+/* overlays */
+.scrimw{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.ov{position:absolute;background:var(--hi);border-radius:17px;box-shadow:0 12px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
+.ov-t{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;font:500 15px Rubik;flex:none}
+.ov-t .ms{color:var(--pri)}
+.ov-f{display:flex;gap:12px;align-items:center;height:40px;padding:0 16px;font:400 11px Rubik;color:var(--tx3);border-top:1px solid var(--hi2);flex:none}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:var(--hi2);color:var(--tx);font:500 11px 'JetBrains Mono',monospace}
+.field{display:flex;align-items:center;gap:8px;height:40px;margin:0 16px 16px;padding:0 12px;border-radius:12px;background:var(--pane);font:400 15px Rubik;color:var(--tx);box-shadow:inset 0 0 0 2px var(--pri)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:-3px;margin:0 1px}
+.vimode{margin-left:auto;font:500 11px Rubik;color:var(--tx3)}
+.task{display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-radius:12px;margin:0 8px}
+.task.cur{background:var(--pric)}
+.task .tl{display:flex;align-items:center;gap:8px;font:400 13px Rubik}
+.task .tl .ms{font-size:20px}
+.task .tl .r{margin-left:auto;font:400 11px Rubik;color:var(--tx2)}
+.bar{height:4px;border-radius:2px;background:var(--hi2);overflow:hidden}.bar>i{display:block;height:100%;background:var(--pri);border-radius:2px}
+.helprow{display:grid;grid-template-columns:92px 1fr 1.1fr;gap:8px;align-items:center;height:28px;padding:0 16px;font:400 12px Rubik;color:var(--tx2)}
+.helprow .k{font:500 12px 'JetBrains Mono',monospace;color:var(--pri)}
+.helprow .c{font:400 11px 'JetBrains Mono',monospace;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.helprow.cur{background:var(--pric);color:var(--tx)}
+.which{position:absolute;left:16px;right:16px;bottom:56px;background:var(--hi);border-radius:17px;padding:12px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.which>div{display:flex;gap:10px;align-items:center;height:24px;font:400 12px Rubik;color:var(--tx2)}
+.which .k{font:500 12px 'JetBrains Mono',monospace;color:var(--pri);min-width:58px}
+.which .k .pre{color:var(--tx3)}
+
+/* FM2 terminal-close */
+.t-app{font-family:'JetBrains Mono',monospace}
+.t-head{display:flex;align-items:center;height:28px;padding:0 12px;font:600 13px 'JetBrains Mono';color:var(--pri);flex:none}
+.t-tabs{display:flex;gap:0;margin-left:auto}
+.t-tab{padding:0 10px;height:20px;line-height:20px;font:400 12px 'JetBrains Mono';color:var(--tx2)}
+.t-tab.on{background:var(--pri);color:var(--onpri);font-weight:600}
+.t-body{flex:1;display:flex;min-height:0;padding:0 0}
+.t-col{flex:1 0 0;min-width:0;padding:0 6px;overflow:hidden;border-right:1px solid var(--hi2)}
+.t-col:last-child{border-right:0}
+.t-col.p{flex-grow:1}.t-col.c{flex-grow:4}.t-col.v{flex-grow:3;padding:0 10px}
+.t-row{display:flex;align-items:center;gap:8px;height:22px;padding:0 6px 0 10px;font:400 13px 'JetBrains Mono';white-space:nowrap;position:relative}
+.t-row .ms{font-size:16px}
+.t-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t-row.dir .nm{color:var(--pri);font-weight:600}
+.t-row .lm{font-size:12px;color:var(--tx3)}
+.t-row.cur{background:var(--pri);color:var(--onpri)}
+.t-row.cur .ms,.t-row.cur .nm,.t-row.cur .lm{color:var(--onpri)!important}
+.t-row.par{background:var(--hi)}
+.t-row .tm{position:absolute;left:0;top:0;bottom:0;width:4px}
+.t-row .tm.sel{background:var(--ter)}.t-row .tm.copy{background:var(--green)}.t-row .tm.cut{background:var(--red)}
+.t-status{display:flex;align-items:center;height:26px;padding:0 8px;gap:0;font:400 12px 'JetBrains Mono';color:var(--tx2);flex:none;white-space:nowrap}
+.t-seg{display:flex;align-items:center;height:20px;padding:0 10px}
+.t-seg.mode{background:var(--pri);color:var(--onpri);font-weight:600;border-radius:10px 0 0 10px}
+.t-seg.sz{background:var(--hi2);color:var(--tx);border-radius:0 10px 10px 0}
+.t-seg.pc{background:var(--hi2);color:var(--tx);border-radius:10px 0 0 10px}
+.t-seg.pos{background:var(--pri);color:var(--onpri);border-radius:0 10px 10px 0;font-weight:600}
+
+/* FM3 rail + tab strip */
+.r-tabs{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 16px;flex:none;background:var(--low)}
+.r-tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:12px 12px 0 0;font:400 12px Rubik;color:var(--tx2)}
+.r-tab.on{background:var(--win);color:var(--tx);font-weight:500}
+.r-tab .ms{font-size:16px}
+.r-tab .x{font-size:14px;color:var(--tx3);margin-left:4px}
+.crumbs{display:flex;align-items:center;gap:2px;font:400 13px Rubik;color:var(--tx2)}
+.crumb{height:32px;display:flex;align-items:center;padding:0 10px;border-radius:1000px}
+.crumb.on{background:var(--hi);color:var(--tx);font-weight:500}
+.crumbs>.ms{font-size:16px;color:var(--tx3)}
+.rail{width:200px;flex:none;background:var(--pane);border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:0}
+.rail .h{font:500 11px Rubik;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;padding:12px 12px 6px}
+.rail .row{height:32px}
+.rail .row .ms{font-size:20px;color:var(--tx2)}
+.row.big{height:40px}
+.thumb{width:28px;height:28px;border-radius:6px;flex:none;position:relative;overflow:hidden;background:linear-gradient(180deg,#f5a97f,#c6a0f6 55%,#8aadf4 56%,#363a4f)}
+.thumb.b{background:linear-gradient(180deg,#91d7e3,#8aadf4 60%,#494d64 61%)}
+.thumb.c{background:linear-gradient(180deg,#363a4f,#494d64 50%,#eed49f 51%,#f5a97f)}
+.r-status{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 8px;border-radius:1000px;background:var(--hi);box-shadow:0 8px 24px rgba(0,0,0,.35);font:400 12px Rubik;color:var(--tx2);white-space:nowrap}
+
+/* FM4 floating panel over the desktop */
+.desk{position:relative;width:1200px;height:720px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 20% 10%,#554b72,#24273a 55%,#181926);box-shadow:0 0 0 2px var(--hi2)}
+.desk .bar{position:absolute;left:0;top:0;bottom:0;width:48px;height:auto;border-radius:0;background:var(--win);display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:16px}
+.desk .bar i{width:8px;height:8px;border-radius:50%;background:var(--tx3)}.desk .bar i.on{background:var(--pri);height:24px;border-radius:4px}
+.desk .scr{position:absolute;inset:0;background:rgba(24,25,38,.45)}
+.f-panel{position:absolute;left:124px;top:56px;width:1000px;height:608px;background:var(--win);border-radius:25px;box-shadow:0 0 0 1px var(--hi2),0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden}
+.f-field{display:flex;align-items:center;gap:10px;height:48px;margin:16px 16px 12px;padding:0 16px;border-radius:1000px;background:var(--pane);font:400 15px Rubik;color:var(--tx)}
+.f-field .ms{color:var(--pri)}
+.f-field .dim{color:var(--tx2)}
+.f-field .hint{margin-left:auto;font:400 12px Rubik;color:var(--tx3)}
+.f-foot{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;flex:none;font:400 12px Rubik;color:var(--tx2)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 20px;border-radius:1000px;font:500 13px Rubik;background:var(--hi);color:var(--tx)}
+.btn.p{background:var(--pri);color:var(--onpri)}
+
+/* status anatomy */
+.anat{margin:20px 28px 0;width:1200px;background:var(--win);border-radius:12px;box-shadow:0 0 0 2px var(--hi2);padding:16px}
+.anat .c-status{padding:0 8px;background:var(--win)}
+.callouts{display:flex;gap:8px;padding:8px 8px 0;font:400 11px/1.5 Rubik;color:var(--tx2)}
+.callouts>div{flex:none;border-top:2px solid var(--hi2);padding-top:6px}
+.callouts b{display:block;color:var(--tx);font-weight:500;font-size:12px}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Files app: works like yazi, looks like Spectra (153)</h1>
+    <p>A file manager that is its own app (<code>spectra-files</code>, its own repo like music and vault): yazi's three columns at its default <code>ratio = [1, 4, 3]</code>, yazi's modes (normal, select <code>v</code>, unset <code>V</code>) and its default keymap, drawn with Spectra's pieces (Look.qml sizes, Theme roles, Rubik, Material Symbols). Every window is at real size; the variants are 1200 × 720, the states 680 × 440 (a tiled window on half a monitor). Same made-up folder everywhere: <b>~/Pictures/Holiday 2026</b>, cursor on <b>beach-sunset.jpg</b>.</p>
+    <p>Markers on the left edge of a row follow yazi: <b style="color:var(--ter)">mauve</b> selected, <b style="color:var(--green)">green</b> yanked (copy, <code>y</code>), <b style="color:var(--red)">red</b> cut (<code>x</code>). The mode in the status line is NOR / SEL / UNS as in yazi.</p>
+  </div>
+  <div class="decide">
+    <b>Pick one</b>
+    <span><b>Look:</b> FM1 cards (recommended), FM2 terminal-close, FM3 rail + tab strip, FM4 floating panel. Your favourite becomes the default; another stays as a <code>[files] look</code> option only with its gallery page (126).</span>
+    <span><b>Separate question:</b> FM4 is also how a later FileChooser portal (<code>Open</code> / <code>Save</code> from Firefox) could look, whatever look the app window gets.</span>
+  </div>
+
+  <div class="qh"><b>Q1 · The window</b><span>three columns, header with path and tabs, status line</span></div>
+  <div id="variants"></div>
+
+  <div class="qh"><b>Q2 · The states</b><span>shown in FM1; each variant draws the same parts with its own surfaces</span></div>
+  <div class="grid2" id="states"></div>
+
+  <div class="qh"><b>The status line</b><span>yazi's fields, left to right, in FM1 at real size</span></div>
+  <div class="anat" id="anat"></div>
+</div>
+
+<script>
+// ---------- data ----------
+const IC = {
+  dir:['folder','var(--pri)'], img:['image','var(--yellow)'], zip:['folder_zip','var(--peach)'], pdf:['picture_as_pdf','var(--red)'],
+  md:['description','var(--tx2)'], txt:['article','var(--tx2)'], gpx:['route','var(--teal)'], vid:['movie','var(--mauve)'], aud:['audio_file','var(--sky)'],
+};
+const PARENT = [
+  {n:'Family',t:'dir'},{n:'Holiday 2026',t:'dir',cur:1},{n:'Scans',t:'dir'},{n:'Screenshots',t:'dir'},{n:'Wallpapers',t:'dir'},{n:'avatar.png',t:'img'},
+];
+const CUR = [
+  {n:'edits',t:'dir',sz:'14'},{n:'raw',t:'dir',sz:'212'},{n:'videos',t:'dir',sz:'6'},
+  {n:'beach-sunset.jpg',t:'img',sz:'4.1 MB',th:''},{n:'clips.zip',t:'zip',sz:'318 MB'},{n:'harbour-morning.jpg',t:'img',sz:'3.8 MB',th:'b'},
+  {n:'lighthouse.jpg',t:'img',sz:'5.2 MB',th:'c'},{n:'map.pdf',t:'pdf',sz:'1.2 MB'},{n:'notes.md',t:'md',sz:'2.3 kB'},
+  {n:'packing-list.txt',t:'txt',sz:'612 B'},{n:'route.gpx',t:'gpx',sz:'88 kB'},{n:'timelapse.mp4',t:'vid',sz:'142 MB'},{n:'voice-memo.m4a',t:'aud',sz:'3.1 MB'},
+];
+const PERM = '<span class="perm"><span class="t">-</span><span class="r">r</span><span class="w">w</span><span class="d">-</span><span class="r">r</span><span class="d">--</span><span class="r">r</span><span class="d">--</span></span>';
+
+function icon(t, cls){const [n,c]=IC[t];return `<span class="ms ${cls||''}" style="color:${c}">${n}</span>`}
+function crow(f,o){ // a card row
+  o=o||{};const st=[];
+  if(f.t==='dir')st.push('dir'); if(o.cur)st.push('cur'); if(o.par)st.push('par'); if(o.sel)st.push('sel'); if(o.big)st.push('big');
+  const mk=o.mark?`<span class="mk ${o.mark}"></span>`:'';
+  const ic=o.thumb&&f.t==='img'?`<span class="thumb ${f.th||''}"></span>`:icon(f.t);
+  const lm=o.lm&&f.sz?`<span class="lm">${f.sz}</span>`:'';
+  const chk=o.sel?'<span class="ms chk">check_circle</span>':'';
+  return `<div class="row ${st.join(' ')}">${mk}${ic}<span class="nm">${f.n}</span>${chk}${lm}</div>`;
+}
+function trow(f,o){ // a terminal row
+  o=o||{};const st=[];if(f.t==='dir')st.push('dir');if(o.cur)st.push('cur');if(o.par)st.push('par');
+  const mk=o.mark?`<span class="tm ${o.mark}"></span>`:'';
+  const lm=o.lm&&f.sz?`<span class="lm">${f.sz}</span>`:'';
+  return `<div class="t-row ${st.join(' ')}">${mk}${icon(f.t,'o')}<span class="nm">${f.n}</span>${lm}</div>`;
+}
+function marks(i,o){ if(o.selected&&o.selected.includes(i))return 'sel'; if(o.copy&&o.copy.includes(i))return 'copy'; if(o.cut&&o.cut.includes(i))return 'cut'; return ''}
+
+function imgPreview(meta){
+  return `<div class="pv-img ${meta?'fit':''}"><div class="sun"></div><div class="sea"></div><div class="glint"></div><div class="glint b"></div><div class="glint c"></div></div>`+
+  (meta?`<div class="pv-meta"><div><b>Dimensions</b>4032 × 2688</div><div><b>Camera</b>Pixel 9 · f/1.7 · 1/2000 s</div><div><b>Taken</b>2026-08-14 20:41</div><div><b>Size</b>4.1 MB</div></div>`:'');
+}
+function status(o){
+  const m=o.mode||'NOR'; const mc=m==='SEL'?'sel':(m==='UNS'?'uns':'');
+  const pills=[];
+  if(o.nsel)pills.push(`<span class="pill ter"><span class="ms">check_circle</span>${o.nsel} selected</span>`);
+  if(o.ncopy)pills.push(`<span class="pill grn"><span class="ms">content_copy</span>${o.ncopy} yanked</span>`);
+  if(o.ncut)pills.push(`<span class="pill red"><span class="ms">content_cut</span>${o.ncut} cut</span>`);
+  if(o.ntask)pills.push(`<span class="pill"><span class="ms" style="color:var(--pri)">progress_activity</span>${o.ntask} task</span>`);
+  return `<div class="c-status"><span class="mode ${mc}">${m}</span><span>${o.size||'4.1 MB'}</span><span class="st-name">${o.name||'beach-sunset.jpg'}</span>${pills.join('')}<span class="sp"></span>${PERM}<span>${o.pct||'Top'}</span><span>${o.pos||'4/13'}</span></div>`;
+}
+
+// ---------- FM1 cards ----------
+function fm1(o){
+  o=Object.assign({w:1200,h:720,cursor:3,tabs:true,preview:'img'},o);
+  const cur=CUR.map((f,i)=>crow(f,{cur:i===o.cursor,sel:(o.selected||[]).includes(i)&&i!==o.cursor?true:((o.selected||[]).includes(i)&&i===o.cursor),mark:marks(i,o),lm:o.lm})).join('');
+  const par=PARENT.map(f=>crow(f,{par:f.cur})).join('');
+  const tabs=o.tabs?`<div class="tabs"><div class="tab on"><span class="n">1</span>Holiday 2026</div><div class="tab"><span class="n">2</span>shell</div><div class="tab"><span class="n">3</span>Downloads</div></div>`:'';
+  const filt=o.filter?`<div class="chip"><span class="ms">filter_alt</span>${o.filter}</div>`:'';
+  let pv=o.preview==='img'?imgPreview(o.w>=1000||o.meta):o.previewHtml;
+  return `<div class="app" style="width:${o.w}px;height:${o.h}px">
+    <div class="c-head"><div class="c-path"><span class="ms">folder_open</span><span class="dim">~/Pictures/</span>${o.title||'Holiday 2026'}</div>${filt}<span class="sp"></span>${tabs}</div>
+    <div class="c-body">
+      <div class="col p">${par}</div>
+      <div class="col c">${o.curHtml||cur}</div>
+      <div class="col v">${pv}</div>
+    </div>
+    ${status(o)}
+    ${o.overlay||''}
+  </div>`;
+}
+
+// ---------- FM2 terminal-close ----------
+function fm2(){
+  const o={cursor:3,copy:[5],cut:[]};
+  const par=PARENT.map(f=>trow(f,{par:f.cur})).join('');
+  const cur=CUR.map((f,i)=>trow(f,{cur:i===o.cursor,mark:marks(i,o)})).join('');
+  return `<div class="app t-app" style="width:1200px;height:720px">
+    <div class="t-head">~/Pictures/Holiday 2026<span style="margin-left:auto;padding:0 8px;background:var(--green);color:var(--onpri);font-weight:600"> 1 </span></div><div class="t-head" style="height:22px"><div class="t-tabs" style="margin-left:0"><span class="t-tab on">1 Holiday 2026</span><span class="t-tab">2 shell</span><span class="t-tab">3 Downloads</span></div></div>
+    <div class="t-body">
+      <div class="t-col p">${par}</div>
+      <div class="t-col c">${cur}</div>
+      <div class="t-col v" style="display:flex;flex-direction:column;padding-top:4px">${imgPreview(true)}</div>
+    </div>
+    <div class="t-status"><span class="t-seg mode">NOR</span><span class="t-seg sz">4.1M</span><span style="padding:0 10px;color:var(--tx)">beach-sunset.jpg</span><span class="sp"></span>${PERM}<span style="width:12px"></span><span class="t-seg pc">Top</span><span class="t-seg pos">4/13</span></div>
+  </div>`;
+}
+
+// ---------- FM3 rail + tab strip + thumbnails ----------
+function fm3(){
+  const cur=CUR.map((f,i)=>crow(f,{cur:i===3,big:true,thumb:true,lm:true,mark:i===5?'copy':''})).join('');
+  const par=PARENT.map(f=>crow(f,{par:f.cur})).join('');
+  const place=(ic,n,on)=>`<div class="row ${on?'par':''}"><span class="ms">${ic}</span><span class="nm">${n}</span></div>`;
+  return `<div class="app" style="width:1200px;height:720px">
+    <div class="r-tabs"><div class="r-tab on"><span class="ms" style="color:var(--pri)">folder</span>Holiday 2026<span class="ms x">close</span></div><div class="r-tab"><span class="ms">folder</span>shell</div><div class="r-tab"><span class="ms">download</span>Downloads</div><div class="r-tab"><span class="ms">add</span></div></div>
+    <div class="c-head"><div class="crumbs"><span class="crumb">Home</span><span class="ms">chevron_right</span><span class="crumb">Pictures</span><span class="ms">chevron_right</span><span class="crumb on">Holiday 2026</span></div><span class="sp"></span><div class="chip" style="background:var(--pane)"><span class="ms" style="color:var(--tx2)">sort</span>Name · folders first</div><div class="chip" style="background:var(--pane)"><span class="ms" style="color:var(--tx2)">visibility_off</span>Hidden</div></div>
+    <div class="c-body" style="padding-bottom:64px">
+      <div class="rail">
+        <div class="h">Places</div>${place('home','Home')}${place('description','Documents')}${place('download','Downloads')}${place('image','Pictures',1)}${place('music_note','Music')}${place('delete','Trash')}
+        <div class="h">Frequent</div>${place('history','spectra-org/shell')}${place('history','dotfiles')}
+        <div class="h">Drives</div><div class="row"><span class="ms">usb</span><span class="nm">KINGSTON 32 GB</span><span class="ms" style="font-size:16px;color:var(--tx3)">eject</span></div>
+      </div>
+      <div class="col p">${par}</div>
+      <div class="col c">${cur}</div>
+      <div class="col v">${imgPreview(true)}</div>
+    </div>
+    <div class="r-status"><span class="mode">NOR</span><span>4.1 MB</span><span class="st-name">beach-sunset.jpg</span><span class="pill grn"><span class="ms">content_copy</span>1 yanked</span>${PERM}<span>Top</span><span>4/13</span></div>
+  </div>`;
+}
+
+// ---------- FM4 floating panel ----------
+function fm4(){
+  const cur=CUR.map((f,i)=>crow(f,{cur:i===3})).join('');
+  const par=PARENT.map(f=>crow(f,{par:f.cur})).join('');
+  return `<div class="desk"><div class="bar"><i></i><i class="on"></i><i></i><i></i></div><div class="scr"></div>
+    <div class="f-panel">
+      <div class="f-field"><span class="ms">folder_open</span><span class="dim">~/Pictures/</span>Holiday 2026/<span class="caret"></span><span class="hint">Tab completes · <span class="kbd">z</span> jump</span></div>
+      <div class="c-body">
+        <div class="col p">${par}</div>
+        <div class="col c">${cur}</div>
+        <div class="col v">${imgPreview(true)}</div>
+      </div>
+      <div class="f-foot"><span class="mode">NOR</span><span class="st-name">beach-sunset.jpg</span><span>4/13</span><span class="sp"></span><span>Firefox wants 1 file</span><span class="btn">Cancel</span><span class="btn p"><span class="ms" style="font-size:18px">check</span>Open</span></div>
+    </div></div>`;
+}
+
+const VARIANTS = [
+  {id:'FM1',name:'cards',rec:1,html:fm1({copy:[5],ncopy:1}),
+   note:'The house look: three surface cards on the window\'s surfaceContainer (radius 17, padding 8, gap 12), pill rows 32 high with the cursor in primaryContainer, Material Symbols filled and tinted by file type, tabs as chips at the right of the header (only with 2+ tabs, as in yazi, which gives them their own row under the header), the status line as a quiet bottom row with the mode as a pill. Same column ratio, row order and key behaviour as yazi. <span class="flaw">Flaw:</span> 32 px rows show 17 files in a 720 px window where yazi in a terminal shows ~30; <code>[files] row = "compact"</code> (24 px) would be the dense option.'},
+  {id:'FM2',name:'terminal-close',html:fm2(),
+   note:'As close to yazi\'s own screen as a window gets: one flat surface, hairline dividers between the columns, JetBrains Mono, 22 px rows (a terminal line), a full-width primary cursor bar, outlined glyphs where yazi shows Nerd Font icons, yazi\'s header (path left, the yanked or selected count right), its tab row under it (only with 2+ tabs) and its status line with joined segments. Densest (29 rows). <span class="flaw">Flaw:</span> it looks like a terminal app inside Spectra, not like the music or vault windows; the monospace font is a second family the shell does not use elsewhere.'},
+  {id:'FM3',name:'rail + tab strip',html:fm3(),
+   note:'Closer to a desktop file manager: browser-like tabs on top, breadcrumbs, a Places rail (home dirs, trash, frecent folders from zoxide, removable drives with eject), 40 px rows with thumbnails and sizes (<code>linemode = "size"</code>), sort and hidden as chips, a floating status pill. Keys stay yazi\'s; the rail is reachable with <code>gp</code> (new) and hidden with a key. <span class="flaw">Flaw:</span> least like yazi; the rail and breadcrumbs are additions yazi has no keys for, and 40 px rows show only 13 files.'},
+  {id:'FM4',name:'floating panel',html:fm4(),
+   note:'Not a window but a shell panel (layer, centered over a scrim, radius 25 like the launcher), opened by <code>spectra:files</code> and closed by Esc or after opening a file: a quick "find it and open it" tool. The header is a path field with completion (yazi\'s <code>cd</code> input). The footer shows the picking state: the same panel could be the FileChooser portal later (Open / Cancel). <span class="flaw">Flaw:</span> one instance, no tabs on screen (they still work), not tileable; long copy tasks need the panel to stay open or a bar indicator.'},
+];
+
+document.getElementById('variants').innerHTML = VARIANTS.map(v=>`<div class="var">
+  <p class="lab"><b>${v.id} · ${v.name}</b>${v.rec?'<span class="rec"><span class="ms" style="font-size:13px;color:var(--onpri)">thumb_up</span>recommended</span>':''}</p>
+  <p class="vnote">${v.note}</p>${v.html}</div>`).join('');
+
+// ---------- states (FM1, 680 x 440) ----------
+const S = {w:680,h:440,tabs:false};
+const curList=(cursor,o)=>CUR.slice(0,11).map((f,i)=>crow(f,Object.assign({cur:i===cursor},o&&o(i)))).join('');
+
+const states = [];
+// 1 visual selection
+states.push({t:'Visual selection',d:'<code>v</code> then <code>j j j</code>: the range from the anchor is selected live; mode SEL. <code>V</code> is unset mode (UNS, red), <code>Space</code> toggles one file, <code>Ctrl+a</code> all, <code>Ctrl+r</code> inverts, Esc leaves.',
+  html:fm1(Object.assign({},S,{mode:'SEL',cursor:6,nsel:4,pct:'31%',pos:'7/13',name:'lighthouse.jpg',size:'5.2 MB',
+    curHtml:curList(6,i=>({sel:i>=3&&i<=6,mark:i>=3&&i<=6?'sel':''}))}))});
+// 2 tasks
+states.push({t:'Task manager',d:'<code>w</code>: running and finished tasks (copy, move, trash, delete, preload), progress from the Rust queue. <code>k</code>/<code>j</code> move, <code>x</code> cancels, <code>Enter</code> inspects (a shell task\'s output), <code>w</code>/Esc closes.',
+  html:fm1(Object.assign({},S,{ntask:1,overlay:`<div class="scrimw"></div><div class="ov" style="left:60px;right:60px;top:48px;bottom:48px">
+    <div class="ov-t"><span class="ms">task_alt</span>Tasks</div>
+    <div class="task cur"><div class="tl"><span class="ms" style="color:var(--pri)">content_copy</span>Copy clips.zip → ~/Backup/Holiday<span class="r">134 of 318 MB · 42 %</span></div><div class="bar"><i style="width:42%"></i></div></div>
+    <div class="task"><div class="tl"><span class="ms" style="color:var(--peach)">drive_file_move</span>Move 3 files → edits<span class="r">waiting</span></div><div class="bar"><i style="width:0"></i></div></div>
+    <div class="task"><div class="tl"><span class="ms" style="color:var(--green)">delete</span>Trash 2 files<span class="r">done</span></div><div class="bar"><i style="width:100%;background:var(--green)"></i></div></div>
+    <div class="sp"></div>
+    <div class="ov-f"><span class="kbd">k</span><span class="kbd">j</span> move <span class="kbd">x</span> cancel <span class="kbd">Enter</span> inspect <span class="kbd">w</span> close</div></div>`}))});
+// 3 rename
+states.push({t:'Rename prompt',d:'<code>r</code>: yazi\'s input opens under the file, the cursor before the extension. The input has its own vi modes (insert, then Esc for normal: <code>w b e</code>, <code>d c y p</code>, <code>u</code>). Several selected files: <code>r</code> opens them in $EDITOR instead (bulk rename).',
+  html:fm1(Object.assign({},S,{overlay:`<div class="ov" style="left:126px;width:300px;top:${48+8+4*32+4}px">
+    <div class="ov-t" style="height:40px;font-size:13px;color:var(--tx2)">Rename</div>
+    <div class="field" style="margin:0 12px 12px">beach-sunset-2026<span class="caret"></span>.jpg<span class="vimode">INS</span></div></div>`}))});
+// 4 help
+const HELP=[["k / ↑","arrow prev","Previous file"],["j / ↓","arrow next","Next file"],["h / ←","leave","Back to the parent directory"],["l / →","enter","Enter the child directory"],["g g","arrow top","Go to the top"],["G","arrow bot","Go to the bottom"],["Space","toggle, arrow 1","Toggle the current selection state"],["y","yank","Yank selected files (copy)"],["x","yank --cut","Yank selected files (cut)"],["p","paste","Paste yanked files"],["d","remove","Trash selected files"]];
+states.push({t:'Help (~)',d:'<code>~</code> or <code>F1</code>: every binding of the current layer from the live keymap (so your overrides show), with the command it runs. <code>/</code> filters as you type, <code>k</code>/<code>j</code> move, Esc closes. Same table the code dispatches from: never a hand-written cheat sheet.',
+  html:fm1(Object.assign({},S,{overlay:`<div class="scrimw"></div><div class="ov" style="left:24px;right:24px;top:24px;bottom:24px">
+    <div class="ov-t"><span class="ms">keyboard</span>Keys · manager<span class="sp"></span><span style="font:400 12px Rubik;color:var(--tx3)">87 bindings</span></div>
+    ${HELP.map((r,i)=>`<div class="helprow ${i===2?'cur':''}"><span class="k">${r[0]}</span><span>${r[2]}</span><span class="c">${r[1]}</span></div>`).join('')}
+    <div class="sp"></div><div class="field" style="margin:8px 16px 12px;height:32px;font-size:13px;box-shadow:none"><span class="ms" style="font-size:16px;color:var(--tx3)">search</span><span style="color:var(--tx3)">Filter</span></div></div>`}))});
+// 5 image preview
+states.push({t:'Image preview',d:'Images scale into the preview column (Qt decodes JPEG, PNG, WebP, GIF, AVIF with the plugin), EXIF from the service; video a frame (ffmpeg, as yazi), PDF its first page (pdftoppm). <code>K</code>/<code>J</code> seek (pages, frames).',
+  html:fm1(Object.assign({},S,{meta:true}))});
+// 6 which-key
+states.push({t:'Key sequence (g)',d:'After the first key of a sequence yazi shows the candidates ("which"); the next key picks, Esc cancels. Same for <code>,</code> sort, <code>c</code> copy path, <code>m</code> linemode. Here <code>g</code>: go to.',
+  html:fm1(Object.assign({},S,{overlay:`<div class="which">
+    <div><span class="k"><span class="pre">g</span> g</span>Go to top</div><div><span class="k"><span class="pre">g</span> h</span>Go home</div><div><span class="k"><span class="pre">g</span> c</span>Go ~/.config</div>
+    <div><span class="k"><span class="pre">g</span> d</span>Go ~/Downloads</div><div><span class="k"><span class="pre">g</span> t</span>Go to the trash</div><div><span class="k"><span class="pre">g</span> f</span>Follow link</div><div><span class="k"><span class="pre">g</span> Space</span>Jump interactively</div></div>`}))});
+// 7 confirm
+states.push({t:'Confirm (D)',d:'<code>D</code> deletes for good: yazi\'s confirm lists what goes; <code>y</code> confirms, <code>n</code>/Esc cancels. <code>d</code> (trash) asks the same way ("Trash 2 selected files?"), as in yazi. Trash is the freedesktop trash (restorable from Trash in the files app or any other).',
+  html:fm1(Object.assign({},S,{mode:'SEL',nsel:2,curHtml:curList(3,i=>({sel:i===6||i===7,mark:i===6||i===7?'sel':''})),overlay:`<div class="scrimw"></div><div class="ov" style="left:150px;right:150px;top:110px">
+    <div class="ov-t"><span class="ms" style="color:var(--red)">delete_forever</span>Permanently delete 2 files?</div>
+    <div style="padding:0 16px 12px;font:400 13px/24px Rubik;color:var(--tx2)">lighthouse.jpg<br>map.pdf</div>
+    <div class="ov-f" style="justify-content:flex-end"><span class="kbd">n</span> cancel <span class="kbd">y</span> delete</div></div>`}))});
+// 8 search
+const RES=[['raw/IMG_2041.jpg','img'],['raw/IMG_2042.jpg','img'],['edits/beach-sunset-crop.jpg','img'],['beach-sunset.jpg','img'],['harbour-morning.jpg','img'],['lighthouse.jpg','img'],['videos/sunset.jpg','img']];
+states.push({t:'Search (s, fd)',d:'<code>s</code> asks for a pattern and runs fd under the current folder; results come in as a flat virtual folder with relative paths, the header says <i>search</i>. <code>S</code> searches contents with rg. <code>Ctrl+s</code> cancels. <code>f</code> filters the shown folder instead (chip in the header).',
+  html:fm1(Object.assign({},S,{title:'Holiday 2026 <span style="color:var(--tx3);font-weight:400">· search “*.jpg”</span>',pos:'4/7',
+    curHtml:RES.map((r,i)=>crow({n:r[0],t:r[1]},{cur:i===3})).join('')}))});
+
+document.getElementById('states').innerHTML = states.map(s=>`<div class="cell"><p class="cap">${s.t} <i>· ${s.d}</i></p>${s.html}</div>`).join('');
+
+// ---------- status anatomy ----------
+document.getElementById('anat').innerHTML = status({nsel:3,ncopy:2,ntask:1,pct:'31%',pos:'4/13'}) +
+ `<div class="callouts"><div style="width:70px"><b>Mode</b>NOR SEL UNS</div><div style="width:110px"><b>Size</b>of the hovered file; a folder\'s once counted</div><div style="width:130px"><b>Name</b>hovered file; a symlink shows its target</div><div style="width:270px"><b>Counts</b>selected, yanked (copy or cut), running tasks; yazi puts the selected or yanked count at the header's right and draws task progress over the status line</div><div style="flex:1"></div><div style="width:90px"><b>Permissions</b>type, rwx coloured</div><div style="width:42px"><b>Scroll</b>Top, Bot, %</div><div style="width:50px"><b>Position</b>cursor / count</div></div>`;
+</script>
+</body>
+</html>

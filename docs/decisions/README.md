@@ -171,6 +171,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 150 | [The publish: order, the owner's script, the monorepo after](150-publish.md) | accepted (tooling merged; you run the publish) |
 | 151 | [Demo video: recorded by CI on bigger releases](151-demo-video-on-release.md) | done (workflows untested until a real release); trigger superseded by 152 |
 | 152 | [Releases from tags: a pushed tag becomes a GitHub Release](152-releases-from-tags.md) | accepted (built; runs only on GitHub) |
+| 153 | [Files: a file manager app that works like yazi](153-files-app.md) | proposed (mockup FilesApp FM1–FM4 to pick) |
 | 154 | [Docks and the bar launcher reach the screen edge](154-edge-gaps.md) | done; amends 068 (cards), 051 (LP4) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
