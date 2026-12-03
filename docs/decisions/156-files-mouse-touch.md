@@ -1,5 +1,5 @@
 # 156 Files for mouse and touch users
-Status: proposed (MS3 + MS4 recommended; your pick) · Source: you (2026-12-03, after trying files `mouse`: "its very bare bones. how do i get to places with mouse and navigate to up the tree with mouse and whatever else. its real inconvenient with mouse only. why i want proper mouse is to have vim illiterates to kinda use it too and for me to use it when i have touchscreen in the future") + inferred (everything below unless marked)
+Status: accepted (MS1; you, 2026-12-03: "MS1") · Source: you (2026-12-03, after trying files `mouse`: "its very bare bones. how do i get to places with mouse and navigate to up the tree with mouse and whatever else. its real inconvenient with mouse only. why i want proper mouse is to have vim illiterates to kinda use it too and for me to use it when i have touchscreen in the future") + inferred (everything below unless marked)
 
 Extends 153 (FM1, "Mouse" round 4) and 155 (PL3 Places, servers). Mockup `docs/designs/mockups/FilesMouse.dc.html` (the audit, FM1 today, MS1–MS4 each with main view, Places, a selection, new folder and an 800 px window). A private copy: https://claude.ai/artifact/1gRBMzsAZbpDXKg7U4fZ6T (convenience only).
 
@@ -19,3 +19,13 @@ Extends 153 (FM1, "Mouse" round 4) and 155 (PL3 Places, servers). Mockup `docs/d
 
 **Flaws:** a header that changes by itself can surprise, and a nudge of the mouse shows it until the next key; the crumbs move by 104 px when the tools appear; two header states and two densities to keep in the gallery (126: a page each); touch shows ~9 rows at 720 px instead of 19; swipes and long-press need Quickshell's touch events (`TapHandler`/`DragHandler` with touch points), untested, and nobody can test without a touchscreen; Spectra has no on-screen keyboard, so naming a folder on touch alone is not possible yet; "Settings" as a file in an editor is not what Nautilus users expect; the toolbar is full at 1200 px (narrow rules from 1000 px).
 **Open:** your pick (MS1–MS4, or MS3 + MS4); the default of `chrome` (`auto` or `always`); whether the parent column hides below 880 px; whether the status-line action chips also show for a keyboard selection; Restore from trash and Empty trash (not in Files at all; later); the on-screen keyboard (the touch milestone).
+
+**Picked (you, 2026-12-03): "MS1".** The header toolbar, always shown; MS2, MS3 and MS4 are not built (no auto-hide, no touch density now; their boards stay in the mockup). Answers to the open questions (inferred, recommended):
+- **The parent column hides below 880 px** (inferred): `ratio`'s first share goes to 0; the crumbs shorten to `… / folder`, the search field and the tabs become buttons.
+- **Settings is a read-only page** (inferred): ⋯ → Settings shows every setting, its value and whether the config file sets it or it is the default, and where to change it (a Nix-made file: `programs.spectra.files.settings`). It never opens an editor on the file (yours is Nix's, read only). This replaces "Settings = files.toml in your editor" above.
+- **`chrome`/`density` options:** none (MS1 has one state). Sizes stay touch-ready per the touch milestone: the toolbar's buttons take their size from one constant (`FilesLook.tool`, `sm` now, `lg` for touch), every hover control has a click form (a tab's × shows on the current tab too).
+- **Action chips for a keyboard selection too** (inferred): MS1 is always on, so any selection grows them (icons only when narrow, none when they do not fit).
+- **Search `s`/`S`:** not built yet (phase 2), shown in the search menu dimmed with "coming".
+- **"Move to…" / "Copy to…"** (inferred): no separate picker overlay; the window itself is the picker: the files are carried (`move_to` / `copy_to`, a bar at the foot says what), you open the folder any way (crumbs, Places, keys), then Move here runs the move as `drop` does (`move_to <dir>`), Cancel stops. Also in the right-click menu and the selection's chips.
+- **The + after the tabs is gone** (inferred, as the mockup): a new tab is ⋯ → New tab, the empty space's menu or middle click on a folder.
+- Restore and empty trash, the on-screen keyboard: still later.
