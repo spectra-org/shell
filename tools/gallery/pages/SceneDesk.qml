@@ -17,7 +17,8 @@ import "../shell/modules/calendar"
 //   workspace's name), workspaceMarks and workspaceMark (shared
 //   workspaces, BarContent), sections (the dock's; a section's `props`
 //   set its widget's properties, e.g. {look: "cover"}), mediaPlayers
-//   areaX, areaY, areaW, areaH (read): the work area
+//   panelWidth (the game's stats panel on the right edge: the dock moves
+//   beside it), areaX, areaY, areaW, areaH (read): the work area
 Item {
     id: desk
 
@@ -33,6 +34,7 @@ Item {
     property string workspaceSpecial: ""
     property var workspaceMarks: null
     property string workspaceMark: ""
+    property real panelWidth: 0
     // Media first, so it is kept at 1080; the calendar fills between.
     property var sections: [
         {
@@ -71,7 +73,7 @@ Item {
     readonly property real dockReserve: dock ? dockBody.zoneWidth : 0
     readonly property real areaX: (barRight ? dockReserve : barReserve) + gapsOut
     readonly property real areaY: gapsOut
-    readonly property real areaW: width - barReserve - dockReserve - 2 * gapsOut
+    readonly property real areaW: width - barReserve - dockReserve - panelWidth - 2 * gapsOut
     readonly property real areaH: height - 2 * gapsOut
 
     width: 1920
@@ -149,7 +151,7 @@ Item {
     WidgetDockBody {
         id: dockBody
         visible: desk.dock
-        x: desk.barRight ? 0 : parent.width - width
+        x: desk.barRight ? 0 : parent.width - width - desk.panelWidth
         width: implicitWidth
         height: parent.height
         edge: desk.barRight ? "left" : "right"

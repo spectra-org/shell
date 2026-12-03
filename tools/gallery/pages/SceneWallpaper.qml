@@ -5,11 +5,12 @@ import "../shell/core"
 // A crisp stand-in wallpaper for the scene pages (the gallery's pictures
 // are 320 x 180): a sky, a glow with its disc, and layered ridges. Night
 // in the Macchiato colours with a dark Theme, dawn in the Latte ones with a
-// light Theme. Literal colours: a fake wallpaper, gallery only.
+// light Theme (`night` overrides it). Literal colours: a fake wallpaper,
+// gallery only.
 Item {
     id: wp
 
-    readonly property bool night: Theme.dark
+    property bool night: Theme.dark
     readonly property var sky: night ? ["#161725", "#232542", "#3d3762", "#6a4f7e"] : ["#b9c6f2", "#d6dcf6", "#f1e3ec", "#f8d8c8"]
     readonly property color glow: night ? "#c6a0f6" : "#fab387"
     readonly property color disc: night ? "#f4dbd6" : "#fff6ea"
