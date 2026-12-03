@@ -1319,6 +1319,28 @@ null or boolean
 
 
 
+## programs\.spectra\.files\.settings\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.files\.settings\.keymap
 
 
@@ -1447,28 +1469,6 @@ list of string
 ```nix
 [ ]
 ```
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
-## programs\.spectra\.files\.settings\.keymap\.cmp\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -1772,28 +1772,6 @@ list of string
 
 
 
-## programs\.spectra\.files\.settings\.keymap\.confirm\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
 ## programs\.spectra\.files\.settings\.keymap\.confirm\.keymap
 
 
@@ -2091,28 +2069,6 @@ list of string
 
 
 
-## programs\.spectra\.files\.settings\.keymap\.help\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
 ## programs\.spectra\.files\.settings\.keymap\.help\.keymap
 
 
@@ -2299,6 +2255,8 @@ list of string
 
 ## programs\.spectra\.files\.settings\.keymap\.input
 
+
+
 One layer’s changes\.
 
 
@@ -2338,8 +2296,6 @@ null or (list of (submodule))
 
 
 ## programs\.spectra\.files\.settings\.keymap\.input\.append_keymap\.\*\.desc
-
-
 
 Shown in help and in the which popup\.
 
@@ -2402,28 +2358,6 @@ list of string
 ```nix
 [ ]
 ```
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
-## programs\.spectra\.files\.settings\.keymap\.input\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -2728,28 +2662,6 @@ list of string
 
 
 
-## programs\.spectra\.files\.settings\.keymap\.list\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
 ## programs\.spectra\.files\.settings\.keymap\.list\.keymap
 
 
@@ -3041,28 +2953,6 @@ list of string
 ```nix
 [ ]
 ```
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
-## programs\.spectra\.files\.settings\.keymap\.mgr\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -3366,28 +3256,6 @@ list of string
 
 
 
-## programs\.spectra\.files\.settings\.keymap\.pick\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
 ## programs\.spectra\.files\.settings\.keymap\.pick\.keymap
 
 
@@ -3685,28 +3553,6 @@ list of string
 
 
 
-## programs\.spectra\.files\.settings\.keymap\.spot\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
 ## programs\.spectra\.files\.settings\.keymap\.spot\.keymap
 
 
@@ -3998,28 +3844,6 @@ list of string
 ```nix
 [ ]
 ```
-
-*Declared by:*
- - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
-
-
-
-## programs\.spectra\.files\.settings\.keymap\.tasks\.icons
-
-
-
-Folder icons of your own: a folder name (` vendor `) or path
-(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
-
-
-
-*Type:*
-null or (attribute set of string)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { } `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -4549,6 +4373,8 @@ null or boolean
 
 ## programs\.spectra\.files\.settings\.notify\.safe_to_remove
 
+
+
 A drive was ejected or unmounted: safe to remove\.
 
 
@@ -4716,8 +4542,6 @@ null or string
 
 
 ## programs\.spectra\.files\.settings\.open\.append_rules\.\*\.url
-
-
 
 A file name glob (` *.md `, ` * ` for every file)\.
 
@@ -5245,6 +5069,10 @@ string
 
 
 ` Host ` entries of ` ~/.ssh/config ` (read only, ` Include ` followed)\.
+
+ - ` suggest `: In Connect to server’s suggestions (` g n `) only\.
+ - ` places `: Also listed under Network in Places\.
+ - ` off `: Not read\.
 
 
 
@@ -6752,6 +6580,8 @@ null or string
 
 ## programs\.spectra\.home\.settings\.react\.sharing\.on
 
+
+
 When the mode starts: ` "scene.x" ` / ` "script.x" `, or
 ` "<domain>.<service> <entity>|area:<id> key=value … [option]" `\.
 
@@ -6922,8 +6752,6 @@ null or one of “covered”, “busy”, “off”
 
 
 ## programs\.spectra\.home\.settings\.widget\.follow_monitors
-
-
 
 Monitors to follow to, in order (roles, ports or ` desc: ` specs);
 empty: home, then every monitor left to right\.
@@ -8998,6 +8826,8 @@ null or integer between 0 and 300 (both inclusive)
 
 ## programs\.spectra\.music\.settings\.spoken\.smart_rewind
 
+
+
 Resuming after a pause starts a little earlier: about 1 s after
 10 s, 5 s after a minute, 10 s after 10 minutes, 20 s after an
 hour, up to ` rewind_max_s `; never into the chapter before\. Never
@@ -9261,8 +9091,6 @@ pkgs.callPackage ./package.nix { spectra-music = config.programs.spectra.music.p
 
 
 ## programs\.spectra\.shell\.design
-
-
 
 Which design the shell loads (SPECTRA_DESIGN)\. Extend the enum list in
 this file whenever a design is added under shell/designs/\.
@@ -11275,6 +11103,8 @@ null or one of “hue”, “app”
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.submenu
 
+
+
 How a tray menu’s submenu opens: over the list with a title, or inline\.
 
 
@@ -11446,8 +11276,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special\.icons
-
-
 
 Special workspace name (without ` special: `) -> Material Symbol glyph,
 over the built-in ones\.
@@ -13410,6 +13238,8 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.home\.facts
 
+
+
 ` [facts] `: the headline numbers that are not just the room’s first
 sensor of a kind\. ` power `: the computer’s plug (shown as the room’s
 power fact; pinned, so it may be outside the area)\. Without it no power
@@ -13580,8 +13410,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.home\.overview\.place
-
-
 
 Where the home overview opens: an app window, a big panel over the
 desktop, or a drawer out of the right edge\.
@@ -15538,6 +15366,8 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.media\.modes
 
+
+
 Per mode (` gaming `, ` sharing `, ` locked ` or one of ` [modes.<name>] `):
 ` "normal" ` or ` "hidden" `\.
 
@@ -15708,8 +15538,6 @@ null or one of “panel”, “card”
 
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.follow
-
-
 
 Whether a desktop widget moves away when its spot is covered\.
 
@@ -17692,6 +17520,8 @@ null or one of “oldest”, “newest”
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts\.play_next
 
+
+
 While an episode plays and nothing comes after it, the show’s next
 one (in its order) is queued\.
 
@@ -17861,8 +17691,6 @@ null or integer between 0 and 3600 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.music\.spoken\.rewind_max_s
-
-
 
 The most smart rewind goes back, seconds (0-300)\.
 
@@ -19858,6 +19686,8 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.fit
 
+
+
 How a wallpaper fills its monitor\.
 
 
@@ -20028,8 +19858,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.rotation\.enable
-
-
 
 Rotate the wallpaper; a pick by hand restarts the timer\.
 
@@ -22398,6 +22226,8 @@ a function adding ` --force-renderer-accessibility ` to a package
 
 ## programs\.spectra\.vault\.autofill\.wrapped
 
+
+
 The wrappers installed for ` packages `\.
 
 
@@ -22587,8 +22417,6 @@ list of string
 
 
 ## programs\.spectra\.vault\.extraSettings
-
-
 
 Raw TOML merged over ` settings ` into vault\.toml, unchecked by the types:
 for keys a newer Spectra knows and these options do not yet\.
