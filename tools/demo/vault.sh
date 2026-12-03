@@ -166,9 +166,13 @@ vault_focus_form() {
 # top of the bubble's layer, which Hyprland lists), and the vault types it
 # into the page.
 vault_pick() {
-    local x y
-    read -r x y < <(hyprctl -i "$HYPRLAND_INSTANCE_SIGNATURE" layers |
-        sed -n 's/.*xywh: \([0-9]*\) \([0-9]*\) .*namespace: spectra-vault-autofill.*/\1 \2/p' | head -1)
+    local x= y= i
+    # The bubble can map late on a slow runner: wait up to 3 s, then the fallback.
+    for i in $(seq 30); do
+        read -r x y < <(hyprctl -i "$HYPRLAND_INSTANCE_SIGNATURE" layers |
+            sed -n 's/.*xywh: \([0-9]*\) \([0-9]*\) .*namespace: spectra-vault-autofill.*/\1 \2/p' | head -1) && break
+        sleep 0.1
+    done
     ptr_glide "$((${x:-613} + 150))" "$((${y:-566} + 74))" 1000
     sleep 1.4
     ptr_click
