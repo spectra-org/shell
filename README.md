@@ -1,49 +1,75 @@
 # Spectra
 
-A context-aware desktop shell for Hyprland. It notices what you are doing (a game on screen, a screen share, music playing, notifications) and switches **modes** that change what the shell shows and does. Looks are swappable **designs**; the built one is "minimal" (an LCARS design is planned as one more look, 002, 066). Around the shell sit optional apps that share its theme, each in its own repo: [music](https://github.com/spectra-org/music) (Subsonic, Audiobookshelf), [calendar](https://github.com/spectra-org/calendar) (CalDAV), [home](https://github.com/spectra-org/home) (Home Assistant), [vault](https://github.com/spectra-org/vault) (a Bitwarden-compatible vault with a browser extension) and [theming](https://github.com/spectra-org/theming) (other apps follow its colours live). What they share is the [kit](https://github.com/spectra-org/kit).
+A desktop shell for Hyprland, built on Quickshell with a Rust daemon. It notices what is on screen (a game, a screen share, music, notifications) and switches modes that change what the shell shows and does: while you share your screen, private things are hidden; while you play, the desktop goes quiet and a game overlay shows.
 
-Everything is configured declaratively (TOML or Nix/home-manager); every feature is a module you can turn off.
+![The Spectra desktop](https://spectra-org.github.io/shots/catppuccin-macchiato/SceneDesktop-filled.webp)
 
-**Status:** pre-1.0, daily-driven by its maintainer on NixOS with Hyprland. Expect breaking changes between minor versions (`CHANGELOG.md`). The vault is unaudited (its `SECURITY.md`).
+It replaces these parts of a Hyprland desktop:
 
-## Screenshots
-`nix develop -c tools/gallery/render.sh <outdir>` renders every piece off-screen into PNGs; `docs/designs/mockups/` holds the design boards.
+- the bar, with workspaces, tray, clock, audio, weather and media
+- the app launcher (also commands, a calculator, power actions and wallpapers)
+- the notification server, with a history panel and per-app rules
+- the lock screen and idle handling
+- the volume and brightness OSD, wallpapers, and the screen-share picker
+- screenshots and screen recording
 
-## Install (Nix flake, home-manager)
+Everything is set in one TOML file or through the Nix module, and every feature can be turned off. Pre-1.0: config can still break between minor versions (`CHANGELOG.md` says when).
+
+## Install
+
+You need Hyprland started as a systemd session (UWSM or Home Manager's Hyprland module) and Home Manager with flakes. Stop any other bar or notification daemon first.
+
 ```nix
-# flake.nix inputs
-spectra.url = "git+https://github.com/spectra-org/shell?ref=refs/tags/v0.7.4";
+# flake.nix
+inputs.spectra = {
+  url = "github:spectra-org/shell";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
 
 # home-manager
 imports = [ inputs.spectra.homeManagerModules.default ];
 programs.spectra.shell.enable = true;
+programs.spectra.hyprland.enable = true;  # optional: Spectra's binds in ~/.config/spectra/hyprland.lua
 ```
-`homeManagerModules.default` is the shell and every app (each off until enabled); the apps alone: `homeManagerModules.spectra-music` and so on, or each app's own flake. Every option: `docs/options.md`; an example: `docs/examples/home.nix`; NixOS parts: `nixosModules.default` (`nix/README.md`).
 
-## Resource use
-Measured 2026-12-01 (Spectra 0.6.2, a 16-core desktop CPU, AMD GPU, 3 monitors; decision 146). CPU is % of one core, averaged; "idle" means no input, no music, no notifications, not locked; the live run could not guarantee that (other apps were busy).
+Append a tag to pin a release (`github:spectra-org/shell/v0.7.5`). Settings go under `programs.spectra.shell.settings`, or by hand in `~/.config/spectra/config.toml`.
 
-| | CPU | RSS | PSS | Wakeups/s |
-|---|---|---|---|---|
-| Live, 10 min: daemon | 1.5 % | 38 MiB | 36 MiB | ~2400 |
-| Live: shell (qs, 273 threads) | 1.3 % | 748 MiB | 606 MiB | ~300 |
-| Live: app services (music, calendar, home, vault, theming) | 0.3 % together | 117 MiB | 89 MiB (vault unreadable) | ~270 |
-| Live: vault sheets (qs), browser host | 0.0 % | 174 MiB | 64 MiB | ~2 |
-| **Live, all of Spectra** | **3.1 %** | **1.1 GiB** | **0.8 GiB** | |
-| Sandbox, 5 min: daemon + services, no Wayland | 0.07 % (daemon 0.02 %) | 59 MiB (daemon 21) | 39 MiB + vault | ~90 (daemon 25) |
-| Sandbox: + shell on headless sway (software rendering, 1 output) | 0.19 % (qs 0.12 %) | 229 MiB (qs 170) | 186 MiB + vault | ~170 (qs 81) |
-
-Reproduce: `tools/perf/measure --minutes 10` (read-only, samples your running session's Spectra processes, writes JSON to `$XDG_STATE_HOME/spectra/perf/`), and `nix develop -c tools/perf/baseline [--shell] --minutes 5` after `cargo build --release --workspace --bins` (the daemon and its services alone in `tools/sandbox`).
-
-The live daemon's ~2400 wakeups/s were a `pw-dump` run every second after a screencast stop with no stream left, read from a pipe in ~30-byte pieces (fixed after 0.7.2; 146). `tools/perf/baseline --load share-stop` reproduces it: daemon 929 → 30 wakeups/s, 0.53 → 0.03 % CPU. `SPECTRA_DEBUG_WAKES=1` logs the daemon's wakes per source (docs/running.md).
-
-## Develop
-`tools/dev` builds and runs the daemon and the shell in your session (stop any other desktop shell first); `tools/dev --watch` rebuilds on change. The app services (music, calendar, home, vault, theming) come from their repos: with `tools/workspace clone` and `tools/workspace link` from the checkouts beside this one (built in their own dev shells, rebuilt by `--watch`), else from this flake's inputs at the tags `flake.lock` pins. `tools/dev-apps` does that part; `CONTRIBUTING.md` has the rest.
+The same module also carries the apps, each off until you enable it, for example `programs.spectra.music.enable = true`. The NixOS parts (brightness over DDC, recording, passkeys) are in `nixosModules.default`. A full example: `docs/examples/home.nix`.
 
 ## Docs
-- `docs/running.md`: binds, keys, CLIs per feature. `docs/protocol.md`: the daemon's socket protocol.
-- `docs/decisions/`: why things are the way they are, for every Spectra repo (`README.md` is the index).
-- `CONTRIBUTING.md`, `SECURITY.md`; coding agents: `AGENTS.md`.
+
+https://spectra-org.github.io has the setup, every setting with pictures, and the apps. In this repo: `docs/options.md` (every Nix option), `docs/running.md` (binds, keys and CLI per feature), `docs/protocol.md` (the daemon's socket) and `docs/decisions/` (why things are the way they are, for all Spectra repos).
+
+## The other repos
+
+The optional apps live in their own repos; all but home also work without the shell:
+
+| Repo | What |
+| --- | --- |
+| [music](https://github.com/spectra-org/music) | Navidrome/Subsonic and Audiobookshelf player |
+| [calendar](https://github.com/spectra-org/calendar) | CalDAV calendars (Nextcloud and others) |
+| [home](https://github.com/spectra-org/home) | Home Assistant controls for the room you're in |
+| [vault](https://github.com/spectra-org/vault) | Bitwarden-compatible password manager, unaudited |
+| [theming](https://github.com/spectra-org/theming) | Makes other programs follow Spectra's colours |
+| [kit](https://github.com/spectra-org/kit) | Code the shell and the apps share |
+
+The shell uses each app only through its `*-core` crate and its QML, pinned by tag.
+
+## Resource use
+
+On the maintainer's desktop (16 cores, three monitors) all of Spectra together used about 3 % of one core and 0.8 GiB (PSS) over ten minutes; the daemon alone about 36 MiB. Numbers and method in decision 146; `tools/perf/measure` measures your own session.
+
+## Develop
+
+```sh
+tools/dev            # build and run the daemon and the shell in your session
+tools/dev --watch    # rebuild the daemon on change; QML reloads by itself
+nix develop -c cargo test --workspace
+nix flake check
+```
+
+`tools/workspace clone` and `tools/workspace link` put the other repos beside this one and build against them. `CONTRIBUTING.md` has the rest; coding agents read `AGENTS.md`.
 
 ## Licence
-GPL-3.0-only (`LICENSE`). Third-party pieces: `THIRD_PARTY.md`; code ported from Caelestia: `CREDITS.md`.
+
+GPL-3.0-only (`LICENSE`). Code ported from [Caelestia](https://github.com/caelestia-dots) is listed in `CREDITS.md`; other third-party pieces in `THIRD_PARTY.md`.
