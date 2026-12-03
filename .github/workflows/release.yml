@@ -1,0 +1,32 @@
+# A pushed v<x.y.z> tag becomes a GitHub Release with that version's
+# CHANGELOG.md section (152); by hand with a tag to backfill. A minor or
+# major release (vX.Y.0) then records the demo video (151). demo.yml is
+# called as a job: a release made with GITHUB_TOKEN starts no workflow, so
+# its `release` event would never come.
+name: release
+"on":
+    push:
+        tags: ["v*.*.*"]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: the tag to release, v<x.y.z> (a vX.Y.0 also records the demo video)
+                required: true
+permissions: {}
+jobs:
+    release:
+        uses: spectra-org/.github/.github/workflows/release.yml@master
+        permissions:
+            contents: write
+        with:
+            tag: ${{ inputs.tag || github.ref_name }}
+    demo:
+        needs: release
+        if: endsWith(inputs.tag || github.ref_name, '.0')
+        uses: ./.github/workflows/demo.yml
+        permissions:
+            contents: write
+        with:
+            tag: ${{ inputs.tag || github.ref_name }}
+        secrets:
+            DOCS_DISPATCH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
