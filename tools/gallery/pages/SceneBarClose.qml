@@ -3,23 +3,32 @@ import "../shell/designs/minimal"
 import "../shell/modules/bar"
 
 // Close-ups of the bar on the hero desk (the docs site, 147): one per value
-// of the tray tint, the workspaces look, the volume look and when the
-// privacy chips show; the top or the bottom of the bar with the desktop
-// beside it, 16:9, grabbed 1920 px wide (SceneCase crop).
+// of the tray's tint and look, the workspaces' look and special place, the
+// volume look and when the privacy chips show; the part of the bar the
+// setting changes with the desktop beside it, 16:9, grabbed 1280 px wide
+// (SceneCase crop), so the change fills a good part of the picture. The
+// tray's looks with two groups (the chat apps, unnamed so the "tray" entry
+// shows them, and the rest), where they differ.
 Page {
     id: page
 
     readonly property var upper: ({
             x: 0,
             y: 0,
-            w: 960,
-            h: 540
+            w: 640,
+            h: 360
+        })
+    readonly property var trayArea: ({
+            x: 0,
+            y: 560,
+            w: 640,
+            h: 360
         })
     readonly property var lower: ({
             x: 0,
-            y: 540,
-            w: 960,
-            h: 540
+            y: 720,
+            w: 640,
+            h: 360
         })
     readonly property var entries: ["workspaces", "spacer", "tray", "weather", "clock", "audio", "modes"]
     readonly property var idle: ({
@@ -29,37 +38,63 @@ Page {
             shareShown: false
         })
 
+    function part(key, over) {
+        const o = {};
+        o[key] = Object.assign({}, BarConfig.builtinDefault[key], over);
+        return o;
+    }
     function tint(v) {
         return {
             label: "tint " + v,
-            crop: lower,
-            bar: {
-                tray: Object.assign({}, BarConfig.builtinDefault.tray, {
-                    tint: v
-                })
-            }
+            crop: trayArea,
+            bar: part("tray", {
+                tint: v
+            })
+        };
+    }
+    function trayLook(v) {
+        return {
+            label: "tray " + v,
+            crop: trayArea,
+            bar: part("tray", {
+                look: v,
+                groups: [
+                    {
+                        items: ["signal", "element", "vesktop", "zapzap", "teams"]
+                    }
+                ]
+            })
         };
     }
     function workspaces(v) {
         return {
             label: "workspaces " + v,
             crop: upper,
-            bar: {
-                workspaces: Object.assign({}, BarConfig.builtinDefault.workspaces, {
-                    look: v
+            bar: part("workspaces", {
+                look: v
+            })
+        };
+    }
+    // An open special workspace ("chat"): where it shows.
+    function special(v) {
+        return {
+            label: "special " + v,
+            crop: upper,
+            special: "chat",
+            bar: part("workspaces", {
+                special: Object.assign({}, BarConfig.builtinDefault.workspaces.special, {
+                    place: v
                 })
-            }
+            })
         };
     }
     function audio(v) {
         return {
             label: "audio " + v,
             crop: lower,
-            bar: {
-                audio: Object.assign({}, BarConfig.builtinDefault.audio, {
-                    look: v
-                })
-            }
+            bar: part("audio", {
+                look: v
+            })
         };
     }
     function privacy(v, fake) {
@@ -76,12 +111,12 @@ Page {
         };
     }
 
-    readonly property var cases: ["spread", "accent", "primary", "shade", "none"].map(tint).concat(["dots", "numbers", "dots-merged", "numbers-merged"].map(workspaces), ["ring", "output", "outputs", "bar", "volume"].map(audio), [privacy("used", {
+    readonly property var cases: ["spread", "accent", "primary", "shade", "none"].map(tint).concat(["pills", "divider"].map(trayLook), ["dots", "numbers", "dots-merged", "numbers-merged"].map(workspaces), ["pill", "inline", "swap"].map(special), ["ring", "output", "outputs", "bar", "volume"].map(audio), [privacy("used", {
             micApps: ["Vesktop"]
         }), privacy("always", {})])
 
     Grid {
-        columns: 3
+        columns: 4
         spacing: Look.space.xl
 
         Repeater {
@@ -99,6 +134,7 @@ Page {
                     }, c.modelData.bar)
                     trayItems: FakeTray.yours
                     privacyFake: c.modelData.fake ?? null
+                    workspaceSpecial: c.modelData.special ?? ""
                 }
             }
         }

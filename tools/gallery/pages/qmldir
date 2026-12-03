@@ -20,3 +20,7 @@ SceneCase SceneCase.qml
 SceneDesktop SceneDesktop.qml
 SceneLauncher SceneLauncher.qml
 SceneSharing SceneSharing.qml
+SceneCalendarWin SceneCalendarWin.qml
+SceneCalendarTimes SceneCalendarTimes.qml
+SceneHomeBarLook SceneHomeBarLook.qml
+SceneLock SceneLock.qml

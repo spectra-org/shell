@@ -4,6 +4,7 @@ import Quickshell.Io
 import QtQuick
 import "shell/core"
 import "shell/designs/minimal"
+import "shell/modules/bar"
 import "shell/modules/calendar"
 import "shell/modules/weather"
 import "pages"
@@ -15,7 +16,8 @@ import "pages"
 // system is touched. Pages use fake data.
 //   GALLERY_OUT:   output directory
 //   GALLERY_STYLE: filled | outlined | flat (default filled)
-//   GALLERY_FONT:  rubik | inter | geist (default rubik)
+//   GALLERY_FONT:  rubik | inter | geist (default rubik; a page may set its
+//                  own with a `galleryFont` property)
 //   GALLERY_PAGES: comma-separated page names (default: all)
 //   GALLERY_CELLS: 1 also writes each labelled cell (Cells) of a page
 //                  as <page>-<style>--<label slug>.png
@@ -26,7 +28,7 @@ ShellRoot {
     readonly property string style: Quickshell.env("GALLERY_STYLE") || "filled"
     readonly property string font: Quickshell.env("GALLERY_FONT") || "rubik"
     readonly property bool cells: Quickshell.env("GALLERY_CELLS") === "1"
-    readonly property var allPages: ["Blocks", "Bar", "AudioLooks", "AudioPopout", "Workspaces", "Tray", "TrayMenu", "TrayIcons", "TintAlpha", "Osd", "OsdDrawer", "Launcher", "LauncherPlaces", "LauncherPlaces2", "LauncherModes", "History", "HistoryStacks", "HistoryCaelestia", "Popups", "Notifications", "MediaWidget", "MediaCard", "MediaSwitch", "MediaLooks", "MediaSkeleton", "MediaSwitchers", "WeatherWidget", "WeatherLooks", "WeatherHours", "WallpaperSets", "RuntimeChoices", "Stats", "GameStrip", "ShareIndicator", "SharePrivacy", "PrivacyChips", "Lock", "LockCards", "LockError", "CalendarSizes", "CalendarViews", "CalendarViewsL", "CalendarLooks", "CalendarStates", "CalendarExpand", "CalendarExpandedWeek", "CalendarToggles", "CalendarLock", "CalendarMonthSplit", "CalendarMonthBars", "CalendarMonthHeat", "CalendarWeekM", "Dock", "DockColumn", "DockCards", "DockBar", "DockSeparate", "DockAgenda", "DockViews", "DockWidgets", "DockSharing", "CalendarSheet", "CalendarEdit", "CalendarQuickAdd", "CalendarEditor", "CalendarWeekDrag", "CalendarShared", "CalendarWindow", "CalendarWindowEdit", "CalendarWindowNew", "CalendarWindowMonth", "CalendarWindowAgenda", "CalendarWindowYear", "CalendarWindowSearch", "CalendarWindowShare", "CalendarAccounts", "MusicFloat", "MusicNarrow", "MusicStates", "MusicMediaExtras", "MusicPlayerError", "MusicSync", "MusicOffline", "MusicWindow", "MusicApp", "MusicNav", "MusicPanel", "MusicEdit", "MusicLyrics", "MusicLyricsStates", "MusicKeys", "MusicAutoplay", "MusicAlbum", "MusicSpokenLib", "MusicBookGroups", "MusicSpaces", "MusicPodcasts", "MusicSpokenPlay", "MusicSpokenSide", "MediaSpoken", "MusicAudiobooks", "MusicBookPages", "MusicNoCover", "MusicContinueMenu", "HomeBar", "HomePopout", "HomeLights", "HomeWidget", "HomeDock", "HomeOverview", "HomeOverviewWindow", "HomeDashboards", "HomeDashboardsWide", "HomeAccounts", "VaultSheets", "VaultPin", "VaultAccounts", "Passwords", "PasswordsEdit", "PasswordsSecurity", "PasswordsNew", "PasswordsSharing", "AutofillBubble", "SaveLogin", "SharePicker", "SharePickerMonitors", "SharePickerWindows", "SceneDesktop", "SceneLauncher", "SceneNotifications", "SceneLock", "SceneSharing", "SceneMusic", "SceneCalendar", "ScenePasswords", "SceneHome", "SceneBar", "SceneBarClose", "SceneLaunchers", "SceneWallpapers", "SceneHistory", "SceneShare", "SceneOsdClose", "SceneDockClose"]
+    readonly property var allPages: ["Blocks", "Bar", "AudioLooks", "AudioPopout", "Workspaces", "Tray", "TrayMenu", "TrayIcons", "TintAlpha", "Osd", "OsdDrawer", "Launcher", "LauncherPlaces", "LauncherPlaces2", "LauncherModes", "History", "HistoryStacks", "HistoryCaelestia", "Popups", "Notifications", "MediaWidget", "MediaCard", "MediaSwitch", "MediaLooks", "MediaSkeleton", "MediaSwitchers", "WeatherWidget", "WeatherLooks", "WeatherHours", "WallpaperSets", "RuntimeChoices", "Stats", "GameStrip", "ShareIndicator", "SharePrivacy", "PrivacyChips", "Lock", "LockCards", "LockError", "CalendarSizes", "CalendarViews", "CalendarViewsL", "CalendarLooks", "CalendarStates", "CalendarExpand", "CalendarExpandedWeek", "CalendarToggles", "CalendarLock", "CalendarMonthSplit", "CalendarMonthBars", "CalendarMonthHeat", "CalendarWeekM", "Dock", "DockColumn", "DockCards", "DockBar", "DockSeparate", "DockAgenda", "DockViews", "DockWidgets", "DockSharing", "CalendarSheet", "CalendarEdit", "CalendarQuickAdd", "CalendarEditor", "CalendarWeekDrag", "CalendarShared", "CalendarWindow", "CalendarWindowEdit", "CalendarWindowNew", "CalendarWindowMonth", "CalendarWindowAgenda", "CalendarWindowYear", "CalendarWindowSearch", "CalendarWindowShare", "CalendarAccounts", "MusicFloat", "MusicNarrow", "MusicStates", "MusicMediaExtras", "MusicPlayerError", "MusicSync", "MusicOffline", "MusicWindow", "MusicApp", "MusicNav", "MusicPanel", "MusicEdit", "MusicLyrics", "MusicLyricsStates", "MusicKeys", "MusicAutoplay", "MusicAlbum", "MusicSpokenLib", "MusicBookGroups", "MusicSpaces", "MusicPodcasts", "MusicSpokenPlay", "MusicSpokenSide", "MediaSpoken", "MusicAudiobooks", "MusicBookPages", "MusicNoCover", "MusicContinueMenu", "HomeBar", "HomePopout", "HomeLights", "HomeWidget", "HomeDock", "HomeOverview", "HomeOverviewWindow", "HomeDashboards", "HomeDashboardsWide", "HomeAccounts", "VaultSheets", "VaultPin", "VaultAccounts", "Passwords", "PasswordsEdit", "PasswordsSecurity", "PasswordsNew", "PasswordsSharing", "AutofillBubble", "SaveLogin", "SharePicker", "SharePickerMonitors", "SharePickerWindows", "SceneDesktop", "SceneLauncher", "SceneNotifications", "SceneLock", "SceneSharing", "SceneMusic", "SceneCalendar", "ScenePasswords", "SceneHome", "SceneBar", "SceneBarClose", "SceneLaunchers", "SceneWallpapers", "SceneHistory", "SceneShare", "SceneOsdClose", "SceneDockClose", "SceneShareClose", "SceneTrayClose", "SceneWidgets", "SceneFontInter", "SceneFontGeist", "SceneLockChips", "SceneCalendarWeek", "SceneCalendarDay", "SceneCalendarMonth", "SceneCalendarAgenda", "SceneCalendarYear", "SceneCalendarNoSidebar", "SceneCalendarSunday", "SceneCalendar24hClose", "SceneCalendar12hClose", "SceneHomePlaces", "SceneHomeChipClose", "SceneHomeGlyphClose", "SceneHomeWidgetClose", "SceneMusicLayouts", "SceneMusicPlaces"]
     readonly property var pages: {
         const want = (Quickshell.env("GALLERY_PAGES") || "").split(",").filter(p => p !== "");
         return want.length > 0 ? want : allPages;
@@ -66,7 +68,7 @@ ShellRoot {
     function fakeState() {
         ThemeFile.fake = Object.assign({
             style: root.style,
-            font: root.font
+            font: loader.item?.galleryFont ?? root.font
         }, root.themeOverride ?? {});
         if (Daemon.state?.look?.style !== root.style) {
             Daemon.state = Fake.state(root.style, root.font);
@@ -129,6 +131,7 @@ ShellRoot {
 
     Component.onCompleted: {
         Calendar.fixedNow = Fake.calendarNow;
+        Clock.fixed = Fake.calendarNow;
         fakeState();
         Qt.callLater(next);
     }
@@ -140,7 +143,10 @@ ShellRoot {
 
         Loader {
             id: loader
-            onLoaded: grab.restart()
+            onLoaded: {
+                root.fakeState();
+                grab.restart();
+            }
             onStatusChanged: {
                 if (status === Loader.Error) {
                     console.warn("GALLERY FAIL " + root.pages[root.index]);

@@ -1,10 +1,8 @@
 import QtQuick
 import "../shell/designs/minimal"
 
-// The bar's edge and corners as whole desktops (the docs site, 147): the
-// hero desk (SceneDesktop) with a tray; one scene per value, the others at
-// their defaults. The corner scenes leave the dock out, so the screen
-// corners away from the bar show.
+// The bar's edge as whole desktops (the docs site, 147): the hero desk
+// (SceneDesktop) with a tray; one scene per value.
 Page {
     id: page
 
@@ -20,25 +18,6 @@ Page {
             dock: true,
             bar: {
                 position: "right"
-            }
-        },
-        {
-            label: "all",
-            dock: false,
-            bar: {}
-        },
-        {
-            label: "round",
-            dock: false,
-            bar: {
-                corners: "round"
-            }
-        },
-        {
-            label: "square",
-            dock: false,
-            bar: {
-                corners: "square"
             }
         }
     ]

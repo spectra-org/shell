@@ -8,8 +8,11 @@ import "../shell/modules/sharing/frame.js" as F
 // Sharing mode, this whole monitor shared: the indicator in `shareLook`
 // (default: the chip in the bar's modes entry), the frame round the usable area, the calendar busy, the music
 // titles hidden, no popups, and Passwords with its private details out.
+// `frame` false: no red frame ([sharing.indicator] frame).
 SceneDesk {
     id: desk
+
+    property bool frame: true
 
     modes: ["sharing"]
     music: ({
@@ -41,7 +44,7 @@ SceneDesk {
         SharingFrames {
             anchors.fill: parent
             frames: F.frames({
-                frame: true,
+                frame: desk.frame,
                 frame_monitors: "shared"
             }, {
                 monitors: ["DP-1"],

@@ -1,0 +1,53 @@
+import QtQuick
+import "../shell/modules/calendar"
+
+// The calendar window over the desktop (SceneCalendar) with one setting
+// changed, for the docs site's chips (147): `view` and `sidebar` as the
+// window opens, `info` merged over the fake calendar config (time_format,
+// week_start). Nothing is selected, so the sidebar shows. The calendar
+// reads its config and view from singletons, so each value is a page of
+// its own (SceneCalendar<Value>). Gallery only.
+//   view, sidebar, info
+SceneDesk {
+    id: desk
+
+    property string view: "week"
+    property bool sidebar: true
+    property var info: ({})
+
+    dock: false
+
+    // CalendarLink drops its state on every failed connect (no service
+    // here) and the gallery puts the fake config back: put ours back too.
+    function apply(): void {
+        const keys = Object.keys(desk.info);
+        if (keys.some(k => CalendarLink.info?.[k] !== desk.info[k]))
+            CalendarLink.info = Object.assign({}, Fake.calendarInfo, desk.info);
+    }
+
+    Component.onCompleted: apply()
+    Connections {
+        target: CalendarLink
+        function onInfoChanged() {
+            desk.apply();
+        }
+    }
+    Component.onDestruction: CalendarLink.info = Fake.calendarInfo
+
+    SceneWindow {
+        width: 1536
+        height: 864
+        x: desk.areaX + (desk.areaW - width) / 2
+        y: desk.areaY + (desk.areaH - height) / 2
+        active: true
+        floating: true
+
+        CalendarWindowPage {
+            margin: 0
+            winW: 1536
+            winH: 864
+            view: desk.view
+            sidebar: desk.sidebar
+        }
+    }
+}

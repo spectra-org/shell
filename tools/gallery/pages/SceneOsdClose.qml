@@ -2,10 +2,11 @@ import QtQuick
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 
-// The OSD on the hero desk, one close-up per look (the docs site, 147): the
-// right edge, vertically centred, as OsdPanel puts it; the drawer joined to
-// the edge, the others Look.osdEdge off it. Volume, mic and brightness;
-// no window, so the close-up shows the desktop round it.
+// The OSD on the hero desk, one close-up per look and one laid out
+// horizontally (the drawer; the docs site, 147): the right edge, vertically
+// centred, as OsdPanel puts it; the drawer joined to the edge, the others
+// Look.osdEdge off it. Volume, mic and brightness; no window, so the
+// close-up shows the desktop round it.
 Page {
     id: page
 
@@ -21,12 +22,13 @@ Page {
         spacing: Look.space.xl
 
         Repeater {
-            model: ["drawer", "discs", "card", "bare", "sliders"]
+            model: ["drawer", "discs", "card", "bare", "sliders", "horizontal"]
 
             SceneCase {
                 id: c
                 required property string modelData
-                readonly property bool drawer: modelData === "drawer"
+                readonly property bool flat: modelData === "horizontal"
+                readonly property bool drawer: modelData === "drawer" || flat
                 label: modelData
                 crop: page.crop
 
@@ -51,6 +53,7 @@ Page {
                             Osd {
                                 id: inDrawer
                                 look: "drawer"
+                                vertical: !c.flat
                             }
                         }
 
