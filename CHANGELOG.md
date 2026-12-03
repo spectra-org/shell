@@ -1,4 +1,9 @@
 # Changelog
+## 0.8.1 - 2026-12-03
+
+### Changes
+- demo: the bubble pick waits up to 3 s for the autofill layer, then the fallback (a slow runner mapped it late and the recording stopped) (7831176)
+
 ## 0.8.0 - 2026-12-03
 
 ### Changes
