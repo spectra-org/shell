@@ -20,7 +20,9 @@ fn monitor_options_name_their_selector_kinds() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../nix/options/generated");
     let mut bad = Vec::new();
     let mut seen = 0;
-    for f in ["spectra", "calendar", "home", "music", "theming", "vault"] {
+    for f in [
+        "spectra", "calendar", "home", "music", "theming", "vault", "files",
+    ] {
         let text = std::fs::read_to_string(dir.join(format!("{f}.nix"))).unwrap();
         for line in text.lines() {
             let Some((key, rest)) = line.trim().split_once(" = o.") else {

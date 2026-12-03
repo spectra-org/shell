@@ -15,7 +15,7 @@ t: let
             xdg.portal.config.hyprland.default = ["hyprland" "gtk"];
         }
     ];
-    # The apps' system parts alone (nixosModules.spectra-vault, spectra-theming).
+    # The apps' system parts alone (nixosModules.spectra-vault, spectra-theming, spectra-files).
     vaultAlone = nixosOf (appNixos "vault") [
         {
             programs.spectra = {
@@ -26,6 +26,7 @@ t: let
         }
     ];
     themingAlone = nixosOf (appNixos "theming") [{programs.spectra.theming.portal.enable = true;}];
+    filesAlone = nixosOf (appNixos "files") [{programs.spectra.files.portal.enable = true;}];
 in
     assert lib.assertMsg (!nxNone.services.gnome.at-spi2-core.enable && nxNone.environment.sessionVariables == {}) "nixos: no accessibility by default";
     assert lib.assertMsg (nxAutofill.environment.sessionVariables == {GNOME_ACCESSIBILITY = "1";} && nxAutofill.services.gnome.at-spi2-core.enable) "nixos autofill: at-spi2-core, GNOME_ACCESSIBILITY";
@@ -35,4 +36,5 @@ in
     assert lib.assertMsg (portalWithYours.xdg.portal.config.hyprland."org.freedesktop.impl.portal.Settings" == ["spectra" "gtk"] && portalWithYours.xdg.portal.config.hyprland.default == ["hyprland" "gtk"] && lib.length portalWithYours.xdg.portal.extraPortals == 1) "nixos: spectra first for Settings, your backends after";
     assert lib.assertMsg (nxNone.xdg.portal.extraPortals == [] && nxNone.xdg.portal.config == {}) "nixos: no portal by default";
     assert lib.assertMsg (vaultAlone.services.gnome.at-spi2-core.enable && vaultAlone.systemd.services ? spectra-vault-fido && vaultAlone.users.groups.spectra-fido.members == ["me"] && !(vaultAlone.programs.spectra ? recording)) "nixos: the vault's part alone";
-    assert lib.assertMsg (lib.length themingAlone.xdg.portal.extraPortals == 1 && !(themingAlone.programs.spectra ? vault)) "nixos: theming's part alone"; ""
+    assert lib.assertMsg (lib.length themingAlone.xdg.portal.extraPortals == 1 && !(themingAlone.programs.spectra ? vault)) "nixos: theming's part alone";
+    assert lib.assertMsg (filesAlone.xdg.portal.config.hyprland."org.freedesktop.impl.portal.FileChooser" == ["spectra-files" "gtk"] && !(filesAlone.programs.spectra ? vault)) "nixos: files' portal part alone"; ""

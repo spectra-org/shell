@@ -27,16 +27,19 @@ pub enum File {
     Vault,
     /// `theming.toml` (116).
     Theming,
+    /// `files.toml` (153).
+    Files,
 }
 
 impl File {
-    pub const ALL: [File; 6] = [
+    pub const ALL: [File; 7] = [
         File::Spectra,
         File::Music,
         File::Calendar,
         File::Home,
         File::Vault,
         File::Theming,
+        File::Files,
     ];
 
     pub fn name(self) -> &'static str {
@@ -47,6 +50,7 @@ impl File {
             File::Home => "home",
             File::Vault => "vault",
             File::Theming => "theming",
+            File::Files => "files",
         }
     }
 
@@ -66,6 +70,7 @@ pub fn json(file: File) -> Value {
         File::Home => generator.into_root_schema_for::<spectra_home_core::Config>(),
         File::Vault => generator.into_root_schema_for::<spectra_vault_core::config::Config>(),
         File::Theming => generator.into_root_schema_for::<spectra_theming_core::Config>(),
+        File::Files => generator.into_root_schema_for::<spectra_files_core::Config>(),
     };
     let mut v = schema.to_value();
     // An app's own file turns it on unless `enable = false` (the loaders
@@ -116,6 +121,10 @@ pub fn check(file: File, path: &std::path::Path) -> anyhow::Result<Vec<String>> 
             spectra_theming_core::config::load(&spectra_theming_core::config::Source::App(p))?;
             Ok(Vec::new())
         }
+        File::Files => {
+            spectra_files_core::config::load(&spectra_files_core::config::Source::App(p))?;
+            Ok(Vec::new())
+        }
     }
 }
 
@@ -159,6 +168,7 @@ mod tests {
             File::Home,
             File::Vault,
             File::Theming,
+            File::Files,
         ] {
             let e = &json(f)["properties"]["enable"];
             assert_eq!(e["default"], true, "{f:?}: on in its own file");

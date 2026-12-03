@@ -54,6 +54,45 @@
         "type": "github"
       }
     },
+    "files": {
+      "inputs": {
+        "crane": [
+          "crane"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "kit": [
+          "kit"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796335774,
+        "narHash": "sha256-7HtyEaVQXiR95GLlK6NRGIUxgbQkY2N+PelcGurZ11I=",
+        "ref": "refs/tags/v0.1.0",
+        "rev": "3b47f413c7e173a289f204f680ec08c25bfb5af3",
+        "revCount": 1,
+        "type": "git",
+        "url": "https://github.com/spectra-org/files"
+      },
+      "original": {
+        "ref": "refs/tags/v0.1.0",
+        "type": "git",
+        "url": "https://github.com/spectra-org/files"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -244,6 +283,7 @@
       "inputs": {
         "calendar": "calendar",
         "crane": "crane",
+        "files": "files",
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
         "home": "home",

@@ -1170,6 +1170,4586 @@ null or one of “float”, “tile”, “rules”
 
 
 
+## programs\.spectra\.files\.enable
+
+
+
+Whether to enable the files app: spectra-files (the service, the window and the
+FileChooser portal backend; the portal also needs the NixOS module’s
+programs\.spectra\.files\.portal)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.package
+
+
+
+The spectra-files package\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.callPackage <spectra>/apps/files/nix/package.nix { }
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.extraSettings
+
+
+
+Raw TOML merged over ` settings ` into files\.toml, unchecked by the types:
+for keys a newer Spectra knows and these options do not yet\.
+
+
+
+*Type:*
+TOML value
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ some_new_key = true; }
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings
+
+
+
+Written to ~/\.config/spectra/files\.toml\. Typed: every key of the file,
+generated from Spectra’s config types (see the options below)\. Unset
+keys keep Spectra’s default and are left out of the file; when
+nothing is set, no file is written\. Secrets: give ` *_file ` a path
+outside the store (sops-nix ` config.sops.secrets.<x>.path `, agenix
+` config.age.secrets.<x>.path `) or use ` *_command `\.
+
+
+
+*Type:*
+submodule
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ mgr.show_hidden = true; }
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.enable
+
+
+
+Use the files app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap
+
+
+
+Every layer of yazi’s keymap\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { cmp = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; confirm = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; help = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; input = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; list = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; mgr = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; pick = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; spot = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; tasks = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp
+
+
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.cmp\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm
+
+
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.confirm\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help
+
+
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.help\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.input\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list
+
+
+
+Files’ own: how every list overlay (help, tasks, pick, confirm, the
+which popup) moves, on top of its yazi layer, which wins\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.list\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr
+
+
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.mgr\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick
+
+
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.pick\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot
+
+
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.spot\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks
+
+
+
+One layer’s changes\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.append_keymap
+
+
+
+After the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.append_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.append_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.append_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.icons
+
+
+
+Folder icons of your own: a folder name (` vendor `) or path
+(` ~/Notes `) → a Material Symbols name (` inventory_2 `, ` edit_note `)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.keymap
+
+
+
+Replaces the layer’s defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.prepend_keymap
+
+
+
+Before the defaults: these win\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.prepend_keymap\.\*\.desc
+
+
+
+Shown in help and in the which popup\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.prepend_keymap\.\*\.on
+
+
+
+The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
+list is a sequence\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.keymap\.tasks\.prepend_keymap\.\*\.run
+
+
+
+The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
+unbinds a default\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr
+
+
+
+` [mgr] `: the list, as yazi’s section of the same name\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { groups = "off"; linemode = "none"; ratio = [ 1 4 3 ]; scrolloff = 5; show_hidden = false; show_symlink = true; sort_by = "alphabetical"; sort_dir_first = true; sort_reverse = false; sort_sensitive = false; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.groups
+
+
+
+Date groups where no folder sort says (` [[sort.folder]] `)\.
+
+
+
+*Type:*
+null or one of “off”, “date”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "off" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.linemode
+
+
+
+What a row shows at its end (yazi’s ` linemode `)\.
+
+
+
+*Type:*
+null or one of “none”, “size”, “btime”, “mtime”, “permissions”, “owner”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "none" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.ratio
+
+
+
+The widths of the parent, current and preview columns\.
+
+
+
+*Type:*
+null or (list of 32 bit unsigned integer; between 0 and 4294967295 (both inclusive))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ 1 4 3 ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.scrolloff
+
+
+
+Rows kept between the cursor and the list’s edge\.
+
+
+
+*Type:*
+null or integer between 0 and 50 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.show_hidden
+
+
+
+Show dotfiles\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.show_symlink
+
+
+
+Show a link’s target in the status line\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.sort_by
+
+
+
+How the list is sorted (yazi’s ` sort_by `)\.
+
+
+
+*Type:*
+null or one of “none”, “mtime”, “btime”, “extension”, “alphabetical”, “natural”, “size”, “random”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "alphabetical" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.sort_dir_first
+
+
+
+Folders before files\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.sort_reverse
+
+
+
+The other way round\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.mgr\.sort_sensitive
+
+
+
+Upper and lower case sort apart\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.modes
+
+
+
+` [modes] `: what a screen share shows\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { sharing = "hide"; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.modes\.sharing
+
+
+
+What a screen share shows of the window: everything but the
+preview pane’s content (not rendered at all), or all\.
+
+
+
+*Type:*
+null or one of “hide”, “shown”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify
+
+
+
+This option has no description\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { failed = true; mounted = true; safe_to_remove = true; servers = true; task_secs = 5; tasks = true; tasks_focused = false; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify\.failed
+
+
+
+A task, mount or connection failed\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify\.mounted
+
+
+
+A drive or phone was mounted\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify\.safe_to_remove
+
+A drive was ejected or unmounted: safe to remove\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify\.servers
+
+
+
+A server went away, and came back\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify\.task_secs
+
+
+
+How long a task must have run to be told (seconds)\.
+
+
+
+*Type:*
+null or integer between 0 and 3600 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify\.tasks
+
+
+
+A copy, move or delete finished that took ` task_secs ` or longer,
+while the window was hidden or not focused\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.notify\.tasks_focused
+
+
+
+Also when the window is focused\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open
+
+
+
+` [open] `: ` rules ` replaces the defaults; ` prepend_rules ` and
+` append_rules ` go around them\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { append_rules = [ ]; prepend_rules = [ ]; rules = null; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.append_rules
+
+
+
+Tried after the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.append_rules\.\*\.mime
+
+
+
+A mime glob (` text/* `, ` {audio,video}/* `); folders are ` folder/* `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.append_rules\.\*\.url
+
+
+
+A file name glob (` *.md `, ` * ` for every file)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.append_rules\.\*\.use
+
+
+
+Opener names, in order\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.prepend_rules
+
+
+
+Tried before the defaults\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.prepend_rules\.\*\.mime
+
+
+
+A mime glob (` text/* `, ` {audio,video}/* `); folders are ` folder/* `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.prepend_rules\.\*\.url
+
+
+
+A file name glob (` *.md `, ` * ` for every file)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.prepend_rules\.\*\.use
+
+
+
+Opener names, in order\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.rules
+
+
+
+Replaces the default rules\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.rules\.\*\.mime
+
+
+
+A mime glob (` text/* `, ` {audio,video}/* `); folders are ` folder/* `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.rules\.\*\.url
+
+
+
+A file name glob (` *.md `, ` * ` for every file)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.open\.rules\.\*\.use
+
+
+
+Opener names, in order\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.opener
+
+
+
+Named openers, yazi’s ` [opener] ` (` edit `, ` open `, ` reveal `, ` play `,
+` extract `); a name set here replaces the default’s list\.
+
+
+
+*Type:*
+null or (attribute set of list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.opener\.\<name>\.\*\.block
+
+
+
+Needs a terminal: runs in ` terminal ` (yazi takes over its own)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.opener\.\<name>\.\*\.desc
+
+
+
+Shown in “Open with” (` O `)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.opener\.\<name>\.\*\.for
+
+
+
+Only on this OS (` unix `, ` linux `, …); others are skipped\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.opener\.\<name>\.\*\.orphan
+
+
+
+Started on its own, not watched as a task\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.opener\.\<name>\.\*\.run
+
+
+
+The command, split like a shell line (` $VAR ` and ` ${VAR:-x} ` filled
+from the environment); ` %s `, ` %s1 `, ` %d `, ` %d1 ` as above\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places
+
+
+
+This option has no description\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { bookmarks = [ ]; recent_max = 5; servers = [ ]; ssh_hosts = "suggest"; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.bookmarks
+
+
+
+This option has no description\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.bookmarks\.\*\.name
+
+
+
+Shown instead of the folder’s name\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.bookmarks\.\*\.path
+
+
+
+` ~/… ` or an absolute path\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.recent_max
+
+
+
+How many recent servers Network lists (` g n ` suggests them all)\.
+
+
+
+*Type:*
+null or integer between 0 and 50 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.servers
+
+
+
+Your servers: pinned first under Network\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.servers\.\*\.name
+
+
+
+This option has no description\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.servers\.\*\.sftp_server
+
+
+
+As root only: the server’s sftp-server program (` sudo ` runs it),
+when it is not found by itself (` command -v `, the usual places,
+sshd_config’s ` Subsystem sftp `), e\.g\. a NAS’s own path\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.servers\.\*\.uri
+
+
+
+A GVfs location: ` sftp://host/path `, ` smb://nas/share `,
+` davs://host/dav `, ` ftp://host `; no password in it\. As root:
+` sftp+sudo://admin@nas/ ` (your ssh keys, then sudo on the server)\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.ssh_hosts
+
+
+
+` Host ` entries of ` ~/.ssh/config ` (read only, ` Include ` followed)\.
+
+
+
+*Type:*
+null or one of “suggest”, “places”, “off”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "suggest" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.remote
+
+
+
+` [remote] `: a folder on a server (a GVfs mount, read through its FUSE path)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { poll_secs = 5; preview_max = 67108864; reconnect_tries = 5; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.remote\.poll_secs
+
+
+
+How often a remote folder on screen is read again (no change
+events come from a server)\.
+
+
+
+*Type:*
+null or integer between 1 and 600 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.remote\.preview_max
+
+
+
+The largest remote file previewed (bytes); bigger ones only open\.
+
+
+
+*Type:*
+null or (unsigned integer, meaning >=0)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 67108864 `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.remote\.reconnect_tries
+
+
+
+How often a lost server is connected again before giving up (` R `
+tries once more)\.
+
+
+
+*Type:*
+null or integer between 0 and 50 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort
+
+
+
+` [sort] `: sorts per folder; a folder without one sorts as ` [mgr] ` says\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { folder = [ { by = "btime"; dir_first = false; groups = "date"; linemode = "btime"; path = "download"; reverse = true; subfolders = false; } ]; remember = "state"; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder
+
+
+
+Sorts per folder, the first that matches wins; setting the list
+replaces the default (Downloads newest first by when its files
+arrived, grouped by date)\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ { by = "btime"; dir_first = false; groups = "date"; linemode = "btime"; path = "download"; reverse = true; subfolders = false; } ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder\.\*\.by
+
+
+
+How the list is sorted (yazi’s ` sort_by `)\.
+
+
+
+*Type:*
+null or one of “none”, “mtime”, “btime”, “extension”, “alphabetical”, “natural”, “size”, “random”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder\.\*\.dir_first
+
+
+
+Folders before files (inside each date group when grouped)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder\.\*\.groups
+
+
+
+Date groups (` date `) while sorted by a time\.
+
+
+
+*Type:*
+null or one of “off”, “date”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder\.\*\.linemode
+
+
+
+What a row shows at its end (yazi’s ` linemode `)\.
+
+
+
+*Type:*
+null or one of “none”, “size”, “btime”, “mtime”, “permissions”, “owner”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder\.\*\.path
+
+
+
+An XDG user dir’s name (` download `, ` documents `, ` pictures `,
+` music `, ` videos `, ` desktop `), ` ~/… ` or an absolute path\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder\.\*\.reverse
+
+
+
+The other way round (` true ` with a time: newest first)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.folder\.\*\.subfolders
+
+
+
+The rule holds in the folder’s subfolders too\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.sort\.remember
+
+
+
+Where a sort you change with ` , ` (or the View menu) is kept for its
+folder: Files’ state (` sort.json `, kept across restarts) or this
+run only\. “Back to this folder’s default” drops it\.
+
+
+
+*Type:*
+null or one of “state”, “session”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "state" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.tasks
+
+
+
+` [tasks] `: how many file operations run at once (yazi’s ` file_workers `)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { file_workers = 3; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.tasks\.file_workers
+
+
+
+This option has no description\.
+
+
+
+*Type:*
+null or integer between 1 and 16 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 3 `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.terminal
+
+
+
+The terminal that runs blocking openers (` block = true `, e\.g\.
+` $EDITOR `): its argv, the command follows\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "xdg-terminal-exec" ] `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.window
+
+
+
+` [window] `: the window, its own Quickshell process like the music app\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { close = "hide"; window = "float"; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.window\.close
+
+
+
+Closing hides the window (the process stays) or ends the app\.
+
+
+
+*Type:*
+null or one of “hide”, “quit”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.window\.window
+
+
+
+How the window is placed: opened at its size so Hyprland floats and
+centres it, left to Hyprland (tiled), or to the user’s rules\.
+
+
+
+*Type:*
+null or one of “float”, “tile”, “rules”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "float" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.yazi_config
+
+
+
+Whether yazi’s own config (` ~/.config/yazi `) is read too: ` off `
+only so far (` read ` comes later)\.
+
+
+
+*Type:*
+null or value “off” (singular enum)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "off" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.zoxide
+
+
+
+` [zoxide] `: yazi’s zoxide plugin’s setup (` Z ` reads zoxide’s list)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { update_db = true; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.zoxide\.update_db
+
+
+
+Every folder you enter is added to zoxide’s list (` zoxide add `),
+so ` Z ` and your shell’s ` z ` learn from Files too\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.gaming\.packages
 
 
@@ -2172,8 +6752,6 @@ null or string
 
 ## programs\.spectra\.home\.settings\.react\.sharing\.on
 
-
-
 When the mode starts: ` "scene.x" ` / ` "script.x" `, or
 ` "<domain>.<service> <entity>|area:<id> key=value … [option]" `\.
 
@@ -2302,6 +6880,8 @@ null or boolean
 
 
 ## programs\.spectra\.home\.settings\.widget\.dock
+
+
 
 The docked shape (with ` place = "dock" `)\.
 
@@ -4418,8 +8998,6 @@ null or integer between 0 and 300 (both inclusive)
 
 ## programs\.spectra\.music\.settings\.spoken\.smart_rewind
 
-
-
 Resuming after a pause starts a little earlier: about 1 s after
 10 s, 5 s after a minute, 10 s after 10 minutes, 20 s after an
 hour, up to ` rewind_max_s `; never into the chapter before\. Never
@@ -4569,6 +9147,8 @@ true
 
 
 ## programs\.spectra\.sharePicker\.binary
+
+
 
 The picker, for an xdph\.conf you write yourself (a stable link to the package’s picker, so
 a new build needs no xdph restart):
@@ -6695,8 +11275,6 @@ null or one of “hue”, “app”
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.submenu
 
-
-
 How a tray menu’s submenu opens: over the list with a title, or inline\.
 
 
@@ -6801,6 +11379,8 @@ null or one of “dots”, “numbers”, “numbers-merged”, “dots-merged�
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.per_monitor
+
+
 
 Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the
 workspaces on the bar’s monitor by name instead\.
@@ -8830,8 +13410,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.home\.facts
 
-
-
 ` [facts] `: the headline numbers that are not just the room’s first
 sensor of a kind\. ` power `: the computer’s plug (shown as the room’s
 power fact; pinned, so it may be outside the area)\. Without it no power
@@ -8939,6 +13517,8 @@ null or one of “shown”, “hidden”
 
 
 ## programs\.spectra\.shell\.settings\.home\.modes\.sharing
+
+
 
 While a screen share is on\.
 
@@ -10958,8 +15538,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.media\.modes
 
-
-
 Per mode (` gaming `, ` sharing `, ` locked ` or one of ` [modes.<name>] `):
 ` "normal" ` or ` "hidden" `\.
 
@@ -11067,6 +15645,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.media\.widget
+
+
 
 ` [media.widget] `: the desktop media widget\.
 
@@ -13112,8 +17692,6 @@ null or one of “oldest”, “newest”
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts\.play_next
 
-
-
 While an episode plays and nothing comes after it, the show’s next
 one (in its order) is queued\.
 
@@ -13217,6 +17795,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.music\.shuffle_button
+
+
 
 A shuffle button in the playback controls (off by default; S, the
 queue header and the page buttons shuffle anyway)\.
@@ -15278,8 +19858,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.fit
 
-
-
 How a wallpaper fills its monitor\.
 
 
@@ -15381,6 +19959,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.picker_choices
+
+
 
 The picker’s “Sharing” and “Private · \<folder>” chips and the
 thumbnail badges, remembered in the state dir\. Off: ` modes ` and
@@ -17818,8 +22398,6 @@ a function adding ` --force-renderer-accessibility ` to a package
 
 ## programs\.spectra\.vault\.autofill\.wrapped
 
-
-
 The wrappers installed for ` packages `\.
 
 
@@ -17957,6 +22535,8 @@ the signed XPI (browser/signed), else the unsigned one
 
 
 ## programs\.spectra\.vault\.browser\.refreshProfiles\.enable
+
+
 
 After an update that changes the extension’s xpi, delete
 ` addonStartup.json.lz4 ` in the profiles that link it, so Zen/Firefox
@@ -19294,6 +23874,96 @@ true
 
 *Declared by:*
  - [nix/modules/nixos/brightness\.nix](../nix/modules/nixos/brightness.nix)
+
+
+
+## programs\.spectra\.files\.portal\.enable
+
+
+
+Whether to enable spectra-files as the FileChooser backend of xdg-desktop-portal: every
+app’s Open and Save dialog (Firefox, GTK and Qt apps, Flatpaks) becomes
+a Files picker window\. Needs ` programs.spectra.files.enable ` in
+home-manager (the binary and its D-Bus activation file)\. Takes effect
+when xdg-desktop-portal restarts (the next login)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [files: nix/nixos/portal\.nix](https://github.com/spectra-org/files/blob/master/nix/nixos/portal.nix)
+
+
+
+## programs\.spectra\.files\.portal\.desktops
+
+
+
+The ` xdg.portal.config ` desktops (XDG_CURRENT_DESKTOP) that get
+` spectra-files ` first for FileChooser\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[
+  "hyprland"
+]
+```
+
+*Declared by:*
+ - [files: nix/nixos/portal\.nix](https://github.com/spectra-org/files/blob/master/nix/nixos/portal.nix)
+
+
+
+## programs\.spectra\.files\.portal\.next
+
+
+
+The FileChooser backends after ` spectra-files `, used when it is
+not installed for the user\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[
+  "gtk"
+]
+```
+
+*Declared by:*
+ - [files: nix/nixos/portal\.nix](https://github.com/spectra-org/files/blob/master/nix/nixos/portal.nix)
 
 
 

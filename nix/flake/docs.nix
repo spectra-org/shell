@@ -23,6 +23,7 @@
                     ../modules/nixos/steam.nix
                     "${inputs.vault}/nix/nixos"
                     "${inputs.theming}/nix/nixos"
+                    "${inputs.files}/nix/nixos"
                 ];
             }).options;
         home =
@@ -34,7 +35,7 @@
                         "${inputs.vault}/browser/nix/home"
                         {_module.args.pkgs = pkgs;}
                     ]
-                    ++ map (a: "${inputs.${a}}/nix/home") ["music" "calendar" "home" "vault" "theming"];
+                    ++ map (a: "${inputs.${a}}/nix/home") ["music" "calendar" "home" "vault" "theming" "files"];
             }).options;
         text = v:
             if v == null
@@ -83,7 +84,7 @@ in {
         packages = {
             config-schemas = pkgs.runCommand "config-schemas" {} ''
                 mkdir -p $out
-                for f in spectra music calendar home vault theming; do
+                for f in spectra music calendar home vault theming files; do
                   HOME=/ ${config.packages.default}/bin/spectra config schema $f > $out/$f.json
                 done
                 HOME=/ ${config.packages.default}/bin/spectra --help > $out/cli.txt

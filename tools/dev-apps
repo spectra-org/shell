@@ -1,5 +1,5 @@
 #!/bin/sh
-# The app services for tools/dev (145): music, calendar, home, vault, theming
+# The app services for tools/dev (145): music, calendar, home, vault, theming, files
 # live in their own repos. With `tools/workspace link` active here (its
 # .cargo/config.toml), each app with a checkout beside this one is built from
 # it, in its own dev shell; the others come from this flake's inputs (the
@@ -11,7 +11,7 @@
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
 base=$(dirname "$repo")
-apps="music calendar home vault theming"
+apps="music calendar home vault theming files"
 
 # The checkout of app $1 when tools/workspace link is active, else nothing.
 checkout() {
@@ -46,7 +46,7 @@ env)
         path="$path$bin:"
     done
     quote PATH "$path$PATH"
-    echo "export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_HOME SPECTRA_VAULT SPECTRA_THEMING"
+    echo "export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_HOME SPECTRA_VAULT SPECTRA_THEMING SPECTRA_FILES"
     ;;
 build)
     for a in $apps; do

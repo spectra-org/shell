@@ -1551,6 +1551,7 @@ dependencies = [
  "spectra-calendar-core",
  "spectra-capture",
  "spectra-core",
+ "spectra-files-core",
  "spectra-gaming",
  "spectra-home-client",
  "spectra-home-core",
@@ -1684,6 +1685,19 @@ dependencies = [
  "spectra-rt",
  "spectra-servicekit",
  "tempfile",
+ "toml",
+]
+
+[[package]]
+name = "spectra-files-core"
+version = "0.1.0"
+source = "git+https://github.com/spectra-org/files?tag=v0.1.0#3b47f413c7e173a289f204f680ec08c25bfb5af3"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-servicekit",
  "toml",
 ]
 

@@ -7,6 +7,7 @@
         ((import ../../sources.nix).home + "/nix/home")
         ((import ../../sources.nix).vault + "/nix/home")
         ((import ../../sources.nix).theming + "/nix/home")
+        ((import ../../sources.nix).files + "/nix/home")
         ((import ../../sources.nix).vault + "/browser/nix/home")
     ];
 }

@@ -7,5 +7,6 @@
         ./steam.nix
         ((import ../../sources.nix).vault + "/nix/nixos")
         ((import ../../sources.nix).theming + "/nix/nixos")
+        ((import ../../sources.nix).files + "/nix/nixos")
     ];
 }

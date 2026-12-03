@@ -15,11 +15,13 @@ in {
             spectra-vault = module "${inputs.vault}/nix/home";
             spectra-browser = module "${inputs.vault}/browser/nix/home";
             spectra-theming = module "${inputs.theming}/nix/home";
+            spectra-files = module "${inputs.files}/nix/home";
         };
         nixosModules = {
             default = module ../modules/nixos;
             spectra-vault = module "${inputs.vault}/nix/nixos";
             spectra-theming = module "${inputs.theming}/nix/nixos";
+            spectra-files = module "${inputs.files}/nix/nixos";
             inherit (inputs.vault.nixosModules) spectra-vault-fido;
         };
     };

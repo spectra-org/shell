@@ -93,6 +93,18 @@
                 kit.follows = "kit";
             };
         };
+        files = {
+            url = "git+https://github.com/spectra-org/files?ref=refs/tags/v0.1.0";
+            inputs = {
+                nixpkgs.follows = "nixpkgs";
+                flake-parts.follows = "flake-parts";
+                import-tree.follows = "import-tree";
+                crane.follows = "crane";
+                git-hooks.follows = "git-hooks";
+                treefmt-nix.follows = "treefmt-nix";
+                kit.follows = "kit";
+            };
+        };
     };
 
     # One flake-parts module per concern under nix/flake/.
