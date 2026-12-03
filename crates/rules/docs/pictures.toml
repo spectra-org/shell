@@ -1,2 +1,10 @@
 # The docs site's pictures of modes (147): gallery `Page` or `Page--cell`.
-showcase = "SceneSharing"
+# The mode switch (this page and the Overview): the desk with no mode and a
+# picture per shipped mode, in the switch's order; the site checks that every
+# shown mode has one and that no two look alike. What each mode changes comes
+# from the presets (`spectra rules list --json`).
+[modes]
+none = "SceneModes--none"
+gaming = "SceneModes--gaming"
+sharing = "SceneSharing"
+locked = "SceneLock"
