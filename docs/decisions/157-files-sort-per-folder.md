@@ -1,5 +1,5 @@
 # 157 Files: sort per folder, Downloads newest first, date groups
-Status: accepted (DG2; you, 2026-12-03: runtime sorts stick per folder in state, groups on by default only in Downloads) · Source: you (2026-12-03: "can it somehow remember the sorting, id like downloads to have a proper when i downloaded it sorting with the most recent on top. maybe even some separation per day/month year like some uis have it, but must be unobstructing with the functionality") + inferred (everything below unless marked)
+Status: done (built on files master, live check `tools/files-live/sort.sh`); accepted (DG2; you, 2026-12-03: runtime sorts stick per folder in state, groups on by default only in Downloads) · Source: you (2026-12-03: "can it somehow remember the sorting, id like downloads to have a proper when i downloaded it sorting with the most recent on top. maybe even some separation per day/month year like some uis have it, but must be unobstructing with the functionality") + inferred (everything below unless marked)
 
 Extends 153 (FM1, yazi's `,` sort keys) and 156 (MS1's View menu). Mockup `docs/designs/mockups/FilesDateGroups.dc.html` (DG1–DG4, each with the cursor, a visual selection across a group, a narrow window). A private copy: https://claude.ai/artifact/JDJesJvBgJSBu3a73NqFDe (convenience only).
 
