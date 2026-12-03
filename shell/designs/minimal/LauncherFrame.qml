@@ -12,8 +12,8 @@ import "motion"
 //   bottom, top: a drawer joined to that edge with concave fillets
 //            (Look.radiusNormal), centred beside the bar
 //   corner:  joined to the bar and the bottom edge (a start menu)
-//   bar:     grows out of the bar at its top (BarPopoutBody, as the tray
-//            popout)
+//   bar:     grows out of the bar at its top, joined to the top edge
+//            (BarPopoutBody, as the tray popout)
 //   center:  a floating card a quarter down
 // The drawers slide in from their edge with Caelestia's motion (open
 // DefaultSpatial, close StandardSmall), the card fades in. A floating bar
@@ -195,9 +195,8 @@ Item {
         height: root.height
         shown: root.inBar && root.shown
         atRight: root.atRight
+        // At the bar's top, joined to the screen's top edge.
         anchorY: 0
-        // Stays at the bar top with its fillet.
-        joinEdges: false
         minWidth: root.boxWidth
         maxWidth: root.boxWidth
         radius: Look.launcherRadius

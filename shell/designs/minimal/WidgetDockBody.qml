@@ -15,8 +15,9 @@ import "home"
 // sections in it top to bottom, set apart by `separate`. "panel": full
 // height, fillets into the screen at the top and the bottom. "card": only
 // as tall as its sections, joined to the edge and the screen top (or
-// bottom). Any section set to "panel" makes the column a panel; a card
-// joins the top when its first section sits at a top corner. In a panel,
+// bottom). Any section set to "panel" makes the column a panel, and so do
+// cards from both a top and a bottom corner or cards that nearly fill the
+// height; a card joins the top when its first section sits at a top corner. In a panel,
 // sections from bottom corners sit at the bottom. Sections that don't fit
 // the height (from the last one up) are left out: `fitting` says which are
 // in. Outlined (Look.barFloating): a rounded island Look.barMargin off the
@@ -116,7 +117,12 @@ Item {
         };
     }
     readonly property var fitting: fit.list.map(s => s.group)
-    readonly property string look: fit.list.some(s => s.look === "panel") ? "panel" : "card"
+    // A card joins one edge only while it can: one holding sections from a
+    // top and a bottom corner, or one that would end within two fillets of
+    // the far edge, is a panel (no fillet-sized gap left, as 065).
+    readonly property bool spans: fit.list.some(s => s.top) && fit.list.some(s => !s.top)
+    readonly property bool nearlyFull: root.height > 0 && fit.list.length > 0 && fit.used > usable - 2 * fillet
+    readonly property string look: fit.list.some(s => s.look === "panel") || spans || nearlyFull ? "panel" : "card"
     readonly property bool atTop: fit.list.length === 0 || fit.list[0].top
     readonly property bool panel: look === "panel"
     // Which of the bar's fillets the dock takes over (merged).

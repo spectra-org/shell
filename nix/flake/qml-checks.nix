@@ -23,7 +23,7 @@
                 sources = {inherit (inputs) music calendar home vault;};
             } (lib.fileset.toSource {
                 root = ../..;
-                fileset = lib.fileset.unions ([../../tools/lib ../../tools/launcher-test ../../shell ../../links.txt] ++ map (n: ../../tools + "/${n}") plain);
+                fileset = lib.fileset.unions ([../../tools/lib ../../tools/launcher-test ../../tools/edge-test ../../shell ../../links.txt] ++ map (n: ../../tools + "/${n}") plain);
             });
         qmlTest = name: args:
             pkgs.runCommand name {
@@ -41,6 +41,7 @@
             // {
                 # keys and shell only: e2e needs the daemon, lag an X server.
                 launcher-test = qmlTest "launcher-test" "${src}/shell keys shell";
+                edge-test = qmlTest "edge-test" "${src}/shell";
             };
     };
 }
