@@ -1643,8 +1643,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-calendar-core"
-version = "0.3.2"
-source = "git+https://github.com/spectra-org/calendar?tag=v0.3.2#15faf4745aeb62fb2bf25087e758447af2618def"
+version = "0.3.3"
+source = "git+https://github.com/spectra-org/calendar?tag=v0.3.3#8e907f8df819c9e4d322fa5905292a5f6289ff8a"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1714,8 +1714,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-home-core"
-version = "0.3.2"
-source = "git+https://github.com/spectra-org/home?tag=v0.3.2#835124464faf7074aa86e65421591afef17edf81"
+version = "0.3.3"
+source = "git+https://github.com/spectra-org/home?tag=v0.3.3#72cf5d9944cbc3a31bd188375732f249a7966d73"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1819,8 +1819,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-music-core"
-version = "0.4.2"
-source = "git+https://github.com/spectra-org/music?tag=v0.4.2#77343e86bd521aed4b7193b2e20843b5e40cc3aa"
+version = "0.4.3"
+source = "git+https://github.com/spectra-org/music?tag=v0.4.3#dd04becf6ef97ef8bb0c5fcf80440d7800df3ddd"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1977,8 +1977,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-theming-core"
-version = "0.5.3"
-source = "git+https://github.com/spectra-org/theming?tag=v0.5.3#acd124ea773ff8cfe0750269fa515a718af023a1"
+version = "0.5.4"
+source = "git+https://github.com/spectra-org/theming?tag=v0.5.4#c72c04f9c14eef6d340fd44a97146ad0f44cb761"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2003,8 +2003,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-vault-core"
-version = "0.4.4"
-source = "git+https://github.com/spectra-org/vault?tag=v0.4.4#04ad944973cce6ec247e4d33a383c01fe368bb4a"
+version = "0.4.5"
+source = "git+https://github.com/spectra-org/vault?tag=v0.4.5#4a084cfbcad6f34242b2a13fe0f4a4f1cac6f7c1"
 dependencies = [
  "anyhow",
  "schemars",

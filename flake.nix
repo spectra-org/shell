@@ -34,7 +34,7 @@
             };
         };
         music = {
-            url = "git+https://github.com/spectra-org/music?ref=refs/tags/v0.4.2";
+            url = "git+https://github.com/spectra-org/music?ref=refs/tags/v0.4.3";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -46,7 +46,7 @@
             };
         };
         calendar = {
-            url = "git+https://github.com/spectra-org/calendar?ref=refs/tags/v0.3.2";
+            url = "git+https://github.com/spectra-org/calendar?ref=refs/tags/v0.3.3";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -58,7 +58,7 @@
             };
         };
         home = {
-            url = "git+https://github.com/spectra-org/home?ref=refs/tags/v0.3.2";
+            url = "git+https://github.com/spectra-org/home?ref=refs/tags/v0.3.3";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -70,7 +70,7 @@
             };
         };
         vault = {
-            url = "git+https://github.com/spectra-org/vault?ref=refs/tags/v0.4.4";
+            url = "git+https://github.com/spectra-org/vault?ref=refs/tags/v0.4.5";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -82,7 +82,7 @@
             };
         };
         theming = {
-            url = "git+https://github.com/spectra-org/theming?ref=refs/tags/v0.5.3";
+            url = "git+https://github.com/spectra-org/theming?ref=refs/tags/v0.5.4";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
