@@ -105,7 +105,9 @@ fn list_json(c: &Compiled) -> Value {
             v
         })
         .collect();
-    json!({ "modes": modes, "rules": rules, "warnings": c.warnings, "privacy": c.privacy })
+    // The sharing preset's items: what a share hides (the docs site shows them).
+    let items = spectra_rules::presets::items();
+    json!({ "modes": modes, "rules": rules, "items": items, "warnings": c.warnings, "privacy": c.privacy })
 }
 
 fn print_list(c: &Compiled) {
@@ -270,5 +272,7 @@ mod tests {
             l["modes"]["sharing"]["set_sources"]["idle.hold"],
             "config: idle.except_modes"
         );
+        // What a share hides, for the docs site's mode switch.
+        assert_eq!(l["items"]["passwords"]["label"], "Passwords");
     }
 }

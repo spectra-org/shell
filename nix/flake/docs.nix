@@ -87,6 +87,11 @@ in {
                   HOME=/ ${config.packages.default}/bin/spectra config schema $f > $out/$f.json
                 done
                 HOME=/ ${config.packages.default}/bin/spectra --help > $out/cli.txt
+                # The shipped modes and what they hold (the presets, the features'
+                # additions at their defaults) and every condition and setting a
+                # mode can use: the docs site's mode switch.
+                HOME=/ ${config.packages.default}/bin/spectra rules list --json > $out/reactions.json
+                HOME=/ ${config.packages.default}/bin/spectra rules list --kinds --json > $out/reaction-kinds.json
             '';
             docs-example = pkgs.runCommand "docs-example" {} ''
                 cp -rL ${self.checks.${system}.example-config} $out
