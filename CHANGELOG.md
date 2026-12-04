@@ -1,4 +1,9 @@
 # Changelog
+## 0.8.2 - 2026-12-04
+
+### Changes
+- demo: the windows check waits up to 30 s for the parts' windows (a slow runner mapped the music window late) (21eeed1)
+
 ## 0.8.1 - 2026-12-03
 
 ### Changes
