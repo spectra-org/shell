@@ -3,15 +3,20 @@
 # fails the run instead of publishing a broken video. Each prints why and
 # returns 1.
 
-# The windows the parts open, on the nested Hyprland.
+# The windows the parts open, on the nested Hyprland; up to 30 s, as a slow
+# runner maps them late.
 #   check_windows <class...>
 check_windows() {
-    local clients c missing=()
-    clients=$(hyprctl -i "$HYPRLAND_INSTANCE_SIGNATURE" clients 2>/dev/null)
-    for c in "$@"; do
-        grep -q "^[[:space:]]*class: $c\$" <<<"$clients" || missing+=("$c")
+    local clients c missing i
+    for i in $(seq 60); do
+        missing=()
+        clients=$(hyprctl -i "$HYPRLAND_INSTANCE_SIGNATURE" clients 2>/dev/null)
+        for c in "$@"; do
+            grep -q "^[[:space:]]*class: $c\$" <<<"$clients" || missing+=("$c")
+        done
+        [ ${#missing[@]} = 0 ] && return 0
+        sleep 0.5
     done
-    [ ${#missing[@]} = 0 ] && return 0
     echo "record: check: no window of ${missing[*]}" >&2
     return 1
 }
