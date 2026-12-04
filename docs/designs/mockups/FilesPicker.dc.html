@@ -225,30 +225,37 @@ td:first-child{color:var(--tx);white-space:nowrap}
 .notes ul{margin:0;padding-left:16px}
 .notes li{margin:2px 0}
 .notes .kbd{height:18px;min-width:18px;font-size:10px;padding:0 5px}
+.row.pend{outline:1px dashed var(--pri);outline-offset:-1px}
+.row.pend.cur{outline:0}
+.pendtag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:1000px;background:var(--pri);color:var(--onpri);font:500 10px var(--sans);letter-spacing:.04em;flex:none}
+.pendtag .ms{font-size:12px}
 </style>
 </head>
 <body>
 <div class="board">
   <div class="intro">
-    <h1>Files as the file chooser, round 2: PS1 to PS3, PO1 to PO2 (158)</h1>
-    <p>You tried "Save image as…" from the browser: "that is not good yet, needs way more work on the portal functionality front". Today the save picker is two modes: a "Save as:" field that takes every key, and the yazi window behind it. To save somewhere else you Esc the field, browse, then Ctrl+Enter, and the field comes back with the app's name again: <b>what you typed is gone</b>. GTK's and KDE's dialogs keep the name and the folder on screen together. This round drops the modes and adds what people reach for in the first minute: typed paths, a new folder in place, the type and the extension in sync, Recent, the last folder per app, a visible selection when opening several files.</p>
-    <p>All windows at real scale: the picker's proposed default 1000 × 640 (today it opens at the app's 1200 × 720), compact variants 860 × 560, narrow 640 × 520 (the window's minimum is 640 × 400). The scenario: Firefox asks to save <code>sunset-over-harbour.png</code> with the types PNG, JPEG and All files; you want it in <code>~/Pictures/Holiday 2026</code>. Made-up files.</p>
+    <h1>Files as the file chooser, round 2: PS4 and PO3 (158)</h1>
+    <p>You tried "Save image as…" from the browser: "that is not good yet, needs way more work on the portal functionality front". Today the save picker is two modes: a "Save as:" field that takes every key, and the yazi window behind it. To save somewhere else you Esc the field, browse, then Ctrl+Enter, and the field comes back with the app's name again: <b>what you typed is gone</b>.</p>
+    <p>Round 1 (PS1–PS3, PO1–PO2, kept below, not picked) added a name field, a type dropdown and a selection tray. Your answer: "i would prefer if i could just move around and rename the to be downloaded file like i do in the yazi termfilechooser, thats the most clear one, then we also dont need much additional ui that just gets confusing (filetype filter etc)". So <b>PS4: the file to save is a row</b> that you rename with <code>r</code> and move with <code>x</code> and <code>p</code> (or drag), and <b>PO3: the open picker is the normal Files window</b> with a button that counts.</p>
+    <p>All windows at real scale: the picker's proposed default 1000 × 640 (today it opens at the app's 1200 × 720), narrow 640 × 520. The scenario: Firefox asks to save <code>sunset-over-harbour.png</code>; you want it in <code>~/Pictures/Holiday 2026</code> as <code>harbour-sunset.png</code>. Made-up files.</p>
   </div>
   <div class="decide">
-    <b>Pick one for saving and one for opening</b>
-    <span><b>PS1</b> name docked at the foot (KDE's and Windows' layout; <b>recommended</b>) · <b>PS2</b> name at the top (GTK 4's and Nautilus' save dialog) · <b>PS3</b> compact dialog with a Places list, growing into the full window</span>
-    <span><b>PO1</b> the full FM1 window with a selection tray (<b>recommended</b>) · <b>PO2</b> compact dialog with Places, Recent and a preview pane</span>
-    <span><b>Also (Open in 158):</b> spot (yazi's Tab) in a picker: drop or move to <code>i</code>; a typed missing folder: ask and create, or refuse like GTK; <code>[picker] remember</code> per app (proposed) or shared; thumbnails in rows before or after this round.</span>
+    <b>Direction (you, 2026-12-04): PS4 + PO3</b>
+    <span><b>PS4</b> the file to save is a row in the folder, worked on with yazi's keys: <code>r</code> renames it, <code>x</code> then <code>p</code> (or a drag) moves it, Enter or Save saves it where it is; no name field, no type filter.</span>
+    <span><b>PO3</b> the normal Files window: Enter on a file opens it, Space or <code>v</code> select several and the button counts ("Open 3"); a folder pick chooses the folder you are in ("Select", Ctrl+Enter).</span>
+    <span><b>Still open (158):</b> the old file on a save-over: to the trash first (proposed) or left to the app; spot (yazi's Tab) in a picker; the last folder per app (proposed) or one for all apps.</span>
   </div>
 
-  <div class="qh"><b>What is wrong today</b><span>files v0.1.1 against GTK 4 / Nautilus and KDE's dialog, checked in the code</span></div>
+  <div class="qh"><b>What is wrong today</b><span>files v0.1.1 against GTK 4 / Nautilus, KDE's dialog and yazi + termfilechooser, checked in the code</span></div>
   <div class="tbl" id="audit"></div>
 
   <div class="qh"><b>Today</b><span>the save picker as built: FM1, the "Save as:" input over the columns, the pick bar at the foot</span></div>
   <div id="today"></div>
 
-  <div class="qh"><b>The same in every variant</b><span>one focus model, the keys that change, replace, a typed path</span></div>
-  <p class="vnote"><b>No modes:</b> the name field is always on screen and has the focus at the start. Two focus places, the name and the list. <code>Tab</code> / <code>Shift+Tab</code> move between them, a click puts the focus where you click, <code>Ctrl+L</code> jumps to the name. In the name every key types; in the list yazi's keys run as in the app. The hint row (where FM1 has its status line) says which place has the focus and its keys. Enter in the name saves into the folder the list shows; Enter in the list enters a folder, or on a file copies its name into the field. What you typed is kept through every move. <span class="flaw">Flaw:</span> a letter does two things depending on the focus; the field's ring and the list cursor's fill must make it obvious (the cursor is only outlined while the name has the focus).</p>
+  <div id="picked"></div>
+
+  <div class="qh" style="margin-top:56px"><b>Round 1, not picked</b><span>PS1–PS3 (a name field) and PO1–PO2 (a selection tray, a compact dialog), kept for the record</span></div>
+  <p class="vnote"><b>The model they shared:</b> a name field always on screen, two focus places (the name and the list, Tab between them), typed paths, a type dropdown in sync with the extension. <span class="flaw">Not picked</span> (you): more UI than the yazi way of renaming and moving the file itself.</p>
   <div class="keys" id="keys"></div>
   <div id="shared"></div>
 
@@ -275,9 +282,9 @@ const cursorAt=(x,y)=>`<div class="cursor" style="left:${x}px;top:${y}px"></div>
 
 function icon(f){if(f.th)return `<span class="thumb ${f.th==='a'?'':f.th}"></span>`;const [n,c]=IC[f.t];return ms(n,'',`color:${c}`)}
 function row(f,o){o=o||{};const st=[];
-  if(f.t==='dir')st.push('dir');if(o.cur)st.push(o.dimcur?'curdim':'cur');if(o.par)st.push('par');if(o.sel)st.push('sel');if(o.hov)st.push('hov');if(o.dim)st.push('dim');
+  if(f.t==='dir')st.push('dir');if(o.cur)st.push(o.dimcur?'curdim':'cur');if(o.par)st.push('par');if(o.sel)st.push('sel');if(o.hov)st.push('hov');if(o.dim)st.push('dim');if(f.pend)st.push('pend');
   const chk=o.sel?ms('check_circle','chk'):'';
-  const will=o.will?`<span class="will">will be replaced</span>`:'';
+  const will=(o.will?`<span class="will">will be replaced</span>`:'')+(f.pend?`<span class="pendtag">${ms('save','o')}to save</span>`:'');
   const lm=f.sz?`<span class="lm">${f.sz}</span>`:'';
   return `<div class="row ${st.join(' ')}">${o.sel?'<span class="mk sel"></span>':''}${icon(o.thumbs?f:{t:f.t})}<span class="nm">${f.n}</span>${will}${chk}${lm}</div>`}
 function placeRow(p,o){o=o||{};if(p.h)return `<div class="sec">${p.h}</div>`;
@@ -339,31 +346,28 @@ function cell(cap,html,side){return `<div class="cell"><p class="cap">${cap}</p>
 
 // ---------- audit ----------
 const A=[
- ['Name field and folder on screen together','no','"Save as:" is an overlay that takes every key; Esc to browse, Ctrl+Enter or Save reopens it <b>with the app\'s name again</b> (typed text lost: <code>pick_cmd</code> → <code>ask_save_name(spec.name)</code>)','name always on screen, two focus places, the text kept'],
- ['Clickable location / breadcrumb','ok','crumbs, MS1\'s back, forward, up','same; in PS2/PS3 under the name'],
- ['Type a path in the name (<code>~/Pictures/x.png</code>)','part','<code>/abs</code> and <code>sub/x</code> work; <code>~</code> is not expanded; a missing folder is handed to the app (its write fails); <code>new/</code> saves a <b>file</b> named <code>new</code>; no completion','<code>~</code>, the list follows each <code>/</code>, inline completion, "Create folder and save?"'],
- ['New folder in place','part','MS1\'s New or <code>a name/</code>, but only after leaving the field; then enter it and Ctrl+Enter','New button and Ctrl+Shift+N; makes it, goes in, the name is kept'],
- ['File type and extension in sync','no','<code>F</code> only filters the listing; the name keeps <code>.png</code> on JPEG; a typed <code>.webp</code> does not switch','the type swaps the extension; a typed extension picks the type'],
- ['File type list you can see','part','a chip that cycles on click (<code>F</code>)','a dropdown with each type\'s patterns (Alt+T, <code>F</code> still cycles)'],
- ['Visible Save and Cancel','ok','buttons in the pick bar (Save reopens the field)','Save saves'],
- ['Recent files','no','none (GTK\'s Open starts on Recent)','a Recent place (recently-used.xbel, read only)'],
- ['Places in the picker','ok','MS1\'s Places popup, PL3 (<code>g p</code>)','same, Recent first; a side list in PS3/PO2'],
- ['Last folder per app','part','one for all apps, in memory, gone 30 s after the service stops','per app id, in state; <code>[picker] remember</code>'],
- ['Window size remembered','no','opens at the app\'s size every time','1000 × 640 default, remembered per kind'],
- ['Preview pane (open)','ok','yazi\'s preview column','same; PO2 a pane'],
- ['Thumbnails in rows','no','phase 2 of 153, open','PO2 shows them (needs the thumbnail cache)'],
- ['Multi-select feedback','part','the status pill only; the bar and Open do not count; a wrong type: a notice','a selection tray, "Open 3", other types dimmed'],
- ['Keyboard and mouse','ok','yazi keys; double click chooses, buttons, chips','both, without modes'],
- ['Portal: <code>filters</code>, <code>current_filter</code>','ok','applied to the listing, sent back','same'],
- ['Portal: <code>choices</code>','ok','chips in the foot, <code>C</code>, sent back','same'],
- ['Portal: <code>multiple</code>, <code>directory</code>, <code>accept_label</code>','ok','honoured; a folder pick\'s default button says "Open"','"Select" for folder picks'],
- ['Portal: <code>current_folder</code>, <code>current_name</code>','ok','used (folder, then the last one, then home)','same'],
- ['Portal: <code>current_file</code>','part','its folder and name are used, the file is not shown','cursor on it, "will be replaced"'],
- ['Portal: SaveFiles <code>files</code>','part','"Choose a folder to save in", no names','the foot lists them, existing ones marked'],
- ['Portal: <code>modal</code>, <code>parent_window</code>','no','read and ignored (Quickshell 0.3.2: no xdg-foreign); it can fall behind the app','unchanged until Quickshell can'],
+ ['Save: name and folder at once','no','"Save as:" is an overlay that takes every key; Esc to browse, Ctrl+Enter or Save reopens it <b>with the app\'s name again</b> (typed text lost: <code>pick_cmd</code> → <code>ask_save_name(spec.name)</code>)','PS4: the file is a row in the folder; its name is the row\'s, nothing to reopen'],
+ ['Save: rename and move the file (termfilechooser + yazi)','no','not possible: the file to save is not in the list','PS4: <code>r</code>, <code>x</code> / <code>p</code>, a drag'],
+ ['Save: type a path in the name','part','<code>/abs</code> and <code>sub/x</code> work; <code>~</code> not expanded; a missing folder goes to the app; <code>new/</code> saves a <b>file</b> named <code>new</code>','not needed: you move the row; <code>r</code> takes a plain name'],
+ ['New folder in place','part','MS1\'s New or <code>a name/</code>, only after leaving the field','<code>a name/</code> and New as in the app'],
+ ['Save: file type and extension','no','<code>F</code> filters the listing; the name keeps its extension','no type UI: the extension is the name\'s; the app is told the type that matches it'],
+ ['Clickable location, back, up, Places','ok','crumbs, MS1\'s header, PL3 (<code>g p</code>)','same'],
+ ['Visible Save / Open and Cancel','ok','buttons in the pick bar','same; Open counts ("Open 3"), folder picks say "Select"'],
+ ['Last folder per app','part','one for all apps, in memory, gone 30 s after the service stops','per app, kept in the state dir'],
+ ['Window size remembered','no','opens at the app\'s size every time','1000 × 640, remembered'],
+ ['Open: preview','ok','yazi\'s preview column','same'],
+ ['Open: several files','part','the status pill only; Open does not count','"Open 3"; the status pill'],
+ ['Recent files','no','none','not this round (Places has your folders)'],
+ ['Thumbnails in rows','no','153 phase 2, open','not this round'],
+ ['Portal: <code>filters</code>, <code>current_filter</code>','ok','applied to the listing (open and save), <code>F</code>','open: as now; save: not applied (you see every file you could overwrite), the matching type sent back'],
+ ['Portal: <code>choices</code>','ok','chips in the foot, <code>C</code>, sent back','kept (already built; rare)'],
+ ['Portal: <code>current_name</code>, <code>current_folder</code>, <code>current_file</code>','part','used; <code>current_file</code>\'s file is not shown','the row starts with that name in that folder; with <code>current_file</code> it sits on the old file ("replaces")'],
+ ['Portal: SaveFiles <code>files</code>','part','"Choose a folder to save in", no names','one row per file; <code>x</code> / <code>p</code> moves them together'],
+ ['Portal: <code>multiple</code>, <code>directory</code>, <code>accept_label</code>','ok','honoured; a folder pick\'s button says "Open"','"Select" for folder picks'],
+ ['Portal: <code>modal</code>, <code>parent_window</code>','no','ignored (Quickshell 0.3.2)','unchanged until Quickshell can'],
 ];
 const lab={ok:'present',part:'partly',no:'missing'};
-document.getElementById('audit').innerHTML=`<table><thead><tr><th>What people expect</th><th>Files v0.1.1</th><th>158 proposes</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a[0]}</td><td><span class="${a[1]}">${lab[a[1]]}</span>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table>`;
+document.getElementById('audit').innerHTML=`<table><thead><tr><th>What people expect</th><th>Files v0.1.1</th><th>158 (PS4, PO3)</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a[0]}</td><td><span class="${a[1]}">${lab[a[1]]}</span>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table>`;
 
 // ---------- keys ----------
 const KEYS=[
@@ -472,7 +476,56 @@ V.push({id:'PO2',name:'Compact dialog',sub:'860 × 560: Places and Recent, one c
    notes(['as PO1'],['as PO1'])],
  ]});
 
-document.getElementById('variants').innerHTML=V.map(v=>`<div class="qh"><b>${v.id} · ${v.name}</b>${v.rec?'<span class="rec">recommended</span>':''}<span>${v.sub}</span></div><p class="vnote">${v.note}</p>${v.cells.map(c=>cell(c[0],c[1],c[2])).join('')}`).join('');
+document.getElementById('variants').innerHTML=V.map(v=>`<div class="qh"><b>${v.id} · ${v.name}</b><span class="rec" style="background:var(--hi2);color:var(--tx2)">not picked</span><span>${v.sub}</span></div><p class="vnote">${v.note}</p>${v.cells.map(c=>cell(c[0],c[1],c[2])).join('')}`).join('');
+// ---------- picked: PS4 and PO3 ----------
+const PEND=n=>({n:n||'sunset-over-harbour.png',t:'img',pend:true});
+const DL_ALL=[{n:'drivers',t:'dir',sz:'3'},{n:'boarding-pass.pdf',t:'pdf',sz:'210 kB'},{n:'qr-ticket.png',t:'img',sz:'48 kB'},{n:'screenshot-2026-11-30.png',t:'img',sz:'1.1 MB'},{n:'setup.tar.bz2',t:'zip',sz:'88 MB'},{n:'sticker-sheet.png',t:'img',sz:'640 kB'}];
+const HOL_ALL_S=[{n:'edits',t:'dir',sz:'14'},{n:'raw',t:'dir',sz:'212'},{n:'videos',t:'dir',sz:'6'},{n:'beach-sunset.jpg',t:'img',sz:'4.1 MB'},{n:'ferry.jpg',t:'img',sz:'2.2 MB'},{n:'harbour-morning.png',t:'img',sz:'3.8 MB'},{n:'lighthouse.png',t:'img',sz:'5.2 MB'},{n:'map.pdf',t:'pdf',sz:'1.2 MB'},{n:'old-town.png',t:'img',sz:'2.9 MB'}];
+const DL_PATH=[['~/',''],['Downloads','last']];
+const where=(n,dir,cut)=>`<span class="lbl" style="font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Firefox · saves <b style="color:var(--tx);font-weight:500">${n}</b> in <b style="color:var(--tx);font-weight:500">${dir}</b>${cut?' <span style="color:var(--red)">(cut: <code>p</code> puts it here)</span>':''}</span>`;
+const footS=(n,dir,o)=>`<div class="foot">${where(n,dir,o&&o.cut)}<span class="sp"></span>${btns({hot:o&&o.hot})}</div>`;
+const H_S=[['r','rename'],['x','cut'],['p','put here'],['Enter','save'],['a','new folder'],['q Esc','cancel']];
+const H_SN=[['r','rename'],['x p','move'],['Enter','save'],['Esc','cancel']];
+const pendNote='The row is not a file: it exists only in this pick (the service draws it at the top of the list, above any sort and date group). Nothing is written until the app saves; cancel leaves nothing behind.';
+function renameBox(x,y,w){return `<div class="ov" style="left:${x}px;top:${y}px;width:${w||440}px"><div class="ov-t" style="font-size:13px;color:var(--tx2)">Rename:</div><div class="field"><span class="hl">harbour-sunset</span><span class="caret"></span>.png<span class="vimode">INS</span></div></div>`}
+function saveOverBox(x,y,w){return `<div class="scrimw"></div><div class="confirm" style="left:${x}px;top:${y}px;width:${w||470}px"><div class="ov-t">${ms('warning','','color:var(--peach)')}Save over “harbour-morning.png”?</div><div class="body">Firefox writes its file in its place, in <b>Holiday 2026</b> (3.8 MB, 14 Aug). The old one goes to the trash first, so <code>u</code> in Files brings it back.</div><div class="btns"><span class="btn">Cancel ${K('n')}</span><span class="btn danger">Save over ${K('y')}</span></div></div>`}
+const dragChip=(x,y)=>`<div class="tip" style="left:${x}px;top:${y}px;display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px">${ms('image','','font-size:16px;color:var(--yellow)')}sunset-over-harbour.png</div>`;
+
+const PS4={id:'PS4',name:'The file to save is a row',sub:'as yazi with termfilechooser, without a placeholder file: rename it, move it, Enter saves it',
+ note:`<b>PS4 (you):</b> the picker opens in the app's folder (or the one you last saved in from this app) with the file to save as the first row, marked <i>to save</i>, under the cursor. You work on it with yazi's own keys: <code>r</code> renames it (the stem selected), <code>x</code> cuts it and <code>p</code> puts it in the folder you are in (or drag it onto a folder, a crumb or a Places row), <code>a name/</code> makes a folder. Enter on the row (or Save) saves it where it is; Enter on an existing file saves over that file (asked first); <code>q</code> or Esc cancels. The foot always says where it will land. No name field, no type dropdown: the name's extension is the type (the app is told the filter that matches it); the app's choices stay as chips (rare, already built). <span class="flaw">Flaw:</span> moving needs two keys and a trip (<code>x</code>, go, <code>p</code>), where a dialog's folder list is one click; a mouse user drags. The row is virtual, so a shell command (<code>;</code>) or an opener cannot touch it (they say so).`,
+ cells:[
+  ['Start <i>(Firefox\'s last folder; the row to save under the cursor, first above the sort)</i>',win({w:W,h:Hh,path:DL_PATH,cols:[{k:'p',rows:HOMED,cur:2},{k:'c',rows:[PEND(),...DL_ALL],cur:0},{k:'v',html:`<div class="pv-meta" style="padding-top:8px"><div><b>To save</b>sunset-over-harbour.png</div><div><b>From</b>Firefox</div><div><b>Type</b>PNG image</div><div><b>Size</b>known when saved</div></div>`}],hint:hint('LIST',H_S),foot:footS('sunset-over-harbour.png','~/Downloads')}),
+   notes(['<span class="kbd">Enter</span> saves it here at once','<span class="kbd">r</span> rename, <span class="kbd">x</span> then <span class="kbd">p</span> move, <span class="kbd">a</span> <span class="kbd">name/</span> new folder','every other yazi key works on the other rows'],['double click the row: save; Save, Cancel','drag the row onto a folder, a crumb or a Places row'],pendNote)],
+  ['Rename <i>(<code>r</code>: yazi\'s rename input, the stem selected; Enter keeps it, nothing is written)</i>',win({w:W,h:Hh,path:DL_PATH,cols:[{k:'p',rows:HOMED,cur:2},{k:'c',rows:[PEND(),...DL_ALL],cur:0},{k:'v',html:''}],hint:hint('LIST',[['Enter','rename'],['Esc','keep the old name']]),foot:footS('sunset-over-harbour.png','~/Downloads'),over:renameBox(160,96)}),
+   notes(['yazi\'s input: vi keys, <span class="kbd">Esc</span> leaves the name as it was'],['F2 or right-click → Rename… (156)'],'A name that is taken here shows "will replace harbour-morning.png" on the row, and Enter asks first.')],
+  ['Move with keys <i>(<code>x</code> in Downloads, then <code>g p</code> or the crumbs to Holiday 2026; the foot says it is cut)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:[{k:'p',rows:PIC,cur:1},{k:'c',rows:HOL_ALL_S,cur:0},{k:'v',html:pvDir([{n:'crop-1.png',t:'img'},{n:'crop-2.png',t:'img'}])}],hint:hint('LIST',[['p','put it here'],['Esc','cancel the cut'],['h l','move']],'1 cut'),foot:footS('harbour-sunset.png','~/Downloads',{cut:true})}),
+   notes(['<span class="kbd">p</span> puts the row here (no copy is made: it moves)','<span class="kbd">y</span> on the row is refused (one file to save)'],['the crumbs, Back, Up, Places (MS1)'])],
+  ['Put here <i>(<code>p</code>: the row is now first in Holiday 2026; Enter saves)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:[{k:'p',rows:PIC,cur:1},{k:'c',rows:[PEND('harbour-sunset.png'),...HOL_ALL_S],cur:0},{k:'v',html:`<div class="pv-meta" style="padding-top:8px"><div><b>To save</b>harbour-sunset.png</div><div><b>From</b>Firefox</div><div><b>Type</b>PNG image</div></div>`}],hint:hint('LIST',H_S),foot:footS('harbour-sunset.png','~/Pictures/Holiday 2026',{hot:true})}),
+   notes(['<span class="kbd">Enter</span> or <span class="kbd">Ctrl+Enter</span> saves'],['Save'])],
+  ['Move with the mouse <i>(drag the row onto Pictures in the parent column; the same for crumbs and Places)</i>',win({w:W,h:Hh,path:DL_PATH,cols:[{k:'p',rows:HOMED,cur:2,hov:4},{k:'c',rows:[PEND(),...DL_ALL],cur:0},{k:'v',html:''}],hint:hint('LIST',H_S),foot:footS('sunset-over-harbour.png','~/Downloads'),over:cursorAt(86,196)+dragChip(102,214)+callout(180,300,'dropped on Pictures: the row moves there, the list follows')}),
+   notes([],['a drag moves it, never copies (one file to save)','dropped on a file: asks to save over it'])],
+  ['Save over a file <i>(Enter on an existing file: its name and place, asked first)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:[{k:'p',rows:PIC,cur:1},{k:'c',rows:[PEND(),...HOL_ALL_S],cur:6},{k:'v',html:pvImg('harbour-morning.png')}],hint:hint('LIST',[['y','save over'],['n','back']]),foot:footS('harbour-morning.png','~/Pictures/Holiday 2026'),over:saveOverBox(265,190)}),
+   notes(['<span class="kbd">y</span> or Enter saves over, <span class="kbd">n</span> or Esc goes back'],['the buttons; a click outside is No'],'Proposed (inferred): the old file is moved to the trash before the path goes back to the app, so the save over can be undone. If the app then fails to write, the old file is still in the trash.')],
+  ['Narrow, 640 × 520',win({w:640,h:520,narrow:true,path:[['…/',''],['Downloads','last']],cols:[{k:'c',rows:[PEND(),...DL_ALL],cur:0,grow:5},{k:'v',html:`<div class="pv-meta" style="padding-top:8px"><div><b>To save</b>sunset-over-…</div><div><b>From</b>Firefox</div></div>`,grow:3}],hint:hint('LIST',H_SN),foot:`<div class="foot"><span class="lbl" style="font-weight:400">→ ~/Downloads</span><span class="sp"></span>${btns()}</div>`}),
+   notes(['as above'],['as above'])],
+ ]};
+
+const H_O=[['Enter','open'],['Space v','select'],['F','type'],['q Esc','cancel']];
+const imgChip=`<span class="chip">${ms('filter_alt')}Images</span>`;
+const footO=(what,label,o)=>`<div class="foot"><span class="lbl" style="font-weight:400">${what}</span>${o&&o.chip===false?'':imgChip}<span class="sp"></span>${btns({label})}</div>`;
+const PO3={id:'PO3',name:'The normal Files window',sub:'Enter opens a file, Space or v select several and the button counts; a folder pick says Select',
+ note:`<b>PO3:</b> the app's window as it is, with the pick bar: what the app asked for, its type filter as today (the chip, <code>F</code>; only the app's types are listed), Cancel and Open. Enter on a file opens it; with several selected (Space, <code>v</code>, Ctrl+A, Ctrl+click) Enter or the button opens them all, and the button counts them ("Open 3"). A folder pick ("Choose a folder") chooses the folder you are in with Ctrl+Enter or "Select"; Enter still goes into folders. Files of other types are not listed, so they cannot be picked by mistake. <span class="flaw">Flaw:</span> the selection's names are not listed anywhere but on the rows (round 1's tray); with "Open 3" you see how many, not which, when they are scrolled away.`,
+ cells:[
+  ['One file <i>(Firefox "Upload a file"; Enter on the hovered file opens it)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:[{k:'p',rows:PIC,cur:1},{k:'c',rows:HOLALL.filter(f=>f.t!=='pdf'&&f.t!=='md'&&f.t!=='txt'),cur:6},{k:'v',html:pvImg()}],hint:hint('LIST',H_O),foot:footO('Firefox · Choose a file','Open')}),
+   notes(['<span class="kbd">Enter</span> opens the hovered file, in a folder: goes in','<span class="kbd">F</span> the next type (the app\'s list)'],['double click opens; Open, Cancel; the chip changes the type'])],
+  ['Several <i>(Space, v or Ctrl+click; the button counts)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:[{k:'p',rows:PIC,cur:1},{k:'c',rows:HOLALL.filter(f=>f.t!=='pdf'&&f.t!=='md'&&f.t!=='txt'),cur:6,sel:[3,5,6]},{k:'v',html:pvImg()}],hint:hint('LIST',H_O,'3 selected'),foot:footO('Firefox · Choose files','Open <span class="cnt">3</span>')}),
+   notes(['<span class="kbd">Space</span>, <span class="kbd">v</span>, <span class="kbd">Ctrl+A</span>; <span class="kbd">Enter</span> opens the selection','<span class="kbd">Esc</span> clears the selection first, then cancels'],['Ctrl+click, Shift+click, a rubber band'])],
+  ['A folder <i>(a folder pick: Ctrl+Enter or Select chooses the folder you are in)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:[{k:'p',rows:PIC,cur:1},{k:'c',rows:HOL,cur:0},{k:'v',html:pvDir([{n:'crop-1.png',t:'img'},{n:'crop-2.png',t:'img'}])}],hint:hint('LIST',[['Ctrl+Enter','select this folder'],['Enter','go in'],['Esc','cancel']]),foot:footO('Syncthing · Choose a folder: <b style="color:var(--tx);font-weight:500">Holiday 2026</b>','Select',{chip:false})}),
+   notes(['<span class="kbd">Ctrl+Enter</span> selects the folder you are in; with folders selected, those'],['Select'])],
+  ['Narrow, 640 × 520',win({w:640,h:520,narrow:true,path:[['…/',''],['Holiday 2026','last']],cols:[{k:'c',rows:HOLALL.filter(f=>f.t!=='pdf'&&f.t!=='md'&&f.t!=='txt'),cur:6,sel:[3,5,6],grow:4},{k:'v',html:pvImg(),grow:3}],hint:hint('LIST',[['Space','select'],['Enter','open'],['Esc','cancel']]),foot:`<div class="foot"><span class="lbl" style="font-weight:400">3 selected</span><span class="sp"></span>${btns({label:'Open <span class="cnt">3</span>'})}</div>`}),
+   notes(['as above'],['as above'])],
+ ]};
+document.getElementById('picked').innerHTML=[PS4,PO3].map(v=>`<div class="qh"><b>${v.id} · ${v.name}</b><span class="rec">picked</span><span>${v.sub}</span></div><p class="vnote">${v.note}</p>${v.cells.map(c=>cell(c[0],c[1],c[2])).join('')}`).join('');
 </script>
 </body>
 </html>

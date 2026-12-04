@@ -176,7 +176,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 155 | [Files round 2: the look and sizes, places and devices, network](155-files-round-2.md) | accepted (FR looks rejected, FM1 stays; PL3; network over GVfs, every practical backend; Nautilus's password choices); round 3 built (drives at once, notifications, pins and hiding as state, root over ssh with sudo, previews not rendered during a share) |
 | 156 | [Files for mouse and touch users](156-files-mouse-touch.md) | accepted (MS1 header toolbar, picked; the parent column hides below 880 px, Settings a read-only page; MS2–MS4 not built; the Places button opens Places, its popup on a right click) |
 | 157 | [Files: sort per folder, Downloads newest first, date groups](157-files-sort-per-folder.md) | done (DG2; runtime sorts kept per folder in state, "Back to this folder's default"; groups on only in Downloads by default; in files master) |
-| 158 | [Files: the file chooser, round 2 (no modes)](158-files-picker-round-2.md) | proposed (PS1–PS3, PO1–PO2; recommended PS1 + PO1) |
+| 158 | [Files: the file chooser, round 2 (the file to save is a row)](158-files-picker-round-2.md) | proposed (direction PS4 + PO3 by you; virtual row, save over via trash, "Open 3" and "Select" inferred) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

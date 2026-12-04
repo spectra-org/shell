@@ -774,9 +774,9 @@
       "x": 6600,
       "y": 0,
       "w": 1480,
-      "h": 16300,
+      "h": 24100,
       "page": "filesapp",
-      "title": "Files as the file chooser, round 2 (158): what is wrong today, today's save picker, the keys; save PS1 name at the foot (recommended), PS2 name at the top, PS3 compact dialog; open PO1 full window with a selection tray (recommended), PO2 compact dialog; each with keys, mouse, type, new folder, 640 px"
+      "title": "Files as the file chooser, round 2 (158): what is wrong today, today's save picker; PS4 the file to save is a row (picked), PO3 the normal window with Open 3 (picked); round 1 not picked: PS1-PS3 name field, PO1 tray, PO2 compact"
     }
   },
   "createdOnFiles": {
