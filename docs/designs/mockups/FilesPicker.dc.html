@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files Picker Round 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Static HTML: open it in any browser (the script at the end builds the windows from one data set).
+     158: the FileChooser portal's picker, round 2, on FM1 (153) with MS1's header (156). Made-up files.
+     Catppuccin Macchiato, sizes from Look.qml (space 4/8/12/16/24, controls 32/40/48, icons 16/20/24,
+     radii 12/17/25, type caption 11, label 12, body 13, title 15, headline 17). Real scale. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400;600&amp;display=block">
+<style>
+/* Layout: one long board; each window at real scale inside its own sideways scroller. Theme roles (Catppuccin Macchiato, 047); a single dark look on purpose. */
+:root{
+  color-scheme:dark;
+  --low:#181926;      /* surfaceContainerLowest */
+  --win:#1e2030;      /* surfaceContainer */
+  --pane:#24273a;     /* surface */
+  --hi:#363a4f;       /* surfaceContainerHigh */
+  --hi2:#494d64;      /* surfaceContainerHighest, outlineVariant */
+  --tx:#cad3f5;       /* onSurface */
+  --tx2:#a5adcb;      /* onSurfaceVariant */
+  --tx3:#6e738d;      /* outline */
+  --pri:#8aadf4; --onpri:#181926; --pric:#424f72; --onpric:#cad3f5;
+  --sec:#b7bdf8; --secc:#414560; --ter:#c6a0f6; --terc:#554b72;
+  --red:#ed8796; --errc:#5b3a48; --peach:#f5a97f; --yellow:#eed49f; --green:#a6da95; --teal:#8bd5ca; --sky:#91d7e3; --mauve:#c6a0f6;
+  --scrim:rgba(24,25,38,.55); --shadow:rgba(0,0,0,.45);
+  --sans:Rubik,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pane);font-family:var(--sans);color:var(--tx);padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;flex:none}
+.ms.o{font-variation-settings:'FILL' 0}
+.board{max-width:1440px;margin:0 auto;display:flex;flex-direction:column}
+.intro{display:flex;flex-direction:column;gap:8px}
+.intro h1{margin:0;font-size:24px;font-weight:500;text-wrap:balance}
+.intro p{margin:0;font-size:14px;line-height:1.55;color:var(--tx2);max-width:1200px}
+.intro b,.vnote b,td b{font-weight:500;color:var(--tx)}
+code{font:400 12px var(--mono);color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 5px}
+.decide{margin-top:20px;border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:6px;background:var(--win)}
+.decide>b{font:500 15px var(--sans);color:var(--yellow)}
+.decide>span{font:400 13px/1.6 var(--sans);color:var(--tx)}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding-top:24px;border-top:1px solid var(--hi2);margin-top:32px}
+.qh>b{font:500 20px var(--sans);color:var(--yellow)}
+.qh>span{font:400 13px var(--sans);color:var(--tx2)}
+.qh>.rec,.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:1000px;background:var(--green);color:var(--onpri);font:500 11px var(--sans);margin-left:6px;vertical-align:2px}
+.vnote{margin:12px 0 0;font:400 13px/1.6 var(--sans);color:var(--tx2);max-width:1200px}
+.vnote .flaw{color:#ee99a0;font-weight:500}
+.cell{display:flex;flex-direction:column;gap:8px;margin-top:20px;min-width:0}
+.cap{margin:0;font:500 13px/1.5 var(--sans);color:var(--tx)}
+.cap>i{font-style:normal;color:var(--tx2);font-weight:400;font-size:12px}
+.scroll{overflow-x:auto;padding:4px 4px 16px}
+.pair{display:flex;gap:24px;align-items:flex-start}
+.pair>.side{display:flex;flex-direction:column;gap:12px;min-width:240px;max-width:520px;font:400 12px/1.6 var(--sans);color:var(--tx2)}
+
+/* audit table */
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;font:400 12px/1.5 var(--sans);min-width:980px;width:100%}
+th{text-align:left;font:500 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);padding:8px 10px;border-bottom:1px solid var(--hi2)}
+td{padding:7px 10px;border-bottom:1px solid var(--hi);vertical-align:top;color:var(--tx2)}
+td:first-child{color:var(--tx);white-space:nowrap}
+.ok,.part,.no,.none{display:inline-block;min-width:66px;padding:0 6px;border-radius:1000px;font:500 11px/18px var(--sans);text-align:center;margin-right:6px}
+.ok{background:#3b4d3f;color:var(--green)}.part{background:#504a3c;color:var(--yellow)}.no{background:var(--errc);color:var(--red)}.none{background:var(--hi);color:var(--tx3)}
+
+/* ---------- the window (an xdg toplevel; Hyprland draws border and rounding) ---------- */
+.app{position:relative;background:var(--win);border-radius:12px;box-shadow:0 0 0 2px var(--hi2),0 16px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;flex:none;font-family:var(--sans)}
+.c-head{display:flex;align-items:center;gap:4px;height:48px;padding:0 16px;flex:none;white-space:nowrap}
+.c-path{display:flex;align-items:center;font:500 15px var(--sans);min-width:0;white-space:nowrap}
+.c-path .lead{font-size:20px;color:var(--pri);margin-right:8px}
+.cr{display:inline-flex;align-items:center;height:32px;padding:0 2px;border-radius:1000px;color:var(--tx2);font-weight:400}
+.cr.last{color:var(--tx);font-weight:500}
+.cr.hov{background:var(--hi);padding:0 8px;color:var(--tx)}
+.sp{flex:1;min-width:8px}
+.tab{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:500 12px var(--sans);color:var(--tx2);background:var(--pane)}
+.tab .n{font:500 11px var(--sans);color:var(--tx3)}
+.tab.on{background:var(--pric);color:var(--onpric)}
+.tab.on .n{color:var(--pri)}
+.tab .x{font-size:16px;color:var(--tx2);margin-right:-4px}
+.chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:400 12px var(--sans);background:var(--secc);color:var(--tx)}
+.chip .ms{font-size:16px;color:var(--sec)}
+/* the new chrome: plain icon buttons (the kit's IconButton sm, kind plain) */
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:1000px;color:var(--tx2);flex:none}
+.ib .ms{font-size:20px}
+.ib.off{color:var(--hi2)}
+.ib.hov{background:var(--hi);color:var(--tx)}
+.ib.on{background:var(--pric);color:var(--onpric)}
+.ib.pri{color:var(--pri)}
+.ib .badge{position:absolute;right:1px;top:1px;min-width:16px;height:16px;padding:0 4px;border-radius:1000px;background:var(--pri);color:var(--onpri);font:500 10px/16px var(--sans);text-align:center}
+.ib .ring{position:absolute;inset:4px;border-radius:50%;border:2px solid var(--hi2);border-top-color:var(--pri)}
+.gapx{width:8px;flex:none}
+.vsep{width:1px;height:20px;background:var(--hi2);margin:0 6px;flex:none}
+.sfield{display:flex;align-items:center;gap:8px;height:32px;width:220px;padding:0 12px;border-radius:1000px;background:var(--pane);font:400 12px var(--sans);color:var(--tx3);flex:none}
+.sfield .ms{font-size:16px;color:var(--tx2)}
+.sfield.on{box-shadow:inset 0 0 0 2px var(--pri);color:var(--tx)}
+.sfield .kbd{margin-left:auto}
+.fade{opacity:1}
+.ghost{opacity:.0}
+.c-body{flex:1;display:flex;gap:12px;padding:0 16px;min-height:0}
+.col{flex:1 0 0;min-width:0;background:var(--pane);border-radius:17px;padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.col.p{flex-grow:1}.col.c{flex-grow:4}.col.v{flex-grow:3}
+.col.side{flex:none;width:208px;padding:8px 8px}
+.row{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:1000px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap;position:relative;flex:none}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row .lm{font:400 11px var(--sans);color:var(--tx3);font-variant-numeric:tabular-nums}
+.row.dir .nm{font-weight:500}
+.row.cur{background:var(--pric)}
+.row.cur .lm{color:var(--tx2)}
+.row.par{background:var(--hi)}
+.row.hov{background:var(--hi)}
+.row.sel{background:var(--terc)}
+.row.sel.cur{background:var(--pric);box-shadow:inset 0 0 0 2px var(--ter)}
+.row .chk{font-size:16px;color:var(--ter)}
+.mk{position:absolute;left:-6px;top:8px;width:4px;height:16px;border-radius:2px}
+.mk.sel{background:var(--ter)}.mk.copy{background:var(--green)}.mk.cut{background:var(--red)}
+.sec{font:500 11px var(--sans);color:var(--tx3);padding:10px 10px 4px;flex:none}
+.cap-bar{width:48px;height:4px;border-radius:2px;background:var(--hi2);overflow:hidden;flex:none}.cap-bar>i{display:block;height:100%;background:var(--pri)}
+.row .tail{font-size:16px;color:var(--tx2)}
+.c-status{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;flex:none;font:400 12px var(--sans);color:var(--tx2);white-space:nowrap}
+.mode{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:1000px;font:500 11px var(--sans);letter-spacing:.06em;background:var(--pri);color:var(--onpri)}
+.st-name{color:var(--tx);font-weight:500}
+.perm{font:400 12px var(--mono);letter-spacing:.02em}
+.perm .t{color:var(--pri)}.perm .r{color:var(--yellow)}.perm .w{color:var(--red)}.perm .x{color:var(--green)}.perm .d{color:var(--tx3)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px var(--sans)}
+.pill .ms{font-size:14px}
+.pill.ter .ms{color:var(--ter)}.pill.grn .ms{color:var(--green)}
+.act{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 12px var(--sans)}
+.act .ms{font-size:16px;color:var(--tx2)}
+.act.hov{background:var(--hi2)}
+.act.icon{padding:0;width:32px;justify-content:center}
+/* preview */
+.pv-img{flex:none;aspect-ratio:3/2;max-width:100%;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f5a97f 0%,#c6a0f6 48%,#424f72 62%,#24273a 100%)}
+.pv-img .sun{position:absolute;left:50%;top:30%;width:22%;aspect-ratio:1;border-radius:50%;background:#eed49f;transform:translateX(-50%)}
+.pv-img .sea{position:absolute;left:0;right:0;top:56%;bottom:0;background:linear-gradient(180deg,#8aadf4,#363a4f)}
+.pv-meta{display:flex;flex-direction:column;gap:4px;padding:12px 4px 4px;font:400 12px var(--sans);color:var(--tx2)}
+.pv-meta>div{display:flex;gap:8px}.pv-meta b{width:84px;font-weight:400;color:var(--tx3)}
+/* overlays */
+.scrimw{position:absolute;inset:0;background:var(--scrim)}
+.menu{position:absolute;background:var(--hi);border-radius:12px;box-shadow:0 12px 32px var(--shadow);padding:6px;display:flex;flex-direction:column;z-index:3}
+.mi{display:flex;align-items:center;gap:12px;height:32px;padding:0 10px;border-radius:8px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap}
+.mi .ms{font-size:20px;color:var(--tx2)}
+.mi .k{margin-left:auto;padding-left:16px}
+.mi.hov{background:var(--hi2)}
+.mi.dim{color:var(--tx3)}
+.mi.danger,.mi.danger .ms{color:var(--red)}
+.mi .r{margin-left:auto;font-size:16px;color:var(--pri)}
+.mh{font:500 11px var(--sans);color:var(--tx3);padding:8px 10px 4px}
+.mline{height:1px;background:var(--hi2);margin:5px 4px}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:var(--hi2);color:var(--tx);font:500 11px var(--mono)}
+.mi.hov .kbd{background:var(--pane)}
+.ov{position:absolute;background:var(--hi);border-radius:17px;box-shadow:0 12px 32px var(--shadow);display:flex;flex-direction:column;overflow:hidden;z-index:3}
+.ov-t{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;font:500 15px var(--sans);flex:none}
+.field{display:flex;align-items:center;gap:8px;height:40px;margin:0 16px 16px;padding:0 12px;border-radius:12px;background:var(--pane);font:400 15px var(--sans);color:var(--tx);box-shadow:inset 0 0 0 2px var(--pri)}
+.field .hl{background:var(--pric);border-radius:2px}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:-3px;margin:0 1px}
+.vimode{margin-left:auto;font:500 11px var(--sans);color:var(--tx3)}
+.btns{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 20px;border-radius:1000px;font:500 13px var(--sans);background:var(--pane);color:var(--tx)}
+.btn.p{background:var(--pri);color:var(--onpri)}
+.tip{position:absolute;z-index:4;padding:4px 8px;border-radius:8px;background:var(--low);color:var(--tx);font:400 11px var(--sans);white-space:nowrap;box-shadow:0 4px 12px var(--shadow)}
+.tip .kbd{height:16px;min-width:16px;font-size:10px;margin-left:6px;background:var(--hi)}
+.cursor{position:absolute;z-index:5;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:18px solid var(--tx);transform:rotate(-28deg);filter:drop-shadow(0 1px 1px #000)}
+.finger{position:absolute;z-index:5;width:44px;height:44px;border-radius:50%;background:rgba(202,211,245,.18);box-shadow:0 0 0 2px rgba(202,211,245,.45)}
+.callout{position:absolute;z-index:6;font:500 11px var(--sans);color:var(--onpri);background:var(--yellow);border-radius:1000px;padding:2px 8px;white-space:nowrap}
+
+
+/* ---------- the picker (158) ---------- */
+.foot{display:flex;align-items:center;gap:8px;height:64px;padding:0 16px;flex:none;background:var(--win);border-top:1px solid var(--hi)}
+.foot .lbl{font:500 12px var(--sans);color:var(--tx2);flex:none}
+.nf{display:flex;align-items:center;height:40px;padding:0 12px;border-radius:12px;background:var(--pane);font:400 13px var(--sans);color:var(--tx);min-width:0;flex:1;white-space:nowrap;overflow:hidden;box-shadow:inset 0 0 0 1px var(--hi2)}
+.nf.on{box-shadow:inset 0 0 0 2px var(--pri)}
+.nf .hl{background:var(--pric);border-radius:2px}
+.nf .gh{color:var(--tx3)}
+.nf .ms{font-size:16px;color:var(--tx2);margin-right:8px}
+.nf .tag{margin-left:auto;padding-left:8px;font:500 11px var(--sans);color:var(--tx3);flex:none}
+.dd{display:flex;align-items:center;gap:6px;height:40px;padding:0 8px 0 12px;border-radius:12px;background:var(--hi);font:400 13px var(--sans);color:var(--tx);white-space:nowrap;flex:none}
+.dd .ms{font-size:18px;color:var(--tx2)}
+.dd .pat{font:400 11px var(--sans);color:var(--tx3)}
+.dd.on{background:var(--hi2)}
+.foot .btn{height:40px}
+.btn.ghost2{background:transparent;color:var(--tx2)}
+.btn .ms{font-size:18px}
+.btn .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:1000px;background:var(--onpri);color:var(--pri);font:500 11px var(--sans)}
+.btn.hovp{background:#a3bff7}
+.btn.danger{background:var(--red);color:var(--onpri)}
+.namerow{display:flex;align-items:center;gap:8px;height:56px;padding:8px 16px 0;flex:none}
+.namerow .lbl{font:500 12px var(--sans);color:var(--tx2);width:40px;flex:none}
+.hint{display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;flex:none;font:400 11px var(--sans);color:var(--tx3);white-space:nowrap;overflow:hidden}
+.hint .kbd{height:18px;min-width:18px;font-size:10px;padding:0 5px}
+.hint .g{display:inline-flex;align-items:center;gap:4px;margin-right:8px}
+.hint .zone{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:1000px;font:500 10px var(--sans);letter-spacing:.06em;background:var(--pri);color:var(--onpri);margin-right:6px}
+.hint .zone.list{background:var(--ter)}
+.hint .r{margin-left:auto;color:var(--tx2)}
+.row.curdim{background:transparent;box-shadow:inset 0 0 0 1px var(--hi2)}
+.row.dim{opacity:.38}
+.row .will{font:500 10px var(--sans);color:var(--peach);background:#4d3d39;border-radius:1000px;padding:1px 6px}
+.thumb{width:28px;height:20px;border-radius:4px;flex:none;background:linear-gradient(180deg,#f5a97f,#c6a0f6 50%,#8aadf4)}
+.thumb.b{background:linear-gradient(180deg,#91d7e3,#8aadf4 55%,#363a4f)}
+.thumb.c{background:linear-gradient(180deg,#eed49f,#a6da95 60%,#363a4f)}
+.thumb.d{background:linear-gradient(180deg,#363a4f,#c6a0f6 70%,#ed8796)}
+.tray{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden;white-space:nowrap}
+.tray .tc{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 4px;border-radius:1000px;background:var(--terc);font:400 12px var(--sans);color:var(--tx);flex:none}
+.tray .tc .ms{font-size:14px;color:var(--tx2)}
+.tray .more{font:500 12px var(--sans);color:var(--ter)}
+.pv-dir{display:flex;flex-direction:column}
+.pv-dir .row{height:28px;font-size:12px}
+.pv-txt{font:400 11px/1.6 var(--mono);color:var(--tx2);padding:8px;white-space:pre}
+.confirm{position:absolute;z-index:4;background:var(--hi);border-radius:17px;box-shadow:0 12px 32px var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.confirm .body{padding:0 16px 16px;font:400 13px/1.55 var(--sans);color:var(--tx2)}
+.confirm .body b{color:var(--tx);font-weight:500}
+.side{display:flex;flex-direction:column;gap:6px;font:400 12px/1.6 var(--sans);color:var(--tx2)}
+.side h4{margin:6px 0 0;font:500 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.side ul{margin:0;padding-left:16px}
+.side li{margin:2px 0}
+.side .kbd{height:18px;min-width:18px;font-size:10px;padding:0 5px}
+.keys{overflow-x:auto;margin-top:16px}
+.why{font:400 12px var(--sans);color:var(--tx2)}
+.flag{display:inline-block;padding:0 6px;border-radius:1000px;font:500 11px/18px var(--sans);background:var(--hi);color:var(--tx2)}
+.flag.chg{background:#504a3c;color:var(--yellow)}
+.flag.keep{background:#3b4d3f;color:var(--green)}
+.flag.new{background:var(--pric);color:var(--onpric)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.notes{display:flex;flex-direction:column;gap:6px;min-width:240px;max-width:400px;font:400 12px/1.6 var(--sans);color:var(--tx2)}
+.notes h4{margin:6px 0 0;font:500 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.notes ul{margin:0;padding-left:16px}
+.notes li{margin:2px 0}
+.notes .kbd{height:18px;min-width:18px;font-size:10px;padding:0 5px}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Files as the file chooser, round 2: PS1 to PS3, PO1 to PO2 (158)</h1>
+    <p>You tried "Save image as…" from the browser: "that is not good yet, needs way more work on the portal functionality front". Today the save picker is two modes: a "Save as:" field that takes every key, and the yazi window behind it. To save somewhere else you Esc the field, browse, then Ctrl+Enter, and the field comes back with the app's name again: <b>what you typed is gone</b>. GTK's and KDE's dialogs keep the name and the folder on screen together. This round drops the modes and adds what people reach for in the first minute: typed paths, a new folder in place, the type and the extension in sync, Recent, the last folder per app, a visible selection when opening several files.</p>
+    <p>All windows at real scale: the picker's proposed default 1000 × 640 (today it opens at the app's 1200 × 720), compact variants 860 × 560, narrow 640 × 520 (the window's minimum is 640 × 400). The scenario: Firefox asks to save <code>sunset-over-harbour.png</code> with the types PNG, JPEG and All files; you want it in <code>~/Pictures/Holiday 2026</code>. Made-up files.</p>
+  </div>
+  <div class="decide">
+    <b>Pick one for saving and one for opening</b>
+    <span><b>PS1</b> name docked at the foot (KDE's and Windows' layout; <b>recommended</b>) · <b>PS2</b> name at the top (GTK 4's and Nautilus' save dialog) · <b>PS3</b> compact dialog with a Places list, growing into the full window</span>
+    <span><b>PO1</b> the full FM1 window with a selection tray (<b>recommended</b>) · <b>PO2</b> compact dialog with Places, Recent and a preview pane</span>
+    <span><b>Also (Open in 158):</b> spot (yazi's Tab) in a picker: drop or move to <code>i</code>; a typed missing folder: ask and create, or refuse like GTK; <code>[picker] remember</code> per app (proposed) or shared; thumbnails in rows before or after this round.</span>
+  </div>
+
+  <div class="qh"><b>What is wrong today</b><span>files v0.1.1 against GTK 4 / Nautilus and KDE's dialog, checked in the code</span></div>
+  <div class="tbl" id="audit"></div>
+
+  <div class="qh"><b>Today</b><span>the save picker as built: FM1, the "Save as:" input over the columns, the pick bar at the foot</span></div>
+  <div id="today"></div>
+
+  <div class="qh"><b>The same in every variant</b><span>one focus model, the keys that change, replace, a typed path</span></div>
+  <p class="vnote"><b>No modes:</b> the name field is always on screen and has the focus at the start. Two focus places, the name and the list. <code>Tab</code> / <code>Shift+Tab</code> move between them, a click puts the focus where you click, <code>Ctrl+L</code> jumps to the name. In the name every key types; in the list yazi's keys run as in the app. The hint row (where FM1 has its status line) says which place has the focus and its keys. Enter in the name saves into the folder the list shows; Enter in the list enters a folder, or on a file copies its name into the field. What you typed is kept through every move. <span class="flaw">Flaw:</span> a letter does two things depending on the focus; the field's ring and the list cursor's fill must make it obvious (the cursor is only outlined while the name has the focus).</p>
+  <div class="keys" id="keys"></div>
+  <div id="shared"></div>
+
+  <div id="variants"></div>
+</div>
+<script>
+// ---------- data ----------
+const IC={dir:['folder','var(--pri)'],img:['image','var(--yellow)'],zip:['folder_zip','var(--peach)'],pdf:['picture_as_pdf','var(--red)'],md:['description','var(--tx2)'],txt:['article','var(--tx2)'],vid:['movie','var(--mauve)']};
+const HOMED=[{n:'Desktop',t:'dir'},{n:'Documents',t:'dir'},{n:'Downloads',t:'dir'},{n:'Music',t:'dir'},{n:'Pictures',t:'dir'},{n:'Projects',t:'dir'},{n:'Videos',t:'dir'}];
+const DL=[{n:'drivers',t:'dir',sz:'3'},{n:'qr-ticket.png',t:'img',sz:'48 kB'},{n:'screenshot-2026-11-30.png',t:'img',sz:'1.1 MB'},{n:'sticker-sheet.png',t:'img',sz:'640 kB'}];
+const PIC=[{n:'Family',t:'dir',sz:'88'},{n:'Holiday 2026',t:'dir',sz:'9'},{n:'Scans',t:'dir',sz:'31'},{n:'Screenshots',t:'dir',sz:'204'},{n:'Wallpapers',t:'dir',sz:'17'},{n:'avatar.png',t:'img',sz:'210 kB'}];
+const HOL=[{n:'edits',t:'dir',sz:'14'},{n:'raw',t:'dir',sz:'212'},{n:'videos',t:'dir',sz:'6'},{n:'harbour-morning.png',t:'img',sz:'3.8 MB'},{n:'lighthouse.png',t:'img',sz:'5.2 MB'},{n:'old-town.png',t:'img',sz:'2.9 MB'}];
+const HOLALL=[{n:'edits',t:'dir',sz:'14'},{n:'raw',t:'dir',sz:'212'},{n:'videos',t:'dir',sz:'6'},{n:'beach-sunset.jpg',t:'img',sz:'4.1 MB',th:'a'},{n:'ferry.jpg',t:'img',sz:'2.2 MB',th:'b'},{n:'harbour-morning.png',t:'img',sz:'3.8 MB',th:'b'},{n:'lighthouse.png',t:'img',sz:'5.2 MB',th:'c'},{n:'map.pdf',t:'pdf',sz:'1.2 MB'},{n:'notes.md',t:'md',sz:'2 kB'},{n:'old-town.png',t:'img',sz:'2.9 MB',th:'d'},{n:'route.gpx',t:'txt',sz:'88 kB'}];
+const RECENT=[{n:'boarding-pass.pdf',t:'pdf',sz:'Downloads',when:'Today'},{n:'lighthouse.png',t:'img',sz:'Pictures/Holiday 2026',th:'c'},{n:'invoice-2026-11.pdf',t:'pdf',sz:'Documents/Bills'},{n:'harbour-morning.png',t:'img',sz:'Pictures/Holiday 2026',th:'b'},{n:'talk-draft.md',t:'md',sz:'Documents'},{n:'avatar.png',t:'img',sz:'Pictures',th:'a'}];
+const PLACES=[
+  {h:'Recent'},{i:'history',n:'Recent files'},
+  {h:'Places'},{i:'home',n:'Home'},{i:'desktop_windows',n:'Desktop'},{i:'description',n:'Documents'},{i:'download',n:'Downloads'},{i:'photo_library',n:'Pictures'},{i:'code',n:'Projects'},
+  {h:'Devices'},{i:'usb',n:'KINGSTON',bar:33},{i:'dns',n:'me on nas.lan'}];
+const TYPES=[{t:'PNG image',p:'*.png'},{t:'JPEG image',p:'*.jpg, *.jpeg'},{t:'All files',p:'*'}];
+const K=k=>`<span class="kbd">${k}</span>`;
+const ms=(n,c,st)=>`<span class="ms ${c||''}" ${st?`style="${st}"`:''}>${n}</span>`;
+const callout=(x,y,t)=>`<div class="callout" style="left:${x}px;top:${y}px">${t}</div>`;
+const cursorAt=(x,y)=>`<div class="cursor" style="left:${x}px;top:${y}px"></div>`;
+
+function icon(f){if(f.th)return `<span class="thumb ${f.th==='a'?'':f.th}"></span>`;const [n,c]=IC[f.t];return ms(n,'',`color:${c}`)}
+function row(f,o){o=o||{};const st=[];
+  if(f.t==='dir')st.push('dir');if(o.cur)st.push(o.dimcur?'curdim':'cur');if(o.par)st.push('par');if(o.sel)st.push('sel');if(o.hov)st.push('hov');if(o.dim)st.push('dim');
+  const chk=o.sel?ms('check_circle','chk'):'';
+  const will=o.will?`<span class="will">will be replaced</span>`:'';
+  const lm=f.sz?`<span class="lm">${f.sz}</span>`:'';
+  return `<div class="row ${st.join(' ')}">${o.sel?'<span class="mk sel"></span>':''}${icon(o.thumbs?f:{t:f.t})}<span class="nm">${f.n}</span>${will}${chk}${lm}</div>`}
+function placeRow(p,o){o=o||{};if(p.h)return `<div class="sec">${p.h}</div>`;
+  const tail=p.bar?`<span class="cap-bar"><i style="width:${p.bar}%"></i></span>`:'';
+  return `<div class="row ${o.on===p.n?'par':''} ${o.hov===p.n?'hov':''}">${ms(p.i,'o','color:var(--tx2)')}<span class="nm" style="font-weight:400">${p.n}</span>${tail}</div>`}
+function ib(n,cls){return `<span class="ib ${cls||''}">${ms(n,'o')}</span>`}
+
+// MS1's header without tabs (a picker has one); o.path: crumbs, o.hot: the hovered tool
+function header(o){
+  const h=o.hot||'';
+  let L=ib('arrow_back',h==='back'?'hov':'')+ib('arrow_forward','off')+ib('arrow_upward',h==='up'?'hov':'')+'<span class="gapx"></span>'+ib('explore','pri '+(h==='places'?'on':''));
+  const parts=o.path||[['~/',''],['Downloads','last']];
+  const path=`<div class="c-path"><span class="gapx"></span>${parts.map(p=>`<span class="cr ${p[1]}">${p[0]}</span>`).join('')}</div>`;
+  let R='';
+  if(o.narrow)R+=ib('search');
+  else R+=`<span class="sfield">${ms('search','o')}Filter or search${K('f')}</span><span class="gapx"></span>`;
+  R+=ib('create_new_folder',h==='new'?'on':'')+ib('tune')+ib('more_vert');
+  return `<div class="c-head">${o.noTools?'':L}${path}<span class="sp"></span>${R}</div>`}
+
+function pvImg(f){return `<div class="pv-img"><div class="sun"></div><div class="sea"></div></div><div class="pv-meta"><div><b>File</b>${f||'lighthouse.png'}</div><div><b>Dimensions</b>2400 × 1600</div><div><b>Size</b>5.2 MB</div><div><b>Modified</b>2026-08-14 11:33</div></div>`}
+function pvDir(rows){return `<div class="pv-dir">${rows.map(f=>row(f)).join('')}</div>`}
+// o.cols: [{k:'p'|'c'|'v'|'side'|'flex', rows, cur, sel, dimcur, dim, thumbs, will, html, grow}]
+function body(o){
+  return `<div class="c-body">${o.cols.map(c=>{
+    if(c.html!==undefined)return `<div class="col ${c.k}" ${c.grow?`style="flex-grow:${c.grow}"`:''} ${c.w?`style="flex:none;width:${c.w}px"`:''}>${c.html}</div>`;
+    const sel=c.sel||[];
+    return `<div class="col ${c.k}" ${c.grow?`style="flex-grow:${c.grow}"`:''}>${c.rows.map((f,i)=>row(f,{cur:i===c.cur,dimcur:c.dimcur,par:c.k==='p'&&i===c.cur,sel:sel.includes(i),hov:c.hov===i,dim:(c.dim||[]).includes(i),thumbs:c.thumbs,will:c.will===i})).join('')}</div>`}).join('')}</div>`}
+function sideCol(on,hov,w){return {k:'side',w:w||180,html:PLACES.map(p=>placeRow(p,{on,hov})).join('')}}
+// the hint row: where the focus is and its keys
+function hint(zone,groups,right){
+  return `<div class="hint"><span class="zone ${zone==='LIST'?'list':''}">${zone}</span>${groups.map(g=>`<span class="g">${g[0].split(' ').map(K).join('')}${g[1]}</span>`).join('')}${right?`<span class="r">${right}</span>`:''}</div>`}
+const H_NAME=[['Enter','save here'],['Tab','browse'],['Alt+T','type'],['Ctrl+Shift+N','new folder'],['Esc','cancel']];
+const H_LIST=[['h j k l','move'],['Enter','go in / take name'],['Tab','name'],['a','new'],['/ f','find, filter'],['Esc','cancel']];
+const H_NAME_N=[['Enter','save'],['Tab','browse'],['Esc','cancel']];
+const H_LIST_N=[['hjkl','move'],['Tab','name'],['Esc','cancel']];
+
+function nameField(o){
+  const v=o.v??'<span class="hl">sunset-over-harbour</span><span class="caret"></span>.png';
+  return `<div class="nf ${o.on?'on':''}" ${o.w?`style="flex:none;width:${o.w}px"`:''}>${v}${o.tag?`<span class="tag">${o.tag}</span>`:''}</div>`}
+function typeDD(o){o=o||{};const t=TYPES[o.i||0];
+  return `<span class="dd ${o.on?'on':''}">${o.short?(o.i===1?'.jpg':'.png'):`${t.t} <span class="pat">${t.p}</span>`}${ms('expand_more')}</span>`}
+function typeMenu(x,y,i,up){
+  return `<div class="menu" style="left:${x}px;${up?`bottom:${y}px`:`top:${y}px`};width:300px"><div class="mh">File type ${K('Alt+T')}</div>${TYPES.map((t,j)=>`<div class="mi ${j===i?'hov':''}">${ms(j===0&&i!==0?'check':j===i?'radio_button_checked':'check','o',j===i?'color:var(--pri)':'visibility:hidden')}<span>${t.t}</span><span class="k" style="font:400 11px var(--sans);color:var(--tx3)">${t.p}</span></div>`).join('')}</div>`}
+function btns(o){o=o||{};
+  return `<span class="btn ghost2">${o.short?'Cancel':'Cancel'}</span><span class="btn p ${o.hot?'hovp':''}">${o.label||'Save'}</span>`}
+function footSave(o){o=o||{};
+  return `<div class="foot">${o.narrow?'':'<span class="lbl">Name</span>'}${nameField(o)}${typeDD({i:o.type,on:o.ddOn,short:o.narrow})}${o.choices||''}${btns({hot:o.hot})}</div>`}
+function footButtons(o){o=o||{};
+  return `<div class="foot">${o.left||''}<span class="sp"></span>${btns(o)}</div>`}
+function nameRow(o){o=o||{};
+  return `<div class="namerow">${o.narrow?'':'<span class="lbl">Name</span>'}${nameField(o)}${typeDD({i:o.type,on:o.ddOn,short:o.narrow})}</div>`}
+function win(o){
+  return `<div class="app" style="width:${o.w}px;height:${o.h}px">${o.top||''}${header(o)}${body(o)}${o.hint||''}${o.foot||''}${o.over||''}</div>`}
+function newBox(x,y,w,dir){return `<div class="ov" style="left:${x}px;top:${y}px;width:${w||420}px"><div class="ov-t" style="font-size:13px;color:var(--tx2)">New folder in ${dir||'Holiday 2026'}:</div><div class="field"><span>For print</span><span class="caret"></span><span class="vimode">INS</span></div><div class="btns"><span class="btn">Cancel</span><span class="btn p">Create and open</span></div></div>`}
+function replaceBox(x,y,w){return `<div class="scrimw"></div><div class="confirm" style="left:${x}px;top:${y}px;width:${w||460}px"><div class="ov-t">${ms('warning','','color:var(--peach)')}Replace “harbour-morning.png”?</div><div class="body">A file with this name is already in <b>Holiday 2026</b> (3.8 MB, 14 Aug). Replacing moves the old one to the trash; <code>u</code> in Files brings it back.</div><div class="btns"><span class="btn">Cancel ${K('n')}</span><span class="btn danger">Replace ${K('y')}</span></div></div>`}
+function placesPop(x,y){return `<div class="menu" style="left:${x}px;top:${y}px;width:280px">${PLACES.map(p=>p.h?`<div class="mh">${p.h}</div>`:`<div class="mi ${p.n==='Pictures'?'hov':''}">${ms(p.i,'o')}<span>${p.n}</span></div>`).join('')}<div class="mline"></div><div class="mi">${ms('explore','o')}<span>Open Places</span><span class="k">${K('g p')}</span></div></div>`}
+function notes(k,m,extra){return `<div class="notes"><h4>Keyboard</h4><ul>${k.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Mouse</h4><ul>${m.map(x=>`<li>${x}</li>`).join('')}</ul>${extra?`<h4>Note</h4><div>${extra}</div>`:''}</div>`}
+function cell(cap,html,side){return `<div class="cell"><p class="cap">${cap}</p><div class="scroll">${side?`<div class="pair">${html}${side}</div>`:html}</div></div>`}
+
+// ---------- audit ----------
+const A=[
+ ['Name field and folder on screen together','no','"Save as:" is an overlay that takes every key; Esc to browse, Ctrl+Enter or Save reopens it <b>with the app\'s name again</b> (typed text lost: <code>pick_cmd</code> → <code>ask_save_name(spec.name)</code>)','name always on screen, two focus places, the text kept'],
+ ['Clickable location / breadcrumb','ok','crumbs, MS1\'s back, forward, up','same; in PS2/PS3 under the name'],
+ ['Type a path in the name (<code>~/Pictures/x.png</code>)','part','<code>/abs</code> and <code>sub/x</code> work; <code>~</code> is not expanded; a missing folder is handed to the app (its write fails); <code>new/</code> saves a <b>file</b> named <code>new</code>; no completion','<code>~</code>, the list follows each <code>/</code>, inline completion, "Create folder and save?"'],
+ ['New folder in place','part','MS1\'s New or <code>a name/</code>, but only after leaving the field; then enter it and Ctrl+Enter','New button and Ctrl+Shift+N; makes it, goes in, the name is kept'],
+ ['File type and extension in sync','no','<code>F</code> only filters the listing; the name keeps <code>.png</code> on JPEG; a typed <code>.webp</code> does not switch','the type swaps the extension; a typed extension picks the type'],
+ ['File type list you can see','part','a chip that cycles on click (<code>F</code>)','a dropdown with each type\'s patterns (Alt+T, <code>F</code> still cycles)'],
+ ['Visible Save and Cancel','ok','buttons in the pick bar (Save reopens the field)','Save saves'],
+ ['Recent files','no','none (GTK\'s Open starts on Recent)','a Recent place (recently-used.xbel, read only)'],
+ ['Places in the picker','ok','MS1\'s Places popup, PL3 (<code>g p</code>)','same, Recent first; a side list in PS3/PO2'],
+ ['Last folder per app','part','one for all apps, in memory, gone 30 s after the service stops','per app id, in state; <code>[picker] remember</code>'],
+ ['Window size remembered','no','opens at the app\'s size every time','1000 × 640 default, remembered per kind'],
+ ['Preview pane (open)','ok','yazi\'s preview column','same; PO2 a pane'],
+ ['Thumbnails in rows','no','phase 2 of 153, open','PO2 shows them (needs the thumbnail cache)'],
+ ['Multi-select feedback','part','the status pill only; the bar and Open do not count; a wrong type: a notice','a selection tray, "Open 3", other types dimmed'],
+ ['Keyboard and mouse','ok','yazi keys; double click chooses, buttons, chips','both, without modes'],
+ ['Portal: <code>filters</code>, <code>current_filter</code>','ok','applied to the listing, sent back','same'],
+ ['Portal: <code>choices</code>','ok','chips in the foot, <code>C</code>, sent back','same'],
+ ['Portal: <code>multiple</code>, <code>directory</code>, <code>accept_label</code>','ok','honoured; a folder pick\'s default button says "Open"','"Select" for folder picks'],
+ ['Portal: <code>current_folder</code>, <code>current_name</code>','ok','used (folder, then the last one, then home)','same'],
+ ['Portal: <code>current_file</code>','part','its folder and name are used, the file is not shown','cursor on it, "will be replaced"'],
+ ['Portal: SaveFiles <code>files</code>','part','"Choose a folder to save in", no names','the foot lists them, existing ones marked'],
+ ['Portal: <code>modal</code>, <code>parent_window</code>','no','read and ignored (Quickshell 0.3.2: no xdg-foreign); it can fall behind the app','unchanged until Quickshell can'],
+];
+const lab={ok:'present',part:'partly',no:'missing'};
+document.getElementById('audit').innerHTML=`<table><thead><tr><th>What people expect</th><th>Files v0.1.1</th><th>158 proposes</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a[0]}</td><td><span class="${a[1]}">${lab[a[1]]}</span>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table>`;
+
+// ---------- keys ----------
+const KEYS=[
+ ['Letters','yazi commands (<code>d</code> trash, <code>r</code> rename, <code>a</code> create…)','type the name','type in the name; yazi\'s in the list (with their confirms)','chg'],
+ ['Esc','<code>escape</code>: visual mode, selection, find, filter','cancel','escape first; nothing left: cancel, from both places','chg'],
+ ['Tab','spot (file facts)','next control','name ⇄ list; spot dropped in a picker (Open)','chg'],
+ ['Ctrl+S','cancel a search','(save, in apps)','save (Esc still cancels a search)','chg'],
+ ['Enter','open','default button','name: save · list: go in, or take the file\'s name','keep'],
+ ['Ctrl+Enter','(Files: choose, reopen the field)','–','save or choose from anywhere','keep'],
+ ['Ctrl+L','–','location field','to the name (save); the <code>g Space</code> path field (open)','new'],
+ ['Alt+Up, Backspace','–','parent folder (GTK, KDE)','up, in the list (yazi\'s <code>h</code> too)','new'],
+ ['Ctrl+H','–','hidden files (GTK)','hidden files, besides yazi\'s <code>.</code>','new'],
+ ['Ctrl+Shift+N','–','new folder (GTK)','new folder, besides <code>a name/</code>','new'],
+ ['Alt+T','–','–','the type dropdown from the name (<code>F</code> cycles in the list)','new'],
+ ['Space, v, V, Ctrl+A','select','–','select (open with <code>multiple</code>)','keep'],
+ ['q, Ctrl+C','quit','–','cancel','keep'],
+];
+const kl={chg:'changes',keep:'as yazi',new:'added'};
+document.getElementById('keys').innerHTML=`<table><thead><tr><th>Key</th><th>yazi (the app)</th><th>A dialog (GTK, KDE)</th><th>The picker (158)</th><th></th></tr></thead><tbody>${KEYS.map(k=>`<tr><td>${k[0].split(', ').map(K).join(' ')}</td><td>${k[1]}</td><td>${k[2]}</td><td>${k[3]}</td><td><span class="flag ${k[4]}">${kl[k[4]]}</span></td></tr>`).join('')}</tbody></table>`;
+
+// ---------- today ----------
+const todayOver=`<div class="ov" style="left:240px;top:56px;width:720px"><div class="ov-t" style="font-size:13px;color:var(--tx2)">Save as:</div><div class="field"><span class="hl">sunset-over-harbour</span><span class="caret"></span>.png<span class="vimode">INS</span></div></div>`+callout(980,70,'takes every key')+callout(860,636,'Save reopens the field with the app\'s name')+callout(270,636,'a chip that cycles');
+const todayFoot=`<div class="foot" style="height:56px;border-top:0"><span class="lbl" style="font-weight:400">Firefox · Save “sunset-over-harbour.png”</span><span class="chip">${ms('filter_alt')}PNG image</span><span class="sp"></span><span class="btn" style="height:32px">Cancel</span><span class="btn p" style="height:32px">Save</span></div>`;
+document.getElementById('today').innerHTML=cell('Firefox "Save image as…" <i>(1200 × 720: the field opens at once, the list behind it is ~/Downloads; Esc to browse, Ctrl+Enter to bring the field back)</i>',
+ win({w:1200,h:720,path:[['~/',''],['Downloads','last']],cols:[{k:'p',rows:HOMED,cur:2},{k:'c',rows:DL,cur:0},{k:'v',html:pvDir([{n:'amd-chipset.zip',t:'zip'},{n:'gpu-tool.run',t:'txt'},{n:'readme.txt',t:'txt'}])}],
+  hint:`<div class="c-status"><span class="mode">NOR</span><span>3</span><span class="st-name">drivers</span><span class="sp"></span><span>Top</span><span>1/4</span></div>`,foot:todayFoot,
+  over:`<div class="scrimw" style="background:rgba(24,25,38,.25)"></div>`+todayOver}));
+
+// ---------- shared states ----------
+const W=1000,Hh=640;
+const HOLJPG=[{n:'edits',t:'dir',sz:'14'},{n:'raw',t:'dir',sz:'212'},{n:'videos',t:'dir',sz:'6'},{n:'beach-sunset.jpg',t:'img',sz:'4.1 MB'},{n:'ferry.jpg',t:'img',sz:'2.2 MB'}];
+const holCols=(o)=>[{k:'p',rows:PIC,cur:1},{k:'c',rows:o.rows||HOL,cur:o.cur??3,dimcur:o.dimcur,will:o.will},{k:'v',html:o.pv||pvImg('harbour-morning.png')}];
+document.getElementById('shared').innerHTML=
+ cell('Replace <i>(Enter on a name that is there: yazi\'s confirm with buttons; the old file goes to the trash first)</i>',
+  win({w:W,h:Hh,path:[['~/',''],['Pictures/',''],['Holiday 2026','last']],cols:holCols({cur:3}),hint:hint('NAME',H_NAME),foot:footSave({on:true,v:'harbour-morning.png<span class="caret"></span>'}),over:replaceBox(270,190)}),
+  notes(['<span class="kbd">y</span> or Enter replaces, <span class="kbd">n</span> or Esc goes back to the name'],['the buttons; a click outside is No'],'Shown here in PS1; the same box in every variant.'))+
+ cell('A typed path <i>(<code>~/Pictures/Hol</code>: the list follows each <code>/</code>, the rest is completed inline; Right or End takes it)</i>',
+  win({w:W,h:Hh,path:[['~/',''],['Pictures','last']],cols:[{k:'p',rows:HOMED,cur:4},{k:'c',rows:PIC,cur:1,dimcur:true},{k:'v',html:pvDir(HOL)}],hint:hint('NAME',[['→','complete'],['Enter','save'],['Tab','browse'],['Esc','cancel']],'saves into ~/Pictures/Holiday 2026'),
+   foot:footSave({on:true,v:'~/Pictures/Hol<span class="caret"></span><span class="gh">iday 2026/</span>'})}),
+  notes(['<span class="kbd">~/</span>, <span class="kbd">/</span> and <span class="kbd">sub/name</span> work','a trailing <span class="kbd">/</span> goes into the folder and keeps the file name','a folder that is not there: "Create folder ‘new’ and save there?"'],['the list can be clicked while you type; a click on a file copies its name'],'The name part after the last <code>/</code> stays the app\'s (<code>sunset-over-harbour.png</code>) once you are in the folder.'));
+
+// ---------- variants ----------
+const V=[];
+const PIC_PATH=[['~/',''],['Pictures/',''],['Holiday 2026','last']];
+// PS1
+V.push({id:'PS1',name:'Name docked at the foot',rec:1,sub:'KDE\'s and Windows\' layout: FM1 and MS1 unchanged, the foot is Name, Type, Cancel, Save',
+ note:`<b>PS1:</b> the pick bar becomes one row: the name field (focused at the start, the stem selected so typing replaces it), the type dropdown, the app's choices as chips, Cancel and Save. The window above is FM1 with MS1's header as in the app; the hint row replaces the status line. Least change: the foot already holds Save, Cancel, the type and the choices, and the name sits next to the button that uses it. <span class="flaw">Flaw:</span> the eye starts at the top (crumbs) and ends at the foot; GTK users look for the name at the top.`,
+ cells:[
+  ['Start <i>(Firefox\'s last folder; the stem selected, typing replaces it)</i>',win({w:W,h:Hh,path:[['~/',''],['Downloads','last']],cols:[{k:'p',rows:HOMED,cur:2},{k:'c',rows:DL,cur:0,dimcur:true},{k:'v',html:pvDir([{n:'amd-chipset.zip',t:'zip'},{n:'gpu-tool.run',t:'txt'}])}],hint:hint('NAME',H_NAME,'Firefox · PNG image'),foot:footSave({on:true})}),
+   notes(['Enter saves into the folder shown','<span class="kbd">Tab</span> to the list, <span class="kbd">Ctrl+L</span> back','<span class="kbd">Alt+T</span> the type, <span class="kbd">Esc</span> cancels'],['click a row to browse, a crumb to go up','Save, Cancel, the type dropdown'])],
+  ['Browsing <i>(Tab: the list has the focus, yazi\'s keys; the name keeps its text; the pointer on a crumb)</i>',win({w:W,h:Hh,path:[['~/',''],['Pictures/','hov'],['Holiday 2026','last']],cols:holCols({cur:3}),hint:hint('LIST',H_LIST,'3 folders, 3 png'),foot:footSave({v:'sunset-over-harbour.png'}),over:cursorAt(244,30)}),
+   notes(['<span class="kbd">h j k l</span>, <span class="kbd">g g</span>, <span class="kbd">/</span>, <span class="kbd">z</span> as in the app','Enter on a file copies its name into the field','<span class="kbd">Tab</span> or <span class="kbd">Ctrl+L</span> back to the name'],['double click a folder: in; a file: its name (Save to confirm)','Back, Up and Places in the header'])],
+  ['Type <i>(the type dropdown: JPEG swaps <code>.png</code> for <code>.jpg</code>; the list then shows JPEG files)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:holCols({cur:0,dimcur:true,rows:HOLJPG,pv:pvDir([{n:'harbour-crop.jpg',t:'img'},{n:'lighthouse-bw.jpg',t:'img'}])}),hint:hint('NAME',H_NAME),foot:footSave({on:true,type:1,ddOn:true,v:'sunset-over-harbour.jpg<span class="caret"></span>'}),over:typeMenu(560,72,1,true)+callout(320,526,'.png → .jpg')}),
+   notes(['<span class="kbd">Alt+T</span> opens it, <span class="kbd">j k</span> Enter','typing <span class="kbd">.jpeg</span> picks JPEG by itself'],['click the dropdown'],'Mime-only types (no glob) leave the name alone.')],
+  ['New folder <i>(New in the header or Ctrl+Shift+N: made, entered, the name kept)</i>',win({w:W,h:Hh,path:PIC_PATH,hot:'new',cols:holCols({cur:3,dimcur:true}),hint:hint('NAME',H_NAME),foot:footSave({v:'sunset-over-harbour.png'}),over:newBox(160,140,420)}),
+   notes(['<span class="kbd">Ctrl+Shift+N</span> from anywhere, <span class="kbd">a</span> <span class="kbd">name/</span> in the list'],['the New button (MS1)'])],
+  ['Narrow, 640 × 520 <i>(no parent column, the type shows its extension, the hint row shortens)</i>',win({w:640,h:520,narrow:true,path:[['…/',''],['Holiday 2026','last']],cols:[{k:'c',rows:HOL,cur:3,dimcur:true,grow:4},{k:'v',html:pvImg('harbour-morning.png'),grow:3}],hint:hint('NAME',H_NAME_N),foot:footSave({on:true,narrow:true})}),
+   notes(['as above'],['as above; the type dropdown opens its full list'])],
+ ]});
+// PS2
+V.push({id:'PS2',name:'Name at the top',sub:'GTK 4\'s and Nautilus\' save dialog: a name row above the crumbs, buttons at the foot',
+ note:`<b>PS2:</b> a 56 px name row (Name, the type) on top of MS1's header; the foot keeps the app's choices, Cancel and Save. What GTK apps show, so the eye finds the name first. <span class="flaw">Flaw:</span> one more row of chrome (the columns lose 56 px), and the name is far from the Save button it belongs to.`,
+ cells:[
+  ['Start',win({w:W,h:Hh,top:nameRow({on:true}),path:[['~/',''],['Downloads','last']],cols:[{k:'p',rows:HOMED,cur:2},{k:'c',rows:DL,cur:0,dimcur:true},{k:'v',html:pvDir([{n:'amd-chipset.zip',t:'zip'}])}],hint:hint('NAME',H_NAME,'Firefox · PNG image'),foot:footButtons()}),
+   notes(['as PS1'],['as PS1'])],
+  ['Browsing <i>(the list has the focus)</i>',win({w:W,h:Hh,top:nameRow({v:'sunset-over-harbour.png'}),path:PIC_PATH,cols:holCols({cur:3}),hint:hint('LIST',H_LIST),foot:footButtons()}),
+   notes(['as PS1'],['as PS1'])],
+  ['Type <i>(the dropdown opens downward from the name row)</i>',win({w:W,h:Hh,top:nameRow({on:true,type:1,ddOn:true,v:'sunset-over-harbour.jpg<span class="caret"></span>'}),path:PIC_PATH,cols:holCols({cur:0,dimcur:true,rows:HOLJPG,pv:pvDir([{n:'harbour-crop.jpg',t:'img'},{n:'lighthouse-bw.jpg',t:'img'}])}),hint:hint('NAME',H_NAME),foot:footButtons(),over:typeMenu(684,56,1)}),
+   notes(['<span class="kbd">Alt+T</span>'],['click the dropdown'])],
+  ['Narrow, 640 × 520',win({w:640,h:520,narrow:true,top:nameRow({on:true,narrow:true}),path:[['…/',''],['Holiday 2026','last']],cols:[{k:'c',rows:HOL,cur:3,dimcur:true,grow:4},{k:'v',html:pvImg('harbour-morning.png'),grow:3}],hint:hint('NAME',H_NAME_N),foot:footButtons()}),
+   notes(['as PS1'],['as PS1'])],
+ ]});
+// PS3
+const growBtn=`<span class="btn ghost2">${ms('open_in_full','o')}Full window</span>`;
+V.push({id:'PS3',name:'Compact dialog',sub:'860 × 560: name on top, a Places and Recent list, one folder column; grows into the full window',
+ note:`<b>PS3:</b> dialog-sized. Name and type on top, the crumbs under it, a 180 px side list (Recent, Places, Devices) and one folder column with sizes; no parent or preview column. The "Full window" button grows it into the full three columns (remembered; <code>[picker] size</code> sets the start). <span class="flaw">Flaw:</span> a second layout of FM1 to keep working (126: it needs its own gallery page); the side list is PL1, which you did not pick for the app (155: PL3).`,
+ cells:[
+  ['Start',win({w:860,h:560,top:nameRow({on:true}),path:[['~/',''],['Downloads','last']],cols:[sideCol('Downloads'),{k:'c',rows:DL,cur:0,dimcur:true}],hint:hint('NAME',H_NAME_N,'Firefox'),foot:footButtons({left:growBtn})}),
+   notes(['<span class="kbd">Tab</span> name → list → places','<span class="kbd">g p</span> Places as a folder still works'],['a click on a place, the Full window button'])],
+  ['Browsing <i>(the pointer on Pictures in the side list)</i>',win({w:860,h:560,top:nameRow({v:'sunset-over-harbour.png'}),path:PIC_PATH,cols:[sideCol('Pictures','Pictures'),{k:'c',rows:HOL,cur:2}],hint:hint('LIST',H_LIST_N),foot:footButtons({left:growBtn}),over:cursorAt(118,390)}),
+   notes(['as PS1'],['the side list; crumbs'])],
+  ['Narrow, 640 × 520 <i>(the side list folds into the Places button)</i>',win({w:640,h:520,narrow:true,top:nameRow({on:true,narrow:true}),path:[['…/',''],['Holiday 2026','last']],cols:[{k:'c',rows:HOL,cur:3,dimcur:true}],hint:hint('NAME',H_NAME_N),foot:footButtons({left:growBtn})}),
+   notes(['as PS1'],['Places in the header'])],
+ ]});
+// PO1
+const tray=n=>`<div class="tray"><span class="tc">${ms('close','o')}lighthouse.png</span><span class="tc">${ms('close','o')}harbour-morning.png</span>${n>2?`<span class="more">+${n-2} more</span>`:''}</div>`;
+const openDD=`<span class="dd">Images <span class="pat">*.png, *.jpg</span>${ms('expand_more')}</span>`;
+const H_OPEN=[['Space','select'],['v','range'],['Enter','open'],['Ctrl+L','path'],['F','type'],['Esc','cancel']];
+V.push({id:'PO1',name:'Full window, selection tray',rec:1,sub:'FM1 with the preview column; the foot lists what you picked and the button counts',
+ note:`<b>PO1:</b> the app's window as it is (three columns, the preview column as the preview pane). The foot: what is selected as removable chips ("+1 more" opens the list), the type dropdown, Cancel and "Open 3". Files of another type are dimmed and cannot be selected ("All files" shows them normally). An Open pick has no name field, so the list has the focus and yazi's keys from the start. <span class="flaw">Flaw:</span> no thumbnails in rows yet (153 phase 2).`,
+ cells:[
+  ['Three selected <i>(Firefox "Upload files", multiple; the map and notes dimmed under Images)</i>',win({w:W,h:Hh,path:PIC_PATH,cols:[{k:'p',rows:PIC,cur:1},{k:'c',rows:HOLALL,cur:6,sel:[3,5,6],dim:[7,8,10]},{k:'v',html:pvImg()}],hint:hint('LIST',H_OPEN,'3 selected'),foot:`<div class="foot">${tray(3)}${openDD}${btns({label:'Open <span class="cnt">3</span>'})}</div>`}),
+   notes(['<span class="kbd">Space</span>, <span class="kbd">v</span>, <span class="kbd">Ctrl+A</span> select; Enter opens the selection (or the hovered file)','<span class="kbd">Ctrl+L</span> a path field (yazi\'s <span class="kbd">g Space</span>)'],['Ctrl+click, Shift+click, a rubber band','× on a chip drops it; double click opens one file'])],
+  ['Recent <i>(Places popup: Recent first; Recent lists files with their folder)</i>',win({w:W,h:Hh,hot:'places',path:[['Recent files','last']],cols:[{k:'c',rows:RECENT,cur:1,grow:5},{k:'v',html:pvImg('lighthouse.png'),grow:3}],hint:hint('LIST',H_OPEN),foot:`<div class="foot"><span class="tray"></span><span class="sp"></span>${openDD}${btns({label:'Open'})}</div>`,over:placesPop(120,44)}),
+   notes(['<span class="kbd">g p</span> Places (Recent is its first row); the popup moves with <span class="kbd">j k</span>'],['the compass button'],'Recent reads <code>recently-used.xbel</code> (GTK apps write it), never written by Files.')],
+  ['Narrow, 640 × 520',win({w:640,h:520,narrow:true,path:[['…/',''],['Holiday 2026','last']],cols:[{k:'c',rows:HOLALL,cur:6,sel:[3,5,6],dim:[7,8,10],grow:4},{k:'v',html:pvImg(),grow:3}],hint:hint('LIST',[['Space','select'],['Enter','open'],['Esc','cancel']]),foot:`<div class="foot"><span class="tray"><span class="tc">${ms('check_circle','o','color:var(--ter)')}3 selected</span></span>${btns({label:'Open <span class="cnt">3</span>'})}</div>`}),
+   notes(['as above'],['the chip opens the list'])],
+ ]});
+// PO2
+V.push({id:'PO2',name:'Compact dialog',sub:'860 × 560: Places and Recent, one column with thumbnails, a preview pane',
+ note:`<b>PO2:</b> PS3's frame for opening: the side list, one column with thumbnails, a 260 px preview pane for the hovered file; the foot as PO1. "Full window" grows it. <span class="flaw">Flaw:</span> as PS3 (a second layout); thumbnails need the thumbnail cache first.`,
+ cells:[
+  ['Three selected',win({w:860,h:560,path:PIC_PATH,cols:[sideCol('Pictures'),{k:'c',rows:HOLALL,cur:6,sel:[3,5,6],dim:[7,8,10],thumbs:true,grow:5},{k:'v',html:pvImg(),grow:3}],hint:hint('LIST',[['Space','select'],['Enter','open'],['Esc','cancel']],'3 selected'),foot:`<div class="foot">${growBtn}${tray(3)}${btns({label:'Open <span class="cnt">3</span>'})}</div>`}),
+   notes(['as PO1'],['as PO1; the side list'])],
+  ['Recent',win({w:860,h:560,path:[['Recent files','last']],cols:[sideCol('Recent files'),{k:'c',rows:RECENT,cur:1,thumbs:true,grow:5},{k:'v',html:pvImg('lighthouse.png'),grow:3}],hint:hint('LIST',[['Enter','open'],['Esc','cancel']]),foot:`<div class="foot">${growBtn}<span class="sp"></span>${btns({label:'Open'})}</div>`}),
+   notes(['as PO1'],['as PO1'])],
+ ]});
+
+document.getElementById('variants').innerHTML=V.map(v=>`<div class="qh"><b>${v.id} · ${v.name}</b>${v.rec?'<span class="rec">recommended</span>':''}<span>${v.sub}</span></div><p class="vnote">${v.note}</p>${v.cells.map(c=>cell(c[0],c[1],c[2])).join('')}`).join('');
+</script>
+</body>
+</html>

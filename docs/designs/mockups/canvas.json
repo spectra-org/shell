@@ -769,6 +769,14 @@
       "h": 11400,
       "page": "filesapp",
       "title": "Files sort per folder and date groups (157): which time means downloaded (btime, mtime, ctime), the config rules and the View menu; DG1 inline label, DG2 sticky label, DG3 label in the date column (recommended), DG4 hairline only; each with the cursor, a visual selection across a group, 800 px"
+    },
+    "FilesPicker.dc.html": {
+      "x": 6600,
+      "y": 0,
+      "w": 1480,
+      "h": 16300,
+      "page": "filesapp",
+      "title": "Files as the file chooser, round 2 (158): what is wrong today, today's save picker, the keys; save PS1 name at the foot (recommended), PS2 name at the top, PS3 compact dialog; open PO1 full window with a selection tray (recommended), PO2 compact dialog; each with keys, mouse, type, new folder, 640 px"
     }
   },
   "createdOnFiles": {
@@ -945,7 +953,8 @@
     "FilesApp.dc.html",
     "FilesApp2.dc.html",
     "FilesMouse.dc.html",
-    "FilesDateGroups.dc.html"
+    "FilesDateGroups.dc.html",
+    "FilesPicker.dc.html"
   ],
   "pages": [
     {
