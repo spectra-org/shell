@@ -1,4 +1,15 @@
 # Changelog
+## 0.9.0 - 2026-12-05
+
+### Breaking
+- calendar v0.4.0: the Year view is gone; `view = "year"` in a calendar toml opens Week, but the Nix option no longer accepts "year" (161)
+
+### Changes
+- nix: the modules build from the flake's inputs, so --override-input reaches them (160) (bf8d844)
+- demo: the story waits for the autofill bubble, the launcher and the lock, and moves on by the wait (e0362af)
+- gallery: calendar redesign pages (161: WW2, WA2, AM1, AA1, AD1, CA1 narrow); Year pages parked (1bcd43f)
+- nix, deps: files v0.2.0, theming v0.5.5, calendar v0.4.0 (159, 160, 161 done) (5141d1e)
+
 ## 0.8.2 - 2026-12-04
 
 ### Changes
