@@ -178,6 +178,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 157 | [Files: sort per folder, Downloads newest first, date groups](157-files-sort-per-folder.md) | done (DG2; runtime sorts kept per folder in state, "Back to this folder's default"; groups on only in Downloads by default; in files master) |
 | 158 | [Files: the file chooser, round 2 (the file to save is a row)](158-files-picker-round-2.md) | done (PS4 + PO3, keyboard only; you); files v0.2.0, tested by you 2026-12-04 |
 | 159 | [Files app icon: FI1, a folder in the icon family](159-files-icon.md) | accepted (FI1, you 2026-12-04); built on `files-icon` (shell), `icon` (files), `files-icon` (theming) |
+| 160 | [Nix: the flake's modules build from its inputs (overrides reach them)](160-nix-modules-take-the-flake-inputs.md) | accepted (bugfix; you hit it) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
