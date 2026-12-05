@@ -59,12 +59,12 @@ check_alive() {
     return 1
 }
 
-# The scenario kept its times: "at" logs each step's delay (late.txt); a
-# step later than DEMO_MAX_LATE_MS (default 1000) means the stage could not
-# keep up and the cut would not match the story.
+# The scenario kept its times: "at" logs each step's delay (late.txt) and moves
+# the rest of the story by it; one step later than DEMO_MAX_LATE_MS (default
+# 5000) means the stage hung, not a busy runner.
 #   check_late <late.txt>
 check_late() {
-    local max=${DEMO_MAX_LATE_MS:-1000} worst
+    local max=${DEMO_MAX_LATE_MS:-5000} worst
     [ -s "$1" ] || return 0
     worst=$(sort -k2 -n -r "$1" | head -1)
     [ "${worst#* }" -le "$max" ] && return 0

@@ -258,6 +258,7 @@ check_alive qs="$qs_pid" daemon="$daemon_pid" || ok=0
 check_qs_log "$rt/qs.log" || ok=0
 # How long the story waited for apps (scenario.sh's await; it moved on by that).
 [ ! -s "$rt/waits.txt" ] || sed "s/^/record: waited for /; s/ \([0-9]*\)\$/: \1 ms/" "$rt/waits.txt" >&2
+[ ! -s "$rt/late.txt" ] || sed "s/^/record: behind at /; s/ \([0-9]*\)\$/ s: \1 ms (the rest moved by it)/" "$rt/late.txt" >&2
 check_late "$rt/late.txt" || ok=0
 if [ -s "$rt/frames.txt" ]; then check_frames "$rt/frames" "$rt/frames.txt" || ok=0; fi
 if [ "$frames" = 1 ] || [ "$ok" = 0 ]; then

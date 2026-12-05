@@ -6,15 +6,21 @@
 # vault.sh, tray.sh), the pointer (pointer.sh) and wtype.
 
 # Waits until <second> after $DEMO_T0 (epoch ns), moved by DEMO_SHIFT_NS (the
-# time "await" waited so far); a step reached late is logged to late.txt
-# (record checks it).
+# time "await" waited and the steps ran behind so far). A step reached late
+# (a slow runner's busy command before it) is logged to late.txt and moves the
+# rest of the story by its delay, so one slow step makes no later step late;
+# record fails only past DEMO_MAX_LATE_MS for one step.
 DEMO_SHIFT_NS=0
 at() {
     local now target
     now=$(date +%s%N)
     target=$((DEMO_T0 + DEMO_SHIFT_NS + 10#${1/./} * 100000000))
-    [ "$target" -gt "$now" ] || echo "$1 $(((now - target) / 1000000))" >>"$DEMO_RT/late.txt"
-    [ "$target" -gt "$now" ] && sleep "$(printf '%d.%09d' $(((target - now) / 1000000000)) $(((target - now) % 1000000000)))"
+    if [ "$target" -le "$now" ]; then
+        echo "$1 $(((now - target) / 1000000))" >>"$DEMO_RT/late.txt"
+        DEMO_SHIFT_NS=$((DEMO_SHIFT_NS + now - target))
+    else
+        sleep "$(printf '%d.%09d' $(((target - now) / 1000000000)) $(((target - now) % 1000000000)))"
+    fi
     [ -z "${2:-}" ] || echo "demo: ${1}s $2" >&2
 }
 
