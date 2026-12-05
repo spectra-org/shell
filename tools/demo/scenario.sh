@@ -5,15 +5,50 @@
 # Hyprland, the fake player, the parts' helpers (music.sh, calendar.sh,
 # vault.sh, tray.sh), the pointer (pointer.sh) and wtype.
 
-# Waits until <second> after $DEMO_T0 (epoch ns); a step reached late is
-# logged to late.txt (record checks it).
+# Waits until <second> after $DEMO_T0 (epoch ns), moved by DEMO_SHIFT_NS (the
+# time "await" waited so far); a step reached late is logged to late.txt
+# (record checks it).
+DEMO_SHIFT_NS=0
 at() {
     local now target
     now=$(date +%s%N)
-    target=$((DEMO_T0 + 10#${1/./} * 100000000))
+    target=$((DEMO_T0 + DEMO_SHIFT_NS + 10#${1/./} * 100000000))
     [ "$target" -gt "$now" ] || echo "$1 $(((now - target) / 1000000))" >>"$DEMO_RT/late.txt"
     [ "$target" -gt "$now" ] && sleep "$(printf '%d.%09d' $(((target - now) / 1000000000)) $(((target - now) % 1000000000)))"
     [ -z "${2:-}" ] || echo "demo: ${1}s $2" >&2
+}
+
+# Waits until an app is ready: <check> prints something (up to <cap> s;
+# its output in $AWAITED). Not ready at once, it also lets it settle (its
+# open animation, DEMO_AWAIT_SETTLE s, default 0.6). The rest of the story
+# moves by the time that took, so a slow runner's late window or bubble makes
+# no later step late and every frame still shows its step; past the cap the
+# run fails. Waits that moved the story are logged to waits.txt.
+#   await <cap s> <what> <check> [args...]
+await() {
+    local cap=$1 what=$2 t0 now settled
+    shift 2
+    t0=$(date +%s%N)
+    AWAITED=$("$@") && [ -n "$AWAITED" ] && return 0
+    until AWAITED=$("$@") && [ -n "$AWAITED" ]; do
+        now=$(date +%s%N)
+        [ $((now - t0)) -lt $((cap * 1000000000)) ] || {
+            echo "record: check: $what not ready after ${cap} s" >&2
+            return 1
+        }
+        sleep 0.1
+    done
+    sleep "${DEMO_AWAIT_SETTLE:-0.6}"
+    settled=$("$@") && [ -n "$settled" ] && AWAITED=$settled
+    now=$(date +%s%N)
+    DEMO_SHIFT_NS=$((DEMO_SHIFT_NS + now - t0))
+    echo "$what $(((now - t0) / 1000000))" >>"$DEMO_RT/waits.txt"
+}
+# A mapped layer's top left ("x y"), by its namespace: nothing while unmapped.
+#   layer_at <namespace>
+layer_at() {
+    hyprctl -i "$HYPRLAND_INSTANCE_SIGNATURE" layers |
+        sed -n "s/.*xywh: \([0-9]*\) \([0-9]*\) .*namespace: $1,.*/\1 \2/p" | head -1
 }
 
 hypr() { hyprctl -i "$HYPRLAND_INSTANCE_SIGNATURE" "$@" >/dev/null; }
@@ -21,6 +56,10 @@ ws() { hypr dispatch "hl.dsp.focus({ workspace = $1 })"; }
 # Marks a key frame, cut from the capture after the recording (--frames).
 frame() { [ -z "${DEMO_FRAMES:-}" ] || echo "$((($(date +%s%N) - DEMO_T0) / 1000000)) $1" >>"$DEMO_RT/frames.txt"; }
 launcher() { qs ipc -p "$DEMO_SHELL/shell.qml" call launcher toggle; }
+# The launcher and the lock (a layer: SPECTRA_LOCK_PREVIEW) take keys only once
+# mapped: the story waits for them (await).
+launcher_up() { await 10 "the launcher" layer_at spectra-launcher; }
+lock_up() { await 10 "the lock" layer_at spectra-lock-preview; }
 # One keyboard for a whole burst (text, -k keys, -s pauses in ms), in the
 # background: a second virtual keyboard in a row loses keys on Hyprland.
 burst() { wtype -s 400 -d 110 "$@" & }
@@ -87,6 +126,7 @@ scenario_check() {
     ptr_away
     term "spectra lock"
     at 11.5
+    lock_up
     burst hunter2 -s 1200 -k Return
     at 12.7
     frame check-lock
@@ -102,6 +142,7 @@ scenario_autofill() {
     frame autofill-passwords
     vault_focus_form
     at 7.0
+    vault_bubble
     frame autofill-bubble
     vault_pick
     at 8.5
@@ -158,6 +199,7 @@ scenario_main() {
     at 16.5 "autofill: a sign-in page, the bubble under its field"
     vault_focus_form
     at 19.0
+    vault_bubble
     frame 05-autofill-bubble
     at 19.3 "the pointer picks a login"
     vault_pick
@@ -203,6 +245,7 @@ scenario_main() {
     at 47.0 "wallpaper picker: shell, terminal and borders follow live"
     launcher
     at 47.6
+    launcher_up
     burst ">wall "
     at 49.2
     picker_pick &
@@ -243,6 +286,7 @@ scenario_main() {
     at 80.2 "lock"
     term "spectra lock"
     at 82.7
+    lock_up
     burst hunter2 -s 1200 -k Return
     at 83.9
     frame 22-lock

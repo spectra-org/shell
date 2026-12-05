@@ -144,13 +144,18 @@ vault_show_app() {
 }
 
 # The sign-in page on its workspace; its user name field takes the focus
-# (the bubble opens under it).
+# (the bubble opens under it). DEMO_BUBBLE_DELAY=<s>: the field takes it that
+# much later, as a slow runner maps the bubble late (to check the await).
 vault_focus_form() {
     ws 5
     sleep 0.8
     hypr dispatch 'hl.dsp.focus({ window = "class:northwind" })'
     sleep 0.3
-    kill -USR1 "$VAULT_FORM_PID"
+    if [ -n "${DEMO_BUBBLE_DELAY:-}" ]; then
+        (sleep "$DEMO_BUBBLE_DELAY" && kill -USR1 "$VAULT_FORM_PID") &
+    else
+        kill -USR1 "$VAULT_FORM_PID"
+    fi
     [ -z "${DEMO_VAULT_PROBE:-}" ] || (sleep 1.5 && {
         dbus-send --bus="$VAULT_A11Y" --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames
         dbus-send --bus="$VAULT_A11Y" --print-reply --dest=org.a11y.atspi.Registry \
@@ -162,18 +167,18 @@ vault_focus_form() {
     } >"$DEMO_RT/a11y-probe.log" 2>&1 || true) &
 }
 
+# The autofill bubble is up (its layer mapped; a slow runner maps it seconds
+# late): the story waits for it, up to 10 s (scenario.sh's await).
+vault_bubble() { await 10 "the autofill bubble" layer_at spectra-vault-autofill; }
+
 # The pointer picks the bubble's first login (its row sits ~74 px under the
 # top of the bubble's layer, which Hyprland lists), and the vault types it
 # into the page.
 vault_pick() {
-    local x= y= i
-    # The bubble can map late on a slow runner: wait up to 3 s, then the fallback.
-    for i in $(seq 30); do
-        read -r x y < <(hyprctl -i "$HYPRLAND_INSTANCE_SIGNATURE" layers |
-            sed -n 's/.*xywh: \([0-9]*\) \([0-9]*\) .*namespace: spectra-vault-autofill.*/\1 \2/p' | head -1) && break
-        sleep 0.1
-    done
-    ptr_glide "$((${x:-613} + 150))" "$((${y:-566} + 74))" 1000
+    local x y
+    vault_bubble
+    read -r x y <<<"$AWAITED"
+    ptr_glide "$((x + 150))" "$((y + 74))" 1000
     sleep 1.4
     ptr_click
 }
