@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- FI4 Spectra Files: a folder with the cursor row in accent. -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#24273a"/>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="none" stroke="#494d64" stroke-width="2"/>
+  <g transform="translate(64 64) scale(0.64) translate(-64 -64)">
+    <path fill-rule="evenodd" d="M16 30 A14 14 0 0 1 30 14 H46 Q54 14 58 21 L63 30 H98 A14 14 0 0 1 112 44 V100 A14 14 0 0 1 98 114 H30 A14 14 0 0 1 16 100 Z M36 48 H92 A10 10 0 0 1 102 58 V74 A10 10 0 0 1 92 84 H36 A10 10 0 0 1 26 74 V58 A10 10 0 0 1 36 48 Z M35 92 H67 A5 5 0 0 1 72 97 V97 A5 5 0 0 1 67 102 H35 A5 5 0 0 1 30 97 V97 A5 5 0 0 1 35 92 Z" fill="#8aadf4"/>
+    <rect x="32" y="54" width="64" height="24" rx="6" fill="#c6a0f6"/>
+  </g>
+</svg>

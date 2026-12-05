@@ -777,6 +777,14 @@
       "h": 24100,
       "page": "filesapp",
       "title": "Files as the file chooser, round 2 (158): what is wrong today, today's save picker; PS4 the file to save is a row (picked), PO3 the normal window with Open 3 (picked); round 1 not picked: PS1-PS3 name field, PO1 tray, PO2 compact"
+    },
+    "FilesIcon.dc.html": {
+      "x": 1600,
+      "y": 0,
+      "w": 1280,
+      "h": 7000,
+      "page": "appicons2",
+      "title": "Files app icon: today vs the 139 family, FI1 folder, FI2 folder with yazi columns, FI3 three columns (recommended), FI4 folder with a cursor row; 128/48/32/16 px, Macchiato and Latte, dock and launcher"
     }
   },
   "createdOnFiles": {
@@ -954,7 +962,8 @@
     "FilesApp2.dc.html",
     "FilesMouse.dc.html",
     "FilesDateGroups.dc.html",
-    "FilesPicker.dc.html"
+    "FilesPicker.dc.html",
+    "FilesIcon.dc.html"
   ],
   "pages": [
     {
