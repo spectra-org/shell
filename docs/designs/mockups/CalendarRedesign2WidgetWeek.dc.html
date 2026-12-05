@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar redesign 2: WidgetWeek</title>
+<!-- Static HTML: open in any browser; the inline script builds every variant from one made-up month.
+     161 round 2: the calendar views (widget week/month/agenda, app month/year/agenda/day). Catppuccin Macchiato, sizes from Look.qml only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+:root{
+  --low:#181926;      /* surfaceContainerLowest */
+  --win:#1e2030;      /* surfaceContainer */
+  --pane:#24273a;     /* surface */
+  --hi:#363a4f;       /* surfaceContainerHigh */
+  --hi2:#494d64;      /* surfaceContainerHighest, outlineVariant */
+  --tx:#cad3f5;       /* onSurface */
+  --tx2:#a5adcb;      /* onSurfaceVariant */
+  --tx3:#6e738d;      /* outline */
+  --pri:#8aadf4; --onpri:#181926; --pric:#424f72; --onpric:#cad3f5;
+  --red:#ed8796; --peach:#f5a97f; --yellow:#eed49f; --green:#a6da95; --teal:#8bd5ca; --sky:#91d7e3; --mauve:#c6a0f6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1b1c29;color:var(--tx);font:400 13px/1.4 Rubik,sans-serif;padding:40px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';display:inline-block;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20}
+.ms.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20}
+h1{font:500 24px/1.3 Rubik;margin-bottom:8px}
+h2{font:500 20px/1.3 Rubik;color:var(--yellow);margin:48px 0 6px}
+h2 small{font:400 13px Rubik;color:var(--tx2);margin-left:10px}
+h3{font:500 15px/1.3 Rubik;margin:28px 0 6px}
+p.lead{color:var(--tx2);max-width:1200px}
+p.lead em{color:var(--tx)}
+.pick{border:2px solid var(--yellow);border-radius:17px;padding:16px 20px;margin:20px 0;max-width:1200px}
+.pick b.t{color:var(--yellow);display:block;margin-bottom:6px;font-weight:500}
+.pick li{margin-left:20px}
+hr.sep{border:0;border-top:1px solid var(--hi);margin:40px 0 0}
+.note{color:var(--tx2);max-width:1300px;margin:4px 0 12px}
+.note b{color:var(--tx);font-weight:500}
+.note .flaw{color:var(--red)}
+.note .plus{color:var(--green)}
+.cap{font:400 12px Rubik;color:var(--tx3);margin:12px 0 6px}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.flaws{color:var(--tx2);max-width:560px;font-size:12px}
+.flaws li{margin:0 0 8px 18px}
+.flaws b{color:var(--peach);font-weight:500}
+.nowimg{border-radius:8px;border:1px solid var(--hi);display:block}
+code{font:400 12px 'JetBrains Mono',monospace;background:var(--hi);border-radius:4px;padding:0 4px}
+
+/* surfaces */
+.desk{background:linear-gradient(135deg,#2d3150,#433a5a 60%,#3b4a5f);border-radius:12px;padding:24px;position:relative}
+.win{background:var(--win);border:1px solid var(--hi);border-radius:12px;overflow:hidden;position:relative;flex:none}
+.card{background:var(--pane);border-radius:17px;position:relative;overflow:hidden}
+.wcard{background:var(--win);border-radius:25px;position:relative;overflow:hidden;flex:none;box-shadow:0 8px 24px #0006}
+.abs{position:absolute}
+.flex{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.gap4{gap:4px}.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}
+
+/* type */
+.headline{font:500 17px/1.3 Rubik}
+.hl24{font:500 24px/1.2 Rubik}
+.title{font:500 15px/1.3 Rubik}
+.body{font:400 13px/1.4 Rubik}
+.bodyS{font:500 13px/1.4 Rubik}
+.label{font:500 12px/1.3 Rubik}
+.bsm{font:400 12px/1.3 Rubik;color:var(--tx2)}
+.caption{font:400 11px/1.3 Rubik;color:var(--tx2)}
+.capsh{font:500 11px/1.3 Rubik;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.dim{color:var(--tx2)}.dim3{color:var(--tx3)}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* controls */
+.ib{width:32px;height:32px;border-radius:1000px;background:var(--hi);display:inline-flex;align-items:center;justify-content:center;color:var(--tx);flex:none}
+.ib.md{width:40px;height:40px}
+.ib.ghost{background:transparent;color:var(--tx2)}
+.pill{height:32px;border-radius:1000px;background:var(--hi);display:inline-flex;align-items:center;gap:6px;padding:0 12px;font:500 12px Rubik;color:var(--tx);flex:none;white-space:nowrap}
+.pill.md{height:40px;padding:0 16px;font-size:13px}
+.pill.pri{background:var(--pri);color:var(--onpri)}
+.pill.ghost{background:transparent;color:var(--tx2)}
+.seg{display:inline-flex;background:var(--hi);border-radius:1000px;padding:4px;gap:2px;flex:none}
+.seg>span{height:24px;padding:0 10px;border-radius:1000px;display:inline-flex;align-items:center;gap:4px;font:500 12px Rubik;color:var(--tx2);white-space:nowrap}
+.seg>span.on{background:var(--pri);color:var(--onpri)}
+.seg.md{padding:4px}
+.seg.md>span{height:32px;padding:0 14px;font-size:13px}
+.seg.ic>span{padding:0 6px}
+.navgrp{display:inline-flex;background:var(--hi);border-radius:1000px;align-items:center;height:40px;flex:none}
+.navgrp .ms{width:40px;text-align:center;color:var(--tx)}
+.navgrp b{font:500 13px Rubik;padding:0 4px}
+.navgrp.sm{height:32px}.navgrp.sm .ms{width:32px}.navgrp.sm b{font-size:12px}
+.field{height:40px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--tx3);font:400 13px Rubik}
+
+/* week grid */
+.wk{position:relative;overflow:hidden}
+.wk .dh{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.wk .dh span{font:400 11px Rubik;color:var(--tx2)}
+.wk .dh b{font:500 13px Rubik;width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.wk .dh.today span{color:var(--pri)}
+.wk .dh.today b{background:var(--pri);color:var(--onpri)}
+.wk .dh.row{flex-direction:row;gap:6px}
+.wk .adl{position:absolute;left:0;font:400 11px Rubik;color:var(--tx3);text-align:right;padding-right:8px;line-height:26px}
+.wk .hr{position:absolute;right:0;border-top:1px solid #363a4f99}
+.wk .hl{position:absolute;border-top:1px solid var(--hi)}
+.wk .hx{position:absolute;left:0;text-align:right;font:400 11px Rubik;color:var(--tx3)}
+.wk .vl{position:absolute;bottom:0;border-left:1px solid #363a4f99}
+.wk .now{position:absolute;border-top:2px solid var(--red)}
+.wk .now:before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:5px;background:var(--red)}
+.ev{position:absolute;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,var(--pane));border-left:3px solid var(--c);padding:2px 6px;overflow:hidden}
+.ev b{font:500 12px/16px Rubik;color:var(--tx);display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
+.ev b em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.ev b .ms{font-size:13px;color:var(--tx2)}
+.ev i{display:block;font:400 11px/14px Rubik;color:var(--tx2);font-style:normal;white-space:nowrap}
+.ev.past{opacity:.5}
+.ev.sel{box-shadow:0 0 0 2px var(--pri);opacity:1}
+.ev.sm{padding:0 6px}.ev.sm b{line-height:13px;font-size:11px}
+.ev.dotonly{border-left:0;background:var(--c);opacity:.85}
+.ev.dotonly.past{opacity:.35}
+
+/* mini month */
+.mm{display:grid;justify-content:start}
+.mm>span{display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 12px Rubik;color:var(--tx);position:relative}
+.mm>span.h{font:400 11px Rubik;color:var(--tx3)}
+.mm>span.o{color:var(--tx3)}
+.mm>span.wkband{background:var(--hi)}
+.mm span.wkband.first{border-radius:1000px 0 0 1000px}
+.mm span.wkband.last{border-radius:0 1000px 1000px 0}
+.mm span i{display:flex;gap:2px;position:absolute;bottom:3px}
+.mm span i u{width:4px;height:4px;border-radius:2px;background:var(--c);display:block}
+.mm span.t b{background:var(--pri);color:var(--onpri);border-radius:1000px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.mm span.sel b{box-shadow:0 0 0 2px var(--pri);border-radius:1000px;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.mm span b{font-weight:400}
+
+/* agenda */
+.ag{display:flex;flex-direction:column}
+.ag .gh{display:flex;align-items:baseline;gap:6px;padding:12px 0 4px}
+.ag .gh b{font:500 12px Rubik;color:var(--tx)}
+.ag .gh>span{font:400 11px Rubik;color:var(--tx2)}
+.ag .gh em{margin-left:auto;font:400 11px Rubik;color:var(--tx3);font-style:normal}
+.ag .ar{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 8px 4px 0;border-radius:12px}
+.ag .ar.sel{background:var(--pric)}
+.ag .ar.past{opacity:.5}
+.ag .at{width:40px;flex:none;text-align:right;font:500 12px Rubik;color:var(--tx)}
+.ag .at i{display:block;font:400 11px Rubik;color:var(--tx3);font-style:normal}
+.ag .bar{width:3px;align-self:stretch;border-radius:2px;background:var(--c);flex:none;margin:2px 0}
+.ag .ab{flex:1;min-width:0}
+.ag .ab b{display:flex;gap:4px;align-items:center;font:400 13px Rubik;color:var(--tx);white-space:nowrap;overflow:hidden}
+.ag .ab b em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.ag .ab b .ms{font-size:14px;color:var(--tx2)}
+.ag .ab i{display:block;font:400 11px Rubik;color:var(--tx2);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag .tag{font:500 11px Rubik;color:var(--pri);flex:none}
+.ag .nowl{display:flex;align-items:center;gap:6px;height:12px;margin-left:50px}
+.ag .nowl:before{content:'';width:8px;height:8px;border-radius:4px;background:var(--red)}
+.ag .nowl:after{content:'';flex:1;border-top:2px solid var(--red)}
+.ag .more{font:400 11px Rubik;color:var(--tx3);padding:2px 0 2px 50px}
+
+/* details */
+.det .dr{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.det .dr .ms{font-size:20px;color:var(--tx2);width:20px}
+.chip{height:24px;border-radius:1000px;background:var(--hi);display:inline-flex;align-items:center;gap:4px;padding:0 8px;font:500 11px Rubik;color:var(--tx2);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:5px;background:var(--c);flex:none;display:inline-block}
+.sw{width:32px;height:18px;border-radius:9px;background:var(--pri);position:relative;flex:none}
+.sw:after{content:'';position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--onpri)}
+.sw.off{background:var(--hi2)}.sw.off:after{right:auto;left:3px;background:var(--tx3)}
+.navrow{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 14px;font:500 13px Rubik;color:var(--tx)}
+.navrow .ms{color:var(--tx2)}
+.navrow.on{background:var(--hi)}
+.navrow.on .ms{color:var(--pri)}
+.navrow em{margin-left:auto;font:400 11px Rubik;color:var(--tx3);font-style:normal}
+.calrow{display:flex;align-items:center;gap:10px;height:32px;padding:0 6px;font:400 13px Rubik}
+.calrow .ms{font-size:16px;color:var(--tx3)}
+.shadow{box-shadow:0 12px 32px #000a}
+.tile{background:var(--hi);border-radius:17px;padding:12px;position:relative;overflow:hidden}
+.strip{display:flex;gap:4px}
+.strip>span{flex:1;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:400 11px Rubik;color:var(--tx2)}
+.strip span b{font:500 13px Rubik;color:var(--tx)}
+.strip span i{display:flex;gap:2px;height:4px}
+.strip span i u{width:4px;height:4px;border-radius:2px;background:var(--c)}
+.strip>span.t{background:var(--pri);color:var(--onpri)}
+.strip span.t b{color:var(--onpri)}
+.strip span.t i u{background:var(--onpri)!important}
+.strip>span.past{opacity:.6}
+.lbl{position:absolute;font:600 11px Rubik;color:var(--yellow);background:#0009;padding:2px 6px;border-radius:6px;z-index:9}
+.ev.wrap b{white-space:normal;align-items:flex-start}
+.ev.wrap b em{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal;line-height:14px;font-size:11px}
+.r2 .now-imgs img{max-width:100%;border-radius:8px;border:1px solid var(--hi);display:block}
+</style></head><body class="r2">
+<script>
+// Made-up week: Mon 16 to Sun 22 Nov 2026, now Fri 20 13:40. Two accounts, a shared Family
+// calendar (group mark) and shared work events (share mark).
+const COL={per:'var(--green)',work:'var(--peach)',fam:'var(--mauve)',team:'var(--sky)'};
+const CALN={per:'Personal',work:'Work',fam:'Family',team:'Team releases'};
+const DAYN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DATES=[16,17,18,19,20,21,22];
+const TODAY=4, NOW=13+40/60;
+const EV=[
+ {d:0,s:10,e:11.5,t:'Roadmap sync',c:'work',m:'share'},
+ {d:1,s:13,e:14,t:'Interview',c:'work',m:'share'},
+ {d:1,s:19,e:21,t:'Climbing',c:'per',r:1,l:'Kletterhalle'},
+ {d:2,s:11,e:12,t:'Release 4.2',c:'team',m:'share'},
+ {d:2,s:18,e:19,t:'Haircut',c:'per'},
+ {d:3,s:9,e:10,t:'Vendor call',c:'work'},
+ {d:3,s:16.5,e:17.5,t:"Kids' swimming",c:'fam',m:'group'},
+ {d:4,s:9.5,e:9.75,t:'Standup',c:'work',r:1},
+ {d:4,s:10,e:10.5,t:'1:1 with Ana',c:'work'},
+ {d:4,s:12.5,e:13.5,t:'Lunch with Sam',c:'per',l:'Café Prückel'},
+ {d:4,s:14,e:14.75,t:'Dentist',c:'per',l:'Dr. Weber, Mariahilfer Str. 88'},
+ {d:4,s:16,e:17,t:'Design review',c:'work',m:'share',l:'Video call'},
+ {d:4,s:19,e:21,t:"Dinner at Mum's",c:'fam',m:'group'},
+ {d:5,s:9,e:11,t:'Farmers market',c:'per'},
+ {d:5,s:15,e:17,t:"Kids' party",c:'fam',m:'group'},
+ {d:6,s:11,e:13,t:'Brunch with Tom',c:'fam',m:'group'},
+];
+const ALLDAY=[{d:4,t:"Mum's birthday",c:'fam',m:'group'}];
+const LATER=[
+ {g:'Tuesday',sub:'24 Nov',rows:[{s:19,e:21,t:'Climbing',c:'per',r:1}]},
+ {g:'Wed 25 – Fri 27',sub:'3 days',rows:[{all:1,t:'Berlin conference',c:'work',m:'share'}]},
+];
+const DOTS={3:['per'],5:['fam'],10:['per'],12:['work'],13:['fam'],16:['work'],17:['work','per'],18:['team','per'],19:['work','fam'],20:['work','per','fam'],21:['per','fam'],22:['fam'],24:['per'],25:['work'],26:['work'],27:['work']};
+
+const ic=(n,s=20,x='')=>`<span class="ms ${x}" style="font-size:${s}px">${n}</span>`;
+const hm=h=>`${String(Math.floor(h)).padStart(2,'0')}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;
+const past=e=>e.d<TODAY||(e.d===TODAY&&e.e<=NOW);
+const mark=e=>e.m==='group'?ic('group',13):e.m==='share'?ic('share',13):e.r?ic('repeat',13):'';
+const evOf=d=>EV.filter(e=>e.d===d).sort((a,b)=>a.s-b.s);
+const lbl=(t,x=8,y=8)=>`<span class="lbl" style="left:${x}px;top:${y}px">${t}</span>`;
+
+function evBlock(e,x,y,w,h,o={}){
+  const cls=['ev'];
+  if(!e.allday&&past(e))cls.push('past');
+  if(o.sel===e.t)cls.push('sel');
+  if(h<22)cls.push('sm');if(o.wrap)cls.push('wrap');
+  if(o.dots)cls.push('dotonly');
+  const time=h>=(o.timeMin??34)&&!e.allday?`<i>${hm(e.s)} – ${hm(e.e)}</i>`:'';
+  const body=o.dots?'':`<b><em>${e.t}</em>${w>90?mark(e):''}</b>${time}`;
+  return `<div class="${cls.join(' ')}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--c:${COL[e.c]}">${body}</div>`;
+}
+
+// A week (or a few days) as a time grid. Fits from..to into the height: no hidden morning.
+function weekGrid(o){
+  const days=o.days||[0,1,2,3,4,5,6],axis=o.axis??48,head=o.head??44,from=o.from??8,to=o.to??22;
+  const W=o.w,H=o.h,colW=(W-axis)/days.length;
+  const adH=o.allday===false?0:28, top=head+adH, hh=o.hourH??(H-top-4)/(to-from);
+  let s=`<div class="wk" style="width:${W}px;height:${H}px">`;
+  days.forEach((d,i)=>{s+=`<div class="dh ${d===TODAY?'today':''} ${o.rowHead?'row':''}" style="left:${axis+i*colW}px;width:${colW}px;height:${head}px"><span>${DAYN[d]}</span><b>${DATES[d]}</b></div>`});
+  if(adH){
+    s+=`<div class="adl" style="top:${head}px;width:${axis}px">${o.dots||axis<36?'':'all day'}</div>`;
+    ALLDAY.forEach(a=>{const i=days.indexOf(a.d);if(i>=0)s+=evBlock({...a,allday:1},axis+i*colW+2,head+3,colW-5,22,o)});
+  }
+  s+=`<div class="hl" style="top:${top}px;left:0;right:0"></div>`;
+  for(let h=from+1;h<to;h++){const y=top+(h-from)*hh;s+=`<div class="hr" style="top:${y}px;left:${axis}px"></div>`+((h-from)%(o.step??1)?"":`<div class="hx" style="top:${y-7}px;width:${axis-8}px">${o.short?h:hm(h)}</div>`)}
+  days.forEach((d,i)=>{if(i)s+=`<div class="vl" style="left:${axis+i*colW}px;top:${head}px"></div>`});
+  EV.forEach(e=>{const i=days.indexOf(e.d);if(i<0)return;const y=top+(e.s-from)*hh,h=(e.e-e.s)*hh;s+=evBlock(e,axis+i*colW+2,y+1,colW-5,Math.max(h-2,10),o)});
+  const ti=days.indexOf(TODAY);
+  if(ti>=0)s+=`<div class="now" style="top:${top+(NOW-from)*hh}px;left:${axis+ti*colW}px;width:${colW}px"></div>`;
+  return s+'</div>';
+}
+
+// November 2026, weeks from Monday. o.cell, o.band (the shown week), o.sel (a day).
+function miniMonth(o={}){
+  const c=o.cell??32,ch=o.cellH??c;
+  let s=`<div class="mm" style="grid-template-columns:repeat(7,${c}px);grid-auto-rows:${ch}px">`;
+  ['M','T','W','T','F','S','S'].forEach(x=>s+=`<span class="h">${x}</span>`);
+  for(let i=0;i<(o.rows??6)*7;i++){
+    let n,oth=false;
+    if(i<6){n=26+i;oth=true}else{n=i-5;if(n>30){n-=30;oth=true}}
+    const cl=[];if(oth)cl.push('o');
+    if(!oth&&n===20)cl.push('t');
+    if(o.sel&&!oth&&n===o.sel&&n!==20)cl.push('sel');
+    if(o.band!==false&&!oth&&n>=16&&n<=22){cl.push('wkband');if(n===16)cl.push('first');if(n===22)cl.push('last')}
+    const dots=!oth&&DOTS[n]&&o.dots!==false?`<i>${DOTS[n].map(k=>`<u style="--c:${COL[k]}"></u>`).join('')}</i>`:'';
+    s+=`<span class="${cl.join(' ')}"><b>${n}</b>${dots}</span>`;
+  }
+  return s+'</div>';
+}
+
+function agRow(e,o={}){
+  const p=e.d!==undefined&&past(e);
+  const time=e.all?`<span class="at" style="color:var(--tx2);font-weight:400;font-size:11px">all day</span>`:`<span class="at">${hm(e.s)}${o.ends?`<i>${hm(e.e)}</i>`:''}</span>`;
+  const meta=o.meta?`<i>${CALN[e.c]}${e.l?' · '+e.l:''}</i>`:'';
+  const tag=e.t==='Dentist'&&o.tag!==false?'<span class="tag">in 20 min</span>':'';
+  return `<div class="ar ${p&&!o.keepPast?'past':''} ${o.sel===e.t?'sel':''}">${time}<span class="bar" style="--c:${COL[e.c]}"></span><span class="ab"><b><em>${e.t}</em>${mark(e)}</b>${meta}</span>${tag}</div>`;
+}
+
+// The agenda from today on. o.days: day indexes; o.later: the next week's rows; o.earlier: show "3 earlier".
+function agenda(o={}){
+  const days=o.days??[4,5,6];
+  let s='<div class="ag">';
+  days.forEach(d=>{
+    const name=d===TODAY?(o.todayName??'Today'):d===TODAY+1?'Tomorrow':DAYL[d];
+    const list=evOf(d);
+    const earlier=d===TODAY&&o.earlier!==false?list.filter(e=>e.e<=NOW):[];
+    s+=`<div class="gh"><b>${name}</b><span>${DAYN[d]} ${DATES[d]} Nov</span>${earlier.length&&o.earlierRight?`<em>${earlier.length} done</em>`:''}</div>`;
+    ALLDAY.filter(a=>a.d===d).forEach(a=>s+=agRow({...a,all:1},o));
+    if(earlier.length&&!o.earlierRight)s+=`<div class="more">${ic('expand_more',14)} ${earlier.length} earlier</div>`;
+    list.filter(e=>!earlier.includes(e)).forEach(e=>{
+      if(d===TODAY&&o.nowLine!==false&&e.s>NOW&&!s.includes('class="nowl"'))s+='<div class="nowl"></div>';
+      s+=agRow(e,o);
+    });
+  });
+  if(o.later!==false)LATER.forEach(g=>{s+=`<div class="gh"><b>${g.g}</b><span>${g.sub}</span></div>`;g.rows.forEach(r=>s+=agRow(r,o))});
+  return s+'</div>';
+}
+
+// The selected event's details (Dentist). o.w, o.h, o.compact
+function details(o={}){
+  const e=EV.find(x=>x.t===(o.t??'Dentist'));
+  return `<div class="det col" style="width:${o.w}px;${o.h?`height:${o.h}px;`:''}padding:16px">
+   <div class="flex gap8" style="margin-bottom:12px"><span class="dot" style="--c:${COL[e.c]};width:12px;height:12px;border-radius:6px"></span><span class="headline grow">${e.t}</span>${o.close!==false?`<span class="ib ghost">${ic('close',20)}</span>`:''}</div>
+   <div class="dr">${ic('schedule')}<div><div class="body">Friday 20 November</div><div class="bsm">${hm(e.s)} – ${hm(e.e)} · 45 min · <span style="color:var(--pri)">in 20 min</span></div></div></div>
+   <div class="dr">${ic('event')}<div><div class="body">${CALN[e.c]}</div><div class="bsm">cloud.example.org</div></div></div>
+   <div class="dr">${ic('location_on')}<div class="body">${e.l}, 1060 Vienna</div></div>
+   <div class="dr">${ic('notifications')}<div class="body">15 min before</div></div>
+   <div class="dr">${ic('notes')}<div class="body dim">Check-up and cleaning. Bring the X-ray from March.</div></div>
+   <div class="flex gap8" style="margin-top:${o.compact?12:16}px"><span class="pill pri">${ic('edit',16)}Edit</span><span class="pill">${ic('content_copy',16)}Duplicate</span><span class="grow"></span><span class="ib">${ic('delete',18)}</span><span class="ib">${ic('open_in_new',18)}</span></div>
+   ${o.compact?"":`<div class="capsh" style="padding:24px 0 4px">Around it</div>`+agenda({days:[4],later:false,earlier:false,tag:false,nowLine:false}).replace(/<div class="gh">.*?<\/div>/,"").replace(/<div class="ar[^"]*"><span class="at">(09:30|10:00|19:00)[\s\S]*?<\/div>/g,"").replace(/<div class="ar[^"]*"><span class="at" style[\s\S]*?<\/div>/,"").replace(/class="ar /g,`class="ar ${""}`).replace(/<div class="ar ([^"]*)"><span class="at">14:00/,`<div class="ar sel"><span class="at">14:00`)}
+  </div>`;
+}
+
+function calendars(o={}){
+  const acc=(n,list)=>`<div class="capsh" style="padding:12px 6px 4px">${n}</div>`+list.map(([k,on])=>`<div class="calrow"><span class="dot" style="--c:${COL[k]}"></span><span class="grow">${CALN[k]}</span>${k==='fam'?ic('group',16):k==='team'?ic('share',16):''}${o.switches?`<span class="sw ${on?'':'off'}"></span>`:on?'':ic('visibility_off',16)}</div>`).join('');
+  return acc('cloud.example.org',[['per',1],['work',1],['fam',1]])+acc('dav.work.example',[['team',o.teamOff?0:1]]);
+}
+
+function stub(h,kind){
+  // Weather and media in the dock, drawn simply (they are not part of this round).
+  if(kind==='weather')return `<div style="height:${h}px;padding:16px" class="col gap12"><div class="flex"><span class="capsh grow">${ic('location_on',14)} Vienna</span><span class="caption">13:40</span></div><div class="flex gap8"><div class="tile grow" style="height:96px"><div style="font:300 40px Rubik">8°</div><div class="bsm">Cloudy</div><span class="abs ms" style="right:12px;top:12px;font-size:32px;color:var(--sky)">cloud</span></div><div class="col gap8 grow"><div class="tile" style="height:44px;padding:8px 12px"><div class="label">H 11° L 3°</div></div><div class="tile" style="height:44px;padding:8px 12px"><div class="label">14 km/h</div></div></div></div><div class="tile" style="height:${h-200}px;opacity:.6"></div></div>`;
+  return `<div style="height:${h}px;padding:16px" class="col gap12"><div class="flex gap12"><div class="tile" style="width:72px;height:72px;background:linear-gradient(160deg,#8aadf4,#c6a0f6)"></div><div><div class="title">Weightless</div><div class="bsm">Marconi Union</div></div></div><div style="height:4px;border-radius:2px;background:var(--hi)"><div style="width:40%;height:4px;border-radius:2px;background:var(--pri)"></div></div><div class="flex gap12" style="justify-content:center"><span class="ib">${ic('skip_previous')}</span><span class="pill pri md" style="width:56px;justify-content:center">${ic('pause',22)}</span><span class="ib">${ic('skip_next')}</span></div></div>`;
+}
+
+function weekStrip(o={}){
+  return `<div class="strip">${DAYN.map((n,i)=>`<span class="${i===TODAY?'t':''} ${i===o.sel?'selx':''} ${i<TODAY?'past':''}" style="${i===o.sel&&i!==TODAY?'box-shadow:inset 0 0 0 2px var(--pri)':''}">${n}<b>${DATES[i]}</b><i>${(DOTS[DATES[i]]||[]).map(k=>`<u style="--c:${COL[k]}"></u>`).join('')}</i></span>`).join('')}</div>`;
+}
+// Round 2: the month, the year and the CA1 frame.
+COL.hol='var(--teal)';CALN.hol='Holidays';
+// Month cells: 42 from Mon 26 Oct. key: o|n|d + day.
+function cellOf(i){if(i<6)return{n:26+i,m:'o'};const n=i-5;return n>30?{n:n-30,m:'d'}:{n,m:'n'}}
+const MON={
+ o26:[{t:'National Day',c:'hol',all:1}],o27:[{t:'Climbing',c:'per',s:19}],
+ n1:[{t:'All Saints',c:'hol',all:1}],n3:[{t:'Climbing',c:'per',s:19}],n5:[{t:'Physio',c:'per',s:8.5}],
+ n9:[{t:'Planning',c:'work',s:10,m:'share'}],n10:[{t:'Climbing',c:'per',s:19}],n12:[{t:"Parents' evening",c:'fam',s:18,m:'group'}],
+ n14:[{t:'Hike',c:'per',all:1}],n15:[{t:'St. Leopold',c:'hol',all:1}],
+ n24:[{t:'Climbing',c:'per',s:19}],n28:[{t:'Advent market',c:'fam',s:16,m:'group'}],n30:[{t:'Budget review',c:'work',s:14,m:'share'}],d1:[{t:'Climbing',c:'per',s:19}],
+};
+DATES.forEach((n,d)=>{MON['n'+n]=[...ALLDAY.filter(a=>a.d===d).map(a=>({...a,all:1})),...evOf(d).map(e=>({...e}))]});
+const SPANS=[{t:'Berlin conference',c:'work',m:'share',from:30,to:32}]; // cell indexes (Wed 25 – Fri 27)
+const cellPast=i=>i<6+19;
+function monthEvents(i){const c=cellOf(i);return MON[c.m+c.n]||[]}
+const dayCount=i=>monthEvents(i).length+(SPANS.some(s=>i>=s.from&&i<=s.to)?1:0);
+
+// The CA1 frame: sidebar card + main card with the CA1 header (view on), content(w,h) in the main card.
+function frame(W,H,view,ttl,sub,content,o={}){
+  const P=12,G=12,wide=W>=1100,cardH=H-2*P;let s='',x=P;
+  if(wide){s+=`<div class="card abs" style="left:${x}px;top:${P}px;width:260px;height:${cardH}px"><div style="padding:12px" class="col"><span class="pill pri md" style="align-self:flex-start">${ic('add',18)}New event</span><div style="margin:16px 0 0 2px">${miniMonth({cell:33,cellH:30})}</div><div style="margin-top:8px">${calendars({switches:true})}</div></div></div>`;x+=260+G}
+  const dw=o.details&&wide?320:0, mw=W-x-P-(dw?dw+G:0);
+  const segv=['Day','Week','Month','Agenda','Year'];
+  const hdr=wide?`<div class="flex gap12" style="height:56px;padding:8px 12px"><span class="navgrp">${ic('chevron_left')}<b>Today</b>${ic('chevron_right')}</span><span class="headline" style="flex:none">${ttl}</span><span class="caption">${sub||''}</span><span class="grow"></span><span class="seg md">${segv.map(v=>`<span class="${v===view?'on':''}">${v}</span>`).join('')}</span><span class="ib md">${ic('search')}</span></div>`
+   :`<div class="flex gap8" style="height:56px;padding:8px 12px"><span class="ib md">${ic('menu')}</span><span class="navgrp">${ic('chevron_left')}<b>Today</b>${ic('chevron_right')}</span><span class="headline ell">${o.short||ttl}</span><span class="grow"></span><span class="pill md">${view} ${ic('expand_more',18)}</span><span class="ib md">${ic('search')}</span></div>`;
+  s+=`<div class="card abs" style="left:${x}px;top:${P}px;width:${mw}px;height:${cardH}px">${hdr}<div style="position:absolute;left:12px;top:60px;right:12px;bottom:12px;overflow:hidden">${content(mw-24,cardH-72)}</div></div>`;
+  if(dw)s+=`<div class="card abs" style="left:${W-P-dw}px;top:${P}px;width:${dw}px;height:${cardH}px">${details({w:dw,t:o.details})}</div>`;
+  return `<div class="win" style="width:${W}px;height:${H}px">${s}</div>`;
+}
+const winTag=(t,html)=>`<div><div class="cap">${t}</div>${html}</div>`;
+const tint=(c,p=22)=>`background:color-mix(in srgb,${COL[c]} ${p}%,var(--pane))`;
+// Widget card with the round-1 CW1 header (view on).
+function wcard(w,h,view,ttl,inner,o={}){
+  const vs=[['view_agenda','Agenda'],['view_week','Week'],['calendar_month','Month']];
+  return `<div class="desk" style="display:inline-block"><div class="wcard col" style="width:${w}px;height:${h}px;padding:16px"><div class="flex gap8" style="height:32px;flex:none"><span class="title grow ell">${ttl}</span>${o.nav?`<span class="ib ghost">${ic('chevron_left')}</span><span class="ib ghost">${ic('chevron_right')}</span>`:''}<span class="seg ic">${vs.map(([i,n])=>`<span class="${n===view?'on':''}">${ic(i,18)}</span>`).join('')}</span><span class="ib ghost">${ic('more_vert')}</span></div><div style="flex:1;min-height:0;position:relative;margin-top:${o.gap??8}px">${inner}</div></div></div>`;
+}
+// A month grid. o.w, o.cellH, o.mode dots|heat|bars|titles, o.sel cell, o.head (weekday row height), o.max (title rows).
+function monthGrid(o){
+  const W=o.w,cw=W/7,RH=o.rowH||Array(6).fill(o.cellH),RY=r=>(o.head??22)+RH.slice(0,r).reduce((a,b)=>a+b,0),hd=o.head??22,sel=o.sel??25,mode=o.mode;
+  let s=`<div style="position:relative;width:${W}px;height:${RY(6)}px">`;
+  (W>500?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['M','T','W','T','F','S','S']).forEach((d,i)=>s+=`<span class="caption abs" style="left:${i*cw}px;width:${cw}px;top:0;text-align:${o.left?'left':'center'};${o.left?'padding-left:8px;':''}color:var(--tx3)">${d}</span>`);
+  if(o.lines)for(let r=0;r<=6;r++)s+=`<div class="abs" style="left:0;right:0;top:${RY(r)}px;border-top:1px solid #363a4f99"></div>`;
+  if(o.lines)for(let c=1;c<7;c++)s+=`<div class="abs" style="top:${hd}px;bottom:0;left:${c*cw}px;border-left:1px solid #363a4f99"></div>`;
+  for(let i=0;i<42;i++){
+    const r=Math.floor(i/7),ch=RH[r],c=cellOf(i),x=(i%7)*cw,y=RY(r),oth=c.m!=='n',today=i===25,isSel=i===sel;
+    const evs=monthEvents(i),n=dayCount(i);
+    let bg='';
+    if(mode==='heat'&&n)bg=`background:color-mix(in srgb,var(--pri) ${[0,14,26,38,50,60,70][Math.min(n,6)]}%,transparent);`;
+    if(o.weekend&&i%7>=5)bg+='background-color:#ffffff05;';
+    if(o.selWeek&&Math.floor(i/7)===3)bg+='background:var(--hi);';
+    s+=`<div class="abs" style="left:${x+(mode==='heat'?2:0)}px;top:${y+(mode==='heat'?2:0)}px;width:${cw-(mode==='heat'?4:0)}px;height:${ch-(mode==='heat'?4:0)}px;border-radius:${mode==='heat'?12:0}px;${bg}${oth?'opacity:.45;':i<25&&o.dimPast!==false?'opacity:.75;':''}">`;
+    const numStyle=today?'background:var(--pri);color:var(--onpri);font-weight:500':isSel?'box-shadow:inset 0 0 0 2px var(--pri)':'';
+    const nx=o.left?`left:6px;`:`left:${cw/2-12}px;`;
+    s+=`<span class="abs" style="${nx}top:${o.left?4:(mode==='titles'?4:(ch-24)/2-(mode==='dots'||mode==='bars'?5:0))}px;width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:${today?500:400} 12px Rubik;${numStyle}">${c.n}</span>`;
+    if(mode==='dots'&&evs.length){const ks=[...new Set(evs.map(e=>e.c))].slice(0,3);s+=`<span class="abs flex" style="gap:3px;left:0;right:0;justify-content:center;bottom:${(ch-24)/2-6}px">${ks.map(k=>`<u style="width:5px;height:5px;border-radius:3px;background:${COL[k]}"></u>`).join('')}</span>`}
+    if(mode==='bars'){evs.slice(0,2).forEach((e,j)=>s+=`<span class="abs" style="left:${cw/2-10}px;width:20px;height:3px;border-radius:2px;bottom:${4+j*5}px;background:${COL[e.c]}"></span>`)}
+    if(mode==="titles"){const max=o.maxRow?.[r]??o.max??2;evs.slice(0,evs.length>max?max-1:max).forEach((e,j)=>s+=`<span class="abs ell" style="left:3px;right:3px;top:${30+j*19}px;height:17px;border-radius:4px;padding:0 4px;font:400 11px/17px Rubik;color:var(--tx);${e.all?tint(e.c,40):''}">${e.all?"":`<u style="display:inline-block;width:6px;height:6px;border-radius:3px;background:${COL[e.c]};margin-right:4px"></u>`}${!e.all&&o.times?`<span style="color:var(--tx2)">${hm(e.s)}</span> `:""}${e.t}</span>`);if(evs.length>max)s+=`<span class="abs caption" style="left:7px;top:${30+(max-1)*19}px;color:var(--tx3)">+${evs.length-max+1} more</span>`}
+    if(mode==="shape"){const tw=cw-16;evs.filter(e=>e.all).slice(0,1).forEach(e=>s+=`<span class="abs ell" style="left:6px;right:6px;top:32px;height:17px;border-radius:4px;padding:0 4px;font:400 11px/17px Rubik;color:var(--tx);${tint(e.c,40)}">${e.t}</span>`);const tm=evs.filter(e=>!e.all);if(tm.length){s+=`<span class="abs caption" style="right:8px;top:8px;color:var(--tx3)">${tm.length}</span>`;const ty=ch-20;s+=`<span class="abs" style="left:8px;width:${tw}px;top:${ty}px;height:10px;border-radius:5px;background:var(--hi)"></span>`;tm.forEach(e=>{const a=Math.max(0,(e.s-8)/14),b=Math.min(1,((e.e??e.s+1)-8)/14);s+=`<span class="abs" style="left:${8+a*tw}px;width:${Math.max(3,(b-a)*tw)}px;top:${ty}px;height:10px;border-radius:3px;background:${COL[e.c]}"></span>`});if(tm.length===1)s+=`<span class="abs caption ell" style="left:8px;right:8px;top:${ty-18}px;color:var(--tx2)">${hm(tm[0].s)} ${tm[0].t}</span>`}}
+    s+='</div>';
+  }
+  if(mode==='bars'||mode==='titles'||mode==='shape')SPANS.forEach(sp=>{const r=Math.floor(sp.from/7),x0=(sp.from%7)*cw+4,x1=(sp.to%7+1)*cw-4,y=RY(r)+(mode==="bars"?RH[r]-7:30);s+=`<div class="abs ell" style="left:${x0}px;width:${x1-x0}px;top:${y}px;height:${mode==='bars'?3:17}px;border-radius:${mode==='bars'?2:4}px;${mode==='bars'?`background:${COL[sp.c]}`:tint(sp.c,40)};font:400 11px/17px Rubik;padding:0 6px;color:var(--tx)">${mode==='bars'?'':sp.t}</div>`});
+  if(mode==='dots'||mode==='heat')SPANS.forEach(sp=>{});
+  return s+'</div>';
+}
+// The agenda from today as groups: {g, sub, rows}.
+const PLACE={'Roadmap sync':'Room Danube','Design review':'Video call','Release 4.2':'—','Lunch with Sam':'Café Prückel','Dentist':'Dr. Weber, Mariahilfer Str. 88','Climbing':'Kletterhalle','Farmers market':'Karmelitermarkt',"Kids' party":'Hüpfburg Halle',"Dinner at Mum's":"Mum's",'Brunch with Tom':'Café Sperl','Berlin conference':'Berlin, Estrel','Advent market':'Spittelberg','Budget review':'Room Danube'};
+const WHO={'Design review':'with 3','Roadmap sync':'with 5',"Dinner at Mum's":'with Anna',"Kids' party":'with Anna','Brunch with Tom':'with Anna','Berlin conference':'with 2','Budget review':'with 4'};
+function agendaGroups(){const g=[4,5,6].map(d=>({g:d===4?'Today':d===5?'Tomorrow':DAYL[d],sub:`${DAYN[d]} ${DATES[d]} Nov`,d,rows:[...ALLDAY.filter(a=>a.d===d).map(a=>({...a,all:1})),...evOf(d)]}));
+ return g.concat([{g:'Tuesday',sub:'24 Nov',rows:[{s:19,e:21,t:'Climbing',c:'per',r:1}]},{g:'Wednesday – Friday',sub:'25 – 27 Nov',rows:[{all:1,t:'Berlin conference',c:'work',m:'share'}]},{g:'Saturday',sub:'28 Nov',rows:[{s:16,e:18,t:'Advent market',c:'fam',m:'group'}]},{g:'Monday',sub:'30 Nov',rows:[{s:14,e:15,t:'Budget review',c:'work',m:'share'}]}])}
+const dur=e=>{if(e.all)return '';const m=Math.round((e.e-e.s)*60);return m>=60?`${m/60} h`:`${m} min`};
+</script>
+<section id="ww">
+<h1>Widget · Week view, WW1 to WW4</h1>
+<p class="lead">You (2026-12-04): <em>"widget: week view looks bad/cramped"</em>. The card at M 540 × 600 and S 340 × 600 (the same view docked), header as today but in one row. Fri 20 Nov, 13:40.</p>
+<h2>Now <small>gallery CalendarWeekM, filled</small></h2>
+<div class="row"><div class="note" style="width:520px">Today: render the gallery page named in the heading (<code>tools/gallery/render.sh &lt;out&gt; filled &lt;Page&gt;</code>).</div>
+<ol class="flaws"><li><b>Seven 66 px columns (44 at S)</b> for titles that need 120: "Intervi…", "Kids' pa…", "Lunch …"; at S no text at all.</li><li><b>Half a day.</b> The grid shows 13:00–20:00 and cuts blocks at both edges; the morning and the evening need scrolling inside a small card.</li><li><b>Loud blocks and dead ones</b>: saturated with dark text, the past faded to unreadable.</li><li><b>~140 px of chrome</b> (header, switch, day row, all-day row) before the first hour.</li></ol></div>
+
+<h2>WW1 · Fit the whole day <small>polish</small></h2>
+<p class="note">Seven days stay, but 08–22 fits the height (no inner scroll), titles wrap to two or three lines in 11 px, times only on blocks of an hour or more, tinted blocks, the all-day row only while the week has one. <span class="plus">Plus:</span> the whole week in one look. <span class="flaw">Flaw:</span> at S still no readable titles (colour only); 30 min events are 15 px slivers.</p>
+<div class="row" id="ww1"></div>
+
+<h2>WW2 · Fewer days, readable <small>recommended</small></h2>
+<p class="note">The grid shows as many days as fit at ~110 px each: four at M (yesterday, today, two ahead), three at S (today on). ‹ › move by a day, the header says the range. 08–22 fits the height. <span class="plus">Plus:</span> every title readable at both sizes; still a real time grid. <span class="flaw">Flaw:</span> not the whole Mon–Sun week; "Week" means "days around today" in the card (the app keeps the true week).</p>
+<div class="row" id="ww2"></div>
+
+<h2>WW3 · Week as rows</h2>
+<p class="note">No grid: one row per day (Mon–Sun), each event a chip with its start time, today's row highlighted with the now marker between chips; past days dimmed. <span class="plus">Plus:</span> the whole week readable even at S; no wasted empty hours. <span class="flaw">Flaw:</span> loses the time-of-day shape (free afternoons don't show); a busy day wraps to three lines.</p>
+<div class="row" id="ww3"></div>
+
+<h2>WW4 · Glance grid + day</h2>
+<p class="note">A compact week grid of colour blocks without titles (the shape of the week, 08–22, now line), the chosen day under it as a list with titles. Click a block or a day to choose it. <span class="plus">Plus:</span> the week's shape and readable titles at both sizes. <span class="flaw">Flaw:</span> two answers on one card; titles need a click for another day.</p>
+<div class="row" id="ww4"></div>
+</section>
+<script>
+(function(){
+const H=600,inH=H-32-32-8;
+const g=(w,o)=>weekGrid({w,h:inH,axis:w<400?28:40,short:w<400,head:40,step:2,...o});
+const ww1=w=>g(w,{wrap:true,timeMin:40});
+document.getElementById('ww1').innerHTML=wcard(540,H,'Week','16 – 22 Nov',ww1(508))+wcard(340,H,'Week','16 – 22 Nov',ww1(308));
+document.getElementById('ww2').innerHTML=wcard(540,H,'Week','Thu 19 – Sun 22',g(508,{days:[3,4,5,6],step:1,short:false,axis:44}),{nav:1})+wcard(340,H,'Week','Fri 20 – Sun 22',g(308,{days:[4,5,6],axis:28}),{nav:1});
+function rows(w){return DAYN.map((n,d)=>{const list=[...ALLDAY.filter(a=>a.d===d).map(a=>({...a,all:1})),...evOf(d)];const today=d===TODAY;
+ let chips='';list.forEach(e=>{if(today&&!e.all&&e.s>NOW&&!chips.includes('nowm'))chips+=`<span class="nowm" style="width:2px;height:24px;background:var(--red);border-radius:1px"></span>`;chips+=`<span class="chip" style="${tint(e.c)};color:var(--tx);${(!e.all&&past(e))?'opacity:.5':''}">${e.all?'':`<b style="font-weight:500">${hm(e.s)}</b>`} ${e.t}</span>`});
+ return `<div class="flex gap8" style="align-items:flex-start;padding:8px;border-radius:12px;${today?'background:var(--hi)':''};${d<TODAY?'opacity:.6':''}"><div style="width:${w<400?36:52}px;flex:none"><div class="label" style="${today?'color:var(--pri)':''}">${n}</div><div class="caption">${DATES[d]}</div></div><div class="flex gap4 grow" style="flex-wrap:wrap">${chips||'<span class="caption dim3">free</span>'}</div></div>`}).join('')}
+document.getElementById('ww3').innerHTML=wcard(540,H,'Week','16 – 22 Nov',`<div class="col gap4">${rows(508)}</div>`,{nav:1})+wcard(340,H,'Week','16 – 22 Nov',`<div class="col gap4">${rows(308)}</div>`,{nav:1});
+const ww4=w=>weekGrid({w,h:220,head:36,axis:w<400?22:28,short:true,step:4,dots:true,sel:'Dentist'})+`<div class="flex" style="padding:10px 0 0;border-top:1px solid var(--hi);margin-top:4px"><span class="label grow">Friday 20</span><span class="caption">3 done · 3 left</span></div>`+agenda({days:[4],later:false,earlierRight:true,meta:w>400}).replace(/<div class="gh">.*?<\/div>/,'');
+document.getElementById('ww4').innerHTML=wcard(540,H,'Week','16 – 22 Nov',ww4(508),{nav:1})+wcard(340,H,'Week','16 – 22 Nov',ww4(308),{nav:1});
+})();
+</script>
+</body></html>

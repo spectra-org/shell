@@ -809,6 +809,62 @@
       "h": 8200,
       "page": "calendarredesign",
       "title": "Calendar redesign (161): the window, today's flaws; CA1 polish in cards, CA2 views in the sidebar (recommended), CA3 day column, CA4 popover; each 1440 x 900 with details and 896 x 760 closed and open"
+    },
+    "CalendarRedesign2WidgetWeek.dc.html": {
+      "x": 5200,
+      "y": 0,
+      "w": 1300,
+      "h": 3400,
+      "page": "calendarredesign",
+      "title": "Calendar redesign round 2 (161), widget Week view: WW1 fit the day, WW2 fewer days readable (recommended), WW3 week as rows, WW4 glance grid + day; M and S"
+    },
+    "CalendarRedesign2WidgetMonth.dc.html": {
+      "x": 6600,
+      "y": 0,
+      "w": 1300,
+      "h": 3400,
+      "page": "calendarredesign",
+      "title": "Calendar redesign round 2 (161), widget Month view: WM1 calm dots, WM2 heat, WM3 lines and spans (recommended), WM4 titles in the month; M and S"
+    },
+    "CalendarRedesign2WidgetAgenda.dc.html": {
+      "x": 8000,
+      "y": 0,
+      "w": 1300,
+      "h": 3500,
+      "page": "calendarredesign",
+      "title": "Calendar redesign round 2 (161), widget Agenda, the end of the list (the cut-off): WA1 whole rows + more, WA2 soft edge, WA3 near then later (recommended), WA4 card fits the list"
+    },
+    "CalendarRedesign2AppMonth.dc.html": {
+      "x": 9400,
+      "y": 0,
+      "w": 1520,
+      "h": 5600,
+      "page": "calendarredesign",
+      "title": "Calendar redesign round 2 (161), app Month in the CA1 frame: AM1 a real grid (recommended), AM2 month + week list, AM3 chosen week opens, AM4 day shapes; 1440 and 896"
+    },
+    "CalendarRedesign2AppYear.dc.html": {
+      "x": 11020,
+      "y": 0,
+      "w": 1520,
+      "h": 5400,
+      "page": "calendarredesign",
+      "title": "Calendar redesign round 2 (161), app Year in the CA1 frame: AY1 heat that means something, AY2 linear year (recommended), AY3 months with highlights; 1440 and 896"
+    },
+    "CalendarRedesign2AppAgenda.dc.html": {
+      "x": 12640,
+      "y": 0,
+      "w": 1520,
+      "h": 7400,
+      "page": "calendarredesign",
+      "title": "Calendar redesign round 2 (161), app Agenda in the CA1 frame: AA1 column + the week beside it (recommended), AA2 days as cards, AA3 columns, AA4 list with time of day; 1440 and 896"
+    },
+    "CalendarRedesign2AppDay.dc.html": {
+      "x": 14260,
+      "y": 0,
+      "w": 1520,
+      "h": 7400,
+      "page": "calendarredesign",
+      "title": "Calendar redesign round 2 (161), app Day in the CA1 frame: AD1 the day and what it means (recommended), AD2 with neighbours, AD3 day across, AD4 rich blocks; 1440 and 896"
     }
   },
   "createdOnFiles": {
@@ -990,7 +1046,14 @@
     "FilesIcon.dc.html",
     "CalendarRedesignWidget.dc.html",
     "CalendarRedesignDock.dc.html",
-    "CalendarRedesignApp.dc.html"
+    "CalendarRedesignApp.dc.html",
+    "CalendarRedesign2WidgetWeek.dc.html",
+    "CalendarRedesign2WidgetMonth.dc.html",
+    "CalendarRedesign2WidgetAgenda.dc.html",
+    "CalendarRedesign2AppMonth.dc.html",
+    "CalendarRedesign2AppYear.dc.html",
+    "CalendarRedesign2AppAgenda.dc.html",
+    "CalendarRedesign2AppDay.dc.html"
   ],
   "pages": [
     {
