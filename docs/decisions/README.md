@@ -179,6 +179,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 158 | [Files: the file chooser, round 2 (the file to save is a row)](158-files-picker-round-2.md) | done (PS4 + PO3, keyboard only; you); files v0.2.0, tested by you 2026-12-04 |
 | 159 | [Files app icon: FI1, a folder in the icon family](159-files-icon.md) | accepted (FI1, you 2026-12-04); built on `files-icon` (shell), `icon` (files), `files-icon` (theming) |
 | 160 | [Nix: the flake's modules build from its inputs (overrides reach them)](160-nix-modules-take-the-flake-inputs.md) | accepted (bugfix; you hit it) |
+| 161 | [Calendar: redesign of the widget, the docked calendar and the window](161-calendar-redesign.md) | proposed (mockups CW1–CW4, CD1–CD4, CA1–CA4; recommended CW2, CD2, CA2; not Caelestia as the reference) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

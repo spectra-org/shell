@@ -785,6 +785,30 @@
       "h": 7000,
       "page": "appicons2",
       "title": "Files app icon: today vs the 139 family, FI1 folder, FI2 folder with yazi columns, FI3 three columns (the agent's recommendation), FI4 folder with a cursor row; picked FI1 (159); 128/48/32/16 px, Macchiato and Latte, dock and launcher"
+    },
+    "CalendarRedesignWidget.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1300,
+      "h": 3900,
+      "page": "calendarredesign",
+      "title": "Calendar redesign (161): the desktop widget, today's flaws, shared fixes; CW1 polish, CW2 next first (recommended), CW3 split, CW4 timeline, each at M and S"
+    },
+    "CalendarRedesignDock.dc.html": {
+      "x": 1400,
+      "y": 0,
+      "w": 1700,
+      "h": 2000,
+      "page": "calendarredesign",
+      "title": "Calendar redesign (161): the calendar in the dock, today's flaws; CD1 polish, CD2 tiles (recommended), CD3 strip, CD4 glance week, each as the whole 360 px column"
+    },
+    "CalendarRedesignApp.dc.html": {
+      "x": 3200,
+      "y": 0,
+      "w": 1920,
+      "h": 8200,
+      "page": "calendarredesign",
+      "title": "Calendar redesign (161): the window, today's flaws; CA1 polish in cards, CA2 views in the sidebar (recommended), CA3 day column, CA4 popover; each 1440 x 900 with details and 896 x 760 closed and open"
     }
   },
   "createdOnFiles": {
@@ -963,7 +987,10 @@
     "FilesMouse.dc.html",
     "FilesDateGroups.dc.html",
     "FilesPicker.dc.html",
-    "FilesIcon.dc.html"
+    "FilesIcon.dc.html",
+    "CalendarRedesignWidget.dc.html",
+    "CalendarRedesignDock.dc.html",
+    "CalendarRedesignApp.dc.html"
   ],
   "pages": [
     {
@@ -1165,6 +1192,10 @@
     {
       "id": "filesapp",
       "name": "Files app"
+    },
+    {
+      "id": "calendarredesign",
+      "name": "Calendar redesign"
     }
   ],
   "title": "spectra look options"
