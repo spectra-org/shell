@@ -739,14 +739,14 @@ let
   d.WindowConfig = t.submodule { options = {
     close = o.opt { type = d.Close; description = "Closing hides the window (the process stays) or ends the app."; rust = "hide"; };
     sidebar = o.opt { type = t.bool; description = "Whether the window opens with its sidebar the first time (then it\nremembers)."; rust = true; };
-    view = o.opt { type = d.WindowView; description = "The view the window opens with the first time (then it remembers)."; rust = "week"; };
+    view = o.opt { type = d.WindowView; description = "The view the window opens with the first time (then it remembers).\n\n- `day`\n- `month`\n- `agenda`\n- `week`: The Year view was dropped (161); a config that still names it opens Week."; rust = "week"; };
     window = o.opt { type = d.WindowPlace; description = "How the window is placed: opened about 1760x1040 so Hyprland floats\nand centres it, left to Hyprland (tiled), or to the user's rules."; rust = "float"; };
   }; };
   d.WindowMode = t.enum [ "float" "tile" "rules" ];
   d.WindowMode2 = t.enum [ "float" "tile" "rules" ];
   d.WindowPlace = t.enum [ "float" "tile" "rules" ];
   d.WindowShares = t.enum [ "same" "relaxed" ];
-  d.WindowView = t.enum [ "week" "day" "month" "agenda" "year" ];
+  d.WindowView = t.enum [ "day" "month" "agenda" "week" ];
   d.WorkspacesLook = t.enum [ "dots" "numbers" "numbers-merged" "dots-merged" ];
 in
 {

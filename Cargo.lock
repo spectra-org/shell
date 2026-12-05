@@ -1644,8 +1644,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-calendar-core"
-version = "0.3.3"
-source = "git+https://github.com/spectra-org/calendar?tag=v0.3.3#8e907f8df819c9e4d322fa5905292a5f6289ff8a"
+version = "0.4.0"
+source = "git+https://github.com/spectra-org/calendar?tag=v0.4.0#2b2465a9094d02047247345b85abf651ef0de2f1"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1690,8 +1690,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-files-core"
-version = "0.1.1"
-source = "git+https://github.com/spectra-org/files?tag=v0.1.1#afa1a9cc3ef3ca20fdf5ce145d86e1288b58b4c2"
+version = "0.2.0"
+source = "git+https://github.com/spectra-org/files?tag=v0.2.0#ddd0e0bb8b23e5bd9fe3e091f1a61c8d538334be"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1991,8 +1991,8 @@ dependencies = [
 
 [[package]]
 name = "spectra-theming-core"
-version = "0.5.4"
-source = "git+https://github.com/spectra-org/theming?tag=v0.5.4#c72c04f9c14eef6d340fd44a97146ad0f44cb761"
+version = "0.5.5"
+source = "git+https://github.com/spectra-org/theming?tag=v0.5.5#c7de67bf0c1438481a42425273ad7f1d6aa9d61f"
 dependencies = [
  "anyhow",
  "schemars",

@@ -27,15 +27,15 @@ spectra-audio = { path = "../audio" }
 spectra-bar = { path = "../bar" }
 spectra-brightness = { path = "../brightness" }
 spectra-calendar-client = { path = "../calendar-client" }
-spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.3.3" }
+spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.4.0" }
 spectra-music-client = { path = "../music-client" }
 spectra-music-core = { git = "https://github.com/spectra-org/music", tag = "v0.4.3" }
 spectra-home-client = { path = "../home-client" }
 spectra-home-core = { git = "https://github.com/spectra-org/home", tag = "v0.3.3" }
 spectra-vault-client = { path = "../vault-client" }
 spectra-vault-core = { git = "https://github.com/spectra-org/vault", tag = "v0.4.5" }
-spectra-theming-core = { git = "https://github.com/spectra-org/theming", tag = "v0.5.4" }
-spectra-files-core = { git = "https://github.com/spectra-org/files", tag = "v0.1.1" }
+spectra-theming-core = { git = "https://github.com/spectra-org/theming", tag = "v0.5.5" }
+spectra-files-core = { git = "https://github.com/spectra-org/files", tag = "v0.2.0" }
 spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
 spectra-capture = { path = "../capture" }
 spectra-core = { path = "../core" }

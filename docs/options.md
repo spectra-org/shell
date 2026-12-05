@@ -1136,7 +1136,7 @@ The view the window opens with the first time (then it remembers)\.
 
 
 *Type:*
-null or one of “week”, “day”, “month”, “agenda”, “year”
+null or one of “week”, “day”, “month”, “agenda”
 
 
 
@@ -4881,6 +4881,52 @@ string
 
 
 
+## programs\.spectra\.files\.settings\.picker
+
+
+
+` [picker] `: the file chooser for other apps (Open and Save dialogs)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { remember = "app"; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.picker\.remember
+
+
+
+Where a picker opens when the app names no folder: the folder you
+last picked in from the same app (` app `: its portal id, else its
+window class; an app seen first opens where any app last picked),
+from any app (` shared `), or home (` off `)\. Kept in Files’ state
+(` picks.json `)\.
+
+
+
+*Type:*
+null or one of “app”, “shared”, “off”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "app" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.files\.settings\.places
 
 
@@ -6690,8 +6736,6 @@ null or (submodule)
 
 ## programs\.spectra\.home\.settings\.widget\.enable
 
-
-
 Show the home widget (the room’s lights and facts)\.
 
 
@@ -6752,6 +6796,8 @@ null or one of “covered”, “busy”, “off”
 
 
 ## programs\.spectra\.home\.settings\.widget\.follow_monitors
+
+
 
 Monitors to follow to, in order (roles, ports or ` desc: ` specs);
 empty: home, then every monitor left to right\.
@@ -8916,8 +8962,6 @@ null or one of “float”, “tile”, “rules”
 
 ## programs\.spectra\.sharePicker\.enable
 
-
-
 Whether to enable Spectra’s share picker for xdg-desktop-portal-hyprland: writes
 ~/\.config/hypr/xdph\.conf with ` screencopy:custom_picker_binary ` set to
 it\. Off by default, as that file may be yours already: then add the
@@ -9091,6 +9135,8 @@ pkgs.callPackage ./package.nix { spectra-music = config.programs.spectra.music.p
 
 
 ## programs\.spectra\.shell\.design
+
+
 
 Which design the shell loads (SPECTRA_DESIGN)\. Extend the enum list in
 this file whenever a design is added under shell/designs/\.
@@ -11232,8 +11278,6 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.shown
 
-
-
 At least this many workspace slots show (more while a higher one is
 active or used), 1-30\.
 
@@ -11276,6 +11320,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special\.icons
+
+
 
 Special workspace name (without ` special: `) -> Material Symbol glyph,
 over the built-in ones\.
@@ -12426,10 +12472,15 @@ null or boolean
 
 The view the window opens with the first time (then it remembers)\.
 
+ - ` day `
+ - ` month `
+ - ` agenda `
+ - ` week `: The Year view was dropped (161); a config that still names it opens Week\.
+
 
 
 *Type:*
-null or one of “week”, “day”, “month”, “agenda”, “year”
+null or one of “day”, “month”, “agenda”, “week”
 
 
 
@@ -13369,8 +13420,6 @@ null or one of “shown”, “hidden”
 
 ## programs\.spectra\.shell\.settings\.home\.name
 
-
-
 The keyring entry is ` home/<name> `\.
 
 
@@ -13410,6 +13459,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.home\.overview\.place
+
+
 
 Where the home overview opens: an app window, a big panel over the
 desktop, or a drawer out of the right edge\.
@@ -15518,8 +15569,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.dock
 
-
-
 The docked shape\.
 
 
@@ -15538,6 +15587,8 @@ null or one of “panel”, “card”
 
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.follow
+
+
 
 Whether a desktop widget moves away when its spot is covered\.
 
@@ -17648,8 +17699,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.music\.spoken
 
-
-
 ` [music.spoken] `: smart rewind, the provider’s progress\.
 
 
@@ -17691,6 +17740,8 @@ null or integer between 0 and 3600 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.music\.spoken\.rewind_max_s
+
+
 
 The most smart rewind goes back, seconds (0-300)\.
 
@@ -19814,8 +19865,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.private
 
-
-
 Subfolders of ` dir ` hidden in the picker during a share and never
 used by rotation; one that does not exist is warned about\. With
 ` picker_choices ` on, folders marked private in the picker add to
@@ -19858,6 +19907,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.rotation\.enable
+
+
 
 Rotate the wallpaper; a pick by hand restarts the timer\.
 
@@ -22394,8 +22445,6 @@ true
 
 ## programs\.spectra\.vault\.browser\.refreshProfiles\.roots
 
-
-
 Folders that hold browser profiles\.
 
 
@@ -22417,6 +22466,8 @@ list of string
 
 
 ## programs\.spectra\.vault\.extraSettings
+
+
 
 Raw TOML merged over ` settings ` into vault\.toml, unchecked by the types:
 for keys a newer Spectra knows and these options do not yet\.
