@@ -3,6 +3,5 @@ import QtQuick
 // The calendar window: see CalendarWindowPage.
 CalendarWindowPage {
     view: "agenda"
-    select: "Sprint review"
-    label: "Agenda, Sprint review selected"
+    label: "AA1 · Agenda, the list column and the week beside it"
 }

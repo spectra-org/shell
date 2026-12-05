@@ -10,7 +10,7 @@ import "../shell/modules/calendar/calendar.js" as C
 // the 1760 x 1040 default, so it fits the gallery), in one state. The
 // CalendarWindow* pages set it: the view, a selected event, the editor,
 // a search, a privacy. Fake calendar (Fake), now Friday 20 November 13:40.
-//   view:    day | week | month | agenda | year
+//   view:    day | week | month | agenda
 //   select:  the title of the event to select ("" = none)
 //   edit:    "" | "event" (edit `select`) | "new"
 //   query:   a search ("" = none): the fake results match it

@@ -4,5 +4,5 @@ import QtQuick
 CalendarWindowPage {
     view: "week"
     select: "Dentist"
-    label: "CW1 · Week, Dentist selected (details pane)"
+    label: "CA1 · Week, Dentist selected (details card, the sidebar stays)"
 }

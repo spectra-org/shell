@@ -4,9 +4,8 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/calendar"
 import "../shell/designs/minimal/blocks"
 
-// Week at every size: M (seven narrow columns, a time axis,
-// blocks with the colour and a short title, from an hour before now) and S
-// (columns too narrow for titles: the colour only).
+// Week (WW2) at M and S: as many days as fit at ~110 px (M four from
+// yesterday, S three from today), 08-22 fitting the height.
 Page {
     Row {
         spacing: Look.space.xl
@@ -14,7 +13,7 @@ Page {
             spacing: Look.space.sm
             Label {
                 role: "label"
-                text: "M · week"
+                text: "WW2 · M week (four days)"
             }
             CalendarWidgetContent {
                 layout: "m"
@@ -25,7 +24,7 @@ Page {
             spacing: Look.space.sm
             Label {
                 role: "label"
-                text: "S · week"
+                text: "WW2 · S week (three days)"
             }
             CalendarWidgetContent {
                 layout: "s"

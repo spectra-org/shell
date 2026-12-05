@@ -3,5 +3,5 @@ import QtQuick
 // The calendar window: see CalendarWindowPage.
 CalendarWindowPage {
     view: "month"
-    label: "Month (MO1 bars)"
+    label: "AM1 · Month, a real grid"
 }
