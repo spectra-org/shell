@@ -75,7 +75,7 @@ code{font:12.5px var(--mono)}
 <main>
   <header style="display:flex;flex-direction:column;gap:10px">
     <h1>Files icon: FI1 to FI4</h1>
-    <p class="lede">Spectra Files' icon (<code>files/nix/spectra-files.svg</code>) next to the app icon family of decision 139 (IR4), and four redraws that follow the family. Every icon here is the real SVG file, shown at real pixel size. Mockup only: nothing is built.</p>
+    <p class="lede">Spectra Files' icon (<code>files/nix/spectra-files.svg</code>) next to the app icon family of decision 139 (IR4), and four redraws that follow the family. Every icon here is the real SVG file, shown at real pixel size. Picked: FI1 (decision 159).</p>
   </header>
 
   <section class="rules">
@@ -121,7 +121,7 @@ code{font:12.5px var(--mono)}
 const fam=[["music","Music","Player"],["calendar","Calendar","Agenda"],["home","Home","Home Assistant"],["vault","Passwords","Vault"],["spectra","Spectra","Shell"]];
 const vars=[
   {id:"files-today",tag:"Today",name:"Today's icon",note:"For comparison: the filled blue tile reads as a button, not as one of the family; the lines vanish at 16 px."},
-  {id:"FI1",tag:"FI1",name:"Folder",note:"The plain folder: blue body, the tab as a mauve pill above it with a gap, like Calendar's header. The clearest at 16 px and the quietest. Flaw: close to Calendar's silhouette (a bar over a block); it relies on the short tab to read as a folder."},
+  {id:"FI1",tag:"FI1",name:"Folder",picked:true,note:"The plain folder: blue body, the tab as a mauve pill above it with a gap, like Calendar's header. The clearest at 16 px and the quietest. Flaw: close to Calendar's silhouette (a bar over a block); it relies on the short tab to read as a folder."},
   {id:"FI2",tag:"FI2",name:"Folder with yazi columns",note:"FI1's folder with three column cut-outs (parent, current, preview; the current one widest) and the cursor in mauve in the middle one. Says 'this is the yazi-like file manager'. Flaw: the cut-outs and the cursor merge into the body at 32 px and below, where it becomes FI1."},
   {id:"FI3",tag:"FI3",name:"Three columns",rec:true,note:"No folder: yazi's three columns as three blue pills, the current column cut by the mauve cursor row. Bold masses like Music and Home, still three stripes and a mauve band at 16 px, and unlike any other icon in the dock. Flaw: abstract; someone who does not know Miller columns may not read 'files' at once."},
   {id:"FI4",tag:"FI4",name:"Folder with a cursor row",note:"One folder silhouette (tab merged into the body) with the selected row cut out and filled mauve, plus one plain row below. A folder at first glance, a list with a cursor at second; holds up to 32 px, at 16 px the mauve bar stays as one stripe. Flaw: busier than the others at 48 px (the extra row), and without the tab it would read as a screen."}
@@ -142,7 +142,7 @@ function sw(v,kind){
 }
 document.getElementById("variants").innerHTML=vars.map(v=>`
 <section class="variant" id="${v.tag.toLowerCase()}">
-  <div class="vhead"><span class="tag${v.rec?' rec':''}">${v.tag}</span><h2>${v.name}</h2>${v.rec?'<span class="note">recommended</span>':''}</div>
+  <div class="vhead"><span class="tag${v.picked?' rec':''}">${v.tag}</span><h2>${v.name}</h2>${v.picked?'<span class="note">picked (159)</span>':v.rec?'<span class="note">the agent's recommendation</span>':''}</div>
   <p class="note">${v.note}</p>
   <div class="swatches">${sw(v,"dark")}${sw(v,"light")}</div>
 </section>`).join("");
