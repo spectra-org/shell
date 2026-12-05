@@ -7,6 +7,8 @@ Status: accepted (2026-12-04, you: "FI1"); built on `files-icon` (shell, mockup 
 
 **Decision:** **FI1**, a folder: the body in ink (a 96 × 68 rounded block, radius 16), the tab as an accent pill (50 × 24) above it with a gap. Packaged as `files/nix/spectra-files.svg` (installed to hicolor `scalable/apps`, the desktop entry's `Icon=spectra-files`); theming gets the `spectra-files` template in its `icons` target.
 
+**Also the name** (you, 2026-12-04: "its only called files, the rest apps are called spectra *"): "Spectra Files" like Spectra Music and Spectra Calendar: the desktop entry's name, the window title (the picker keeps the request's title or "Choose files") and the notifications' app name; the docs site keeps the short "Files" like "Music".
+
 Not picked (kept in the mockup only): FI2 folder with yazi's three columns cut out, FI3 three column pills with a mauve cursor row (the agent's recommendation), FI4 a folder silhouette with a mauve cursor row.
 
 **Flaws:** FI1's silhouette is close to Calendar's (a bar over a block); the short tab is what tells them apart, more so at 16 px. Nothing says "yazi-like" in it.
