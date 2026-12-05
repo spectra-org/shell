@@ -6,8 +6,6 @@
 }: let
     top = config.programs.spectra;
 in {
-    imports = [((import ../../sources.nix).kit + "/nix/modules/nixos/common.nix")];
-
     options.programs.spectra.brightness.enable = lib.mkEnableOption ''
         i2c access for external monitors, so `spectra brightness` and the
         brightness keys can dim them too (DDC/CI through ddcutil). Turns on

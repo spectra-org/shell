@@ -3,13 +3,14 @@
     config,
     lib,
     pkgs,
+    spectraSources,
     ...
 }: let
     cfg = config.programs.spectra;
     g = cfg.gaming;
     smh = "${cfg.shell.package}/bin/spectra-mangohud";
     logDir = "${config.xdg.stateHome}/spectra/mangohud";
-    wd = pkgs.callPackage ((import ../../sources.nix).kit + "/nix/modules/lib/wrap-desktop.nix") {};
+    wd = pkgs.callPackage (spectraSources.kit + "/nix/modules/lib/wrap-desktop.nix") {};
 
     wrap = flag: pkg:
         wd.wrap {

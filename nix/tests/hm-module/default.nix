@@ -13,6 +13,7 @@
         ./hyprland.nix
         ./example.nix
         ./nixos.nix
+        ./sources.nix
     ];
 in
     pkgs.runCommand "hm-module-check" {} ''
