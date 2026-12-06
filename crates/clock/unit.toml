@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "stable"
+what = "The big clock: the lock's clock and date as a desktop widget, drifting against burn-in."
+decisions = [163]
+options = ["programs.spectra.shell.settings.clock"]
+config = "config.toml [clock]"
+live = [
+  "nix develop -c cargo test -p spectra-clock (config, monitors, mode visibility)",
+  "nix develop -c tools/drift-test/run.sh and tools/placement-test/run.sh (the drift path, moving to a free monitor)",
+  "nix develop -c tools/gallery/render.sh <out> all SceneBigClock and look at the PNGs",
+]

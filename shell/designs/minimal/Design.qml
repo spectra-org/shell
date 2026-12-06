@@ -12,6 +12,7 @@ import "../../modules/lock"
 import "../../modules/idle"
 import "../../modules/media"
 import "../../modules/weather"
+import "../../modules/clock"
 import "../../modules/calendar"
 import "../../modules/capture"
 import "../../modules/compat"
@@ -292,6 +293,17 @@ Item {
             required property var modelData
             screen: modelData
             available: Weather.widgetOn(modelData.name) && !Dock.holds("weather", modelData.name)
+        }
+    }
+
+    // The big clock (163): the lock's clock on a monitor, under windows.
+    Variants {
+        model: Quickshell.screens
+
+        BigClockWidget {
+            required property var modelData
+            screen: modelData
+            available: BigClock.widgetOn(modelData.name)
         }
     }
 

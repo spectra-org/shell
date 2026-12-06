@@ -16,6 +16,7 @@
             "shortcut-test"
             "stream-test"
             "game-test"
+            "drift-test"
         ];
         src =
             pkgs.callPackage ../linked.nix {

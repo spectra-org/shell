@@ -181,6 +181,10 @@ let
     widget = o.opt { type = d.WidgetConfig2; description = "`[weather.widget]`: the desktop weather widget."; };
   }; };
   d.Config15 = t.submodule { options = {
+    modes = o.opt { type = (t.attrsOf d.ModeView); description = "Per mode (`gaming`, `sharing`, `locked` or one of `[modes.<name>]`):\n`\"normal\"` or `\"hidden\"`. Unset, `locked` is `\"hidden\"` (the lock\ndraws its own clock)."; };
+    widget = o.opt { type = d.WidgetConfig3; description = "`[clock.widget]`: the lock's clock and date on the desktop, under windows."; };
+  }; };
+  d.Config16 = t.submodule { options = {
     accounts = o.opt { type = (t.listOf d.Account); description = "Optional: accounts live in the app (its Accounts page or\n`spectra-calendar login`). One declared here is read-only in the\napp; with `password_file` / `password_command` it needs no sign-in."; rust = [ ]; };
     default_calendar = o.opt { type = t.str; description = "`\"<account>/<calendar id>\"`: where new events go. Unset: the\nfirst writable shown calendar."; rust = null; };
     edit = o.opt { type = t.bool; description = "The shell may add, change and delete events."; rust = true; };
@@ -191,10 +195,10 @@ let
     time_format = o.opt { type = d.TimeFormat; description = "How times are shown: 24-hour or 12-hour (am/pm)."; rust = "24h"; };
     undo_sec = o.opt { type = (t.ints.between 0 30); description = "Seconds a delete is held for undo, 0-30."; rust = 6; };
     week_start = o.opt { type = d.WeekStart; description = "The first day of the week in month and week views."; rust = "monday"; };
-    widget = o.opt { type = d.WidgetConfig3; description = "`[calendar.widget]`: the desktop widget."; };
+    widget = o.opt { type = d.WidgetConfig4; description = "`[calendar.widget]`: the desktop widget."; };
     window = o.opt { type = d.WindowConfig; description = "`[calendar.window]`: the calendar window."; };
   }; };
-  d.Config16 = t.submodule { options = {
+  d.Config17 = t.submodule { options = {
     accounts = o.opt { type = (t.listOf d.Account2); description = "Optional: accounts live in the app (its Accounts page or\n`spectra-music login`). One declared here is read-only in the app;\nwith `password_file` / `password_command` it needs no sign-in. Any\nnumber, names unique; the first is the default."; };
     audio_rate = o.opt { type = t.ints.u32; description = "The output sample rate in Hz: 0 (default) follows each file (joins\nwithin an album are bit-exact, PipeWire resamples; a rate change\nbetween tracks reopens the output, about 20 ms of silence); a fixed\nrate (8000-384000) never reopens it, mpv resamples other rates with a\nsmall seam at their joins. Takes effect when the player starts mpv\nagain (`spectra music restart`, or idle)."; rust = 0; };
     autoplay = o.opt { type = d.Autoplay; description = "`[music.autoplay]`."; };
@@ -220,7 +224,7 @@ let
     theme = o.opt { type = d.AppTheme; description = "The app's own look, only while Spectra writes no theme.json."; };
     window = o.opt { type = d.WindowMode; description = "With place = \"window\"."; rust = "float"; };
   }; };
-  d.Config17 = t.submodule { options = {
+  d.Config18 = t.submodule { options = {
     area = o.opt { type = t.str; description = "The HA area this computer is in (id or name): only the default;\nthe room is chosen in the app (the Accounts page, or\n`spectra-home area`), which wins."; rust = null; };
     bar = o.opt { type = d.Bar; description = "`[bar]`: the \"home\" entry in Spectra's bar."; };
     dashboards = o.opt { type = d.Dashboards; description = "`[dashboards]`: HA's Lovelace dashboards in the\noverview window's sidebar. Listed: the ones HA shows in its sidebar,\nminus `hide`, plus HA-hidden ones named in `show` (url path or title,\nany case). Dashboards with nothing we render are left out anyway."; };
@@ -719,6 +723,13 @@ let
     size = o.opt { type = (t.ints.between 160 1200); description = "Card width in px, 160-1200."; rust = 360; };
   }; };
   d.WidgetConfig3 = t.submodule { options = {
+    drift = o.opt { type = t.bool; description = "It moves a few pixels each minute along a slow figure-eight around\nthe centre (against burn-in); off: centred."; rust = true; };
+    enable = o.opt { type = t.bool; description = "On: the big clock shows. Off by default."; rust = false; };
+    follow = o.opt { type = d.Follow; description = "When it moves to another monitor and back: `busy` (default: any\nwindow on its monitor's workspace), `covered` (a window over it) or\n`off` (it stays).\n\n- `covered`: A window overlaps the widget's area on that monitor's workspace.\n- `busy`: Any window on that monitor's workspace.\n- `off`: It stays put."; rust = "busy"; };
+    follow_monitors = o.opt { type = (t.listOf t.str); description = "Monitors (roles, ports or `desc:`) it may move to, in order; empty:\nhome, then every monitor left to right."; rust = [ ]; };
+    monitor = o.opt { type = t.str; description = "Its home monitor: a role (`main`, `right-of-main` ...), a\n`model:`/`serial:`/`make:`/`desc:` spec or a connector; one that\nmatches nothing: the main monitor."; rust = "main"; };
+  }; };
+  d.WidgetConfig4 = t.submodule { options = {
     dock = o.opt { type = d.DockLook2; description = "The docked shape."; rust = "panel"; };
     enable = o.opt { type = t.bool; description = "Show the calendar widget on the desktop."; rust = true; };
     expand = o.opt { type = t.bool; description = "A click on the card's empty area grows S/M into the L layout."; rust = true; };
@@ -752,11 +763,12 @@ in
 {
   bar = o.opt { type = d.Config7; description = "`[bar]`: the bar."; };
   brightness = o.opt { type = d.Config13; description = "`[brightness]`: monitor brightness via ddcutil/brightnessctl."; };
-  calendar = o.opt { type = d.Config15; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
+  calendar = o.opt { type = d.Config16; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
+  clock = o.opt { type = d.Config15; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
   compat = o.opt { type = d.Compat; description = "`[compat]`: switches for working with other shells' setups."; };
   dock = o.opt { type = d.Dock; description = "`[dock]`: settings for every dock."; };
   gaming = o.opt { type = d.Config; description = "`[gaming]`: game detection, game mode and the game overlay."; };
-  home = o.opt { type = d.Config17; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
+  home = o.opt { type = d.Config18; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
   idle = o.opt { type = d.Config10; description = "`[idle]`: what happens when the session is idle."; };
   launcher = o.opt { type = d.Config6; description = "`[launcher]`: the app launcher and its modes."; };
   lock = o.opt { type = d.Config9; description = "`[lock]`: the lockscreen."; };
@@ -764,7 +776,7 @@ in
   media = o.opt { type = d.Config12; description = "`[media]`: the MPRIS player and the media widget."; };
   modes = o.opt { type = (t.attrsOf d.ModeDef); description = "`[modes.<name>]`: your own modes, and changes to a preset's keys (127)."; rust = { }; };
   monitors = o.opt { type = d.Config3; description = "`[monitors]`: which monitor is main, comms and media."; };
-  music = o.opt { type = d.Config16; description = "`[music]`: the music app; music.toml wins when it exists."; };
+  music = o.opt { type = d.Config17; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config5; description = "`[notifications]`: the notification server, popups and history."; };
   osd = o.opt { type = d.Config11; description = "`[osd]`: the volume, brightness and mic OSD."; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };

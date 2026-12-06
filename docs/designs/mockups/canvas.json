@@ -880,7 +880,7 @@
       "w": 2680,
       "h": 11700,
       "page": "bigclock",
-      "title": "Big clock (163), the lock's clock on an unoccupied monitor (DP-3, 2560 x 1440): BC1 centred, BC2 with a glance (recommended), BC3 drift, BC4 huge; BH1 desktop (recommended), BH2 overlay; modes, burn-in"
+      "title": "Big clock (163), the lock's clock on an unoccupied monitor (DP-3, 2560 x 1440): BC1 centred, BC2 with a glance (recommended), BC3 drift, BC4 huge; BH1 desktop (recommended), BH2 overlay; modes, burn-in; picked: BC3 + BH1 with follow"
     }
   },
   "createdOnFiles": {

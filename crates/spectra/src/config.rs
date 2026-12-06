@@ -38,6 +38,8 @@ pub struct Config {
     pub brightness: spectra_brightness::Config,
     /// `[weather]`: weather from Open-Meteo, its widget and entries.
     pub weather: spectra_weather::Config,
+    /// `[clock]`: the big clock, the lock's clock on the desktop.
+    pub clock: spectra_clock::Config,
     /// `[calendar]`: the calendar app; calendar.toml wins when it exists.
     pub calendar: spectra_calendar_core::Config,
     /// `[music]`: the music app; music.toml wins when it exists.
@@ -185,6 +187,9 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.weather
+        .validate()
+        .with_context(|| format!("invalid {}", path.display()))?;
+    cfg.clock
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.calendar
@@ -716,6 +721,24 @@ mod tests {
         assert!(load_from(&p).is_err());
         std::fs::write(&p, "[osd]\nhover = false\n").unwrap();
         assert!(!load_from(&p).unwrap().osd.hover);
+    }
+
+    #[test]
+    fn clock_section_parses() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("c.toml");
+        std::fs::write(
+            &p,
+            "[clock.widget]\nenable = true\nmonitor = \"right-of-main\"\n[clock.modes]\ngaming = \"hidden\"\n",
+        )
+        .unwrap();
+        let c = load_from(&p).unwrap().clock;
+        assert!(c.widget.enable);
+        assert_eq!(c.widget.monitor, "right-of-main");
+        assert_eq!(c.modes["gaming"], spectra_clock::ModeView::Hidden);
+        std::fs::write(&p, "[clock.widget]\nmonitor = \"\"\n").unwrap();
+        let e = format!("{:#}", load_from(&p).err().unwrap());
+        assert!(e.contains("clock: widget.monitor"), "{e}");
     }
 
     #[test]

@@ -102,8 +102,9 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         }),
     ];
     let core_at = fs.len();
-    fs.extend::<[Box<dyn Feature>; 9]>([
+    fs.extend::<[Box<dyn Feature>; 10]>([
         Box::new(spectra_media::MediaFeature(cfg.media)),
+        Box::new(spectra_clock::ClockFeature(cfg.clock)),
         Box::new(spectra_brightness::BrightnessFeature(cfg.brightness)),
         Box::new(spectra_weather::WeatherFeature(cfg.weather)),
         Box::new(spectra_calendar_client::CalendarFeature),

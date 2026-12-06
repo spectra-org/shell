@@ -38,6 +38,8 @@ singleton WeatherFormat WeatherFormat.qml
 WeatherGlyph WeatherGlyph.qml
 WeatherHours WeatherHours.qml
 WeatherWidget WeatherWidget.qml
+BigClockWidget BigClockWidget.qml
+BigClockFace BigClockFace.qml
 BarWeather BarWeather.qml
 AreaPicker AreaPicker.qml
 singleton Look Look.qml

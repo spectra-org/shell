@@ -6,6 +6,7 @@ members = [
   "crates/brightness",
   "crates/calendar-client",
   "crates/capture",
+  "crates/clock",
   "crates/core",
   "crates/gaming",
   "crates/home-client",

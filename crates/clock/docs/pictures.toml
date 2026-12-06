@@ -1,0 +1,18 @@
+# The docs site's pictures of the big clock (147): gallery `Page` or `Page--cell`.
+# SceneBigClock: a desktop with the clock centred and at two points of its drift.
+showcase = "SceneBigClock--drift-15-min"
+
+[[card]]
+part = "The big clock"
+title = "Drift"
+icon = "open_with"
+setting = "clock.widget.drift"
+
+[[card.shot]]
+value = true
+shot = "SceneBigClock--drift-15-min"
+caption = "A few pixels a minute along a slow figure-eight around the centre."
+
+[[card.shot]]
+value = false
+shot = "SceneBigClock--centred"

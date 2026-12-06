@@ -12514,6 +12514,186 @@ null or one of “float”, “tile”, “rules”
 
 
 
+## programs\.spectra\.shell\.settings\.clock
+
+
+
+` [clock] `: the big clock, the lock’s clock on the desktop\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.clock\.modes
+
+
+
+Per mode (` gaming `, ` sharing `, ` locked ` or one of ` [modes.<name>] `):
+` "normal" ` or ` "hidden" `\. Unset, ` locked ` is ` "hidden" ` (the lock
+draws its own clock)\.
+
+
+
+*Type:*
+null or (attribute set of (one of “normal”, “hidden”))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.clock\.widget
+
+
+
+` [clock.widget] `: the lock’s clock and date on the desktop, under windows\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.clock\.widget\.enable
+
+
+
+On: the big clock shows\. Off by default\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.clock\.widget\.drift
+
+
+
+It moves a few pixels each minute along a slow figure-eight around
+the centre (against burn-in); off: centred\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.clock\.widget\.follow
+
+
+
+When it moves to another monitor and back: ` busy ` (default: any
+window on its monitor’s workspace), ` covered ` (a window over it) or
+` off ` (it stays)\.
+
+ - ` covered `: A window overlaps the widget’s area on that monitor’s workspace\.
+ - ` busy `: Any window on that monitor’s workspace\.
+ - ` off `: It stays put\.
+
+
+
+*Type:*
+null or one of “covered”, “busy”, “off”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "busy" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.clock\.widget\.follow_monitors
+
+
+
+Monitors (roles, ports or ` desc: `) it may move to, in order; empty:
+home, then every monitor left to right\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.clock\.widget\.monitor
+
+
+
+Its home monitor: a role (` main `, ` right-of-main ` …), a
+` model: `/` serial: `/` make: `/` desc: ` spec or a connector; one that
+matches nothing: the main monitor\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "main" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.compat
 
 
@@ -13247,8 +13427,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.rename
 
-
-
 Names by entity id, instead of HA’s\.
 
 
@@ -13419,6 +13597,8 @@ null or one of “shown”, “hidden”
 
 
 ## programs\.spectra\.shell\.settings\.home\.name
+
+
 
 The keyring entry is ` home/<name> `\.
 
@@ -15375,8 +15555,6 @@ null or one of “filled”, “outlined”, “flat”
 
 ## programs\.spectra\.shell\.settings\.media
 
-
-
 ` [media] `: the MPRIS player and the media widget\.
 
 
@@ -15568,6 +15746,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.dock
+
+
 
 The docked shape\.
 
@@ -17528,8 +17708,6 @@ null or one of “link”, “build”
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts
 
-
-
 ` [music.podcasts] `: order and play next\.
 
 
@@ -17698,6 +17876,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.music\.spoken
+
+
 
 ` [music.spoken] `: smart rewind, the provider’s progress\.
 
@@ -19716,8 +19896,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
 
-
-
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
 
@@ -19864,6 +20042,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.private
+
+
 
 Subfolders of ` dir ` hidden in the picker during a share and never
 used by rotation; one that does not exist is warned about\. With
@@ -22223,8 +22403,6 @@ true
 
 ## programs\.spectra\.vault\.autofill\.trigger
 
-
-
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only
 when spectra:passwords_fill is pressed (the session’s accessibility
@@ -22444,6 +22622,8 @@ true
 
 
 ## programs\.spectra\.vault\.browser\.refreshProfiles\.roots
+
+
 
 Folders that hold browser profiles\.
 

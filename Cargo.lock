@@ -1550,6 +1550,7 @@ dependencies = [
  "spectra-calendar-client",
  "spectra-calendar-core",
  "spectra-capture",
+ "spectra-clock",
  "spectra-core",
  "spectra-files-core",
  "spectra-gaming",
@@ -1668,6 +1669,17 @@ dependencies = [
  "serde_json",
  "spectra-core",
  "tempfile",
+ "toml",
+]
+
+[[package]]
+name = "spectra-clock"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "spectra-core",
  "toml",
 ]
 

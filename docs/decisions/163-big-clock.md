@@ -1,46 +1,29 @@
 # 163 Big clock: the lock's clock on an unoccupied monitor
-Status: proposed · Source: you (2026-12-06: "work on another widget kind of thing, i want to have the lock screen like big clock on an unoccupied monitor at al times") + inferred (the variants, the layers, the config, the recommendation)
+Status: accepted (you, 2026-12-06: "BC3 is fun and i want it BH1, and we already have a move widget to other monitor if window occupies it functionality, just didnt use it much after building it"); built on `big-clock`, live test pending · Source: you (2026-12-06: "work on another widget kind of thing, i want to have the lock screen like big clock on an unoccupied monitor at al times"; the pick above) + inferred (the variants, the config, the defaults below)
 
-**Decision (inferred, to pick):** a desktop widget that draws the lock's clock on one configured monitor, default `right-of-main` (your DP-3, the monitor with no widgets). Mockup `docs/designs/mockups/BigClock.dc.html`, DP-3 at real scale (2560 × 1440):
-- **BC1 the lock's clock, centred:** `clockLarge` 176 Light and the date in capitals (`title`, 2 px tracking), as the split lock draws them, centred.
-- **BC2 the lock's composition with a glance** (recommended): the lock's left column (8.6 % in, centred vertically), the password field replaced by the next event (as the lock's calendar card) and one weather line; the lines are lock entry names (`entries`).
-- **BC3 drift:** BC1 moving a few px a minute along a slow figure-eight (±10 % of the screen, one loop an hour) against burn-in; an option on every look.
-- **BC4 huge:** the digits at 600 px Light filling the width, a 2 px seconds line, the date at `headlineLarge` (needs a new Look role); seconds `"off" | "line" | "digits"` on any look.
-- **BH1 desktop** (recommended): the Bottom layer like the other desktop widgets, under windows; `hide = "busy"` (default) fades it out while any window is on that workspace, `"covered"` only when overlapped, `"never"`.
-- **BH2 overlay:** over windows, `dim = 0.35` while a window is under it, no input region; hidden over a fullscreen window and on the game's monitor.
+**Decision:** a desktop widget that draws the lock's clock and date on one configured monitor, under windows, drifting against burn-in, and moving to a free monitor while its own is busy. Mockup `docs/designs/mockups/BigClock.dc.html` (DP-3 at real scale).
 
-**Modes:** locked: hidden (the lock has its clock). Gaming: BH1 stays (a game covers it), BH2 hides on the game's monitor. Sharing: the clock, date and weather stay (not private); the event line follows the calendar's `[modes] sharing` ("busy" default: "14:00 Busy"; "hidden" drops it). `[clock] modes` per mode as `[weather] modes`.
+**Picked (you):** **BC3** (the lock's clock and date, BC1, drifting) on **BH1** (the desktop layer, under windows), with the widgets' existing follow (120's follow modes, 056): you overruled the mockup's "no follow" ("we already have a move widget to other monitor if window occupies it functionality").
 
-**Config sketch (inferred):**
-```toml
-[clock.widget]
-enable = true            # off by default
-monitor = "right-of-main"
-look = "lock"            # "lock" (BC1, BC2) | "huge" (BC4)
-position = "left"        # "left" | "center"
-entries = ["clock", "date", "event", "weather"]
-seconds = "off"          # "off" | "line" | "digits"
-drift = true
-layer = "desktop"        # "desktop" | "overlay"
-hide = "busy"            # desktop: "busy" | "covered" | "never"
-dim = 0.35               # overlay
-```
-
-**Recommendation (inferred):** BC2 + BH1 with `hide = "busy"` and drift on: the lock you picked (093, LK3) minus the field, never half covered, nothing over your work. BH2 only if "at all times" means over windows.
+**How it works (built):**
+- `[clock.widget] enable = true` (off by default), `monitor` (a role, spec or port; default `main` like the other widgets; one that matches nothing: the main monitor).
+- The face is `LockEntry` `clock` and `date` with `large` (the split lock's `clockLarge` 176 Light, the date in capitals, 16 px apart): one look for both.
+- **Drift** (`drift = true`, default): a figure-eight around the centre (x = sin a, y = sin 2a), one loop every 120 minutes, ±10 % of the screen each way (±256 × ±144 px on 2560 × 1440); the minute ticks it (SystemClock, minutes precision), each step at most ~26 px, glided in 600 ms. `drift = false` centres it. The window is the face plus that room, fixed per screen; the input region is the face.
+- **Follow:** the DesktopWidget/Placement mechanism as for weather, media, calendar, home, with `follow = "busy"` as the default (inferred; the others default to `"covered"`): any window on its workspace sends it to the centre of the first free monitor (`follow_monitors`, else every monitor left to right), back home when its workspace is empty. "covered" would move it when a window overlaps its drifting rectangle, so it could hop as it drifts. `"covered"` and `"off"` stay options.
+- **Modes:** `[clock.modes]` as `[weather.modes]` (`"normal"|"hidden"`); `locked` hides it unless set `"normal"` (the lock has its own clock). Sharing shows it: the time is not private. Gaming: a game on its monitor makes it busy, so it moves to a free one.
 
 **Why:** "lock screen like big clock" is the split lock's clock; a monitor with nothing on it is wallpaper most of the day.
 
 **Flaws:**
-- BH1 is not "at all times": a window parked on DP-3 hides it until moved. BH2 is, but draws text over text and lands in every screenshot and recording of that monitor.
-- A static light clock on an OLED burns in; drift and the Light weight only lower the risk. Drift also moves BC2 off the lock's 8.6 % line.
-- BC2's weather line repeats the dock on DP-2; the event line is private and needs the calendar's sharing rule in a second place.
-- BC4's 600 px is off the type scale; its seconds line redraws every second.
-- The bar on DP-3 already shows the time (the clock entry is on every monitor).
-- Static mockup: filled style, dark scheme, no wallpaper-derived colours, no motion (the fade, the drift).
+- "At all times" holds only while some monitor is free: with windows everywhere it stays where it last was, under the windows.
+- Drift and the Light weight lower burn-in on an OLED, they don't remove it; no night dim.
+- The bar's clock entry on that monitor shows the time too.
+- The drift is computed from minutes since the epoch: the same place on every screen at the same minute, and not tied to local time.
+- Moving to the main monitor's centre puts a 176 px clock behind your next window there (busy only checks the moment it arrives).
+- The live behaviour (moving with real windows, the glide, the lock) is not tested yet; the load check ran on a headless sway with a fake daemon.
 
 **Open:**
-- Which look and layer (and which as options, 126).
-- Which of your monitors are OLED (decides the drift default and a night dim, `dim_after`).
-- Where it lives: its own `crates/clock` feature with `[clock]`, or under `[lock]` (`[lock.widget]`) since it reuses LockEntry.
-- Whether it follows the media/weather "Show on" picker (120); inferred no: a clock in a fixed place.
-- Whether the bar hides its clock entry on that monitor.
+- BC2's glance (next event, weather), BC4 (huge, seconds) and BH2 (overlay) stay unbuilt options.
+- Whether the default `monitor` should be `right-of-main` (falls back to main when there is none).
+- A night dim (`dim_after`) if one of your monitors is OLED.
+- Whether the bar hides its clock entry on the monitor showing the big clock.

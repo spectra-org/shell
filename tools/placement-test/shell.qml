@@ -116,6 +116,30 @@ ShellRoot {
                 spot: "top-right"
             }
         });
+        // The big clock (163): centred, busy. A window on its monitor sends
+        // it to the centre of the first free one; free again, it is home.
+        const bigClock = () => wd("clock", "DP-3", "center", {
+                w: 1100,
+                h: 560,
+                follow: "busy"
+            });
+        eq("clock moves to a free centre", P.place([bigClock()], mons([], [left(-2560)], [left(2560)])), {
+            clock: {
+                monitor: "DP-1",
+                spot: "center"
+            }
+        });
+        eq("clock back home", P.place([bigClock()], mons([left(0)]), {
+            clock: {
+                monitor: "DP-1",
+                spot: "center"
+            }
+        }), {
+            clock: {
+                monitor: "DP-3",
+                spot: "center"
+            }
+        });
         // Covered: same spot on the next monitor, left to right (DP-2 is leftmost).
         eq("next monitor", P.place([wd("w", "DP-1", "top-right")], mons([tr(0)])), {
             w: {
