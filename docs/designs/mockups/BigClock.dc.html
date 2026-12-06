@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Big clock: BC1 to BC4 looks, BH1 and BH2 layers, modes, burn-in</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 163.
+     The lock's clock as a desktop widget on a monitor with nothing else on it (the owner's
+     right-of-main, DP-3, 2560 x 1440). Screens at real scale; the mode thumbnails at 25 %.
+     The inline script draws every screen from one function, so the looks share one wallpaper,
+     bar and time. Sizes from Look.qml only: clockLarge 176 Light (the split lock's clock),
+     title 15 Medium in capitals with 2 px tracking (the lock's date), headlineLarge 24,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24, bar 48 (filled), lockSplitInset 0.086. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, tertiary #eed49f, error #ed8796, green #a6da95, peach #f5a97f, mauve #c6a0f6. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--yel:#eed49f;--red:#ed8796;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes div b{color:var(--tx);font-weight:500}
+.notes .plus{color:var(--grn)} .notes .flaw{color:var(--red)} .notes .cfg{color:var(--tx)}
+
+/* a monitor at real scale */
+.screen{position:relative;width:2560px;height:1440px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.screen svg.wp{position:absolute;inset:0}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px}
+.bar .ws{width:10px;height:10px;border-radius:99px;background:var(--hi2)}
+.bar .ws.on{height:28px;background:var(--pri)}
+.bar .bclk{margin-top:auto;font:500 15px/1.15 Rubik;text-align:center;color:var(--tx);font-variant-numeric:tabular-nums}
+.label{position:absolute;right:24px;bottom:20px;font:400 14px Rubik;color:var(--tx3)}
+
+.clock{font-weight:300;font-variant-numeric:tabular-nums;color:var(--tx);line-height:1;letter-spacing:0;white-space:nowrap}
+.date{font:500 15px Rubik;text-transform:uppercase;letter-spacing:2px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.grp{position:absolute;display:flex;flex-direction:column;gap:16px}
+.glance{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.gl{display:flex;align-items:center;gap:12px;font:400 15px Rubik;color:var(--tx)}
+.gl .ms{font-size:20px;color:var(--tx2)}
+.gl .t{font-weight:500;font-variant-numeric:tabular-nums}
+.gl .bar3{width:3px;height:20px;border-radius:2px;background:var(--grn)}
+.gl .dim{color:var(--tx2)}
+
+/* windows for the behaviour screens */
+.win{position:absolute;background:var(--surf);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--hi)}
+.win .tb{height:40px;background:var(--cont);display:flex;align-items:center;padding:0 16px;gap:8px;font:500 13px Rubik;color:var(--tx2)}
+.win .ln{height:12px;border-radius:6px;background:var(--hi);margin:16px 24px 0}
+.ghost{position:absolute;border:2px dashed rgba(138,173,244,.45);border-radius:12px}
+.callout{position:absolute;font:500 16px Rubik;color:var(--yel);background:rgba(24,25,38,.85);border:1px solid var(--yel);border-radius:12px;padding:10px 14px;max-width:520px;line-height:1.45}
+
+.minis{display:grid;grid-template-columns:repeat(3,640px);gap:28px 40px}
+.mini{width:640px;height:360px;overflow:hidden;border-radius:4px;position:relative}
+.mini .screen{transform:scale(.25);transform-origin:0 0}
+.mcap{font-size:14px;line-height:1.5;color:var(--tx2);margin-top:8px;width:640px}
+.mcap b{color:var(--tx);font-weight:500}
+table.modes{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2200px}
+table.modes th,table.modes td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.modes th{color:var(--yel);font-weight:500}
+table.modes td:first-child{color:var(--tx);font-weight:500;white-space:nowrap}
+table.modes td{color:var(--tx2)}
+pre.cfg{margin:0;font:400 15px/1.6 ui-monospace,monospace;background:var(--cont);border-radius:12px;padding:20px 24px;color:var(--tx);max-width:1300px;white-space:pre}
+pre.cfg i{color:var(--tx3);font-style:normal}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Big clock (163): the lock's clock on a monitor with nothing on it</h1>
+    <p><b>You (2026-12-06):</b> "work on another widget kind of thing, i want to have the lock screen like big clock on an unoccupied monitor at al times".
+    Your desk: DP-1 main (3440 × 1440), DP-2 left-of-main with the widget dock (calendar, weather, media), <b>DP-3 right-of-main, 2560 × 1440, nothing on it</b>: every screen below is DP-3 at real scale, 13:40 on Friday 20 November (the gallery's time), the 48 px filled bar on the left.</p>
+    <p><b>The lock's clock today:</b> the split lock (LK3, 093) puts <code>hh:mm</code> in Rubik Light 176 px (<code>clockLarge</code>, tabular digits, onSurface) with the date under it in capitals (<code>title</code> 15 Medium, 2 px tracking, onSurfaceVariant, "FRIDAY · 20 NOVEMBER"), 16 px apart, left at 8.6 % of the width and centred vertically; off the input monitor the lock shows only these two. BC1 is exactly that, centred.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick three things</b>
+    <span><b>Look:</b> BC1 the lock's clock centred · BC2 the lock's composition with a glance (next event, weather) · BC3 BC1 drifting against burn-in · BC4 one huge thin clock with a seconds line. (BC3's drift and BC4's seconds are options on any look.)</span>
+    <span><b>Layer:</b> BH1 on the desktop (under windows; seen when the workspace is empty) · BH2 an overlay over windows, dimmed and click-through.</span>
+    <span><b>Recommendation:</b> <b>BC2 + BH1</b>, with <code>hide = "busy"</code> (gone while any window is on that workspace, so it is never half covered) and drift on. BC2 is the lock you already picked minus the field, and the glance makes a whole monitor worth the room. BH2 only if "at all times" really means over windows.</span>
+  </div>
+
+  <div class="q" id="looks"><h2>Look <span>BC1 to BC4 · each on DP-3 with an empty workspace</span></h2></div>
+  <div class="q" id="layers"><h2>Layer <span>BH1, BH2 · the same monitor with a window open</span></h2></div>
+  <div class="q" id="modes"><h2>Modes and privacy <span>thumbnails at 25 %</span></h2></div>
+  <div class="q" id="burn"><h2>Burn-in (OLED) and config sketch</h2></div>
+</div>
+
+<script>
+const T = {time:"13:40", sec:37, date:"Friday · 20 November",
+  ev:{time:"14:00", title:"Dentist", rel:"in 20 min", col:"var(--grn)"},
+  wx:{glyph:"cloud", text:"8° Cloudy", rest:"H 11° · L 3°"}};
+
+function wallpaper(){
+  return `<svg class="wp" width="2560" height="1440" viewBox="0 0 2560 1440" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a28"/><stop offset=".55" stop-color="#2a2540"/><stop offset="1" stop-color="#17161f"/></linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8a2a8" stop-opacity=".9"/><stop offset=".25" stop-color="#8a7898" stop-opacity=".55"/><stop offset="1" stop-color="#4a3d6a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#sky)"/>
+  <circle cx="1980" cy="560" r="300" fill="url(#moon)"/>
+  <path d="M0 860 C420 700 760 940 1200 820 S2000 640 2560 860 V1440 H0Z" fill="#3a2f58" fill-opacity=".55"/>
+  <path d="M0 1010 C500 880 900 1120 1380 990 S2200 900 2560 1050 V1440 H0Z" fill="#2c2546" fill-opacity=".8"/>
+  <path d="M0 1180 C600 1080 1100 1260 1600 1170 S2300 1120 2560 1200 V1440 H0Z" fill="#1d1a2b" fill-opacity=".9"/>
+  </svg>`;
+}
+function bar(){
+  return `<div class="bar"><div class="ws"></div><div class="ws on"></div><div class="ws"></div><div class="ws"></div><div class="bclk">13<br>40</div></div>`;
+}
+function dateEl(){ return `<div class="date">${T.date}</div>`; }
+function glance(share){
+  const ev = share==="hidden" ? "" : share==="busy"
+    ? `<div class="gl"><span class="bar3" style="background:var(--tx3)"></span><span class="t">${T.ev.time}</span><span>Busy</span><span class="dim">· ${T.ev.rel}</span></div>`
+    : `<div class="gl"><span class="bar3" style="background:${T.ev.col}"></span><span class="t">${T.ev.time}</span><span>${T.ev.title}</span><span class="dim">· ${T.ev.rel}</span></div>`;
+  return `<div class="glance">${ev}<div class="gl"><span class="ms">${T.wx.glyph}</span><span class="t">${T.wx.text}</span><span class="dim">· ${T.wx.rest}</span></div></div>`;
+}
+// The clock content per look; `o` holds extras (share, opacity, drift ghosts).
+function look(id, o={}){
+  const op = o.opacity ?? 1;
+  if(id==="BC1"){
+    return `<div class="grp" style="left:48px;right:0;top:0;bottom:0;align-items:center;justify-content:center;opacity:${op}">
+      <div class="clock" style="font-size:176px">${T.time}</div>${dateEl()}</div>`;
+  }
+  if(id==="BC2"){
+    const x = 48 + Math.round((2560-48)*0.086);
+    return `<div class="grp" style="left:${x}px;top:0;bottom:0;justify-content:center;opacity:${op}">
+      <div class="clock" style="font-size:176px">${T.time}</div>${dateEl()}${glance(o.share)}</div>`;
+  }
+  if(id==="BC3"){
+    // ghosts: where it stood over the last hour (a slow figure-eight within ±10 % of the centre)
+    const cx=1304, cy=720, g=[];
+    for(let i=1;i<=7;i++){const a=i/8*2*Math.PI; g.push([cx+Math.round(240*Math.sin(a)), cy+Math.round(120*Math.sin(2*a))]);}
+    let d = ""; for(let i=0;i<=64;i++){const a=i/64*2*Math.PI; d += (i?"L":"M")+(cx+240*Math.sin(a)).toFixed(1)+" "+(cy+120*Math.sin(2*a)).toFixed(1);}
+    const ghosts = o.noGhosts ? "" : `<svg style="position:absolute;inset:0" width="2560" height="1440"><path d="${d}" fill="none" stroke="rgba(138,173,244,.6)" stroke-width="2" stroke-dasharray="6 8"/></svg>`
+      + [g[2], g[5]].map(([x,y])=>`<div class="ghost" style="left:${x-260}px;top:${y-110}px;width:520px;height:220px"></div>`).join("")
+      + `<div class="ghost" style="left:${cx-256-260}px;top:${cy-144-110}px;width:${512+520}px;height:${288+220}px;border-color:rgba(238,212,159,.35)"></div>`
+      + `<div class="callout" style="left:${cx+560}px;top:${cy-300}px">Drift: a few px each minute along a slow figure-eight, one loop an hour, never more than ±10 % of the screen from the centre (yellow box). The dashed line is the path of its centre, the blue boxes two earlier places; only the clock is drawn.</div>`;
+    return `${ghosts}<div class="grp" style="left:${g[0][0]-260}px;top:${g[0][1]-110}px;width:520px;height:220px;align-items:center;justify-content:center;opacity:${op}">
+      <div class="clock" style="font-size:176px">${T.time}</div>${dateEl()}</div>`;
+  }
+  if(id==="BC4"){
+    const w = 1960;
+    return `<div class="grp" style="left:48px;right:0;top:0;bottom:0;align-items:center;justify-content:center;gap:24px;opacity:${op}">
+      <div class="clock" style="font-size:600px;color:rgba(202,211,245,.88);margin-top:-40px">${T.time}</div>
+      <div style="width:${w}px;height:2px;background:var(--hi2);border-radius:2px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:${Math.round(w*T.sec/60)}px;background:var(--pri);border-radius:2px"></div></div>
+      <div class="date" style="font-size:24px;letter-spacing:4px">${T.date}</div></div>`;
+  }
+  return "";
+}
+function screen(inner, label){
+  return `<div class="screen">${wallpaper()}${inner}${bar()}<div class="label">${label}</div></div>`;
+}
+function windowEl(x,y,w,h,title){
+  let lines=""; for(let i=0;i<Math.floor((h-60)/28);i++) lines+=`<div class="ln" style="width:${30+((i*37)%60)}%"></div>`;
+  return `<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tb"><span class="ms" style="font-size:18px">terminal</span>${title}</div>${lines}</div>`;
+}
+
+const looks = [
+  {id:"BC1", title:"The lock's clock, centred", notes:[
+    `<b>What:</b> the split lock's clock and date, unchanged (clockLarge 176 Light, the date in capitals), centred on the monitor right of the bar.`,
+    `<span class="plus">+</span> Nothing new to design or keep in sync: the same two LockEntry pieces; looks like the lock, so the desk reads as one system.`,
+    `<span class="flaw">−</span> 176 px on a 2560 screen is small from across a room; a lot of empty wallpaper. Stays in one place (burn-in, see below).`,
+    `<span class="cfg">Config: <code>look = "lock"</code>, <code>position = "center"</code>, <code>entries = ["clock", "date"]</code></span>`]},
+  {id:"BC2", rec:true, title:"The lock's composition with a glance", notes:[
+    `<b>What:</b> exactly the lock's left column (at 8.6 %, centred vertically), the password field replaced by two glance lines: the next event as the lock's calendar card writes it (time, title, "in 20 min", the calendar's colour bar) and the weather in one line.`,
+    `<span class="plus">+</span> Same place, sizes and type as the lock you picked; the glance makes the monitor useful without becoming a dashboard. Lines are lock entry names, so <code>entries</code> works as <code>[lock] entries</code>.`,
+    `<span class="flaw">−</span> The event line is private: while sharing it follows the calendar's <code>[modes] sharing</code> ("Busy" by default, see Modes). Duplicates the dock on DP-2 when both show weather.`,
+    `<span class="cfg">Config: <code>look = "lock"</code>, <code>position = "left"</code>, <code>entries = ["clock", "date", "event", "weather"]</code></span>`]},
+  {id:"BC3", title:"BC1 that drifts (burn-in)", ghosts:true, notes:[
+    `<b>What:</b> BC1, moving a few pixels each minute along a slow loop around the centre. Drift is an option on every look (<code>drift = true</code>); drawn here on BC1 to show the path.`,
+    `<span class="plus">+</span> The one cheap guard against burn-in for a clock that stands on one monitor all day; invisible from minute to minute.`,
+    `<span class="flaw">−</span> The clock is never quite centred; in BC2 the left column wanders off the lock's 8.6 % line. Digits still change in place within a minute (fine).`,
+    `<span class="cfg">Config: <code>drift = true</code> (default on, inferred), <code>drift_range = 0.1</code> of the screen</span>`]},
+  {id:"BC4", title:"One huge thin clock, seconds as a line", notes:[
+    `<b>What:</b> the digits at 600 px Light (the lock's weight, onSurface at 88 %) filling the width, a 2 px seconds line under them (primary, fills in a minute), the date at headlineLarge 24 in capitals. Seconds can also be <code>"off"</code> or small digits after the minutes.`,
+    `<span class="plus">+</span> Readable from across the room; makes the empty monitor a deliberate piece of the desk, like a wall clock.`,
+    `<span class="flaw">−</span> Loud next to two working monitors; the seconds line moves all the time (distracting in the corner of your eye, redraws once a second). 600 px is off the type scale: a new Look role (<code>clockHuge</code>).`,
+    `<span class="cfg">Config: <code>look = "huge"</code>, <code>seconds = "line" | "digits" | "off"</code> (default off)</span>`]},
+];
+
+const root = document.getElementById("looks");
+for(const v of looks){
+  root.insertAdjacentHTML("beforeend", `<div class="var"><div class="vt"><span class="tag">${v.id}</span>${v.title}${v.rec?'<span class="rec">recommended</span>':''}</div>
+    <div class="notes">${v.notes.map(n=>`<div>${n}</div>`).join("")}</div>
+    ${screen(look(v.id), `DP-3 · right-of-main · 2560 × 1440 · ${v.id}`)}</div>`);
+}
+
+const layers = document.getElementById("layers");
+const win = windowEl(330, 300, 1500, 900, "kitty — ~/Projects");
+layers.insertAdjacentHTML("beforeend", `<div class="var"><div class="vt"><span class="tag">BH1</span>On the desktop (Bottom layer, as the weather and calendar widgets)<span class="rec">recommended</span></div>
+  <div class="notes">
+    <div><b>What:</b> above the wallpaper, under every window. On an empty workspace it is the whole screen (the Look screens above); open a window and the window covers it. With <code>hide = "busy"</code> (recommended default) it fades out while any window is on that monitor's workspace, so it is never cut in half as drawn here; <code>"covered"</code> only when a window overlaps it; <code>"never"</code> leaves it to the windows.</div>
+    <div><span class="plus">+</span> No input, no focus, nothing over your work; a fullscreen game or video covers it by itself. Matches the other desktop widgets (DesktopWidget, follow modes 120) and costs nothing while hidden.</div>
+    <div><span class="flaw">−</span> "At all times" only while DP-3's workspace is empty; once you park a window there the clock is gone until you move it. It does not move to another monitor (no <code>follow</code>: a clock that jumps monitors is not a fixed place to look).</div>
+  </div>
+  ${screen(look("BC2") + win + `<div class="callout" style="left:1880px;top:340px">BH1, <code>hide = "never"</code>: the window covers the clock. The default <code>"busy"</code> hides it here instead.</div>`, "DP-3 · BH1 · a window open")}</div>`);
+
+layers.insertAdjacentHTML("beforeend", `<div class="var"><div class="vt"><span class="tag">BH2</span>Over windows (Overlay layer), dimmed and click-through</div>
+  <div class="notes">
+    <div><b>What:</b> always drawn, also over windows: full strength on an empty workspace, <code>dim = 0.35</code> opacity while a window is under it; no input region (clicks and the pointer go to the window below). Hidden over a fullscreen window and on the game's monitor (Modes).</div>
+    <div><span class="plus">+</span> Literally "at all times": the time is on DP-3 whatever is open there.</div>
+    <div><span class="flaw">−</span> Text over text: a 176 px clock over a terminal or a browser is noise even at 35 % (drawn). Overlay surfaces sit above popups and notifications on that monitor; screenshots and recordings of DP-3 always contain it; one more layer to hide in each mode.</div>
+  </div>
+  ${screen(win + look("BC2", {opacity:.35}) + `<div class="callout" style="left:1880px;top:340px">BH2: the clock at 35 % over the window; clicks go through to it.</div>`, "DP-3 · BH2 · a window open")}</div>`);
+
+const modes = document.getElementById("modes");
+const mini = (inner, cap) => `<div><div class="mini">${screen(inner, "")}</div><div class="mcap">${cap}</div></div>`;
+modes.insertAdjacentHTML("beforeend", `
+<table class="modes">
+<tr><th>Mode</th><th>BH1 desktop</th><th>BH2 overlay</th><th>Why</th></tr>
+<tr><td>gaming (a game on screen)</td><td>shown; the game covers it when it is on DP-3</td><td>hidden on the game's monitor, kept on the others</td><td>an overlay over a game is never wanted; on another monitor it is a fine clock while playing</td></tr>
+<tr><td>sharing (DP-3 shared, or the whole desk)</td><td colspan="2">the clock and date stay; the event line follows the calendar's <code>[modes] sharing</code>: "busy" (default) shows "14:00 Busy", "hidden" drops the line, "shown" shows the title; the weather line stays (the weather widget is not private)</td><td>the clock is not private; event titles are (the calendar's rule, FakeServices.privateTexts holds them)</td></tr>
+<tr><td>locked</td><td colspan="2">hidden: the lock draws its own clock on every monitor</td><td>no two clocks; the lock's motion starts from a clean desktop</td></tr>
+<tr><td>fullscreen window on DP-3</td><td>covered by the window</td><td>hidden</td><td>a fullscreen video with a clock on top</td></tr>
+<tr><td>per mode, by hand</td><td colspan="2"><code>[clock] modes = { gaming = "hidden" }</code>, the same <code>"normal" | "hidden"</code> as <code>[weather] modes</code></td><td>one pattern for every widget</td></tr>
+</table>
+<div class="minis">
+  ${mini(look("BC2"), "<b>Normal:</b> next event with its title.")}
+  ${mini(look("BC2",{share:"busy"}), "<b>Sharing, calendar \"busy\" (default):</b> \"14:00 Busy · in 20 min\", grey bar; clock, date, weather unchanged.")}
+  ${mini(look("BC2",{share:"hidden"}), "<b>Sharing, calendar \"hidden\":</b> the event line is gone; the glance is the weather only.")}
+</div>`);
+
+const burn = document.getElementById("burn");
+burn.insertAdjacentHTML("beforeend", `
+<div class="notes" style="grid-template-columns:1fr 1fr">
+  <div><b>Burn-in (OLED, QD-OLED):</b> a static light clock on one spot for hours is the textbook burn-in pattern; an IPS panel only gets temporary retention. Guards, cheapest first: <b>drift</b> (BC3, on by default), the <b>Light weight</b> (thin strokes, already the lock's), <b>onSurface below full strength</b> (BC4 uses 88 %), and a <b>night dim</b> that halves it (an option, off: <code>dim_after = "23:00"</code>). Idle and DPMS still blank the monitor as now; the clock does not keep it awake. Which of your monitors is OLED is not known here (Open).</div>
+  <div><b>Not drawn:</b> the outlined and flat styles (the clock has no card, so only the bar differs), light schemes, a wallpaper-coloured scheme (the clock takes onSurface like the lock), a 1080p monitor (176 px still fits; BC4's 600 px scales to the width).</div>
+</div>
+<pre class="cfg"><i># [clock.widget]: the big clock (163); off unless enabled</i>
+[clock.widget]
+enable   = true
+monitor  = "right-of-main"     <i># a role, a model:/serial:/desc: spec or a port, as [weather.widget]</i>
+look     = "lock"              <i># "lock" (BC1, BC2) | "huge" (BC4)</i>
+position = "left"              <i># "left" (the lock's 8.6 % line) | "center"</i>
+entries  = ["clock", "date", "event", "weather"]   <i># lock entry names, in order</i>
+seconds  = "off"               <i># "off" | "line" | "digits"</i>
+drift    = true                <i># BC3, on any look</i>
+layer    = "desktop"           <i># "desktop" (BH1) | "overlay" (BH2)</i>
+hide     = "busy"              <i># desktop: "busy" | "covered" | "never"</i>
+dim      = 0.35                <i># overlay: opacity over a window</i>
+
+[clock]
+modes = { gaming = "normal", sharing = "normal" }   <i># per mode: "normal" | "hidden"</i></pre>`);
+</script>
+</body>
+</html>
