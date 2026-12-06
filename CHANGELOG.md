@@ -1,4 +1,12 @@
 # Changelog
+## 0.9.1 - 2026-12-06
+
+### Changes
+- demo: a step behind moves the rest of the story by its delay; only one step 5 s behind fails (151) (70a2318)
+- dock: the docked calendar's lists fade into the section's colour (needs calendar's base); gallery: DockAgendaM (the agenda at M over weather) (682a2cb)
+- nix, deps: calendar v0.4.1 (162 done) (c169235)
+- nix: the sources test (160) gives stand-in trees from the repo, no store copies during eval (nix flake check --no-build failed on a fresh store) (61908b6)
+
 ## 0.9.0 - 2026-12-05
 
 ### Breaking
