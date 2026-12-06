@@ -865,6 +865,14 @@
       "h": 7400,
       "page": "calendarredesign",
       "title": "Calendar redesign round 2 (161), app Day in the CA1 frame: AD1 the day and what it means (recommended), AD2 with neighbours, AD3 day across, AD4 rich blocks; 1440 and 896"
+    },
+    "CalendarAgendaRows.dc.html": {
+      "x": 15880,
+      "y": 0,
+      "w": 1520,
+      "h": 3300,
+      "page": "calendarredesign",
+      "title": "Calendar agenda rows (162), widget and dock at the owner's dock size: AR1 pills (v0.3.3), AR2 flat rows cleaned up (recommended), AR3 day blocks with the date as a number, AR4 two-line rows with the next one tinted; each with the fixed WA2 end"
     }
   },
   "createdOnFiles": {
@@ -1053,7 +1061,8 @@
     "CalendarRedesign2AppMonth.dc.html",
     "CalendarRedesign2AppYear.dc.html",
     "CalendarRedesign2AppAgenda.dc.html",
-    "CalendarRedesign2AppDay.dc.html"
+    "CalendarRedesign2AppDay.dc.html",
+    "CalendarAgendaRows.dc.html"
   ],
   "pages": [
     {

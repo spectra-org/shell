@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar agenda rows</title>
+<!-- Static HTML: open in any browser; the inline script draws every variant from one made-up week.
+     162: the row design of the widget's and the dock's agenda (AR1-AR4), at the owner's dock size
+     (the dock 553 wide, the calendar section 540 x 640, the weather under it), each ending in the
+     fixed WA2 end. Catppuccin Macchiato, sizes from Look.qml only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500;600&amp;display=block">
+<style>
+:root{
+  --low:#181926;      /* surfaceContainerLowest */
+  --win:#1e2030;      /* surfaceContainer: the dock (barLevel "normal") */
+  --pane:#24273a;     /* surface */
+  --hi:#363a4f;       /* surfaceContainerHigh */
+  --hi2:#494d64;      /* surfaceContainerHighest, outlineVariant */
+  --tx:#cad3f5;       /* onSurface */
+  --tx2:#a5adcb;      /* onSurfaceVariant */
+  --tx3:#6e738d;      /* outline */
+  --pri:#8aadf4; --onpri:#181926; --pric:#424f72;
+  --red:#ed8796; --peach:#f5a97f; --yellow:#eed49f; --green:#a6da95; --sky:#91d7e3; --mauve:#c6a0f6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1b1c29;color:var(--tx);font:400 13px/1.4 Rubik,sans-serif;padding:40px;width:1440px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;white-space:nowrap;display:inline-block;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;font-size:18px}
+h1{font:500 24px/1.3 Rubik;margin-bottom:8px}
+p.lead{color:var(--tx2);max-width:1300px;margin-bottom:6px}
+p.lead em{color:var(--tx);font-style:normal}
+code{font:400 12px monospace;background:var(--hi);border-radius:4px;padding:0 4px}
+.grid{display:grid;grid-template-columns:553px 553px;gap:40px 120px;margin-top:28px}
+.vt{font:500 18px Rubik;color:var(--yellow);margin-bottom:4px}
+.vt small{font:400 13px Rubik;color:var(--tx2);margin-left:8px}
+.note{color:var(--tx2);font-size:12px;margin-top:10px}
+.note li{margin:0 0 5px 16px}
+.note b{color:var(--tx);font-weight:500}
+.note .flaw{color:var(--red)}
+.note .plus{color:var(--green)}
+
+/* the dock: frame 6.5 px round a 540 px section */
+.dock{width:553px;background:var(--win);border-radius:22px;padding:0 6.5px 14px}
+.sec{position:relative;width:540px;height:640px;padding:0 18px}
+.hdr{height:62px;display:flex;align-items:center;justify-content:space-between}
+.hdr h4{font:500 17px Rubik}
+.sw{display:flex;align-items:center;gap:6px}
+.seg{display:flex;background:var(--hi);border-radius:16px;height:32px;padding:0 2px;align-items:center}
+.seg>span{width:32px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--tx2)}
+.seg>span.on{background:var(--pri);color:var(--onpri)}
+.list{position:relative;height:566px;overflow:hidden}
+.fade{position:absolute;left:-18px;right:-18px;bottom:0;height:48px;background:linear-gradient(rgba(30,32,48,0),var(--win));pointer-events:none}
+.thumb{position:absolute;right:-11px;top:0;width:3px;height:300px;border-radius:2px;background:var(--tx3);opacity:.6}
+.hair{height:1px;background:var(--hi2);margin:0 0 0}
+.wx{padding:16px 18px 0}
+.wxh{display:flex;justify-content:space-between;font:500 12px Rubik;letter-spacing:.08em;color:var(--tx2);margin-bottom:12px}
+.wxt{display:grid;grid-template-columns:180px 1fr 1fr;gap:8px}
+.tile{background:var(--hi);border-radius:14px;height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;color:var(--tx2)}
+.tile b{display:block;color:var(--tx);font-weight:500;font-size:13px}
+.big{grid-row:span 2;height:100px;display:block;padding:12px 14px;background:linear-gradient(135deg,#3a3f5a,#494d64)}
+.big .deg{font:300 36px Rubik;color:var(--tx)}
+
+/* shared row parts */
+.dh{display:flex;align-items:baseline;gap:8px;padding:10px 4px 6px}
+.dh .w{font:500 12.5px Rubik}
+.dh .w.today{color:var(--pri)}
+.dh .d{font-size:11.5px;color:var(--tx3)}
+.dh .r{margin-left:auto;font-size:11.5px;color:var(--tx3);display:flex;align-items:center;gap:2px}
+.mk{color:var(--tx3);font-size:16px}
+.soon{color:var(--pri);font-weight:500;font-size:12.5px;margin-left:auto}
+.ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.busyt{color:var(--tx2)}
+
+/* AR1: v0.3.3 pills */
+.p1{display:flex;align-items:center;gap:10px;height:36px;background:var(--hi);border-radius:12px;padding:0 12px;margin-bottom:6px}
+.p1 .dot{width:8px;height:8px;border-radius:4px;flex:none}
+.p1 .t{width:44px;color:var(--tx2);font-weight:500}
+.p1 .ad{margin-left:auto;color:var(--tx3);font-size:11.5px}
+.p1 .rt{display:flex;align-items:center;gap:6px;margin-left:auto}
+.fold{color:var(--tx3);font-size:11.5px;padding:2px 14px 6px;display:flex;align-items:center;gap:4px}
+
+/* AR2: flat rows, marks by the title */
+.r2{display:flex;align-items:center;height:34px;gap:10px;padding:0 4px}
+.r2 .t{width:44px;text-align:right;font-weight:500;flex:none}
+.r2 .t.ad{font-weight:400;color:var(--tx3);font-size:11.5px}
+.r2 .t.next{color:var(--pri)}
+.r2 .bar{width:3px;height:20px;border-radius:2px;flex:none}
+.r2 .tt{display:flex;align-items:center;gap:6px;min-width:0}
+.hatch{background:repeating-linear-gradient(-45deg,var(--tx3) 0 2px,transparent 2px 4px)!important}
+
+/* AR3: day blocks, the date as a number */
+.d3{display:flex;gap:14px;padding:9px 4px;border-bottom:1px solid var(--hi)}
+.d3 .num{width:40px;flex:none;text-align:center}
+.d3 .num b{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto;border-radius:17px;font:500 20px Rubik}
+.d3 .num b.today{background:var(--pri);color:var(--onpri)}
+.d3 .num small{display:block;font:500 10px Rubik;letter-spacing:.08em;color:var(--tx3);margin-top:1px}
+.d3 .evs{flex:1;min-width:0;padding-top:2px}
+.e3{display:flex;align-items:center;gap:8px;height:28px}
+.e3 .t{width:38px;color:var(--tx2);font-size:12px;flex:none}
+.e3 .bar{width:3px;height:16px;border-radius:2px;flex:none}
+.e3 .tt{display:flex;align-items:center;gap:6px;min-width:0}
+.e3.done{color:var(--tx3);font-size:12px;height:22px}
+
+/* AR4: two-line rows, the next one tinted */
+.r4{display:flex;gap:10px;padding:5px 8px;border-radius:12px;margin-bottom:2px;position:relative}
+.r4 .bar{width:3px;border-radius:2px;flex:none}
+.r4 .l1{display:flex;align-items:center;gap:6px;min-width:0}
+.r4 .l2{font-size:11.5px;color:var(--tx2)}
+.r4 .body{flex:1;min-width:0}
+.r4.next{background:rgba(198,160,246,.22)}
+.r4 .soon{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.ref{margin-top:40px;display:flex;gap:40px;align-items:flex-start}
+.ref img{width:543px;border-radius:12px;border:1px solid var(--hi);display:block}
+.ref .cap{font-size:12px;color:var(--tx3);margin:0 0 6px}
+</style></head>
+<body>
+<h1>Calendar: the agenda's rows (162)</h1>
+<p class="lead">The owner after v0.4.0 (2026-12-06): <em>"the calendar looks off after updating. it has a weird agenda design we didnt decide on and has the cut off as bad or even worse on bottom"</em>. 161 round 1's "shared fixes" brought flat rows without a pick; the docked agenda also ended in a hard cut (its fade went into the dock's transparent card colour; fixed on <code>agenda-end-fix</code>). Four row designs at the owner's dock size (553 wide, the calendar section 540 &times; 640, the weather under it), one made-up week, now Sun 6 Dec 11:25, each ending in the fixed WA2 end (48 px fade into the dock colour, 3 px thumb while there's more; "Nothing after &lt;day&gt;" at the very end).</p>
+<p class="lead">Data: today a past run (done) and lunch at 13:00 (attendees); tomorrow an all-day birthday, a <em>busy</em> placeholder from a shared calendar and a weekly choir; busy, dentist, an office party, a market and a concert, a weekly walk, then an all-day release, a reminder and another busy block on Fri 18.</p>
+<div class="grid" id="grid"></div>
+<div class="ref">
+  <div><p class="cap">AR1 as built in calendar v0.3.3 (gallery, DockAgendaM)</p><img src="assets/calendar-agenda-rows/v033.png" alt="v0.3.3 docked agenda"></div>
+  <div><p class="cap">Now (v0.4.0), with the fade fix (gallery, DockAgendaM)</p><img src="assets/calendar-agenda-rows/after.png" alt="v0.4.0 docked agenda, fade fixed"></div>
+</div>
+<script>
+const C={personal:'var(--mauve)',family:'var(--green)',work:'var(--peach)',films:'var(--yellow)',chores:'var(--sky)',busy:'var(--tx3)'};
+const CN={personal:'Personal',family:'Family',work:'Work',films:'Films',chores:'Chores',busy:'Shared'};
+const days=[
+ {w:'Today',d:'Sun 6',n:6,wd:'SUN',today:true,done:[{t:'09:00',title:'Morning run',cal:'family'}],ev:[{t:'13:00',e:'14:30',title:'Lunch with Sam',cal:'personal',mark:'group',next:'in 1 h 35'}]},
+ {w:'Tomorrow',d:'Mon 7',n:7,wd:'MON',ev:[{ad:1,title:"Mia's birthday",cal:'family',mark:'group'},{t:'18:00',e:'19:00',busy:1,title:'Busy',cal:'busy',mark:'share'},{t:'19:30',e:'21:00',title:'Choir practice',cal:'personal',rec:1}]},
+ {w:'Tuesday',d:'8 Dec',n:8,wd:'TUE',ev:[{t:'19:00',e:'20:00',busy:1,title:'Busy',cal:'busy',mark:'share'}]},
+ {w:'Thursday',d:'10 Dec',n:10,wd:'THU',ev:[{t:'18:30',e:'19:15',title:'Dentist',cal:'personal'}]},
+ {w:'Friday',d:'11 Dec',n:11,wd:'FRI',ev:[{t:'18:00',e:'23:00',title:'Office party',cal:'work',mark:'group'}]},
+ {w:'Saturday',d:'12 Dec',n:12,wd:'SAT',ev:[{t:'10:00',e:'12:00',title:'Farmers market',cal:'family'},{t:'20:00',e:'22:30',title:'Concert',cal:'personal',mark:'group'}]},
+ {w:'Sunday',d:'13 Dec',n:13,wd:'SUN',ev:[{t:'10:00',e:'12:00',title:'Walk with Kai',cal:'personal',rec:1,mark:'group'}]},
+ {w:'Friday',d:'18 Dec',n:18,wd:'FRI',ev:[{ad:1,title:'Film release',cal:'films'},{t:'10:00',e:'10:15',title:'Renew VPN',cal:'chores'},{t:'17:30',e:'19:00',busy:1,title:'Busy',cal:'busy',mark:'share'}]},
+];
+const ic=(n,c='mk')=>`<span class="ms ${c}">${n}</span>`;
+const marks=e=>(e.rec?ic('repeat'):'')+(e.mark?ic(e.mark):'');
+const title=e=>`<span class="ttl ${e.busy?'busyt':''}">${e.title}</span>`;
+const head=(dy,right='')=>`<div class="dh"><span class="w ${dy.today?'today':''}">${dy.w}</span><span class="d">${dy.d}</span>${right?`<span class="r">${right}</span>`:''}</div>`;
+const doneHead=dy=>dy.done?`${dy.done.length} done ${ic('expand_more','')}`:'';
+
+function ar1(){let h='';for(const dy of days){h+=head(dy);
+  if(dy.done)h+=`<div class="fold">${ic('expand_more','')} ${dy.done.length} earlier</div>`;
+  for(const e of dy.ev){h+=`<div class="p1"><span class="dot" style="background:${C[e.cal]}"></span>${e.ad?'':`<span class="t">${e.t}</span>`}${title(e)}${e.rec?ic('repeat'):''}<span class="rt">${e.ad?'<span class="ad" style="margin:0">all day</span>':''}${e.next?`<span class="soon">${e.next}</span>`:''}${e.mark?ic(e.mark):''}</span></div>`}}return h}
+
+function ar2(){let h='';for(const dy of days){h+=head(dy,doneHead(dy));
+  for(const e of dy.ev){h+=`<div class="r2"><span class="t ${e.ad?'ad':''} ${e.next?'next':''}">${e.ad?'all day':e.t}</span><span class="bar ${e.busy?'hatch':''}" style="background:${C[e.cal]}"></span><span class="tt">${title(e)}${marks(e)}</span>${e.next?`<span class="soon">${e.next}</span>`:''}</div>`}}return h}
+
+function ar3(){let h='';for(const dy of days){h+=`<div class="d3"><div class="num"><b class="${dy.today?'today':''}">${dy.n}</b><small>${dy.today?'TODAY':dy.w==='Tomorrow'?'TMRW':dy.wd}</small></div><div class="evs">`;
+  if(dy.done)h+=`<div class="e3 done">${ic('check','')} ${dy.done.length} done</div>`;
+  for(const e of dy.ev){h+=`<div class="e3"><span class="t">${e.ad?'all day':e.t}</span><span class="bar ${e.busy?'hatch':''}" style="background:${C[e.cal]}"></span><span class="tt">${title(e)}${marks(e)}</span>${e.next?`<span class="soon">${e.next}</span>`:''}</div>`}
+  h+='</div></div>'}return h}
+
+function ar4(){let h='';for(const dy of days){h+=head(dy,doneHead(dy));
+  for(const e of dy.ev){const when=e.ad?'all day':`${e.t} – ${e.e}`;h+=`<div class="r4 ${e.next?'next':''}"><span class="bar ${e.busy?'hatch':''}" style="background:${C[e.cal]}"></span><div class="body"><div class="l1">${title(e)}${marks(e)}</div><div class="l2">${when} · ${CN[e.cal]}</div></div>${e.next?`<span class="soon">${e.next}</span>`:''}</div>`}}return h}
+
+const V=[
+ {id:'AR1',name:'pills (v0.3.3, as built before 161)',f:ar1,thumb:250,notes:[
+  '<b>Rows:</b> a pill per event (surfaceContainerHigh, 12 px radius), a calendar dot, time, title; "all day", the share/group mark and "in 1 h 35" at the right end.',
+  '<b>Now / done:</b> no now line; today\'s past events fold into "⌄ 1 earlier" above the rest; the next one says "in 1 h 35".',
+  '<span class="plus">Each event an object you can see and click; the old look the owner had.</span>',
+  '<span class="flaw">Pills on pills (the weather tiles under it): busy; fewest rows per height; the far-right marks are far from the title.</span>']},
+ {id:'AR2',name:'flat rows, cleaned up (today\'s v0.4.0 rows fixed)',f:ar2,thumb:300,notes:[
+  '<b>Rows:</b> time column 44, 3 px colour bar, title with its marks (repeat, share, group) right after it; only "in 1 h 35" stays at the right edge. A busy placeholder has a hatched bar and a dim "Busy".',
+  '<b>Now / done:</b> "1 done ⌄" in today\'s heading; no lone now line: the next event\'s time is primary. Unfolded: the done rows at 50 %, the red now line between them and the next.',
+  '<span class="plus">Densest (most days in 640 px), closest to what is built, cheapest.</span>',
+  '<span class="flaw">Still a plain list; long titles push the marks to the right anyway.</span>']},
+ {id:'AR3',name:'day blocks, the date as a number',f:ar3,thumb:280,notes:[
+  '<b>Rows:</b> one block per day: the day of the month big on the left (today in a primary circle, "TMRW", weekday caps under it), its events beside it as one-line entries; hairlines between days.',
+  '<b>Now / done:</b> "✓ 1 done" as today\'s first line (a click unfolds); no now line: the primary circle is today, "in 1 h 35" marks the next.',
+  '<span class="plus">Days scan by the date column (like a phone\'s agenda); no heading rows, so as dense as AR2.</span>',
+  '<span class="flaw">"Tomorrow"/"Tuesday" shrink to caps; a long day makes a tall block; one more look apart from the window\'s agenda.</span>']},
+ {id:'AR4',name:'two-line rows, the next one tinted',f:ar4,thumb:240,notes:[
+  '<b>Rows:</b> title (and its marks) on the first line, "13:00 – 14:30 · Personal" under it, the colour bar across both; the same rows as the window\'s agenda (AA1).',
+  '<b>Now / done:</b> "1 done ⌄" in the heading; the next event is the tinted block (22 % of its colour, as the week view\'s blocks) with "in 1 h 35": that block is the now marker.',
+  '<span class="plus">End time and calendar visible; one row grammar for widget, dock and window.</span>',
+  '<span class="flaw">Two lines per event: about a third fewer events in 640 px.</span>']},
+];
+let out='';
+for(const v of V){out+=`<div><div class="vt">${v.id}<small>${v.name}</small></div>
+ <div class="dock"><div class="sec"><div class="hdr"><h4>Sun 6 December</h4><div class="sw"><div class="seg"><span class="on">${ic('view_agenda','')}</span><span>${ic('view_week','')}</span><span>${ic('calendar_month','')}</span></div><span style="color:var(--tx2)">${ic('more_vert','')}</span></div></div>
+ <div class="list">${v.f()}<div class="fade"></div><div class="thumb" style="height:${v.thumb}px"></div></div></div>
+ <div class="hair"></div>
+ <div class="wx"><div class="wxh"><span>${ic('location_on','')} HOMETOWN</span><span>11:25</span></div><div class="wxt"><div class="tile big"><div class="deg">2°</div><div style="color:var(--tx)">Rain · feels -1°</div></div><div class="tile">${ic('thermostat','')}<div><b>H 4° L 0°</b>today</div></div><div class="tile">${ic('air','')}<div><b>9 km/h</b>wind</div></div><div class="tile">${ic('humidity_percentage','')}<div><b>91%</b>humidity</div></div><div class="tile">${ic('wb_twilight','')}<div><b>16:09</b>sunset</div></div></div></div>
+ </div><ul class="note">${v.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
+document.getElementById('grid').innerHTML=out;
+</script>
+</body></html>
