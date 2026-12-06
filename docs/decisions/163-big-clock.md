@@ -1,5 +1,5 @@
 # 163 Big clock: the lock's clock on an unoccupied monitor
-Status: accepted (you, 2026-12-06: "BC3 is fun and i want it BH1, and we already have a move widget to other monitor if window occupies it functionality, just didnt use it much after building it"); built on `big-clock`, live test pending · Source: you (2026-12-06: "work on another widget kind of thing, i want to have the lock screen like big clock on an unoccupied monitor at al times"; the pick above) + inferred (the variants, the config, the defaults below)
+Status: done (shell v0.10.0; tested live by you 2026-12-06: "yes that works fine i like it"; picked 2026-12-06: "BC3 is fun and i want it BH1, and we already have a move widget to other monitor if window occupies it functionality, just didnt use it much after building it"); built on `big-clock`, live test pending · Source: you (2026-12-06: "work on another widget kind of thing, i want to have the lock screen like big clock on an unoccupied monitor at al times"; the pick above) + inferred (the variants, the config, the defaults below)
 
 **Decision:** a desktop widget that draws the lock's clock and date on one configured monitor, under windows, drifting against burn-in, and moving to a free monitor while its own is busy. Mockup `docs/designs/mockups/BigClock.dc.html` (DP-3 at real scale).
 
