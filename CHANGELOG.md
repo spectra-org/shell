@@ -1,4 +1,9 @@
 # Changelog
+## 0.10.0 - 2026-12-06
+
+### Changes
+- clock: the big clock, the lock's clock as a desktop widget (163) (c9a6120)
+
 ## 0.9.1 - 2026-12-06
 
 ### Changes

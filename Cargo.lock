@@ -1535,7 +1535,7 @@ dependencies = [
 
 [[package]]
 name = "spectra"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "async-signal",
@@ -1593,7 +1593,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-audio"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1604,7 +1604,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-bar"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "rustix",
@@ -1617,7 +1617,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-brightness"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1633,7 +1633,7 @@ source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310ab
 
 [[package]]
 name = "spectra-calendar-client"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "serde_json",
@@ -1659,7 +1659,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-capture"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "percent-encoding",
@@ -1674,7 +1674,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-clock"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1685,7 +1685,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-core"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1715,7 +1715,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-gaming"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "regex",
@@ -1728,7 +1728,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-home-client"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "serde_json",
@@ -1753,7 +1753,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-hyprland"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "serde",
@@ -1764,7 +1764,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-idle"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1775,7 +1775,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-launcher"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1793,7 +1793,7 @@ source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310ab
 
 [[package]]
 name = "spectra-lock"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1811,7 +1811,7 @@ source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310ab
 
 [[package]]
 name = "spectra-media"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1822,7 +1822,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-monitors"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1833,7 +1833,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-music-client"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "serde_json",
@@ -1859,7 +1859,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-notifications"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "png",
@@ -1873,7 +1873,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-osd"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-rules"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1943,7 +1943,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-share-picker"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "rustix",
@@ -1957,7 +1957,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-sharing"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "serde",
@@ -1967,7 +1967,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-stats"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1978,7 +1978,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-theme"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "image",
@@ -2016,7 +2016,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-vault-client"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "serde",
@@ -2043,7 +2043,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-wallpaper"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "fastrand",
@@ -2058,7 +2058,7 @@ dependencies = [
 
 [[package]]
 name = "spectra-weather"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "percent-encoding",
