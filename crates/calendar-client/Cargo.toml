@@ -10,7 +10,7 @@ license.workspace = true
 anyhow = "1.0.104"
 serde_json = "1.0.154"
 spectra-servicekit = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0", default-features = false }
-spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.4.0" }
+spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.4.1" }
 spectra-core = { path = "../core" }
 
 [dev-dependencies]

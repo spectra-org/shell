@@ -27,7 +27,7 @@ spectra-audio = { path = "../audio" }
 spectra-bar = { path = "../bar" }
 spectra-brightness = { path = "../brightness" }
 spectra-calendar-client = { path = "../calendar-client" }
-spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.4.0" }
+spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.4.1" }
 spectra-music-client = { path = "../music-client" }
 spectra-music-core = { git = "https://github.com/spectra-org/music", tag = "v0.4.3" }
 spectra-home-client = { path = "../home-client" }
