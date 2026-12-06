@@ -1,5 +1,5 @@
 # 162 Calendar: the agenda's rows (widget and dock)
-Status: accepted (you, 2026-12-06: "AR1"): AR1, built on the calendar's `agenda-end-fix` · Source: you (2026-12-06: "the calendar looks off after updating. it has a weird agenda design we didnt decide on and has the cut off as bad or even worse on bottom") + inferred (the variants, the recommendation)
+Status: done (you, 2026-12-06: "AR1"): AR1; calendar v0.4.1, shell v0.9.1 · Source: you (2026-12-06: "the calendar looks off after updating. it has a weird agenda design we didnt decide on and has the cut off as bad or even worse on bottom") + inferred (the variants, the recommendation)
 
 Follows 161: its round 1 "shared fixes" replaced the pills with flat rows (time column, 3 px bar, title, marks at the far right, a red now line) without a pick. Mockup `docs/designs/mockups/CalendarAgendaRows.dc.html`, at your dock size (553 wide, the calendar section 540 × 640, the weather under it), one made-up week, each variant ending in WA2's end.
 
