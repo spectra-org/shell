@@ -400,6 +400,8 @@ Item {
                             maxWidth: section.width
                             wantHeight: section.filling ? root.fillHeight : (section.modelData.height ?? 0)
                             color: "transparent"
+                            // The lists fade into what is under the section.
+                            base: root.cards ? Look.surfaceColor("high") : Look.surfaceColor(Look.barLevel)
                             floating: false
                             shareChip: false
                             bordered: false
