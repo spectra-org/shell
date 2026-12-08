@@ -26,6 +26,7 @@ t: let
         }).programs.spectra.hyprland;
 in
     assert lib.assertMsg (lib.hasInfix ''hl.bind("SUPER + N", hl.dsp.global("spectra:history"), { description = "spectra:history" })'' exLua) "lua: history bind: ${exLua}";
+    assert lib.assertMsg (lib.hasInfix ''hl.bind("SUPER + ALT + W", hl.dsp.global("spectra:dock"), { description = "spectra:dock" })'' exLua) "lua: dock bind: ${exLua}";
     assert lib.assertMsg (lib.hasInfix ''hl.bind("SUPER + SHIFT + P", hl.dsp.global("spectra:passwords_fill"), { description = "spectra:passwords_fill", release = true })'' fillLua) "lua: passwords_fill binds on release: ${fillLua}";
     assert lib.assertMsg (lib.hasInfix ''hl.bind("XF86MonBrightnessUp", hl.dsp.global("spectra:brightness_up"), { description = "spectra:brightness_up", locked = true })'' exLua) "lua: locked bind";
     assert lib.assertMsg (lib.hasInfix ''hl.bind("XF86KbdBrightnessUp", hl.dsp.global("spectra:kbd_brightness_up"), { description = "spectra:kbd_brightness_up", locked = true })'' exLua) "lua: keyboard backlight bind";

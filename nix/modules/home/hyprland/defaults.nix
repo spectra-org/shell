@@ -21,6 +21,8 @@
             "SUPER + SPACE" = global "spectra:launcher";
             "SUPER + N" = global "spectra:history";
             "SUPER + W" = global "spectra:wallpaper";
+            # SUPER + W (167's pick) is the wallpaper picker here.
+            "SUPER + ALT + W" = global "spectra:dock";
             "SUPER + BACKSPACE" = global "spectra:lock";
             "SUPER + SHIFT + S" = global "spectra:screenshot";
             "CTRL + SUPER + R" = {exec = "spectra record";};
