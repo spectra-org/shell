@@ -95,6 +95,11 @@ let
     when = o.opt { type = d.SpecialWhen; description = "When special workspaces show at all: only while one is open on the\nbar's monitor (like Caelestia), or always."; rust = "open"; };
     windows = o.opt { type = t.bool; description = "The open special workspace also shows its windows' symbols."; rust = false; };
   }; };
+  d.BarStatus = t.submodule { options = {
+    discover = o.opt { type = t.bool; description = "The Bluetooth popout searches for new devices while it is open."; rust = true; };
+    icons = o.opt { type = (t.listOf t.str); description = "The pill's glyphs, in order: `wifi`, `bluetooth`, `battery`. A glyph\nwithout its hardware takes no space; Bluetooth also goes while off."; rust = [ "wifi" "bluetooth" "battery" ]; };
+    portal_url = o.opt { type = t.str; description = "Opened by the Wi-Fi popout's \"Open the sign-in page\" on a captive\nportal (a plain http page the portal can intercept)."; rust = "http://neverssl.com"; };
+  }; };
   d.BarTray = t.submodule { options = {
     groups = o.opt { type = (t.listOf d.TrayGroup); description = "Tray groups, in order; items in no group follow as one more group."; rust = [ ]; };
     look = o.opt { type = d.TrayLook; description = "How tray groups are drawn: own pill each, or one pill with dividers."; rust = "pills"; };
@@ -166,7 +171,7 @@ let
   }; };
   d.Config13 = t.submodule { options = {
     enable = o.opt { type = t.bool; description = "Off: no OSD."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What it shows, in order: `\"volume\"`, `\"mic\"`, `\"brightness\"`."; rust = [ "volume" "brightness" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What it shows, in order: `\"volume\"`, `\"mic\"`, `\"brightness\"`, `\"keyboard\"`\n(the keyboard backlight; only where there is one)."; rust = [ "volume" "brightness" "keyboard" ]; };
     hide_delay_ms = o.opt { type = (t.ints.between 200 30000); description = "Milliseconds it stays up after the last change (and while the pointer\nis on it), 200-30000."; rust = 2000; };
     hover = o.opt { type = t.bool; description = "A 1 px strip on every monitor's free right edge shows the OSD on hover."; rust = true; };
     look = o.opt { type = d.OsdLook; description = "How the OSD draws its values: rings on one drawer joined to the\nscreen edge (default), rings on their own discs, rings on one card,\nbare rings, sliders on a card."; rust = "drawer"; };
@@ -300,10 +305,11 @@ let
     clock = o.opt { type = d.BarClock; description = "`[bar.clock]`: the clock entry."; rust = { format = "hh\nmm"; }; };
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`; unknown ones\nare left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
     privacy = o.opt { type = d.BarPrivacy; description = "`[bar.privacy]`: the privacy entry (share, microphone, camera)."; rust = { show = "used"; }; };
+    status = o.opt { type = d.BarStatus; description = "`[bar.status]`: the status pill and the Wi-Fi and Bluetooth popouts."; rust = { discover = true; icons = [ "wifi" "bluetooth" "battery" ]; portal_url = "http://neverssl.com"; }; };
     tray = o.opt { type = d.BarTray; description = "`[bar.tray]`: the system tray, its groups and icon tint."; rust = { groups = [ ]; look = "pills"; menu_icons = "glyphs"; move_menu = false; recolour = true; rest_collapsed = false; spread_by = "hue"; submenu = "title"; tint = "spread"; tint_strength = 0.6; }; };
     workspaces = o.opt { type = d.BarWorkspaces; description = "`[bar.workspaces]`: the workspace indicator."; rust = { look = "dots"; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; }; };
   }; };
@@ -497,6 +503,7 @@ let
     match = o.req { type = t.str; description = "The monitor: a role (`main`, `comms`, `media`), a port name (`DP-3`) or\n`desc:<description prefix>`."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; };
     privacy = o.opt { type = d.BarPrivacy; description = "This monitor's privacy entry (replaces `[bar.privacy]` whole)."; };
+    status = o.opt { type = d.BarStatus; description = "This monitor's status pill (replaces `[bar.status]` whole)."; };
     tray = o.opt { type = d.BarTray; description = "This monitor's tray (replaces `[bar.tray]` whole)."; };
     workspaces = o.opt { type = d.BarWorkspaces; description = "This monitor's workspace indicator (replaces `[bar.workspaces]` whole)."; };
   }; };

@@ -17,7 +17,7 @@ use spectra_core::model::{Monitor, OsdInfo, Roles};
 pub use spectra_core::model::{OsdLook, OsdOrientation};
 use spectra_core::rt::sync::broadcast::error::RecvError;
 
-const ENTRIES: [&str; 3] = ["volume", "mic", "brightness"];
+const ENTRIES: [&str; 4] = ["volume", "mic", "brightness", "keyboard"];
 
 /// `[osd]`: the on-screen display for volume, mic and brightness.
 #[derive(Deserialize, Debug, Clone, schemars::JsonSchema)]
@@ -25,7 +25,8 @@ const ENTRIES: [&str; 3] = ["volume", "mic", "brightness"];
 pub struct Config {
     /// Off: no OSD.
     pub enable: bool,
-    /// What it shows, in order: `"volume"`, `"mic"`, `"brightness"`.
+    /// What it shows, in order: `"volume"`, `"mic"`, `"brightness"`, `"keyboard"`
+    /// (the keyboard backlight; only where there is one).
     pub entries: Vec<String>,
     /// Milliseconds it stays up after the last change (and while the pointer
     /// is on it), 200-30000.

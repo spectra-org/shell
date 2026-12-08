@@ -17,7 +17,7 @@ Singleton {
     // Equal to OsdInfo::default(), used without a daemon.
     readonly property var defaultInfo: ({
             enable: true,
-            entries: ["volume", "brightness"],
+            entries: ["volume", "brightness", "keyboard"],
             hide_delay_ms: 2000,
             monitor: "focused",
             monitors: [],
@@ -29,6 +29,26 @@ Singleton {
     readonly property var info: Daemon.state?.osd ?? defaultInfo
     // Monitor name -> 0-100, controllable monitors only. {} without a daemon.
     readonly property var brightness: Daemon.state?.brightness ?? ({})
+    // The keyboard backlight {level, max}; max 0 without one.
+    readonly property var kbd: Daemon.state?.kbd_backlight ?? ({
+            level: 0,
+            max: 0
+        })
+    // The monitor whose brightness changed last ("" none yet): the OSD shows
+    // its value and, with more than one, its name (166 BO1).
+    property string brightnessTarget: ""
+    readonly property bool brightnessNamed: Object.keys(brightness).length > 1
+
+    // A screen's name for the OSD: "Built-in" for a laptop panel, else
+    // the monitor's model (its EDID), else its port.
+    function screenLabel(name: string): string {
+        if (/^(eDP|LVDS|DSI)/.test(name))
+            return "Built-in";
+        for (const m of Hyprland.monitors.values)
+            if (m.name === name)
+                return m.lastIpcObject?.model || name;
+        return name;
+    }
 
     property bool shown: false
     // Monitor name -> true while the pointer is on that screen's visible
@@ -214,6 +234,30 @@ Singleton {
         });
     }
 
+    // The keyboard backlight to a level.
+    function setKbd(level) {
+        Daemon.send({
+            type: "kbd_brightness",
+            value: Math.max(0, Math.min(100, Math.round(level)))
+        });
+    }
+
+    // A brightness key: the daemon's `[brightness] keys` picks the screens.
+    function brightnessKey(step) {
+        Daemon.send({
+            type: "brightness_key",
+            focused: Hyprland.focusedMonitor?.name ?? null,
+            step: step
+        });
+    }
+
+    function stepKbd(step) {
+        Daemon.send({
+            type: "kbd_brightness",
+            step: step
+        });
+    }
+
     // --- Change detection -------------------------------------------------
     //
     // No pop-up at start, on a daemon (re)connect or a default-node switch: a
@@ -233,6 +277,7 @@ Singleton {
     property var lastBrightness: ({})
     // Monitor name -> time until which its brightness changes are ignored.
     property var brightnessQuietUntil: ({})
+    property var lastKbd: null
 
     function quietNow(until) {
         return Date.now() < Math.max(until, quietUntil);
@@ -268,8 +313,11 @@ Singleton {
         for (const name of Object.keys(cur)) {
             if (lastBrightness[name] === undefined) {
                 quiet[name] = now + quietMs;
-            } else if (lastBrightness[name] !== cur[name] && !quietNow(quiet[name] ?? 0) && targets(name)) {
+            } else if (lastBrightness[name] !== cur[name] && !quietNow(quiet[name] ?? 0)) {
+                // Any screen's change shows (on the focused one, named), so
+                // keys = "panel" or "all" still show what changed.
                 bright = true;
+                brightnessTarget = name;
             }
         }
         for (const name of Object.keys(quiet)) {
@@ -278,6 +326,9 @@ Singleton {
         }
         brightnessQuietUntil = quiet;
         lastBrightness = Object.assign({}, cur);
+        const k = kbd.max > 0 ? kbd.level : null;
+        const kbdChanged = lastKbd !== null && k !== null && k !== lastKbd && !quietNow(0);
+        lastKbd = k;
 
         if (sink[1] && has("volume"))
             show("volume");
@@ -285,6 +336,8 @@ Singleton {
             show("mic");
         else if (bright && has("brightness"))
             show("brightness");
+        else if (kbdChanged && has("keyboard"))
+            show("keyboard");
     }
 
     function queueCheck() {
@@ -321,6 +374,7 @@ Singleton {
     }
 
     onBrightnessChanged: queueCheck()
+    onKbdChanged: queueCheck()
 
     Connections {
         target: Daemon
@@ -371,19 +425,8 @@ Singleton {
         }
     }
 
-    // Brightness keys: the focused monitor only. Need the daemon.
-    GlobalShortcut {
-        appid: "spectra"
-        name: "brightness_up"
-        description: "Raise the focused monitor's brightness"
-        onPressed: root.stepBrightness(Hyprland.focusedMonitor?.name, 1)
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "brightness_down"
-        description: "Lower the focused monitor's brightness"
-        onPressed: root.stepBrightness(Hyprland.focusedMonitor?.name, -1)
+    LightKeys {
+        osd: root
     }
 
     // Volume keys: the default output by the focused monitor's

@@ -5,6 +5,7 @@ import "../../modules/launcher"
 import "../../modules/dock"
 import "../../modules/sharing"
 import "battery"
+import "radios"
 import "home"
 import "privacy"
 import "sharing"
@@ -93,7 +94,7 @@ PanelWindow {
         controller: popouts
         barWindow: bar
         atRight: bar.atRight
-        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "battery" ? batteryCard : null
+        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "battery" ? batteryCard : popouts.kind === "wifi" ? wifiCard : popouts.kind === "bluetooth" ? bluetoothCard : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -134,6 +135,22 @@ PanelWindow {
         id: privacyCard
         PrivacyCard {
             share: popouts.data?.share ?? false
+            popouts: popouts
+        }
+    }
+
+    // The status pill's Wi-Fi and Bluetooth popouts (also the lone entries').
+    Component {
+        id: wifiCard
+        WifiCard {
+            cfg: bar.cfg.status ?? null
+            popouts: popouts
+        }
+    }
+    Component {
+        id: bluetoothCard
+        BluetoothCard {
+            cfg: bar.cfg.status ?? null
             popouts: popouts
         }
     }

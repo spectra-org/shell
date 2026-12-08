@@ -158,6 +158,31 @@ pub struct BarPrivacy {
     pub show: PrivacyShow,
 }
 
+/// The bar's `status` pill (166 NW3) and the Wi-Fi and Bluetooth popouts
+/// (also the lone `wifi` and `bluetooth` entries').
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarStatus {
+    /// The pill's glyphs, in order: `wifi`, `bluetooth`, `battery`. A glyph
+    /// without its hardware takes no space; Bluetooth also goes while off.
+    pub icons: Vec<String>,
+    /// Opened by the Wi-Fi popout's "Open the sign-in page" on a captive
+    /// portal (a plain http page the portal can intercept).
+    pub portal_url: String,
+    /// The Bluetooth popout searches for new devices while it is open.
+    pub discover: bool,
+}
+
+impl Default for BarStatus {
+    fn default() -> Self {
+        Self {
+            icons: ["wifi", "bluetooth", "battery"].map(String::from).to_vec(),
+            portal_url: "http://neverssl.com".into(),
+            discover: true,
+        }
+    }
+}
+
 /// One bar's resolved configuration.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -171,6 +196,7 @@ pub struct Bar {
     pub clock: BarClock,
     pub audio: BarAudio,
     pub privacy: BarPrivacy,
+    pub status: BarStatus,
 }
 
 impl Default for Bar {
@@ -187,6 +213,7 @@ impl Default for Bar {
             clock: BarClock::default(),
             audio: BarAudio::default(),
             privacy: BarPrivacy::default(),
+            status: BarStatus::default(),
         }
     }
 }

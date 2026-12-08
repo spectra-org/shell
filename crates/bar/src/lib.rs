@@ -13,8 +13,8 @@ use anyhow::{anyhow, bail};
 use serde::Deserialize;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{
-    Bar, BarAudio, BarClock, BarCorners, BarInfo, BarPosition, BarPrivacy, BarTray, BarWorkspaces,
-    Monitor, Roles,
+    Bar, BarAudio, BarClock, BarCorners, BarInfo, BarPosition, BarPrivacy, BarStatus, BarTray,
+    BarWorkspaces, Monitor, Roles,
 };
 use spectra_core::rt::sync::broadcast::error::RecvError;
 
@@ -27,8 +27,8 @@ pub struct Config {
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`; unknown ones
-    /// are left out.
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `status` (Wi-Fi, Bluetooth and battery in one
+    /// pill), `wifi`, `bluetooth`; unknown ones are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
     pub workspaces: BarWorkspaces,
@@ -40,6 +40,8 @@ pub struct Config {
     pub audio: BarAudio,
     /// `[bar.privacy]`: the privacy entry (share, microphone, camera).
     pub privacy: BarPrivacy,
+    /// `[bar.status]`: the status pill and the Wi-Fi and Bluetooth popouts.
+    pub status: BarStatus,
     /// `[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies.
     pub monitors: Vec<Override>,
 }
@@ -57,6 +59,7 @@ impl Default for Config {
             clock: b.clock,
             audio: b.audio,
             privacy: b.privacy,
+            status: b.status,
             monitors: Vec::new(),
         }
     }
@@ -85,6 +88,8 @@ pub struct Override {
     pub audio: Option<BarAudio>,
     /// This monitor's privacy entry (replaces `[bar.privacy]` whole).
     pub privacy: Option<BarPrivacy>,
+    /// This monitor's status pill (replaces `[bar.status]` whole).
+    pub status: Option<BarStatus>,
 }
 
 impl Override {
@@ -103,11 +108,17 @@ impl Override {
             clock: self.clock.clone().unwrap_or_else(|| base.clock.clone()),
             audio: self.audio.clone().unwrap_or_else(|| base.audio.clone()),
             privacy: self.privacy.clone().unwrap_or_else(|| base.privacy.clone()),
+            status: self.status.clone().unwrap_or_else(|| base.status.clone()),
         }
     }
 }
 
 fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
+    for i in &bar.status.icons {
+        if !["wifi", "bluetooth", "battery"].contains(&i.as_str()) {
+            bail!("status.icons: {i:?} is not wifi, bluetooth or battery");
+        }
+    }
     let w = &bar.workspaces;
     if !(1..=30).contains(&w.shown) {
         bail!("workspaces.shown must be 1-30, got {}", w.shown);
@@ -199,7 +210,7 @@ fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
 fn known_entry(e: &str, groups: &HashSet<&str>) -> bool {
     match e {
         "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
-        | "sharing" | "privacy" | "battery" => true,
+        | "sharing" | "privacy" | "battery" | "status" | "wifi" | "bluetooth" => true,
         other => other
             .strip_prefix("tray:")
             .is_some_and(|n| groups.contains(n)),
@@ -237,6 +248,7 @@ impl Config {
             clock: self.clock.clone(),
             audio: self.audio.clone(),
             privacy: self.privacy.clone(),
+            status: self.status.clone(),
         }
     }
 
@@ -412,6 +424,19 @@ mod tests {
             .validate()
             .unwrap();
         assert!(!cfg("").entries.contains(&"weather".to_string()));
+    }
+
+    #[test]
+    fn status_entries_and_icons() {
+        let mut c = cfg(
+            "entries = [\"status\", \"wifi\", \"bluetooth\"]\nstatus = { icons = [\"battery\", \"wifi\"] }",
+        );
+        c.validate().unwrap();
+        assert!(c.drop_unknown_entries().is_empty());
+        assert_eq!(c.base().status.icons, ["battery", "wifi"]);
+        assert_eq!(cfg("").status.icons, ["wifi", "bluetooth", "battery"]);
+        assert!(!cfg("").entries.contains(&"status".to_string()));
+        assert!(cfg("status = { icons = [\"vpn\"] }").validate().is_err());
     }
 
     #[test]

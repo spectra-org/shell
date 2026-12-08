@@ -9678,8 +9678,8 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `; unknown ones
-are left out\.
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `, ` status ` (Wi-Fi, Bluetooth and battery in one
+pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
 
@@ -10238,6 +10238,92 @@ null or one of “used”, “always”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "used" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status
+
+
+
+This monitor’s status pill (replaces ` [bar.status] ` whole)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status\.discover
+
+
+
+The Bluetooth popout searches for new devices while it is open\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status\.icons
+
+
+
+The pill’s glyphs, in order: ` wifi `, ` bluetooth `, ` battery `\. A glyph
+without its hardware takes no space; Bluetooth also goes while off\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "wifi" "bluetooth" "battery" ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status\.portal_url
+
+
+
+Opened by the Wi-Fi popout’s “Open the sign-in page” on a captive
+portal (a plain http page the portal can intercept)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "http://neverssl.com" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -10881,6 +10967,92 @@ null or one of “used”, “always”
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.status
+
+
+
+` [bar.status] `: the status pill and the Wi-Fi and Bluetooth popouts\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { discover = true; icons = [ "wifi" "bluetooth" "battery" ]; portal_url = "http://neverssl.com"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.status\.discover
+
+
+
+The Bluetooth popout searches for new devices while it is open\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.status\.icons
+
+
+
+The pill’s glyphs, in order: ` wifi `, ` bluetooth `, ` battery `\. A glyph
+without its hardware takes no space; Bluetooth also goes while off\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "wifi" "bluetooth" "battery" ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.status\.portal_url
+
+
+
+Opened by the Wi-Fi popout’s “Open the sign-in page” on a captive
+portal (a plain http page the portal can intercept)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "http://neverssl.com" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.tray
 
 
@@ -11108,8 +11280,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.rest_collapsed
 
-
-
 The items in no group are folded behind a chevron\.
 
 
@@ -11278,6 +11448,8 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.shown
+
+
 
 At least this many workspace slots show (more while a higher one is
 active or used), 1-30\.
@@ -13280,8 +13452,6 @@ null or one of “hover”, “click”
 
 ## programs\.spectra\.shell\.settings\.home\.dashboards
 
-
-
 ` [dashboards] `: HA’s Lovelace dashboards in the
 overview window’s sidebar\. Listed: the ones HA shows in its sidebar,
 minus ` hide `, plus HA-hidden ones named in ` show ` (url path or title,
@@ -13433,6 +13603,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.pin
+
+
 
 Entity ids added to the room, also from outside the area\.
 
@@ -15396,8 +15568,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.lock\.input
 
-
-
 Where the password field goes: ` main ` (default), ` focused `, ` all `, or a
 monitor spec (role, port, ` desc: `)\.
 
@@ -15564,6 +15734,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.lock\.monitors\.\*\.match
+
+
 
 The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 ` desc:<description prefix> `\.
@@ -17539,8 +17711,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.library_switch
 
-
-
 How a spoken section with two or more libraries picks one: a menu on
 its ` header ` (default) or a ` switch `\.
 
@@ -17711,6 +17881,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.look\.style
+
+
 
 ` filled ` | ` outlined ` | ` flat `\.
 
@@ -18680,7 +18852,8 @@ null or boolean
 
 
 
-What it shows, in order: ` "volume" `, ` "mic" `, ` "brightness" `\.
+What it shows, in order: ` "volume" `, ` "mic" `, ` "brightness" `, ` "keyboard" `
+(the keyboard backlight; only where there is one)\.
 
 
 
@@ -18690,7 +18863,7 @@ null or (list of string)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` [ "volume" "brightness" ] `)
+` null ` (unset: Spectra’s default, ` [ "volume" "brightness" "keyboard" ] `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -19685,8 +19858,6 @@ null or one of “all”, “shared”, “comms” or list of string
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator\.workspace_mark
 
-
-
 How a shared workspace is marked in its monitor’s bar\.
 
 
@@ -19859,6 +20030,8 @@ null or (unsigned integer, meaning >=0)
 
 
 ## programs\.spectra\.shell\.settings\.shell
+
+
 
 ` [shell] `: how the shell’s Quickshell process renders\.
 
@@ -22035,8 +22208,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.file
 
-
-
 The file name inside ` $XDG_STATE_HOME/spectra/theming/ ` (one
 directory deep at most)\. Default: the built-in one\.
 
@@ -22210,6 +22381,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.theming\.settings\.web\.accent
+
+
 
 The accent the styles use (a Catppuccin colour name: ` blue ` is
 Spectra’s base0D, ` mauve ` base0E, …)\.
