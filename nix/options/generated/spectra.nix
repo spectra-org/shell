@@ -678,6 +678,7 @@ let
   d.ShellConfig = t.submodule { options = {
     renderer = o.opt { type = d.Renderer; description = "The graphics API the shell draws with. Applies when the shell\nstarts. Under Vulkan check the lock screen, the screenshot area\npicker and the share picker's previews.\n\n- `gl`: OpenGL.\n- `vulkan`: Vulkan: about a quarter less memory, one thread per window instead of seven (measured on AMD; untested on NVIDIA)."; rust = "gl"; };
   }; };
+  d.SingleMonitor = t.enum [ "show" "hide" ];
   d.Size = t.enum [ "s" "m" "l" ];
   d.Size2 = t.enum [ "s" "m" "l" ];
   d.Source = t.enum [ "scheme" "wallpaper" ];
@@ -753,6 +754,7 @@ let
     position = o.opt { type = d.Position; description = "Widget corner on a monitor (media, weather)."; rust = "bottom-right"; };
     show_idle = o.opt { type = t.bool; description = "Also shown while no player exists (otherwise hidden)."; rust = false; };
     shuffle = o.opt { type = t.bool; description = "A shuffle button for Spectra's own player (off by default)."; rust = false; };
+    single_monitor = o.opt { type = d.SingleMonitor; description = "While only one monitor is connected (a laptop alone): `show` (default)\nor `hide` (a crowded small screen); back with a second monitor."; rust = "show"; };
     size = o.opt { type = (t.ints.between 160 1200); description = "Card width in px, 160-1200."; rust = 360; };
     spoken_bar = o.opt { type = d.SpokenBar; description = "The seek bar for a book with chapters.\n\n- `chapter`: Over the current chapter (its elapsed and left), a thin book line beside it (default).\n- `book`: Over the whole book with a tick per chapter.\n- `plain`: Over the whole book, no ticks.\n- `auto`: `book` up to 20 chapters, else `chapter`.\n- `marked`: Over the whole book, the current chapter's span marked."; rust = "chapter"; };
     switcher = o.opt { type = d.Switcher; description = "The player switcher.\n\n- `header`: The player as the section header, a menu of players.\n- `tabs`: Slim tabs, the shown one labelled.\n- `bubbles`: Overlapping app bubbles on the cover (default).\n- `chips`: A chip per player on top.\n- `dots`: A dot per player under the card, arrows and the wheel.\n- `below`: The other players as mini rows below.\n- `pill`: The player line as a pill opening a list."; rust = "bubbles"; };
@@ -767,6 +769,7 @@ let
     monitor = o.opt { type = t.str; description = "Its home monitor: a role (`main`, `secondary`, `left-of-main` ...), a\n`model:`/`serial:`/`make:`/`desc:` spec or a connector. A default:\n\"Show on\" (right-click) is remembered."; rust = "main"; };
     place = o.opt { type = d.Place2; description = "On the desktop or docked to the edge of `position`."; rust = "float"; };
     position = o.opt { type = d.Position; description = "Widget corner on a monitor (media, weather)."; rust = "top-right"; };
+    single_monitor = o.opt { type = d.SingleMonitor; description = "While only one monitor is connected (a laptop alone): `show` (default)\nor `hide` (a crowded small screen); back with a second monitor."; rust = "show"; };
     size = o.opt { type = (t.ints.between 160 1200); description = "Card width in px, 160-1200."; rust = 360; };
   }; };
   d.WidgetConfig3 = t.submodule { options = {
@@ -775,6 +778,7 @@ let
     follow = o.opt { type = d.Follow; description = "When it moves to another monitor and back: `busy` (default: any\nwindow on its monitor's workspace), `covered` (a window over it) or\n`off` (it stays).\n\n- `covered`: A window overlaps the widget's area on that monitor's workspace.\n- `busy`: Any window on that monitor's workspace.\n- `off`: It stays put."; rust = "busy"; };
     follow_monitors = o.opt { type = (t.listOf t.str); description = "Monitors (roles, ports or `desc:`) it may move to, in order; empty:\nhome, then every monitor left to right."; rust = [ ]; };
     monitor = o.opt { type = t.str; description = "Its home monitor: a role (`main`, `right-of-main` ...), a\n`model:`/`serial:`/`make:`/`desc:` spec or a connector; one that\nmatches nothing: the main monitor."; rust = "main"; };
+    single_monitor = o.opt { type = d.SingleMonitor; description = "While only one monitor is connected (a laptop alone): `show` (default)\nor `hide` (a crowded small screen); back with a second monitor."; rust = "show"; };
   }; };
   d.WidgetConfig4 = t.submodule { options = {
     dock = o.opt { type = d.DockLook2; description = "The docked shape."; rust = "panel"; };

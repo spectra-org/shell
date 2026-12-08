@@ -12945,6 +12945,28 @@ null or string
 
 
 
+## programs\.spectra\.shell\.settings\.clock\.widget\.single_monitor
+
+
+
+While only one monitor is connected (a laptop alone): ` show ` (default)
+or ` hide ` (a crowded small screen); back with a second monitor\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.compat
 
 
@@ -13506,8 +13528,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.home\.bar\.icon
-
-
 
 The entry’s Material Symbols glyph; filled while a light is on\.
 
@@ -15643,8 +15663,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.lock\.debug
 
-
-
 Write a timing log, lock-debug\.log in the state dir\.
 
 
@@ -16516,6 +16534,28 @@ null or boolean
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.media\.widget\.single_monitor
+
+
+
+While only one monitor is connected (a laptop alone): ` show ` (default)
+or ` hide ` (a crowded small screen); back with a second monitor\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -17755,8 +17795,6 @@ null or integer between 1 and 60 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.kind
-
-
 
 What the section lists (` playlist ` and ` genre ` need ` source `)\.
 
@@ -19916,8 +19954,6 @@ null or (list of (one of “clipboard”, “editor”, “file”))
 
 ## programs\.spectra\.shell\.settings\.screenshot\.dir
 
-
-
 Where shots are saved (` file `, the notification’s Save, swappy’s
 default folder); ` ~/ ` is expanded\.
 
@@ -19937,6 +19973,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.sharing
+
+
 
 ` [sharing] `: screen-share detection and its indicator\.
 
@@ -21497,6 +21535,28 @@ null or one of “top-left”, “top-right”, “bottom-left”, “bottom-rig
 
 
 
+## programs\.spectra\.shell\.settings\.weather\.widget\.single_monitor
+
+
+
+While only one monitor is connected (a laptop alone): ` show ` (default)
+or ` hide ` (a crowded small screen); back with a second monitor\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.weather\.widget\.size
 
 
@@ -22213,8 +22273,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.obsidian
 
-
-
 The obsidian target’s vaults\.
 
 
@@ -22279,6 +22337,8 @@ null or one of “all”, “fast”, “none”
 
 
 ## programs\.spectra\.theming\.settings\.preview_delay_ms
+
+
 
 How long the picker’s selection rests before apps follow its preview,
 in ms\. Default 300\.
@@ -24648,8 +24708,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.window\.close
-
-
 
 What closing it does\.
 

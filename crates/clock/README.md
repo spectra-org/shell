@@ -7,6 +7,7 @@ The big clock (163): the lock's large clock and date as a desktop widget on a mo
 - The face is the split lock's clock and date (`LockEntry` `clock` and `date`, large: `clockLarge` 176 Light, the date in capitals): the same pieces, so a change to the lock's look changes both.
 - Drift (`drift = true`, default): it moves along a figure-eight around the centre, one loop every two hours, at most 10 % of the screen each way; once a minute a 600 ms glide of a few px. `drift = false` keeps it centred.
 - Follow (120, the desktop widgets' mechanism): `follow = "busy"` (default) moves it to the centre of the first free monitor (`follow_monitors`, or every monitor left to right) while any window is on its monitor's workspace, and back when that is empty; `"covered"` only when a window overlaps it; `"off"` keeps it home.
+- `single_monitor = "show"` (default) | `"hide"` (166): hidden while only one monitor is connected (a laptop alone), back with a second; the daemon leaves its `monitors` empty (`SingleMonitor` in spectra-core).
 - Modes: `[clock.modes] gaming|sharing|locked|<yours> = "normal"|"hidden"`; `locked` is hidden unless set `"normal"`. Sharing shows it: the time is not private.
 - History: decision 163 (docs/decisions/).
 

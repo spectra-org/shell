@@ -297,3 +297,16 @@ fn widget_spoken_bar_config() {
     }
     assert!(toml::from_str::<Config>("[widget]\nspoken_bar = \"ticks\"").is_err());
 }
+
+#[test]
+fn widget_single_monitor_hide() {
+    let t = |c: &str, ms: &[Monitor]| {
+        resolve::media_info(&cfg(c), ms, &roles(None), &Default::default(), false)
+            .widget
+            .monitors
+    };
+    let hide = "[widget]\nsingle_monitor = \"hide\"";
+    assert!(t(hide, &[mon("DP-1")]).is_empty());
+    assert_eq!(t(hide, &[mon("DP-1"), mon("DP-3")]), vec!["DP-1"]);
+    assert_eq!(t("", &[mon("DP-1")]), vec!["DP-1"]);
+}

@@ -150,9 +150,42 @@ pub fn widget_monitors_for(
     }
 }
 
+/// What a desktop widget does while only one monitor is connected (166):
+/// stay (`show`) or step aside on a crowded laptop screen (`hide`).
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum SingleMonitor {
+    #[default]
+    Show,
+    Hide,
+}
+
+impl SingleMonitor {
+    /// `targets` (a widget's monitors), or none while hidden on a lone monitor.
+    pub fn apply(self, targets: Vec<String>, monitors: &[Monitor]) -> Vec<String> {
+        if self == SingleMonitor::Hide && monitors.len() < 2 {
+            Vec::new()
+        } else {
+            targets
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn single_monitor_hides_on_a_lone_monitor_only() {
+        let one = [mon("eDP-1", "")];
+        let two = [mon("eDP-1", ""), mon("DP-1", "")];
+        let t = || vec!["eDP-1".to_string()];
+        assert_eq!(SingleMonitor::Hide.apply(t(), &one), Vec::<String>::new());
+        assert_eq!(SingleMonitor::Hide.apply(t(), &two), t());
+        assert_eq!(SingleMonitor::Show.apply(t(), &one), t());
+    }
 
     fn mon(name: &str, desc: &str) -> Monitor {
         Monitor {

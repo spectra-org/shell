@@ -10,7 +10,10 @@ pub fn clock_info(cfg: &Config, monitors: &[Monitor], roles: &Roles, hidden: boo
         widget: ClockWidgetInfo {
             enable: w.enable,
             monitor: w.monitor.clone(),
-            monitors: widget_monitors_for("clock", &w.monitor, monitors, roles),
+            monitors: w.single_monitor.apply(
+                widget_monitors_for("clock", &w.monitor, monitors, roles),
+                monitors,
+            ),
             follow: w.follow.as_str().into(),
             follow_monitors: w.follow_monitors.clone(),
             follow_targets: roles.select_ordered(&w.follow_monitors, monitors),

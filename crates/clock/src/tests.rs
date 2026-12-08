@@ -174,3 +174,19 @@ async fn monitors_follow_windows_and_roles() {
     assert_eq!(got.len(), 1);
     assert_eq!(got[0].widget.monitors, vec!["DP-3"]);
 }
+
+#[test]
+fn single_monitor_hide() {
+    let i = |ms: &[Monitor]| {
+        resolve::clock_info(
+            &cfg("[widget]\nsingle_monitor = \"hide\""),
+            ms,
+            &roles(),
+            false,
+        )
+        .widget
+        .monitors
+    };
+    assert!(i(&[mon("DP-1")]).is_empty());
+    assert_eq!(i(&[mon("DP-1"), mon("DP-2")]), vec!["DP-1"]);
+}

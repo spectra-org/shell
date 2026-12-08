@@ -1088,3 +1088,24 @@ fn weather_hidden(on: bool) -> Event {
         values: [("hidden".to_string(), on.into())].into(),
     }
 }
+
+#[test]
+fn widget_single_monitor_hide() {
+    let w = |t: &str, ms: &[Monitor]| {
+        view::info(
+            &cfg(t),
+            &Cache::new("k".into()),
+            false,
+            None,
+            ms,
+            &Some(roles()),
+            false,
+        )
+        .widget
+        .monitors
+    };
+    let hide = "[widget]\nsingle_monitor = \"hide\"";
+    assert!(w(hide, &[mon("DP-1")]).is_empty());
+    assert_eq!(w(hide, &[mon("DP-1"), mon("DP-2")]), vec!["DP-1"]);
+    assert_eq!(w("", &[mon("DP-1")]), vec!["DP-1"]);
+}
