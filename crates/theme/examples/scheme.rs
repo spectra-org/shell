@@ -30,6 +30,7 @@ fn main() -> anyhow::Result<()> {
     let look = LookInfo {
         style: LookStyle::Filled,
         font: LookFont::Rubik,
+        ..LookInfo::default()
     };
     eprintln!(
         "seed #{:06x}, colourfulness {:.1}, tone {:.1}",

@@ -95,6 +95,7 @@ async fn run_with(
     let mut look = LookInfo {
         style: look.style,
         font: look.font,
+        density: look.density,
     };
     // Dropped with this future (config reload): the follower stops too.
     let mut tasks = JoinSet::new();

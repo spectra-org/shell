@@ -7205,7 +7205,7 @@ integer between 2 and 9 (both inclusive)
 Layer rules by namespace, on top of the recommended ones (no
 Hyprland animation over the windows that move by themselves and
 map only while shown: launcher, area picker, bar popout,
-notification history, OSD, stats panel, docks)\. ` null ` drops one\.
+notification history, OSD, stats panel, docks, the dock pill)\. ` null ` drops one\.
 
 
 
@@ -15969,6 +15969,29 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.look\.density
+
+
+
+` "comfortable" ` (default), ` "compact" ` or ` "auto" ` (compact while
+every screen is smaller than 1600 × 1000 logical px)\. An experiment
+(166 DS2): the shell only; the apps keep their sizes\.
+
+
+
+*Type:*
+null or one of “comfortable”, “compact”, “auto”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "comfortable" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.look\.font
 
 
@@ -17703,8 +17726,6 @@ null or one of “shelf”, “grid”, “list”, “playlist-hero”
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.rows
 
-
-
 1-3\.
 
 
@@ -17723,6 +17744,8 @@ null or integer between 1 and 3 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.size
+
+
 
 Item size, ` s ` | ` m ` | ` l ` (unset: ` m `)\.
 
@@ -19846,8 +19869,6 @@ null or (unsigned integer, meaning >=0)
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator
 
-
-
 ` [sharing.indicator] `: how the shell shows a share\.
 
 
@@ -19866,6 +19887,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator\.frame
+
+
 
 A thin red line round what is shared\.
 
@@ -22190,8 +22213,6 @@ null or (submodule)
 
 ## programs\.spectra\.theming\.settings\.prism\.themes
 
-
-
 Prism Launcher’s themes folder, where the target’s theme is copied as
 ` Spectra/theme.json ` (only while the folder exists)\. Default:
 ` $XDG_DATA_HOME/PrismLauncher/themes `\.
@@ -22212,6 +22233,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.targets
+
+
 
 Targets by name\. Built-in: ` kitty `, ` btop `, ` tmux `, ` hyprland `,
 ` vesktop `, ` fish `, ` nvim `, ` starship `, ` obsidian `, ` gtk `, ` zen `,

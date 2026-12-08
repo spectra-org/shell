@@ -32,3 +32,4 @@ singleton FakeServices FakeServices.qml
 singleton FakeModes FakeModes.qml
 singleton FakeRadios FakeRadios.qml
 RadioFrame RadioFrame.qml
+DensityScene DensityScene.qml

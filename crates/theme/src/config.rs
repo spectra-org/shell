@@ -2,7 +2,7 @@
 
 use anyhow::anyhow;
 use serde::Deserialize;
-use spectra_core::model::{LookFont, LookStyle, SHIPPED_SCHEME};
+use spectra_core::model::{LookDensity, LookFont, LookStyle, SHIPPED_SCHEME};
 
 /// Where the colours come from.
 #[derive(
@@ -156,10 +156,14 @@ impl ThemeConfig {
     }
 }
 
-/// `[look]`: the minimal design's style and font.
+/// `[look]`: the minimal design's style, font and density.
 #[derive(Deserialize, Debug, Clone, Default, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct LookConfig {
     pub style: LookStyle,
     pub font: LookFont,
+    /// `"comfortable"` (default), `"compact"` or `"auto"` (compact while
+    /// every screen is smaller than 1600 × 1000 logical px). An experiment
+    /// (166 DS2): the shell only; the apps keep their sizes.
+    pub density: LookDensity,
 }

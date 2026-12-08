@@ -91,3 +91,4 @@ HomePanel HomePanel.qml
 HomeDrawer HomeDrawer.qml
 HomeWindow HomeWindow.qml
 VaultHost VaultHost.qml
+LookDensity LookDensity.qml

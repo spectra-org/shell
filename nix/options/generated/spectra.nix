@@ -446,9 +446,11 @@ let
   d.Look2 = t.enum [ "hero" "tiles" "minimal" ];
   d.Look3 = t.enum [ "quiet" "bold" "balanced" ];
   d.LookConfig = t.submodule { options = {
+    density = o.opt { type = d.LookDensity; description = "`\"comfortable\"` (default), `\"compact\"` or `\"auto\"` (compact while\nevery screen is smaller than 1600 × 1000 logical px). An experiment\n(166 DS2): the shell only; the apps keep their sizes."; rust = "comfortable"; };
     font = o.opt { type = d.LookFont; description = "The shell's font; all ship with Spectra."; rust = "rubik"; };
     style = o.opt { type = d.LookStyle; description = "The minimal design's style.\n\n- `filled`: Filled surfaces, like Caelestia.\n- `outlined`: Outlined, floating surfaces.\n- `flat`: Quiet, flat surfaces."; rust = "filled"; };
   }; };
+  d.LookDensity = t.enum [ "comfortable" "compact" "auto" ];
   d.LookFont = t.enum [ "rubik" "inter" "geist" ];
   d.LookStyle = t.enum [ "filled" "outlined" "flat" ];
   d.Lyrics = t.submodule { options = {

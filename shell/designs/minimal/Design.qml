@@ -168,7 +168,8 @@ Item {
         }
     }
 
-    // The dock pill (166 DK2) on the main monitor.
+    // [look] density on Look (166 DS2); the dock pill (DK2) on the main monitor.
+    LookDensity {}
     LayoutToast {}
 
     // The idle dim (166 ID1) on every screen.
