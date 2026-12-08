@@ -30,3 +30,5 @@ FakeGameStrip FakeGameStrip.qml
 SceneGamePanel SceneGamePanel.qml
 singleton FakeServices FakeServices.qml
 singleton FakeModes FakeModes.qml
+singleton FakeRadios FakeRadios.qml
+RadioFrame RadioFrame.qml
