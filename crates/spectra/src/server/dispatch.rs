@@ -7,7 +7,8 @@ use std::time::Instant;
 
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{
-    BrightnessChange, FocusHow, FocusRequest, LauncherInfo, Notif, WallpaperList, WeatherForecast,
+    BrightnessChange, FocusHow, FocusRequest, LauncherInfo, Notif, SuperTapWhen, TapEvent,
+    WallpaperList, WeatherForecast,
 };
 use spectra_core::protocol::{ClientMsg, ServerMsg};
 use spectra_core::rt::io::{AsyncBufReadExt, BufReader, NextLine};
@@ -20,6 +21,9 @@ use super::game;
 
 /// How long the lock waits for a keyring daemon (activated anew after a
 /// crash, or still starting at login) before it runs PAM anyway.
+/// How long the SUPER tap waits for Hyprland's fullscreen answer.
+const TAP_ASK: std::time::Duration = std::time::Duration::from_millis(150);
+
 const KEYRING_WAKE: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// Reads until the client closes or the writer is gone.
@@ -43,7 +47,14 @@ pub(super) async fn read(
         let reply = match serde_json::from_str::<ClientMsg>(&l) {
             Ok(ClientMsg::LauncherTap { event, fullscreen }) => {
                 let cfg = launcher.borrow().super_tap;
-                tap.on(event, Instant::now(), fullscreen, &cfg)
+                let now = Instant::now();
+                let fullscreen = if event == TapEvent::Up && cfg.when == SuperTapWhen::NotFullscreen
+                {
+                    fullscreen_now(fullscreen).await
+                } else {
+                    fullscreen
+                };
+                tap.on(event, now, fullscreen, &cfg)
                     .then_some(ServerMsg::LauncherToggle)
             }
             Ok(m) => handle(m, &bus, &replies, &launcher, &history).await,
@@ -142,4 +153,14 @@ async fn handle(
         other => bus.publish(Event::Client(other)),
     }
     None
+}
+
+/// Hyprland's own answer for the SUPER tap's fullscreen rule; the shell's
+/// `fullscreen` (Quickshell's per-workspace flag, which can stay set after a
+/// fullscreen window closed) only when Hyprland doesn't answer in time.
+async fn fullscreen_now(hint: bool) -> bool {
+    match spectra_core::rt::time::timeout(TAP_ASK, spectra_hyprland::fullscreen::focused()).await {
+        Ok(Ok(on)) => on,
+        _ => hint,
+    }
 }
