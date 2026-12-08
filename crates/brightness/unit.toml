@@ -2,7 +2,7 @@
 kind = "feature"
 tier = "stable"
 what = "Monitor brightness: external monitors over DDC/CI (ddcutil), laptop panels via brightnessctl."
-decisions = [41, 107]
+decisions = [41, 107, 166]
 options = [
   "programs.spectra.shell.settings.brightness",
   "programs.spectra.brightness",

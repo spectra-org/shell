@@ -2,7 +2,7 @@
 kind = "feature"
 tier = "experimental"
 what = "Idle handling: lock and screens off after a timeout, or not while gaming or sharing. Off by default."
-decisions = [39]
+decisions = [39, 166]
 options = ["programs.spectra.shell.settings.idle"]
 config = "config.toml [idle]"
 live = [

@@ -1,5 +1,5 @@
 # 166 Laptops: Spectra works well on a laptop
-Status: accepted, every look picked (2026-12-08); building round 1 · Source: you (2026-12-08: "while you do that also work on making this project work well for laptops", then on the ten gaps "all good suggestions. i need it all. for each that could need design make our usual mockups") + inferred (the gap list from a survey of every repo, the split, the defaults below)
+Status: accepted, every look picked (2026-12-08); round 1 built on laptop-power, live test pending · Source: you (2026-12-08: "while you do that also work on making this project work well for laptops", then on the ten gaps "all good suggestions. i need it all. for each that could need design make our usual mockups") + inferred (the gap list from a survey of every repo, the split, the defaults below)
 
 **Decision:** ten parts, built in three rounds. Mockups for every part with a look (also https://claude.ai/artifact/BusoQZDzjE5pCoMGuucYmY): `docs/designs/mockups/LaptopPower.dc.html`, `LaptopNetwork.dc.html`, `LaptopScreens.dc.html`, `LaptopTouch.dc.html`.
 
