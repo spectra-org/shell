@@ -1622,10 +1622,13 @@ name = "spectra-brightness"
 version = "0.10.0"
 dependencies = [
  "anyhow",
+ "rustix",
  "schemars",
  "serde",
  "spectra-core",
+ "tempfile",
  "toml",
+ "zbus",
 ]
 
 [[package]]

@@ -6,6 +6,10 @@ use crate::{Backend, State};
 
 impl State {
     pub(crate) fn dim(&mut self, percent: Option<u8>) {
+        // The writes back settle within a moment; until then sysfs reads are ours.
+        self.dimmed = Some(percent.is_none().then(|| {
+            spectra_core::rt::time::Instant::now() + std::time::Duration::from_millis(1500)
+        }));
         for (name, backend) in &self.backends {
             if !matches!(backend, Backend::Backlight { .. }) {
                 continue;

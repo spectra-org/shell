@@ -186,6 +186,7 @@ let
   d.Config15 = t.submodule { options = {
     enable = o.opt { type = t.bool; description = "Off: no monitor is detected or controlled."; rust = true; };
     ignore = o.opt { type = (t.listOf t.str); description = "Monitor specs (role, port or `desc:`) never controlled."; rust = [ ]; };
+    keys = o.opt { type = d.Keys; description = "Which screens the brightness keys change: `\"focused\"` (the monitor\nthe pointer is on), `\"all\"` or `\"panel\"` (the laptop's own; the\nfocused one without a panel).\n\n- `focused`: The monitor the pointer is on (what the keys always did).\n- `all`: Every controllable monitor.\n- `panel`: The laptop's panel; the focused monitor when there is none."; };
     step_percent = o.opt { type = (t.ints.between 1 50); description = "Percent per brightness up/down step, 1-50."; rust = 5; };
   }; };
   d.Config16 = t.submodule { options = {
@@ -400,6 +401,7 @@ let
   d.Hours = t.enum [ "curve" "columns" "toggle" ];
   d.IdleMode = t.enum [ "off" "timer" "context" ];
   d.IpLookupKind = t.enum [ "ip-api" false ];
+  d.Keys = t.enum [ "focused" "all" "panel" ];
   d.Kind = t.enum [ "caldav" ];
   d.Kind2 = t.enum [ "subsonic" "audiobookshelf" "jellyfin" "local" ];
   d.LauncherLook = t.enum [ "tint" "filled" ];

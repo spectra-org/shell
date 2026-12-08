@@ -1,9 +1,9 @@
 //! Monitor brightness as a daemon feature, on the system's tools.
 
 use spectra_core::feature::{Ctx, Feature, Task};
-use spectra_core::model::BrightnessMap;
+use spectra_core::model::{BrightnessMap, KbdBacklight};
 
-use crate::{Config, run, system_runner};
+use crate::{Config, Io, run_with};
 
 pub struct BrightnessFeature(pub Config);
 
@@ -12,13 +12,13 @@ impl Feature for BrightnessFeature {
         "brightness"
     }
 
-    spectra_core::parts!(BrightnessMap);
+    spectra_core::parts!(BrightnessMap, KbdBacklight);
 
     fn start(self: Box<Self>, ctx: &Ctx) -> anyhow::Result<Vec<Task>> {
-        Ok(vec![Box::pin(run(
+        Ok(vec![Box::pin(run_with(
             ctx.bus.clone(),
             self.0,
-            system_runner(),
+            Io::system(),
         ))])
     }
 }

@@ -11513,6 +11513,33 @@ null or (list of string)
 
 
 
+## programs\.spectra\.shell\.settings\.brightness\.keys
+
+
+
+Which screens the brightness keys change: ` "focused" ` (the monitor
+the pointer is on), ` "all" ` or ` "panel" ` (the laptop’s own; the
+focused one without a panel)\.
+
+ - ` focused `: The monitor the pointer is on (what the keys always did)\.
+ - ` all `: Every controllable monitor\.
+ - ` panel `: The laptop’s panel; the focused monitor when there is none\.
+
+
+
+*Type:*
+null or one of “focused”, “all”, “panel”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.brightness\.step_percent
 
 
@@ -13407,8 +13434,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.pin
 
-
-
 Entity ids added to the room, also from outside the area\.
 
 
@@ -13427,6 +13452,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.rename
+
+
 
 Names by entity id, instead of HA’s\.
 
@@ -15538,8 +15565,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.lock\.monitors\.\*\.match
 
-
-
 The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 ` desc:<description prefix> `\.
 
@@ -15554,6 +15579,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.lock\.on_lock
+
+
 
 Commands (argv lists) run in order once locked, each capped at 10 s\.
 
@@ -17685,8 +17712,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.look\.style
 
-
-
 ` filled ` | ` outlined ` | ` flat `\.
 
 
@@ -17705,6 +17730,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.lyrics
+
+
 
 ` [music.lyrics] `\.
 
@@ -19833,8 +19860,6 @@ null or (unsigned integer, meaning >=0)
 
 ## programs\.spectra\.shell\.settings\.shell
 
-
-
 ` [shell] `: how the shell’s Quickshell process renders\.
 
 
@@ -19853,6 +19878,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.shell\.renderer
+
+
 
 The graphics API the shell draws with\. Applies when the shell
 starts\. Under Vulkan check the lock screen, the screenshot area
@@ -22184,8 +22211,6 @@ null or (submodule)
 
 ## programs\.spectra\.theming\.settings\.web\.accent
 
-
-
 The accent the styles use (a Catppuccin colour name: ` blue ` is
 Spectra’s base0D, ` mauve ` base0E, …)\.
 
@@ -22205,6 +22230,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.web\.lessc
+
+
 
 The LESS compiler\. Default: ` lessc ` on PATH; the home-manager module
 sets nixpkgs’ lessc\.
