@@ -5,6 +5,7 @@
 //! the daemon. Needs a bus, so the decisions are tested in the loop and
 //! this adapter against `examples/fake-power.rs`.
 
+mod logind;
 mod ppd;
 mod props;
 mod upower;
@@ -54,8 +55,10 @@ impl Backend for System {
                 }
             };
             let battery = upower::watch(conn.clone(), tx.clone());
-            let profiles = ppd::watch(conn, tx);
-            spectra_core::rt::future::zip(battery, profiles).await;
+            let profiles = ppd::watch(conn.clone(), tx.clone());
+            let lid = logind::watch(conn, tx);
+            spectra_core::rt::future::zip(spectra_core::rt::future::zip(battery, profiles), lid)
+                .await;
         })
     }
 

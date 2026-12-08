@@ -48,6 +48,7 @@ pub fn apply(info: &mut PowerInfo, u: Update) {
             info.profiles = p.list;
             info.degraded = p.degraded;
         }
+        Update::Lid(l) => info.lid_closed = l.unwrap_or(false),
     }
 }
 
@@ -76,9 +77,17 @@ pub fn run(
         let _watch = Abort(spectra_core::rt::spawn(backend.watch(tx)));
         let mut warner = Warner::new(!first);
         let mut seen = false;
+        // The lid as logind last said; a change after the first reading is an event.
+        let mut lid: Option<bool> = None;
         loop {
             spectra_core::select! {
                 Some(u) = updates.recv() => {
+                    if let Update::Lid(Some(closed)) = u {
+                        if lid.is_some_and(|was| was != closed) {
+                            bus.publish(Event::LidChanged(closed));
+                        }
+                        lid = Some(closed);
+                    }
                     let before = info.clone();
                     apply(&mut info, u);
                     if info == before {

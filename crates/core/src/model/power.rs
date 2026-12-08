@@ -39,6 +39,8 @@ pub struct PowerInfo {
     pub profiles: Vec<String>,
     /// Why performance is degraded (lap, heat), as power-profiles-daemon says.
     pub degraded: Option<String>,
+    /// The laptop lid is closed (logind's LidClosed; false without a lid).
+    pub lid_closed: bool,
     /// `[power] low` and `critical` (percent), for the entry's colours.
     pub low: u8,
     pub critical: u8,
@@ -57,6 +59,7 @@ impl Default for PowerInfo {
             profile: String::new(),
             profiles: Vec::new(),
             degraded: None,
+            lid_closed: false,
             low: 15,
             critical: 5,
         }

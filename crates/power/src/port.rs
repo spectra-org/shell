@@ -35,6 +35,8 @@ pub enum Update {
     Battery(Option<Battery>),
     /// power-profiles-daemon answered or is gone.
     Profiles(Option<Profiles>),
+    /// logind's LidClosed (`None`: no logind).
+    Lid(Option<bool>),
 }
 
 pub trait Backend: Send + Sync + 'static {

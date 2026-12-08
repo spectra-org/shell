@@ -227,3 +227,26 @@ async fn a_rule_switches_the_profile_or_hears_why_not() {
     drain(&mut r.rx).await;
     assert_eq!(*r.sets.lock().unwrap(), ["power-saver"]);
 }
+
+#[spectra_core::rt::test]
+async fn the_lid_changes_after_the_first_reading() {
+    let mut r = start("", true);
+    r.feed.send(Update::Lid(Some(true))).unwrap();
+    let evs = drain(&mut r.rx).await;
+    assert!(infos(&evs).last().unwrap().lid_closed);
+    assert!(
+        !evs.iter().any(|e| matches!(e, Event::LidChanged(_))),
+        "not at the start"
+    );
+    r.feed.send(Update::Lid(Some(false))).unwrap();
+    r.feed.send(Update::Lid(Some(true))).unwrap();
+    let lids: Vec<bool> = drain(&mut r.rx)
+        .await
+        .iter()
+        .filter_map(|e| match e {
+            Event::LidChanged(c) => Some(*c),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(lids, [false, true]);
+}
