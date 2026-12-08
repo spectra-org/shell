@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Hyprland
 import QtQuick
 import "../../core"
 import "../calendar"
@@ -18,10 +19,90 @@ import "../home"
 // bar with `joinOf`). The floating window of a widget stays away while
 // `holds` is true. `separate` is `[dock] separate`: how a dock sets its
 // sections apart ("spaced", "hairline", "cards").
+//
+// Retracting (167): a dock on a screen that `retracts` is hidden and
+// reserves nothing until the `spectra:dock` global opens the docks of the
+// focused screen (`isOpen`); the bind again closes them, and with
+// `stay_open = false` so does Esc or a click outside (the design calls
+// `close`). Open, it reserves its column (`reserves`) or, with
+// `open = "overlay"`, slides over the windows. The open screens survive a
+// shell reload.
 Singleton {
     id: root
 
+    // MUST stay the first child: a Singleton hands each reloaded child the
+    // old child at the same position.
+    PersistentProperties {
+        id: persist
+        reloadableId: "spectraDock"
+
+        // Screen name -> true: its retracting docks are open.
+        property var open: ({})
+    }
+
     readonly property string separate: ["spaced", "hairline", "cards"].includes(Daemon.state?.dock?.separate) ? Daemon.state.dock.separate : "spaced"
+    readonly property string retract: ["main", "always", "never"].includes(Daemon.state?.dock?.retract) ? Daemon.state.dock.retract : "main"
+    readonly property bool stayOpen: Daemon.state?.dock?.stay_open !== false
+    readonly property bool overlay: Daemon.state?.dock?.open === "overlay"
+
+    // The main monitor (the daemon's role; without one the largest screen,
+    // as the widgets pick).
+    readonly property string mainScreen: {
+        const m = Daemon.state?.roles?.main ?? "";
+        if (m !== "")
+            return m;
+        let best = null;
+        for (const s of Quickshell.screens) {
+            if (best === null || s.width * s.height > best.width * best.height)
+                best = s;
+        }
+        return best?.name ?? "";
+    }
+
+    // The docks on this screen retract.
+    function retracts(screenName: string): bool {
+        return retract === "always" || (retract === "main" && screenName !== "" && screenName === mainScreen);
+    }
+    function isOpen(screenName: string): bool {
+        return persist.open[screenName] === true;
+    }
+    // Hidden now: retracting and not opened.
+    function retracted(screenName: string): bool {
+        return retracts(screenName) && !isOpen(screenName);
+    }
+    // Takes its column while shown (false: open over the windows).
+    function reserves(screenName: string): bool {
+        return !retracts(screenName) || !overlay;
+    }
+
+    function setOpen(screenName: string, on: bool): void {
+        if (isOpen(screenName) === on)
+            return;
+        const next = Object.assign({}, persist.open);
+        if (on)
+            next[screenName] = true;
+        else
+            delete next[screenName];
+        persist.open = next;
+    }
+    function close(screenName: string): void {
+        setOpen(screenName, false);
+    }
+
+    // The bind: the focused screen's retracting docks, if it has any.
+    function toggle(): void {
+        const name = Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? "";
+        if (!retracts(name) || (column(name, "left").length === 0 && column(name, "right").length === 0))
+            return;
+        setOpen(name, !isOpen(name));
+    }
+
+    GlobalShortcut {
+        appid: "spectra"
+        name: "dock"
+        description: "Open or close the retracting widget dock on the focused monitor"
+        onPressed: root.toggle()
+    }
 
     // The order inside one column after the corner (top corners first).
     readonly property var groups: ["calendar", "weather", "media", "home"]

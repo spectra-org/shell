@@ -29,6 +29,11 @@ import "../../modules/media"
 // The calendar's popover, sheet, quick add and editor, and the media section's
 // player list take the keyboard (Esc, typing) and a focus grab: a click
 // elsewhere closes them.
+//
+// Retracting (Dock.retracts, 167): unmapped and nothing reserved until
+// spectra:dock opens it; it then slides in as above, with its zone (or none
+// with [dock] open = "overlay"). stay_open = false: while open it takes the
+// keyboard and a focus grab, Esc or a click outside closes it.
 //   edge: "left" | "right"
 PanelWindow {
     id: win
@@ -42,7 +47,11 @@ PanelWindow {
     readonly property var column: Dock.column(screenName, edge)
     readonly property bool gameHere: Stats.panelOn(screenName, edge)
     readonly property bool replaced: Stats.dockReplaced(screenName, edge)
-    readonly property bool wanted: dock.fitting.length > 0 && !replaced
+    // Retracting (167): hidden until spectra:dock opens it.
+    readonly property bool retracted: Dock.retracted(screenName)
+    // Opened with stay_open = false: a popout, Esc or a click outside closes it.
+    readonly property bool popout: !Dock.stayOpen && Dock.retracts(screenName) && Dock.isOpen(screenName) && wanted
+    readonly property bool wanted: dock.fitting.length > 0 && !replaced && !retracted
     readonly property bool up: wanted || dock.progress > 0
 
     // Beside the game panel while stacked (moves with it).
@@ -66,9 +75,9 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "spectra-dock"
-    WlrLayershell.keyboardFocus: grabbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: grabbing || popout ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
-    visible: column.length > 0 || dock.progress > 0
+    visible: (column.length > 0 && !retracted) || dock.progress > 0
     mask: Region {
         item: win.up ? dock.box : null
     }
@@ -76,12 +85,21 @@ PanelWindow {
     readonly property bool grabbing: (Calendar.interacting(screenName) && dock.fitting.includes("calendar")) || (screenName !== "" && Media.listOn === screenName && dock.fitting.includes("media"))
 
     FocusGrab {
-        want: win.grabbing
+        want: win.grabbing || win.popout
         windows: [win]
         onCleared: {
             Calendar.closeAll();
             Media.closeList();
+            if (win.popout)
+                Dock.close(win.screenName);
         }
+    }
+
+    // Before the sections' own Esc: an open form takes it first (grabbing).
+    Shortcut {
+        sequence: "Escape"
+        enabled: win.popout && !win.grabbing
+        onActivated: Dock.close(win.screenName)
     }
 
     WidgetDockBody {
@@ -128,7 +146,8 @@ PanelWindow {
     // slide out ends (at once when game mode replaces the dock).
     // A binding, not set by hand: a dock that moves to another monitor (a
     // config change) or empties out can never leave its zone behind here.
-    readonly property real zone: wanted || (!replaced && dock.progress > 0) ? dock.zoneWidth : 0
+    // An opened retracting dock with open = "overlay" reserves nothing.
+    readonly property real zone: (wanted || (!replaced && dock.progress > 0)) && Dock.reserves(screenName) ? dock.zoneWidth : 0
 
     PanelWindow {
         screen: win.screen
