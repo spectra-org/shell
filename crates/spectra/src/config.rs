@@ -30,6 +30,8 @@ pub struct Config {
     pub power: spectra_power::Config,
     /// `[radios]`: airplane mode and Bluetooth pairing.
     pub radios: spectra_radios::Config,
+    /// `[lid]`: what closing the laptop lid does.
+    pub lid: spectra_hyprland::lid::LidConfig,
     /// `[osd]`: the volume, brightness and mic OSD.
     pub osd: spectra_osd::Config,
     /// `[theme]`: the colour scheme.

@@ -35,6 +35,7 @@ let
   }; };
   d.Action = t.anything;
   d.After = t.enum [ "clipboard" "editor" "file" ];
+  d.Alone = t.enum [ "lock" "nothing" ];
   d.AppLook = t.submodule { options = {
     font = o.opt { type = t.str; description = "`rubik` | `inter` | `geist`."; rust = null; };
     style = o.opt { type = t.str; description = "`filled` | `outlined` | `flat`."; rust = null; };
@@ -362,6 +363,7 @@ let
   d.DockLook2 = t.enum [ "panel" "card" ];
   d.DockLook3 = t.enum [ "panel" "card" ];
   d.DockSeparate = t.enum [ "spaced" "hairline" "cards" ];
+  d.Docked = t.enum [ "panel_off" "nothing" ];
   d.Edge = t.enum [ "top" "bottom" ];
   d.Edit = t.enum [ "inplace" "sheet" ];
   d.Entities = t.submodule { options = {
@@ -414,6 +416,10 @@ let
     spoken_panel = o.opt { type = d.SpokenPanel; description = "What now playing lists beside a book or an episode: its `chapters`\nonly (default; nothing for an episode without), or\n`chapters+queue` (Chapters | Up next, an episode Up next | Lyrics)."; rust = "chapters"; };
   }; };
   d.LibrarySwitch = t.enum [ "header" "switch" ];
+  d.LidConfig = t.submodule { options = {
+    alone = o.opt { type = d.Alone; description = "Closed with no other screen: `\"lock\"` locks before logind suspends\n(no frame of the desktop shows on wake); `\"nothing\"`."; };
+    docked = o.opt { type = d.Docked; description = "Closed with another screen on: `\"panel_off\"` moves the panel's\nworkspaces to that screen and turns the panel off; `\"nothing\"`."; };
+  }; };
   d.LockConfig = t.submodule { options = {
     empty = o.opt { type = d.LockEmpty; description = "With nothing left today, the lock entry is left out or says\n\"Nothing more today\"."; rust = "hidden"; };
     look = o.opt { type = d.LockLook; description = "The lock screen entry: the next event and \"+N\", the next event\nalone, the next two or \"N more today\"."; rust = "line+count"; };
@@ -789,6 +795,7 @@ in
   home = o.opt { type = d.Config20; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
   idle = o.opt { type = d.Config10; description = "`[idle]`: what happens when the session is idle."; };
   launcher = o.opt { type = d.Config6; description = "`[launcher]`: the app launcher and its modes."; };
+  lid = o.opt { type = d.LidConfig; description = "`[lid]`: what closing the laptop lid does."; };
   lock = o.opt { type = d.Config9; description = "`[lock]`: the lockscreen."; };
   look = o.opt { type = d.LookConfig; description = "`[look]`: style and font of the minimal design."; };
   media = o.opt { type = d.Config14; description = "`[media]`: the MPRIS player and the media widget."; };

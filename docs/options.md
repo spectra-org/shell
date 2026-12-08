@@ -15066,6 +15066,71 @@ null or (list of string)
 
 
 
+## programs\.spectra\.shell\.settings\.lid
+
+
+
+` [lid] `: what closing the laptop lid does\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.lid\.alone
+
+
+
+Closed with no other screen: ` "lock" ` locks before logind suspends
+(no frame of the desktop shows on wake); ` "nothing" `\.
+
+
+
+*Type:*
+null or one of “lock”, “nothing”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.lid\.docked
+
+
+
+Closed with another screen on: ` "panel_off" ` moves the panel’s
+workspaces to that screen and turns the panel off; ` "nothing" `\.
+
+
+
+*Type:*
+null or one of “panel_off”, “nothing”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.lock
 
 
@@ -15490,8 +15555,6 @@ string
 
 ## programs\.spectra\.shell\.settings\.lock\.on_lock
 
-
-
 Commands (argv lists) run in order once locked, each capped at 10 s\.
 
 
@@ -15552,6 +15615,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.lock\.privacy
+
+
 
 Privacy per entry, merged over the defaults\.
 
@@ -17641,8 +17706,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.lyrics
 
-
-
 ` [music.lyrics] `\.
 
 
@@ -17704,6 +17767,8 @@ null or one of “cover”, “full”, “strip”
 
 
 ## programs\.spectra\.shell\.settings\.music\.lyrics\.offset_ms
+
+
 
 Shifts every line: positive shows lines earlier (as LRC’s ` [offset:] `)\.
 
@@ -19789,8 +19854,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.shell\.renderer
 
-
-
 The graphics API the shell draws with\. Applies when the shell
 starts\. Under Vulkan check the lock screen, the screenshot area
 picker and the share picker’s previews\.
@@ -19857,6 +19920,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.stats\.monitor
+
+
 
 Which monitor shows the stats panel: a role (` comms `, ` leftmost `, …),
 ` desc: `, ` make: `, ` model: `, ` serial: ` or a connector name\. Never the
@@ -22141,8 +22206,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.web\.lessc
 
-
-
 The LESS compiler\. Default: ` lessc ` on PATH; the home-manager module
 sets nixpkgs’ lessc\.
 
@@ -22214,6 +22277,8 @@ null or (attribute set of attribute set of string)
 
 
 ## programs\.spectra\.theming\.settings\.web\.styles
+
+
 
 Catppuccin userstyles to render for the ` zen-web ` target, by their
 folder in catppuccin/userstyles (` styles/<name> `), e\.g\. ` proton `,
@@ -24330,8 +24395,8 @@ list of string
 
 
 
-Whether to enable the laptop preset: UPower, power-profiles-daemon and a writable
-backlight, so the battery entry, the power profiles and the
+Whether to enable the laptop preset: UPower, power-profiles-daemon, a writable
+backlight and logind’s lid settings, so the battery entry, the power profiles and the
 brightness keys work\. Each piece is its own option below\.
 
 
@@ -24368,6 +24433,33 @@ A udev rule that gives the ` video ` group write access to the panel’s
 backlight and the keyboard backlight, and adds the users in
 ` programs.spectra.users ` to that group, so the brightness keys work
 without root\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.lid\.enable
+
+
+
+logind’s lid settings for Spectra’s lid handling (` [lid] `): suspend
+when the lid closes on battery or AC, ignore it when docked (another
+screen on), so Spectra turns the panel off and moves its
+workspaces instead; closed alone Spectra locks first\.
 
 
 

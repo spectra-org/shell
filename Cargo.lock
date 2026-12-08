@@ -1758,6 +1758,7 @@ name = "spectra-hyprland"
 version = "0.10.0"
 dependencies = [
  "anyhow",
+ "schemars",
  "serde",
  "serde_json",
  "spectra-core",

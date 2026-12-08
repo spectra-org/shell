@@ -113,7 +113,9 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         Box::new(spectra_music_client::MusicFeature),
         Box::new(spectra_home_client::HomeFeature),
         Box::new(spectra_vault_client::VaultFeature),
-        Box::new(spectra_hyprland::HyprlandFeature(Default::default())),
+        Box::new(spectra_hyprland::HyprlandFeature(
+            spectra_hyprland::Config { lid: cfg.lid },
+        )),
         Box::new(spectra_audio::AudioFeature),
     ]);
     let (r, m, ru, u) = &reactions;

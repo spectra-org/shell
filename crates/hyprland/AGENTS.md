@@ -13,6 +13,7 @@ Read the root AGENTS.md first; this file adds the rules for hyprland. Tier: stab
 - Hyprland 0.57.1 sends a window share's title, a region share's monitor only (no box), a workspace share's name.
 - Special workspaces have no `id` (null or missing); `parse.rs` makes one from the name.
 - Only the initial fetch is fatal; later failed fetches are logged and the loop goes on; an event-socket EOF ends the task with `Err`.
+- `eval` (the lid's `hl.monitor`) needs the Lua config; it was read in the 0.57.1 source, never sent to a real Hyprland (the fake socket only).
 - `activewindow` still refreshes (focus changes the snapshot); pure title events do not.
 
 ## Live test
