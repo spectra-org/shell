@@ -151,6 +151,9 @@ pub enum Event {
     /// percent of its value (`Some`), or back (`None`); crates/brightness
     /// carries it out.
     Dim(Option<u8>),
+    /// Put these workspaces on these monitors (166 DK2: a remembered
+    /// layout restored); crates/hyprland carries it out.
+    MoveWorkspaces(Vec<crate::model::WorkspaceMove>),
     /// The laptop lid closed (true) or opened (logind's LidClosed, from
     /// crates/power); crates/hyprland turns the panel off or locks (166).
     LidChanged(bool),

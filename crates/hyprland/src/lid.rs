@@ -58,10 +58,7 @@ pub struct Lid {
     pub panel_off: Option<String>,
 }
 
-/// A laptop panel (`eDP`, `LVDS`, `DSI`).
-pub fn is_panel(name: &str) -> bool {
-    ["eDP", "LVDS", "DSI"].iter().any(|p| name.starts_with(p))
-}
+pub use spectra_core::model::is_panel;
 
 /// Hyprland's stand-in when no screen is left.
 fn real(name: &str) -> bool {
@@ -84,6 +81,14 @@ struct Ws {
 /// A Lua string literal.
 fn lua(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+/// Hyprland's request that puts workspace `id` on `monitor`.
+pub fn move_workspace(id: i64, monitor: &str) -> String {
+    format!(
+        "dispatch hl.dsp.workspace.move({{ workspace = \"{id}\", monitor = {} }})",
+        lua(monitor)
+    )
 }
 
 fn panel_on(name: &str, on: bool) -> Step {
@@ -126,13 +131,7 @@ pub fn closed(
     let mut steps: Vec<Step> = wss
         .iter()
         .filter(|w| w.monitor == panel.name && w.id > 0)
-        .map(|w| {
-            Step::Request(format!(
-                "dispatch hl.dsp.workspace.move({{ workspace = \"{}\", monitor = {} }})",
-                w.id,
-                lua(&to.name)
-            ))
-        })
+        .map(|w| Step::Request(move_workspace(w.id, &to.name)))
         .collect();
     steps.push(panel_on(&panel.name, false));
     lid.panel_off = Some(panel.name.clone());

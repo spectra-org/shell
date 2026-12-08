@@ -233,6 +233,12 @@ pub enum ClientMsg {
         widget: String,
         monitor: Option<String>,
     },
+    /// Forget a remembered dock layout (166 DK2): its name or key, or
+    /// `"all"`.
+    #[serde(rename = "layout_forget")]
+    LayoutForget {
+        layout: String,
+    },
     /// The picker's live preview: `path` null when it ends.
     #[serde(rename = "wallpaper_preview")]
     WallpaperPreview {

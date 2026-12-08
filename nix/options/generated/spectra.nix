@@ -271,6 +271,7 @@ let
   }; };
   d.Config3 = t.submodule { options = {
     comms = o.opt { type = t.str; description = "The monitor for calls and screen shares: a monitor spec or a role\n(`secondary`, `left-of-main`, `right-of-main`, `leftmost`,\n`rightmost`); none by default."; rust = null; };
+    layouts = o.opt { type = t.bool; description = "Dock and undock layouts: remember which workspaces were on which\nmonitor per set of connected monitors, and put them back when a\nknown set is plugged in again (a 3 s pill says so). Default: on\nonce a laptop panel (`eDP`, `LVDS`, `DSI`) was seen, so a desktop\nis untouched. `spectra monitors layouts` lists and forgets them."; rust = null; };
     main = o.opt { type = t.str; description = "The main monitor (a monitor spec). Default: the largest monitor."; rust = null; };
     media = o.opt { type = t.str; description = "The monitor for media: a monitor spec or a role, as `comms`; none by\ndefault."; rust = null; };
     widget_menu = o.opt { type = t.bool; description = "Right-click a desktop widget to pick its monitor on a map (\"Show\non\"), remembered across restarts. Off: a right click does what it\ndid without it and remembered picks are set aside (kept, not used),\nso each widget's `monitor` key applies."; rust = false; };

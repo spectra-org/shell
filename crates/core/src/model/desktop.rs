@@ -21,6 +21,11 @@ pub struct Monitor {
     #[serde(default)]
     pub serial: String,
 }
+/// A laptop's built-in panel (`eDP`, `LVDS`, `DSI` connectors).
+pub fn is_panel(name: &str) -> bool {
+    ["eDP", "LVDS", "DSI"].iter().any(|p| name.starts_with(p))
+}
+
 impl Monitor {
     /// Does a non-role spec (`make:`, `model:`, `serial:`, `desc:` or a
     /// connector name) select this monitor? Roles need `Roles::selects`.

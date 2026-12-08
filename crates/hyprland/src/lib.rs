@@ -104,21 +104,23 @@ async fn lid_plan(
     lid::closed(cfg, lid, &monitors, &workspaces)
 }
 
-/// Carries out a lid plan in order; a failed request is logged.
+/// Carries out a plan (the lid's, a layout's moves) in order; a failed
+/// request is logged.
 async fn run_steps(dir: &std::path::Path, bus: &Bus, steps: Vec<lid::Step>) {
     for s in steps {
         match s {
             lid::Step::Lock => bus.publish(Event::LockRequest),
             lid::Step::Request(cmd) => match ipc::request_at(dir, &cmd).await {
                 Ok(r) if r.trim() == "ok" => {}
-                Ok(r) => eprintln!("spectra-hyprland: lid: {cmd}: {}", r.trim()),
-                Err(e) => eprintln!("spectra-hyprland: lid: {cmd}: {e:#}"),
+                Ok(r) => eprintln!("spectra-hyprland: {cmd}: {}", r.trim()),
+                Err(e) => eprintln!("spectra-hyprland: {cmd}: {e:#}"),
             },
         }
     }
 }
 
-/// Sends `Event::Dpms` and `Event::FocusApp` to Hyprland. A non-`ok` reply
+/// Sends `Event::Dpms`, `Event::FocusApp`, `Event::MoveWorkspaces` and the
+/// lid's plans to Hyprland. A non-`ok` reply
 /// or a request error is logged and never ends the module. Never returns.
 async fn dispatch_loop(
     dir: &std::path::Path,
@@ -146,6 +148,13 @@ async fn dispatch_loop(
             Ok(Event::WindowsChanged(snap)) => {
                 let names: Vec<String> = snap.monitors.iter().map(|m| m.name.clone()).collect();
                 run_steps(dir, bus, lid::monitors(lid_cfg, &mut lid, &names)).await;
+            }
+            Ok(Event::MoveWorkspaces(moves)) => {
+                let steps = moves
+                    .iter()
+                    .map(|m| lid::Step::Request(lid::move_workspace(m.workspace, &m.monitor)))
+                    .collect();
+                run_steps(dir, bus, steps).await;
             }
             Ok(Event::FocusApp(req)) => focus_app(dir, &req).await,
             Ok(Event::Dpms(on)) => {
@@ -714,6 +723,43 @@ mod tests {
             locked |= matches!(e, Event::LockRequest);
         }
         assert!(locked);
+        assert!(!h.is_finished());
+    }
+
+    /// A restored dock layout: each workspace moved with a Lua dispatch.
+    #[spectra_core::rt::test]
+    async fn move_workspaces_dispatched() {
+        use spectra_core::model::WorkspaceMove;
+        let f = fake();
+        let bus = Bus::new();
+        let h = spectra_core::rt::spawn(run_at(
+            f.dir.path().to_path_buf(),
+            bus.clone(),
+            bus.subscribe(),
+            Config::default(),
+        ));
+        let (_ev, _) = f.events.accept().await.unwrap();
+        settle().await;
+        f.cmds.lock().unwrap().clear();
+        bus.publish(Event::MoveWorkspaces(vec![
+            WorkspaceMove {
+                workspace: 1,
+                monitor: "DP-3".into(),
+            },
+            WorkspaceMove {
+                workspace: 2,
+                monitor: "DP-3".into(),
+            },
+        ]));
+        settle().await;
+        let sent: Vec<String> = f.cmds.lock().unwrap().clone();
+        assert_eq!(
+            sent,
+            [
+                r#"dispatch hl.dsp.workspace.move({ workspace = "1", monitor = "DP-3" })"#,
+                r#"dispatch hl.dsp.workspace.move({ workspace = "2", monitor = "DP-3" })"#,
+            ]
+        );
         assert!(!h.is_finished());
     }
 

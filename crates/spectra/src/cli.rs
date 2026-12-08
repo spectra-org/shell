@@ -15,6 +15,7 @@ mod capture;
 mod config;
 mod daemon;
 mod game;
+mod monitors;
 mod notifications;
 mod privacy;
 mod radios;
@@ -98,6 +99,11 @@ enum Cmd {
     Airplane {
         #[arg(value_enum, default_value = "toggle")]
         state: radios::Switch,
+    },
+    /// Monitors: the remembered dock layouts (`monitors layouts`).
+    Monitors {
+        #[command(subcommand)]
+        cmd: monitors::MonitorsCmd,
     },
     /// Change monitor brightness (all controllable monitors unless --monitor).
     Brightness {
@@ -191,6 +197,7 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
             pause,
         } => capture::record(&path, region, sound, clipboard, pause).await,
         Cmd::Brightness { cmd } => brightness::run(&path, cmd).await,
+        Cmd::Monitors { cmd } => monitors::run(&path, cmd).await,
         Cmd::Airplane { state } => radios::airplane(&path, state).await,
         Cmd::Game { cmd } => game::run(&path, cmd).await,
         Cmd::Music { args } => apps::exec(apps::music(), args),

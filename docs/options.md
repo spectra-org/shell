@@ -7147,6 +7147,57 @@ the generated Lua
 
 
 
+## programs\.spectra\.hyprland\.gestures\.enable
+
+
+
+Touchpad gestures (` hl.gesture `): a sideways swipe switches
+workspaces, up opens the launcher (` spectra:launcher `), down the
+notification history (` spectra:history `)\. On by default with the
+NixOS laptop preset (` programs.spectra.laptop.enable `)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+osConfig.programs.spectra.laptop.enable or false
+```
+
+*Declared by:*
+ - [nix/modules/home/hyprland/binds\.nix](../nix/modules/home/hyprland/binds.nix)
+
+
+
+## programs\.spectra\.hyprland\.gestures\.fingers
+
+
+
+How many fingers the gestures take\.
+
+
+
+*Type:*
+integer between 2 and 9 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+3
+```
+
+*Declared by:*
+ - [nix/modules/home/hyprland/binds\.nix](../nix/modules/home/hyprland/binds.nix)
+
+
+
 ## programs\.spectra\.hyprland\.layerRules
 
 
@@ -8962,6 +9013,8 @@ null or one of “float”, “tile”, “rules”
 
 ## programs\.spectra\.sharePicker\.enable
 
+
+
 Whether to enable Spectra’s share picker for xdg-desktop-portal-hyprland: writes
 ~/\.config/hypr/xdph\.conf with ` screencopy:custom_picker_binary ` set to
 it\. Off by default, as that file may be yours already: then add the
@@ -8996,8 +9049,6 @@ true
 
 
 ## programs\.spectra\.sharePicker\.allowRestoreByDefault
-
-
 
 xdph’s ` screencopy:allow_token_by_default `: “Allow restore” starts on
 (with ` [sharing.picker] restore = "xdph" `, the default)\.
@@ -11236,8 +11287,6 @@ null or one of “glyphs”, “tint”, “app”
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.move_menu
 
-
-
 “Move to group” in a tray item’s right-click menu, remembered in the
 state dir\. Off: the menu shows only the tray id, and groups picked
 there before are set aside (kept, not used), so ` groups ` applies\.
@@ -11279,6 +11328,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.rest_collapsed
+
+
 
 The items in no group are folded behind a chevron\.
 
@@ -13410,8 +13461,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.home\.bar\.look
 
-
-
 The bar entry: a room chip or the glyph only\.
 
 
@@ -13451,6 +13500,8 @@ null or one of “hover”, “click”
 
 
 ## programs\.spectra\.shell\.settings\.home\.dashboards
+
+
 
 ` [dashboards] `: HA’s Lovelace dashboards in the
 overview window’s sidebar\. Listed: the ones HA shows in its sidebar,
@@ -15353,8 +15404,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.lock\.enable
 
-
-
 Lock on request (CLI, shortcut, idle, sleep); off: requests are ignored
 and no sleep inhibitor is held\.
 
@@ -15567,6 +15616,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.lock\.input
+
+
 
 Where the password field goes: ` main ` (default), ` focused `, ` all `, or a
 monitor spec (role, port, ` desc: `)\.
@@ -16754,6 +16805,31 @@ null or string
 
 
 
+## programs\.spectra\.shell\.settings\.monitors\.layouts
+
+
+
+Dock and undock layouts: remember which workspaces were on which
+monitor per set of connected monitors, and put them back when a
+known set is plugged in again (a 3 s pill says so)\. Default: on
+once a laptop panel (` eDP `, ` LVDS `, ` DSI `) was seen, so a desktop
+is untouched\. ` spectra monitors layouts ` lists and forgets them\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.monitors\.main
 
 
@@ -17648,8 +17724,6 @@ null or integer between 1 and 3 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.size
 
-
-
 Item size, ` s ` | ` m ` | ` l ` (unset: ` m `)\.
 
 
@@ -17710,6 +17784,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.library_switch
+
+
 
 How a spoken section with two or more libraries picks one: a menu on
 its ` header ` (default) or a ` switch `\.
@@ -19791,8 +19867,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator\.frame
 
-
-
 A thin red line round what is shared\.
 
 
@@ -19855,6 +19929,8 @@ null or one of “chip”, “tab”, “bar”, “none”
 
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator\.monitors
+
+
 
 ` [sharing.indicator] monitors `: a scope, or a list of monitors, each a
 role (` comms `, ` leftmost `, …), ` desc: `, ` make: `, ` model: `, ` serial: ` or a
@@ -22137,8 +22213,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.targets
 
-
-
 Targets by name\. Built-in: ` kitty `, ` btop `, ` tmux `, ` hyprland `,
 ` vesktop `, ` fish `, ` nvim `, ` starship `, ` obsidian `, ` gtk `, ` zen `,
 ` zen-web `, ` vimium `, ` icons `, ` palette ` (palette\.yaml and palette\.json, the
@@ -22207,6 +22281,8 @@ null or one of “ansi”, “truecolor”
 
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.fallback
+
+
 
 This target’s fallback file instead of ` <fallback>/<file> `\.
 
