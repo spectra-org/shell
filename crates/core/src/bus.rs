@@ -151,6 +151,9 @@ pub enum Event {
     /// percent of its value (`Some`), or back (`None`); crates/brightness
     /// carries it out.
     Dim(Option<u8>),
+    /// The laptop lid closed (true) or opened (logind's LidClosed, from
+    /// crates/power); crates/hyprland turns the panel off or locks (166).
+    LidChanged(bool),
     /// A rule asks a feature to act (127); `cause`: the rules that led here.
     Action {
         kind: String,

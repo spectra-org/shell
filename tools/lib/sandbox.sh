@@ -10,7 +10,8 @@
 # ~/.local/state/spectra; temp HOME and XDG dirs on it; a private session bus
 # with no service activation; SPECTRA_SOCKET/CONFIG/VAULT_CONFIG on temp files
 # (features that touch hardware or the network off, vault fill off);
-# SPECTRA_SERVICES=spawn; PATH without the user's and system profiles (no
+# SPECTRA_SERVICES=spawn; SPECTRA_RFKILL on a missing path (airplane mode
+# never blocks the real radios); PATH without the user's and system profiles (no
 # installed spectra-*); no network but loopback.
 #   --net      keep the host network (an inner 127.0.0.1 server works without it)
 #   --wayland  pass the real WAYLAND_DISPLAY socket in (a nested Hyprland's window)
@@ -173,7 +174,7 @@ EOF
         CARGO_HOME="${CARGO_HOME:-$h/.cargo}" HOME="$rt/home" XDG_RUNTIME_DIR="$rt" \
         XDG_CONFIG_HOME="$rt/config" XDG_STATE_HOME="$rt/state" XDG_CACHE_HOME="$rt/cache" \
         XDG_DATA_HOME="$rt/data" SPECTRA_SOCKET="$rt/s" SPECTRA_CONFIG="$rt/config.toml" \
-        SPECTRA_VAULT_CONFIG="$rt/vault.toml" SPECTRA_SERVICES=spawn \
+        SPECTRA_VAULT_CONFIG="$rt/vault.toml" SPECTRA_SERVICES=spawn SPECTRA_RFKILL="$rt/no-rfkill" \
         "${envs[@]}" \
         dbus-run-session --config-file="$rt/bus.conf" -- "$@"
 }

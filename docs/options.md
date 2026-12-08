@@ -18976,6 +18976,50 @@ null or one of “same”, “relaxed”
 
 
 
+## programs\.spectra\.shell\.settings\.radios
+
+
+
+` [radios] `: airplane mode and Bluetooth pairing\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.radios\.enable
+
+
+
+Airplane mode over rfkill and Bluetooth pairing through Spectra’s
+agent\. Wi-Fi and Bluetooth themselves are the bar’s (` wifi `,
+` bluetooth ` entries)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.reactions
 
 
@@ -19814,8 +19858,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.stats\.monitor
 
-
-
 Which monitor shows the stats panel: a role (` comms `, ` leftmost `, …),
 ` desc: `, ` make: `, ` model: `, ` serial: ` or a connector name\. Never the
 main monitor or the game’s; without a match the panel goes to the
@@ -19858,6 +19900,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.theme\.contrast
+
+
 
 Material’s contrast level, -1 (less) to 1 (more)\.
 
@@ -22171,8 +22215,6 @@ null or (attribute set of attribute set of string)
 
 ## programs\.spectra\.theming\.settings\.web\.styles
 
-
-
 Catppuccin userstyles to render for the ` zen-web ` target, by their
 folder in catppuccin/userstyles (` styles/<name> `), e\.g\. ` proton `,
 ` github `, ` youtube `\. Each applies only to its own site\. Built in:
@@ -22216,6 +22258,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.zen
+
+
 
 The zen target’s settings\.
 

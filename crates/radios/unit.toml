@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "experimental"
+what = "Airplane mode over rfkill and Bluetooth pairing through Spectra's BlueZ agent: state.radios, spectra airplane."
+decisions = [166]
+options = ["programs.spectra.shell.settings.radios"]
+config = "config.toml [radios]"
+live = [
+  "nix develop -c cargo test -p spectra-radios (fake port: rfkill to airplane mode, one radio back on, pairing steps)",
+  "tools/sandbox with a private system bus (DBUS_SYSTEM_BUS_ADDRESS) and `cargo run -p spectra-radios --example fake-radios`; pair the K380 Keyboard from the Bluetooth popout: the code 482 915 shows, Pair confirms",
+  "nix develop -c tools/gallery/render.sh <out> filled WifiPopout,BluetoothPopout,StatusPill",
+]

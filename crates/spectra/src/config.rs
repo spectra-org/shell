@@ -28,6 +28,8 @@ pub struct Config {
     pub idle: spectra_idle::Config,
     /// `[power]`: the laptop battery and the power profile.
     pub power: spectra_power::Config,
+    /// `[radios]`: airplane mode and Bluetooth pairing.
+    pub radios: spectra_radios::Config,
     /// `[osd]`: the volume, brightness and mic OSD.
     pub osd: spectra_osd::Config,
     /// `[theme]`: the colour scheme.

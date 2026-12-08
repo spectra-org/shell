@@ -313,6 +313,42 @@ pub enum ClientMsg {
     PowerProfile {
         profile: String,
     },
+    /// A brightness key on the focused monitor `focused`; the daemon's
+    /// `[brightness] keys` picks the screens it changes.
+    #[serde(rename = "brightness_key")]
+    BrightnessKey {
+        focused: Option<String>,
+        step: i32,
+    },
+    /// The keyboard backlight: exactly one of `value` (a level) or `step`.
+    #[serde(rename = "kbd_brightness")]
+    KbdBrightness {
+        value: Option<u8>,
+        step: Option<i32>,
+    },
+    /// Airplane mode on, off or (`on` missing) toggled: rfkill blocks or
+    /// unblocks every radio.
+    Airplane {
+        #[serde(default)]
+        on: Option<bool>,
+    },
+    /// Lift (or set) one radio's soft block, `radio` "wifi" or
+    /// "bluetooth"; airplane mode stays as it is.
+    #[serde(rename = "radio_block")]
+    RadioBlock {
+        radio: String,
+        blocked: bool,
+    },
+    /// Pair a Bluetooth device (its BlueZ object path) through Spectra's agent.
+    #[serde(rename = "bluetooth_pair")]
+    BluetoothPair {
+        device: String,
+    },
+    /// The answer to the pairing's question (`false` also cancels it).
+    #[serde(rename = "bluetooth_pair_reply")]
+    BluetoothPairReply {
+        accept: bool,
+    },
     #[serde(rename = "game_windows")]
     GameWindows,
     #[serde(rename = "game_marks")]
@@ -371,6 +407,49 @@ mod tests {
     };
     use crate::slice::Slice;
 
+    #[test]
+    fn laptop_radio_messages_parse() {
+        let p = |s: &str| serde_json::from_str::<ClientMsg>(s).unwrap();
+        assert_eq!(
+            p(r#"{"type":"airplane"}"#),
+            ClientMsg::Airplane { on: None }
+        );
+        assert_eq!(
+            p(r#"{"type":"airplane","on":true}"#),
+            ClientMsg::Airplane { on: Some(true) }
+        );
+        assert_eq!(
+            p(r#"{"type":"radio_block","radio":"wifi","blocked":false}"#),
+            ClientMsg::RadioBlock {
+                radio: "wifi".into(),
+                blocked: false
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"bluetooth_pair","device":"/org/bluez/hci0/dev_X"}"#),
+            ClientMsg::BluetoothPair {
+                device: "/org/bluez/hci0/dev_X".into()
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"bluetooth_pair_reply","accept":false}"#),
+            ClientMsg::BluetoothPairReply { accept: false }
+        );
+        assert_eq!(
+            p(r#"{"type":"brightness_key","focused":"eDP-1","step":-1}"#),
+            ClientMsg::BrightnessKey {
+                focused: Some("eDP-1".into()),
+                step: -1
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"kbd_brightness","step":1}"#),
+            ClientMsg::KbdBrightness {
+                value: None,
+                step: Some(1)
+            }
+        );
+    }
     fn game() -> Game {
         Game {
             class: "steam_app_1".into(),
