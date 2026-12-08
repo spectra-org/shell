@@ -96,10 +96,33 @@ pub struct Compat {
 
 /// `[dock]`: settings for every dock. Too small for a crate; the
 /// daemon publishes it as `DockInfoChanged`.
-#[derive(Default, Deserialize, schemars::JsonSchema)]
+#[derive(Deserialize, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct Dock {
     pub separate: spectra_core::model::DockSeparate,
+    /// Which docks retract: hidden and reserving nothing until the
+    /// `spectra:dock` global opens them on the focused monitor. "main"
+    /// (default): a dock that lands on the main monitor (also a widget whose
+    /// monitor falls back onto it); "always"; "never" (always shown).
+    pub retract: spectra_core::model::DockRetract,
+    /// An opened retracting dock stays until `spectra:dock` again (default
+    /// true; it never takes the keyboard). false: it closes on Esc or a
+    /// click outside, like a popout.
+    pub stay_open: bool,
+    /// An opened retracting dock: "reserve" (default) takes its column back,
+    /// the windows make room; "overlay" slides over the windows.
+    pub open: spectra_core::model::DockOpen,
+}
+
+impl Default for Dock {
+    fn default() -> Self {
+        Dock {
+            separate: Default::default(),
+            retract: Default::default(),
+            stay_open: true,
+            open: Default::default(),
+        }
+    }
 }
 
 #[derive(Deserialize, schemars::JsonSchema)]
@@ -702,6 +725,32 @@ mod tests {
         assert!(load_from(&p).is_err());
         std::fs::write(&p, "[dock]\nseperate = \"cards\"\n").unwrap();
         assert!(load_from(&p).is_err());
+    }
+
+    #[test]
+    fn dock_retract_parses() {
+        use spectra_core::model::{DockOpen, DockRetract};
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("c.toml");
+        let c = load_from(&p).unwrap().dock;
+        assert_eq!(c.retract, DockRetract::Main);
+        assert!(c.stay_open);
+        assert_eq!(c.open, DockOpen::Reserve);
+        std::fs::write(
+            &p,
+            "[dock]\nretract = \"always\"\nstay_open = false\nopen = \"overlay\"\n",
+        )
+        .unwrap();
+        let c = load_from(&p).unwrap().dock;
+        assert_eq!(c.retract, DockRetract::Always);
+        assert!(!c.stay_open);
+        assert_eq!(c.open, DockOpen::Overlay);
+        std::fs::write(&p, "[dock]\nretract = \"never\"\n").unwrap();
+        assert_eq!(load_from(&p).unwrap().dock.retract, DockRetract::Never);
+        for bad in ["retract = \"left\"", "open = \"push\"", "stay_open = 1"] {
+            std::fs::write(&p, format!("[dock]\n{bad}\n")).unwrap();
+            assert!(load_from(&p).is_err(), "{bad}");
+        }
     }
 
     #[test]

@@ -13009,6 +13009,52 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.dock\.open
+
+
+
+An opened retracting dock: “reserve” (default) takes its column back,
+the windows make room; “overlay” slides over the windows\.
+
+
+
+*Type:*
+null or one of “reserve”, “overlay”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "reserve" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.dock\.retract
+
+
+
+Which docks retract: hidden and reserving nothing until the
+` spectra:dock ` global opens them on the focused monitor\. “main”
+(default): a dock that lands on the main monitor (also a widget whose
+monitor falls back onto it); “always”; “never” (always shown)\.
+
+
+
+*Type:*
+null or one of “main”, “always”, “never”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "main" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.dock\.separate
 
 
@@ -13026,6 +13072,29 @@ null or one of “spaced”, “hairline”, “cards”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "spaced" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.dock\.stay_open
+
+
+
+An opened retracting dock stays until ` spectra:dock ` again (default
+true; it never takes the keyboard)\. false: it closes on Esc or a
+click outside, like a popout\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13396,8 +13465,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.home\.area
 
-
-
 The HA area this computer is in (id or name): only the default;
 the room is chosen in the app (the Accounts page, or
 ` spectra-home area `), which wins\.
@@ -13460,6 +13527,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.home\.bar\.look
+
+
 
 The bar entry: a room chip or the glyph only\.
 
@@ -15404,6 +15473,8 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.lock\.enable
 
+
+
 Lock on request (CLI, shortcut, idle, sleep); off: requests are ignored
 and no sleep inhibitor is held\.
 
@@ -15531,8 +15602,6 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.lock\.blur
-
-
 
 Blur radius of the background picture, 0-64 (0 = none)\.
 
@@ -17668,8 +17737,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.count
 
-
-
 1-60\.
 
 
@@ -17725,6 +17792,8 @@ null or one of “shelf”, “grid”, “list”, “playlist-hero”
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.rows
+
+
 
 1-3\.
 
@@ -19761,8 +19830,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.screenshot\.enable
 
-
-
 Off: screenshots do nothing\.
 
 
@@ -19868,6 +19935,8 @@ null or (unsigned integer, meaning >=0)
 
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator
+
+
 
 ` [sharing.indicator] `: how the shell shows a share\.
 
@@ -22146,8 +22215,6 @@ null or (list of string)
 
 ## programs\.spectra\.theming\.settings\.preview
 
-
-
 While the wallpaper picker previews a picture: ` all ` (default) recolours
 every app once the selection rests ` preview_delay_ms ` (GTK and Zen’s
 web pages a little later), ` fast ` only the quick ones (GTK and web pages
@@ -22212,6 +22279,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.theming\.settings\.prism\.themes
+
+
 
 Prism Launcher’s themes folder, where the target’s theme is copied as
 ` Spectra/theme.json ` (only while the folder exists)\. Default:

@@ -71,6 +71,9 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
     let mut core = CoreFeature {
         dock: DockInfo {
             separate: cfg.dock.separate,
+            retract: cfg.dock.retract,
+            stay_open: cfg.dock.stay_open,
+            open: cfg.dock.open,
         },
         compat: CompatInfo {
             caelestia_shortcuts: cfg.compat.caelestia_shortcuts,

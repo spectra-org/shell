@@ -365,11 +365,16 @@ let
   }; };
   d.Discs = t.enum [ "headers" "compact" ];
   d.Dock = t.submodule { options = {
+    open = o.opt { type = d.DockOpen; description = "An opened retracting dock: \"reserve\" (default) takes its column back,\nthe windows make room; \"overlay\" slides over the windows."; rust = "reserve"; };
+    retract = o.opt { type = d.DockRetract; description = "Which docks retract: hidden and reserving nothing until the\n`spectra:dock` global opens them on the focused monitor. \"main\"\n(default): a dock that lands on the main monitor (also a widget whose\nmonitor falls back onto it); \"always\"; \"never\" (always shown)."; rust = "main"; };
     separate = o.opt { type = d.DockSeparate; description = "How the sections of one dock are set apart: even padding and gaps on\nthe dock's surface (default), a full-width line in each gap, or a\nlighter card per section."; rust = "spaced"; };
+    stay_open = o.opt { type = t.bool; description = "An opened retracting dock stays until `spectra:dock` again (default\ntrue; it never takes the keyboard). false: it closes on Esc or a\nclick outside, like a popout."; rust = true; };
   }; };
   d.DockLook = t.enum [ "panel" "card" ];
   d.DockLook2 = t.enum [ "panel" "card" ];
   d.DockLook3 = t.enum [ "panel" "card" ];
+  d.DockOpen = t.enum [ "reserve" "overlay" ];
+  d.DockRetract = t.enum [ "main" "always" "never" ];
   d.DockSeparate = t.enum [ "spaced" "hairline" "cards" ];
   d.Docked = t.enum [ "panel_off" "nothing" ];
   d.Edge = t.enum [ "top" "bottom" ];
