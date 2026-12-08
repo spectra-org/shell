@@ -168,8 +168,9 @@ Item {
         }
     }
 
-    // [look] density on Look (166 DS2); the dock pill (DK2) on the main monitor.
+    // [look] density and battery mode's calmer motion on Look (166); the dock pill (DK2) on the main monitor.
     LookDensity {}
+    LookMotion {}
     LayoutToast {}
 
     // The idle dim (166 ID1) on every screen.

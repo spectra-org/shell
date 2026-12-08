@@ -31,6 +31,9 @@ Singleton {
     readonly property int critical: info?.critical ?? 5
     readonly property string level: levelOf(info)
     readonly property string glyph: glyphOf(info)
+    // Battery mode (166): on the battery, motion calms down (long
+    // animations shortened, pulsing dots held still).
+    readonly property bool batteryMode: info?.battery_mode ?? false
 
     function charging(p: var): bool {
         return (p?.charge ?? "") === "charging";
