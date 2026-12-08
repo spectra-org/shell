@@ -11,6 +11,7 @@ Read the root AGENTS.md first; this file adds the rules for monitors. Tier: stab
 - `widget_menu` off sets remembered picks aside without deleting them; turning it on brings them back.
 - A widget id from a client must be short, lowercase, no paths (`valid_widget`); anything else is ignored.
 - `main` falls back to the largest monitor; positional roles may be none on a single monitor, and consumers must cope.
+- Dock layouts never restore on a run's first snapshot (a desktop that never changes is never moved); a test needs a set, another set, then the first again. They key monitors by stable spec, so two identical monitors without serials at two desks share a layout.
 - Roles publish only on change; a test waiting for `RolesChanged` after an unchanged snapshot waits forever.
 
 ## Live test
