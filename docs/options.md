@@ -9678,7 +9678,8 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `; unknown ones are left out\.
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `; unknown ones
+are left out\.
 
 
 
@@ -24278,6 +24279,119 @@ list of string
 
 *Declared by:*
  - [files: nix/nixos/portal\.nix](https://github.com/spectra-org/files/blob/master/nix/nixos/portal.nix)
+
+
+
+## programs\.spectra\.laptop\.enable
+
+
+
+Whether to enable the laptop preset: UPower, power-profiles-daemon and a writable
+backlight, so the battery entry, the power profiles and the
+brightness keys work\. Each piece is its own option below\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.backlight\.enable
+
+
+
+A udev rule that gives the ` video ` group write access to the panel’s
+backlight and the keyboard backlight, and adds the users in
+` programs.spectra.users ` to that group, so the brightness keys work
+without root\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.powerProfiles\.enable
+
+
+
+Turn on ` services.power-profiles-daemon `, so the battery popout,
+the launcher and the reactions can switch performance, balanced
+and power-saver\. Left off while ` services.tlp ` or
+` services.auto-cpufreq ` is on: they conflict with it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.upower\.enable
+
+
+
+Turn on ` services.upower `: the battery’s percent, time left and
+the AC line for ` state.power `, the bar’s battery and the lock card\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
 
 
 

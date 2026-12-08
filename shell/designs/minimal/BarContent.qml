@@ -6,6 +6,7 @@ import "../../core"
 import "../../modules/audio"
 import "../../modules/privacy"
 import "../../modules/sharing"
+import "battery"
 import "blocks"
 import "home"
 import "privacy"
@@ -128,6 +129,8 @@ Surface {
                         return privacy;
                     if (modelData === "sharing")
                         return sharing;
+                    if (modelData === "battery")
+                        return battery;
                     return spacer;
                 }
 
@@ -202,6 +205,12 @@ Surface {
                         cameraApps: body.privacyFake?.cameraApps ?? Privacy.cameraApps
                         shareShown: body.privacyFake?.shareShown
                         pulse: body.privacyFake === null
+                    }
+                }
+                Component {
+                    id: battery
+                    BatteryEntry {
+                        popouts: body.popouts
                     }
                 }
                 Component {

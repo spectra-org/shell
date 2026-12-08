@@ -22,6 +22,7 @@ import "../../modules/home"
 import "music"
 import "notifications"
 import "game"
+import "idle"
 import "sharing"
 
 Item {
@@ -163,6 +164,16 @@ Item {
             required property var modelData
             screen: modelData
             target: modelData
+        }
+    }
+
+    // The idle dim (166 ID1) on every screen.
+    Variants {
+        model: Quickshell.screens
+
+        DimOverlay {
+            required property var modelData
+            screen: modelData
         }
     }
 

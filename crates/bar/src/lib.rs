@@ -27,7 +27,8 @@ pub struct Config {
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`; unknown ones are left out.
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`; unknown ones
+    /// are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
     pub workspaces: BarWorkspaces,
@@ -198,7 +199,7 @@ fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
 fn known_entry(e: &str, groups: &HashSet<&str>) -> bool {
     match e {
         "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
-        | "sharing" | "privacy" => true,
+        | "sharing" | "privacy" | "battery" => true,
         other => other
             .strip_prefix("tray:")
             .is_some_and(|n| groups.contains(n)),
@@ -411,6 +412,15 @@ mod tests {
             .validate()
             .unwrap();
         assert!(!cfg("").entries.contains(&"weather".to_string()));
+    }
+
+    #[test]
+    fn battery_entry_is_known_but_not_default() {
+        let mut c = cfg("entries = [\"battery\", \"clock\"]");
+        c.validate().unwrap();
+        assert!(c.drop_unknown_entries().is_empty());
+        assert_eq!(c.entries, ["battery", "clock"]);
+        assert!(!cfg("").entries.contains(&"battery".to_string()));
     }
 
     #[test]

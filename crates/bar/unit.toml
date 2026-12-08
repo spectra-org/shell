@@ -2,7 +2,7 @@
 kind = "feature"
 tier = "stable"
 what = "The bar on every monitor: workspaces, tray, clock, audio, modes, weather and home entries."
-decisions = [36, 50, 52, 55, 64, 119]
+decisions = [36, 50, 52, 55, 64, 119, 166]
 options = ["programs.spectra.shell.settings.bar"]
 config = "config.toml [bar]"
 live = [

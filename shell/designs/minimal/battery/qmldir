@@ -1,0 +1,4 @@
+BatteryCard BatteryCard.qml
+BatteryEntry BatteryEntry.qml
+BatteryRow BatteryRow.qml
+BatteryTone BatteryTone.qml
