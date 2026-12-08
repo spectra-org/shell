@@ -96,6 +96,7 @@ async fn run_with(
         style: look.style,
         font: look.font,
         density: look.density,
+        compact_below: look.compact_size(),
     };
     // Dropped with this future (config reload): the follower stops too.
     let mut tasks = JoinSet::new();

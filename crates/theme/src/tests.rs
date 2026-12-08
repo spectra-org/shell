@@ -7,7 +7,7 @@ use super::*;
 use spectra_core::bus::Bus;
 use spectra_core::bus::Event;
 use spectra_core::model::{
-    LookFont, LookInfo, LookStyle, PALETTE_ROLES, SHIPPED_SCHEME, THEME_ROLES,
+    LookFont, LookInfo, LookStyle, PALETTE_ROLES, SHIPPED_SCHEME, ScreenSize, THEME_ROLES,
 };
 use spectra_core::protocol::ClientMsg;
 use std::collections::BTreeMap;
@@ -660,7 +660,7 @@ fn state_json_has_theme_and_look() {
     };
     assert_eq!(
         serde_json::to_value(look).unwrap(),
-        serde_json::json!({"style":"flat","font":"geist","density":"comfortable"})
+        serde_json::json!({"style":"flat","font":"geist","density":"comfortable","compact_below":{"width":1600,"height":1000}})
     );
 }
 
@@ -788,4 +788,17 @@ async fn a_later_theme_event_rewrites_the_file() {
     }
     t.abort();
     assert!(seen.contains("\"scheme\":\"wallpaper\""), "{seen}");
+}
+
+#[test]
+fn compact_below_is_a_screen_size() {
+    let l: LookConfig = toml::from_str("").unwrap();
+    assert_eq!(l.compact_below, "1600x1000");
+    assert_eq!(l.compact_size(), ScreenSize::new(1600, 1000));
+    let l: LookConfig = toml::from_str("compact_below = \"1440 x 900\"").unwrap();
+    assert_eq!(l.compact_size(), ScreenSize::new(1440, 900));
+    for bad in ["1600", "x900", "0x900", "1600x", "wide", "1600x1000x2"] {
+        let t = format!("compact_below = \"{bad}\"");
+        assert!(toml::from_str::<LookConfig>(&t).is_err(), "{bad}");
+    }
 }

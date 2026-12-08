@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Wayland
 import "../../modules/weather"
+import "weather"
 
 // Weather widget, one window per screen (DesktopWidget): the
 // card (WeatherWidgetContent). Moves to a free spot when covered.
@@ -11,7 +12,7 @@ DesktopWidget {
 
     group: "weather"
     homeSpot: conf.position ?? "top-right"
-    cardWidth: conf.size ?? 360
+    cardWidth: WeatherLook.cardWidth(conf.size ?? 360)
     follow: conf.follow ?? "covered"
     candidates: (conf.follow_monitors ?? []).length > 0 ? (conf.follow_targets ?? []) : []
     card: box

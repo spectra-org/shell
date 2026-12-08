@@ -16056,12 +16056,34 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.look\.compact_below
+
+
+
+` density = "auto" `: compact while every screen is smaller than this
+(logical px, ` "<width>x<height>" `; smaller in either side counts)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "1600x1000" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.look\.density
 
 
 
 ` "comfortable" ` (default), ` "compact" ` or ` "auto" ` (compact while
-every screen is smaller than 1600 × 1000 logical px)\. An experiment
+every screen is smaller than ` compact_below `)\. An experiment
 (166 DS2): the shell only; the apps keep their sizes\.
 
 
@@ -17795,6 +17817,8 @@ null or integer between 1 and 60 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.kind
+
+
 
 What the section lists (` playlist ` and ` genre ` need ` source `)\.
 
@@ -19932,8 +19956,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.screenshot\.after
 
-
-
 What happens after a shot, in order (one value or a list); without
 ` editor `, a notification offers Edit and Save\.
 
@@ -19953,6 +19975,8 @@ null or (list of (one of “clipboard”, “editor”, “file”))
 
 
 ## programs\.spectra\.shell\.settings\.screenshot\.dir
+
+
 
 Where shots are saved (` file `, the notification’s Save, swappy’s
 default folder); ` ~/ ` is expanded\.
@@ -22251,8 +22275,6 @@ null or (submodule)
 
 ## programs\.spectra\.theming\.settings\.kvantum\.dir
 
-
-
 Kvantum’s config folder; the theme is copied to ` <dir>/Spectra/ `
 (only while the folder exists)\. Default: ` $XDG_CONFIG_HOME/Kvantum `\.
 
@@ -22272,6 +22294,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.obsidian
+
+
 
 The obsidian target’s vaults\.
 
@@ -24688,8 +24712,6 @@ null or boolean
 
 ## programs\.spectra\.vault\.settings\.window
 
-
-
 ` [window] `: the Passwords app’s window\.
 
 
@@ -24708,6 +24730,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.window\.close
+
+
 
 What closing it does\.
 

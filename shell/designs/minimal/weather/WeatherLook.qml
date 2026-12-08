@@ -28,6 +28,12 @@ Singleton {
     // The "tiles" current tile: the condition glyph, no disc, and the condition's
     // light in the glyph's corner (its strength).
     readonly property int tileGlyph: Look.control.md
+
+    // The card's width for `[weather.widget] size`: compact density (166
+    // DS2) takes it a sixth down (the default 360 to 300, as in the mockup).
+    function cardWidth(size: int): int {
+        return Math.round(size * (Look.compact ? 5 / 6 : 1));
+    }
     readonly property real tileGlow: 0.22
     readonly property int factIcon: Look.control.sm
     readonly property int dayRow: Look.control.sm - Look.space.xs
