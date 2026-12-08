@@ -1770,6 +1770,7 @@ dependencies = [
  "anyhow",
  "schemars",
  "serde",
+ "serde_json",
  "spectra-core",
  "toml",
 ]

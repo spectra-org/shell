@@ -8,6 +8,7 @@ pub mod feature;
 pub use feature::BrightnessFeature;
 
 pub mod detect;
+mod dim;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
@@ -425,6 +426,7 @@ pub fn run(bus: Bus, cfg: Config, runner: Runner) -> impl Future<Output = anyhow
                         s.update_allowed();
                     }
                     Ok(Event::BrightnessSet { monitor, change }) => s.set(monitor, change),
+                    Ok(Event::Dim(p)) => s.dim(p),
                     Ok(_) => {}
                     Err(RecvError::Lagged(n)) => eprintln!("brightness: bus lagged, skipped {n} events"),
                     Err(RecvError::Closed) => return Ok(()),

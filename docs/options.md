@@ -14218,6 +14218,154 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.idle\.battery
+
+
+
+` [idle.battery] `: the stages while on battery (needs ` [power] `)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.dim_after
+
+
+
+Seconds idle before the panel dims (0-86400; unset: no dim)\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.dim_hint
+
+
+
+While dimmed, a pill says when the screens go off\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.dim_percent
+
+
+
+While dimmed the panel’s backlight is at this percent of its value (0-100)\.
+
+
+
+*Type:*
+null or integer between 0 and 100 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.lock_after
+
+
+
+Seconds idle before the session locks (0-86400; unset: ` lock_after_min `)\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.screens_off_after
+
+
+
+Seconds idle before the screens turn off (0-86400; unset: ` screens_off_after_min `)\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.suspend_after
+
+
+
+Seconds idle before the computer suspends (0-86400; unset: never)\.
+Runs the launcher’s suspend command\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.idle\.except_modes
 
 
@@ -14248,7 +14396,7 @@ Minutes idle before the session locks (0-1440, 0 = never)\.
 
 
 *Type:*
-null or (unsigned integer, meaning >=0)
+null or integer between 0 and 1440 (both inclusive)
 
 
 
@@ -14315,7 +14463,7 @@ Minutes idle before the screens turn off (0-1440, 0 = never)\.
 
 
 *Type:*
-null or (unsigned integer, meaning >=0)
+null or integer between 0 and 1440 (both inclusive)
 
 
 
@@ -15404,8 +15552,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.lock\.privacy
 
-
-
 Privacy per entry, merged over the defaults\.
 
 
@@ -15554,6 +15700,8 @@ null or one of “filled”, “outlined”, “flat”
 
 
 ## programs\.spectra\.shell\.settings\.media
+
+
 
 ` [media] `: the MPRIS player and the media widget\.
 
@@ -17556,8 +17704,6 @@ null or one of “cover”, “full”, “strip”
 
 ## programs\.spectra\.shell\.settings\.music\.lyrics\.offset_ms
 
-
-
 Shifts every line: positive shows lines earlier (as LRC’s ` [offset:] `)\.
 
 
@@ -17707,6 +17853,8 @@ null or one of “link”, “build”
 
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts
+
+
 
 ` [music.podcasts] `: order and play next\.
 
@@ -19710,8 +19858,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.theme\.contrast
 
-
-
 Material’s contrast level, -1 (less) to 1 (more)\.
 
 
@@ -19866,6 +20012,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.theme\.variant
+
+
 
 The Material scheme variant; ` Auto ` picks by how colourful the wallpaper
 is, as caelestia-cli’s smart mode does\.
@@ -22068,8 +22216,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.zen
 
-
-
 The zen target’s settings\.
 
 
@@ -22267,6 +22413,8 @@ function that evaluates to a(n) function that evaluates to a(n) package *(read o
 
 
 ## programs\.spectra\.theming\.zen\.withLoader
+
+
 
 Adds Spectra’s Zen loader to an unwrapped Zen package (it
 follows ` zen.css `, ` zen-web.css ` and ` vimium.css ` live and drops each

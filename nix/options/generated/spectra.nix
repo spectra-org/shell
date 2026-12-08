@@ -112,6 +112,14 @@ let
     shown = o.opt { type = (t.ints.between 1 30); description = "At least this many workspace slots show (more while a higher one is\nactive or used), 1-30."; rust = 5; };
     special = o.opt { type = d.BarSpecial; description = "Special workspaces in the bar: where, which, and what the open one\nshows. `icons` maps a bare name (no `special:`) to a Material Symbol; the\nshell has built-in ones and falls back to the first letter."; rust = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; };
   }; };
+  d.Battery = t.submodule { options = {
+    dim_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the panel dims (0-86400; unset: no dim)."; rust = null; };
+    dim_hint = o.opt { type = t.bool; description = "While dimmed, a pill says when the screens go off."; rust = true; };
+    dim_percent = o.opt { type = (t.ints.between 0 100); description = "While dimmed the panel's backlight is at this percent of its value (0-100)."; rust = 30; };
+    lock_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the session locks (0-86400; unset: `lock_after_min`)."; rust = null; };
+    screens_off_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the screens turn off (0-86400; unset: `screens_off_after_min`)."; rust = null; };
+    suspend_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the computer suspends (0-86400; unset: never).\nRuns the launcher's suspend command."; rust = null; };
+  }; };
   d.CalendarOverride = t.submodule { options = {
     color = o.opt { type = t.str; description = "A palette role (blue, mauve, green, peach, teal, pink, yellow, sky,\nred) or `#rrggbb`, instead of the server's colour."; rust = null; };
     enable = o.opt { type = t.bool; description = "false: the calendar is not used at all."; rust = true; };
@@ -139,11 +147,12 @@ let
     session_grace_s = o.opt { type = (t.ints.between 0 86400); description = "Seconds a game session outlives the game leaving the screen;\n0 ends it at once. 0-86400."; rust = 300; };
   }; };
   d.Config10 = t.submodule { options = {
+    battery = o.opt { type = d.Battery; description = "`[idle.battery]`: the stages while on battery (needs `[power]`)."; };
     except_modes = o.opt { type = (t.listOf d.Mode); description = "With `mode = \"context\"`: no idle actions while one of these modes is on."; rust = [ "gaming" "sharing" ]; };
-    lock_after_min = o.opt { type = t.ints.unsigned; description = "Minutes idle before the session locks (0-1440, 0 = never)."; rust = 10; };
+    lock_after_min = o.opt { type = (t.ints.between 0 1440); description = "Minutes idle before the session locks (0-1440, 0 = never)."; rust = 10; };
     mode = o.opt { type = d.IdleMode; description = "When idle actions run.\n\n- `off`: No idle actions.\n- `timer`: Lock and screens off after the timeouts, always.\n- `context`: The timer, but not while one of `except_modes` is on."; rust = "off"; };
     respect_inhibitors = o.opt { type = t.bool; description = "Apps that ask to stay awake (a playing video, a call) hold the idle actions off."; rust = true; };
-    screens_off_after_min = o.opt { type = t.ints.unsigned; description = "Minutes idle before the screens turn off (0-1440, 0 = never)."; rust = 15; };
+    screens_off_after_min = o.opt { type = (t.ints.between 0 1440); description = "Minutes idle before the screens turn off (0-1440, 0 = never)."; rust = 15; };
   }; };
   d.Config11 = t.submodule { options = {
     critical = o.opt { type = (t.ints.between 0 100); description = "Percent at or under which the battery is critical: another\nnotification, the bar entry in error (0-100, under `low`; 0 = none)."; rust = 5; };

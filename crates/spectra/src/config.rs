@@ -968,6 +968,8 @@ mod tests {
         std::fs::write(&p, "[idle]\nlock_after_min = 1441\n").unwrap();
         let e = format!("{:#}", load_from(&p).err().unwrap());
         assert!(e.contains("idle: lock_after_min"), "{e}");
+        std::fs::write(&p, "[idle.battery]\ndim_after = 120\nsuspend_after = 600\n").unwrap();
+        assert_eq!(load_from(&p).unwrap().idle.battery.dim_after, Some(120));
     }
 
     #[test]

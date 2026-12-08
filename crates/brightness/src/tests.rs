@@ -677,3 +677,36 @@ async fn slow_detect_gets_its_own_timeout() {
     let got = drain(&mut rx).await;
     assert_eq!(got.last(), Some(&map(&[("DP-1", 30), ("DP-3", 80)])));
 }
+
+#[spectra_core::rt::test(paused)]
+async fn dim_lowers_only_the_panel_and_restores_it() {
+    let (runner, calls) = fake(|a: &[String]| {
+        let a: Vec<&str> = a.iter().map(String::as_str).collect();
+        match a.as_slice() {
+            ["ddcutil", "detect", "--brief"] => ok(DETECT),
+            ["ddcutil", "--bus", "4", "getvcp", "10", "--brief"] => ok("VCP 10 C 30 100\n"),
+            ["ddcutil", "--bus", "6", "getvcp", "10", "--brief"] => ok("VCP 10 C 160 200\n"),
+            ["brightnessctl", "-m", "--class=backlight"] => {
+                ok("intel_backlight,backlight,12000,50%,24000\n")
+            }
+            ["brightnessctl", "-d", "intel_backlight", "set", _] => ok(""),
+            _ => panic!("unexpected argv {a:?}"),
+        }
+    });
+    let (bus, mut rx) = start(cfg(""), runner);
+    bus.publish(Event::WindowsChanged(snap(&["DP-1", "eDP-1"])));
+    bus.publish(Event::RolesChanged(Roles::default()));
+    drain(&mut rx).await;
+    bus.publish(Event::Dim(Some(30)));
+    // The dim is not a brightness change: the OSD stays quiet.
+    assert!(drain(&mut rx).await.is_empty());
+    bus.publish(Event::Dim(None));
+    drain(&mut rx).await;
+    assert_eq!(
+        writes(&calls),
+        vec![
+            argv("brightnessctl -d intel_backlight set 15%"),
+            argv("brightnessctl -d intel_backlight set 50%"),
+        ]
+    );
+}

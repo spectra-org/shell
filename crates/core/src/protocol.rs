@@ -1177,6 +1177,15 @@ mod tests {
                 .is_err()
         );
         let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"idle","stage":"dim","idle":true}"#).unwrap();
+        assert_eq!(
+            m,
+            ClientMsg::Idle {
+                stage: IdleStage::Dim,
+                idle: true
+            }
+        );
+        let m: ClientMsg =
             serde_json::from_str(r#"{"type":"power_profile","profile":"power-saver"}"#).unwrap();
         assert_eq!(
             m,
