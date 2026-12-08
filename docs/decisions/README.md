@@ -185,6 +185,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 166 | [Laptops: battery, power profiles, idle, radios, lid, backlight, gestures, docking, density](166-laptop.md) | accepted, rounds 1–3 and the leftovers built (laptop, laptop-rest), live test pending; picked BB1, PP1, BW1, ID1, NW3, BT1, AP1, BO1 + KB, DS2 (experiment), critical: warn + reactions, DK2, TP1 + NA1 + GS2 to try |
 | 167 | [Docks retract instead of taking a column of the screen](167-dock-retract.md) | accepted, built on dock-retract, live test pending (DH1, spectra:dock bind (SUPER + W; the hm module: SUPER + ALT + W), stays open reserving its column) |
 | 164 | [Files: an editable path bar, and pasting into every input](164-files-path-bar.md) | accepted (you: "go build what you said"); built on files `path-bar`, live test pending |
+| 165 | [Files: archives, "Extract here" as yazi](165-files-archives.md) | accepted (built on files `archives`, live test pending) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
