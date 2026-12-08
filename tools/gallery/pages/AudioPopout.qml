@@ -7,7 +7,7 @@ import "../shell/designs/minimal/blocks"
 // bar edge with the audio entry and the popout beside it. Cases: all
 // sections (speakers 54 %, mic 80 %), a subset (outputs and volume only,
 // headset active), one output and one input, muted output and mic in
-// another order (mic first), a right bar.
+// another order (mic first), a right bar; two pinned (the pin badge).
 Page {
     id: page
 
@@ -45,7 +45,8 @@ Page {
 
     readonly property var cases: [
         {
-            label: "all sections",
+            label: "all sections; pinned (clicked)",
+            pinned: true,
             sections: all,
             outputs: outs(1, [speakers, headset]),
             inputs: outs(4, [headsetMic]),
@@ -89,7 +90,8 @@ Page {
             right: false
         },
         {
-            label: "right bar, no inputs",
+            label: "right bar, no inputs; pinned",
+            pinned: true,
             sections: all,
             outputs: outs(2, [speakers, headset]),
             inputs: [],
@@ -169,6 +171,7 @@ Page {
                         height: parent.height
                         shown: true
                         atRight: c.modelData.right
+                        pinned: c.modelData.pinned ?? false
                         anchorY: bar.y + entry.y + entry.height / 2
                         content: Component {
                             BarAudioMenu {
