@@ -19233,6 +19233,51 @@ null or boolean
 
 
 
+## programs\.spectra\.shell\.settings\.power\.battery_mode
+
+
+
+` [power.battery_mode] `: while on the battery, the stats panel samples
+every 5 s instead of 2 s, the shell shortens its long animations and
+holds its pulsing dots still, and desktop widgets look for windows less
+often\. Back on AC everything is as before\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.battery_mode\.enable
+
+
+
+Turn battery mode on while running on the battery\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.power\.critical
 
 
@@ -19892,8 +19937,6 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.sharing
-
-
 
 ` [sharing] `: screen-share detection and its indicator\.
 
@@ -22236,8 +22279,6 @@ null or one of “all”, “fast”, “none”
 
 
 ## programs\.spectra\.theming\.settings\.preview_delay_ms
-
-
 
 How long the picker’s selection rests before apps follow its preview,
 in ms\. Default 300\.

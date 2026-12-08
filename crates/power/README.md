@@ -8,7 +8,8 @@ The power module (166): the laptop battery from UPower and the power profile fro
 - Warnings (BW1): one Spectra notification when the discharging battery reaches `low` ("Battery low · 15 %", "About 38 min left. Plug in soon."), another at `critical`; plugging in rearms them. The daemon's start warns when already low, a config reload does not. No action of its own (166: warn only).
 - Profile: `{"type":"power_profile","profile":"power-saver"}` from the battery popout, or the rule action `power.profile`; an unknown name or no daemon is logged (and reported to the rule).
 - Reactions (127): triggers `power.battery = { below = N }` / `{ above = N }` (the percent crosses it; strict), `power.source = "battery"|"ac"` (the source switches), `power.profile = "…"` (the profile switches); the same three as conditions (they hold now; a desktop counts as `ac`); the action `power.profile = "…"`. Suspend or hibernate from a rule: the launcher's `launcher.power = "suspend"|"hibernate"|…`.
-- Config `[power]`: `enable` (true), `low` (15), `critical` (5, under low; 0 = none), `notify` (true).
+- Battery mode: `state.power.battery_mode` holds while on the battery with `[power.battery_mode] enable` (true). Then the stats panel samples every 5 s (2 s), FPS once a second (250 ms), the daemon polls its config and `rules.d` every 2 s (0.5 s); the shell sets the kit's `Look.reducedMotion` (`LookMotion.qml`: the long animations take 200 ms; a kit without it is left alone), holds the sharing and privacy dots still and polls widget placement every 5 s (2 s). Rules: trigger and condition `power.battery_mode = true|false`.
+- Config `[power]`: `enable` (true), `low` (15), `critical` (5, under low; 0 = none), `notify` (true). `[power.battery_mode]`: `enable` (true).
 
 ```toml
 # Hibernate at 4 % on battery (the launcher's hibernate command; needs swap and a resume device).

@@ -126,6 +126,9 @@ let
     screens_off_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the screens turn off (0-86400; unset: `screens_off_after_min`)."; rust = null; };
     suspend_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the computer suspends (0-86400; unset: never).\nRuns the launcher's suspend command."; rust = null; };
   }; };
+  d.BatteryMode = t.submodule { options = {
+    enable = o.opt { type = t.bool; description = "Turn battery mode on while running on the battery."; rust = true; };
+  }; };
   d.CalendarOverride = t.submodule { options = {
     color = o.opt { type = t.str; description = "A palette role (blue, mauve, green, peach, teal, pink, yellow, sky,\nred) or `#rrggbb`, instead of the server's colour."; rust = null; };
     enable = o.opt { type = t.bool; description = "false: the calendar is not used at all."; rust = true; };
@@ -161,6 +164,7 @@ let
     screens_off_after_min = o.opt { type = (t.ints.between 0 1440); description = "Minutes idle before the screens turn off (0-1440, 0 = never)."; rust = 15; };
   }; };
   d.Config11 = t.submodule { options = {
+    battery_mode = o.opt { type = d.BatteryMode; description = "`[power.battery_mode]`: while on the battery, the stats panel samples\nevery 5 s instead of 2 s, the shell shortens its long animations and\nholds its pulsing dots still, and desktop widgets look for windows less\noften. Back on AC everything is as before."; };
     critical = o.opt { type = (t.ints.between 0 100); description = "Percent at or under which the battery is critical: another\nnotification, the bar entry in error (0-100, under `low`; 0 = none)."; rust = 5; };
     enable = o.opt { type = t.bool; description = "Read the battery (UPower) and the power profile (power-profiles-daemon)."; rust = true; };
     low = o.opt { type = (t.ints.between 1 100); description = "Percent at or under which the battery is low: a notification once\nper discharge, the bar entry in peach (1-100)."; rust = 15; };

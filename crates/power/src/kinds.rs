@@ -72,6 +72,20 @@ fn source_changed(params: &Value, e: &Event) -> Option<Value> {
         .then(|| json!({ "percent": now.percent }))
 }
 
+/// Battery mode switched to the asked value.
+fn battery_mode_changed(params: &Value, e: &Event) -> Option<Value> {
+    let Event::PowerChanged {
+        before: Some(b),
+        now,
+    } = e
+    else {
+        return None;
+    };
+    let want: bool = parse(params)?;
+    (b.battery_mode != now.battery_mode && now.battery_mode == want)
+        .then(|| json!({ "percent": now.percent }))
+}
+
 fn profile_changed(params: &Value, e: &Event) -> Option<Value> {
     let Event::PowerChanged {
         before: Some(b),
@@ -97,6 +111,11 @@ pub fn registry() -> Registry {
             "The power source switches to \"battery\" or \"ac\"",
             source_changed,
         )
+        .trigger::<bool>(
+            "power.battery_mode",
+            "Battery mode turns on (true) or off (false)",
+            battery_mode_changed,
+        )
         .trigger::<Names>(
             "power.profile",
             "The power profile switches to one of these",
@@ -117,6 +136,14 @@ pub fn registry() -> Registry {
             |params, e| {
                 let p = e.part::<PowerInfo>()?;
                 Some(on(parse(params)?, p))
+            },
+        )
+        .condition::<bool>(
+            "power.battery_mode",
+            "Battery mode holds (true) or not (false): on the battery with `[power.battery_mode]` on",
+            |params, e| {
+                let p = e.part::<PowerInfo>()?;
+                Some(p.battery_mode == parse::<bool>(params)?)
             },
         )
         .condition::<Names>(

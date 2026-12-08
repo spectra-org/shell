@@ -250,3 +250,19 @@ async fn the_lid_changes_after_the_first_reading() {
         .collect();
     assert_eq!(lids, [false, true]);
 }
+
+#[spectra_core::rt::test]
+async fn battery_mode_holds_on_the_battery_only() {
+    let mut r = start("", true);
+    r.feed.send(discharging(80.0)).unwrap();
+    assert!(infos(&drain(&mut r.rx).await).last().unwrap().battery_mode);
+    r.feed.send(charging(80.0)).unwrap();
+    assert!(!infos(&drain(&mut r.rx).await).last().unwrap().battery_mode);
+}
+
+#[spectra_core::rt::test]
+async fn battery_mode_can_be_off() {
+    let mut r = start("[battery_mode]\nenable = false", true);
+    r.feed.send(discharging(80.0)).unwrap();
+    assert!(!infos(&drain(&mut r.rx).await).last().unwrap().battery_mode);
+}

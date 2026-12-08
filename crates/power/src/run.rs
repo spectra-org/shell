@@ -90,6 +90,7 @@ pub fn run(
                     }
                     let before = info.clone();
                     apply(&mut info, u);
+                    info.battery_mode = cfg.battery_mode.enable && info.present && info.on_battery;
                     if info == before {
                         continue;
                     }

@@ -44,6 +44,10 @@ pub struct PowerInfo {
     /// `[power] low` and `critical` (percent), for the entry's colours.
     pub low: u8,
     pub critical: u8,
+    /// Battery mode holds: on the battery with `[power.battery_mode]` on.
+    /// The stats panel samples slower, the shell calms its motion.
+    #[serde(default)]
+    pub battery_mode: bool,
 }
 
 impl Default for PowerInfo {
@@ -62,6 +66,7 @@ impl Default for PowerInfo {
             lid_closed: false,
             low: 15,
             critical: 5,
+            battery_mode: false,
         }
     }
 }

@@ -115,3 +115,23 @@ fn params_are_checked() {
     assert!((a.check)(&json!("power-saver")).is_ok());
     assert!((a.check)(&json!(3)).is_err());
 }
+
+#[test]
+fn battery_mode_triggers_on_a_switch_and_holds() {
+    let r = crate::kinds::registry();
+    let mode = |on| PowerInfo {
+        battery_mode: on,
+        ..info(50, on, "")
+    };
+    let e = change(mode(false), mode(true));
+    assert!(trigger(&r, "power.battery_mode", json!(true), &e).is_some());
+    assert!(trigger(&r, "power.battery_mode", json!(false), &e).is_none());
+    let same = change(mode(true), mode(true));
+    assert!(trigger(&r, "power.battery_mode", json!(true), &same).is_none());
+    let s = Event::slice(mode(true));
+    assert_eq!(cond(&r, "power.battery_mode", json!(true), &s), Some(true));
+    assert_eq!(
+        cond(&r, "power.battery_mode", json!(false), &s),
+        Some(false)
+    );
+}
