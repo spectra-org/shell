@@ -183,7 +183,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 162 | [Calendar: the agenda's rows (widget and dock)](162-calendar-agenda-rows.md) | done (AR1, the v0.3.3 pills; calendar v0.4.1) |
 | 163 | [Big clock: the lock's clock on an unoccupied monitor](163-big-clock.md) | done (you: BC3 + BH1 with follow, busy); shell v0.10.0 |
 | 166 | [Laptops: battery, power profiles, idle, radios, lid, backlight, gestures, docking, density](166-laptop.md) | accepted, rounds 1–3 built on laptop, live test pending; picked BB1, PP1, BW1, ID1, NW3, BT1, AP1, BO1 + KB, DS2 (experiment), critical: warn + reactions, DK2, TP1 + NA1 + GS2 to try |
-| 167 | [Docks retract instead of taking a column of the screen](167-dock-retract.md) | accepted (DH1, spectra:dock bind (SUPER + W), stays open reserving its column) |
+| 167 | [Docks retract instead of taking a column of the screen](167-dock-retract.md) | accepted, built on dock-retract, live test pending (DH1, spectra:dock bind (SUPER + W; the hm module: SUPER + ALT + W), stays open reserving its column) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
