@@ -49,6 +49,7 @@
         "spectra-stats"
         "spectra-dock"
         "spectra-dock-zone"
+        "spectra-toast"
     ] (_: {no_anim = true;});
 in {
     programs.spectra.hyprland = {

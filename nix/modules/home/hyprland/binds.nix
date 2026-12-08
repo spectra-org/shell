@@ -97,7 +97,7 @@ in {
                 Layer rules by namespace, on top of the recommended ones (no
                 Hyprland animation over the windows that move by themselves and
                 map only while shown: launcher, area picker, bar popout,
-                notification history, OSD, stats panel, docks). `null` drops one.
+                notification history, OSD, stats panel, docks, the dock pill). `null` drops one.
             '';
         };
 

@@ -23,6 +23,7 @@ import "music"
 import "notifications"
 import "game"
 import "idle"
+import "layouts"
 import "sharing"
 
 Item {
@@ -166,6 +167,9 @@ Item {
             target: modelData
         }
     }
+
+    // The dock pill (166 DK2) on the main monitor.
+    LayoutToast {}
 
     // The idle dim (166 ID1) on every screen.
     Variants {
