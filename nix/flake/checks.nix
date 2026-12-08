@@ -86,6 +86,38 @@
                 assert pkgs.lib.assertMsg (members == ["me" "other"]) "i2c members: ${toString members}";
                 assert pkgs.lib.assertMsg (fido == ["me" "other"]) "spectra-fido members: ${toString fido}";
                     pkgs.runCommand "nixos-brightness-users" {} "touch $out";
+            # The laptop preset against real nixpkgs: its options exist and nixpkgs' own
+            # assertions (ppd vs TLP) hold, with and without TLP.
+            nixos-laptop = let
+                laptop = extra:
+                    (inputs.nixpkgs.lib.nixosSystem {
+                        inherit system;
+                        modules = [
+                            self.nixosModules.default
+                            {
+                                programs.spectra = {
+                                    users = ["me"];
+                                    laptop.enable = true;
+                                };
+                                fileSystems."/" = {
+                                    device = "none";
+                                    fsType = "tmpfs";
+                                };
+                                boot.loader.grub.enable = false;
+                                system.stateVersion = "25.11";
+                            }
+                            extra
+                        ];
+                    }).config;
+                failed = c: map (a: a.message) (pkgs.lib.filter (a: !a.assertion) c.assertions);
+                plain = laptop {};
+                tlp = laptop {services.tlp.enable = true;};
+            in
+                assert pkgs.lib.assertMsg (plain.services.upower.enable && plain.services.power-profiles-daemon.enable) "laptop: upower and ppd";
+                assert pkgs.lib.assertMsg (plain.users.groups.video.members == ["me"] && pkgs.lib.hasInfix ''SUBSYSTEM=="backlight"'' plain.services.udev.extraRules) "laptop: backlight rule and video group";
+                assert pkgs.lib.assertMsg (!tlp.services.power-profiles-daemon.enable && tlp.services.upower.enable) "laptop: no ppd beside TLP";
+                assert pkgs.lib.assertMsg (failed plain == [] && failed tlp == []) "laptop assertions: ${toString (failed plain ++ failed tlp)}";
+                    pkgs.runCommand "nixos-laptop" {} "touch $out";
             # The example's files pass `spectra config check` (builds spectra).
             example-config = let
                 ex =
