@@ -139,8 +139,12 @@ ColumnLayout {
         text: "Power profile"
     }
     Segmented {
+        id: profileSwitch
+        Layout.fillWidth: true
         visible: root.profiles.length > 0
         interactive: true
+        // The full width, the current profile wider with its name (PP1).
+        equal: true
         options: root.profiles.map(p => ({
                     icon: root.profileIcon(p),
                     text: p === root.profile ? root.profileName(p) : ""
@@ -148,4 +152,7 @@ ColumnLayout {
         current: root.profiles.indexOf(root.profile)
         onPicked: index => Power.setProfile(root.profiles[index])
     }
+    // A kit without chosenWeight (before the density release): all alike.
+    Component.onCompleted: if ("chosenWeight" in profileSwitch)
+        profileSwitch.chosenWeight = 2.1
 }
