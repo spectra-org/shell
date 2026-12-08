@@ -286,7 +286,7 @@ let
     default_timeout_ms = o.opt { type = t.ints.unsigned; description = "How long a popup stays, in ms, when the app sets no timeout (critical ones stay)."; rust = 5000; };
     enable = o.opt { type = t.bool; description = "Run the notification server (off by default; stop Caelestia first)."; rust = false; };
     focus = o.opt { type = d.FocusHow; description = "How a click brings the app's window.\n\n- `switch`: Focus the window; Hyprland goes to its workspace (default).\n- `bring`: Move it to the current workspace first, then focus it.\n- `none`: Focus nothing."; rust = "switch"; };
-    history = o.opt { type = d.HistoryInfo; description = "`[notifications.history]`: the panel's look and place."; rust = { keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; }; };
+    history = o.opt { type = d.HistoryInfo; description = "`[notifications.history]`: the panel's look and place."; rust = { actions = "always"; keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; }; };
     rules = o.opt { type = (t.listOf d.Rule); description = "`[[notifications.rules]]`: per-app rules; the first whose keys all match decides."; };
   }; };
   d.Config6 = t.submodule { options = {
@@ -393,7 +393,9 @@ let
   d.Follow3 = t.enum [ "covered" "busy" "off" ];
   d.GamingDock = t.enum [ "replace" "stack" ];
   d.Handover = t.enum [ "link" "build" ];
+  d.HistoryActions = t.enum [ "always" "hover" ];
   d.HistoryInfo = t.submodule { options = {
+    actions = o.opt { type = d.HistoryActions; description = "The cards' actions and × (the stacks look): `\"always\"` or `\"hover\"`."; rust = "always"; };
     keep_clicked = o.opt { type = t.bool; description = "Keep a clicked (activated) notification in history (default: removed)."; rust = false; };
     keep_dismissed = o.opt { type = t.bool; description = "Keep a popup closed with × in history (default: removed)."; rust = false; };
     look = o.opt { type = d.HistoryLook; description = "How the notification history panel lays out its entries: one big card\nper app stacked, fanned out on a click (default), Caelestia's\npicture-led app groups in a dark well, one card per app that opens\non a click, a timeline with search, app filter chips with\ncritical entries pinned."; rust = "stacks"; };

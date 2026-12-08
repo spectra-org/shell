@@ -13,9 +13,10 @@ import "../blocks"
 // "+N" while the rest is stacked behind; fanned out: Clear and a chevron
 // that folds the stack); the cards under it show their time beside the
 // title. A picture (screenshot, photo) shows large above the text, an
-// avatar small beside it. Hover: it lightens, its actions and a × show;
-// opened: the whole body and its actions stay. Mouse (HistorySwipe): click,
-// middle click or a sideways drag dismisses.
+// avatar small beside it. Its actions (chips) and × show always (166 NA1:
+// one tap away, no hover needed), or with `actions = "hover"` only on
+// hover; hover lightens it. Opened: the whole body and its actions stay.
+// Mouse (HistorySwipe): click, middle click or a sideways drag dismisses.
 //   notification: the notification object
 //   header:       the app's header line (the top card of a stack)
 //   site:         a split browser stack's website picture (for the header)
@@ -41,7 +42,8 @@ Item {
     signal foldClicked
     signal clearClicked
 
-    readonly property bool _actionsShown: (opened || swipe.hovered) && actions.visible
+    readonly property bool _always: Notifications.actionsAlways
+    readonly property bool _actionsShown: (opened || _always || swipe.hovered) && actions.visible
     readonly property bool _avatar: (notification.image ?? "") !== "" && !picture.shown
 
     implicitHeight: col.implicitHeight + 2 * Look.space.md
@@ -166,7 +168,7 @@ Item {
                             visible: !root.header
                         }
                         CloseX {
-                            visible: !root.header && swipe.hovered
+                            visible: !root.header && (root._always || swipe.hovered)
                         }
                     }
                     Label {
@@ -217,9 +219,9 @@ Item {
         activeFocusOnTab: false
     }
 
-    // × on hover: deletes it.
+    // ×: deletes it (always, or on hover).
     component CloseX: SmallButton {
-        visible: swipe.hovered
+        visible: root._always || swipe.hovered
         icon: "close"
         accessibleName: "Delete"
         onClicked: root.dismissed()

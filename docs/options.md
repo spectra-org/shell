@@ -18545,7 +18545,28 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; } `)
+` null ` (unset: Spectra’s default, ` { actions = "always"; keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.notifications\.history\.actions
+
+
+
+The cards’ actions and × (the stacks look): ` "always" ` or ` "hover" `\.
+
+
+
+*Type:*
+null or one of “always”, “hover”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "always" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -19835,8 +19856,6 @@ null or one of “chip”, “tab”, “bar”, “none”
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator\.monitors
 
-
-
 ` [sharing.indicator] monitors `: a scope, or a list of monitors, each a
 role (` comms `, ` leftmost `, …), ` desc: `, ` make: `, ` model: `, ` serial: ` or a
 connector name; the daemon resolves them to connected monitor names\.
@@ -19857,6 +19876,8 @@ null or one of “all”, “shared”, “comms” or list of string
 
 
 ## programs\.spectra\.shell\.settings\.sharing\.indicator\.workspace_mark
+
+
 
 How a shared workspace is marked in its monitor’s bar\.
 
@@ -22187,8 +22208,6 @@ null or one of “ansi”, “truecolor”
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.fallback
 
-
-
 This target’s fallback file instead of ` <fallback>/<file> `\.
 
 
@@ -22207,6 +22226,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.file
+
+
 
 The file name inside ` $XDG_STATE_HOME/spectra/theming/ ` (one
 directory deep at most)\. Default: the built-in one\.

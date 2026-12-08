@@ -10,7 +10,7 @@ The notification server module: the daemon owns `org.freedesktop.Notifications` 
 - Images: raw `image-data` is validated (untrusted sender), downscaled to at most 256 px and cached as PNG in `$XDG_CACHE_HOME/spectra/notif-images`; pictures gone from disk are dropped from history.
 - Stored: history in `<state>/notifications.json` (capped, debounced save), DND in `<state>/dnd.json` (survives restarts). `spectra dnd [on|off|toggle]` or the bell in the panel.
 - A click runs the app's "default" action and asks Hyprland to focus the app's window (`FocusApp`, matched in crates/hyprland); `[notifications] focus = "switch"|"bring"|"none"`; `[notifications.history] keep_clicked`, `keep_dismissed`.
-- History looks: `[notifications.history] look = "stacks"` (default), `caelestia`, `cards`, `timeline`, `filters`; `place = "drawer"` (default) or `float`; `split_by_image`, `no_split`.
+- History looks: `[notifications.history] look = "stacks"` (default), `caelestia`, `cards`, `timeline`, `filters`; `place = "drawer"` (default) or `float`; `split_by_image`, `no_split`. Stacks cards show their actions (chips) and × always, no hover needed (`actions = "always"`, default; `"hover"` shows them only under the pointer); the other looks open a card on a click to show them.
 - Disabled: the loop still publishes settings and DND but never touches D-Bus or the history file. A failed connect or a taken name is logged once; it never fails the daemon.
 - History: decisions 026, 027, 033, 034, 061, 091, 104 (docs/decisions/). 091 replaced 061's history looks as the default ("grouped" dropped).
 

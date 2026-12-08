@@ -886,6 +886,7 @@ async fn info_carries_history_config() {
         no_split: vec![],
         keep_clicked: false,
         keep_dismissed: false,
+        ..Default::default()
     };
     let cfg = Config {
         history: history.clone(),

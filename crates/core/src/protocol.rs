@@ -795,11 +795,14 @@ mod tests {
 
     #[test]
     fn notifications_info_json() {
-        use crate::model::{HistoryInfo, HistoryLook, HistoryPlace, NotificationsInfo};
+        use crate::model::{
+            HistoryActions, HistoryInfo, HistoryLook, HistoryPlace, NotificationsInfo,
+        };
         let info = NotificationsInfo {
             history: HistoryInfo {
                 look: HistoryLook::Timeline,
                 place: HistoryPlace::Float,
+                actions: HistoryActions::Hover,
                 split_by_image: vec!["firefox".into()],
                 no_split: vec!["zen".into()],
                 keep_clicked: false,
@@ -810,7 +813,7 @@ mod tests {
         let s = serde_json::to_value(&info).unwrap();
         assert_eq!(
             s,
-            serde_json::json!({"history":{"look":"timeline","place":"float","split_by_image":["firefox"],"no_split":["zen"],"keep_clicked":false,"keep_dismissed":false},"dnd":true})
+            serde_json::json!({"history":{"look":"timeline","place":"float","actions":"hover","split_by_image":["firefox"],"no_split":["zen"],"keep_clicked":false,"keep_dismissed":false},"dnd":true})
         );
     }
 
