@@ -8,6 +8,17 @@ t: let
             hyprland.enable = true;
             hyprland.binds."SUPER + SHIFT + P".global = "spectra:passwords_fill";
         }).xdg.configFile."spectra/hyprland.lua".text;
+    gestHypr =
+        (evalWith {
+            hyprland.enable = true;
+            hyprland.gestures.enable = true;
+        }).programs.spectra.hyprland;
+    # Home Manager inside NixOS with the laptop preset: gestures on by default.
+    laptopHypr =
+        (lib.evalModules {
+            modules = [t.stubs.hm t.home {_module.args.pkgs = t.pkgs;}];
+            specialArgs.osConfig.programs.spectra.laptop.enable = true;
+        }).config.programs.spectra.hyprland;
     tapHypr =
         (evalWith {
             hyprland.enable = true;
@@ -33,6 +44,10 @@ in
     assert lib.assertMsg (lib.all (ns: lib.hasInfix ''namespace = "${ns}" }, no_anim = true'' exLua) ["spectra-bar-popout" "spectra-notifications" "spectra-osd" "spectra-stats" "spectra-dock" "spectra-dock-zone"]) "lua: no_anim for the windows mapped only while shown";
     assert lib.assertMsg (lib.any (b: lib.head b._args == "SUPER + N") exHypr.bind && lib.any (r: r.match.namespace == "spectra-area-picker") exHypr.layer_rule) "hyprland.settings";
     assert lib.assertMsg (!(cfg.xdg.configFile ? "spectra/hyprland.lua")) "no hyprland.lua unless enabled";
+    assert lib.assertMsg (lib.hasInfix ''hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })'' gestHypr.file && lib.hasInfix ''hl.gesture({ fingers = 3, direction = "up", action = function() hl.dispatch(hl.dsp.global("spectra:launcher")) end })'' gestHypr.file && lib.hasInfix ''direction = "down"'' gestHypr.file) "lua: the touchpad gestures: ${gestHypr.file}";
+    assert lib.assertMsg (lib.length gestHypr.settings.gesture == 3) "hyprland.settings: the gestures";
+    assert lib.assertMsg (!(lib.hasInfix "hl.gesture" exLua) && !(exHypr ? gesture)) "no gestures without the laptop preset or gestures.enable";
+    assert lib.assertMsg laptopHypr.gestures.enable "gestures on with osConfig's laptop preset";
     assert lib.assertMsg (lib.hasInfix ''hl.bind("SUPER_L", hl.dsp.global("spectra:launcher_tap_down"), { description = "spectra:launcher_tap_down", non_consuming = true })'' tapHypr.file && lib.hasInfix ''hl.bind("SUPER_L", hl.dsp.global("spectra:launcher_tap"), { description = "spectra:launcher_tap", release = true })'' tapHypr.file) "lua: the SUPER tap binds: ${tapHypr.file}";
     assert lib.assertMsg (lib.length (lib.filter (b: lib.head b._args == "SUPER_L") tapHypr.settings.bind)
         == 2
