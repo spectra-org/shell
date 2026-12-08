@@ -4,13 +4,16 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 import "../../core"
+import "../../modules/power"
 import "blocks"
 
 // Batteries on the lock: the laptop battery, and with "full" also
 // wireless peripherals (mouse, keyboard, headset, controller) that report a
 // charge. LockView hides it when there is none.
 //   privacy: "full" | "glance"
-//   devices: [{kind, name, level (0..1), charging}] (default: from UPower)
+//   devices: [{kind, name, level (0..1), charging, time}] (default: from
+//            UPower; time: seconds to empty or to full, 0 unknown, the
+//            laptop only)
 LockCard {
     id: card
 
@@ -46,10 +49,17 @@ LockCard {
                 kind: kind,
                 name: d.model || "",
                 level: d.percentage,
-                charging: d.state === UPowerDeviceState.Charging
+                charging: d.state === UPowerDeviceState.Charging,
+                time: kind !== "laptop" ? 0 : d.state === UPowerDeviceState.Charging ? d.timeToFull : d.state === UPowerDeviceState.Discharging ? d.timeToEmpty : 0
             });
         }
         return out;
+    }
+
+    // "3 h 12 min left", "1 h 05 min to full"; "" unknown.
+    function timeText(d) {
+        const t = Power.formatTime(Math.round(d.time ?? 0));
+        return t === "" ? "" : t + (d.charging ? " to full" : " left");
     }
 
     function glyph(d) {
@@ -89,6 +99,13 @@ LockCard {
                 role: "body"
                 elide: Text.ElideRight
                 text: row.modelData.kind === "laptop" ? "This device" : (row.modelData.name || row.modelData.kind)
+            }
+            Label {
+                visible: text !== ""
+                role: "bodySmall"
+                tabular: true
+                color: Theme.onSurfaceVariant
+                text: card.timeText(row.modelData)
             }
             Label {
                 role: "bodyStrong"
