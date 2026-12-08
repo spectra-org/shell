@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laptop touch: TP1 to TP3 popouts, NA1 and NA2 actions, GS1 and GS2 gestures</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 166 part 8.
+     A laptop panel, 1536 x 960 logical, the 48 px filled bar on the left. The popout states are
+     real-scale crops of the screen's lower left (where the bar's status entries sit); the
+     history drawer real scale (420 wide). Sizes from Look.qml only: space xs 4 / sm 8 / md 12 /
+     lg 16 / xl 24, control sm 32 / md 40 / lg 48, icon sm 16 / md 20 / lg 24, radius 12 / 17 / 25,
+     barPopoutMaxWidth 320, historyWidth 420, BarPopoutState closeDelay 300. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, tertiary #eed49f, error #ed8796, green #a6da95, peach #f5a97f, mauve #c6a0f6. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--yel:#eed49f;--red:#ed8796;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes div b{color:var(--tx);font-weight:500}
+.notes .plus{color:var(--grn)} .notes .flaw{color:var(--red)} .notes .cfg{color:var(--tx)}
+pre.cfg{margin:0;font:400 15px/1.6 ui-monospace,monospace;background:var(--cont);border-radius:12px;padding:20px 24px;color:var(--tx);max-width:1500px;white-space:pre}
+pre.cfg i{color:var(--tx3);font-style:normal}
+pre.cfg em{color:var(--red);font-style:normal}
+
+/* the laptop screen, real scale; shown as crops */
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.st{display:flex;flex-direction:column;gap:10px}
+.cap{font-size:14px;line-height:1.5;color:var(--tx2);width:560px}
+.cap b{color:var(--tx);font-weight:500}
+.crop{position:relative;width:560px;height:540px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);flex:none}
+.screen{position:absolute;left:0;top:-420px;width:1536px;height:960px;background:#1b1a2b}
+.screen svg.wp{position:absolute;inset:0}
+.full{position:relative;width:768px;height:480px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2)}
+.full .screen{top:0;transform:scale(.5);transform-origin:0 0}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont)}
+.bar .wsc{position:absolute;left:0;width:48px;top:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ws{width:10px;height:10px;border-radius:99px;background:var(--hi2);flex:none}
+.ws.e{width:6px;height:6px;margin:2px 0}
+.ws.on{height:28px;background:var(--pri)}
+.be{position:absolute;left:8px;width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;color:var(--pri)}
+.be .ms{font-size:20px}
+.be.hl{background:rgba(202,211,245,.10)}
+.be.open{background:rgba(138,173,244,.18)}
+.bclk{position:absolute;left:0;width:48px;bottom:12px;font:500 15px/1.15 Rubik;text-align:center;color:var(--tx);font-variant-numeric:tabular-nums}
+.win{position:absolute;background:var(--surf);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--hi)}
+.win .tb{height:40px;background:var(--cont);display:flex;align-items:center;padding:0 16px;gap:8px;font:500 13px Rubik;color:var(--tx2)}
+.win .ln{height:12px;border-radius:6px;background:var(--hi);margin:16px 24px 0}
+
+/* bar popout (joined to the bar) */
+.pop{position:absolute;left:48px;width:300px;background:var(--cont);border-radius:0 25px 25px 0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pop.ghost{opacity:.28}
+.ph{display:flex;align-items:center;gap:8px;font:500 15px Rubik;color:var(--tx)}
+.ph .sp{flex:1}
+.ph .pin{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;background:rgba(138,173,244,.18);color:var(--pri)}
+.ph .pin .ms{font-size:16px}
+.sl{display:flex;align-items:center;gap:12px;font:400 13px Rubik;color:var(--tx2)}
+.sl .ms{font-size:20px;color:var(--tx2)}
+.sl .tr{flex:1;height:6px;border-radius:99px;background:var(--hi);position:relative}
+.sl .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--pri)}
+.sl .tr u{position:absolute;top:-5px;width:16px;height:16px;border-radius:99px;background:var(--pri);margin-left:-8px}
+.sl .n{width:32px;text-align:right;font-variant-numeric:tabular-nums;color:var(--tx)}
+.mr{height:40px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 12px;font:400 13px Rubik;color:var(--tx)}
+.mr .ms{font-size:20px;color:var(--tx2)}
+.mr.sel{background:rgba(138,173,244,.14)} .mr.sel .ms{color:var(--pri)}
+.mr .sub{margin-left:auto;color:var(--tx3);font-size:12px}
+
+/* input marks */
+.cur{position:absolute;width:22px;height:30px;pointer-events:none;z-index:5}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:99px;border:2px solid var(--yel);background:rgba(238,212,159,.18);z-index:4}
+.tap.x{border-style:dashed}
+.ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:4}
+.callout{position:absolute;font:500 14px Rubik;color:var(--yel);background:rgba(24,25,38,.88);border:1px solid var(--yel);border-radius:12px;padding:8px 12px;max-width:250px;line-height:1.4;z-index:6}
+.kbd{display:inline-block;font:500 12px Rubik;color:var(--tx);border:1px solid var(--tx3);border-radius:6px;padding:0 6px;margin:0 2px}
+
+/* history drawer cards */
+.drawer{width:420px;background:var(--cont);border-radius:25px;padding:16px;display:flex;flex-direction:column;gap:8px;flex:none;position:relative}
+.dh{display:flex;align-items:center;gap:8px;font:500 15px Rubik;color:var(--tx);padding:4px 4px 8px}
+.dh .sp{flex:1}
+.dh .chip{font:500 12px Rubik;color:var(--tx2);border:1px solid var(--hi2);border-radius:99px;padding:6px 12px}
+.card{background:var(--surf);border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative}
+.card.hov{background:#2b2e42}
+.card .hd{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx2)}
+.card .hd .ai{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--crust)}
+.card .hd .ai .ms{font-size:14px}
+.card .hd .sp{flex:1}
+.card .hd .tm{color:var(--tx3)}
+.card .bd{display:flex;gap:12px}
+.card .av{width:40px;height:40px;border-radius:99px;flex:none;display:flex;align-items:center;justify-content:center;font:500 15px Rubik;color:var(--crust)}
+.card .tt{font:500 13px Rubik;color:var(--tx)}
+.card .tx{font:400 13px/1.4 Rubik;color:var(--tx2)}
+.ib{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;color:var(--tx2);flex:none}
+.ib .ms{font-size:20px}
+.ib.on{background:rgba(138,173,244,.18);color:var(--pri)}
+.ib.sm{width:24px;height:24px;margin:-4px -4px -4px 0}
+.ib.sm .ms{font-size:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.act{height:32px;border-radius:99px;background:var(--hi);display:flex;align-items:center;gap:6px;padding:0 14px;font:500 12px Rubik;color:var(--tx)}
+.act .ms{font-size:16px;color:var(--pri)}
+.act.pri{background:rgba(138,173,244,.18);color:var(--pri)}
+.acts.compact .act{height:32px;padding:0 12px}
+.acts.full .act{flex:1;justify-content:center}
+
+/* gestures */
+.gs{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.pad{position:relative;width:360px;height:230px;border-radius:17px;background:var(--cont);box-shadow:inset 0 0 0 1px var(--hi2);flex:none}
+.pad .lab{position:absolute;left:16px;bottom:12px;font:400 13px Rubik;color:var(--tx3)}
+.fing{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:99px;background:rgba(238,212,159,.25);border:2px solid var(--yel)}
+.fing.from{opacity:.35;border-style:dashed}
+.res{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.res .ttl{font:500 15px Rubik;color:var(--tx)}
+.res .sub{font:400 13px/1.5 Rubik;color:var(--tx2);max-width:360px}
+.strip{display:flex;gap:24px;margin-bottom:24px}
+.bs{width:48px;height:150px;background:var(--cont);border-radius:0 12px 12px 0;position:relative;flex:none}
+.bs .wsc{position:absolute;top:12px;left:0;width:48px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bs .fr{position:absolute;top:156px;left:-10px;width:68px;text-align:center;font:400 12px Rubik;color:var(--tx3)}
+.thumb{position:relative;width:384px;height:240px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);flex:none}
+.thumb .screen{top:0;transform:scale(.25);transform-origin:0 0}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Laptop touch (166 part 8): touchpad, and a tap form for every hover-only control</h1>
+    <p><b>You (2026-12-08):</b> "i need it all. for each that could need design make our usual mockups". Every screen below is a laptop panel, <b>1536 × 960 logical</b>, the 48 px filled bar on the left; the popout states are real-scale crops of its lower left, where the status entries sit. Fake data throughout.</p>
+    <p><b>Hover-only today:</b> bar popouts open on hover (<code>BarPopoutState</code>: open on enter, close 300 ms after leaving entry and popout; a <b>right click</b> pins, Esc closes), the audio and tray popouts with them; a history card's actions and its × show only on hover (<code>HistoryStackCard</code>; a left click activates, middle click or a sideways drag dismisses); the OSD's hover strip. On a touchpad hover works but is fiddly (a tap is a click, and resting fingers move the pointer); on a touchscreen (gaps "Later": the touchscreen milestone) there is no hover at all. The rule shared with that milestone: <b>every hover has a tap form</b>, so touch later is a density switch, not a redesign.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick three things</b>
+    <span><b>Bar popouts:</b> TP1 hover and click both open (click opens pinned) · TP2 click only, hover just highlights · TP3 hover opens after a longer delay, click pins.</span>
+    <span><b>Notification actions:</b> NA1 actions always shown, a compact row under each card · NA2 a ⋯ button per card that reveals them.</span>
+    <span><b>Gestures:</b> GS1 3-finger sideways swipe for workspaces · GS2 GS1 plus 3-finger up = launcher, down = notification drawer.</span>
+    <span><b>Recommendation:</b> <b>TP1 + NA1 + GS2.</b> TP1 is today's behaviour plus the left click doing what the right click already does (pin), so nothing you use changes and a tap always works; make <code>popouts.open = "hover"|"click"</code> an option with TP2 as <code>"click"</code> for the touch density later. NA1: actions one tap away and visible is what the milestone needs, and a compact row costs 40 px per card only when the app sent actions. GS2: up/down are free on a touchpad and both targets are global shortcuts already; GS1's live-following indicator depends on Hyprland telling us the swipe's progress (flaw below).</span>
+  </div>
+
+  <div class="q" id="tp"><h2>Bar popouts without hover <span>TP1 to TP3 · the audio entry's popout, three states each, real-scale crops of the 1536 × 960 panel</span></h2></div>
+  <div class="q" id="na"><h2>Notification actions without hover <span>NA1, NA2 · the history drawer, 420 wide, three notifications</span></h2></div>
+  <div class="q" id="gs"><h2>Touchpad gestures <span>GS1, GS2 · in the NixOS/home-manager module's Hyprland lines, on by the laptop preset</span></h2></div>
+</div>
+
+<script>
+// ---------- the screen ----------
+function wallpaper(){
+  return `<svg class="wp" width="1536" height="960" viewBox="0 0 1536 960" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a28"/><stop offset=".55" stop-color="#2a2540"/><stop offset="1" stop-color="#17161f"/></linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8a2a8" stop-opacity=".9"/><stop offset=".25" stop-color="#8a7898" stop-opacity=".55"/><stop offset="1" stop-color="#4a3d6a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1536" height="960" fill="url(#sky)"/>
+  <circle cx="1180" cy="360" r="190" fill="url(#moon)"/>
+  <path d="M0 560 C260 460 460 620 720 540 S1200 420 1536 560 V960 H0Z" fill="#3a2f58" fill-opacity=".55"/>
+  <path d="M0 680 C300 590 540 750 830 660 S1320 600 1536 700 V960 H0Z" fill="#2c2546" fill-opacity=".8"/>
+  <path d="M0 800 C360 730 660 850 960 790 S1380 750 1536 800 V960 H0Z" fill="#1d1a2b" fill-opacity=".9"/>
+  </svg>`;
+}
+// Status entries, bottom of the bar (y = entry top).
+const E = {tray:{y:700,g:"apps"}, wifi:{y:744,g:"wifi"}, bat:{y:788,g:"battery_5_bar"}, vol:{y:832,g:"volume_up"}};
+function wsCol(active=1){
+  const s = [0,1,2,3,4].map(i => i===active ? `<div class="ws on"></div>` : i<4 ? `<div class="ws"></div>` : `<div class="ws e"></div>`).join("");
+  return `<div class="wsc">${s}</div>`;
+}
+function bar(o={}){
+  const ent = Object.entries(E).map(([k,e]) => `<div class="be ${o.vol && k==="vol" ? o.vol : ""}" style="top:${e.y}px"><span class="ms">${e.g}</span></div>`).join("");
+  return `<div class="bar">${wsCol(o.ws ?? 1)}${ent}<div class="bclk">13<br>40</div></div>`;
+}
+function windowEl(){
+  return `<div class="win" style="left:200px;top:440px;width:1180px;height:470px"><div class="tb"><span class="ms" style="font-size:16px">article</span>notes.md · Editor</div>
+    <div class="ln" style="width:60%"></div><div class="ln" style="width:82%"></div><div class="ln" style="width:44%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:56%"></div></div>`;
+}
+function popout(o={}){
+  return `<div class="pop ${o.ghost ? "ghost" : ""}" style="top:660px;height:276px">
+    <div class="ph"><span>Audio</span><span class="sp"></span>${o.pinned ? `<span class="pin"><span class="ms">push_pin</span></span>` : ""}</div>
+    <div class="sl"><span class="ms">volume_up</span><span class="tr"><i style="width:62%"></i><u style="left:62%"></u></span><span class="n">62</span></div>
+    <div class="mr sel"><span class="ms">laptop</span>Built-in speakers<span class="sub">default</span></div>
+    <div class="mr"><span class="ms">headphones</span>Earbuds</div>
+    <div class="sl"><span class="ms">mic</span><span class="tr"><i style="width:40%"></i><u style="left:40%"></u></span><span class="n">40</span></div>
+  </div>`;
+}
+const CUR = `<svg viewBox="0 0 22 30" width="22" height="30"><path d="M2 2 L2 24 L8 18.5 L12 27 L15.5 25.5 L11.5 17 L19 17 Z" fill="#cad3f5" stroke="#181926" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function cursor(x,y){ return `<div class="cur" style="left:${x}px;top:${y}px">${CUR}</div>`; }
+function tap(x,y,cls=""){ return `<div class="tap ${cls}" style="left:${x}px;top:${y}px"></div>`; }
+// Hover-delay progress ring (fraction 0..1).
+function ring(x,y,f){
+  const c = 2*Math.PI*18;
+  return `<svg class="ring" style="left:${x}px;top:${y}px" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#494d64" stroke-width="3"/>
+    <circle cx="22" cy="22" r="18" fill="none" stroke="#eed49f" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 22 22)"/></svg>`;
+}
+// Note: crop shows screen y 420..960, so marks use screen coordinates.
+function callout(x,y,t){ return `<div class="callout" style="left:${x}px;top:${y}px">${t}</div>`; }
+function screen(inner, o={}){ return `<div class="screen">${wallpaper()}${windowEl()}${bar(o)}${inner}</div>`; }
+function crop(inner, o={}){ return `<div class="crop">${screen(inner,o)}</div>`; }
+function st(c, cap){ return `<div class="st">${c}<div class="cap">${cap}</div></div>`; }
+const VX = 24, VY = 848; // centre of the audio entry
+
+function notes(a){ return `<div class="notes">${a.map(([k,t]) => `<div class="${k}">${t}</div>`).join("")}</div>`; }
+function variant(tag, name, rec, body){ return `<div class="var"><div class="vt"><span class="tag">${tag}</span>${name}${rec ? `<span class="rec">recommended</span>` : ""}</div>${body}</div>`; }
+
+// ---------- TP ----------
+const tp = document.getElementById("tp");
+tp.insertAdjacentHTML("beforeend",
+  variant("TP1","Hover and click both open; click outside or Esc closes", true,
+    `<div class="row">
+      ${st(crop(popout() + cursor(VX+2,VY+2) + callout(290,880,"hover: opens at once, as today"), {vol:"open"}),
+        `<b>Hover (mouse, a resting touchpad pointer):</b> opens at once and closes 300 ms after the pointer leaves entry and popout, exactly today's <code>BarPopoutState.hover()</code>.`)}
+      ${st(crop(popout({pinned:true}) + tap(VX,VY) + cursor(VX+2,VY+2) + callout(290,880,"tap / click: opens pinned"), {vol:"open"}),
+        `<b>Tap or click (left):</b> opens <b>pinned</b> (today's right-click <code>pin()</code>): stays when the pointer wanders off, takes the keyboard. A second tap on the same entry closes; tapping another entry switches.`)}
+      ${st(crop(popout({ghost:true}) + tap(470,520,"x") + cursor(472,522) + callout(290,560,"tap outside or <span class=kbd>Esc</span>: closes"), {}),
+        `<b>Closing:</b> a tap anywhere outside (a full-screen click catcher under the popout, as the launcher's), <span class="kbd">Esc</span>, or the same entry again. A hover-opened popout still just closes on leave.`)}
+    </div>` +
+    notes([["plus","<b>+</b> Nothing you use changes: hover keeps working, the right click stays a pin."],
+      ["plus","<b>+</b> Smallest change: the left click calls the existing <code>pin()</code>; the outside-tap catcher is the only new piece."],
+      ["flaw","<b>−</b> Two ways to open behave differently (hover closes on leave, click stays): the pin badge in the header says which."]])) +
+  variant("TP2","Click only; hover just highlights", false,
+    `<div class="row">
+      ${st(crop(cursor(VX+2,VY+2) + callout(290,880,"hover: highlight only, nothing opens"), {vol:"hl"}),
+        `<b>Hover:</b> the entry's state layer lightens (<code>Look.stateLayer.hover</code>) and nothing opens; no surprise popouts when the pointer crosses the bar on its way to a window edge.`)}
+      ${st(crop(popout() + tap(VX,VY) + cursor(VX+2,VY+2) + callout(290,880,"tap / click: opens"), {vol:"open"}),
+        `<b>Tap or click:</b> opens; it stays until closed, so there is no pin state and no pin badge. Moving the pointer to another entry does not switch: that needs a tap too.`)}
+      ${st(crop(popout({ghost:true}) + tap(470,520,"x") + cursor(472,522) + callout(290,560,"tap outside, <span class=kbd>Esc</span> or the entry: closes"), {}),
+        `<b>Closing:</b> tap outside, <span class="kbd">Esc</span>, or the entry again. The same model a touchscreen needs, so it is the touch density's behaviour later.`)}
+    </div>` +
+    notes([["plus","<b>+</b> One rule for mouse, touchpad and finger; the model the touchscreen milestone needs."],
+      ["flaw","<b>−</b> A click more for every glance at volume or tray, and gliding along entries no longer previews them (Caelestia's feel is hover)."],
+      ["cfg","<b>Config:</b> <code>popouts.open = \"click\"</code>; worth keeping as the option even if TP1 is the default."]])) +
+  variant("TP3","Hover opens after a longer delay; click pins", false,
+    `<div class="row">
+      ${st(crop(ring(VX+28,VY-22,0.6) + cursor(VX+2,VY+2) + callout(290,880,"hover: a ring fills, 600 ms"), {vol:"hl"}),
+        `<b>Hover:</b> the popout waits (proposed 600 ms, a small ring by the pointer fills) so crossing the bar on a touchpad opens nothing; then it opens unpinned and closes 300 ms after leaving, as today.`)}
+      ${st(crop(popout({pinned:true}) + tap(VX,VY) + cursor(VX+2,VY+2) + callout(290,880,"tap / click: opens pinned, no wait"), {vol:"open"}),
+        `<b>Tap or click:</b> opens at once, <b>pinned</b> (pin badge in the header). A tap on an already hover-opened popout's entry pins it without reopening.`)}
+      ${st(crop(popout({ghost:true}) + cursor(470,522) + callout(290,560,"unpinned + pointer left: closes after 300 ms; pinned: tap outside / <span class=kbd>Esc</span>"), {}),
+        `<b>Closing:</b> an unpinned one closes when the pointer leaves; a pinned one on a tap outside, <span class="kbd">Esc</span>, or the pin badge.`)}
+    </div>` +
+    notes([["plus","<b>+</b> Fewer accidental opens than TP1 on a touchpad."],
+      ["flaw","<b>−</b> Every hover-open on the desktop gets 600 ms slower, also with a mouse; a delay you feel all day."],
+      ["flaw","<b>−</b> The ring is one more moving thing on the bar; three states (waiting, open, pinned) to explain."]])));
+
+// ---------- NA ----------
+const N = [
+  {app:"Mail", ai:"mail", col:"var(--pri)", tm:"2 min", av:"AB", avc:"var(--mve)", tt:"Anna Berg", tx:"Re: Saturday plans. Still up for the lake? I can bring the…",
+    acts:[["reply","Reply",1],["mark_email_read","Mark read"]]},
+  {app:"Agenda", ai:"event", col:"var(--grn)", tm:"5 min", av:"", avc:"", tt:"Dentist in 20 minutes", tx:"14:00 · Hoofdstraat 12",
+    acts:[["snooze","Snooze 10 min",1],["map","Directions"]]},
+  {app:"Downloads", ai:"download", col:"var(--pch)", tm:"12 min", av:"", avc:"", tt:"Download finished", tx:"field-notes-2026.pdf · 4.2 MB",
+    acts:[["open_in_new","Open",1],["folder","Show in folder"]]},
+];
+function card(n, o={}){
+  const av = n.av ? `<div class="av" style="background:${n.avc}">${n.av}</div>` : "";
+  const acts = n.acts.map(([g,t,p]) => `<div class="act ${p ? "pri" : ""}"><span class="ms">${g}</span>${t}</div>`).join("");
+  const right = o.more ? `<span class="ib sm ${o.moreOn ? "on" : ""}"><span class="ms">more_horiz</span></span>` : "";
+  const close = o.close ? `<span class="ib sm"><span class="ms">close</span></span>` : "";
+  return `<div class="card ${o.hov ? "hov" : ""}">
+    <div class="hd"><span class="ai" style="background:${n.col}"><span class="ms">${n.ai}</span></span>${n.app}<span class="tm">· ${n.tm}</span><span class="sp"></span>${right}${close}</div>
+    <div class="bd">${av}<div><div class="tt">${n.tt}</div><div class="tx">${n.tx}</div></div></div>
+    ${o.acts ? `<div class="acts compact">${acts}</div>` : ""}
+  </div>`;
+}
+function drawer(cards, extra=""){
+  return `<div class="drawer"><div class="dh"><span class="ms" style="font-size:20px;color:var(--tx2)">notifications</span>Notifications<span class="sp"></span><span class="chip">Clear all</span></div>${cards}${extra}</div>`;
+}
+function dst(d, cap){ return `<div class="st">${d}<div class="cap" style="width:420px">${cap}</div></div>`; }
+const na = document.getElementById("na");
+const pinHere = (x,y) => `<div class="tap" style="left:${x}px;top:${y}px"></div>`;
+na.insertAdjacentHTML("beforeend",
+  `<div class="var"><div class="vt"><span class="tag" style="color:var(--tx3)">today</span>for reference: hover shows them</div>
+    <div class="row">
+      ${dst(drawer(card(N[0],{hov:1,acts:1,close:1}) + card(N[1]) + card(N[2])),
+        `<b>Today:</b> only the hovered card lightens and shows its actions and the ×; the others show none. No hover (a touchscreen, or a touchpad pointer parked elsewhere) means no actions at all.`)}
+    </div></div>` +
+  variant("NA1","Actions always shown, a compact row under each card", true,
+    `<div class="row">
+      ${dst(drawer(N.map(n => card(n,{acts:1,close:1})).join("")),
+        `<b>Resting:</b> every card shows its actions as 32 px chips (<code>control.sm</code>), the app's first action filled (primary tint), and its × always. A card without actions stays as it is.`)}
+      ${dst(drawer(card(N[0],{acts:1,close:1}) + card(N[1],{acts:1,close:1,hov:1}) + card(N[2],{acts:1,close:1}),
+        `${pinHere(95,310)}`),
+        `<b>Hover still lightens</b> the card (the state layer) but shows nothing new; the tap target is the chip itself. Touch density later: chips grow to 48 (<code>control.lg</code>), nothing moves.`)}
+    </div>` +
+    notes([["plus","<b>+</b> Zero steps: the action is visible and one tap away; nothing to discover."],
+      ["plus","<b>+</b> Already the touchscreen milestone's rule (no hover-only actions), so touch is only a size change."],
+      ["flaw","<b>−</b> 40 px more per card with actions (32 + 8 gap): about one card fewer in the drawer on a 960 px panel; a stack's cards under the top one keep it folded."]])) +
+  variant("NA2","A ⋯ button per card reveals its actions", false,
+    `<div class="row">
+      ${dst(drawer(N.map(n => card(n,{more:1,close:1})).join("")),
+        `<b>Resting:</b> a ⋯ (24 px glyph, 32 px target) beside the × on every card with actions; cards stay as compact as today's resting state.`)}
+      ${dst(drawer(card(N[0],{more:1,close:1}) + card(N[1],{more:1,moreOn:1,close:1,acts:1}) + card(N[2],{more:1,close:1}),
+        `${pinHere(358,190)}`),
+        `<b>After a tap on ⋯:</b> the card opens (today's <code>opened</code> state: the whole body and its actions); tapping ⋯ again or another card's ⋯ folds it. Hover keeps showing actions as today.`)}
+    </div>` +
+    notes([["plus","<b>+</b> The drawer stays as dense as today; reuses the existing <code>opened</code> state."],
+      ["flaw","<b>−</b> Two taps for every action, and a small target (⋯ next to ×) that is easy to miss on a touchscreen."],
+      ["flaw","<b>−</b> One more glyph per card that means \"there is something hidden here\"."]])) +
+  notes([["cfg","<b>Both:</b> the × is always shown (it is hover-only today too). Popup toasts (not the drawer) already show their actions; unchanged."],
+    ["cfg","<b>Config sketch:</b> <code>notifications.history.actions = \"shown\"|\"more\"|\"hover\"</code>, default from your pick."],
+    ["cfg","<b>OSD hover strip:</b> its tap form is the brightness/volume keys and the bar's audio popout; nothing new drawn for it."]]));
+
+// ---------- GS ----------
+function pad(fingers, dx, dy, label){
+  // three fingers, start (dashed) and end positions, with an arrow
+  const base = dx ? [[200,95],[235,80],[270,95]] : [[150,115],[185,100],[220,115]];
+  let s = "";
+  base.forEach(([x,y]) => { s += `<div class="fing from" style="left:${x}px;top:${y}px"></div><div class="fing" style="left:${x+dx}px;top:${y+dy}px"></div>`; });
+  const ax1 = dy ? 290 : 235, ay1 = dy ? 175 : 150, ax2 = ax1+dx, ay2 = ay1+dy;
+  const arrow = `<svg style="position:absolute;inset:0" width="360" height="230"><defs><marker id="ah${label.length}${dx}${dy}" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#eed49f"/></marker></defs>
+    <line x1="${ax1}" y1="${dy ? ay1-35 : ay1+20}" x2="${ax2}" y2="${dy ? ay2-35 : ay2+20}" stroke="#eed49f" stroke-width="3" marker-end="url(#ah${label.length}${dx}${dy})"/></svg>`;
+  return `<div class="pad">${arrow}${s}<div class="lab">${label}</div></div>`;
+}
+function bs(pill, frame){
+  // pill: position 1..2 as a fraction between workspace 2 and 3 (live follow)
+  const step = 14, top = 12;
+  const y = top + step + pill*step;
+  const h = 28 + (pill>0 && pill<1 ? 14 : 0);
+  const dots = [0,1,2,3].map(() => `<div class="ws"></div>`).join("") + `<div class="ws e"></div>`;
+  return `<div class="bs"><div class="wsc">${dots.replace(/<div class="ws"><\/div>/, `<div class="ws"></div>`)}</div>
+    <div style="position:absolute;left:19px;top:${y}px;width:10px;height:${h}px;border-radius:99px;background:var(--pri)"></div><div class="fr">${frame}</div></div>`;
+}
+function thumb(kind){
+  let inner = "";
+  if(kind==="launcher") inner = `<div style="position:absolute;left:518px;top:230px;width:500px;height:500px;background:var(--cont);border-radius:25px;padding:16px">
+      <div style="height:48px;border-radius:99px;background:var(--surf);display:flex;align-items:center;gap:12px;padding:0 16px;color:var(--tx3);font:400 15px Rubik"><span class="ms">search</span>Search apps</div>
+      ${["Files","Editor","Music","Calendar","Terminal","Vault"].map(t => `<div class="mr" style="margin-top:8px"><span class="ms">apps</span>${t}</div>`).join("")}</div>`;
+  if(kind==="drawer") inner = `<div style="position:absolute;right:16px;top:16px">${drawer(N.map(n => card(n,{acts:1,close:1})).join(""))}</div>`;
+  return `<div class="thumb">${screen(inner).replace('class="screen"','class="screen"')}</div>`;
+}
+const gs = document.getElementById("gs");
+gs.insertAdjacentHTML("beforeend",
+  variant("GS1","3-finger sideways swipe switches workspaces; the bar's indicator follows", false,
+    `<div class="gs">
+      ${pad(3,-140,0,"3 fingers, swipe left: next workspace")}
+      <div class="res"><div class="ttl">The bar follows the fingers</div>
+        <div class="strip">${bs(0,"start · 2")}${bs(0.5,"half-way")}${bs(1,"released · 3")}</div>
+        <div class="sub">The active pill stretches toward the next dot while the fingers move and settles on release (<code>barWsTrail</code>'s stretch, driven by the swipe instead of time). Swipe back past half and it springs back.</div></div>
+    </div>` +
+    notes([["plus","<b>+</b> The one gesture every laptop user expects; Hyprland does the work (<code>action = \"workspace\"</code>)."],
+      ["flaw","<b>−</b> Live following needs the swipe's progress: Hyprland's IPC sends only the final <code>workspace</code> event (to verify). Without it the pill animates on release, as with a keybind; still fine."],
+      ["cfg","<b>Where:</b> the laptop preset writes the line into the Hyprland config it already manages; the user's own <code>hyprland.lua</code> may override it."]])) +
+  variant("GS2","GS1 plus 3-finger up = launcher, down = notification drawer", true,
+    `<div class="gs">
+      ${pad(3,0,-70,"3 fingers up")}
+      <div class="res"><div class="ttl">Launcher</div>${thumb("launcher")}<div class="sub">Same as <code>spectra:launcher</code>; up again or <span class="kbd">Esc</span> closes. An overview (all workspaces) can take this slot when one exists (gaps).</div></div>
+      ${pad(3,0,70,"3 fingers down")}
+      <div class="res"><div class="ttl">Notification drawer</div>${thumb("drawer")}<div class="sub">Same as <code>spectra:history</code>; down again closes. Matches the touchscreen milestone's "swipe down for the notification drawer".</div></div>
+    </div>` +
+    notes([["plus","<b>+</b> Up and down are unused on a 3-finger touchpad; both targets are global shortcuts already, so no new shell code."],
+      ["flaw","<b>−</b> A vertical swipe that starts slightly diagonal can switch workspaces instead (Hyprland's <code>workspace_swipe_direction_lock</code> helps)."],
+      ["flaw","<b>−</b> Function actions fire once at the end of the gesture (to verify): no drag-follow for the drawer, it just opens."]])) +
+  `<div class="var"><div class="vt"><span class="tag">Lua</span>the lines (Hyprland 0.57's <code>hl.gesture</code>)</div>
+<pre class="cfg"><i>-- GS1: checked against Hyprland 0.57.1's shipped hyprland.lua and stubs/hl.meta.lua</i>
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+hl.config({ gestures = { workspace_swipe_distance = 300, workspace_swipe_cancel_ratio = 0.5 } })
+
+<i>-- GS2 adds (hl.gesture's action takes a string or a function; hl.dispatch takes a function or a dispatcher)</i>
+hl.gesture({ fingers = 3, direction = "up",   action = function() hl.dispatch(hl.dsp.global("spectra:launcher")) end })
+hl.gesture({ fingers = 3, direction = "down", action = function() hl.dispatch(hl.dsp.global("spectra:history")) end })
+<em>-- syntax to verify: the direction names "up"/"down" and the function form are typed in the stubs
+-- but not in the shipped example; check in a nested Hyprland before building.</em></pre></div>`);
+</script>
+</body>
+</html>
