@@ -1,4 +1,4 @@
-# programs.spectra.laptop: the system services the battery, power profiles and backlight need.
+# programs.spectra.laptop: the system services the battery, power profiles, backlight and lid need.
 {
     config,
     lib,
@@ -20,8 +20,8 @@
 in {
     options.programs.spectra.laptop = {
         enable = lib.mkEnableOption ''
-            the laptop preset: UPower, power-profiles-daemon and a writable
-            backlight, so the battery entry, the power profiles and the
+            the laptop preset: UPower, power-profiles-daemon, a writable
+            backlight and logind's lid settings, so the battery entry, the power profiles and the
             brightness keys work. Each piece is its own option below'';
         upower.enable = piece ''
             Turn on `services.upower`: the battery's percent, time left and
@@ -36,12 +36,24 @@ in {
             backlight and the keyboard backlight, and adds the users in
             `programs.spectra.users` to that group, so the brightness keys work
             without root.'';
+        lid.enable = piece ''
+            logind's lid settings for Spectra's lid handling (`[lid]`): suspend
+            when the lid closes on battery or AC, ignore it when docked (another
+            screen on), so Spectra turns the panel off and moves its
+            workspaces instead; closed alone Spectra locks first.'';
     };
 
     config = lib.mkMerge [
         (lib.mkIf cfg.upower.enable {services.upower.enable = lib.mkDefault true;})
         (lib.mkIf (cfg.powerProfiles.enable && !otherTuner) {
             services.power-profiles-daemon.enable = lib.mkDefault true;
+        })
+        (lib.mkIf cfg.lid.enable {
+            services.logind.settings.Login = {
+                HandleLidSwitch = lib.mkDefault "suspend";
+                HandleLidSwitchExternalPower = lib.mkDefault "suspend";
+                HandleLidSwitchDocked = lib.mkDefault "ignore";
+            };
         })
         (lib.mkIf cfg.backlight.enable {
             services.udev.extraRules = ''

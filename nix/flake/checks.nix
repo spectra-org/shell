@@ -115,6 +115,7 @@
             in
                 assert pkgs.lib.assertMsg (plain.services.upower.enable && plain.services.power-profiles-daemon.enable) "laptop: upower and ppd";
                 assert pkgs.lib.assertMsg (plain.users.groups.video.members == ["me"] && pkgs.lib.hasInfix ''SUBSYSTEM=="backlight"'' plain.services.udev.extraRules) "laptop: backlight rule and video group";
+                assert pkgs.lib.assertMsg (plain.services.logind.settings.Login.HandleLidSwitchDocked == "ignore" && plain.services.logind.settings.Login.HandleLidSwitch == "suspend") "laptop: logind's lid settings";
                 assert pkgs.lib.assertMsg (!tlp.services.power-profiles-daemon.enable && tlp.services.upower.enable) "laptop: no ppd beside TLP";
                 assert pkgs.lib.assertMsg (failed plain == [] && failed tlp == []) "laptop assertions: ${toString (failed plain ++ failed tlp)}";
                     pkgs.runCommand "nixos-laptop" {} "touch $out";

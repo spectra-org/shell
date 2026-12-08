@@ -202,6 +202,10 @@ in {
             services.power-profiles-daemon.enable = any false;
             services.tlp.enable = any false;
             services.auto-cpufreq.enable = any false;
+            services.logind.settings = lib.mkOption {
+                type = t.attrsOf (t.attrsOf t.anything);
+                default = {};
+            };
             xdg.portal.extraPortals = lib.mkOption {
                 type = t.listOf t.anything;
                 default = [];
