@@ -913,6 +913,14 @@
       "h": 9000,
       "page": "laptop",
       "title": "Laptop touch (166): bar popouts without hover TP1-TP3 (TP1), notification actions NA1-NA2 (NA1), touchpad gestures GS1-GS2 (GS2)"
+    },
+    "DockRetract.dc.html": {
+      "x": 11200,
+      "y": 0,
+      "w": 2680,
+      "h": 8200,
+      "page": "laptop",
+      "title": "Dock retract (167): DH1 hidden, DH2 rail with glances (recommended), DH3 drawer; triggers DT; when DW (main recommended)"
     }
   },
   "createdOnFiles": {
@@ -1107,7 +1115,8 @@
     "LaptopPower.dc.html",
     "LaptopNetwork.dc.html",
     "LaptopScreens.dc.html",
-    "LaptopTouch.dc.html"
+    "LaptopTouch.dc.html",
+    "DockRetract.dc.html"
   ],
   "pages": [
     {

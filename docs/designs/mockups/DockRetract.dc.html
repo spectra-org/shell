@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dock retract: DH1 to DH3 shapes, DT triggers, DW when</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 167.
+     A laptop panel 1920 x 1200 at scale 1.25 = 1536 x 960 logical, drawn at real (logical) scale;
+     the other states at 50 %, the desktop side monitor (2560 x 1440) and the DW thumbnails at 25 %.
+     The inline script draws every screen from one function, so all share one wallpaper, bar, windows and dock.
+     The dock is the owner's: weather (top-right, look "tiles", hours "curve"), the calendar agenda (AR1 pills),
+     media (bottom-right, look "app"), one 360 px panel (DK1) on the right edge, the bar's surface and fillets.
+     Sizes from Look.qml only: barWidth 48, barFillet 24, barIconSize 20, control.sm 32, stroke.ring 2,
+     padding 16, radiusSmall 12, radiusNormal 17, radiusLarge 25, dockGap = spacing 12 (a hairline in its middle),
+     mediaCoverWidget 76, launcherCountdownBar 3, type label 12 / body 13 / title 15 / headlineLarge 24,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24. Fake data only (no real calendar, track or place). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust/onPrimary #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, yellow #eed49f, error #ed8796,
+   green #a6da95, peach #f5a97f, mauve #c6a0f6, scrim #000. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes div b{color:var(--tx);font-weight:500}
+.notes .plus{color:var(--grn)} .notes .flaw{color:var(--red)} .notes .cfg{color:var(--tx)}
+.row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.st{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:14px;line-height:1.5;color:var(--tx2);max-width:768px}
+.st.big .cap{max-width:1536px}
+.cap b{color:var(--tx);font-weight:500}
+.box{position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);flex:none}
+.box>.sc{position:absolute;left:0;top:0;transform-origin:0 0}
+
+/* a screen at its logical size */
+.screen{position:relative;overflow:hidden;background:#1b1a2b}
+.screen svg.wp{position:absolute;inset:0}
+.callout{position:absolute;font:500 15px Rubik;color:var(--yel);background:rgba(24,25,38,.9);border:1px solid var(--yel);border-radius:12px;padding:10px 14px;max-width:440px;line-height:1.45;z-index:8}
+.cur{position:absolute;width:22px;height:30px;z-index:9}
+.zone{position:absolute;z-index:7;border:2px dashed var(--yel);background:rgba(238,212,159,.18)}
+.nozone{position:absolute;z-index:7;border:2px dashed var(--red);background:rgba(237,135,150,.12)}
+
+/* the bar: filled, 48 wide, padding 8, gap 12 */
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:12px;z-index:4}
+.bar .wss{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
+.bar .ws{width:6px;height:6px;border-radius:99px;background:var(--hi2)}
+.bar .ws.occ{width:10px;height:10px;background:var(--tx3)}
+.bar .ws.on{width:10px;height:28px;background:var(--pri)}
+.bar .sp{flex:1}
+.bar .ic{font-size:20px;color:var(--tx2)}
+.bar .bclk{font:500 15px/1.15 Rubik;text-align:center;color:var(--tx);font-variant-numeric:tabular-nums}
+.ent{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;position:relative}
+.ent .ms{font-size:20px;color:var(--tx2)}
+.ent.hov{background:rgba(202,211,245,.08)}
+.ent.on{background:var(--pric)}
+.ent.on .ms{color:var(--tx)}
+.ent.new{box-shadow:0 0 0 2px var(--yel)}
+
+/* windows */
+.win{position:absolute;background:var(--surf);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--hi)}
+.win .tb{height:36px;background:var(--cont);display:flex;align-items:center;padding:0 14px;gap:8px;font:500 12px Rubik;color:var(--tx2)}
+.win .ln{height:10px;border-radius:5px;background:var(--hi);margin:14px 20px 0}
+
+/* the dock: one panel in the bar's surface, joined to the right edge, fillets of barFillet (24) */
+.dock{position:absolute;top:0;bottom:0;right:0;width:360px;background:var(--cont);display:flex;flex-direction:column;z-index:5}
+.dock.over,.rail.over,.peek{filter:drop-shadow(-10px 0 26px rgba(0,0,0,.6))}
+.f{position:absolute;width:24px;height:24px;left:-24px}
+.f.t{top:0;background:radial-gradient(circle at 0 100%,transparent 24px,var(--cont) 24.5px)}
+.f.b{bottom:0;background:radial-gradient(circle at 0 0,transparent 24px,var(--cont) 24.5px)}
+.dsec{padding:16px;display:flex;flex-direction:column;gap:12px}
+.dsep{height:1px;background:var(--hi2);margin:6px 16px;flex:none}
+.wh{display:flex;align-items:center;gap:12px}
+.wh .big{font:400 24px/1 Rubik;font-variant-numeric:tabular-nums}
+.wh .sm{font:400 12px/1.4 Rubik;color:var(--tx2);margin-top:4px}
+.pinb{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;margin-left:auto;flex:none}
+.pinb .ms{font-size:16px}
+.pinb.off .ms{color:var(--tx3)}
+.pinb.on{background:rgba(138,173,244,.18)}
+.pinb.on .ms{color:var(--pri)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--hi);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:3px}
+.tile .ms{font-size:16px;color:var(--tx2)}
+.tile b{font:500 13px Rubik;font-variant-numeric:tabular-nums}
+.tile i{font:400 11px Rubik;color:var(--tx3);font-style:normal}
+.cal{flex:1;overflow:hidden;min-height:0}
+.dh{font:500 12px Rubik;color:var(--tx2);margin:4px 0 0}
+.pill{height:36px;border-radius:12px;background:var(--hi);display:flex;align-items:center;gap:10px;padding:0 12px;font:400 13px Rubik;flex:none}
+.pill .dot{width:8px;height:8px;border-radius:99px;flex:none}
+.pill .t{width:40px;font:500 12px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.pill .x{margin-left:auto;font:400 11px Rubik;color:var(--pri)}
+.med{display:flex;gap:12px}
+.cover{width:76px;height:76px;border-radius:12px;background:linear-gradient(135deg,var(--pric),var(--mve));display:flex;align-items:center;justify-content:center;flex:none}
+.cover .ms{font-size:32px;color:var(--tx)}
+.med .tt{font:500 15px/1.3 Rubik}
+.med .ar{font:400 13px/1.4 Rubik;color:var(--tx2)}
+.med .al{font:400 12px/1.4 Rubik;color:var(--tx3)}
+.prog{height:4px;border-radius:99px;background:var(--hi);position:relative}
+.prog>i{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:99px;background:var(--pri)}
+.times{display:flex;justify-content:space-between;font:400 11px Rubik;color:var(--tx3);margin-top:-6px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;justify-content:center;gap:16px}
+.ctl .ms{font-size:20px;color:var(--tx2)}
+.ctl .pp{width:40px;height:40px;border-radius:99px;background:var(--pri);display:flex;align-items:center;justify-content:center}
+.ctl .pp .ms{color:var(--crust);font-size:24px}
+.appl{display:flex;align-items:center;gap:6px;font:400 12px Rubik;color:var(--tx2)}
+.appl .ms{font-size:16px;color:var(--pri)}
+.cdn{height:3px;border-radius:2px;background:var(--hi);position:relative}
+.cdn>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--pri)}
+
+/* DH2 rail: barWidth wide, the bar's entry sizes */
+.rail{position:absolute;top:0;bottom:0;right:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:12px;z-index:5}
+.rail .g{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
+.rail .g .ms{font-size:20px}
+.rail .g b{font:500 13px/1 Rubik;font-variant-numeric:tabular-nums;color:var(--tx)}
+.rail .g s{font:500 12px/1 Rubik;font-variant-numeric:tabular-nums;color:var(--tx);text-decoration:none}
+.rail .hr{width:24px;height:1px;background:var(--hi2)}
+.rail .sp{flex:1}
+.ring{position:relative;width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.ring>i{position:absolute;inset:0;border-radius:1000px;background:conic-gradient(var(--pri) 137deg,var(--hi2) 0);-webkit-mask:radial-gradient(circle,transparent 14px,#000 14.5px);mask:radial-gradient(circle,transparent 14px,#000 14.5px)}
+.ring .ms{font-size:16px;color:var(--pri)}
+.hint{position:absolute;top:0;bottom:0;right:0;width:3px;background:var(--hi2);z-index:5}
+
+/* media peek: the media section alone, joined to the bottom and to the rail / right edge */
+.peek{position:absolute;bottom:0;width:360px;background:var(--cont);border-radius:25px 0 0 0;z-index:6}
+.peek .fr{position:absolute;right:0;top:-24px;width:24px;height:24px;background:radial-gradient(circle at 0 0,transparent 24px,var(--cont) 24.5px)}
+.peek .fl{position:absolute;left:-24px;bottom:0;width:24px;height:24px;background:radial-gradient(circle at 0 0,transparent 24px,var(--cont) 24.5px)}
+
+/* close-ups */
+.zoom{overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px var(--hi2);position:relative;flex:none}
+.zoom>div{position:absolute;left:0;top:0;transform:scale(2);transform-origin:0 0}
+.ztile{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ztile .tl{font:400 12px/1.4 Rubik;color:var(--tx2);text-align:center;width:140px}
+
+table.keys{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2560px}
+table.keys th,table.keys td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.keys th{color:var(--yel);font-weight:500;white-space:nowrap}
+table.keys td:first-child{white-space:nowrap;color:var(--tx)}
+table.keys td{color:var(--tx2)}
+table.keys td.y{color:var(--grn)} table.keys td.n{color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Dock retract (167): the docked column gives the screen back and slides in over the windows</h1>
+    <p><b>You (2026-12-09):</b> "a way to not have the dock show on main monitor blocking so much space and have it rather expand/retract like game/notification history do". Your dock today: <b>weather</b> (top-right, tiles, hours curve), the <b>calendar</b> agenda and <b>media</b> (bottom-right, look "app") in one 360 px panel on the right edge of <code>left-of-main</code>. On a laptop <code>left-of-main</code> falls back to the main (only) screen, so the panel sits beside every window and costs <b>360 of 1488 px</b> (24 %) of the width the windows had.</p>
+    <p>Every laptop screen below is <b>1920 × 1200 at scale 1.25 = 1536 × 960 logical</b>; the first screen of each variant at real scale, the other states at 50 %. 10:25, the 48 px filled bar on the left. Theme roles only; the open dock is the panel as built (DK1, the bar's surface, fillets of 24 at both ends) with the game panel's and the history's slide; over windows it casts the popouts' shadow. Fake data only.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick three things</b>
+    <span><b>Shape when retracted:</b> DH1 hidden (nothing, or a 3 px hint line) · DH2 rail (48 px with a glance per section) · DH3 drawer (hidden, only the bind and a bar entry open it).</span>
+    <span><b>Triggers (DT):</b> which of edge hover, the bind <code>spectra:dock</code>, a bar entry, media peek and pin are on.</span>
+    <span><b>When (DW):</b> <code>retract = "main"</code> · <code>"always"</code> · <code>"never"</code>.</span>
+    <span><b>Recommendation:</b> <b>DH2 rail</b> on the laptop's main screen with <b>hover on the rail (300 ms) + the bind + pin + media peek</b>, <b>DW "main"</b>. The rail keeps what you dock these for (the temperature, what plays, the next event) at a cost of 48 px instead of 360; it is a visible hover target, so there is no invisible hot zone to hunt for, and a track change can show on the rail's ring without peeking. The bar entry is not needed with a rail (the rail is the entry); keep it for DH3.</span>
+  </div>
+
+  <div class="q" id="dh1"><h2>DH1 hidden <span>gone; reserves nothing; slides in over the windows on a trigger, out on leave or the trigger again</span></h2></div>
+  <div class="q" id="dh2"><h2>DH2 rail <span>retracts to a 48 px rail with a glance per section; reserves only the rail; expands over the windows</span></h2></div>
+  <div class="q" id="dh3"><h2>DH3 drawer <span>like the notification history: only the bind and a bar entry open it, no hover</span></h2></div>
+  <div class="q" id="dt"><h2>DT triggers <span>what opens it, what closes it, per shape</span></h2></div>
+  <div class="q" id="dw"><h2>DW when <span>which docks retract; the side monitor of a desktop is the check that nothing changes there</span></h2></div>
+  <div class="q" id="cfg"><h2>Config keys <span>proposed, in <code>[dock]</code> (one global; per-edge is open)</span></h2></div>
+</div>
+
+<script>
+const W = 1536, H = 960, DOCK = 360, RAIL = 48;
+
+function wallpaper(w, h){
+  return `<svg class="wp" width="${w}" height="${h}" viewBox="0 0 2560 1440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a28"/><stop offset=".55" stop-color="#2a2540"/><stop offset="1" stop-color="#17161f"/></linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8a2a8" stop-opacity=".9"/><stop offset=".25" stop-color="#8a7898" stop-opacity=".55"/><stop offset="1" stop-color="#4a3d6a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#sky)"/>
+  <circle cx="1980" cy="560" r="300" fill="url(#moon)"/>
+  <path d="M0 860 C420 700 760 940 1200 820 S2000 640 2560 860 V1440 H0Z" fill="#3a2f58" fill-opacity=".55"/>
+  <path d="M0 1010 C500 880 900 1120 1380 990 S2200 900 2560 1050 V1440 H0Z" fill="#2c2546" fill-opacity=".8"/>
+  <path d="M0 1180 C600 1080 1100 1260 1600 1170 S2300 1120 2560 1200 V1440 H0Z" fill="#1d1a2b" fill-opacity=".9"/>
+  </svg>`;
+}
+function bar(o){
+  const ent = o.entry ? `<div class="ent ${o.entry}"><span class="ms">view_sidebar</span></div>` : "";
+  return `<div class="bar">
+    <div class="wss"><div class="ws occ"></div><div class="ws on"></div><div class="ws occ"></div><div class="ws"></div><div class="ws"></div></div>
+    <div class="sp"></div>
+    <span class="ms ic">forum</span><span class="ms o ic">sports_esports</span>
+    ${ent}
+    <div class="bclk">10<br>25</div>
+    <span class="ms ic" style="color:var(--pri)">speaker</span>
+  </div>`;
+}
+function windowEl(x,y,w,h,title,glyph="terminal"){
+  let lines=""; for(let i=0;i<Math.floor((h-50)/24);i++) lines+=`<div class="ln" style="width:${30+((i*37)%60)}%"></div>`;
+  return `<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tb"><span class="ms" style="font-size:16px">${glyph}</span>${title}</div>${lines}</div>`;
+}
+// Two tiled windows between the bar and whatever the right edge reserves.
+function desk(w, h, reserve){
+  const x0 = 64, x1 = w - reserve - 16, gap = 8, a = Math.round((x1 - x0 - gap) * 0.6);
+  return windowEl(x0, 16, a, h - 32, "kitty — ~/notes") + windowEl(x0 + a + gap, 16, x1 - x0 - a - gap, h - 32, "Firefox — Docs", "public");
+}
+
+// The dock's sections, as built (weather tiles + curve, agenda pills AR1, media app).
+function curve(){
+  const t = [7,8,8,7,6,5,4,4], hrs = ["11","12","13","14","15","16","17","18"], w = 328, h = 72;
+  const xs = t.map((_, i) => 14 + i * (w - 28) / 7), ys = t.map(v => 44 - (v - 4) * 7);
+  let d = `M${xs[0]} ${ys[0]}`; for(let i = 1; i < t.length; i++){ const cx = (xs[i-1] + xs[i]) / 2; d += ` C${cx} ${ys[i-1]} ${cx} ${ys[i]} ${xs[i]} ${ys[i]}`; }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <path d="${d}" fill="none" stroke="var(--yel)" stroke-width="2" stroke-linecap="round"/>
+    ${xs.map((x,i)=>`<circle cx="${x}" cy="${ys[i]}" r="3" fill="var(--yel)"/><text x="${x}" y="${ys[i]-9}" fill="var(--tx)" font-family="Rubik" font-size="11" font-weight="500" text-anchor="middle">${t[i]}°</text><text x="${x}" y="${h-2}" fill="var(--tx3)" font-family="Rubik" font-size="11" text-anchor="middle">${hrs[i]}</text>`).join("")}
+  </svg>`;
+}
+function weatherSec(pin){
+  const p = pin === "on" ? `<span class="pinb on"><span class="ms">push_pin</span></span>` : pin === "off" ? `<span class="pinb off"><span class="ms o">push_pin</span></span>` : "";
+  return `<div class="dsec">
+    <div class="wh"><span class="ms" style="font-size:40px;color:var(--yel)">partly_cloudy_day</span>
+      <div><div class="big">7°</div><div class="sm">Partly cloudy · feels 4° · Hometown</div></div>${p}</div>
+    <div class="tiles">
+      <div class="tile"><span class="ms">air</span><b>14 km/h</b><i>wind</i></div>
+      <div class="tile"><span class="ms">water_drop</span><b>81 %</b><i>humidity</i></div>
+      <div class="tile"><span class="ms">umbrella</span><b>20 %</b><i>rain</i></div>
+      <div class="tile"><span class="ms">wb_twilight</span><b>16:31</b><i>sunset</i></div>
+    </div>
+    ${curve()}
+  </div>`;
+}
+const EV = [
+  ["Today · Wed 9 Dec"],
+  ["10:00","Standup","var(--pri)","in 35 min"],["12:30","Lunch with Sam","var(--grn)"],["15:00","Design review","var(--mve)"],["18:30","Climbing","var(--pch)"],
+  ["Tomorrow · Thu 10 Dec"],
+  ["all day","Bin day","var(--grn)"],["09:00","Dentist","var(--pch)"],["10:00","Standup","var(--pri)"],["14:00","1:1 with Alex","var(--mve)"],
+  ["Fri 11 Dec"],
+  ["10:00","Standup","var(--pri)"],["19:00","Board games","var(--grn)"],
+];
+function calSec(){
+  return `<div class="dsec cal">${EV.map(e => e.length === 1 ? `<div class="dh">${e[0]}</div>` :
+    `<div class="pill"><span class="dot" style="background:${e[2]}"></span><span class="t">${e[0]}</span>${e[1]}${e[3]?`<span class="x">${e[3]}</span>`:""}</div>`).join("")}</div>`;
+}
+function mediaSec(cd){
+  return `<div class="dsec">
+    <div class="appl"><span class="ms">music_note</span>Music</div>
+    <div class="med"><div class="cover"><span class="ms">album</span></div>
+      <div><div class="tt">Neon Harbour</div><div class="ar">The Placeholders</div><div class="al">Example Album</div></div></div>
+    <div class="prog"><i></i></div><div class="times"><span>1:24</span><span>3:41</span></div>
+    <div class="ctl"><span class="ms">shuffle</span><span class="ms">skip_previous</span><span class="pp"><span class="ms">pause</span></span><span class="ms">skip_next</span><span class="ms">repeat</span></div>
+    ${cd ? `<div class="cdn"><i style="width:${cd}%"></i></div>` : ""}
+  </div>`;
+}
+function dock(o = {}){
+  const style = o.x ? `transform:translateX(${o.x}px)` : "";
+  return `<div class="dock${o.over ? " over" : ""}" style="${style}"><span class="f t"></span><span class="f b"></span>
+    ${weatherSec(o.pin)}<div class="dsep"></div>${calSec()}<div class="dsep"></div>${mediaSec()}</div>`;
+}
+function rail(o = {}){
+  return `<div class="rail"><span class="f t"></span><span class="f b"></span>
+    <div class="g"><span class="ms" style="color:var(--yel)">partly_cloudy_day</span><b>7°</b></div>
+    <div class="hr"></div>
+    <div class="g"><span class="ms o" style="color:var(--pri)">event</span><s>10:00</s></div>
+    <div class="sp"></div>
+    <div class="ring${o.newTrack ? " new" : ""}"><i></i><span class="ms">pause</span></div>
+  </div>`;
+}
+function peek(right, cd){
+  return `<div class="peek" style="right:${right}px;width:${DOCK - right}px"><span class="fr"></span><span class="fl"></span>${mediaSec(cd)}</div>`;
+}
+const CUR = `<svg viewBox="0 0 22 30" width="22" height="30"><path d="M2 2 L2 24 L8 18.5 L12 27 L15.5 25.5 L11.5 17 L19 17 Z" fill="#cad3f5" stroke="#181926" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const cursor = (x,y) => `<div class="cur" style="left:${x}px;top:${y}px">${CUR}</div>`;
+const callout = (x,y,t,extra="") => `<div class="callout" style="left:${x}px;top:${y}px;${extra}">${t}</div>`;
+
+// One screen: o.w/o.h, o.reserve (what the windows make room for), o.right (dock html), o.entry, o.over.
+function screen(o = {}){
+  const w = o.w || W, h = o.h || H;
+  return `<div class="screen" style="width:${w}px;height:${h}px">${wallpaper(w,h)}${o.noDesk ? "" : desk(w, h, o.reserve || 0)}${o.right || ""}${bar(o)}${o.over || ""}</div>`;
+}
+function box(html, w, h, s){
+  return `<div class="box" style="width:${w*s}px;height:${h*s}px"><div class="sc" style="transform:scale(${s})">${html}</div></div>`;
+}
+const big = (o, cap) => `<div class="st big">${box(screen(o), W, H, 1)}<div class="cap">${cap}</div></div>`;
+const half = (o, cap) => `<div class="st">${box(screen(o), W, H, .5)}<div class="cap">${cap}</div></div>`;
+function variant(root, id, title, rec, notes, body){
+  document.getElementById(root).insertAdjacentHTML("beforeend", `<div class="var"><div class="vt"><span class="tag">${id}</span>${title}${rec ? '<span class="rec">recommended</span>' : ''}</div>
+    <div class="notes">${notes.map(n => `<div>${n}</div>`).join("")}</div>${body}</div>`);
+}
+
+/* ---------------- DH1 hidden ---------------- */
+variant("dh1", "DH1", "Hidden: nothing at the edge until a trigger", false, [
+  `<b>Retracted:</b> the windows take the full width (64 to 1520); the dock's windows stay mapped off-screen (as the game panel's), so sliding in costs no load. Either nothing at the edge, or a <b>3 px hint line</b> (surfaceContainerHighest) that says "something is here" and is the hot zone you aim at.`,
+  `<b>Open:</b> the whole panel as today, slid in over the windows (game panel's slide, 060/092: Look's slow emphasized curve), the popouts' shadow on the windows; the fillets stay. It reserves nothing, so nothing re-tiles.`,
+  `<b>Close:</b> 300 ms after the pointer leaves it (the popouts' rule), or the trigger again, or Esc.`,
+  `<span class="plus">+</span> All 1472 px for windows; the simplest model; the same look you have now when open.`,
+  `<span class="plus">+</span> The hint line is optional and costs no reserved space (it draws over the windows' outer gap).`,
+  `<span class="flaw">−</span> You lose the glance: the temperature, what's playing and the next event are a hover away. An invisible hot zone (no hint) is easy to trigger by accident when you reach for a window's scrollbar at the edge.`,
+  `<span class="cfg">Config: <code>[dock] retracted = "hidden"</code>, <code>hint = false</code> (default) | <code>true</code></span>`,
+], `<div class="row">${big({right: dock({over:true, pin:"off"}) + cursor(1400, 470) + callout(640, 360, "open over the windows: they keep the full width; the shadow falls on Firefox's right part")},
+  "<b>Open</b> (hover on the edge, or the bind): the panel as today, over the windows; an outlined pin in its header (DT pin).")}</div>
+  <div class="row">
+  ${half({right: ""}, "<b>Retracted, nothing</b> (default for DH1): the two windows fill the screen.")}
+  ${half({right: `<div class="hint"></div>` + callout(1120, 420, "3 px hint line, full height", "font-size:22px;max-width:360px")}, "<b>Retracted, hint line</b> (<code>hint = true</code>): surfaceContainerHighest, 3 px, over the windows' 16 px outer gap; it is also the hot zone.")}
+  ${half({right: dock({over:true, x:200}) + callout(620, 420, "sliding in: ← 200 ms", "font-size:22px")}, "<b>Sliding in</b>: the panel moves in from the right with its fillets and shadow; the windows don't move.")}
+  </div>`);
+
+/* ---------------- DH2 rail ---------------- */
+variant("dh2", "DH2", "Rail: a 48 px glance at the edge, the panel on demand", true, [
+  `<b>Retracted:</b> a <b>48 px rail</b> (the bar's width and entry sizes) with one glance per section, top to bottom in the dock's order: weather (icon + 7°), the next event (its time), media (a play/pause with a 2 px progress ring, the audio entry's ring) at the bottom where the media section sits. A section with nothing (no player) drops its glance. The rail reserves 48 px.`,
+  `<b>Expand:</b> hover the rail 300 ms, or the bind: the panel grows out of the rail over the windows (the rail is its right 48 px, so nothing jumps). <b>Click</b> on a glance: expands pinned (TP1: a click is a pin), and a click on the play ring plays/pauses without expanding.`,
+  `<b>Media peek:</b> a new track slides only the media section out of the rail for 4 s (countdown line); hovering it keeps it and expands the rest.`,
+  `<span class="plus">+</span> Keeps the reason you dock these: the glance stays, at 48 of 360 px (windows get 1424 instead of 1112).`,
+  `<span class="plus">+</span> The rail is the hover target: visible, 48 px wide, so no accidental triggers from the window edge and no hunt for a hidden zone.`,
+  `<span class="flaw">−</span> A second strip of icons on the screen (two "bars"); the rail needs its own glance per section (three small new pieces of QML). Two windows lose 48 px compared with DH1.`,
+  `<span class="cfg">Config: <code>[dock] retracted = "rail"</code> (proposed default for <code>retract</code>ed docks)</span>`,
+], `<div class="row">${big({reserve: RAIL, right: rail() + callout(1080, 60, "weather glance: 7°") + callout(1080, 160, "next event: 10:00 Standup") + callout(1040, 870, "play/pause + progress ring")},
+  "<b>Retracted</b> (the everyday state): the windows reserve only the rail; the bar on the left and the rail on the right frame the screen.")}
+  <div class="st"><div class="row" style="gap:28px">
+    ${[["top",0,"weather and next event"],["bottom",H-120,"media ring, playing"]].map(([n,y,t]) => `<div class="ztile"><div class="zoom" style="width:${96*2}px;height:${120*2}px"><div style="width:96px;height:120px">${`<div style="position:relative;width:${W}px;height:${H}px;transform:translate(${-(W-96)}px,${-y}px)">${screen({reserve: RAIL, right: rail()})}</div>`}</div></div><div class="tl">200 %: ${t}</div></div>`).join("")}
+  </div><div class="cap" style="max-width:420px"><b>Close-ups at 200 %:</b> the glances use the bar's sizes: icons 20, numbers 13 / 12 Medium tabular, the ring 32 with stroke 2. Hovered glance: the bar's hover tint.</div></div></div>
+  <div class="row">
+  ${half({reserve: RAIL, right: rail() + dock({over:true, pin:"off"}) + cursor(1460, 300)}, "<b>Expanded</b> (hover 300 ms or the bind): the panel over the windows; the windows keep their 1424 px. Leaving closes it after 300 ms.")}
+  ${half({reserve: RAIL, right: rail({newTrack:true}) + peek(RAIL, 62) + callout(860, 560, "new track: media peeks 4 s", "font-size:22px;max-width:420px")}, "<b>Media peek:</b> only the media section, joined to the rail and the bottom edge (fillets), a 3 px countdown; then it slides back into the ring.")}
+  ${half({reserve: DOCK, right: dock({pin:"on"}) + callout(620, 400, "pinned: reserves 360 again", "font-size:22px")}, "<b>Pinned</b> (click a glance or the header pin): the panel reserves its width again (the windows re-tile once), the pin badge as TP1; click the badge to unpin and retract.")}
+  </div>`);
+
+/* ---------------- DH3 drawer ---------------- */
+variant("dh3", "DH3", "Drawer: only the bind and a bar entry, like the history", false, [
+  `<b>Retracted:</b> as DH1 (nothing at the edge). A <b>bar entry</b> (<code>view_sidebar</code>, 20 px, control.sm) above the clock toggles it; tinted primaryContainer while open. The bind <code>spectra:dock</code> does the same.`,
+  `<b>Open:</b> the DH1 panel over the windows; it <b>stays</b> until the entry, the bind or Esc closes it (no close on leave: you opened it on purpose, like the history 061/091). Edge hover does nothing.`,
+  `<b>Pin:</b> as everywhere: the header pin makes it reserve its space until unpinned.`,
+  `<span class="plus">+</span> Never opens by accident; no hot zone competing with scrollbars or the OSD strip. Keyboard-first, like the history.`,
+  `<span class="flaw">−</span> Always two actions away (the pointer to the bar, a click, then back) for what used to be a glance; one more entry in a 960 px tall bar.`,
+  `<span class="flaw">−</span> On a touchpad the far-left entry opens a far-right panel: a long trip for the pointer to close it again (Esc helps).`,
+  `<span class="cfg">Config: <code>retracted = "hidden"</code> + <code>open = "click"</code>; <code>[bar] entries</code> gains <code>"dock"</code></span>`,
+], `<div class="row">${big({entry: "on", right: dock({over:true, pin:"off"}) + cursor(26, 712) + callout(70, 680, "bar entry: open (primaryContainer)")},
+  "<b>Open from the bar entry:</b> the same panel as DH1 open; it stays until the entry, the bind or Esc.")}</div>
+  <div class="row">
+  ${half({entry: "hov", right: cursor(14, 704) + callout(80, 660, "hover: the bar's tint only", "font-size:22px")}, "<b>Closed</b>: the entry hovered; nothing opens on hover.")}
+  ${half({entry: "", right: cursor(1510, 460) + callout(1000, 420, "edge hover: nothing", "font-size:22px")}, "<b>Closed</b>, pointer resting on the right edge: no hot zone in DH3 (the entry and the bind only).")}
+  <div class="st"><div class="row" style="gap:28px">${["","hov","on"].map((s,i) => `<div class="ztile"><div class="zoom" style="width:96px;height:${136*2}px"><div style="width:48px;height:136px;background:var(--cont);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><span class="ms" style="font-size:20px;color:var(--tx2)">sports_esports</span><div class="ent ${s}"><span class="ms">view_sidebar</span></div><div style="font:500 15px/1.15 Rubik;text-align:center;font-variant-numeric:tabular-nums">10<br>25</div></div></div><div class="tl">${["closed","hovered","open"][i]}</div></div>`).join("")}</div>
+  <div class="cap" style="max-width:420px"><b>The entry at 200 %</b>, between the modes and the clock: closed, hovered (the bar's hover tint), open (primaryContainer, onSurface icon).</div></div>
+  </div>`);
+
+/* ---------------- DT triggers ---------------- */
+document.getElementById("dt").insertAdjacentHTML("beforeend", `<div class="var">
+  <table class="keys">
+    <tr><th>Trigger</th><th>What it does</th><th>Closes</th><th>DH1</th><th>DH2</th><th>DH3</th><th>Default</th></tr>
+    <tr><td>Edge hover</td><td>The pointer rests <b>300 ms</b> in the hot zone: DH1 a 2 px strip on the dock's edge (the right), full height minus the fillet corners and minus the OSD's hover strip if it shares the edge; DH2 the rail itself. Opens <b>unpinned</b>, over the windows. Never on the bar's edge (the left, the bar has its own popouts).</td><td>300 ms after leaving dock and zone</td><td class="y">yes</td><td class="y">yes (the rail)</td><td class="n">no</td><td>on (<code>hover_delay = 300</code>)</td></tr>
+    <tr><td>Bind <code>spectra:dock</code></td><td>Toggles open/closed; opens like a drawer (stays, takes Esc). <code>hl.bind("SUPER + D", (hl.dsp.global("spectra:dock")))</code> (example key). On several monitors: the dock of the focused monitor.</td><td>the bind again, Esc</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td>on</td></tr>
+    <tr><td>Bar entry</td><td>A <code>view_sidebar</code> entry: click toggles like the bind, tinted while open. Only shown while a dock on this monitor is retracted.</td><td>a click again, Esc</td><td class="n">optional</td><td class="n">optional (the rail is the entry)</td><td class="y">yes</td><td>only with DH3</td></tr>
+    <tr><td>Media peek</td><td>A <b>new track</b> (not pause, seek or volume) slides only the media section in for <b>4 s</b> with a 3 px countdown; hover keeps it. Never in game mode or while sharing (the track title is private on a shared screen, 009/media), never while fullscreen.</td><td>after 4 s</td><td class="y">yes</td><td class="y">yes (from the rail)</td><td class="n">no</td><td>on (<code>peek = "media"</code>)</td></tr>
+    <tr><td>Pin</td><td>A click on the open dock's header pin, or (DH2) a click on a glance: <b>pinned reserves its width again</b> (the windows re-tile once) until unpinned; the badge as the popouts' TP1 (primary at 18 %, a filled pin). Not kept across a restart.</td><td>a click on the badge</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td>on</td></tr>
+    <tr><td>Notifications</td><td>Nothing: they have their own popups and history.</td><td></td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td></td></tr>
+  </table>
+  <div class="row">
+  ${half({right: `<div class="zone" style="right:0;top:24px;bottom:24px;width:10px"></div><div class="nozone" style="left:0;top:0;bottom:0;width:60px"></div>` + callout(1000, 380, "hot zone: 2 px (drawn wider), 300 ms; corners left out", "font-size:22px;max-width:480px") + callout(80, 380, "no zone on the bar's edge", "font-size:22px;color:var(--red);border-color:var(--red)")},
+    "<b>DH1's hot zone</b>: a 2 px strip on the right edge, from fillet to fillet; the bar's edge has none.")}
+  ${half({reserve: RAIL, right: rail() + `<div class="zone" style="right:0;top:0;bottom:0;width:48px"></div>` + callout(960, 380, "DH2: the rail is the zone", "font-size:22px")},
+    "<b>DH2's hot zone</b> is the rail: 48 px you can see; a click there pins instead of waiting.")}
+  ${half({reserve: DOCK, right: dock({pin:"on"}) + callout(660, 80, "pin badge (TP1)", "font-size:22px")},
+    "<b>Pinned</b> in any shape: the panel as built today (DK1, reserved), only with the badge; unpinning retracts it again.")}
+  </div></div>`);
+
+/* ---------------- DW when ---------------- */
+const DW = [
+  ["main", true, "Only a dock that lands on the monitor you work on retracts: the main monitor, or a monitor it falls back onto (a laptop: <code>left-of-main</code> → main). A dock on a side monitor stays as today: it costs nothing there.", {reserve: RAIL, right: rail()}, {reserve: DOCK, right: dock()}, "side monitor: unchanged, reserved"],
+  ["always", false, "Every dock retracts, also on a side monitor where nothing needs the space. For someone who wants the windows wide everywhere.", {reserve: RAIL, right: rail()}, {reserve: RAIL, right: rail()}, "side monitor: retracted too"],
+  ["never", false, "Today: the panel reserves its column wherever it is, the laptop loses 360 px.", {reserve: DOCK, right: dock()}, {reserve: DOCK, right: dock()}, "side monitor: reserved"],
+];
+document.getElementById("dw").insertAdjacentHTML("beforeend", `<div class="var">
+  <div class="notes"><div><b>Which monitor is "main":</b> the monitors module's main (Hyprland's focused-at-start or <code>[monitors] main</code>); a dock whose <code>monitor</code> resolves to it, by name or by fallback, retracts.</div>
+  <div><b>Hot-plugging:</b> docking the laptop to the desktop's monitors moves <code>left-of-main</code> back to its own monitor: the dock stops retracting and reserves again there (one re-tile, as any monitor change).</div>
+  <div class="flaw"><b>−</b> "main" is a guess at "where you work"; on a desktop where you work on the left monitor it would leave the dock reserved. <code>"always"</code> covers that.</div></div>
+  <table class="keys">
+    <tr><th>retract</th><th>What</th><th>Laptop, 1536 × 960 at 25 %</th><th>Desktop side monitor (left-of-main), 2560 × 1440 at 25 %</th></tr>
+    ${DW.map(([v, rec, what, lap, side, sc]) => `<tr><td><code>"${v}"</code>${rec ? ' <span style="font:500 12px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:2px 8px">recommended default</span>' : ""}</td><td style="max-width:520px">${what}</td>
+      <td>${box(screen(lap), W, H, .25)}</td><td><div class="st">${box(screen(Object.assign({w:2560, h:1440}, side)), 2560, 1440, .25)}<div class="cap">${sc}</div></div></td></tr>`).join("")}
+  </table></div>`);
+
+/* ---------------- config ---------------- */
+document.getElementById("cfg").insertAdjacentHTML("beforeend", `<table class="keys">
+  <tr><th>Key</th><th>Values</th><th>What</th></tr>
+  <tr><td><code>retract</code></td><td><code>"main"</code> (default) | <code>"always"</code> | <code>"never"</code></td><td>DW: which docks retract.</td></tr>
+  <tr><td><code>retracted</code></td><td><code>"rail"</code> (default, DH2) | <code>"hidden"</code> (DH1)</td><td>The shape when retracted.</td></tr>
+  <tr><td><code>open</code></td><td><code>"hover"</code> (default) | <code>"click"</code></td><td><code>"click"</code> turns edge hover off; with <code>"hidden"</code> it is DH3 and the bar shows its <code>dock</code> entry.</td></tr>
+  <tr><td><code>hint</code></td><td><code>false</code> | <code>true</code></td><td>DH1's 3 px line.</td></tr>
+  <tr><td><code>hover_delay</code></td><td>ms, default <code>300</code></td><td>How long the pointer rests on the zone / rail.</td></tr>
+  <tr><td><code>peek</code></td><td><code>"media"</code> (default) | <code>"off"</code>; <code>peek_seconds = 4</code></td><td>A new track peeks the media section (never in game mode, sharing or fullscreen).</td></tr>
+  <tr><td>bind</td><td><code>spectra:dock</code></td><td>Toggle (the focused monitor's dock).</td></tr>
+</table>`);
+</script>
+</body>
+</html>
