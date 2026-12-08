@@ -18588,6 +18588,113 @@ null or one of “auto”, “vertical”, “horizontal”
 
 
 
+## programs\.spectra\.shell\.settings\.power
+
+
+
+` [power] `: the laptop battery and the power profile\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.enable
+
+
+
+Read the battery (UPower) and the power profile (power-profiles-daemon)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.critical
+
+
+
+Percent at or under which the battery is critical: another
+notification, the bar entry in error (0-100, under ` low `; 0 = none)\.
+
+
+
+*Type:*
+null or integer between 0 and 100 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.low
+
+
+
+Percent at or under which the battery is low: a notification once
+per discharge, the bar entry in peach (1-100)\.
+
+
+
+*Type:*
+null or integer between 1 and 100 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 15 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.notify
+
+
+
+Send the low and critical notifications\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.privacy
 
 
@@ -19760,8 +19867,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.theme\.variant
 
-
-
 The Material scheme variant; ` Auto ` picks by how colourful the wallpaper
 is, as caelestia-cli’s smart mode does\.
 
@@ -19895,6 +20000,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
+
+
 
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
@@ -22161,8 +22268,6 @@ function that evaluates to a(n) function that evaluates to a(n) package *(read o
 
 ## programs\.spectra\.theming\.zen\.withLoader
 
-
-
 Adds Spectra’s Zen loader to an unwrapped Zen package (it
 follows ` zen.css `, ` zen-web.css ` and ` vimium.css ` live and drops each
 when its file is gone); returns the package unchanged while none of
@@ -22402,6 +22507,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.trigger
+
+
 
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only

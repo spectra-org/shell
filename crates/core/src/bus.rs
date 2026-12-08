@@ -141,6 +141,16 @@ pub enum Event {
         id: u64,
         reply: Arc<serde_json::Value>,
     },
+    /// The battery or the power profile changed (`state.power`), with the
+    /// reading before (`None`: the first one); triggers compare the two.
+    PowerChanged {
+        before: Option<Box<crate::model::PowerInfo>>,
+        now: Box<crate::model::PowerInfo>,
+    },
+    /// The idle dim stage (166 ID1): the panels' backlight down to this
+    /// percent of its value (`Some`), or back (`None`); crates/brightness
+    /// carries it out.
+    Dim(Option<u8>),
     /// A rule asks a feature to act (127); `cause`: the rules that led here.
     Action {
         kind: String,

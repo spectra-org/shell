@@ -26,6 +26,8 @@ pub struct Config {
     pub lock: spectra_lock::Config,
     /// `[idle]`: what happens when the session is idle.
     pub idle: spectra_idle::Config,
+    /// `[power]`: the laptop battery and the power profile.
+    pub power: spectra_power::Config,
     /// `[osd]`: the volume, brightness and mic OSD.
     pub osd: spectra_osd::Config,
     /// `[theme]`: the colour scheme.
@@ -208,6 +210,9 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.idle
+        .validate()
+        .with_context(|| format!("invalid {}", path.display()))?;
+    cfg.power
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.sharing
@@ -963,5 +968,16 @@ mod tests {
         std::fs::write(&p, "[idle]\nlock_after_min = 1441\n").unwrap();
         let e = format!("{:#}", load_from(&p).err().unwrap());
         assert!(e.contains("idle: lock_after_min"), "{e}");
+    }
+
+    #[test]
+    fn power_section_parses_and_rejects() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("c.toml");
+        std::fs::write(&p, "[power]\nlow = 20\ncritical = 8\n").unwrap();
+        assert_eq!(load_from(&p).unwrap().power.low, 20);
+        std::fs::write(&p, "[power]\nlow = 10\ncritical = 10\n").unwrap();
+        let e = format!("{:#}", load_from(&p).err().unwrap());
+        assert!(e.contains("power: critical"), "{e}");
     }
 }

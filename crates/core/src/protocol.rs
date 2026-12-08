@@ -308,6 +308,11 @@ pub enum ClientMsg {
         stage: IdleStage,
         idle: bool,
     },
+    /// Switch the power profile (power-profiles-daemon's name).
+    #[serde(rename = "power_profile")]
+    PowerProfile {
+        profile: String,
+    },
     #[serde(rename = "game_windows")]
     GameWindows,
     #[serde(rename = "game_marks")]
@@ -1170,6 +1175,14 @@ mod tests {
         assert!(
             serde_json::from_str::<ClientMsg>(r#"{"type":"idle","stage":"nope","idle":true}"#)
                 .is_err()
+        );
+        let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"power_profile","profile":"power-saver"}"#).unwrap();
+        assert_eq!(
+            m,
+            ClientMsg::PowerProfile {
+                profile: "power-saver".into()
+            }
         );
     }
 

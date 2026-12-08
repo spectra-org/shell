@@ -1,0 +1,23 @@
+[package]
+name = "spectra-power"
+version = "0.10.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1.0.104"
+spectra-core = { path = "../core" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+schemars = "1.2.3"
+# The same features as crates/notifications: one zbus build for the
+# workspace. `service` also serves the fake (examples/fake-power.rs).
+zbus = { version = "6.1.0", default-features = false, features = [
+  "default-rt",
+  "service",
+  "p2p",
+  "proxy",
+] }
+
+[dev-dependencies]
+toml = "1.1.8"

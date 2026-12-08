@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "experimental"
+what = "The laptop battery (UPower) and the power profile (power-profiles-daemon): state.power, low/critical notifications, the power kinds for rules."
+decisions = [127, 166]
+options = ["programs.spectra.shell.settings.power", "programs.spectra.laptop"]
+config = "config.toml [power]"
+live = [
+  "nix develop -c cargo test -p spectra-power (fake port: readings, warnings once per discharge, profile switch, the rule kinds)",
+  "tools/sandbox with a private system bus (DBUS_SYSTEM_BUS_ADDRESS) and `cargo run -p spectra-power --example fake-power -- --drain`; spectra status shows state.power, the notices come at 15 % and 5 %",
+  "nix develop -c tools/gallery/render.sh <out> filled Battery for the bar entry and popout",
+]

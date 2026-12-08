@@ -94,6 +94,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         Box::new(spectra_bar::BarFeature(cfg.bar)),
         Box::new(spectra_wallpaper::WallpaperFeature(cfg.wallpaper)),
         Box::new(spectra_lock::LockFeature(cfg.lock)),
+        Box::new(spectra_power::PowerFeature(cfg.power)),
         Box::new(spectra_idle::IdleFeature(cfg.idle)),
         Box::new(spectra_osd::OsdFeature(cfg.osd)),
         Box::new(spectra_theme::ThemeFeature {

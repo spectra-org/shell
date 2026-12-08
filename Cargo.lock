@@ -1567,6 +1567,7 @@ dependencies = [
  "spectra-music-core",
  "spectra-notifications",
  "spectra-osd",
+ "spectra-power",
  "spectra-rules",
  "spectra-secret",
  "spectra-share-picker",
@@ -1880,6 +1881,19 @@ dependencies = [
  "serde",
  "spectra-core",
  "toml",
+]
+
+[[package]]
+name = "spectra-power"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "toml",
+ "zbus",
 ]
 
 [[package]]

@@ -1,5 +1,6 @@
 use super::*;
 use spectra_core::bus::{Bus, Event};
+use spectra_core::feature::Feature;
 use spectra_core::model::{LauncherInfo, LauncherLook, LauncherPosition};
 use spectra_core::protocol::ClientMsg;
 use std::sync::{Arc, Mutex};
@@ -246,6 +247,59 @@ async fn power_rows_follow_the_probe() {
     assert_eq!(
         *runner.0.lock().unwrap(),
         vec![vec!["systemctl".to_string(), "hibernate".to_string()]]
+    );
+    task.abort();
+}
+
+#[spectra_core::rt::test]
+async fn a_rule_runs_a_power_command_or_says_why_not() {
+    let dir = tempfile::tempdir().unwrap();
+    let bus = Bus::new();
+    let mut rx = bus.subscribe();
+    let runner = Arc::new(FakeRunner::default());
+    let task = spectra_core::rt::spawn(run(
+        bus.clone(),
+        cfg(),
+        dir.path().join("launcher.json"),
+        deps(runner.clone()),
+    ));
+    next_info(&mut rx).await;
+    let act = |p: serde_json::Value| Event::Action {
+        kind: "launcher.power".into(),
+        params: p,
+        cause: vec!["low".into()],
+    };
+    for p in ["suspend", "hibernate", "logout", "lock"] {
+        bus.publish(act(serde_json::json!(p)));
+    }
+    let mut failed = Vec::new();
+    let mut locked = false;
+    while let Ok(Ok(e)) =
+        spectra_core::rt::time::timeout(std::time::Duration::from_millis(200), rx.recv()).await
+    {
+        match e {
+            Event::ActionFailed { rule, error } => failed.push(format!("{rule}: {error}")),
+            Event::LockRequest => locked = true,
+            _ => {}
+        }
+    }
+    assert_eq!(
+        *runner.0.lock().unwrap(),
+        vec![vec!["systemctl".to_string(), "suspend".to_string()]]
+    );
+    // No logind answer: no hibernate; log out is the shell's.
+    assert_eq!(failed.len(), 2, "{failed:?}");
+    assert!(failed[0].contains("hibernate") && failed[1].contains("logout"));
+    assert!(locked);
+    assert!(
+        LauncherFeature {
+            cfg: cfg(),
+            deps: deps(runner)
+        }
+        .reactions()
+        .actions
+        .iter()
+        .any(|a| a.kind == "launcher.power")
     );
     task.abort();
 }
