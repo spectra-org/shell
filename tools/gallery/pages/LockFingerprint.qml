@@ -5,46 +5,29 @@ import "../shell/designs/minimal"
 import "../shell/modules/lock"
 import "../shell/modules/wallpaper"
 
-// The Lock page with a fingerprint reader (171), one picture per state of
-// the finger's conversation (PAM's, never run here): waiting, no match,
-// locked out (too many no-matches), unavailable and idle. The daemon says
-// a reader is there; the page sets what PAM would have said, as LockError
-// sets the password's message. The plain hint stands in until mockup FL.
-//   (states) waiting, no-match, locked-out, unavailable, idle
+// The Lock page with a fingerprint reader (171, FL1 + KR1), one picture per
+// state of the finger's conversation (PAM's, never run here): waiting,
+// reading, a no-match with two tries left, too many tries, and the keyring
+// step after a finger. The daemon says a reader is there; the page sets
+// what PAM would have said, as LockError sets the password's message.
+//   (states) waiting, reading, no-match, locked-out, keyring
 Page {
     margin: 0
 
-    readonly property var galleryStates: ({
-            "waiting": {
-                lock_fingerprint: {
-                    reader: "available",
-                    lid_closed: false
-                }
-            },
-            "no-match": {
-                lock_fingerprint: {
-                    reader: "available",
-                    lid_closed: false
-                }
-            },
-            "locked-out": {
-                lock_fingerprint: {
-                    reader: "available",
-                    lid_closed: false
-                }
-            },
-            "unavailable": {
-                lock_fingerprint: {
-                    reader: "unavailable",
-                    lid_closed: false
-                }
-            },
-            "idle": {
-                lock_fingerprint: {
-                    reader: "available",
-                    lid_closed: true
-                }
+    readonly property var reader: ({
+            lock_fingerprint: {
+                reader: "available",
+                lid_closed: false,
+                finger_present: false,
+                no_matches: 0
             }
+        })
+    readonly property var galleryStates: ({
+            "waiting": reader,
+            "reading": reader,
+            "no-match": reader,
+            "locked-out": reader,
+            "keyring": reader
         })
 
     Component.onCompleted: {
@@ -56,12 +39,19 @@ Page {
             }
         };
         const s = Cells.variant;
-        if (s === "waiting" || s === "no-match" || s === "locked-out")
+        if (s === "keyring") {
+            Lock.keyringStep = true;
+            Lock.buffer = "hunter";
+        } else {
             Lock.finger.status = s;
-        Lock.finger.message = s === "no-match" ? "Failed to match fingerprint" : s === "waiting" ? "Place your finger on the fingerprint reader" : "";
+            // One try used of three.
+            Lock.finger.baseMatches = s === "no-match" ? -1 : 0;
+        }
     }
     Component.onDestruction: {
-        Lock.finger.message = "";
+        Lock.keyringStep = false;
+        Lock.buffer = "";
+        Lock.finger.baseMatches = 0;
         Lock.finger.sync();
     }
 

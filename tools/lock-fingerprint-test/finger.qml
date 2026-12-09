@@ -64,6 +64,14 @@ ShellRoot {
                 use("hang");
             }], [800, () => {
                 ok("a hung conversation waits", f.running && f.status === "waiting");
+                f.fingerPresent = true;
+                ok("a finger on the reader: reading", f.status === "reading");
+                f.noMatches = f.noMatches + 1;
+                ok("a no-match counts a try", f.status === "no-match" && f.triesLeft === f.maxTries - 1);
+                f.fingerPresent = false;
+                ok("the no-match stays a moment", f.status === "no-match");
+            }], [2300, () => {
+                ok("then waits again", f.running && f.status === "waiting");
                 f.wanted = false;
                 ok("unwanted: aborted at once", !f.running && f.status === "idle");
                 f.reader = "unavailable";

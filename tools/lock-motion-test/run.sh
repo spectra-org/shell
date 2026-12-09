@@ -7,6 +7,7 @@
 #   mirror.qml   the content comes up on the lock-in as it goes down on the unlock
 #   viewstart.qml a view that learns its screen late still brings the content up
 #   message.qml  a message (wrong password, lockout, checking) moves nothing
+#   keyring.qml  the keyring step after a finger (KR1): Esc and 10 s skip it
 # nix develop -c tools/lock-motion-test/run.sh [probe...]   (default: all)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,12 +19,12 @@ qs=${QS:-$(command -v qs || true)}
 rt=$(mktemp -d "${TMPDIR:-/tmp}/spectra-lockmotion.XXXXXX")
 trap 'rm -r "$rt"' EXIT
 status=0
-probes=${*:-shell mapping frames mirror viewstart message}
+probes=${*:-shell mapping frames mirror viewstart message keyring}
 for t in $probes; do
     log=$(env -i HOME="$HOME" PATH="$PATH" XDG_RUNTIME_DIR="$rt" XDG_STATE_HOME="$rt/state" \
         SPECTRA_SOCKET="$rt/no-daemon.sock" QT_QPA_PLATFORM=offscreen \
         timeout 30 "$qs" -p "$here/$t.qml" 2>&1) || true
-    grep -E "LOCKMOTION|LOCKMAP|LOCKFRAMES|LOCKMIRROR|LOCKSTART|LOCKMSG|ERROR|TypeError|ReferenceError" <<<"$log" | sed -E 's/.*(LOCKMOTION|LOCKMAP|LOCKFRAMES|LOCKMIRROR|LOCKSTART|LOCKMSG)/\1/'
-    grep -qE "LOCKMOTION OK|LOCKMAP OK|LOCKFRAMES OK|LOCKMIRROR OK|LOCKSTART OK|LOCKMSG OK" <<<"$log" || status=1
+    grep -E "LOCKMOTION|LOCKMAP|LOCKFRAMES|LOCKMIRROR|LOCKSTART|LOCKMSG|LOCKKEY|ERROR|TypeError|ReferenceError" <<<"$log" | sed -E 's/.*(LOCKMOTION|LOCKMAP|LOCKFRAMES|LOCKMIRROR|LOCKSTART|LOCKMSG|LOCKKEY)/\1/'
+    grep -qE "LOCKMOTION OK|LOCKMAP OK|LOCKFRAMES OK|LOCKMIRROR OK|LOCKSTART OK|LOCKMSG OK|LOCKKEY OK" <<<"$log" || status=1
 done
 exit $status
