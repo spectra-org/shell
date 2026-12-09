@@ -20,6 +20,10 @@ pub trait Tools: Send + Sync {
         argv: Vec<String>,
         env: Vec<(String, String)>,
     ) -> BoxFuture<'static, io::Result<()>>;
+    /// Runs an app (`name` names it) until it exits, in its own systemd
+    /// scope when there is one (`spectra_core::launch`), so it outlives a
+    /// restart of the daemon.
+    fn spawn_app(&self, name: &str, argv: Vec<String>) -> BoxFuture<'static, io::Result<()>>;
 }
 
 fn command(argv: &[String]) -> io::Result<spectra_core::rt::process::Command> {
@@ -97,6 +101,10 @@ impl Tools for System {
             }
             Ok(())
         })
+    }
+
+    fn spawn_app(&self, name: &str, argv: Vec<String>) -> BoxFuture<'static, io::Result<()>> {
+        self.spawn_wait(spectra_core::launch::app_argv(name, &argv), Vec::new())
     }
 }
 

@@ -62,7 +62,7 @@ pub(super) async fn note_stopped(
     };
     // No pipes: what xdg-open starts can outlive it.
     let argv = vec!["xdg-open".to_string(), open.to_string_lossy().into_owned()];
-    if let Err(e) = ctx.tools.spawn_wait(argv, Vec::new()).await {
+    if let Err(e) = ctx.tools.spawn_app("xdg-open", argv).await {
         eprintln!("record: cannot open {}: {e}", open.display());
     }
 }
