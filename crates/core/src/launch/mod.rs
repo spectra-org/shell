@@ -3,9 +3,11 @@
 //! `app-spectra-<id>-<random>.scope` (the XDG scheme other launchers use).
 //! Otherwise a restart of spectra.service (KillMode=control-group) kills
 //! every app started from Spectra, and the apps count as its memory.
-//! Without a systemd user manager (or `systemd-run`) the app is started
-//! directly, in its own process group. Helpers Spectra waits on (an
-//! editor whose file it cleans up, rule commands) are not apps: they stay.
+//! Without a systemd user manager (or `systemd-run`), or when systemd-run
+//! fails before the app runs, the app is started directly, in its own
+//! process group. Helpers Spectra waits on (an editor whose file it cleans
+//! up, rule commands) are not apps: they stay. The shell's QML does the
+//! same in `AppScope.qml`; keep the two alike.
 
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
@@ -13,7 +15,7 @@ use std::fmt::Write as _;
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 
 /// One app to start.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -48,8 +50,10 @@ pub fn unit_name(name: &str, random: u32) -> String {
 }
 
 /// `argv` run by `systemd-run` in the scope `unit`. `--scope` makes the
-/// scope, then execs the argv in place: same pid, environment and cwd.
-pub fn scoped_argv(unit: &str, argv: &[String]) -> Vec<String> {
+/// scope, then execs in place (same pid, environment and cwd): a small
+/// `sh` that deletes `marker` and execs the app. A marker still there
+/// after systemd-run ended means the app never ran.
+pub fn scoped_argv(unit: &str, marker: &Path, argv: &[String]) -> Vec<String> {
     let mut out: Vec<String> = [
         "systemd-run",
         "--user",
@@ -59,21 +63,16 @@ pub fn scoped_argv(unit: &str, argv: &[String]) -> Vec<String> {
         "--collect",
         "--quiet",
         "--",
+        "sh",
+        "-c",
+        "rm -f \"$0\"; exec \"$@\"",
+        &marker.to_string_lossy(),
     ]
     .iter()
     .map(|s| s.to_string())
     .collect();
     out.extend(argv.iter().cloned());
     out
-}
-
-/// What runs: the scoped argv when `systemd` (see `probe`), else `argv`.
-pub fn final_argv(name: &str, argv: &[String], systemd: bool, random: u32) -> Vec<String> {
-    if systemd {
-        scoped_argv(&unit_name(name, random), argv)
-    } else {
-        argv.to_vec()
-    }
 }
 
 /// Whether a scope can be made: `systemd-run` on `path` and a user
@@ -89,12 +88,6 @@ pub fn probe(path: Option<&OsStr>, runtime_dir: Option<&Path>) -> bool {
     manager && run
 }
 
-/// `probe` on this process's environment.
-pub fn systemd_available() -> bool {
-    let rt = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
-    probe(std::env::var_os("PATH").as_deref(), rt.as_deref())
-}
-
 fn random() -> u32 {
     use std::hash::{BuildHasher, Hasher};
     let mut h = std::collections::hash_map::RandomState::new().build_hasher();
@@ -107,20 +100,10 @@ fn random() -> u32 {
     h.finish() as u32
 }
 
-/// `argv` as an app named `name` (scoped when systemd is there), for a
-/// caller that spawns it itself.
-pub fn app_argv(name: &str, argv: &[String]) -> Vec<String> {
-    final_argv(name, argv, systemd_available(), random())
-}
-
-/// The command for `l`: no stdin or stdout (its stderr goes to the
-/// daemon log), its own process group (a signal to the daemon's group
-/// does not reach it).
-pub fn command(l: &Launch, systemd: bool, random: u32) -> std::io::Result<Command> {
-    if l.argv.is_empty() {
-        return Err(std::io::Error::other("empty command"));
-    }
-    let argv = final_argv(&l.name, &l.argv, systemd, random);
+/// The command for `argv` with `l`'s cwd and environment: no stdin or
+/// stdout (its stderr goes to the daemon log), its own process group (a
+/// signal to the daemon's group does not reach it).
+fn command(l: &Launch, argv: &[String]) -> Command {
     let mut c = Command::new(&argv[0]);
     c.args(&argv[1..])
         .stdin(Stdio::null())
@@ -136,14 +119,61 @@ pub fn command(l: &Launch, systemd: bool, random: u32) -> std::io::Result<Comman
     if let Some(d) = &l.cwd {
         c.current_dir(d);
     }
-    Ok(c)
+    c
 }
 
-/// Starts `l` and reaps it in a thread (no zombie); does not wait.
+/// Runs `l` until it exits: in a scope when `scope` names the marker's
+/// directory and the scope's random part, else (or when systemd-run fails
+/// before the app runs) directly.
+pub fn run_with(l: &Launch, scope: Option<(&Path, u32)>) -> std::io::Result<ExitStatus> {
+    if l.argv.is_empty() {
+        return Err(std::io::Error::other("empty command"));
+    }
+    if let Some((dir, random)) = scope {
+        let unit = unit_name(&l.name, random);
+        let marker = dir.join(format!(".spectra-launch-{random:08x}"));
+        let made = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&marker);
+        if made.is_ok() {
+            let status = command(l, &scoped_argv(&unit, &marker, &l.argv))
+                .spawn()
+                .and_then(|mut c| c.wait());
+            if !marker.exists() {
+                return status;
+            }
+            let _ = std::fs::remove_file(&marker);
+            let why = match status {
+                Ok(s) => s.to_string(),
+                Err(e) => e.to_string(),
+            };
+            eprintln!("launch: systemd-run failed for {unit} ({why}); starting it directly");
+        }
+    }
+    command(l, &l.argv).spawn()?.wait()
+}
+
+/// `run_with` a scope when systemd is there (markers in the runtime dir).
+pub fn run(l: &Launch) -> std::io::Result<ExitStatus> {
+    let rt = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
+    let systemd = probe(std::env::var_os("PATH").as_deref(), rt.as_deref());
+    match rt.filter(|_| systemd) {
+        Some(dir) => run_with(l, Some((&dir, random()))),
+        None => run_with(l, None),
+    }
+}
+
+/// Starts `l` in a thread that waits for it (no zombie); does not wait.
 pub fn start(l: &Launch) -> std::io::Result<()> {
-    let mut child = command(l, systemd_available(), random())?.spawn()?;
+    if l.argv.is_empty() {
+        return Err(std::io::Error::other("empty command"));
+    }
+    let l = l.clone();
     std::thread::spawn(move || {
-        let _ = child.wait();
+        if let Err(e) = run(&l) {
+            eprintln!("launch: could not start {}: {e}", l.argv[0]);
+        }
     });
     Ok(())
 }

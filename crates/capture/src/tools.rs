@@ -104,7 +104,21 @@ impl Tools for System {
     }
 
     fn spawn_app(&self, name: &str, argv: Vec<String>) -> BoxFuture<'static, io::Result<()>> {
-        self.spawn_wait(spectra_core::launch::app_argv(name, &argv), Vec::new())
+        let l = spectra_core::launch::Launch {
+            name: name.to_string(),
+            argv,
+            ..Default::default()
+        };
+        Box::pin(async move {
+            let prog = l.argv.first().cloned().unwrap_or_default();
+            let status = spectra_core::rt::spawn_blocking(move || spectra_core::launch::run(&l))
+                .await
+                .map_err(io::Error::other)??;
+            if !status.success() {
+                return Err(io::Error::other(format!("{prog} exited with {status}")));
+            }
+            Ok(())
+        })
     }
 }
 

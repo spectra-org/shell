@@ -38,6 +38,7 @@ fn scoped_argv_runs_the_app_through_systemd_run() {
     assert_eq!(
         scoped_argv(
             "app-spectra-x-00000001.scope",
+            Path::new("/run/m"),
             &argv(&["zen", "--new-window"])
         ),
         argv(&[
@@ -49,20 +50,19 @@ fn scoped_argv_runs_the_app_through_systemd_run() {
             "--collect",
             "--quiet",
             "--",
+            "sh",
+            "-c",
+            "rm -f \"$0\"; exec \"$@\"",
+            "/run/m",
             "zen",
             "--new-window",
         ])
     );
 }
 
-#[test]
-fn final_argv_is_unchanged_without_systemd() {
-    let a = argv(&["zen"]);
-    assert_eq!(final_argv("zen", &a, false, 7), a);
-    assert_eq!(
-        final_argv("zen", &a, true, 7),
-        scoped_argv("app-spectra-zen-00000007.scope", &a)
-    );
+fn exe(path: &Path, body: &str) {
+    std::fs::write(path, body).unwrap();
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
 #[test]
@@ -76,9 +76,8 @@ fn probe_needs_systemd_run_and_the_user_manager() {
     // Neither.
     assert!(!probe(Some(&path), Some(&run)));
     // systemd-run, but no user manager.
-    let exe = bin.join("systemd-run");
-    std::fs::write(&exe, "#!/bin/sh\n").unwrap();
-    std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let exe_path = bin.join("systemd-run");
+    exe(&exe_path, "#!/bin/sh\n");
     assert!(!probe(Some(&path), Some(&run)));
     // Both (the manager's private socket; any file stands in for it).
     std::fs::write(run.join("systemd/private"), "").unwrap();
@@ -87,12 +86,108 @@ fn probe_needs_systemd_run_and_the_user_manager() {
     assert!(!probe(Some(&path), None));
     assert!(!probe(None, Some(&run)));
     // Not executable.
-    std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o644)).unwrap();
+    std::fs::set_permissions(&exe_path, std::fs::Permissions::from_mode(0o644)).unwrap();
     assert!(!probe(Some(&path), Some(&run)));
 }
 
+/// A fake systemd-run in `dir`/bin (logs its argv to `dir`/sr.log), and an
+/// app that appends a line to `dir`/runs per run.
+fn rig(dir: &Path, fake: &str) -> Launch {
+    let bin = dir.join("bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    exe(&bin.join("systemd-run"), fake);
+    let path = format!(
+        "{}:{}",
+        bin.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    Launch {
+        name: "app".into(),
+        argv: argv(&[
+            "sh",
+            "-c",
+            "echo ran >>\"$1\"",
+            "sh",
+            &dir.join("runs").to_string_lossy(),
+        ]),
+        cwd: None,
+        env: [("PATH".to_string(), Some(path))].into(),
+    }
+}
+
+fn runs(dir: &Path) -> usize {
+    std::fs::read_to_string(dir.join("runs"))
+        .unwrap_or_default()
+        .lines()
+        .count()
+}
+
+fn markers(dir: &Path) -> usize {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .filter(|e| {
+            e.as_ref()
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".spectra-launch-")
+        })
+        .count()
+}
+
+/// Logs its argv, drops the options up to `--` and execs the rest, as
+/// `systemd-run --scope` does once the scope is made.
+const WORKING: &str = "#!/bin/sh\necho \"$@\" >\"$(dirname \"$0\")/../sr.log\"\nwhile [ \"$1\" != -- ]; do shift; done; shift\nexec \"$@\"\n";
+
 #[test]
-fn spawn_sets_cwd_and_env_and_unsets_null() {
+fn run_goes_through_the_scope() {
+    let dir = tempfile::tempdir().unwrap();
+    let l = rig(dir.path(), WORKING);
+    let st = run_with(&l, Some((dir.path(), 9))).unwrap();
+    assert!(st.success());
+    assert_eq!(runs(dir.path()), 1);
+    assert_eq!(markers(dir.path()), 0);
+    let log = std::fs::read_to_string(dir.path().join("sr.log")).unwrap();
+    assert!(
+        log.starts_with("--user --scope --slice=app.slice --unit=app-spectra-app-00000009.scope")
+    );
+}
+
+#[test]
+fn a_failing_systemd_run_starts_the_app_directly() {
+    let dir = tempfile::tempdir().unwrap();
+    // Fails before the app runs (no user manager on its bus).
+    let l = rig(
+        dir.path(),
+        "#!/bin/sh\necho 'Failed to connect to bus' >&2\nexit 1\n",
+    );
+    let st = run_with(&l, Some((dir.path(), 10))).unwrap();
+    assert!(st.success());
+    assert_eq!(runs(dir.path()), 1);
+    assert_eq!(markers(dir.path()), 0);
+}
+
+#[test]
+fn an_app_failing_in_its_scope_is_not_started_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut l = rig(dir.path(), WORKING);
+    l.argv[2] = "echo ran >>\"$1\"; exit 3".into();
+    let st = run_with(&l, Some((dir.path(), 11))).unwrap();
+    assert_eq!(st.code(), Some(3));
+    assert_eq!(runs(dir.path()), 1);
+}
+
+#[test]
+fn without_systemd_the_app_runs_directly() {
+    let dir = tempfile::tempdir().unwrap();
+    let l = rig(dir.path(), "#!/bin/sh\nexit 99\n");
+    assert!(run_with(&l, None).unwrap().success());
+    assert_eq!(runs(dir.path()), 1);
+    assert!(!dir.path().join("sr.log").exists());
+}
+
+#[test]
+fn run_sets_cwd_and_env_and_unsets_null() {
     let dir = tempfile::tempdir().unwrap();
     let out = dir.path().join("out");
     let l = Launch {
@@ -111,15 +206,14 @@ fn spawn_sets_cwd_and_env_and_unsets_null() {
         ]
         .into(),
     };
-    let mut child = command(&l, false, 1).unwrap().spawn().unwrap();
-    assert!(child.wait().unwrap().success());
+    assert!(run_with(&l, None).unwrap().success());
     let got = std::fs::read_to_string(&out).unwrap();
     let pwd = std::fs::canonicalize(dir.path()).unwrap();
     assert_eq!(got, format!("{}|yes|unset", pwd.display()));
 }
 
 #[test]
-fn spawn_puts_the_app_in_its_own_process_group() {
+fn run_puts_the_app_in_its_own_process_group() {
     let l = Launch {
         name: "pg".into(),
         argv: argv(&[
@@ -127,21 +221,14 @@ fn spawn_puts_the_app_in_its_own_process_group() {
             "-c",
             "set -- $(cat /proc/$$/stat); [ \"$5\" = \"$$\" ]",
         ]),
-        cwd: None,
-        env: Default::default(),
+        ..Launch::default()
     };
-    let mut child = command(&l, false, 1).unwrap().spawn().unwrap();
-    assert!(child.wait().unwrap().success());
+    assert!(run_with(&l, None).unwrap().success());
 }
 
 #[test]
 fn empty_argv_is_an_error() {
-    let l = Launch {
-        name: "x".into(),
-        argv: vec![],
-        cwd: None,
-        env: Default::default(),
-    };
-    assert!(command(&l, true, 1).is_err());
-    assert!(command(&l, false, 1).is_err());
+    let l = Launch::default();
+    assert!(run_with(&l, None).is_err());
+    assert!(start(&l).is_err());
 }
