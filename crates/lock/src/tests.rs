@@ -597,3 +597,19 @@ async fn probed_without_upower_publishes_no_battery() {
     };
     assert_eq!(i.default.entries, vec!["clock", "password"]);
 }
+
+#[test]
+fn fingerprint_key() {
+    use spectra_core::model::FingerprintMode;
+    assert_eq!(cfg("").fingerprint, FingerprintMode::Auto);
+    assert_eq!(
+        cfg("fingerprint = \"off\"").fingerprint,
+        FingerprintMode::Off
+    );
+    assert_eq!(
+        cfg("fingerprint = \"auto\"").fingerprint,
+        FingerprintMode::Auto
+    );
+    assert!(toml::from_str::<Config>("fingerprint = \"on\"").is_err());
+    assert!(toml::from_str::<Config>("fingerprint = true").is_err());
+}

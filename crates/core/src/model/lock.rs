@@ -147,3 +147,40 @@ crate::part!(LockInfo = "lock");
 pub struct LockRequest(pub bool);
 
 crate::part!(LockRequest = "lock_request");
+
+/// `[lock] fingerprint`: whether the lock also asks for a finger.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum FingerprintMode {
+    /// On when fprintd has a reader and the user an enrolled finger.
+    Auto,
+    /// Password only.
+    Off,
+}
+
+/// Whether the lock runs its fingerprint conversation, as the daemon
+/// knows it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FingerprintReader {
+    /// `fingerprint = "off"`, or no lock module.
+    #[default]
+    Off,
+    /// fprintd has a reader and an enrolled finger for this user.
+    Available,
+    /// No fprintd, no reader or no enrolled finger.
+    Unavailable,
+    /// Not known yet, or fprintd could not be asked (a denied or failed
+    /// call): the lock tries, and pam_fprintd's own failure stops it.
+    Unknown,
+}
+
+/// The lock's fingerprint: the reader and whether the lid is closed
+/// (a reader in the keyboard deck can't be reached then).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct LockFingerprint {
+    pub reader: FingerprintReader,
+    pub lid_closed: bool,
+}
+
+crate::part!(LockFingerprint = "lock_fingerprint");
