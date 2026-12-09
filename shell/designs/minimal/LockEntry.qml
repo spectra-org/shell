@@ -19,11 +19,14 @@ import "blocks"
 //   name:  the entry
 //   large: the split layout's left side: the large clock, the date
 //          in capitals, the wide password field
+//   fakes: the gallery's stand-ins for what only a live session has
+//          ({player, notifications, batteries}); null on a real lock
 Loader {
     id: entry
 
     required property string name
     property bool large: false
+    property var fakes: null
     readonly property string privacy: Lock.privacyOf(name)
     readonly property bool cards: Lock.widgets === "cards"
 
@@ -43,9 +46,9 @@ Loader {
         case "calendar":
             return !Calendar.lockShown ? null : cards ? calendarCard : calendarChip;
         case "media":
-            return Media.enabled && Media.active !== null ? mediaCard : null;
+            return entry.fakes?.player || (Media.enabled && Media.active !== null) ? mediaCard : null;
         case "notifications":
-            return Daemon.connected ? notifCard : null;
+            return entry.fakes?.notifications || Daemon.connected ? notifCard : null;
         case "battery":
             return batteryCard;
         default:
@@ -55,6 +58,15 @@ Loader {
     onLoaded: {
         if (item.privacy !== undefined)
             item.privacy = Qt.binding(() => entry.privacy);
+        const f = entry.fakes;
+        if (f?.player && name === "media")
+            item.player = f.player;
+        if (f?.notifications && name === "notifications") {
+            item.items = f.notifications;
+            item.since = 0;
+        }
+        if (f?.batteries && name === "battery")
+            item.devices = f.batteries;
     }
 
     SystemClock {

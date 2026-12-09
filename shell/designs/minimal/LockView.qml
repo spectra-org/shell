@@ -47,6 +47,15 @@ Item {
     property int logged: 0
     // The split layout's dashboard is out (it slides in with the lock-in).
     property bool dashOpen: true
+    // The gallery's stand-ins for a live session (LockEntry.fakes).
+    property var fakes: null
+    // Below `[look] compact_below` (or with the compact density) the layout
+    // is drawn one size down (LockSplitLayout). Its own size: per monitor.
+    readonly property var compactBelow: Daemon.state?.look?.compact_below ?? ({
+            width: 1600,
+            height: 1000
+        })
+    readonly property bool small: (width > 0 && (width < compactBelow.width || height < compactBelow.height)) || Look.compact === true
     // The layout (clock, date, field, dashboard) draws nothing until this
     // flips: from creation (frame 0) until the lock-in motion starts from
     // its start state, so no frame shows it at rest first.
@@ -462,6 +471,8 @@ Item {
             entries: view.entries
             input: view.input
             dashOpen: view.dashOpen
+            fakes: view.fakes
+            small: view.small
         }
     }
 }

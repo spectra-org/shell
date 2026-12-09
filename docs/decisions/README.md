@@ -186,6 +186,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 167 | [Docks retract instead of taking a column of the screen](167-dock-retract.md) | accepted, built on dock-retract, live test pending (DH1, spectra:dock bind (SUPER + W; the hm module: SUPER + ALT + W), stays open reserving its column) |
 | 164 | [Files: an editable path bar, and pasting into every input](164-files-path-bar.md) | accepted (you: "go build what you said"); built on files `path-bar`, live test pending |
 | 165 | [Files: archives, "Extract here" as yazi](165-files-archives.md) | accepted (built on files `archives`, live test pending) |
+| 168 | [Lock screen on small screens](168-lock-small-screens.md) | accepted: the full drawer, smaller (LS1–LS5 rejected); built on lock-small, renders pending your look |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
