@@ -30,6 +30,20 @@ impl Signals {
         }
     }
 
+    /// KDE's inline reply, as Plasma sends it: only to the sender's unique
+    /// name (`to`), so no other client on the bus reads the text; without
+    /// one (peer-to-peer) to the one peer. Failures never carry the text.
+    pub async fn replied(&self, id: u32, text: &str, to: Option<&str>) {
+        let emitter = match to.map(zbus::names::BusName::try_from) {
+            Some(Ok(name)) => self.emitter.clone().set_destination(name),
+            Some(Err(_)) => return,
+            None => self.emitter.clone(),
+        };
+        if let Err(e) = Iface::notification_replied(&emitter, id, text).await {
+            eprintln!("notifications: NotificationReplied({id}) failed: {e}");
+        }
+    }
+
     /// Spec 1.2: sent right before `ActionInvoked` so the app may raise
     /// itself with it.
     pub async fn token(&self, id: u32, token: &str) {

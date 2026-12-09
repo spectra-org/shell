@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::bus::Event;
 use crate::model::{
     DndChange, Game, GameExplain, GameMarks, GameSeen, GameWindows, IdleStage, LauncherInfo,
-    Manual, Mode, Notif, Roles, Sharing, TapEvent, WallpaperList, WeatherForecast,
+    Manual, Mode, Notif, ReplyText, Roles, Sharing, TapEvent, WallpaperList, WeatherForecast,
 };
 
 pub const PROTOCOL_VERSION: u32 = 1;
@@ -155,6 +155,19 @@ pub enum ClientMsg {
     Invoke {
         id: u32,
         action: String,
+    },
+    /// An inline reply typed in a notification's card (`inline-reply`):
+    /// sent to the app as `NotificationReplied`, never logged or stored.
+    Reply {
+        id: u32,
+        text: ReplyText,
+    },
+    /// Hold a popup on screen (`on`) while its reply field is open; off
+    /// gives it its timeout again.
+    #[serde(rename = "popup_hold")]
+    PopupHold {
+        id: u32,
+        on: bool,
     },
     /// A click on a notification: default action, focus, close.
     /// `classes`: the app's window classes as the shell knows them;
@@ -745,7 +758,26 @@ mod tests {
             time: 0,
             desktop_entry: None,
             category: None,
+            reply_placeholder: None,
         }
+    }
+
+    #[test]
+    fn client_reply_parses_and_hides_its_text() {
+        let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"reply","id":3,"text":"see you at 8"}"#).unwrap();
+        let ClientMsg::Reply { id, text } = &m else {
+            panic!("not a reply")
+        };
+        assert_eq!((*id, text.as_str()), (3, "see you at 8"));
+        assert!(!format!("{m:?}").contains("see you"));
+    }
+
+    #[test]
+    fn client_popup_hold_parses() {
+        let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"popup_hold","id":3,"on":true}"#).unwrap();
+        assert_eq!(m, ClientMsg::PopupHold { id: 3, on: true });
     }
 
     #[test]
@@ -785,7 +817,9 @@ mod tests {
         n.time = 1;
         let s = serde_json::to_string(&n).unwrap();
         assert!(
-            s.ends_with(r#""time":1,"desktop_entry":null,"category":null}"#),
+            s.ends_with(
+                r#""time":1,"desktop_entry":null,"category":null,"reply_placeholder":null}"#
+            ),
             "{s}"
         );
     }
@@ -815,11 +849,12 @@ mod tests {
                 keep_dismissed: false,
             },
             dnd: true,
+            reply: true,
         };
         let s = serde_json::to_value(&info).unwrap();
         assert_eq!(
             s,
-            serde_json::json!({"history":{"look":"timeline","place":"float","actions":"hover","split_by_image":["firefox"],"no_split":["zen"],"keep_clicked":false,"keep_dismissed":false},"dnd":true})
+            serde_json::json!({"history":{"look":"timeline","place":"float","actions":"hover","split_by_image":["firefox"],"no_split":["zen"],"keep_clicked":false,"keep_dismissed":false},"dnd":true,"reply":true})
         );
     }
 
@@ -1055,7 +1090,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             s,
-            r#"{"type":"history","items":[{"id":1,"app":"a","summary":"s","body":"b","icon":"","image":null,"urgency":"normal","actions":[],"time":0,"desktop_entry":null,"category":null}],"serving":false}"#
+            r#"{"type":"history","items":[{"id":1,"app":"a","summary":"s","body":"b","icon":"","image":null,"urgency":"normal","actions":[],"time":0,"desktop_entry":null,"category":null,"reply_placeholder":null}],"serving":false}"#
         );
     }
 

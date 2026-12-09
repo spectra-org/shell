@@ -55,8 +55,18 @@ impl Dnd {
             path,
             user: dnd,
             held: false,
-            info: NotificationsInfo { history, dnd },
+            info: NotificationsInfo {
+                history,
+                dnd,
+                reply: false,
+            },
         }
+    }
+
+    /// Whether cards offer inline replies (`[notifications] reply`).
+    pub fn with_reply(mut self, on: bool) -> Dnd {
+        self.info.reply = on;
+        self
     }
 
     /// A mode holds DND on (or lets go); returns whether DND changed.
@@ -133,6 +143,7 @@ mod tests {
         let want = NotificationsInfo {
             history: history(),
             dnd: true,
+            reply: false,
         };
         assert_eq!(rx.try_recv().unwrap(), Event::slice(want));
         // No change: nothing published.

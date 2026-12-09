@@ -53,6 +53,11 @@ pub struct Incoming {
     /// The sending process (D-Bus), for focusing its window on a click.
     /// Kept in memory only, never in history.
     pub pid: Option<u32>,
+    /// The sender's unique bus name: `NotificationReplied` goes to it
+    /// alone. Memory only.
+    pub sender: Option<String>,
+    /// `x-kde-reply-placeholder-text`.
+    pub reply_placeholder: Option<String>,
 }
 
 pub struct Store {
@@ -114,12 +119,13 @@ impl Store {
         if rule == RuleAction::Ignore {
             return id;
         }
-        let deadline = match inc.expire_timeout {
+        let timeout = match inc.expire_timeout {
             0 => None,
             -1 if inc.urgency == Urgency::Critical => None,
-            t if t > 0 => Some(now_ms + t as u64),
-            _ => Some(now_ms + self.default_timeout_ms),
+            t if t > 0 => Some(t as u64),
+            _ => Some(self.default_timeout_ms),
         };
+        let deadline = timeout.map(|t| now_ms + t);
         let notif = Notif {
             id,
             app: inc.app,
@@ -132,6 +138,7 @@ impl Store {
             time: now_unix,
             desktop_entry: inc.desktop_entry,
             category: inc.category,
+            reply_placeholder: inc.reply_placeholder,
         };
         if !(inc.transient || rule == RuleAction::PopupOnly) {
             if rule == RuleAction::KeepAll {
@@ -149,7 +156,11 @@ impl Store {
         if !self.open.contains(&id) {
             self.open.push(id);
         }
-        let popup = Popup { notif, deadline };
+        let popup = Popup {
+            notif,
+            deadline,
+            timeout,
+        };
         match self.popups.iter().position(|p| p.notif.id == id) {
             Some(i) => self.popups[i] = popup,
             None => self.popups.insert(0, popup),

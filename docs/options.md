@@ -18941,6 +18941,28 @@ null or (list of string)
 
 
 
+## programs\.spectra\.shell\.settings\.notifications\.reply
+
+
+
+Inline replies (` inline-reply `): a Reply button on cards that offer
+one (KDE Connect’s messages), turning into a text field\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.notifications\.rules
 
 
@@ -19844,8 +19866,6 @@ null or integer between 0 and 3600000 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.name
 
-
-
 Unique; the rule’s id in the log and in ` spectra rules explain `\.
 
 
@@ -19859,6 +19879,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.on
+
+
 
 The event it starts on: ` "daemon.start" `, ` { "mode.start" = "meeting" } ` …
 
@@ -22206,8 +22228,6 @@ null or one of “primary”, “tonal”
 
 ## programs\.spectra\.theming\.settings\.icons\.variants
 
-
-
 The icon theme for each mode (e\.g\. ` Papirus-Light `/` Papirus-Dark `),
 switched live in dconf’s ` icon-theme ` by the ` dconf ` target (needs
 it)\. Home Manager: Stylix’s ` icons.light `/` icons.dark ` by default\.
@@ -22228,6 +22248,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.theming\.settings\.icons\.variants\.dark
+
+
 
 The icon theme while Spectra is dark\.
 
@@ -24616,8 +24638,6 @@ null or (submodule)
 
 ## programs\.spectra\.vault\.settings\.type\.enable
 
-
-
 Typing into the focused window at all (off by default)\.
 
 
@@ -24657,6 +24677,8 @@ null or integer between 100 and 5000 (both inclusive)
 
 
 ## programs\.spectra\.vault\.settings\.type\.enter
+
+
 
 Press Enter after the password (“type login”)\.
 

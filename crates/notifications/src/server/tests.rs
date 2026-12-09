@@ -157,3 +157,25 @@ fn name_taken_decision() {
     assert!(!acquired(Ok(RequestNameReply::InQueue)));
     assert!(!acquired(Err(zbus::Error::Failure("x".into()))));
 }
+
+#[test]
+fn reply_placeholder_hint() {
+    let h = hints(vec![
+        (
+            "x-kde-reply-placeholder-text",
+            Variant::from("Reply to Mara…"),
+        ),
+        ("x-kde-reply-submit-button-icon-name", Variant::from("")),
+    ]);
+    let i = inc(&h, vec!["inline-reply", "Reply"]);
+    assert_eq!(i.reply_placeholder.as_deref(), Some("Reply to Mara…"));
+    assert_eq!(i.actions[0].key, "inline-reply");
+    assert_eq!(inc(&hints(vec![]), vec![]).reply_placeholder, None);
+}
+
+#[test]
+fn inline_reply_is_a_capability_only_when_on() {
+    assert!(capabilities(true).contains(&"inline-reply".to_string()));
+    assert!(!capabilities(false).contains(&"inline-reply".to_string()));
+    assert!(capabilities(false).contains(&"actions".to_string()));
+}

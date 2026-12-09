@@ -2,6 +2,7 @@
 //! debounced history save; idles (DND only) when the server is off.
 
 mod activate;
+mod reply;
 mod state;
 
 use std::future::Future;
@@ -36,7 +37,8 @@ pub fn run(
             bus.clone(),
             cfg.history.clone(),
             dnd::path_beside(&state_path),
-        );
+        )
+        .with_reply(cfg.reply);
         dnd.publish();
         if !cfg.enable {
             drop(bus);
@@ -69,7 +71,8 @@ pub async fn serve(
         bus.clone(),
         cfg.history.clone(),
         dnd::path_beside(&state_path),
-    );
+    )
+    .with_reply(cfg.reply);
     dnd.publish();
     let st = State::load(bus, cfg, state_path, cache_dir, dnd);
     serve_loaded(conn, st, rx).await
@@ -81,7 +84,7 @@ async fn serve_loaded(
     mut rx: broadcast::Receiver<Event>,
 ) -> anyhow::Result<()> {
     let (tx, mut calls) = mpsc::channel(64);
-    match server::claim(&conn, tx).await {
+    match server::claim(&conn, tx, st.reply).await {
         Ok(true) => st.bus.publish(Event::HistoryChanged(st.history.clone())),
         Ok(false) => {
             eprintln!(

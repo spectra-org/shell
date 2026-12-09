@@ -6,8 +6,10 @@ use super::{Reason, Store};
 
 pub(super) struct Popup {
     pub(super) notif: Notif,
-    /// Monotonic ms; `None` = never expires.
+    /// Monotonic ms; `None` = never expires (or held).
     pub(super) deadline: Option<u64>,
+    /// How long it stays once shown or let go; `None` = until closed.
+    pub(super) timeout: Option<u64>,
 }
 
 impl Store {
@@ -60,6 +62,20 @@ impl Store {
                 self.close(id, Reason::Expired);
             }
         }
+    }
+
+    /// Holds a popup on screen (`on`: no deadline) or lets it go with its
+    /// whole timeout from `now_ms`. Returns whether it is shown.
+    pub fn hold(&mut self, id: u32, on: bool, now_ms: u64) -> bool {
+        let Some(p) = self.popups.iter_mut().find(|p| p.notif.id == id) else {
+            return false;
+        };
+        p.deadline = if on {
+            None
+        } else {
+            p.timeout.map(|t| now_ms + t)
+        };
+        true
     }
 
     pub fn next_deadline(&self) -> Option<u64> {

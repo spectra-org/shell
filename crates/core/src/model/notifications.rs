@@ -35,6 +35,32 @@ pub struct Notif {
     pub desktop_entry: Option<String>,
     #[serde(default)]
     pub category: Option<String>,
+    /// The `x-kde-reply-placeholder-text` hint: the reply field's
+    /// placeholder when the notification offers `inline-reply`.
+    #[serde(default)]
+    pub reply_placeholder: Option<String>,
+}
+
+/// The text of an inline reply. Its Debug form hides it, so a reply never
+/// reaches a log.
+#[derive(Clone, PartialEq, Eq, Deserialize)]
+#[serde(transparent)]
+pub struct ReplyText(String);
+
+impl ReplyText {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self(text.into())
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for ReplyText {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "ReplyText({} bytes)", self.0.len())
+    }
 }
 
 /// How the notification history panel lays out its entries: one big card
@@ -106,6 +132,9 @@ pub struct NotificationsInfo {
     pub history: HistoryInfo,
     /// Do not disturb: no popups but critical ones; history still stores.
     pub dnd: bool,
+    /// `[notifications] reply`: cards offer inline replies.
+    #[serde(default)]
+    pub reply: bool,
 }
 
 /// A client's do-not-disturb request.

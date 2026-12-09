@@ -89,6 +89,15 @@ Item {
         }
     }
 
+    // A closed reply field leaves the keys to the list again.
+    Connections {
+        target: Notifications
+        function onReplyEnded() {
+            if (panel.shown)
+                list.forceActiveFocus();
+        }
+    }
+
     Timer {
         interval: 30000
         repeat: true

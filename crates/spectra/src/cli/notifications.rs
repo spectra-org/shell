@@ -148,6 +148,7 @@ mod tests {
             time: 0,
             desktop_entry: None,
             category: None,
+            reply_placeholder: None,
         };
         assert_eq!(
             format_history(&[n(2, "B", "two"), n(1, "A", "one")]),

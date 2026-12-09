@@ -317,6 +317,33 @@ Singleton {
             actions: []
         }
     ]
+    // A phone message from KDE Connect that takes an inline reply (PN3):
+    // the "inline-reply" action and the placeholder hint, as kdeconnectd
+    // sends them through KNotifications.
+    readonly property var phoneMessage: ({
+            id: 140,
+            app: "KDE Connect",
+            summary: "Mara Lindqvist",
+            body: "Are we still on for Friday? I can bring the board game if you want",
+            time: nowSec - 30,
+            urgency: "normal",
+            category: "",
+            desktop_entry: "org.kde.kdeconnect.daemon",
+            image: pics + "avatar-M.png",
+            icon: "",
+            reply_placeholder: "Reply to Mara Lindqvist…",
+            actions: [
+                {
+                    key: "read",
+                    label: "Mark as read"
+                },
+                {
+                    key: "inline-reply",
+                    label: "Reply"
+                }
+            ]
+        })
+
     // History stacks and caelestia: the mockup's 19 notifications, with
     // avatars (Vesktop, Signal), a sent picture, a screenshot preview, a
     // critical battery, Spectra Music now playing, a calendar reminder,
@@ -1043,7 +1070,8 @@ Singleton {
                     split_by_image: ["zen", "firefox"],
                     no_split: []
                 },
-                dnd: false
+                dnd: false,
+                reply: true
             },
             modes: [],
             weather: weatherInfo,

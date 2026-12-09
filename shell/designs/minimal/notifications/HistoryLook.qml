@@ -34,6 +34,15 @@ Item {
         }
     }
 
+    // A closed reply field leaves the keys to Esc and clear again.
+    Connections {
+        target: Notifications
+        function onReplyEnded() {
+            if (panel.shown)
+                keys.forceActiveFocus();
+        }
+    }
+
     Timer {
         interval: 30000
         repeat: true

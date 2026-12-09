@@ -73,6 +73,8 @@ mod tests {
             image_data: None,
             expire_timeout: -1,
             pid: None,
+            sender: None,
+            reply_placeholder: None,
         }
     }
 

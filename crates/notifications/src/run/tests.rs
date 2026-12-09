@@ -43,6 +43,8 @@ trait Notifications {
     fn action_invoked(&self, id: u32, action_key: String) -> zbus::Result<()>;
     #[zbus(signal)]
     fn activation_token(&self, id: u32, activation_token: String) -> zbus::Result<()>;
+    #[zbus(signal)]
+    fn notification_replied(&self, id: u32, text: String) -> zbus::Result<()>;
 }
 
 const WAIT: Duration = Duration::from_secs(3);
@@ -163,7 +165,13 @@ async fn p2p_capabilities() {
     let h = start(enabled(), p).await;
     assert_eq!(
         h.proxy.get_capabilities().await.unwrap(),
-        vec!["actions", "body", "icon-static", "persistence"]
+        vec![
+            "actions",
+            "body",
+            "icon-static",
+            "persistence",
+            "inline-reply"
+        ]
     );
     let info = h.proxy.get_server_information().await.unwrap();
     assert_eq!(
@@ -494,6 +502,7 @@ fn saved_notif(id: u32, icon: &str, image: Option<&str>) -> Notif {
         time: 1,
         desktop_entry: None,
         category: None,
+        reply_placeholder: None,
     }
 }
 
@@ -654,7 +663,10 @@ async fn live_private_bus() {
     spectra_core::rt::time::sleep(Duration::from_millis(500)).await;
     assert!(!b.is_finished());
     // Idle server publishes no (stale) history.
-    assert!(rx_b.try_recv().is_err());
+    // (It does publish its settings and DND.)
+    while let Ok(ev) = rx_b.try_recv() {
+        assert!(!matches!(ev, Event::HistoryChanged(_)), "{ev:?}");
+    }
     // The first server still answers.
     assert_eq!(
         proxy
@@ -663,10 +675,10 @@ async fn live_private_bus() {
             .unwrap(),
         2
     );
+    // Both hold a bus sender (DND publishes), so neither sees `Closed`;
+    // the daemon aborts them on shutdown.
     drop(bus_b);
-    timeout(WAIT, b).await.unwrap().unwrap().unwrap();
-    // The serving module holds a bus sender itself (it publishes), so it
-    // never sees `Closed`; the daemon aborts it on shutdown.
+    b.abort();
     a.abort();
 }
 
@@ -970,3 +982,4 @@ async fn dnd_survives_restart() {
 }
 
 mod activate;
+mod reply;
