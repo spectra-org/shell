@@ -15,10 +15,12 @@ Read the root AGENTS.md first; this file adds the rules for notifications. Tier:
 - A failed bus connect or a taken name is logged once and the module idles; it never fails the daemon.
 - `HistoryChanged` only bumps `history_rev`; the shell fetches the history itself.
 - "grouped" as a history look is a config error now (dropped in 091).
+- KNotifications apps (kdeconnectd) ask for the capabilities once per process: switching the server (or `reply`) while they run leaves them on the old answer until they restart. Without `inline-reply` they send "Reply" as a plain action (`inline-reply` key) that opens their own window.
+- An empty reply means "open your own reply window" to KNotifications: the shell never sends one and the loop drops it.
 - No xdg activation token on click yet (Quickshell 0.3.2 has no QML API); focus goes through Hyprland.
 
 ## Live test
 1. `nix develop -c cargo test -p spectra-notifications`.
 2. Build the test binary, then `env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE dbus-run-session -- env SPECTRA_PRIVATE_BUS=1 <bin> private_bus --ignored --test-threads=1`.
-3. `nix develop -c tools/gallery/render.sh <out> all History,HistoryStacks,HistoryCaelestia`; wheel probe `nix develop -c tools/scroll-test/run.sh`.
+3. `nix develop -c tools/gallery/render.sh <out> all History,HistoryStacks,HistoryCaelestia,PopupsReply,HistoryReply`; wheel probe `nix develop -c tools/scroll-test/run.sh`.
 Details: docs/running.md (notifications, notification click, history panel, history look, do not disturb).
