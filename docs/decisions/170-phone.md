@@ -17,4 +17,6 @@ Status: accepted (you: "go build it"); looks pending your picks (mockup Phone) Â
 - One more repo: releases, kit pins, a `*-core` dependency of the shell.
 - No phone to test against in checks: everything against the fake kdeconnectd; live bugs come later.
 
+**Mockups:** docs/designs/mockups/Phone.dc.html
+
 **Open:** your picks on the mockup boards; whether the SMS window opens from the launcher too; Valent as a second provider (different D-Bus interface) later.

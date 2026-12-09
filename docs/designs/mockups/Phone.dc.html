@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone: PB1 to PB3 bar entry, PP1 to PP3 popout, PL1 to PL3 lock card, PS1 to PS3 messages, PF1 to PF4 send to phone, PN1 to PN3 notifications</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. Decision 170.
+     Everything at real (logical) scale; the bar entries also at 200 %. The 48 px filled bar.
+     Fake data only: a made-up "Pixel 8", made-up contacts and messages.
+     Sizes from Look.qml only: barWidth 48, barGap 12, barIconSize 20, control sm 32 / md 40 / lg 48,
+     barAudioRingSize 32 / stroke.ring 2, barPopoutMaxWidth 320, barPopoutMinWidth 200, padding 16,
+     radiusSmall 12, radiusNormal 17, radiusLarge 25, notifWidth 360, lockCardWidth 340, launcherWidth 600,
+     launcherRowHeight 56, launcherIconSize 36, icon sm 16 / md 20 / lg 24 / xl 32,
+     type label 12 / bodySmall 12 / body 13 / bodyStrong 13 / title 15 / headline 17 / headlineLarge 24,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24 / xxl 32. Surfaces (filled): normal surfaceContainer, high surfaceContainerHigh. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust/onPrimary #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, yellow #eed49f, error #ed8796,
+   errorContainer #604456, onErrorContainer #f4dbd6, green #a6da95, peach #f5a97f, mauve #c6a0f6, scrim #000. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--onerrc:#f4dbd6;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--scrim:0,0,0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes div b{color:var(--tx);font-weight:500}
+.notes .plus{color:var(--grn)} .notes .flaw{color:var(--red)} .notes .cfg{color:var(--tx)}
+.row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.cap{font-size:14px;line-height:1.5;color:var(--tx2);margin-top:8px}
+.cap b{color:var(--tx);font-weight:500}
+.find{border:1px solid var(--grn);border-radius:17px;padding:16px 22px;background:var(--cont);font:400 15px/1.6 Rubik;color:var(--tx);max-width:1900px}
+.find b{color:var(--grn);font-weight:500}
+
+/* the bar's bottom part: filled, 48 wide, gap 12 */
+.bcrop{position:relative;width:420px;height:640px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--hi2);flex:none}
+.bcrop svg.wp{position:absolute;inset:0}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 0;gap:12px;z-index:2}
+.bar .ic{font-size:20px;color:var(--tx2)}
+.bar .bclk{font:500 15px/1.15 Rubik;text-align:center;color:var(--tx);font-variant-numeric:tabular-nums}
+.ent{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:32px;border-radius:1000px;position:relative}
+.ent .num{font:500 12px/1 Rubik;font-variant-numeric:tabular-nums}
+.ent.hov{background:rgba(202,211,245,.08)}
+.badge{position:absolute;width:8px;height:8px;border-radius:99px;box-shadow:0 0 0 2px var(--cont)}
+.ring{position:relative;width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.ring>i{position:absolute;inset:0;border-radius:1000px;-webkit-mask:radial-gradient(circle,transparent 14px,#000 14.5px);mask:radial-gradient(circle,transparent 14px,#000 14.5px)}
+.strip{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px}
+.zoom{width:96px;height:224px;overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px var(--hi2)}
+.zoom>div{transform:scale(2);transform-origin:0 0;width:48px;height:112px;background:var(--cont);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.tile .tl{font:400 12px/1.4 Rubik;color:var(--tx2);text-align:center;width:110px}
+
+/* the popout: the bar's surface, joined to the bar and the bottom edge */
+.pop{position:absolute;left:48px;bottom:0;width:320px;background:var(--cont);border-radius:0 17px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.pop .fil{position:absolute;width:17px;height:17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--cont) 17.5px)}
+.pop .fil.tl{left:0;top:-17px}
+.pop .fil.br{right:-17px;bottom:0}
+.hd{display:flex;align-items:center;gap:12px}
+.hd .nm{font:500 15px/1.2 Rubik;color:var(--tx)}
+.hd .st{font:400 12px/1.4 Rubik;color:var(--tx2)}
+.hd .big{font:500 24px/1 Rubik;font-variant-numeric:tabular-nums;margin-left:auto}
+.av{width:40px;height:40px;border-radius:1000px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none;font:500 15px Rubik;color:var(--crust)}
+.av .ms{font-size:24px;color:var(--tx)}
+.lvl{height:8px;border-radius:1000px;background:var(--hi);position:relative;overflow:hidden}
+.lvl>i{position:absolute;left:0;top:0;bottom:0;border-radius:1000px}
+.kv{display:flex;align-items:center;gap:12px;font:400 13px Rubik;color:var(--tx)}
+.kv .ms{font-size:20px;color:var(--tx2)}
+.kv .k{flex:1;color:var(--tx2)}
+.kv .v{font-weight:500;font-variant-numeric:tabular-nums}
+.div{height:1px;background:var(--hi2)}
+.sec{font:500 12px Rubik;color:var(--tx2)}
+.hint{font:400 11px/1.4 Rubik;color:var(--tx3)}
+.acts5{display:flex;justify-content:space-between}
+.act{display:flex;flex-direction:column;align-items:center;gap:4px;width:52px;font:400 11px Rubik;color:var(--tx2)}
+.act>span:first-child{width:40px;height:40px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;justify-content:center}
+.act .ms{font-size:20px;color:var(--tx)}
+.act.off{opacity:.38}
+.mrow{height:32px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 12px;font:400 13px Rubik;color:var(--tx)}
+.mrow .ms{font-size:20px;color:var(--tx2)}
+.mrow .k{margin-left:auto;font:400 12px Rubik;color:var(--tx3)}
+.mrow.sel{background:rgba(202,211,245,.08)}
+.mrow.off{opacity:.38}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qt{height:56px;border-radius:17px;background:var(--hi);display:flex;align-items:center;gap:10px;padding:0 14px;font:500 13px Rubik;color:var(--tx)}
+.qt .ms{font-size:20px;color:var(--tx2)}
+.qt small{display:block;font:400 11px Rubik;color:var(--tx2)}
+.qt.on{background:var(--pri);color:var(--crust)} .qt.on .ms,.qt.on small{color:var(--crust)}
+.btn{height:32px;border-radius:1000px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;font:500 12px Rubik;background:var(--pri);color:var(--crust);flex:none}
+.btn.tonal{background:var(--hi);color:var(--tx)}
+.btn .ms{font-size:16px}
+.ask{border-radius:12px;background:var(--pric);padding:12px;display:flex;flex-direction:column;gap:8px}
+.ask .t{font:500 13px Rubik;color:var(--tx)}
+.ask .b{font:400 12px/1.4 Rubik;color:var(--tx2)}
+.ask code{background:var(--cont)}
+
+/* the lock */
+.lockbg{position:relative;width:420px;height:600px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--hi2);flex:none;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:24px}
+.lockbg svg.wp{position:absolute;inset:0;filter:brightness(.6)}
+.lockbg>*:not(svg){position:relative}
+.lclock{font:300 64px/1 Rubik;color:var(--tx);font-variant-numeric:tabular-nums}
+.ldate{font:400 15px Rubik;color:var(--tx2);margin-top:-8px}
+.lcard{width:340px;border-radius:25px;background:var(--hi);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.lcard .lh{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx2)}
+.lcard .lh .ms{font-size:16px}
+.msg{display:flex;gap:12px;align-items:flex-start}
+.msg .av{width:32px;height:32px;font-size:13px}
+.msg .w{flex:1;min-width:0}
+.msg .w b{display:flex;font:500 13px Rubik;color:var(--tx)}
+.msg .w b i{margin-left:auto;font:400 12px Rubik;color:var(--tx3);font-style:normal}
+.msg .w span{display:block;font:400 12px/1.4 Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lchip{display:inline-flex;align-items:center;gap:8px;height:32px;border-radius:1000px;background:rgba(30,32,48,.85);padding:0 14px 0 10px;font:500 12px Rubik;color:var(--tx)}
+.lchip .ms{font-size:16px;color:var(--tx2)}
+.lchip .sep{color:var(--tx3)}
+.pw{width:340px;height:48px;border-radius:1000px;background:rgba(30,32,48,.85);display:flex;align-items:center;gap:12px;padding:0 16px;font:400 13px Rubik;color:var(--tx3);margin-top:auto;margin-bottom:24px}
+
+/* app windows */
+.win{position:relative;background:var(--cont);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--hi);flex:none;display:flex;flex-direction:column}
+.whead{height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;flex:none}
+.fld{height:32px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:8px;padding:0 12px;font:400 13px Rubik;color:var(--tx3)}
+.fld .ms{font-size:16px;color:var(--tx2)}
+.ib{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;color:var(--tx2);flex:none}
+.ib .ms{font-size:20px}
+.ib.fill{background:var(--pri);color:var(--crust)}
+.conv{height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 10px}
+.conv.sel{background:var(--hi)}
+.conv .w{flex:1;min-width:0}
+.conv .w b{display:flex;font:500 13px Rubik;color:var(--tx)}
+.conv .w b i{margin-left:auto;font:400 12px Rubik;color:var(--tx3);font-style:normal}
+.conv .w span{display:block;font:400 12px/1.5 Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv .w span.un{color:var(--tx);font-weight:500}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--pri);flex:none}
+.thread{flex:1;display:flex;flex-direction:column;gap:6px;padding:8px 24px 16px;overflow:hidden;justify-content:flex-end}
+.bub{max-width:70%;padding:8px 12px;border-radius:17px;font:400 13px/1.45 Rubik;color:var(--tx);background:var(--hi);align-self:flex-start}
+.bub.me{align-self:flex-end;background:var(--pric)}
+.bub.me.first{border-bottom-right-radius:4px}
+.bub small{display:block;font:400 11px Rubik;color:var(--tx3);margin-top:2px;text-align:right}
+.day{align-self:center;font:400 12px Rubik;color:var(--tx3);margin:8px 0}
+.compose{display:flex;gap:8px;align-items:center;padding:0 16px 16px}
+.compose .fld{flex:1;height:40px;font-size:13px;padding:0 16px}
+.compose .ib{width:40px;height:40px}
+.status{height:28px;display:flex;align-items:center;gap:12px;padding:0 16px;font:400 12px Rubik;color:var(--tx3);border-top:1px solid var(--hi);flex:none}
+.status .ms{font-size:16px}
+kbd{font:500 11px Rubik;color:var(--tx2);background:var(--hi);border-radius:6px;padding:1px 6px}
+
+/* files */
+.frow{height:32px;display:flex;align-items:center;gap:10px;padding:0 12px;font:400 13px Rubik;color:var(--tx);border-radius:8px}
+.frow .ms{font-size:20px;color:var(--tx2)}
+.frow i{margin-left:auto;font:400 12px Rubik;color:var(--tx3);font-style:normal}
+.frow.sel{background:var(--pric)}
+.menu{position:absolute;width:264px;background:var(--hi);border-radius:17px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:3}
+.menu .gap{height:1px;background:var(--hi2);margin:4px 12px}
+.achip{display:inline-flex;align-items:center;gap:4px;height:32px;border-radius:1000px;background:var(--hi);padding:0 12px;font:500 12px Rubik;color:var(--tx)}
+.achip .ms{font-size:16px;color:var(--tx2)}
+.achip.new{box-shadow:0 0 0 2px var(--yel)}
+.task{width:360px;border-radius:17px;background:var(--hi);padding:12px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* launcher */
+.launch{width:600px;border-radius:25px;background:var(--cont);padding:12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.launch .lf{height:48px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;font:400 15px Rubik;color:var(--tx);margin-bottom:8px}
+.launch .lf .ms{font-size:20px;color:var(--tx2)}
+.lrow{height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 10px}
+.lrow.sel{background:rgba(202,211,245,.08)}
+.lrow .li{width:36px;height:36px;border-radius:12px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.lrow .li .ms{font-size:20px;color:var(--tx)}
+.lrow .lt{flex:1;display:flex;flex-direction:column;gap:2px}
+.lrow .lt b{font:500 13px Rubik;color:var(--tx)}
+.lrow .lt span{font:400 12px Rubik;color:var(--tx2)}
+.lrow .kk{font:400 12px Rubik;color:var(--tx3)}
+.ch{display:flex;gap:4px}
+.ch>span{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;background:var(--hi);color:var(--tx2)}
+.ch>span .ms{font-size:16px}
+.ch>span.foc{box-shadow:0 0 0 2px var(--cont),0 0 0 5px var(--tx)}
+
+/* notifications */
+.ncard{width:360px;border-radius:17px;background:var(--cont);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);flex:none}
+.ncard .meta{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx2)}
+.ncard .meta .ms{font-size:16px;color:var(--pri)}
+.ncard .bd{display:flex;gap:12px;align-items:flex-start}
+.ncard .t{font:500 15px/1.35 Rubik;color:var(--tx)}
+.ncard .b{font:400 13px/1.4 Rubik;color:var(--tx2)}
+.ncard .acts{display:flex;gap:8px}
+.appic{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--cont)}
+.appic .ms{font-size:13px;color:#fff}
+.reply{display:flex;gap:8px;align-items:center}
+.reply .fld{flex:1;height:40px;padding:0 16px;font-size:13px}
+.reply .fld.foc{box-shadow:inset 0 0 0 2px var(--pri);color:var(--tx)}
+.reply .ib{width:40px;height:40px}
+table.keys{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2200px}
+table.keys th,table.keys td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.keys th{color:var(--yel);font-weight:500}
+table.keys td:first-child{white-space:nowrap}
+table.keys td{color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Phone (170): a Spectra app over KDE Connect: bar entry, popout, lock card, messages window, send to phone, phone notifications</h1>
+    <p><b>You (2026-12-09):</b> "kdeconnect is very cool but i dont like the interface that i have installed to make use of it … maybe we could have another spectra app that makes this work nicely?". Every piece below is drawn at real (logical) scale in the filled style, with a made-up phone (<b>Pixel 8</b>) and made-up contacts and messages. The data is what kdeconnectd's D-Bus interface gives: name, type, reachable, paired, battery charge and charging, cellular network type and strength, pairing requests, SMS conversations, the phone's notifications (with the app's icon as image-data) and the run-command list.</p>
+    <p><b>Colours:</b> theme roles only. Reachable: the bar's icon colour; <b>low</b> (≤ 15 %): peach; <b>charging</b>: primary; <b>unreachable</b>: outline (dimmed); <b>pairing request</b>: a yellow badge. The bar entry sits <b>last, under audio</b> (your <code>[bar] entries</code> end with clock, audio), so its popout joins the screen's bottom edge as the audio popout does.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick six things</b>
+    <span><b>Bar entry:</b> PB1 phone glyph only · PB2 glyph + the phone's percent under it · PB3 a ring like audio's with the glyph inside.</span>
+    <span><b>Popout:</b> PP1 header + a row of five round actions + commands · PP2 menu rows (keys at the right) · PP3 quick-settings tiles.</span>
+    <span><b>Lock:</b> PL1 a phone card of its own · PL2 a row in the battery card, phone notifications in the notifications card · PL3 a chip under the clock.</span>
+    <span><b>Messages:</b> PS1 a two-pane window (list + thread) · PS2 a narrow one-pane window · PS3 a quick-reply drawer from the popout, no window.</span>
+    <span><b>Send to phone:</b> PF1 Files' right-click menu · PF2 a chip in Files' selection actions · PF3 launcher rows, one per action · PF4 one launcher row with inline choices.</span>
+    <span><b>Phone notifications:</b> PN1 as today (actions only) · PN2 a reply field always in the card · PN3 a Reply button that turns into the field.</span>
+    <span><b>Recommendation:</b> <b>PB2</b> (the phone's charge at a glance, like the battery entry BB2), <b>PP1</b>, <b>PL1</b> (privacy per card, as the other lock cards), <b>PS1</b>, <b>PF1 + PF3</b> (mouse in Files, keyboard in the launcher), <b>PN3</b> (needs <code>inline-reply</code>, which Spectra's server does not have yet: see PN).</span>
+  </div>
+
+  <div class="q" id="pb"><h2>Phone bar entry <span>PB1 to PB3 · each in six states at 200 %, and once at real scale</span></h2></div>
+  <div class="q" id="pp"><h2>The popout <span>PP1 to PP3 · hover opens it, click pins it (050) · real scale, joined to the bar and the bottom edge</span></h2></div>
+  <div class="q" id="pl"><h2>On the lock screen <span>PL1 to PL3 · each at privacy "glance" and "full" (glance: no sender, no message text)</span></h2></div>
+  <div class="q" id="ps"><h2>The messages window <span>PS1 to PS3 · replaces kdeconnect-sms; the app window look of Files (AppWindow, a 48 px header, padding 16)</span></h2></div>
+  <div class="q" id="pf"><h2>Send to phone <span>PF1, PF2 in Files · PF3, PF4 in the launcher</span></h2></div>
+  <div class="q" id="pn"><h2>Phone notifications <span>PN1 to PN3 · kdeconnectd posts them to Spectra's notification server</span></h2></div>
+  <div class="q" id="cfg"><h2>Config keys <span>proposed with the looks; names follow the other entries</span></h2></div>
+</div>
+
+<script>
+function wallpaper(w, h){
+  return `<svg class="wp" width="${w}" height="${h}" viewBox="0 0 2560 1440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a28"/><stop offset=".55" stop-color="#2a2540"/><stop offset="1" stop-color="#17161f"/></linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8a2a8" stop-opacity=".9"/><stop offset=".25" stop-color="#8a7898" stop-opacity=".55"/><stop offset="1" stop-color="#4a3d6a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#sky)"/>
+  <circle cx="1980" cy="560" r="300" fill="url(#moon)"/>
+  <path d="M0 860 C420 700 760 940 1200 820 S2000 640 2560 860 V1440 H0Z" fill="#3a2f58" fill-opacity=".55"/>
+  <path d="M0 1010 C500 880 900 1120 1380 990 S2200 900 2560 1050 V1440 H0Z" fill="#2c2546" fill-opacity=".8"/>
+  <path d="M0 1180 C600 1080 1100 1260 1600 1170 S2300 1120 2560 1200 V1440 H0Z" fill="#1d1a2b" fill-opacity=".9"/>
+  </svg>`;
+}
+
+// Phone states, as kdeconnectd reports them.
+const ST = {
+  ok:  {lvl:72, chg:false, reach:true,  name:"72 % reachable"},
+  low: {lvl:14, chg:false, reach:true,  name:"14 % low"},
+  chg: {lvl:58, chg:true,  reach:true,  name:"58 % charging"},
+  off: {lvl:72, chg:false, reach:false, name:"unreachable"},
+  pair:{lvl:72, chg:false, reach:true,  pair:true, name:"pairing request"},
+  msg: {lvl:72, chg:false, reach:true,  unread:3, name:"3 unread messages"},
+};
+function tone(s){
+  if(!s.reach) return "var(--tx3)";
+  if(s.chg) return "var(--pri)";
+  if(s.lvl<=15) return "var(--pch)";
+  return "var(--tx2)";
+}
+const numTone = s => !s.reach ? "var(--tx3)" : s.lvl<=15 && !s.chg ? "var(--pch)" : "var(--tx)";
+const glyph = s => !s.reach ? "mobile_off" : s.chg ? "mobile_charge" : "smartphone";
+function badge(s, top=2, right=4){
+  if(s.pair) return `<span class="badge" style="top:${top}px;right:${right}px;background:var(--yel)"></span>`;
+  if(s.unread) return `<span class="badge" style="top:${top}px;right:${right}px;background:var(--pri)"></span>`;
+  return "";
+}
+function entry(look, s, hover=false){
+  const ic = `<span class="ms" style="font-size:20px;color:${tone(s)}">${glyph(s)}</span>`;
+  if(look==="PB1") return `<div class="ent${hover?' hov':''}" style="height:32px">${ic}${badge(s)}</div>`;
+  if(look==="PB2") return `<div class="ent${hover?' hov':''}" style="padding:6px 0">${ic}<span class="num" style="color:${numTone(s)}">${s.reach?s.lvl:'–'}</span>${badge(s,4,3)}</div>`;
+  if(look==="PB3"){
+    const c = !s.reach ? "var(--hi2)" : s.chg ? "var(--pri)" : s.lvl<=15 ? "var(--pch)" : "var(--tx2)";
+    const g = !s.reach ? "mobile_off" : s.chg ? "bolt" : "smartphone";
+    return `<div class="ring"><i style="background:conic-gradient(${c} ${s.reach?s.lvl*3.6:0}deg, var(--hi2) 0)"></i><span class="ms" style="font-size:16px;color:${tone(s)}">${g}</span>${badge(s,0,0)}</div>`;
+  }
+  return "";
+}
+function bar(look, s, hover){
+  return `<div class="bar">
+    <span class="ms ic">home</span><span class="ms ic">forum</span><span class="ms ic">cloud_sync</span>
+    <div class="bclk">13<br>40</div>
+    <span class="ms ic" style="color:var(--pri)">speaker</span>
+    ${entry(look, s, hover)}
+  </div>`;
+}
+const crop = (inner, look="PB2", s=ST.ok, hover=true, h=640) =>
+  `<div class="bcrop" style="height:${h}px">${wallpaper(420,h)}${bar(look, s, hover)}${inner}</div>`;
+
+// ---------- PB ----------
+const pb = [
+  {id:"PB1", title:"Phone glyph only", notes:[
+    `<b>What:</b> one 32 px slot like a tray icon: <code>smartphone</code>, <code>mobile_charge</code> while charging, <code>mobile_off</code> dimmed when unreachable; a dot for a pairing request (yellow) or unread messages (primary).`,
+    `<span class="plus">+</span> Smallest; reads as "a phone is connected" and nothing more, which is most of what you need.`,
+    `<span class="flaw">−</span> The phone's charge only on hover; low battery is just a peach glyph.`]},
+  {id:"PB2", rec:true, title:"Glyph with the phone's percent under it", notes:[
+    `<b>What:</b> PB1's glyph and the number under it (label 12 Medium, tabular), 2 px apart, like the battery entry's BB2; "–" while unreachable; the same dots.`,
+    `<span class="plus">+</span> The phone's charge at a glance, which is the thing you otherwise pick the phone up for. One family with BB2 on a laptop.`,
+    `<span class="flaw">−</span> On a laptop two stacked numbers sit near each other (laptop and phone battery): the glyph tells them apart. Option <code>hide = "unreachable"</code> drops it when the phone is away.`]},
+  {id:"PB3", title:"A ring like audio's, the glyph inside", notes:[
+    `<b>What:</b> audio's ring look (32, stroke 2): the ring is the phone's charge, the glyph inside (a bolt while charging); unreachable: an empty ring with <code>mobile_off</code>.`,
+    `<span class="plus">+</span> Matches the audio ring right above it; continuous level.`,
+    `<span class="flaw">−</span> Two rings in a row (audio, phone) are hard to tell apart; no number.`]},
+];
+const pbRoot = document.getElementById("pb");
+pbRoot.insertAdjacentHTML("beforeend", `<div class="notes"><div><b>Where:</b> a new bar entry <code>phone</code>; you'd add it at the end of <code>[bar] entries</code>. With several paired phones the entry shows the first reachable one (<code>[phone] device</code> names one); the popout lists the others.</div>
+  <div><b>States:</b> reachable, low (≤ 15 %, peach), charging (primary), unreachable (outline, last seen in the popout), a pairing request (yellow dot until answered), unread messages (primary dot).</div>
+  <div><b>Not shown:</b> the entry disappears when no device is paired; a mode reaction could hide it in game mode like the other status entries.</div></div>`);
+for(const v of pb){
+  const tiles = Object.values(ST).map(s=>`<div class="tile"><div class="zoom"><div>
+      <span class="ms" style="font-size:20px;color:var(--pri)">speaker</span>${entry(v.id, s)}</div></div><div class="tl">${s.name}</div></div>`).join("");
+  pbRoot.insertAdjacentHTML("beforeend", `<div class="var"><div class="vt"><span class="tag">${v.id}</span>${v.title}${v.rec?'<span class="rec">recommended</span>':''}</div>
+    <div class="notes">${v.notes.map(n=>`<div>${n}</div>`).join("")}</div>
+    <div class="strip">${tiles}<div class="tile" style="align-items:flex-start;margin-left:24px"><div style="width:48px;height:112px;background:var(--cont);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:4px"><span class="ms" style="font-size:20px;color:var(--pri)">speaker</span>${entry(v.id, ST.ok)}</div><div class="tl" style="text-align:left">72 % at 100 %</div></div></div></div>`);
+}
+
+// ---------- PP ----------
+const fil = '<span class="fil tl"></span><span class="fil br"></span>';
+function phoneHead(s){
+  const st = !s.reach ? "Unreachable · last seen 12 min ago" : s.chg ? "Charging · Wi-Fi" : "Reachable · Wi-Fi";
+  return `<div class="hd"><span class="av" style="background:${s.reach?'var(--pric)':'var(--hi)'}"><span class="ms" style="color:${s.reach?'var(--tx)':'var(--tx3)'}">${glyph(s)}</span></span>
+    <div><div class="nm">Pixel 8</div><div class="st">${st}</div></div>
+    <span class="big" style="color:${numTone(s)}">${s.reach?s.lvl+' %':''}</span></div>
+    ${s.reach?`<div class="lvl"><i style="width:${s.lvl}%;background:${s.chg?'var(--pri)':s.lvl<=15?'var(--pch)':'var(--tx2)'}"></i></div>`:''}`;
+}
+const net = s => s.reach ? `<div class="kv"><span class="ms">signal_cellular_alt</span><span class="k">Mobile network</span><span class="v">5G · strong</span></div>` : "";
+const pairAsk = `<div class="ask"><div class="t">Pixel 8 wants to pair</div><div class="b">Check that the phone shows the same key: <code>4F2A 91C7</code></div>
+  <div style="display:flex;gap:8px"><span class="btn">Accept</span><span class="btn tonal">Reject</span></div></div>`;
+const ACTS = [["notifications_active","Ping"],["ring_volume","Find"],["upload_file","Send file"],["sms","Messages"],["terminal","Run"]];
+function pp1(s){
+  return `${s.pair?pairAsk:''}${phoneHead(s)}${net(s)}<div class="div"></div>
+    <div class="acts5">${ACTS.map(([g,n])=>`<div class="act${s.reach?'':' off'}"><span><span class="ms">${g}</span></span>${n}</div>`).join("")}</div>
+    <div class="div"></div><div class="sec">Commands</div>
+    <div style="display:flex;flex-direction:column;margin:0 -12px">
+      <div class="mrow${s.reach?'':' off'}"><span class="ms">volume_off</span>Silence phone</div>
+      <div class="mrow${s.reach?'':' off'}"><span class="ms">wifi_tethering</span>Start hotspot</div>
+    </div>`;
+}
+function pp2(s){
+  const r = (g,n,k,sel) => `<div class="mrow${sel?' sel':''}${s.reach?'':' off'}"><span class="ms">${g}</span>${n}<span class="k">${k}</span></div>`;
+  return `${phoneHead(s)}${net(s)}<div class="div"></div>
+    <div style="display:flex;flex-direction:column;margin:0 -12px">
+    ${r("notifications_active","Ping","p",true)}${r("ring_volume","Find my phone","f")}${r("upload_file","Send file…","s")}${r("sms","Messages","m")}
+    </div><div class="div"></div><div class="sec">Commands</div>
+    <div style="display:flex;flex-direction:column;margin:0 -12px">${r("volume_off","Silence phone","1")}${r("wifi_tethering","Start hotspot","2")}</div>`;
+}
+function pp3(s){
+  return `${phoneHead(s)}<div class="tiles">
+    <div class="qt"><span class="ms">notifications_active</span><span>Ping<small>a notification</small></span></div>
+    <div class="qt on"><span class="ms">ring_volume</span><span>Find<small>ringing…</small></span></div>
+    <div class="qt"><span class="ms">upload_file</span><span>Send file<small>opens Files</small></span></div>
+    <div class="qt"><span class="ms">sms</span><span>Messages<small>3 unread</small></span></div>
+    <div class="qt"><span class="ms">signal_cellular_alt</span><span>5G<small>strong</small></span></div>
+    <div class="qt"><span class="ms">terminal</span><span>Commands<small>2</small></span></div></div>`;
+}
+const pop = body => `<div class="pop">${fil}${body}</div>`;
+document.getElementById("pp").insertAdjacentHTML("beforeend", `
+<div class="var"><div class="vt"><span class="tag">PP1</span>Header, a row of five round actions, commands<span class="rec">recommended</span></div>
+  <div class="notes"><div><b>What:</b> 320 wide, padding 16. The phone (name, how it's connected, the charge in headlineLarge, a level line), the mobile network, then five 40 px round actions with a label: Ping (a notification on the phone), Find (rings it loudly), Send file (Files' picker, PF), Messages (PS), Run (the command list below). The phone's run commands as menu rows.</div>
+  <div><span class="plus">+</span> Everything in one glance, one click each; the round actions are the media card's buttons. A pairing request sits on top until answered, with the key both sides show.</div>
+  <div><span class="flaw">−</span> Mouse first (keys only when pinned). With many run commands the list grows (capped at 5, then "More…" in the launcher). Unreachable: everything greys out, which says why at once.</div></div>
+  <div class="row">
+    <div>${crop(pop(pp1(ST.ok)))}<div class="cap"><b>Reachable</b>, hovered.</div></div>
+    <div>${crop(pop(pp1(ST.pair)), "PB2", ST.pair)}<div class="cap"><b>Pairing request</b>: Accept / Reject on top; the key is kdeconnectd's verification key.</div></div>
+    <div>${crop(pop(pp1(ST.off)), "PB2", ST.off)}<div class="cap"><b>Unreachable</b>: last seen, actions off.</div></div>
+  </div></div>
+<div class="var"><div class="vt"><span class="tag">PP2</span>Menu rows with keys</div>
+  <div class="notes"><div><b>What:</b> the same header; each action a menu row (control.sm, the tray menu's rows) with its key at the right; pinned, the keys run them (<kbd>p</kbd> ping, <kbd>f</kbd> find, <kbd>s</kbd> send, <kbd>m</kbd> messages, digits for commands).</div>
+  <div><span class="plus">+</span> Keyboard-friendly and the labels are full words; looks like the audio and tray menus.</div>
+  <div><span class="flaw">−</span> Taller; a list of equal rows hides that Find is the one you'll want in a hurry.</div></div>
+  <div class="row"><div>${crop(pop(pp2(ST.ok)))}<div class="cap"><b>PP2</b>, the first row selected.</div></div></div></div>
+<div class="var"><div class="vt"><span class="tag">PP3</span>Quick-settings tiles</div>
+  <div class="notes"><div><b>What:</b> two columns of 56 px tiles (radiusNormal) with a name and a state line; an active action (Find ringing) is primary until stopped.</div>
+  <div><span class="plus">+</span> Shows state per action (ringing, unread count) where PP1 can't.</div>
+  <div><span class="flaw">−</span> A new kind of control in the shell (no other popout has tiles); the network tile isn't an action but looks like one.</div></div>
+  <div class="row"><div>${crop(pop(pp3(ST.ok)), "PB2", ST.ok, true, 520)}<div class="cap"><b>PP3</b> while Find rings.</div></div></div></div>`);
+
+// ---------- PL ----------
+const CONTACTS = {
+  mara:{n:"Mara Lindqvist", i:"ML", c:"var(--mve)"},
+  tom:{n:"Tom Becker", i:"TB", c:"var(--pch)"},
+  ana:{n:"Ana Ruiz", i:"AR", c:"var(--grn)"},
+  jo:{n:"Jonas Weber", i:"JW", c:"var(--pri)"},
+  dent:{n:"+49 151 0000 0000", i:"#", c:"var(--hi2)"},
+};
+const av = (k, sz=40) => `<span class="av" style="width:${sz}px;height:${sz}px;background:${CONTACTS[k].c};font-size:${sz>36?15:13}px">${CONTACTS[k].i}</span>`;
+const lock = inner => `<div class="lockbg">${wallpaper(420,600)}<div class="lclock">13:40</div><div class="ldate">Wednesday, 9 December</div>${inner}<div class="pw"><span class="ms" style="font-size:20px">lock</span>Password</div></div>`;
+const lh = (g, l) => `<div class="lh"><span class="ms">${g}</span>${l}</div>`;
+function pl1(full){
+  return `<div class="lcard">${lh("smartphone","Phone")}
+    <div class="hd"><div><div class="nm">Pixel 8</div><div class="st">Reachable · 5G</div></div><span class="big" style="font-size:17px">72 %</span></div>
+    <div class="lvl"><i style="width:72%;background:var(--tx2)"></i></div>
+    ${full ? `<div class="msg">${av("mara",32)}<div class="w"><b>Mara Lindqvist<i>13:32</i></b><span>Are we still on for Friday? I can bring the…</span></div></div>
+      <div class="msg">${av("tom",32)}<div class="w"><b>Tom Becker<i>12:05</i></b><span>Sent the photos, check the shared album</span></div></div>
+      <div class="hint">+ 1 more message</div>`
+    : `<div class="kv"><span class="ms">sms</span><span class="k">Messages</span><span class="v">3 new</span></div>`}</div>`;
+}
+function pl2(full){
+  return `<div class="lcard">${lh("battery_5_bar","Batteries")}
+    <div class="kv"><span class="ms">laptop</span><span class="k">Laptop</span><span class="v">80 %</span></div>
+    <div class="kv"><span class="ms">smartphone</span><span class="k">Pixel 8</span><span class="v">72 %</span></div></div>
+    <div class="lcard">${lh("notifications","Notifications")}
+    ${full ? `<div class="kv"><span class="ms">sms</span><span class="k">Messages (Pixel 8)</span><span class="v">3</span></div><div class="kv"><span class="ms">mail</span><span class="k">Mail</span><span class="v">1</span></div>`
+      : `<div class="kv"><span class="ms">notifications</span><span class="k">New</span><span class="v">4</span></div>`}</div>`;
+}
+function pl3(full){
+  return `<span class="lchip"><span class="ms">smartphone</span>Pixel 8 <span class="sep">·</span> 72 % <span class="sep">·</span> ${full?'Mara, Tom +1':'3 messages'}</span>`;
+}
+const plCol = (inner, cap) => `<div>${lock(inner)}<div class="cap" style="width:420px">${cap}</div></div>`;
+document.getElementById("pl").insertAdjacentHTML("beforeend", `
+<div class="notes"><div><b>Shown at</b> 420 × 600 crops of the lock (your entries: clock, date, … , battery, password; the media, weather and calendar cards left out to keep the crops small). The lock card width is 340 (lockCardWidth), radiusLarge, the high surface.</div>
+<div><b>Privacy (as the notifications card):</b> <code>[lock.privacy] phone = "glance"</code> shows the phone, its charge and a <b>count</b> only; <code>"full"</code> adds senders and the first line of each message. Your notifications are "full" today; the phone card defaults to "glance" (inferred: message text on a locked screen is more private than an app's count).</div>
+<div><b>Not on the lock:</b> actions (Find, Ping) stay behind the password; Find from the lock would be handy if the phone is lost in the room (Open).</div></div>
+<div class="var"><div class="vt"><span class="tag">PL1</span>A phone card of its own<span class="rec">recommended</span></div>
+  <div class="notes"><div><b>What:</b> a <code>phone</code> lock entry (LockCard): the name, how it's connected, the charge with a level line; glance: "Messages · 3 new"; full: the two newest messages (sender, time, one line) and "+ n more".</div>
+  <div><span class="plus">+</span> Its own privacy key and place in <code>[lock] entries</code>; hides itself when no phone is reachable.</div>
+  <div><span class="flaw">−</span> One more card on a lock that already has six; with "full" it's as tall as the calendar card.</div></div>
+  <div class="row">${plCol(pl1(false), "<b>PL1 · glance:</b> charge and a count, no names, no text.")}${plCol(pl1(true), "<b>PL1 · full:</b> sender, time, one line each.")}</div></div>
+<div class="var"><div class="vt"><span class="tag">PL2</span>A row in the battery card, messages in the notifications card</div>
+  <div class="notes"><div><b>What:</b> no new card: the battery card (LockBatteryCard, which already lists peripherals with "full") gets the phone as a row; the phone's messages arrive as notifications anyway, so the notifications card counts them.</div>
+  <div><span class="plus">+</span> Nothing new to place; the privacy levels you already set apply.</div>
+  <div><span class="flaw">−</span> On a desktop without a battery card you'd add one just for the phone; at "glance" the phone's battery row is shown (the battery card shows only the laptop at glance today: a rule change).</div></div>
+  <div class="row">${plCol(pl2(false), "<b>PL2 · glance:</b> battery rows; one notification count.")}${plCol(pl2(true), "<b>PL2 · full:</b> a count per app, the phone's messages as their own app.")}</div></div>
+<div class="var"><div class="vt"><span class="tag">PL3</span>A chip under the clock</div>
+  <div class="notes"><div><b>What:</b> one control.sm pill under the date: phone, charge, and the count (glance) or the senders' first names (full).</div>
+  <div><span class="plus">+</span> Smallest; reads like a status line.</div>
+  <div><span class="flaw">−</span> Not a card: breaks the lock's one-column of cards; names but no text even at "full".</div></div>
+  <div class="row">${plCol(pl3(false), "<b>PL3 · glance.</b>")}${plCol(pl3(true), "<b>PL3 · full:</b> first names only.")}</div></div>`);
+
+// ---------- PS ----------
+const CONVS = [
+  {k:"mara", t:"13:32", s:"Are we still on for Friday? I can bring the…", un:true},
+  {k:"tom",  t:"12:05", s:"Sent the photos, check the shared album", un:true},
+  {k:"ana",  t:"Tue",   s:"You: Thanks, see you then!"},
+  {k:"jo",   t:"Mon",   s:"The parcel is at the neighbours'"},
+  {k:"dent", t:"2 Dec", s:"Reminder: appointment on 12 Dec at 09:30"},
+];
+const convRow = (c, sel) => `<div class="conv${sel?' sel':''}">${av(c.k)}<div class="w"><b>${CONTACTS[c.k].n}<i>${c.t}</i></b><span class="${c.un?'un':''}">${c.s}</span></div>${c.un?'<span class="dot"></span>':''}</div>`;
+const threadMara = `<div class="day">Yesterday</div>
+  <div class="bub">Did you get the tickets?</div>
+  <div class="bub me">Yes, two for Friday 19:30<small>18:12 · delivered</small></div>
+  <div class="day">Today</div>
+  <div class="bub">Great!</div>
+  <div class="bub">Are we still on for Friday? I can bring the board game if you want<small>13:32</small></div>`;
+const compose = `<div class="compose"><span class="ib"><span class="ms">attach_file</span></span><span class="fld">Message Mara</span><span class="ib fill"><span class="ms">send</span></span></div>`;
+const ps1 = `<div class="win" style="width:1000px;height:680px">
+  <div style="display:flex;flex:1;min-height:0">
+    <div style="width:320px;display:flex;flex-direction:column;border-right:1px solid var(--hi)">
+      <div class="whead"><span class="fld" style="flex:1"><span class="ms">search</span>Search</span><span class="ib"><span class="ms">edit_square</span></span></div>
+      <div style="display:flex;flex-direction:column;gap:2px;padding:4px 8px">${CONVS.map((c,i)=>convRow(c,i===0)).join("")}</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;background:var(--surf)">
+      <div class="whead" style="border-bottom:1px solid var(--hi)">${av("mara",32)}<div style="margin-left:4px"><div style="font:500 13px Rubik">Mara Lindqvist</div><div style="font:400 12px Rubik;color:var(--tx2)">+49 170 0000 0001</div></div><span style="flex:1"></span><span class="ib"><span class="ms">more_vert</span></span></div>
+      <div class="thread">${threadMara}</div>${compose}
+    </div>
+  </div>
+  <div class="status"><span class="ms">smartphone</span>Pixel 8 · synced 2 min ago<span style="flex:1"></span><kbd>/</kbd> search <kbd>j</kbd><kbd>k</kbd> conversations <kbd>i</kbd> write <kbd>Ctrl</kbd>+<kbd>N</kbd> new</div></div>`;
+const ps2list = `<div class="win" style="width:420px;height:680px">
+  <div class="whead"><span style="font:500 15px Rubik;flex:1">Messages</span><span class="ib"><span class="ms">search</span></span><span class="ib"><span class="ms">edit_square</span></span></div>
+  <div style="display:flex;flex-direction:column;gap:2px;padding:0 8px;flex:1">${CONVS.map(c=>convRow(c,false)).join("")}</div>
+  <div class="status"><span class="ms">smartphone</span>Pixel 8 · synced 2 min ago</div></div>`;
+const ps2thread = `<div class="win" style="width:420px;height:680px">
+  <div class="whead" style="border-bottom:1px solid var(--hi)"><span class="ib"><span class="ms">arrow_back</span></span>${av("mara",32)}<div style="margin-left:4px;font:500 13px Rubik">Mara Lindqvist</div></div>
+  <div class="thread" style="background:var(--surf);padding:8px 16px 16px">${threadMara}</div><div style="background:var(--surf)">${compose}</div></div>`;
+const ps3 = `<div class="pop" style="width:360px">${fil}
+  <div class="hd"><span class="nm">Messages</span><span class="hint" style="margin-left:auto">Pixel 8</span></div>
+  ${convRow(CONVS[0], true)}
+  <div style="display:flex;flex-direction:column;gap:6px;padding:0 4px">
+    <div class="bub" style="max-width:85%">Are we still on for Friday? I can bring the board game if you want</div>
+    <div class="reply"><span class="fld foc">Yes! Bring it|</span><span class="ib fill"><span class="ms">send</span></span></div></div>
+  ${convRow(CONVS[1])}${convRow(CONVS[2])}
+  <div class="mrow" style="margin:0 -4px"><span class="ms">open_in_new</span>Open Messages<span class="k">all conversations</span></div></div>`;
+document.getElementById("ps").insertAdjacentHTML("beforeend", `
+<div class="notes"><div><b>Data:</b> conversations, messages and sending go through kdeconnectd's SMS plugin (the phone syncs them over; the window asks for older ones when you scroll up). Contacts' names come from the phone's contacts sync; without it, numbers.</div>
+<div><b>The look:</b> Files' window (AppWindow: an ordinary floating window, <code>preferred</code> size, Esc closes; surfaceContainer, 48 px header with a search pill, a status line with keys). Bubbles: received on surfaceContainerHigh, sent on primaryContainer, radiusNormal, 70 % of the thread wide.</div>
+<div><b>Flaky sync (170's flaw):</b> the status line says when the phone last synced; a message not confirmed stays "sending…" and gets a retry. MMS pictures as thumbnails (Open: kdeconnectd's attachment support is partial).</div></div>
+<div class="var"><div class="vt"><span class="tag">PS1</span>Two panes: conversation list and thread<span class="rec">recommended</span></div>
+  <div class="notes"><div><b>What:</b> 1000 × 680. Left 320: search, "new message", the conversations (56 px rows: avatar 40, name, time, the last line; unread in onSurface with a dot). Right: the thread with day separators, the compose field (control.md, pill) with attach and send.</div>
+  <div><span class="plus">+</span> kdeconnect-sms's layout, which works; vim-ish keys like Files (<kbd>j</kbd>/<kbd>k</kbd>, <kbd>/</kbd>, <kbd>i</kbd> to write, Esc out of the field, Enter sends, Shift+Enter a new line).</div>
+  <div><span class="flaw">−</span> Wide for a tiled half of a 1920 px screen (under 880 the list collapses to PS2's one pane, Files' <code>narrow</code>).</div></div>
+  ${ps1}</div>
+<div class="var"><div class="vt"><span class="tag">PS2</span>One narrow pane: list, then thread</div>
+  <div class="notes"><div><b>What:</b> 420 × 680, like the phone itself: the list, a click opens the thread with a back arrow (Esc goes back).</div>
+  <div><span class="plus">+</span> Fits beside anything; the same window doubles as PS1's narrow layout.</div>
+  <div><span class="flaw">−</span> One more step to switch conversations; no search while in a thread.</div></div>
+  <div class="row">${ps2list}${ps2thread}</div></div>
+<div class="var"><div class="vt"><span class="tag">PS3</span>Quick reply from the popout, no window</div>
+  <div class="notes"><div><b>What:</b> PP1's Messages opens a 360 wide drawer from the bar instead: the newest conversations; a click opens the last message and a reply field in place. "Open Messages" for the full window.</div>
+  <div><span class="plus">+</span> Answering one text without a window; stays out of the workspace.</div>
+  <div><span class="flaw">−</span> Still needs PS1 or PS2 for anything longer; a second messages UI to keep in step. Best as a later addition to PS1.</div></div>
+  <div class="row"><div style="position:relative;width:460px;height:560px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--hi2)">${wallpaper(460,560)}${bar("PB2", ST.msg, true)}${ps3}</div></div></div>`);
+
+// ---------- PF ----------
+const FILES = [["description","Report Q4.pdf","2.1 MB"],["image","IMG_2041.jpg","3.4 MB"],["image","IMG_2042.jpg","3.1 MB"],["folder","Receipts",""],["description","Notes.md","4 KB"],["movie","Clip.mp4","48 MB"]];
+const flist = sel => FILES.map((f,i)=>`<div class="frow${sel.includes(i)?' sel':''}"><span class="ms">${f[0]}</span>${f[1]}<i>${f[2]}</i></div>`).join("");
+const fwin = (inner, w=720, h=440, sel=[1,2], status="") => `<div class="win" style="width:${w}px;height:${h}px">
+  <div class="whead"><span class="ms" style="font-size:20px;color:var(--tx2)">arrow_back</span><span style="font:500 13px Rubik">~ / Pictures / Holiday</span><span style="flex:1"></span><span class="fld" style="width:220px"><span class="ms">search</span>Search</span></div>
+  <div style="flex:1;padding:4px 12px;display:flex;flex-direction:column;gap:2px;background:var(--surf);position:relative">${flist(sel)}${inner}</div>
+  ${status}</div>`;
+const pf1menu = `<div class="menu" style="left:250px;top:44px">
+  <div class="mrow"><span class="ms">open_in_new</span>Open<span class="k">Enter</span></div>
+  <div class="mrow"><span class="ms">apps</span>Open with…<span class="k">O</span></div>
+  <div class="gap"></div>
+  <div class="mrow"><span class="ms">content_cut</span>Cut<span class="k">x</span></div>
+  <div class="mrow"><span class="ms">content_copy</span>Copy<span class="k">y</span></div>
+  <div class="mrow"><span class="ms">drive_file_move</span>Move to…<span class="k">m</span></div>
+  <div class="gap"></div>
+  <div class="mrow sel"><span class="ms">smartphone</span>Send to Pixel 8<span class="k">gp</span></div>
+  <div class="gap"></div>
+  <div class="mrow"><span class="ms">delete</span>Trash<span class="k">d</span></div></div>`;
+const task = `<div class="task"><div style="display:flex;align-items:center;gap:8px;font:500 13px Rubik"><span class="ms" style="font-size:20px;color:var(--pri)">smartphone</span>Sending 2 files to Pixel 8<span style="margin-left:auto;font:400 12px Rubik;color:var(--tx2)">64 %</span></div>
+  <div class="lvl" style="height:4px"><i style="width:64%;background:var(--pri)"></i></div><div class="hint">IMG_2042.jpg · 4.2 MB/s · Esc cancels</div></div>`;
+const chipsStatus = `<div class="status" style="height:48px;gap:8px;color:var(--tx2)"><span>2 selected</span><span style="flex:1"></span>
+  <span class="achip"><span class="ms">content_cut</span>Cut</span><span class="achip"><span class="ms">content_copy</span>Copy</span><span class="achip"><span class="ms">drive_file_move</span>Move to…</span>
+  <span class="achip new"><span class="ms">smartphone</span>Send to phone</span><span class="achip"><span class="ms">delete</span>Trash</span><span class="achip" style="width:32px;padding:0;justify-content:center"><span class="ms">more_horiz</span></span></div>`;
+const lrow = (g, t, s, k="", sel=false, extra="") => `<div class="lrow${sel?' sel':''}"><span class="li"><span class="ms">${g}</span></span><span class="lt"><b>${t}</b><span>${s}</span></span>${extra}${k?`<span class="kk">${k}</span>`:''}</div>`;
+const pf3 = `<div class="launch"><div class="lf"><span class="ms">search</span>phone<span style="width:1px;height:20px;background:var(--tx)"></span></div>
+  ${lrow("ring_volume","Find Pixel 8","Ring it loudly, even on silent","Enter",true)}
+  ${lrow("notifications_active","Ping Pixel 8","Send a notification")}
+  ${lrow("upload_file","Send file to Pixel 8…","Pick files in Files")}
+  ${lrow("sms","Messages","3 unread · Pixel 8")}
+  ${lrow("smartphone","Pixel 8","72 % · 5G · reachable")}</div>`;
+const pf3b = `<div class="launch"><div class="lf"><span class="ms">search</span>send report<span style="width:1px;height:20px;background:var(--tx)"></span></div>
+  ${lrow("description","Report Q4.pdf","~/Documents · 2.1 MB","Enter open · Tab actions",true)}
+  ${lrow("smartphone","Send Report Q4.pdf to Pixel 8","The file under the cursor, from Tab","Enter")}</div>`;
+const pf4 = `<div class="launch"><div class="lf"><span class="ms">search</span>pixel<span style="width:1px;height:20px;background:var(--tx)"></span></div>
+  ${lrow("smartphone","Pixel 8 · 72 %","← → to choose, Enter to run","",true,`<span class="ch"><span><span class="ms">notifications_active</span></span><span class="foc"><span class="ms">ring_volume</span></span><span><span class="ms">upload_file</span></span><span><span class="ms">sms</span></span></span>`)}
+  ${lrow("sms","Messages","3 unread")}</div>`;
+document.getElementById("pf").insertAdjacentHTML("beforeend", `
+<div class="notes"><div><b>Sending</b> is kdeconnectd's share plugin (files and URLs); the progress comes back as a job. In Files it is one more task in its tasks box; outside Files a notification with the progress.</div>
+<div><b>Several phones:</b> the item names the one phone; with two reachable it becomes "Send to phone ›" with a submenu (Files' toolbar menus) or one launcher row each.</div>
+<div><b>Files is its own repo:</b> it reaches the phone over the phone app's socket (apps talk only over sockets, 117), so Files gets the item only when <code>spectra-phone</code> answers.</div></div>
+<div class="var"><div class="vt"><span class="tag">PF1</span>Files: "Send to Pixel 8" in the right-click menu<span class="rec">recommended, with PF3</span></div>
+  <div class="notes"><div><b>What:</b> a group of its own in the selection's menu (FilesMenu: control.sm rows, the key at the right): "Send to Pixel 8", key <kbd>gp</kbd> (Files' g-prefix keys). Then the transfer as a task.</div>
+  <div><span class="plus">+</span> Where you look for "do something with these files"; works for a selection of any size.</div>
+  <div><span class="flaw">−</span> A menu longer by one group; hidden while no phone is reachable (the menu doesn't change under you often, though).</div></div>
+  <div class="row">${fwin(pf1menu)}<div style="padding-top:8px">${task}<div class="cap">The task while sending (Files' tasks box).</div></div></div></div>
+<div class="var"><div class="vt"><span class="tag">PF2</span>Files: a chip in the selection's actions</div>
+  <div class="notes"><div><b>What:</b> the status line's action chips (FilesActionChips: Cut, Copy, Move to…, Trash, ⋯) get "Send to phone" while a phone is reachable (yellow ring: new).</div>
+  <div><span class="plus">+</span> Visible without a right-click.</div>
+  <div><span class="flaw">−</span> The chips are the everyday file commands; a phone chip there is noise on most days; in compact mode it's one more bare icon.</div></div>
+  ${fwin("", 720, 340, [1,2], chipsStatus)}</div>
+<div class="var"><div class="vt"><span class="tag">PF3</span>Launcher: one row per action<span class="rec">recommended, with PF1</span></div>
+  <div class="notes"><div><b>What:</b> typing "phone", "pixel", "find", "ring" gives rows like any action: Find, Ping, Send file… (opens Files' picker, then sends), Messages, and the phone itself (opens the popout). A file result's Tab actions get "Send to Pixel 8" (right).</div>
+  <div><span class="plus">+</span> Every row is one action, as all launcher rows are; "find" alone gets you there when the phone is lost.</div>
+  <div><span class="flaw">−</span> Five rows for one device crowd other results for "phone" (they rank below apps you use).</div></div>
+  <div class="row">${pf3}${pf3b}</div></div>
+<div class="var"><div class="vt"><span class="tag">PF4</span>Launcher: one row with inline choices</div>
+  <div class="notes"><div><b>What:</b> one row for the phone with four 32 px choice chips at its end (as the power profile row PP2 on the laptop board); ← → choose, Enter runs.</div>
+  <div><span class="plus">+</span> One row, all actions.</div>
+  <div><span class="flaw">−</span> The choices are icons only; a new kind of row, and "find" doesn't match a chip.</div></div>
+  ${pf4}</div>`);
+
+// ---------- PN ----------
+const phoneApp = (bg, g) => `<span class="appic" style="background:${bg}"><span class="ms">${g}</span></span>`;
+function ncard(kind){
+  const acts = kind==="PN1" ? `<div class="acts"><span class="btn"><span class="ms">reply</span>Reply</span><span class="btn tonal">Mark as read</span></div>`
+    : kind==="PN2" ? `<div class="reply"><span class="fld">Reply to Mara</span><span class="ib fill"><span class="ms">send</span></span></div>`
+    : kind==="PN3a" ? `<div class="acts"><span class="btn"><span class="ms">reply</span>Reply</span><span class="btn tonal">Mark as read</span></div>`
+    : `<div class="reply"><span class="fld foc">Yes! Bring it|</span><span class="ib fill"><span class="ms">send</span></span></div><div class="hint">Enter sends · Esc closes the field</div>`;
+  return `<div class="ncard"><div class="meta"><span class="ms">smartphone</span><span style="flex:1">Pixel 8 · Chat · now</span><span class="ms" style="color:var(--tx2)">close</span></div>
+    <div class="bd"><span style="position:relative;flex:none">${av("mara")}${phoneApp("#3a76f0","chat_bubble")}</span><div><div class="t">Mara Lindqvist</div><div class="b">Are we still on for Friday? I can bring the board game if you want</div></div></div>${acts}</div>`;
+}
+document.getElementById("pn").insertAdjacentHTML("beforeend", `
+<div class="find"><b>Checked (crates/notifications, shell/modules/notifications, designs/minimal/notifications):</b> Spectra's notification server has <b>no inline reply</b>. <code>GetCapabilities</code> returns <code>["actions", "body", "icon-static", "persistence"]</code> (<code>crates/notifications/src/server/mod.rs</code>, <code>CAPABILITIES</code>): no <code>inline-reply</code>, no <code>NotificationReplied</code> signal, and NotificationCard has no text field. What does work today: actions, the <code>image-data</code> hint (the phone app's icon kdeconnectd sends; images.rs caches it as a PNG), and closing (kdeconnectd then dismisses it on the phone). Without <code>inline-reply</code>, KDE Connect falls back to a plain "Reply" action that opens its own Qt reply dialog (inferred from KNotificationReplyAction's fallback; to verify against kdeconnect 26.08). <b>So PN2 and PN3 need:</b> <code>inline-reply</code> in CAPABILITIES, the <code>NotificationReplied(id, text)</code> signal, the <code>x-kde-reply-placeholder-text</code> hint, and a field in the card.</div>
+<div class="notes"><div><b>The card:</b> NotificationCard as built (360, padding 16, the header line, the picture with the app badge). The sender's picture comes from the phone when it sends one; the badge is the phone app's own icon (image-data), drawn here as a coloured square; the header says <b>Pixel 8 · the app</b>.</div>
+<div><b>Only repliable ones</b> get Reply (kdeconnectd marks messaging apps' notifications with a reply id); others show their phone actions as buttons as today. SMS could also be answered through the phone app's own SMS service instead of kdeconnectd's reply (same result, and the thread shows it).</div>
+<div><b>Privacy:</b> phone notifications follow the sharing rules like any other (hidden while sharing); the history keeps them; "dismiss on phone" happens on close.</div></div>
+<div class="var"><div class="vt"><span class="tag">PN1</span>As today: actions only</div>
+  <div class="notes"><div><b>What:</b> what you get without building anything: the card with Reply and the phone's actions as buttons; Reply opens KDE Connect's own reply window.</div>
+  <div><span class="plus">+</span> Nothing to build.</div>
+  <div><span class="flaw">−</span> The KDE window is exactly what 170 wants to get rid of (its own look, floats wherever Hyprland puts it).</div></div>
+  <div class="row">${ncard("PN1")}</div></div>
+<div class="var"><div class="vt"><span class="tag">PN2</span>A reply field always in the card</div>
+  <div class="notes"><div><b>What:</b> repliable cards show a field (control.md, pill) and a send button instead of the Reply button; click it and type.</div>
+  <div><span class="plus">+</span> Fastest: one click, type, Enter.</div>
+  <div><span class="flaw">−</span> A field in every message popup makes them taller than other cards (NC3's stacks get uneven); a popup that takes keys needs keyboard focus on click (the popup layer must ask for it).</div></div>
+  <div class="row">${ncard("PN2")}</div></div>
+<div class="var"><div class="vt"><span class="tag">PN3</span>A Reply button that turns into the field<span class="rec">recommended</span></div>
+  <div class="notes"><div><b>What:</b> the card looks like PN1; Reply swaps the action row for the field (focused, the popup's timeout paused); Enter sends and the card closes with "Sent"; Esc brings the buttons back.</div>
+  <div><span class="plus">+</span> Cards keep one height until you want to answer; the same in popups and the history panel.</div>
+  <div><span class="flaw">−</span> Two steps (click, type). The card grows by one line while open (motion: Standard).</div></div>
+  <div class="row">${ncard("PN3a")}<span class="ms" style="font-size:32px;color:var(--tx3);align-self:center">arrow_forward</span>${ncard("PN3b")}</div></div>`);
+
+// ---------- config ----------
+document.getElementById("cfg").insertAdjacentHTML("beforeend", `
+<table class="keys">
+<tr><th>Key</th><th>Values (default)</th><th>What</th><th>Source</th></tr>
+<tr><td><code>[bar] entries</code></td><td>add <code>"phone"</code></td><td>the bar entry (PB)</td><td>decision</td></tr>
+<tr><td><code>[bar.phone] look</code></td><td><code>"icon" | "percent" | "ring"</code> (PB1–PB3; your pick)</td><td>the bar entry's look</td><td>this board</td></tr>
+<tr><td><code>[bar.phone] hide</code></td><td><code>"never" | "unreachable"</code> (<code>"never"</code>)</td><td>drop the entry while the phone is away</td><td>inferred</td></tr>
+<tr><td><code>[phone] device</code></td><td>a device name (<code>""</code>: the first reachable)</td><td>which phone the bar, lock and "Send to" use</td><td>inferred</td></tr>
+<tr><td><code>[phone] low</code></td><td><code>15</code> (percent)</td><td>peach in the entry and popout; rule condition <code>phone.battery</code></td><td>inferred</td></tr>
+<tr><td><code>[lock] entries</code>, <code>[lock.privacy] phone</code></td><td>add <code>"phone"</code>; <code>"glance" | "full"</code> (<code>"glance"</code>)</td><td>the lock card (PL1) and what it shows</td><td>decision; default inferred</td></tr>
+<tr><td><code>[notifications] reply</code></td><td><code>"button" | "field" | "off"</code> (PN3 / PN2 / PN1)</td><td>inline reply in the card</td><td>this board</td></tr>
+<tr><td>reactions</td><td><code>phone.connected</code>, <code>phone.battery</code></td><td>conditions for rules (127), e.g. silence the phone in game mode</td><td>decision</td></tr>
+</table>`);
+</script>
+</body>
+</html>
