@@ -240,6 +240,11 @@ let
     url = o.opt { type = t.str; description = "Optional: the account lives in the app (the overview's Accounts\npage or `spectra-home login`). Set here, Home Assistant's address,\ne.g. `https://home.example.org`, read-only in the app; with\n`token_file` / `token_command` it needs no sign-in."; rust = null; };
     widget = o.opt { type = d.Widget; description = "`[widget]`: the home widget on the desktop or in the dock."; };
   }; };
+  d.Config19 = t.submodule { options = {
+    device = o.opt { type = t.str; description = "The device a command goes to when none is named: its name or id.\nEmpty: the one paired device in reach."; rust = ""; };
+    enable = o.opt { type = t.bool; description = "Use the phone app (on where it is installed unless set)."; rust = false; };
+    sms = o.opt { type = d.Sms; description = "`[sms]`: the conversations."; rust = { messages = 30; }; };
+  }; };
   d.Config2 = t.submodule { options = {
     gpu = o.opt { type = t.str; description = "Overrides which DRM card to read GPU load from (e.g. `card1`).\nDefault: the card with the most VRAM."; rust = null; };
     monitor = o.opt { type = t.str; description = "Which monitor shows the stats panel: a role (`comms`, `leftmost`, ...),\n`desc:`, `make:`, `model:`, `serial:` or a connector name. Never the\nmain monitor or the game's; without a match the panel goes to the\n`comms` monitor, else the nearest other one (none: no panel)."; rust = null; };
@@ -633,6 +638,9 @@ let
   }; };
   d.Size = t.enum [ "s" "m" "l" ];
   d.Size2 = t.enum [ "s" "m" "l" ];
+  d.Sms = t.submodule { options = {
+    messages = o.opt { type = (t.ints.between 1 500); description = "How many messages of a conversation are asked of the phone at once\n(more come when you scroll back)."; rust = 30; };
+  }; };
   d.Source = t.enum [ "scheme" "wallpaper" ];
   d.SpecialPlace = t.enum [ "pill" "inline" "swap" ];
   d.SpecialShow = t.enum [ "all" "open" ];
@@ -779,6 +787,7 @@ in
   music = o.opt { type = d.Config17; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config5; description = "`[notifications]`: the notification server, popups and history."; };
   osd = o.opt { type = d.Config11; description = "`[osd]`: the volume, brightness and mic OSD."; };
+  phone = o.opt { type = d.Config19; description = "`[phone]`: the phone app (170); validated here, the phone service\nand the daemon's phone client read it (or phone.toml)."; rust = { device = ""; enable = false; sms = { messages = 30; }; }; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };
   reactions = o.opt { type = d.Reactions; description = "`[reactions]`: which shipped modes are in use (127)."; rust = { presets = [ "gaming" "sharing" "locked" ]; }; };
   record = o.opt { type = d.RecordConfig; description = "`[record]`: screen recording."; };

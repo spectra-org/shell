@@ -47,6 +47,9 @@ pub struct Config {
     /// `[home]`: the Home Assistant app; validated here, the home
     /// service reads it (or home.toml).
     pub home: spectra_home_core::Config,
+    /// `[phone]`: the phone app (170); validated here, the phone service
+    /// and the daemon's phone client read it (or phone.toml).
+    pub phone: spectra_phone_core::Config,
     /// `[screenshot]`: screenshots.
     pub screenshot: spectra_capture::ScreenshotConfig,
     /// `[record]`: screen recording.
@@ -196,6 +199,9 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.music
+        .validate()
+        .with_context(|| format!("invalid {}", path.display()))?;
+    cfg.phone
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.home
@@ -757,6 +763,23 @@ mod tests {
         std::fs::write(&p, "[media]\nplayr = \"follow\"\n").unwrap();
         let e = format!("{:#}", load_from(&p).err().unwrap());
         assert!(e.contains("unknown field `playr`"), "{e}");
+    }
+
+    #[test]
+    fn phone_section_parses() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("c.toml");
+        std::fs::write(
+            &p,
+            "[phone]\ndevice = \"Pixel 8\"\n[phone.sms]\nmessages = 40\n",
+        )
+        .unwrap();
+        let c = load_from(&p).unwrap().phone;
+        assert_eq!(c.default_device(), Some("Pixel 8"));
+        assert_eq!(c.sms.messages, 40);
+        std::fs::write(&p, "[phone.sms]\nmessages = 0\n").unwrap();
+        let e = format!("{:#}", load_from(&p).err().unwrap());
+        assert!(e.contains("c.toml") && e.contains("1-500"), "{e}");
     }
 
     #[test]
