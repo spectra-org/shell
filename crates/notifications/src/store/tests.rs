@@ -17,6 +17,8 @@ fn inc(summary: &str) -> Incoming {
         image_data: None,
         expire_timeout: -1,
         pid: None,
+        sender: None,
+        reply_placeholder: None,
     }
 }
 
@@ -528,3 +530,5 @@ fn rule_action_parses_snake_case() {
     assert_eq!(a, RuleAction::PopupOnly);
     assert_eq!(RuleAction::default(), RuleAction::Default);
 }
+
+mod hold;

@@ -18272,6 +18272,28 @@ null or (list of string)
 
 
 
+## programs\.spectra\.shell\.settings\.notifications\.reply
+
+
+
+Inline replies (` inline-reply `): a Reply button on cards that offer
+one (KDE Connect’s messages), turning into a text field\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.notifications\.rules
 
 
@@ -19874,8 +19896,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.default
 
-
-
 The wallpaper until the first pick (relative to ` dir `, or absolute)\.
 Optional: a pick in the picker is remembered\.
 
@@ -19895,6 +19915,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
+
+
 
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
@@ -22362,8 +22384,6 @@ true
 
 ## programs\.spectra\.vault\.autofill\.qutebrowser
 
-
-
 Whether to enable the qutebrowser bridge: a small hook sourced at the end of config\.py
 (` programs.qutebrowser `) that tells the vault the origin
 (scheme, host, port; never a path, title or history) of the focused
@@ -22402,6 +22422,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.trigger
+
+
 
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only

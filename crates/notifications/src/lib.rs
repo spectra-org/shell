@@ -33,6 +33,9 @@ pub struct Config {
     pub history: HistoryInfo,
     /// How a click brings the app's window.
     pub focus: FocusHow,
+    /// Inline replies (`inline-reply`): a Reply button on cards that offer
+    /// one (KDE Connect's messages), turning into a text field.
+    pub reply: bool,
 }
 
 impl Default for Config {
@@ -43,6 +46,7 @@ impl Default for Config {
             rules: Vec::new(),
             history: HistoryInfo::default(),
             focus: FocusHow::default(),
+            reply: true,
         }
     }
 }

@@ -12,16 +12,17 @@ use crate::server::Signals;
 const PIDS_CAP: usize = 256;
 
 impl State {
-    pub(super) fn remember_pid(&mut self, id: u32, pid: Option<u32>) {
+    /// The sender's pid and bus name, kept while the notification shows.
+    pub(super) fn remember(&mut self, id: u32, pid: Option<u32>, sender: Option<String>) {
         match pid {
-            Some(p) => {
-                self.pids.insert(id, p);
-            }
-            None => {
-                self.pids.remove(&id);
-            }
-        }
-        if self.pids.len() > PIDS_CAP {
+            Some(p) => self.pids.insert(id, p),
+            None => self.pids.remove(&id),
+        };
+        match sender {
+            Some(s) => self.senders.insert(id, s),
+            None => self.senders.remove(&id),
+        };
+        if self.pids.len().max(self.senders.len()) > PIDS_CAP {
             let shown: Vec<u32> = self
                 .store
                 .history()
@@ -30,6 +31,7 @@ impl State {
                 .map(|n| n.id)
                 .collect();
             self.pids.retain(|id, _| shown.contains(id));
+            self.senders.retain(|id, _| shown.contains(id));
         }
     }
 

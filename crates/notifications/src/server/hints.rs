@@ -119,5 +119,7 @@ pub fn incoming(
         image_data,
         expire_timeout,
         pid: None,
+        sender: None,
+        reply_placeholder: string_hint(hints, "x-kde-reply-placeholder-text"),
     }
 }

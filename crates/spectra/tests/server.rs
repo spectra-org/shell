@@ -156,6 +156,7 @@ fn notif(id: u32) -> spectra_core::model::Notif {
         time: 1,
         desktop_entry: None,
         category: None,
+        reply_placeholder: None,
     }
 }
 

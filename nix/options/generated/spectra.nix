@@ -262,6 +262,7 @@ let
     enable = o.opt { type = t.bool; description = "Run the notification server (off by default; stop Caelestia first)."; rust = false; };
     focus = o.opt { type = d.FocusHow; description = "How a click brings the app's window.\n\n- `switch`: Focus the window; Hyprland goes to its workspace (default).\n- `bring`: Move it to the current workspace first, then focus it.\n- `none`: Focus nothing."; rust = "switch"; };
     history = o.opt { type = d.HistoryInfo; description = "`[notifications.history]`: the panel's look and place."; rust = { keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; }; };
+    reply = o.opt { type = t.bool; description = "Inline replies (`inline-reply`): a Reply button on cards that offer\none (KDE Connect's messages), turning into a text field."; rust = true; };
     rules = o.opt { type = (t.listOf d.Rule); description = "`[[notifications.rules]]`: per-app rules; the first whose keys all match decides."; };
   }; };
   d.Config6 = t.submodule { options = {

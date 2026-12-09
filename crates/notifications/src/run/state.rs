@@ -53,6 +53,11 @@ pub(super) struct State {
     pub(super) keep_dismissed: bool,
     /// The sender's pid per notification id, memory only.
     pub(super) pids: HashMap<u32, u32>,
+    /// The sender's unique bus name per id (`NotificationReplied` goes
+    /// there alone), memory only.
+    pub(super) senders: HashMap<u32, String>,
+    /// `[notifications] reply`.
+    pub(super) reply: bool,
 }
 
 impl State {
@@ -68,6 +73,7 @@ impl State {
         store.forget_pictures(images::gone);
         let history = Arc::new(store.history().to_vec());
         let saved_next_id = store.next_id();
+        let reply = cfg.reply;
         let (focus, keep_clicked, keep_dismissed) = (
             cfg.focus,
             cfg.history.keep_clicked,
@@ -78,6 +84,8 @@ impl State {
             keep_clicked,
             keep_dismissed,
             pids: HashMap::new(),
+            senders: HashMap::new(),
+            reply,
             bus,
             store,
             cache_dir,
@@ -112,9 +120,9 @@ impl State {
         {
             inc.image = Some(path.to_string_lossy().into_owned());
         }
-        let pid = inc.pid;
+        let (pid, sender) = (inc.pid, inc.sender.take());
         let id = self.store.notify(inc, rule, self.now_ms(), unix_now());
-        self.remember_pid(id, pid);
+        self.remember(id, pid, sender);
         // DND: stored as usual, but only a critical one pops up.
         if self.dnd.on() {
             self.store.quiet();
@@ -178,6 +186,13 @@ impl State {
                     sig.invoked(id, &action).await;
                     self.flush(sig).await;
                 }
+            }
+            Event::Client(ClientMsg::Reply { id, text }) => {
+                self.reply(id, text.as_str(), sig).await;
+            }
+            Event::Client(ClientMsg::PopupHold { id, on }) => {
+                let now = self.now_ms();
+                self.store.hold(id, on, now);
             }
             Event::Client(ClientMsg::Activate { id, classes, token }) => {
                 self.activate(id, classes, token, sig).await;
@@ -293,5 +308,7 @@ pub(super) fn notice(summary: String, body: String) -> store::Incoming {
         image_data: None,
         expire_timeout: -1,
         pid: None,
+        sender: None,
+        reply_placeholder: None,
     }
 }
