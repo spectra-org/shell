@@ -1,0 +1,10 @@
+singleton FingerprintLook 1.0 FingerprintLook.qml
+FingerprintWindow 1.0 FingerprintWindow.qml
+FingerprintView 1.0 FingerprintView.qml
+FingerprintPrint 1.0 FingerprintPrint.qml
+FingerprintScan 1.0 FingerprintScan.qml
+FingerprintList 1.0 FingerprintList.qml
+FingerprintNotice 1.0 FingerprintNotice.qml
+FingerprintMenu 1.0 FingerprintMenu.qml
+FingerprintConfirm 1.0 FingerprintConfirm.qml
+FingerprintStatus 1.0 FingerprintStatus.qml

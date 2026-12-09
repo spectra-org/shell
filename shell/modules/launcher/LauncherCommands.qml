@@ -177,6 +177,13 @@ Singleton {
                 clipboard: false
             });
             break;
+        case "fingerprints":
+            // The daemon bumps state.fingerprint.open; the window opens.
+            Daemon.send({
+                type: "fingerprint",
+                op: "open"
+            });
+            break;
         case "wallpaper.random":
             Daemon.send({
                 type: "wallpaper_random"
