@@ -16,10 +16,6 @@ Singleton {
         respect_inhibitors: true
     }
 
-    // The screens-off stage is reached (the daemon turns the screens off):
-    // the lock rests its fingerprint reader meanwhile.
-    readonly property bool screensOff: offMonitor.enabled && offMonitor.isIdle
-
     function report(stage, idle) {
         Daemon.send({
             type: "idle",

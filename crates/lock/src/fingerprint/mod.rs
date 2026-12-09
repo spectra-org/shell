@@ -1,8 +1,9 @@
 //! Whether the lock asks for a finger: fprintd is asked (on the system
 //! bus) for a default reader and the user's enrolled fingers at start and
 //! again each time the shell reports locked (a finger enrolled meanwhile
-//! counts at the next lock); logind's `LidClosed` is followed while it
-//! runs. Published as `state.lock_fingerprint`. The shell runs the PAM
+//! counts at the next lock); logind's `LidClosed`, the readers' signals and
+//! the shell's screens-off idle report are followed while it runs.
+//! Published as `state.lock_fingerprint`. The shell runs the PAM
 //! conversation; a call that fails or is denied is `unknown`, and then
 //! pam_fprintd's own failure tells the shell.
 
@@ -12,7 +13,8 @@ use std::future::Future;
 use std::time::Duration;
 
 use spectra_core::bus::{Bus, Event};
-use spectra_core::model::{FingerprintMode, FingerprintReader, LockFingerprint};
+use spectra_core::model::{FingerprintMode, FingerprintReader, IdleStage, LockFingerprint};
+use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::sync::broadcast::error::RecvError;
 use spectra_core::rt::sync::mpsc;
 use spectra_core::rt::time::timeout;
@@ -115,6 +117,10 @@ where
     loop {
         spectra_core::select! {
             ev = rx.recv() => match ev {
+                Ok(Event::Client(ClientMsg::Idle { stage: IdleStage::ScreensOff, idle })) => {
+                    let next = LockFingerprint { screens_off: idle, ..state };
+                    set(&mut state, next);
+                }
                 Ok(Event::LockChanged(true)) => {
                     let next = LockFingerprint { reader: ask().await.reader(), ..state };
                     set(&mut state, next);

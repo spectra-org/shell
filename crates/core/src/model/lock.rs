@@ -182,6 +182,9 @@ pub enum FingerprintReader {
 pub struct LockFingerprint {
     pub reader: FingerprintReader,
     pub lid_closed: bool,
+    /// The screens are off (the shell's idle `screens_off` stage): the
+    /// lock rests the reader meanwhile.
+    pub screens_off: bool,
     /// A finger is on the reader (fprintd's `finger-present`).
     pub finger_present: bool,
     /// No-matches seen since the daemon started (`verify-no-match`); the

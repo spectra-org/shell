@@ -187,3 +187,30 @@ async fn readings_are_published() {
         vec![(true, 0), (false, 0), (false, 1), (false, 2)]
     );
 }
+
+// The shell's screens-off idle report rests the reader.
+#[spectra_core::rt::test(paused)]
+async fn screens_off_follows_the_idle_report() {
+    use spectra_core::model::IdleStage;
+    use spectra_core::protocol::ClientMsg;
+    let bus = Bus::new();
+    let mut rx = bus.subscribe();
+    let (probe, _) = fake(vec![Probe::Ready]);
+    spectra_core::rt::spawn(run(bus.clone(), FingerprintMode::Auto, probe, no_watches()));
+    drain(&mut rx).await;
+    let idle = |stage, idle| Event::Client(ClientMsg::Idle { stage, idle });
+    bus.publish(idle(IdleStage::Lock, true));
+    assert!(drain(&mut rx).await.is_empty());
+    bus.publish(idle(IdleStage::ScreensOff, true));
+    let got = drain(&mut rx).await;
+    assert_eq!(
+        got.iter().map(|f| f.screens_off).collect::<Vec<_>>(),
+        vec![true]
+    );
+    bus.publish(idle(IdleStage::ScreensOff, false));
+    let got = drain(&mut rx).await;
+    assert_eq!(
+        got.iter().map(|f| f.screens_off).collect::<Vec<_>>(),
+        vec![false]
+    );
+}

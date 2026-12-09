@@ -5,7 +5,6 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pam
 import QtQuick
 import "../../core"
-import "../idle"
 
 // Lockscreen state. Data only, no visuals. The design draws a
 // WlSessionLock while `locked` (or overlay windows in preview).
@@ -86,7 +85,8 @@ Singleton {
 
     // The finger (171): the daemon says whether a reader with an enrolled
     // finger is there ("off" without a daemon: no conversation in probes
-    // or tools that lock without one) and whether the lid is closed.
+    // or tools that lock without one), whether the lid is closed and
+    // whether the screens are off.
     readonly property var fingerInfo: Daemon.state?.lock_fingerprint ?? null
     readonly property string fingerReader: fingerInfo?.reader ?? "off"
     readonly property bool lidClosed: fingerInfo?.lid_closed === true
@@ -105,7 +105,7 @@ Singleton {
         configDirectory: root.pamDirectory
         // Real locks once the compositor confirmed, or the `pam` preview.
         wanted: root.fingerReader !== "off" && root.locked && root.restored && !root.unlocking && (root.preview === "pam" || (root.preview === "" && root.confirmed)) && !root.keyringStep
-        asleep: root.fingerReader !== "off" && (root.lidClosed || Idle.screensOff)
+        asleep: root.lidClosed || root.fingerInfo?.screens_off === true
         fingerPresent: root.fingerInfo?.finger_present === true
         noMatches: root.fingerInfo?.no_matches ?? 0
         onMatched: root.fingerUnlock()
