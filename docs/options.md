@@ -8960,7 +8960,220 @@ null or one of “float”, “tile”, “rules”
 
 
 
+## programs\.spectra\.phone\.enable
+
+
+
+Whether to enable the phone app: spectra-phone, a client of KDE Connect’s kdeconnectd
+(with or without the shell)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.package
+
+The spectra-phone package\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.callPackage <spectra>/apps/phone/nix/package.nix { }
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.extraSettings
+
+
+
+Raw TOML merged over ` settings ` into phone\.toml, unchecked by the types:
+for keys a newer Spectra knows and these options do not yet\.
+
+
+
+*Type:*
+TOML value
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ some_new_key = true; }
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings
+
+
+
+Written to ~/\.config/spectra/phone\.toml\. Typed: every key of the file,
+generated from Spectra’s config types (see the options below)\. Unset
+keys keep Spectra’s default and are left out of the file; when
+nothing is set, no file is written\. Secrets: give ` *_file ` a path
+outside the store (sops-nix ` config.sops.secrets.<x>.path `, agenix
+` config.age.secrets.<x>.path `) or use ` *_command `\.
+
+
+
+*Type:*
+submodule
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ device = "Pixel"; }
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.enable
+
+
+
+Use the phone app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.device
+
+
+
+The device a command goes to when none is named: its name or id\.
+Empty: the one paired device in reach\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.sms
+
+
+
+` [sms] `: the conversations\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { messages = 30; } `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.sms\.messages
+
+
+
+How many messages of a conversation are asked of the phone at once
+(more come when you scroll back)\.
+
+
+
+*Type:*
+null or integer between 1 and 500 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.sharePicker\.enable
+
+
 
 Whether to enable Spectra’s share picker for xdg-desktop-portal-hyprland: writes
 ~/\.config/hypr/xdph\.conf with ` screencopy:custom_picker_binary ` set to
@@ -9678,7 +9891,7 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `; unknown ones are left out\.
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` phone `; unknown ones are left out\.
 
 
 
@@ -11107,8 +11320,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.rest_collapsed
 
-
-
 The items in no group are folded behind a chevron\.
 
 
@@ -11277,6 +11488,8 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.shown
+
+
 
 At least this many workspace slots show (more while a higher one is
 active or used), 1-30\.
@@ -13276,8 +13489,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.home\.dashboards\.enable
 
-
-
 Load HA’s dashboards into the overview’s sidebar\.
 
 
@@ -13426,6 +13637,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.rename
+
+
 
 Names by entity id, instead of HA’s\.
 
@@ -15383,8 +15596,6 @@ null or (list of list of string)
 
 ## programs\.spectra\.shell\.settings\.lock\.pam_dir
 
-
-
 Folder with the PAM file (absolute path); unset: the one shipped with the shell\.
 
 
@@ -15554,6 +15765,8 @@ null or one of “filled”, “outlined”, “flat”
 
 
 ## programs\.spectra\.shell\.settings\.media
+
+
 
 ` [media] `: the MPRIS player and the media widget\.
 
@@ -17534,8 +17747,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.music\.lyrics\.look
 
-
-
 How now playing shows lyrics: the cover turns into them, a full view
 or a strip under the cover\.
 
@@ -17707,6 +17918,8 @@ null or one of “link”, “build”
 
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts
+
+
 
 ` [music.podcasts] `: order and play next\.
 
@@ -18582,6 +18795,114 @@ null or one of “auto”, “vertical”, “horizontal”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone
+
+
+
+` [phone] `: the phone app (170); validated here, the phone service
+and the daemon’s phone client read it (or phone\.toml)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { device = ""; enable = false; sms = { messages = 30; }; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.enable
+
+
+
+Use the phone app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.device
+
+
+
+The device a command goes to when none is named: its name or id\.
+Empty: the one paired device in reach\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.sms
+
+
+
+` [sms] `: the conversations\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { messages = 30; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.sms\.messages
+
+
+
+How many messages of a conversation are asked of the phone at once
+(more come when you scroll back)\.
+
+
+
+*Type:*
+null or integer between 1 and 500 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -19582,8 +19903,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.theme
 
-
-
 ` [theme] `: the colour scheme\.
 
 
@@ -19895,6 +20214,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
+
+
 
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
@@ -21939,8 +22260,6 @@ null or (list of string)
 
 ## programs\.spectra\.theming\.settings\.web\.userstyles
 
-
-
 A catppuccin/userstyles checkout (with ` lib/ ` and ` styles/ `)\. The
 home-manager module sets a pinned copy\.
 
@@ -22402,6 +22721,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.trigger
+
+
 
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only

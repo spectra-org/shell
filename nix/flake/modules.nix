@@ -23,6 +23,7 @@ in {
             spectra-browser = module "${inputs.vault}/browser/nix/home";
             spectra-theming = module "${inputs.theming}/nix/home";
             spectra-files = module "${inputs.files}/nix/home";
+            spectra-phone = module "${inputs.phone}/nix/home";
         };
         nixosModules = {
             default = import ../modules/nixos/all.nix sources;

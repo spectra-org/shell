@@ -279,6 +279,45 @@
         "type": "github"
       }
     },
+    "phone": {
+      "inputs": {
+        "crane": [
+          "crane"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "kit": [
+          "kit"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796848012,
+        "narHash": "sha256-hrZ9obzo8oKUGHJ3h8fy43qlNq3WOEt4LYORm6H9iLQ=",
+        "ref": "master",
+        "rev": "ea7f8c8f1ffaa5c05300701538f8498f729a4ce5",
+        "revCount": 5,
+        "type": "git",
+        "url": "file:///home/jesse/Projects/Private/spectra-org/phone"
+      },
+      "original": {
+        "ref": "master",
+        "type": "git",
+        "url": "file:///home/jesse/Projects/Private/spectra-org/phone"
+      }
+    },
     "root": {
       "inputs": {
         "calendar": "calendar",
@@ -291,6 +330,7 @@
         "kit": "kit",
         "music": "music",
         "nixpkgs": "nixpkgs",
+        "phone": "phone",
         "theming": "theming",
         "treefmt-nix": "treefmt-nix",
         "vault": "vault"
