@@ -95,6 +95,11 @@ Singleton {
     // launcher to slide away, or it would be in the picture.
     function execute(cmd: var): void {
         Launcher.hide();
+        // A row another module added: the design hands it over.
+        if (cmd.extra) {
+            Launcher.extraActivated(cmd);
+            return;
+        }
         if (cmd.kind === "run") {
             Daemon.send({
                 type: "launcher_run",

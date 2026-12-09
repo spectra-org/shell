@@ -937,6 +937,14 @@
       "h": 13300,
       "page": "fingerprint",
       "title": "Fingerprint (171): lock FL1-FL4 (FL1 glyph in the field recommended) + keyring KR1-KR2 (KR1), enrolling FE1-FE3 (FE1 ridges fill) with the retry hints, fingers FH1-FH2 (FH1 list), no reader / polkit / duplicate / busy, vault FV1-FV3 (FV1 row above the PIN) on VK1 and PK1; picked: pending"
+    },
+    "Phone.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 12900,
+      "page": "phone",
+      "title": "Phone (170), a Spectra app over KDE Connect: bar entry PB1-PB3 (PB2 recommended), popout PP1-PP3 (PP1), lock card PL1-PL3 (PL1), messages window PS1-PS3 (PS1), send to phone PF1-PF4 (PF1 + PF3), phone notifications PN1-PN3 (PN3, needs inline-reply); picked: pending"
     }
   },
   "createdOnFiles": {
@@ -1134,7 +1142,8 @@
     "LaptopTouch.dc.html",
     "DockRetract.dc.html",
     "LockSmall.dc.html",
-    "Fingerprint.dc.html"
+    "Fingerprint.dc.html",
+    "Phone.dc.html"
   ],
   "pages": [
     {
@@ -1352,6 +1361,10 @@
     {
       "id": "fingerprint",
       "name": "Fingerprint"
+    },
+    {
+      "id": "phone",
+      "name": "Phone"
     }
   ],
   "title": "spectra look options"

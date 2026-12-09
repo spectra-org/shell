@@ -1,0 +1,8 @@
+singleton PhoneLook PhoneLook.qml
+PhoneBarEntry PhoneBarEntry.qml
+PhonePopoutContent PhonePopoutContent.qml
+PhoneHeader PhoneHeader.qml
+PhoneAction PhoneAction.qml
+PhoneMenuRow PhoneMenuRow.qml
+PhonePairAsk PhonePairAsk.qml
+PhoneLauncherLink PhoneLauncherLink.qml

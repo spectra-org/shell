@@ -14,6 +14,7 @@ import "battery"
 import "radios"
 import "blocks"
 import "home"
+import "phone"
 import "privacy"
 import "sharing"
 
@@ -133,6 +134,8 @@ Surface {
                         return weather;
                     if (modelData === "home")
                         return home;
+                    if (modelData === "phone")
+                        return phone;
                     if (modelData === "privacy")
                         return privacy;
                     if (modelData === "sharing")
@@ -243,6 +246,12 @@ Surface {
                 Component {
                     id: home
                     HomeBarEntry {
+                        popouts: body.popouts
+                    }
+                }
+                Component {
+                    id: phone
+                    PhoneBarEntry {
                         popouts: body.popouts
                     }
                 }

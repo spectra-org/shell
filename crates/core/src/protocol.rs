@@ -379,6 +379,16 @@ pub enum ClientMsg {
     BluetoothPairReply {
         accept: bool,
     },
+    /// Ask the phone app (170): `device` an id or name (empty: `[phone]
+    /// device`, else the one paired in reach), `arg` the file or link to
+    /// share or the command to run.
+    Phone {
+        op: crate::model::PhoneOp,
+        #[serde(default)]
+        device: String,
+        #[serde(default)]
+        arg: String,
+    },
     #[serde(rename = "game_windows")]
     GameWindows,
     #[serde(rename = "game_marks")]
@@ -485,6 +495,29 @@ mod tests {
             class: "steam_app_1".into(),
             monitor: "DP-1".into(),
         }
+    }
+
+    #[test]
+    fn phone_messages_parse() {
+        use crate::model::PhoneOp;
+        let p = |s: &str| serde_json::from_str::<ClientMsg>(s).unwrap();
+        assert_eq!(
+            p(r#"{"type":"phone","op":"ring"}"#),
+            ClientMsg::Phone {
+                op: PhoneOp::Ring,
+                device: String::new(),
+                arg: String::new()
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"phone","op":"run","device":"p1","arg":"silence"}"#),
+            ClientMsg::Phone {
+                op: PhoneOp::Run,
+                device: "p1".into(),
+                arg: "silence".into()
+            }
+        );
+        assert!(serde_json::from_str::<ClientMsg>(r#"{"type":"phone","op":"sms"}"#).is_err());
     }
 
     #[test]

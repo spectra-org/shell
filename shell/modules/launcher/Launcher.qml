@@ -191,7 +191,14 @@ Singleton {
         selector: e => e.name ?? ""
     })
 
-    function rank(q) {
+    // Commands other modules add (the phone's, 170), set by the design: rows
+    // like the daemon's with an `extra` payload, carried out through
+    // extraActivated() (a module never imports another).
+    property var extra: []
+    signal extraActivated(var cmd)
+
+    // `more`: rows placed after the apps whose name matched (the extra ones).
+    function rank(q, more) {
         const counts = root.info.counts;
         const count = e => counts[e.id] ?? 0;
         const name = e => e.name ?? "";
@@ -218,12 +225,22 @@ Singleton {
         // Apps whose name did not match come after every name match, ranked by
         // their keywords, generic name and comment (141).
         const hit = new Set(named.map(e => e.id));
-        return named.concat(Modes.rankByText(apps.filter(e => !hit.has(e.id)), q, count));
+        return named.concat(more ?? [], Modes.rankByText(apps.filter(e => !hit.has(e.id)), q, count));
     }
 
-    // Command rows as list rows (ids prefixed so they never meet an app's).
+    // Command rows as list rows (ids prefixed so they never meet an app's);
+    // the extra ones after Spectra's own.
     function commandRows(q) {
-        return Modes.rankCommands(LauncherCommands.commands, q).map(c => ({
+        return toRows(Modes.rankCommands(LauncherCommands.commands.concat(root.extra), q));
+    }
+
+    // The extra rows for a search in the apps mode (none for an empty one).
+    function extraRows(q) {
+        return q.trim() === "" ? [] : toRows(Modes.rankCommands(root.extra, q));
+    }
+
+    function toRows(commands) {
+        return commands.map(c => ({
                     kind: "command",
                     id: "cmd:" + c.id,
                     cmd: c,
@@ -245,7 +262,7 @@ Singleton {
             return calcRow ? [calcRow] : [];
         default:
             {
-                const apps = rank(query);
+                const apps = rank(query, extraRows(query));
                 return calcRow ? [calcRow, ...apps] : apps;
             }
         }

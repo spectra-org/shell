@@ -273,6 +273,11 @@ let
     url = o.opt { type = t.str; description = "Optional: the account lives in the app (the overview's Accounts\npage or `spectra-home login`). Set here, Home Assistant's address,\ne.g. `https://home.example.org`, read-only in the app; with\n`token_file` / `token_command` it needs no sign-in."; rust = null; };
     widget = o.opt { type = d.Widget; description = "`[widget]`: the home widget on the desktop or in the dock."; };
   }; };
+  d.Config21 = t.submodule { options = {
+    device = o.opt { type = t.str; description = "The device a command goes to when none is named: its name or id.\nEmpty: the one paired device in reach."; rust = ""; };
+    enable = o.opt { type = t.bool; description = "Use the phone app (on where it is installed unless set)."; rust = false; };
+    sms = o.opt { type = d.Sms; description = "`[sms]`: the conversations."; rust = { messages = 30; }; };
+  }; };
   d.Config3 = t.submodule { options = {
     comms = o.opt { type = t.str; description = "The monitor for calls and screen shares: a monitor spec or a role\n(`secondary`, `left-of-main`, `right-of-main`, `leftmost`,\n`rightmost`); none by default."; rust = null; };
     layouts = o.opt { type = t.bool; description = "Dock and undock layouts: remember which workspaces were on which\nmonitor per set of connected monitors, and put them back when a\nknown set is plugged in again (a 3 s pill says so). Default: on\nonce a laptop panel (`eDP`, `LVDS`, `DSI`) was seen, so a desktop\nis untouched. `spectra monitors layouts` lists and forgets them."; rust = null; };
@@ -311,7 +316,7 @@ let
     clock = o.opt { type = d.BarClock; description = "`[bar.clock]`: the clock entry."; rust = { format = "hh\nmm"; }; };
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `phone`, `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
     privacy = o.opt { type = d.BarPrivacy; description = "`[bar.privacy]`: the privacy entry (share, microphone, camera)."; rust = { show = "used"; }; };
@@ -685,6 +690,9 @@ let
   d.SingleMonitor = t.enum [ "show" "hide" ];
   d.Size = t.enum [ "s" "m" "l" ];
   d.Size2 = t.enum [ "s" "m" "l" ];
+  d.Sms = t.submodule { options = {
+    messages = o.opt { type = (t.ints.between 1 500); description = "How many messages of a conversation are asked of the phone at once\n(more come when you scroll back)."; rust = 30; };
+  }; };
   d.Source = t.enum [ "scheme" "wallpaper" ];
   d.SpecialPlace = t.enum [ "pill" "inline" "swap" ];
   d.SpecialShow = t.enum [ "all" "open" ];
@@ -835,6 +843,7 @@ in
   music = o.opt { type = d.Config19; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config5; description = "`[notifications]`: the notification server, popups and history."; };
   osd = o.opt { type = d.Config13; description = "`[osd]`: the volume, brightness and mic OSD."; };
+  phone = o.opt { type = d.Config21; description = "`[phone]`: the phone app (170); validated here, the phone service\nand the daemon's phone client read it (or phone.toml)."; rust = { device = ""; enable = false; sms = { messages = 30; }; }; };
   power = o.opt { type = d.Config11; description = "`[power]`: the laptop battery and the power profile."; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };
   radios = o.opt { type = d.Config12; description = "`[radios]`: airplane mode and Bluetooth pairing."; };

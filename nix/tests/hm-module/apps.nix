@@ -34,7 +34,7 @@ t: let
 
     # Each part's own module, without the rest (125 U1): it evaluates and
     # installs only itself.
-    aloneApps = lib.genAttrs ["music" "calendar" "home" "vault" "theming" "files"] (n: alone (appHome n) {${n}.enable = true;});
+    aloneApps = lib.genAttrs ["music" "calendar" "home" "vault" "theming" "files" "phone"] (n: alone (appHome n) {${n}.enable = true;});
     aloneBrowser = alone (appHome "browser") {vault.browser.enable = true;};
     aloneSharePicker = alone ../../modules/home/share-picker.nix {sharePicker.enable = true;};
     aloneShell = alone t.shell {

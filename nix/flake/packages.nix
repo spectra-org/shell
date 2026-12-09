@@ -29,6 +29,7 @@
             inherit (inputs'.home.packages) spectra-home;
             inherit (inputs'.theming.packages) spectra-theming;
             inherit (inputs'.files.packages) spectra-files;
+            inherit (inputs'.phone.packages) spectra-phone;
             inherit (inputs'.vault.packages) spectra-vault spectra-fido-helper spectra-browser spectra-browser-xpi;
         };
     };

@@ -3,10 +3,12 @@ import Quickshell.Wayland
 import QtQuick
 import "../../modules/launcher"
 import "../../modules/dock"
+import "../../modules/phone"
 import "../../modules/sharing"
 import "battery"
 import "radios"
 import "home"
+import "phone"
 import "privacy"
 import "sharing"
 
@@ -94,7 +96,7 @@ PanelWindow {
         controller: popouts
         barWindow: bar
         atRight: bar.atRight
-        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "battery" ? batteryCard : popouts.kind === "wifi" ? wifiCard : popouts.kind === "bluetooth" ? bluetoothCard : null
+        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "phone" ? phoneMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "battery" ? batteryCard : popouts.kind === "wifi" ? wifiCard : popouts.kind === "bluetooth" ? bluetoothCard : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -159,6 +161,23 @@ PanelWindow {
     Component {
         id: batteryCard
         BatteryCard {}
+    }
+
+    // The phone popout (170).
+    Component {
+        id: phoneMenu
+        PhonePopoutContent {
+            controller: popouts
+        }
+    }
+
+    // The launcher's phone row on this bar's screen: the entry pins its popout.
+    Connections {
+        target: Phone
+        function onPopoutRequested(monitor: string) {
+            if (monitor === "" || monitor === (bar.screen?.name ?? ""))
+                popouts.keyOpen("phone");
+        }
     }
 
     // The home popout, from the home package.

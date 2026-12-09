@@ -25,6 +25,7 @@ import "game"
 import "idle"
 import "layouts"
 import "sharing"
+import "phone"
 
 Item {
     // Lockscreen (038): a session lock, or overlay windows in preview (below).
@@ -497,4 +498,7 @@ Item {
 
     // The vault (105): privacy and lock hooks, the SSH agent's question.
     VaultHost {}
+
+    // The phone's launcher rows (170).
+    PhoneLauncherLink {}
 }

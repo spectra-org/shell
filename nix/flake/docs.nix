@@ -36,7 +36,7 @@
                         "${inputs.vault}/browser/nix/home"
                         {_module.args.pkgs = pkgs;}
                     ]
-                    ++ map (a: "${inputs.${a}}/nix/home") ["music" "calendar" "home" "vault" "theming" "files"];
+                    ++ map (a: "${inputs.${a}}/nix/home") ["music" "calendar" "home" "vault" "theming" "files" "phone"];
             }).options;
         text = v:
             if v == null
@@ -85,7 +85,7 @@ in {
         packages = {
             config-schemas = pkgs.runCommand "config-schemas" {} ''
                 mkdir -p $out
-                for f in spectra music calendar home vault theming files; do
+                for f in spectra music calendar home vault theming files phone; do
                   HOME=/ ${config.packages.default}/bin/spectra config schema $f > $out/$f.json
                 done
                 HOME=/ ${config.packages.default}/bin/spectra --help > $out/cli.txt

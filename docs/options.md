@@ -9011,6 +9011,217 @@ null or one of “float”, “tile”, “rules”
 
 
 
+## programs\.spectra\.phone\.enable
+
+Whether to enable the phone app: spectra-phone, a client of KDE Connect’s kdeconnectd
+(with or without the shell)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.package
+
+
+
+The spectra-phone package\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.callPackage <spectra>/apps/phone/nix/package.nix { }
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.extraSettings
+
+
+
+Raw TOML merged over ` settings ` into phone\.toml, unchecked by the types:
+for keys a newer Spectra knows and these options do not yet\.
+
+
+
+*Type:*
+TOML value
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ some_new_key = true; }
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings
+
+
+
+Written to ~/\.config/spectra/phone\.toml\. Typed: every key of the file,
+generated from Spectra’s config types (see the options below)\. Unset
+keys keep Spectra’s default and are left out of the file; when
+nothing is set, no file is written\. Secrets: give ` *_file ` a path
+outside the store (sops-nix ` config.sops.secrets.<x>.path `, agenix
+` config.age.secrets.<x>.path `) or use ` *_command `\.
+
+
+
+*Type:*
+submodule
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ device = "Pixel"; }
+```
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.enable
+
+
+
+Use the phone app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.device
+
+
+
+The device a command goes to when none is named: its name or id\.
+Empty: the one paired device in reach\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.sms
+
+
+
+` [sms] `: the conversations\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { messages = 30; } `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
+## programs\.spectra\.phone\.settings\.sms\.messages
+
+
+
+How many messages of a conversation are asked of the phone at once
+(more come when you scroll back)\.
+
+
+
+*Type:*
+null or integer between 1 and 500 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.sharePicker\.enable
 
 
@@ -9049,6 +9260,8 @@ true
 
 
 ## programs\.spectra\.sharePicker\.allowRestoreByDefault
+
+
 
 xdph’s ` screencopy:allow_token_by_default `: “Allow restore” starts on
 (with ` [sharing.picker] restore = "xdph" `, the default)\.
@@ -9729,7 +9942,7 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `, ` status ` (Wi-Fi, Bluetooth and battery in one
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `, ` phone `, ` status ` (Wi-Fi, Bluetooth and battery in one
 pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
@@ -11106,8 +11319,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.bar\.tray
 
-
-
 ` [bar.tray] `: the system tray, its groups and icon tint\.
 
 
@@ -11286,6 +11497,8 @@ null or one of “glyphs”, “tint”, “app”
 
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.move_menu
+
+
 
 “Move to group” in a tray item’s right-click menu, remembered in the
 state dir\. Off: the menu shows only the tray id, and groups picked
@@ -13273,8 +13486,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.gaming\.launchers
 
-
-
 Process names: a window whose process or a parent is one is a game\.
 
 
@@ -13443,6 +13654,8 @@ null or integer between 0 and 86400 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.home
+
+
 
 ` [home] `: the Home Assistant app; validated here, the home
 service reads it (or home\.toml)\.
@@ -15410,8 +15623,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.lid
 
-
-
 ` [lid] `: what closing the laptop lid does\.
 
 
@@ -15604,6 +15815,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.lock\.before_sleep
+
+
 
 Lock before the machine sleeps (holds a logind delay inhibitor)\.
 
@@ -16153,6 +16366,8 @@ null or one of “rubik”, “inter”, “geist”
 
 
 ## programs\.spectra\.shell\.settings\.look\.style
+
+
 
 The minimal design’s style\.
 
@@ -17592,8 +17807,6 @@ null or integer between 0 and 1000 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.music\.autoplay\.source
 
-
-
 Where suggestions come from: the server’s Subsonic endpoints
 (` getSimilarSongs2 `, ` getSimilarSongs `, ` getTopSongs `; an AudioMuse
 Navidrome plugin answers these too), or AudioMuse-AI’s own API
@@ -17763,6 +17976,8 @@ null or one of “headers”, “compact”
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.edit
+
+
 
 Edit ` inplace ` or in a ` sheet `\.
 
@@ -18355,6 +18570,8 @@ null or one of “window”, “float”, “drawer”, “dock”, “widget”
 
 
 ## programs\.spectra\.shell\.settings\.music\.player_handover
+
+
 
 ` link ` (default) or ` build `\.
 
@@ -19301,6 +19518,114 @@ null or one of “auto”, “vertical”, “horizontal”
 
 
 
+## programs\.spectra\.shell\.settings\.phone
+
+
+
+` [phone] `: the phone app (170); validated here, the phone service
+and the daemon’s phone client read it (or phone\.toml)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { device = ""; enable = false; sms = { messages = 30; }; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.enable
+
+
+
+Use the phone app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.device
+
+
+
+The device a command goes to when none is named: its name or id\.
+Empty: the one paired device in reach\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.sms
+
+
+
+` [sms] `: the conversations\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { messages = 30; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.phone\.sms\.messages
+
+
+
+How many messages of a conversation are asked of the phone at once
+(more come when you scroll back)\.
+
+
+
+*Type:*
+null or integer between 1 and 500 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.power
 
 
@@ -19608,8 +19933,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.radios\.enable
 
-
-
 Airplane mode over rfkill and Bluetooth pairing through Spectra’s
 agent\. Wi-Fi and Bluetooth themselves are the bar’s (` wifi `,
 ` bluetooth ` entries)\.
@@ -19886,6 +20209,8 @@ null or integer between 0 and 3600000 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.name
+
+
 
 Unique; the rule’s id in the log and in ` spectra rules explain `\.
 
@@ -20780,6 +21105,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.default
+
+
 
 The wallpaper until the first pick (relative to ` dir `, or absolute)\.
 Optional: a pick in the picker is remembered\.
@@ -21899,8 +22226,6 @@ null
 
 ## programs\.spectra\.theming\.files\.\<name>\.path
 
-
-
 The target’s file (it exists only while the target is live; ` vesktop `, ` obsidian `, ` prism `: the source the service copies into Vencord’s themes folder, your vaults and Prism’s themes folder)\.
 
 
@@ -22246,6 +22571,8 @@ null or one of “primary”, “tonal”
 
 
 ## programs\.spectra\.theming\.settings\.icons\.variants
+
+
 
 The icon theme for each mode (e\.g\. ` Papirus-Light `/` Papirus-Dark `),
 switched live in dconf’s ` icon-theme ` by the ` dconf ` target (needs
@@ -23288,6 +23615,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.qutebrowser
+
+
 
 Whether to enable the qutebrowser bridge: a small hook sourced at the end of config\.py
 (` programs.qutebrowser `) that tells the vault the origin
@@ -24365,8 +24694,6 @@ null or (submodule)
 
 ## programs\.spectra\.vault\.settings\.modes\.sharing
 
-
-
 What the vault shows while the screen is shared\.
 
  - ` shown `
@@ -24654,6 +24981,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.type\.enable
+
+
 
 Typing into the focused window at all (off by default)\.
 
