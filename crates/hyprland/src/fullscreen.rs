@@ -2,7 +2,9 @@
 //! moment it matters (the SUPER tap) rather than tracked: a tracked flag
 //! goes stale when a fullscreen window closes without leaving fullscreen.
 
-use anyhow::{Context, Result};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -17,8 +19,20 @@ pub fn from_active_workspace(json: &str) -> Result<bool> {
     Ok(a.has_fullscreen)
 }
 
-/// Asks Hyprland now.
+/// Set once this daemon's Hyprland feature is connected: only then is
+/// the instance in the environment the one to ask (a test daemon inherits
+/// the session's and must not reach it).
+static LIVE: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn mark_live() {
+    LIVE.store(true, Ordering::Relaxed);
+}
+
+/// Asks Hyprland now; an error while the feature isn't connected.
 pub async fn focused() -> Result<bool> {
+    if !LIVE.load(Ordering::Relaxed) {
+        bail!("the Hyprland feature is not connected");
+    }
     from_active_workspace(&crate::ipc::request("j/activeworkspace").await?)
 }
 
