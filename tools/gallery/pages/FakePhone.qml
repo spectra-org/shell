@@ -49,9 +49,37 @@ QtObject {
         };
     }
 
+    // A device in reach, not paired; `pairing` none | requested | incoming.
+    function stranger(id: string, name: string, kind: string, pairing: string): var {
+        return {
+            id: id,
+            name: name,
+            kind: kind,
+            reachable: true,
+            paired: false,
+            pairing: pairing,
+            last_seen_ms: 0,
+            battery: null,
+            network: null,
+            commands: [],
+            unread: 0,
+            key: pairing === "none" ? "" : "4F2A91C7",
+            can: {}
+        };
+    }
+
     // state.phone in `state`: "ok" | "low" | "charging" | "away" | "pairing"
-    // (the phone in reach and a tablet asking) | "msg" | "none" (nothing paired).
+    // (the phone in reach and a tablet asking) | "msg" | "none" (nothing paired)
+    // | "new" (nothing paired, a new phone asks) | "unpaired" (nothing paired,
+    // two in reach) | "requested" (nothing paired, we asked the Pixel).
     function info(state: string): var {
+        if (state === "new" || state === "unpaired" || state === "requested")
+            return {
+                enable: true,
+                available: true,
+                device: "",
+                devices: [stranger("p9", "Pixel 9", "phone", state === "new" ? "incoming" : state === "requested" ? "requested" : "none"), stranger("e5f6", "Galaxy Tab S9", "tablet", "none")]
+            };
         const devices = state === "none" ? [] : [device(state)];
         if (state === "pairing")
             devices.push({

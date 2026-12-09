@@ -6,11 +6,12 @@ import "../shell/designs/minimal/phone"
 
 // The phone popout (PP1) beside a bar edge with the phone entry:
 // reachable, a pairing request (a tablet asks), away (last seen 12 min
-// ago, actions off), low and charging. Fake phone (FakePhone).
+// ago, actions off), low and charging; nothing paired: a new phone asks,
+// two in reach with Pair, our request open (the key, Cancel). Fake phone (FakePhone).
 Page {
     id: page
 
-    readonly property var cases: ["ok", "pairing", "away", "low", "charging"]
+    readonly property var cases: ["ok", "pairing", "away", "low", "charging", "new", "unpaired", "requested"]
 
     Row {
         spacing: Look.space.xl

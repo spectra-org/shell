@@ -13,7 +13,9 @@ import "../blocks"
 // top until answered, the phone (PhoneHeader), its mobile network, five
 // round actions (Ping, Find, Send file, Messages, Run), then the phone's
 // own commands as menu rows (five at most; the rest in the launcher).
-// Away: everything that needs the phone fades out.
+// Away: everything that needs the phone fades out. A device asking to pair
+// is the one shown while it asks; with nothing paired, the devices in reach
+// with Pair (PhonePairRow).
 //   info:    PhoneInfo (default: live)
 //   controller: the bar's BarPopoutState (closed after an action that opens
 //            something else; null in the gallery)
@@ -25,9 +27,11 @@ ColumnLayout {
     property var controller: null
     property real now: clock.now
 
-    readonly property var device: P.main(info)
+    readonly property var device: P.shown(info)
+    readonly property var strangers: device === null ? P.strangers(info) : []
+    readonly property bool paired: device?.paired === true
     readonly property var asking: (info?.devices ?? []).find(d => P.asking(d)) ?? null
-    readonly property bool on: device?.reachable === true && device?.paired === true
+    readonly property bool on: device?.reachable === true && paired
     readonly property var can: device?.can ?? ({})
     readonly property var commands: device?.commands ?? []
     readonly property int maxCommands: 5
@@ -72,7 +76,18 @@ ColumnLayout {
         Layout.fillWidth: true
         color: Theme.onSurfaceVariant
         wrapMode: Text.Wrap
-        text: "No phone paired. Pair it in the KDE Connect app on the phone."
+        text: root.strangers.length > 0 ? "No phone paired. Pair one in reach, or in the KDE Connect app on the phone." : "No phone paired. Pair it in the KDE Connect app on the phone."
+    }
+
+    Repeater {
+        model: root.strangers
+
+        PhonePairRow {
+            required property var modelData
+            Layout.fillWidth: true
+            device: modelData
+            onAct: op => Phone.act(op, modelData.id, "")
+        }
     }
 
     RowLayout {
@@ -99,11 +114,11 @@ ColumnLayout {
     }
 
     Divider {
-        visible: root.device !== null
+        visible: root.paired
     }
 
     RowLayout {
-        visible: root.device !== null
+        visible: root.paired
         Layout.fillWidth: true
         spacing: 0
 
@@ -155,18 +170,18 @@ ColumnLayout {
     }
 
     Divider {
-        visible: root.device !== null && root.commands.length > 0
+        visible: root.paired && root.commands.length > 0
     }
 
     Label {
-        visible: root.device !== null && root.commands.length > 0
+        visible: root.paired && root.commands.length > 0
         role: "label"
         color: Theme.onSurfaceVariant
         text: "Commands"
     }
 
     ColumnLayout {
-        visible: root.device !== null && root.commands.length > 0
+        visible: root.paired && root.commands.length > 0
         Layout.fillWidth: true
         Layout.leftMargin: -Look.space.md
         Layout.rightMargin: -Look.space.md

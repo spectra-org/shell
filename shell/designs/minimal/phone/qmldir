@@ -6,3 +6,4 @@ PhoneAction PhoneAction.qml
 PhoneMenuRow PhoneMenuRow.qml
 PhonePairAsk PhonePairAsk.qml
 PhoneLauncherLink PhoneLauncherLink.qml
+PhonePairRow PhonePairRow.qml

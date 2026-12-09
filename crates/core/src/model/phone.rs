@@ -118,6 +118,8 @@ pub enum PhoneOp {
     Share,
     /// Run one of the phone's commands (`arg`: its key or name).
     Run,
+    /// Ask the device to pair (one not paired yet).
+    Pair,
     /// Accept the phone's pairing request.
     Accept,
     /// Reject it (or cancel ours).

@@ -43,6 +43,7 @@ pub(crate) fn to_service(
                 command: arg.into(),
             }
         }
+        PhoneOp::Pair => ClientMsg::Pair { seq, device },
         PhoneOp::Accept => ClientMsg::Accept { seq, device },
         PhoneOp::Reject => ClientMsg::Reject { seq, device },
         PhoneOp::Messages => return None,
@@ -57,7 +58,7 @@ pub(crate) fn what(op: PhoneOp) -> &'static str {
         PhoneOp::Ring => "Find my phone",
         PhoneOp::Share => "Send to phone",
         PhoneOp::Run => "Phone command",
-        PhoneOp::Accept | PhoneOp::Reject => "Pairing",
+        PhoneOp::Pair | PhoneOp::Accept | PhoneOp::Reject => "Pairing",
         PhoneOp::Messages => "Messages",
     }
 }
@@ -101,5 +102,13 @@ mod tests {
         ));
         assert!(matches!(to_service(PhoneOp::Run, "", " ", 2), Some(Err(_))));
         assert_eq!(to_service(PhoneOp::Messages, "", "", 2), None);
+        assert_eq!(
+            to_service(PhoneOp::Pair, " e5f6 ", "", 4),
+            Some(Ok(ClientMsg::Pair {
+                seq: 4,
+                device: "e5f6".into()
+            }))
+        );
+        assert_eq!(what(PhoneOp::Pair), "Pairing");
     }
 }
