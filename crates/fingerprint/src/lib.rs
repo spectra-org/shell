@@ -1,0 +1,32 @@
+//! The fingerprint window (171, FE1 + FH1): enrolling and removing fingers
+//! over fprintd on the system bus, asked by the shell's window, published
+//! as `state.fingerprint`. fprintd is only asked while the window wants it
+//! (never at start); one claim at a time, never while the lock is shown,
+//! released on stop, close, error, lock and the daemon's exit.
+
+pub mod feature;
+pub use feature::FingerprintFeature;
+
+mod dates;
+pub mod session;
+
+use serde::Deserialize;
+
+/// `[fingerprint]`: the window to add and remove fingers.
+#[derive(Deserialize, Debug, Clone, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct Config {
+    /// The fingerprint window, its launcher row ("Fingerprints"), the
+    /// global `spectra:fingerprints` and `spectra fingerprint`. fprintd is
+    /// asked only when the window opens.
+    pub enable: bool,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config { enable: true }
+    }
+}
+
+#[cfg(test)]
+mod tests;

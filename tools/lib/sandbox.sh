@@ -156,7 +156,8 @@ _sandbox_root() {
 EOF
     printf '%s\n' '[notifications]' 'enable = false' '[weather]' 'enable = false' \
         '[screenshot]' 'enable = false' '[record]' 'enable = false' \
-        '[brightness]' 'enable = false' '[lock]' 'fingerprint = "off"' >"$rt/config.toml"
+        '[brightness]' 'enable = false' '[lock]' 'fingerprint = "off"' \
+        '[fingerprint]' 'enable = false' >"$rt/config.toml"
     printf '%s\n' '[fill]' 'enable = false' >"$rt/vault.toml"
 
     local keep=()

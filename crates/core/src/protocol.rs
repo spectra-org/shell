@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::bus::Event;
 use crate::model::{
-    DndChange, Game, GameExplain, GameMarks, GameSeen, GameWindows, IdleStage, LauncherInfo,
-    Manual, Mode, Notif, Roles, Sharing, TapEvent, WallpaperList, WeatherForecast,
+    DndChange, FingerprintOp, Game, GameExplain, GameMarks, GameSeen, GameWindows, IdleStage,
+    LauncherInfo, Manual, Mode, Notif, Roles, Sharing, TapEvent, WallpaperList, WeatherForecast,
 };
 
 pub const PROTOCOL_VERSION: u32 = 1;
@@ -314,6 +314,13 @@ pub enum ClientMsg {
         monitor: Option<String>,
         value: Option<u8>,
         step: Option<i32>,
+    },
+    /// The fingerprint window (171): `finger` is one of fprintd's ten
+    /// names (`enroll`, `delete`, `open`).
+    Fingerprint {
+        op: FingerprintOp,
+        #[serde(default)]
+        finger: Option<String>,
     },
     Idle {
         stage: IdleStage,
@@ -1153,6 +1160,32 @@ mod tests {
             windows: vec![],
         });
         assert!(!st.apply(&w));
+    }
+
+    #[test]
+    fn client_msg_fingerprint() {
+        let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"fingerprint","op":"enroll","finger":"right-thumb"}"#)
+                .unwrap();
+        assert_eq!(
+            m,
+            ClientMsg::Fingerprint {
+                op: FingerprintOp::Enroll,
+                finger: Some("right-thumb".into())
+            }
+        );
+        let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"fingerprint","op":"delete_all"}"#).unwrap();
+        assert_eq!(
+            m,
+            ClientMsg::Fingerprint {
+                op: FingerprintOp::DeleteAll,
+                finger: None
+            }
+        );
+        let s = serde_json::to_value(crate::model::FingerprintEnroll::default()).unwrap();
+        assert_eq!(s["reader"], "unknown");
+        assert_eq!(s["enroll"], serde_json::Value::Null);
     }
 
     #[test]

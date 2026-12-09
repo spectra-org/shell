@@ -44,6 +44,8 @@ spectra-hyprland = { path = "../hyprland" }
 spectra-idle = { path = "../idle" }
 spectra-launcher = { path = "../launcher" }
 spectra-lock = { path = "../lock" }
+spectra-fingerprint = { path = "../fingerprint" }
+spectra-fprintd = { path = "../fprintd" }
 spectra-osd = { path = "../osd" }
 spectra-clock = { path = "../clock" }
 spectra-theme = { path = "../theme" }

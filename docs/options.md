@@ -12781,6 +12781,50 @@ null or one of “spaced”, “hairline”, “cards”
 
 
 
+## programs\.spectra\.shell\.settings\.fingerprint
+
+
+
+` [fingerprint] `: the window to add and remove fingers (fprintd)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.fingerprint\.enable
+
+
+
+The fingerprint window, its launcher row (“Fingerprints”), the
+global ` spectra:fingerprints ` and ` spectra fingerprint `\. fprintd is
+asked only when the window opens\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.gaming
 
 
@@ -13385,8 +13429,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.order
 
-
-
 Entity ids put first within their section, in this order\.
 
 
@@ -13426,6 +13468,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.rename
+
+
 
 Names by entity id, instead of HA’s\.
 
@@ -15513,8 +15557,6 @@ null or one of “cards”, “chips”
 
 ## programs\.spectra\.shell\.settings\.look
 
-
-
 ` [look] `: style and font of the minimal design\.
 
 
@@ -15554,6 +15596,8 @@ null or one of “rubik”, “inter”, “geist”
 
 
 ## programs\.spectra\.shell\.settings\.look\.style
+
+
 
 The minimal design’s style\.
 
@@ -17665,8 +17709,6 @@ null or one of “hidden”, “shown”
 
 ## programs\.spectra\.shell\.settings\.music\.monitor
 
-
-
 The monitor for the overlay places and the widget: a role (` main `,
 ` secondary `, ` left-of-main ` …), a ` model: `/` serial: `/` make: `/` desc: `
 spec or a connector\. With Spectra, “Show on” on the widget is
@@ -17711,6 +17753,8 @@ null or one of “window”, “float”, “drawer”, “dock”, “widget”
 
 
 ## programs\.spectra\.shell\.settings\.music\.player_handover
+
+
 
 ` link ` (default) or ` build `\.
 
@@ -19833,8 +19877,6 @@ null or one of “all”, “main”, “nudge”, “pick”
 
 ## programs\.spectra\.shell\.settings\.theme\.weight
 
-
-
 How much each wallpaper counts (` wallpapers ` other than ` "main" `)\.
 
  - ` equal `: The same for every monitor\.
@@ -19898,6 +19940,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.default
+
+
 
 The wallpaper until the first pick (relative to ` dir `, or absolute)\.
 Optional: a pick in the picker is remembered\.
@@ -22314,8 +22358,6 @@ true
 
 ## programs\.spectra\.vault\.autofill\.packages
 
-
-
 Chromium-based browsers (chromium, ungoogled-chromium, brave,
 vivaldi, google-chrome) and Electron apps, installed with
 ` --force-renderer-accessibility ` on their main program (` meta.mainProgram `) and
@@ -22386,6 +22428,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.qutebrowser
+
+
 
 Whether to enable the qutebrowser bridge: a small hook sourced at the end of config\.py
 (` programs.qutebrowser `) that tells the vault the origin
