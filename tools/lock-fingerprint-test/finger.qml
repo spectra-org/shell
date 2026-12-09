@@ -18,7 +18,7 @@ ShellRoot {
         n++;
         if (!cond) {
             failed++;
-            console.log("FINGER FAIL " + name + " (status " + f.status + ", seen " + seen.join(",") + ")");
+            console.log("FINGER FAIL " + name + " (status " + f.status + ", seen " + seen.join(",") + ", timeouts " + f.timeouts + ", fails " + f.fails + ", resting " + f.resting + ")");
         }
     }
 
@@ -36,33 +36,38 @@ ShellRoot {
         id: f
         failPause: 100
         restartPause: 50
+        promptWait: 3000
         onStatusChanged: root.seen = root.seen.concat([status])
         onMatched: root.matches++
     }
 
-    // [ms to wait after, what to do then]
-    readonly property var steps: [[0, () => {
+    // [what to wait for (polled, at most `limit` or the third value in ms),
+    //  what to check and do then]
+    readonly property var steps: [[() => true, () => {
                 ok("not wanted: off", f.status === "off" && !f.running);
                 use("match");
-            }], [1500, () => {
+            }], [() => matches === 1, () => {
                 ok("a match is reported once", matches === 1);
                 ok("the prompt showed as waiting", seen.includes("waiting"));
                 ok("no conversation after a match", !f.running);
                 use("deny");
-            }], [1500, () => {
+            }], [() => f.status === "unavailable", () => {
                 ok("a failing stack gives up: unavailable", f.status === "unavailable" && f.fails === f.failMax);
                 ok("no conversation once unavailable", !f.running);
                 use("nomodule");
-            }], [1500, () => {
+            }], [() => f.status === "unavailable", () => {
                 ok("no module: unavailable", f.status === "unavailable" && !f.running);
+                use("stuck");
+            }], [() => f.status === "unavailable", () => {
+                ok("a conversation stuck before its prompt is aborted, then unavailable", f.status === "unavailable" && !f.running && f.fails === f.failMax);
                 use("timeout");
-            }], [3000, () => {
+            }], [() => f.resting, () => {
                 ok("timeouts restart, then rest", f.resting && f.timeouts === f.restMax && f.status === "idle" && !f.running);
                 f.poke();
-            }], [150, () => {
+            }], [() => f.running || f.timeouts > 0, () => {
                 ok("a poke starts it again", !f.resting && (f.running || f.timeouts > 0));
                 use("hang");
-            }], [800, () => {
+            }], [() => f.running && f.status === "waiting", () => {
                 ok("a hung conversation waits", f.running && f.status === "waiting");
                 f.fingerPresent = true;
                 ok("a finger on the reader: reading", f.status === "reading");
@@ -70,7 +75,7 @@ ShellRoot {
                 ok("a no-match counts a try", f.status === "no-match" && f.triesLeft === f.maxTries - 1);
                 f.fingerPresent = false;
                 ok("the no-match stays a moment", f.status === "no-match");
-            }], [2300, () => {
+            }], [() => f.status === "waiting", () => {
                 ok("then waits again", f.running && f.status === "waiting");
                 f.wanted = false;
                 ok("unwanted: aborted at once", !f.running && f.status === "idle");
@@ -79,28 +84,33 @@ ShellRoot {
                 f.reader = "off";
                 ok("reader off shows off", f.status === "off");
                 f.wanted = true;
-            }], [300, () => {
+            }], [() => false, () => {
                 ok("reader off never starts", !f.running && f.status === "off");
-            }]]
+            }, 300]]
+
+    // Polls the step's condition every 50 ms; after `limit` ms it checks anyway.
+    readonly property int limit: 15000
+    property int waited: 0
 
     Timer {
         id: next
-        repeat: false
+        interval: 50
+        repeat: true
         onTriggered: {
-            root.steps[root.step][1]();
+            const s = root.steps[root.step];
+            root.waited += interval;
+            if (!s[0]() && root.waited < (s[2] ?? root.limit))
+                return;
+            root.waited = 0;
+            s[1]();
             root.step++;
-            if (root.step < root.steps.length) {
-                interval = Math.max(root.steps[root.step][0], 1);
-                restart();
-            } else {
+            if (root.step >= root.steps.length) {
+                stop();
                 console.log(root.failed === 0 ? "FINGER OK " + root.n : "FINGER DONE " + root.failed + " failed");
                 Qt.quit();
             }
         }
     }
 
-    Component.onCompleted: {
-        next.interval = 1;
-        next.start();
-    }
+    Component.onCompleted: next.start()
 }

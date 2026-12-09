@@ -48,6 +48,12 @@ Scope {
     // Pauses before a new conversation (ms); the probe shortens them.
     property int failPause: 2000
     property int restartPause: 500
+    // A conversation with no prompt after `promptWait` ms, or still running
+    // `talkWait` ms after its last message (pam_fprintd gives up after 30 s), is stuck
+    // (seen: a forked PAM process that never answers): aborted and counted
+    // as a failure.
+    property int promptWait: 10000
+    property int talkWait: 45000
 
     property int fails: 0
     property int timeouts: 0
@@ -95,6 +101,7 @@ Scope {
     function stop() {
         startTimer.stop();
         holdTimer.stop();
+        watchdog.stop();
         if (pam.active)
             pam.abort();
     }
@@ -132,8 +139,12 @@ Scope {
         prompted = false;
         baseMatches = noMatches;
         pam.configDirectory = configDirectory;
-        if (!pam.start())
+        if (!pam.start()) {
             giveUp("unavailable");
+            return;
+        }
+        watchdog.interval = promptWait;
+        watchdog.restart();
     }
 
     function giveUp(s: string) {
@@ -146,6 +157,16 @@ Scope {
         id: startTimer
         repeat: false
         onTriggered: root.begin()
+    }
+
+    Timer {
+        id: watchdog
+        repeat: false
+        onTriggered: {
+            console.warn("spectra: fingerprint PAM stuck; starting it again");
+            pam.abort();
+            root.ended(root.prompted ? PamResult.Error : PamResult.Failed);
+        }
     }
 
     // A no-match or hint stays shown a moment; fprintd prompts again at once.
@@ -166,6 +187,9 @@ Scope {
                 root.giveUp("unavailable");
                 return;
             }
+            // Each prompt is a new try with fprintd's own 30 s.
+            watchdog.interval = root.talkWait;
+            watchdog.restart();
             root.prompted = true;
             root.fails = 0;
             if (pam.messageIsError) {
@@ -182,34 +206,38 @@ Scope {
             }
         }
 
-        onCompleted: result => {
-            if (!root.allowed)
-                return;
-            holdTimer.stop();
-            if (result === PamResult.Success) {
-                root.status = "idle";
-                root.message = "";
-                root.matched();
-            } else if (result === PamResult.MaxTries) {
-                root.giveUp("locked-out");
-            } else if (result === PamResult.Error && root.prompted) {
-                // No finger within the timeout (or the reader went away).
-                root.timeouts++;
-                root.status = "idle";
-                if (root.timeouts >= root.restMax)
-                    root.resting = true;
-                else
-                    root.later(root.restartPause);
-            } else {
-                root.fails++;
-                root.status = "idle";
-                if (root.fails >= root.failMax)
-                    root.giveUp("unavailable");
-                else
-                    root.later(root.failPause * root.fails);
-            }
-        }
+        onCompleted: result => root.ended(result)
 
         onError: err => console.warn("spectra: fingerprint pam error: " + PamError.toString(err))
+    }
+
+    // A conversation ended (or was stuck and aborted).
+    function ended(result) {
+        watchdog.stop();
+        if (!allowed)
+            return;
+        holdTimer.stop();
+        if (result === PamResult.Success) {
+            status = "idle";
+            message = "";
+            matched();
+        } else if (result === PamResult.MaxTries) {
+            giveUp("locked-out");
+        } else if (result === PamResult.Error && prompted) {
+            // No finger within the timeout (or the reader went away).
+            timeouts++;
+            status = "idle";
+            if (timeouts >= restMax)
+                resting = true;
+            else
+                later(restartPause);
+        } else {
+            fails++;
+            status = "idle";
+            if (fails >= failMax)
+                giveUp("unavailable");
+            else
+                later(failPause * fails);
+        }
     }
 }

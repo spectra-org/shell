@@ -3,7 +3,8 @@
 # off-screen and isolated, against stand-in PAM stacks of pam_permit,
 # pam_deny, pam_echo and pam_faildelay in a temp config dir: never pam_fprintd,
 # fprintd or the system's PAM files. Checks a match, give-ups, restarts,
-# resting and that an abort ends the PAM process.
+# resting, the watchdog on a stuck conversation and that an abort ends the
+# PAM process.
 #   nix develop -c tools/lock-fingerprint-test/run.sh
 # PAM_LIB: the folder with pam_permit.so (default: the system's).
 set -euo pipefail
@@ -30,13 +31,17 @@ stack match "auth required $lib/pam_echo.so Place your finger" "auth required $l
 stack deny "auth required $lib/pam_deny.so"
 stack timeout "auth required $lib/pam_echo.so Place your finger" "auth required $rt/no-such-module.so"
 stack nomodule "auth required $rt/no-such-module.so"
+stack stuck "auth required $lib/pam_faildelay.so delay=20000000" "auth required $lib/pam_deny.so"
 stack hang "auth required $lib/pam_echo.so Place your finger" "auth required $lib/pam_faildelay.so delay=20000000" "auth required $lib/pam_deny.so"
 log=$(env -i HOME="$HOME" PATH="$PATH" XDG_RUNTIME_DIR="$rt" QT_QPA_PLATFORM=offscreen \
-    FINGER_PAM="$rt/pam" timeout 60 "$qs" -p "$rt/cfg/finger.qml" 2>&1) || true
+    FINGER_PAM="$rt/pam" timeout 120 "$qs" -p "$rt/cfg/finger.qml" 2>&1) || true
 grep -E "FINGER|ERROR|TypeError|ReferenceError|SyntaxError" <<<"$log" | sed 's/.*FINGER/FINGER/'
 # The hung conversation was aborted: no PAM process of the probe is left.
 if pgrep -f "$rt/cfg/finger.qml" >/dev/null; then
     echo "FINGER FAIL a PAM process outlived the probe"
     exit 1
 fi
-grep -q "FINGER OK" <<<"$log"
+grep -q "FINGER OK" <<<"$log" || {
+    tail -40 <<<"$log"
+    exit 1
+}
