@@ -27,7 +27,7 @@ pub struct Config {
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`; unknown ones are left out.
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `phone`; unknown ones are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
     pub workspaces: BarWorkspaces,
@@ -198,7 +198,7 @@ fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
 fn known_entry(e: &str, groups: &HashSet<&str>) -> bool {
     match e {
         "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
-        | "sharing" | "privacy" => true,
+        | "sharing" | "privacy" | "phone" => true,
         other => other
             .strip_prefix("tray:")
             .is_some_and(|n| groups.contains(n)),
@@ -431,6 +431,12 @@ mod tests {
     fn validate_accepts_home_entry() {
         cfg("entries = [\"home\", \"clock\"]").validate().unwrap();
         assert!(!cfg("").entries.contains(&"home".to_string()));
+    }
+
+    #[test]
+    fn validate_accepts_phone_entry() {
+        cfg("entries = [\"clock\", \"phone\"]").validate().unwrap();
+        assert!(!cfg("").entries.contains(&"phone".to_string()));
     }
 
     #[test]

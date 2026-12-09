@@ -1,0 +1,201 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import "../../../core"
+import "../../../modules/launcher"
+import "../../../modules/phone"
+import "../../../modules/phone/phone.js" as P
+import ".."
+import "../blocks"
+
+// The phone popout (PP1), inside the bar's popout: a pairing request on
+// top until answered, the phone (PhoneHeader), its mobile network, five
+// round actions (Ping, Find, Send file, Messages, Run), then the phone's
+// own commands as menu rows (five at most; the rest in the launcher).
+// Away: everything that needs the phone fades out.
+//   info:    PhoneInfo (default: live)
+//   controller: the bar's BarPopoutState (closed after an action that opens
+//            something else; null in the gallery)
+//   now:     the time "last seen" counts from (default: the clock)
+ColumnLayout {
+    id: root
+
+    property var info: Phone.info
+    property var controller: null
+    property real now: clock.now
+
+    readonly property var device: P.main(info)
+    readonly property var asking: (info?.devices ?? []).find(d => P.asking(d)) ?? null
+    readonly property bool on: device?.reachable === true && device?.paired === true
+    readonly property var can: device?.can ?? ({})
+    readonly property var commands: device?.commands ?? []
+    readonly property int maxCommands: 5
+
+    property real naturalWidth: Look.barPopoutMaxWidth
+    spacing: Look.space.md
+
+    QtObject {
+        id: clock
+        property real now: Date.now()
+        readonly property Timer tick: Timer {
+            interval: 60000
+            running: true
+            repeat: true
+            onTriggered: clock.now = Date.now()
+        }
+    }
+
+    function act(op: string, arg: string): void {
+        Phone.act(op, root.device?.id ?? "", arg);
+    }
+    function away(): void {
+        root.controller?.close();
+    }
+
+    PhonePairAsk {
+        visible: root.asking !== null
+        Layout.fillWidth: true
+        device: root.asking
+        onAnswered: accept => Phone.act(accept ? "accept" : "reject", root.asking?.id ?? "", "")
+    }
+
+    PhoneHeader {
+        visible: root.device !== null
+        Layout.fillWidth: true
+        device: root.device
+        now: root.now
+    }
+
+    Label {
+        visible: root.device === null && root.asking === null
+        Layout.fillWidth: true
+        color: Theme.onSurfaceVariant
+        wrapMode: Text.Wrap
+        text: "No phone paired. Pair it in the KDE Connect app on the phone."
+    }
+
+    RowLayout {
+        visible: root.on && P.network(root.device) !== ""
+        Layout.fillWidth: true
+        spacing: Look.space.md
+
+        Icon {
+            name: "signal_cellular_alt"
+            size: Look.icon.md
+            filled: true
+            color: Theme.onSurfaceVariant
+        }
+        Label {
+            Layout.fillWidth: true
+            color: Theme.onSurfaceVariant
+            text: "Mobile network"
+        }
+        Label {
+            role: "bodyStrong"
+            tabular: true
+            text: P.network(root.device)
+        }
+    }
+
+    Divider {
+        visible: root.device !== null
+    }
+
+    RowLayout {
+        visible: root.device !== null
+        Layout.fillWidth: true
+        spacing: 0
+
+        PhoneAction {
+            Layout.fillWidth: true
+            icon: "notifications_active"
+            text: "Ping"
+            on: root.on && root.can.ping === true
+            onClicked: root.act("ping", "")
+        }
+        PhoneAction {
+            Layout.fillWidth: true
+            icon: "ring_volume"
+            text: "Find"
+            on: root.on && root.can.ring === true
+            onClicked: root.act("ring", "")
+        }
+        PhoneAction {
+            Layout.fillWidth: true
+            icon: "upload_file"
+            text: "Send file"
+            on: root.on && root.can.share === true
+            onClicked: {
+                Phone.sendFile();
+                root.away();
+            }
+        }
+        PhoneAction {
+            Layout.fillWidth: true
+            icon: "sms"
+            text: "Messages"
+            on: root.device?.paired === true
+            onClicked: {
+                root.act("messages", "");
+                root.away();
+            }
+        }
+        PhoneAction {
+            Layout.fillWidth: true
+            icon: "terminal"
+            text: "Run"
+            on: root.on && root.can.commands === true && root.commands.length > 0
+            onClicked: {
+                root.away();
+                Launcher.show();
+                Launcher.query = Launcher.prefix + "run";
+            }
+        }
+    }
+
+    Divider {
+        visible: root.device !== null && root.commands.length > 0
+    }
+
+    Label {
+        visible: root.device !== null && root.commands.length > 0
+        role: "label"
+        color: Theme.onSurfaceVariant
+        text: "Commands"
+    }
+
+    ColumnLayout {
+        visible: root.device !== null && root.commands.length > 0
+        Layout.fillWidth: true
+        Layout.leftMargin: -Look.space.md
+        Layout.rightMargin: -Look.space.md
+        spacing: 0
+
+        Repeater {
+            model: root.commands.slice(0, root.maxCommands)
+
+            PhoneMenuRow {
+                required property var modelData
+                Layout.fillWidth: true
+                icon: "terminal"
+                text: modelData.name
+                on: root.on && root.can.commands === true
+                onClicked: root.act("run", modelData.key)
+            }
+        }
+        Label {
+            visible: root.commands.length > root.maxCommands
+            Layout.leftMargin: Look.space.md
+            role: "bodySmall"
+            color: Theme.onSurfaceVariant
+            text: "+ " + (root.commands.length - root.maxCommands) + " more in the launcher"
+        }
+    }
+
+    component Divider: Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Look.stroke.hairline
+        color: Theme.outlineVariant
+    }
+}
