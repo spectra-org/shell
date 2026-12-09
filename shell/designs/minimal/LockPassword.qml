@@ -45,11 +45,25 @@ Column {
 
         Label {
             anchors.left: parent.left
+            anchors.right: parent.right
+            elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             visible: Lock.buffer.length === 0 && !Lock.busy
             role: "input"
             color: Theme.outline
-            text: "Password"
+            // The finger's state, plainly, until the mockup's indicator (FL).
+            text: {
+                switch (Lock.finger.status) {
+                case "waiting":
+                    return "Password or fingerprint";
+                case "no-match":
+                    return "Fingerprint not recognised";
+                case "locked-out":
+                    return "Password (fingerprint: too many tries)";
+                default:
+                    return "Password";
+                }
+            }
         }
 
         // Clipped; once the dots overflow, the newest stay in view.
