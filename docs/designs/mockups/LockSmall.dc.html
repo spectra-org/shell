@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock on small screens: LS1 to LS5</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 168.
+     The split lock (LK3, 093) on a laptop: every screen at real scale in logical pixels (1536 x 960:
+     a 1920 x 1200 panel at 1.25; 1366 x 768). The inline script draws every screen from shared
+     pieces, so the variants share one wallpaper, time and data. Sizes from Look.qml: clockLarge 176
+     Light, the date title 15 Medium in capitals with 2 px tracking, lockFieldWidthLarge 380, field
+     control.lg 48, lockDashWidth 480, lockCardWidth 340, lockSplitInset 0.086, lockDim 0.45,
+     radiusLarge 25, padding 16, space.md 12, space.xl 24. Compact (166, DS2): title 13, body 12,
+     label/caption 11, padding 12, spacing 8, radiusLarge 17, edge 16, icons unchanged. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, tertiary #eed49f, error #ed8796, green #a6da95, peach #f5a97f, mauve #c6a0f6. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--onpri:#181926;--yel:#eed49f;--red:#ed8796;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.row{display:flex;gap:40px;align-items:flex-start}
+.notes{width:984px;flex:none;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.55;color:var(--tx2)}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus b{color:var(--grn)} .notes .flaw b{color:var(--red)} .notes .priv b{color:var(--mve)} .notes .cfg b{color:var(--pri)}
+.cap{font:400 14px Rubik;color:var(--tx3);margin-top:6px}
+
+/* a monitor at real scale; the lock: blurred wallpaper, lockDim 0.45 */
+.screen{position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.wp{position:absolute;inset:-60px;background:
+  radial-gradient(40% 55% at 18% 30%,rgba(198,160,246,.75),transparent 60%),
+  radial-gradient(45% 50% at 82% 70%,rgba(139,213,202,.65),transparent 60%),
+  radial-gradient(30% 40% at 60% 20%,rgba(245,169,127,.5),transparent 60%),
+  linear-gradient(160deg,#363a4f,#1e2030 55%,#181926);filter:blur(28px)}
+.dim{position:absolute;inset:0;background:rgba(24,25,38,.45)}
+
+/* left group (LockSplitLayout): clock, date, field; space.lg apart */
+.lg{position:absolute;display:flex;flex-direction:column;gap:16px}
+.clk{font:300 176px/1 Rubik;font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap;letter-spacing:0}
+.dat{font:500 15px Rubik;text-transform:uppercase;letter-spacing:2px;color:var(--tx2);white-space:nowrap}
+.fld{width:380px;height:48px;border-radius:1000px;background:rgba(30,32,48,.85);box-shadow:inset 0 0 0 1px var(--hi2);display:flex;align-items:center;padding:0 8px 0 20px;flex:none}
+.fld .ph{font:400 15px Rubik;color:var(--tx3);flex:1}
+.fld .go{width:32px;height:32px;border-radius:99px;background:var(--pri);opacity:0}
+.slot{height:36px}
+
+/* the drawer (SideDrawer, level low) joined to the right edge, with fillets */
+.drw{position:absolute;right:0;background:var(--cont);display:flex;flex-direction:column}
+.fil{position:absolute;right:0}
+/* cards (LockCard, level high) */
+.cd{background:var(--hi);border-radius:25px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.ch{display:flex;align-items:center;gap:8px;font:500 12px Rubik;color:var(--tx2)}
+.ch .ms{font-size:16px}
+.t-title{font:500 15px Rubik;color:var(--tx)}
+.t-body{font:400 13px Rubik;color:var(--tx)}
+.t-bs{font:500 13px Rubik;color:var(--tx);font-variant-numeric:tabular-nums}
+.t-small{font:400 12px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.t-cap{font:400 11px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.r{display:flex;align-items:center;gap:8px;min-width:0}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.f1{flex:1}
+.cov{width:48px;height:48px;border-radius:12px;flex:none;background:linear-gradient(135deg,#8bd5ca,#8aadf4 50%,#c6a0f6)}
+.ib{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--tx)}
+.ib .ms{font-size:20px}
+.ib.f{background:var(--pri);color:var(--onpri)}
+.evb{width:4px;height:24px;border-radius:2px;flex:none}
+.glow{position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(238,212,159,.22),transparent 65%)}
+
+/* compact one-line cards (LS1) */
+.cc{background:var(--hi);border-radius:17px;padding:12px;display:flex;align-items:center;gap:8px;height:56px;min-width:0}
+.cc>.ms{font-size:20px;color:var(--tx2);flex:none}
+.cc .s{font:500 12px Rubik;color:var(--tx);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cc .b{font:400 12px Rubik;color:var(--tx);white-space:nowrap}
+.cc .c{font:400 11px Rubik;color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cc .ib{width:32px;height:32px}
+.cc .cv{width:32px;height:32px;border-radius:6px;flex:none;background:linear-gradient(135deg,#8bd5ca,#8aadf4 50%,#c6a0f6)}
+
+/* chips (Pill, control.sm, surface high) */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:32px;border-radius:99px;background:var(--hi);display:flex;align-items:center;gap:8px;padding:0 12px;white-space:nowrap}
+.chip .ms{font-size:20px}
+.chip.btn{padding-right:2px}
+.chip .mini{width:28px;height:28px;border-radius:99px;background:var(--pri);color:var(--onpri);display:flex;align-items:center;justify-content:center}
+.chip .mini .ms{font-size:18px}
+
+/* rail (LS3) */
+.rail{position:absolute;right:0;width:64px;background:var(--cont);border-radius:17px 0 0 17px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}
+.ri{width:48px;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--tx2);position:relative}
+.ri .ms{font-size:20px}
+.ri.on{background:var(--hi);color:var(--tx);box-shadow:inset 0 0 0 2px var(--pri)}
+.ri .bd{position:absolute;right:6px;top:6px;min-width:16px;height:16px;border-radius:99px;background:var(--pri);color:var(--onpri);font:500 11px/16px Rubik;text-align:center;padding:0 4px}
+.pop{position:absolute;background:var(--cont);border-radius:25px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+
+/* glance line (LS4) */
+.gline{display:flex;align-items:center;gap:16px;font:400 13px Rubik;color:var(--tx2);white-space:nowrap}
+.gline .ms{font-size:16px;margin-right:6px}
+.gline .sep{width:1px;height:16px;background:var(--hi2)}
+.gline .t{color:var(--tx);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* LS5 handle and hint */
+.handle{position:absolute;right:0;width:20px;height:96px;border-radius:12px 0 0 12px;background:var(--cont);display:flex;align-items:center;justify-content:center}
+.handle i{width:4px;height:40px;border-radius:2px;background:var(--hi2)}
+.hint{font:400 12px Rubik;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.hint .ms{font-size:16px}
+.kbd{font:500 11px Rubik;color:var(--tx2);border:1px solid var(--hi2);border-radius:6px;padding:1px 6px}
+
+/* annotations (not part of the lock) */
+.ann{position:absolute;border:2px dashed var(--yel);border-radius:6px;pointer-events:none}
+.callout{position:absolute;font:500 15px Rubik;color:var(--yel);background:rgba(24,25,38,.9);border:1px solid var(--yel);border-radius:12px;padding:10px 14px;max-width:420px;line-height:1.45}
+.mini50{position:relative;overflow:hidden;border-radius:4px;flex:none}
+.mini50>.screen{transform:scale(.5);transform-origin:0 0}
+table.tok{border-collapse:collapse;font-size:14px;line-height:1.5}
+table.tok th,table.tok td{border-bottom:1px solid var(--hi2);padding:6px 14px;text-align:left}
+table.tok th{color:var(--yel);font-weight:500}
+table.tok td{color:var(--tx2)} table.tok td:first-child{color:var(--tx)}
+pre.cfg{margin:0;font:400 14px/1.6 ui-monospace,monospace;background:var(--cont);border-radius:12px;padding:16px 20px;color:var(--tx);white-space:pre}
+pre.cfg i{color:var(--tx3);font-style:normal}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Lock on small screens (168): the split lock at 1536 × 960 and 1366 × 768</h1>
+    <p><b>You (2026-12-09):</b> "the lock screen is a little much on small screen (the right bar) different design ideas or compacting or whatever?"</p>
+    <p><b>Today:</b> the split lock (LK3, 093) puts the 176 px clock, the date and the 380 px field left at 8.6 % of the width, and every other entry as a card in a 480 px drawer joined to the right edge. Designed at 2560 × 1440, where the drawer is 19 % of the width; on the laptop (1536 × 960 logical, a 1920 × 1200 panel at 1.25) it is <b>31 %</b>, and at 1366 × 768 35 %. Your entries: <code>clock, date, media, weather, calendar, notifications, battery, password</code>. Every screen below is at real scale (logical pixels), 09:41 on Wednesday 9 December, all data made up. Privacy as your config: media, weather, calendar, battery <b>full</b>; notifications shown as <b>full</b> here (per-app counts) so the drawer is at its fullest; the default is glance.</p>
+    <p>Only the input monitor changes: other monitors keep the clock and date (no drawer) in every variant.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick one look for small screens (or more as options), and how <code>auto</code> picks it</b>
+    <span><b>LS1</b> the drawer compacted: 360 px, compact density, one line per card, only as tall as its cards · <b>LS2</b> no drawer: chips under the field · <b>LS3</b> a 64 px rail of glyphs; one card opens beside it · <b>LS4</b> centred: clock, date, field and one glance line · <b>LS5</b> the drawer only on demand (a key or the edge handle).</span>
+    <span><b>Recommendation:</b> <b>LS1</b>, with <code>layout = "auto"</code> following <code>[look] compact_below</code> (1600 × 1000, decided per monitor like the rest of 166). It is still the split you picked, keeps every entry and the play/pause button, takes 23 % of the width instead of 31 % and leaves the wallpaper visible above and below. LS4 is the runner-up if you want the laptop lock quiet rather than complete.</span>
+  </div>
+
+  <div class="q" id="today"><h2>Today <span>LK3 at 1536 × 960, real scale</span></h2></div>
+  <div class="q" id="vars"><h2>Variants <span>LS1 to LS5 · each at 1536 × 960, real scale, the same entries and data</span></h2></div>
+  <div class="q" id="small"><h2>The recommendation at 1366 × 768 <span>LS1, real scale, full and glance (as during sharing)</span></h2></div>
+  <div class="q" id="cfg"><h2>Sizes and config sketch</h2></div>
+</div>
+
+<script>
+const D = {time:"09:41", date:"Wednesday · 9 December"};
+
+function screen(w,h,inner){
+  return `<div class="screen" style="width:${w}px;height:${h}px"><div class="wp"></div><div class="dim"></div>${inner}</div>`;
+}
+function field(){ return `<div class="fld"><span class="ph">Password</span><span class="go"></span></div>`; }
+function left(w,h,extra="",clockAlign="flex-start"){
+  // vertically centred, at lockSplitInset; the message slot (two lines) under the field
+  const x = Math.round(w*0.086);
+  return `<div class="lg" style="left:${x}px;top:50%;transform:translateY(-50%);align-items:${clockAlign}">
+    <div class="clk">${D.time}</div><div class="dat">${D.date}</div>${field()}${extra}</div>`;
+}
+// fillets where a drawer meets the right edge: r = corner radius
+function filletsAt(top,bottom,r,col="var(--cont)",right=0){
+  let s="";
+  if(top!==null) s+=`<span class="fil" style="right:${right}px;top:${top-r}px;width:${r}px;height:${r}px;background:radial-gradient(circle at 0 0,transparent ${r}px,${col} ${r+1}px)"></span>`;
+  if(bottom!==null) s+=`<span class="fil" style="right:${right}px;top:${bottom}px;width:${r}px;height:${r}px;background:radial-gradient(circle at 0 100%,transparent ${r}px,${col} ${r+1}px)"></span>`;
+  return s;
+}
+
+/* ---- full cards (today's LockCard set) ---- */
+function cardsFull(glance=false){
+  const media = glance ? `
+    <div class="cd"><div class="ch"><span class="ms">music_note</span>Media</div>
+      <div class="r"><div class="f1 t-title">Playing</div><div class="ib f"><span class="ms">pause</span></div></div></div>` : `
+    <div class="cd"><div class="ch"><span class="ms">music_note</span>Now playing</div>
+      <div class="r" style="gap:12px"><div class="cov"></div>
+        <div class="f1" style="display:flex;flex-direction:column;min-width:0"><span class="t-title el">Northern Lights</span><span class="t-body el" style="color:var(--tx2)">Aurora Trio</span></div>
+        <div class="ib"><span class="ms">skip_previous</span></div><div class="ib f"><span class="ms">pause</span></div><div class="ib"><span class="ms">skip_next</span></div></div></div>`;
+  const weather = `
+    <div class="cd"><span class="glow"></span><div class="ch"><span class="ms">partly_cloudy_day</span>Weather</div>
+      <div class="r" style="gap:12px"><span style="font:300 40px Rubik">4°</span>
+        ${glance?"":`<div style="display:flex;flex-direction:column"><span class="t-body">Cloudy · feels 1°</span><span class="t-small">H 6° · L 0°</span></div>`}
+        <span class="ms" style="margin-left:auto;font-size:32px;color:var(--yel)">cloud</span></div></div>`;
+  const cal = glance ? `
+    <div class="cd"><div class="ch"><span class="ms">event</span>Today</div><div class="t-title">3 events left · next 10:00</div></div>` : `
+    <div class="cd"><div class="ch"><span class="ms">event</span>Today</div>
+      <div class="r"><span class="evb" style="background:var(--grn)"></span><span class="t-bs">10:00</span><span class="t-body f1 el">Standup</span><span class="t-cap">in 19 min</span></div>
+      <div class="r"><span class="evb" style="background:var(--pch)"></span><span class="t-bs">13:30</span><span class="t-body f1 el">Design review</span></div>
+      <span class="t-cap">+1 more today</span></div>`;
+  const notif = `
+    <div class="cd"><div class="ch"><span class="ms">notifications</span>Notifications</div><div class="t-title">4 new</div>
+      ${glance?"":[["Signal",2],["Mail",1],["Discord",1]].map(([a,n])=>`<div class="r"><span class="t-body f1">${a}</span><span class="t-bs" style="color:var(--tx2)">${n}</span></div>`).join("")}</div>`;
+  const batt = `
+    <div class="cd"><div class="ch"><span class="ms">battery_full</span>Battery</div>
+      <div class="r"><span class="ms" style="font-size:20px">battery_5_bar</span><span class="t-body f1">This device</span><span class="t-small">2 h 10 min left</span><span class="t-bs">64 %</span></div></div>`;
+  return media+weather+cal+notif+batt;
+}
+
+/* ---- compact one-line cards (LS1) ---- */
+function cardsCompact(glance=false){
+  return `
+  <div class="cc">${glance?`<span class="ms">music_note</span><span class="s f1">Playing</span>`:
+    `<span class="cv"></span><span class="b el f1"><b style="font-weight:500">Northern Lights</b> <span style="color:var(--tx2)">· Aurora Trio</span></span>`}
+    <div class="ib f"><span class="ms">pause</span></div></div>
+  <div class="cc"><span class="ms" style="color:var(--yel)">cloud</span><span class="s">4°</span>${glance?"":`<span class="c f1">Cloudy · H 6° · L 0°</span>`}</div>
+  <div class="cc">${glance?`<span class="ms">event</span><span class="s">3 left · next 10:00</span>`:
+    `<span class="evb" style="background:var(--grn);height:20px"></span><span class="s">10:00</span><span class="b el f1">Standup</span><span class="c">in 19 min · +2</span>`}</div>
+  <div class="cc"><span class="ms">notifications</span><span class="s">4 new</span>${glance?"":`<span class="c el f1">Signal 2 · Mail 1 · Discord 1</span>`}</div>
+  <div class="cc"><span class="ms">battery_5_bar</span><span class="s">64 %</span><span class="c f1">2 h 10 min left</span></div>`;
+}
+
+function chipRow(){
+  return `<div class="chips" style="width:420px;margin-top:8px">
+    <span class="chip btn"><span class="ms" style="color:var(--tx2)">music_note</span><span class="t-bs el" style="max-width:200px">Northern Lights · Aurora Trio</span><span class="mini"><span class="ms">pause</span></span></span>
+    <span class="chip"><span class="ms" style="color:var(--yel)">cloud</span><span class="t-bs">4°</span><span class="t-cap">Cloudy</span></span>
+    <span class="chip"><span class="evb" style="background:var(--grn);height:16px;width:4px"></span><span class="t-bs">10:00</span><span class="t-body">Standup</span></span>
+    <span class="chip"><span class="ms" style="color:var(--tx2)">notifications</span><span class="t-bs">4 new</span></span>
+    <span class="chip"><span class="ms" style="color:var(--tx2)">battery_5_bar</span><span class="t-bs">64 %</span><span class="t-cap">2 h 10 min</span></span>
+  </div>`;
+}
+
+function variant(id,tag,title,rec,scr,notes,cap){
+  return `<div class="var" id="${id}"><div class="vt"><span class="tag">${tag}</span>${title}${rec?'<span class="rec">recommended</span>':''}</div>
+    <div class="row"><div>${scr}<div class="cap">${cap}</div></div><div class="notes">${notes}</div></div></div>`;
+}
+const W=1536,H=960;
+
+/* ===== Today ===== */
+{
+  const dw=480;
+  const inner = left(W,H) + filletsAt(0,null,25,"var(--cont)",dw).replace("top:-25px","top:0px") ;
+  // today's drawer: full height; fillets flare into the top and bottom edges on its left side
+  const fl = `<span class="fil" style="right:${dw}px;top:0;width:25px;height:25px;background:radial-gradient(circle at 0 100%,transparent 25px,var(--cont) 26px)"></span>
+    <span class="fil" style="right:${dw}px;bottom:0;width:25px;height:25px;background:radial-gradient(circle at 0 0,transparent 25px,var(--cont) 26px)"></span>`;
+  const drawer = `<div class="drw" style="top:0;bottom:0;width:${dw}px;padding:24px;gap:12px">${cardsFull()}</div>`;
+  const ann = `<div class="ann" style="right:2px;top:2px;width:${dw-4}px;height:${H-4}px"></div>
+    <div class="callout" style="left:${Math.round(W*0.086)}px;top:40px">The drawer: 480 of 1536 px = 31 % of the width (19 % at 2560). The cards fill about two thirds of the height.</div>
+    <div class="callout" style="left:${Math.round(W*0.086)}px;bottom:40px">Clock to drawer: about 450 px of wallpaper; the composition reads as two halves fighting, not clock plus extras.</div>`;
+  const s = screen(W,H,left(W,H)+fl+drawer+ann);
+  document.getElementById("today").insertAdjacentHTML("beforeend", `<div class="row"><div>${s}<div class="cap">1536 × 960, real scale · yellow: annotations, not part of the lock</div></div>
+    <div class="notes">
+      <div><b>What you see today:</b> the left group at x = 132 (8.6 %), the drawer 480 px with 24 px margins and cards 432 px wide (wider than <code>lockCardWidth</code> 340: the drawer stretches them), 12 px apart, comfortable density (radius 25, padding 16).</div>
+      <div class="flaw"><b>The problem:</b> the drawer is sized in absolute pixels for 1440p. On the laptop it is a third of the screen and nearly full height, so the lock looks like a dashboard with a clock, and the clock and the drawer compete. At 1366 × 768 the five cards just fit (any sixth entry or a third event scrolls off).</div>
+      <div><b>Same on every variant below:</b> the entries, the data, the message slot under the field (two lines, fixed), the motion (the left group rises, a drawer slides from the edge), PAM and the keys (typing always goes to the field).</div>
+    </div></div>`);
+}
+
+/* ===== Variants ===== */
+const V = document.getElementById("vars");
+
+/* LS1 */
+{
+  const dw=360, n=5, ch=56, gap=8, pad=16;
+  const dh = n*ch+(n-1)*gap+2*pad, top=Math.round((H-dh)/2);
+  const drawer = `<div class="drw" style="top:${top}px;width:${dw}px;height:${dh}px;padding:${pad}px;gap:${gap}px;border-radius:17px 0 0 17px">${cardsCompact()}</div>` + filletsAt(top,top+dh,17);
+  V.insertAdjacentHTML("beforeend", variant("ls1","LS1","The drawer compacted",true, screen(W,H,left(W,H)+drawer), `
+    <div><b>What:</b> the same drawer at the compact density (166, DS2): 360 px wide, 16 px edge, radius 17 with 12 px fillets into the edge, one 56 px line per card (control.sm row plus 12 px padding), type one role down (title 13 → bodyStrong 12, caption 11). The drawer is only as tall as its cards and centred, like the docked panel, so the wallpaper shows above and below.</div>
+    <div><b>Per card:</b> media: a 32 px cover, title · artist elided, play/pause · weather: glyph, temperature, condition with high/low · calendar: the next event and "in 19 min · +2" · notifications: "4 new" and the per-app counts on one line · battery: percentage and time left.</div>
+    <div class="priv"><b>Glance / sharing:</b> media "Playing" + play/pause (no cover, no title); calendar "3 left · next 10:00" (no names); notifications "4 new" only; weather and battery unchanged. Shown at 1366 × 768 below.</div>
+    <div class="plus"><b>Good:</b> still LK3 (your pick), every entry and the main control kept, 23 % of the width; the left group does not move. No new keys, no hidden state. The density tokens are 166's, so the lock and the rest of the shell agree.</div>
+    <div class="flaw"><b>Flaws:</b> no previous/next (only play/pause); the second event and the "+1 more" drop to "+2"; three apps' counts can elide on a 300 px line ("Signal 2 · Mail 1 · Di…"). A sixth entry adds 64 px, so it still grows with the list.</div>
+    <div class="cfg"><b>Config:</b> <code>[lock] layout = "split"</code> with the drawer taking the monitor's density; or explicitly <code>drawer = "compact"</code>.</div>`,
+    "LS1 · 1536 × 960, real scale · drawer 360 × 344, centred"));
+}
+
+/* LS2 */
+{
+  V.insertAdjacentHTML("beforeend", variant("ls2","LS2","No drawer: chips under the field",false, screen(W,H,left(W,H,chipRow())), `
+    <div><b>What:</b> the existing <code>widgets = "chips"</code> taken further: every entry a 32 px pill (control.sm, surface high) in a wrapping row under the field, max 420 px wide, left-aligned with the clock. The right two thirds are wallpaper.</div>
+    <div class="priv"><b>Glance / sharing:</b> the media chip becomes "Playing" + play/pause, the calendar chip "10:00 · 3 left" (no title), notifications "4 new" (always just the count in a chip; per-app counts don't fit).</div>
+    <div class="plus"><b>Good:</b> the quietest split: one column, everything near the field where the eyes already are; works down to any size; reuses the chip pieces (LockWeatherChip) and the bar's pill look.</div>
+    <div class="flaw"><b>Flaws:</b> the least information (no per-app counts, one event, no high/low); the chip row's length depends on the data, so it wraps differently day to day and shifts the group's vertical centre; chips on the wallpaper need the dim to stay legible. Media title elides at 200 px.</div>
+    <div class="cfg"><b>Config:</b> <code>[lock] layout = "split"</code>, <code>widgets = "chips"</code>, <code>chips = "below"</code> (new: chips under the field instead of in the drawer).</div>`,
+    "LS2 · 1536 × 960, real scale"));
+}
+
+/* LS3 */
+{
+  const items=[["music_note","",false,"play"],["cloud","4°",false],["event","10:00",true],["notifications","",false,"4"],["battery_5_bar","64",false]];
+  const rh = items.length*56+(items.length-1)*4+16, top=Math.round((H-rh)/2);
+  const rail = `<div class="rail" style="top:${top}px">${items.map(([g,t,on,bd])=>`<div class="ri${on?" on":""}"><span class="ms"${g==="cloud"?' style="color:var(--yel)"':''}>${g}</span>${t?`<span class="t-cap" style="color:inherit">${t}</span>`:""}${bd==="4"?`<span class="bd">4</span>`:""}${bd==="play"?`<span class="t-cap" style="color:inherit">▶</span>`:""}</div>`).join("")}</div>` + filletsAt(top,top+rh,17);
+  const popTop = top+2*60+8-40;
+  const pop = `<div class="pop" style="right:76px;top:${popTop}px;width:340px">
+    <div class="cd" style="background:var(--hi)"><div class="ch"><span class="ms">event</span>Today</div>
+      <div class="r"><span class="evb" style="background:var(--grn)"></span><span class="t-bs">10:00</span><span class="t-body f1 el">Standup</span><span class="t-cap">in 19 min</span></div>
+      <div class="r"><span class="evb" style="background:var(--pch)"></span><span class="t-bs">13:30</span><span class="t-body f1 el">Design review</span></div>
+      <span class="t-cap">+1 more today</span></div></div>`;
+  const hint = `<div class="hint" style="position:absolute;right:76px;top:${top+rh+16}px"><span class="kbd">Ctrl</span>+<span class="kbd">↑</span><span class="kbd">↓</span> or click a glyph · <span class="kbd">Esc</span> closes</div>`;
+  V.insertAdjacentHTML("beforeend", variant("ls3","LS3","A rail of glyphs; one card opens beside it",false, screen(W,H,left(W,H)+rail+pop+hint), `
+    <div><b>What:</b> the drawer folds to a 64 px rail (radius 17, fillets) with one 48 × 56 cell per entry: the glyph and a one-word value (4°, 10:00, 64), a badge for new notifications, ▶ while media plays. Clicking a cell, or Ctrl + ↑/↓, opens that entry's full card (today's card, 340 px) beside the rail; Esc or the same cell closes it. Shown: the calendar open.</div>
+    <div class="priv"><b>Glance / sharing:</b> the rail shows the same values in both (no names fit anyway); an opened card follows its privacy level as today. During sharing an open card closes and the rail stays.</div>
+    <div class="plus"><b>Good:</b> 4 % of the width; everything still reachable in full (prev/next, both events, per-app counts) on demand.</div>
+    <div class="flaw"><b>Flaws:</b> the information is behind a click on a screen you mostly glance at; new keys on the lock (Ctrl+arrows must never reach the field, and arrow keys are part of some passwords if bound plainly); the open card is a new state for motion, focus and the gallery. Glyphs alone ask you to learn them.</div>
+    <div class="cfg"><b>Config:</b> <code>[lock] drawer = "rail"</code>.</div>`,
+    "LS3 · 1536 × 960, real scale · the calendar card open"));
+}
+
+/* LS4 */
+{
+  const g = `<div class="gline" style="margin-top:16px">
+    <span><span class="ms">music_note</span><span class="t">Northern Lights</span> · Aurora Trio</span><span class="sep"></span>
+    <span><span class="ms" style="color:var(--yel)">cloud</span><span class="t">4°</span></span><span class="sep"></span>
+    <span><span class="ms">event</span><span class="t">10:00</span> Standup</span><span class="sep"></span>
+    <span><span class="ms">notifications</span><span class="t">4 new</span></span><span class="sep"></span>
+    <span><span class="ms">battery_5_bar</span><span class="t">64 %</span> · 2 h 10 min</span></div>`;
+  const grp = `<div class="lg" style="left:50%;top:50%;transform:translate(-50%,-50%);align-items:center">
+    <div class="clk">${D.time}</div><div class="dat">${D.date}</div><div style="height:8px"></div>${field()}${g}</div>`;
+  V.insertAdjacentHTML("beforeend", variant("ls4","LS4","Centred, one glance line",false, screen(W,H,grp), `
+    <div><b>What:</b> clock, date and field centred, then one line of glances in body 13 onSurfaceVariant (values in bodyStrong onSurface) with 16 px icons and hairline separators. Nothing at the edges, no surfaces: text on the dimmed wallpaper, as the big clock (163, BC2).</div>
+    <div class="priv"><b>Glance / sharing:</b> "Playing" instead of the track, "10:00 · 3 left" instead of "Standup", "4 new" (no per-app counts in either). The line never wraps: items drop from the end when it would pass 60 % of the width.</div>
+    <div class="plus"><b>Good:</b> the calmest lock; symmetric, so it suits any width; matches the big clock widget and the off-input monitors (centred clock there too). Smallest code (a Row of LockEntry glances).</div>
+    <div class="flaw"><b>Flaws:</b> no controls at all (no play/pause); not the split you picked, so the laptop lock looks different from the desk one (on purpose or not); the line is read-only text and needs contrast from the dim. 126 removed the centred <code>column</code> layout: this would bring a centred layout back.</div>
+    <div class="cfg"><b>Config:</b> <code>[lock] layout = "centre"</code>, glances from the same entries.</div>`,
+    "LS4 · 1536 × 960, real scale"));
+}
+
+/* LS5 */
+{
+  const hint = `<div class="hint" style="margin-top:4px"><span class="ms">keyboard</span><span class="kbd">Ctrl</span>+<span class="kbd">←</span> cards · 4 new</div>`;
+  const hidden = screen(W,H,left(W,H,hint)+`<div class="handle" style="top:${H/2-48}px"><i></i></div>`);
+  const dw=480;
+  const shown = screen(W,H,left(W,H)+`<div class="drw" style="top:0;bottom:0;width:${dw}px;padding:24px;gap:12px;box-shadow:-20px 0 60px rgba(0,0,0,.35)">${cardsFull()}</div>`);
+  V.insertAdjacentHTML("beforeend", `<div class="var" id="ls5"><div class="vt"><span class="tag">LS5</span>The drawer only on demand</div>
+    <div class="row"><div>${hidden}<div class="cap">LS5 · 1536 × 960, real scale · the drawer hidden (the lock's first state)</div></div>
+    <div class="notes">
+      <div style="display:flex;flex-direction:column;gap:6px"><div class="mini50" style="width:768px;height:480px">${shown}</div><div class="cap" style="margin:0">shown (Ctrl + ←, a click on the handle or a swipe from the edge), 50 %: today's drawer over the wallpaper; Ctrl + → or 20 s without input hides it</div></div>
+      <div><b>What:</b> the split without its drawer; a 20 × 96 handle on the right edge and one hint line under the field ("Ctrl + ← cards · 4 new": the only number shown while hidden). The drawer is today's, unchanged, sliding in with the existing motion.</div>
+      <div class="priv"><b>Glance / sharing:</b> hidden is private by default (nothing but the count); shown follows each card's level as today. During sharing the drawer cannot be opened (or opens in glance).</div>
+      <div class="plus"><b>Good:</b> the cleanest first look, nothing redesigned (the drawer is the 1440p one), cheap to build (the drawer already slides).</div>
+      <div class="flaw"><b>Flaws:</b> shown, it is exactly today's problem; the glance value of a lock (see the time, the next event, the battery at a look) is gone until you press a key; a key and a timeout are new lock state, and the hint is one more line to read.</div>
+      <div class="cfg"><b>Config:</b> <code>[lock] drawer = "hidden"</code> (<code>"shown"</code> today).</div>
+    </div></div></div>`);
+}
+
+/* ===== 1366 x 768 ===== */
+{
+  const w=1366,h=768, dw=360,n=5,ch=56,gap=8,pad=16;
+  const dh=n*ch+(n-1)*gap+2*pad, top=Math.round((h-dh)/2);
+  const mk = g => screen(w,h,left(w,h)+`<div class="drw" style="top:${top}px;width:${dw}px;height:${dh}px;padding:${pad}px;gap:${gap}px;border-radius:17px 0 0 17px">${cardsCompact(g)}</div>`+filletsAt(top,top+dh,17));
+  document.getElementById("small").insertAdjacentHTML("beforeend", `
+    <div class="row"><div>${mk(false)}<div class="cap">LS1 · 1366 × 768, real scale · full (your config)</div></div>
+      <div class="notes">
+        <div><b>Fit:</b> the left group (clock 176, date, field, message slot) is about 300 px tall in 768; the drawer 344 px, 26 % of the width. Clock to drawer: about 440 px of wallpaper, so the two still read as one lock.</div>
+        <div><b>Not shrunk on purpose:</b> the clock stays at <code>clockLarge</code> 176 and the date at 15: the lock's identity is the big clock, and it fits. Only the drawer takes the compact density.</div>
+        <div class="flaw"><b>Limit:</b> with more than seven entries the drawer would pass 600 px and come close to the edges at 768; it then scrolls (the shell's scroll rule) rather than shrinking further.</div>
+      </div></div>
+    <div class="row"><div>${mk(true)}<div class="cap">LS1 · 1366 × 768 · glance (every entry at glance, as during sharing)</div></div>
+      <div class="notes">
+        <div class="priv"><b>Glance:</b> no cover, track or artist ("Playing" + play/pause); no event title ("3 left · next 10:00"); notifications as one number; weather drops its condition line; battery stays (nothing private). The rows keep their 56 px height, so the drawer does not change size when sharing starts.</div>
+      </div></div>`);
+}
+
+/* ===== tokens + config ===== */
+document.getElementById("cfg").insertAdjacentHTML("beforeend", `<div class="row">
+<table class="tok">
+  <tr><th>Lock token</th><th>today (comfortable)</th><th>LS1 (compact)</th></tr>
+  <tr><td>drawer width · height</td><td>lockDashWidth 480 · full height</td><td>360 · its cards, centred</td></tr>
+  <tr><td>drawer margin · card gap</td><td>space.xl 24 · space.md 12</td><td>space.lg 16 · space.sm 8</td></tr>
+  <tr><td>card radius · padding</td><td>radiusLarge 25 · 16</td><td>17 · 12</td></tr>
+  <tr><td>card</td><td>header line + content (90 to 170 px)</td><td>one row, control.sm 32 + padding = 56 px</td></tr>
+  <tr><td>type in cards</td><td>title 15 · body 13 · label 12</td><td>bodyStrong 12 · body 12 · caption 11</td></tr>
+  <tr><td>clock · date · field</td><td>176 · 15 · 380</td><td>unchanged</td></tr>
+  <tr><td>icons</td><td>16 / 20</td><td>20 (unchanged, tap targets)</td></tr>
+</table>
+<pre class="cfg"><i># [lock] on small screens (168); sketch</i>
+[lock]
+layout = "split"
+drawer = "auto"     <i># "full" | "compact" (LS1) | "rail" (LS3) | "hidden" (LS5) | "auto"</i>
+                    <i># auto: compact where [look] compact_below says the monitor is small</i>
+<i># LS2 is widgets = "chips" with chips under the field; LS4 is layout = "centre".</i>
+
+[look]
+compact_below = [1600, 1000]   <i># one threshold for the shell and the lock (166)</i></pre>
+</div>
+<div class="notes" style="width:1900px">
+  <div><b>My own calls (overrule freely):</b> <code>auto</code> follows <code>[look] compact_below</code> rather than its own threshold (one notion of "small" per monitor; a lock-only threshold is a later key if ever needed); the clock and field keep their size in LS1 (they fit at 768); LS1's media keeps play/pause and drops previous/next; notifications are drawn at full only to show the worst case.</div>
+</div>`);
+</script>
+</body>
+</html>

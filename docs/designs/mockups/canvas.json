@@ -921,6 +921,14 @@
       "h": 8200,
       "page": "laptop",
       "title": "Dock retract (167): DH1 hidden, DH2 rail with glances (recommended), DH3 drawer; triggers DT; when DW (main recommended)"
+    },
+    "LockSmall.dc.html": {
+      "x": 14000,
+      "y": 0,
+      "w": 2680,
+      "h": 9000,
+      "page": "laptop",
+      "title": "Lock on small screens (168): today, LS1 compact drawer (recommended), LS2 chips, LS3 rail, LS4 centred, LS5 on demand"
     }
   },
   "createdOnFiles": {
@@ -1116,7 +1124,8 @@
     "LaptopNetwork.dc.html",
     "LaptopScreens.dc.html",
     "LaptopTouch.dc.html",
-    "DockRetract.dc.html"
+    "DockRetract.dc.html",
+    "LockSmall.dc.html"
   ],
   "pages": [
     {

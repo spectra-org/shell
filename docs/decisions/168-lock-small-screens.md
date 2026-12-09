@@ -1,0 +1,12 @@
+# 168 Lock screen on small screens
+Status: proposed (looks to pick: `docs/designs/mockups/LockSmall.dc.html`) · Source: you (2026-12-09: "the lock screen is a little much on small screen (the right bar) different design ideas or compacting or whatever?") + inferred (the variants)
+
+**Decision:** on a small screen (a laptop at 1536 × 960, or 1366 × 768) the split lock's right drawer of cards (093, LK3) takes too much: a look for small screens, picked by `[lock] layout` or automatically by screen size (the `compact_below` of 166).
+
+**Variants (mockup LockSmall):** LS1 the drawer compacted (the 166 density: narrower, smaller type, cards collapse to one line each); LS2 no drawer: chips in a row under the password (the existing `widgets = "chips"`, placed small); LS3 the drawer folds to a slim rail of icons with counts, one card opens on a click or a key; LS4 centred: clock, date, field, and one line of glances under it, nothing at the edge; LS5 the drawer only on demand (hidden; a key or a swipe shows it over the wallpaper). `layout = "auto"`: the split on big screens, the pick on small ones.
+
+**Why:** the split lock was designed at 2560 × 1440; at laptop sizes the drawer is about a third of the screen.
+
+**Flaws:** chips and rails show less (media controls, the next event's details); privacy levels (glance/full) must hold in every variant; a second layout to keep working (126: it needs its gallery page).
+
+**Open:** your picks; whether `auto` follows `[look] compact_below` or its own threshold.
