@@ -3,6 +3,7 @@ extern crate self as spectra_core;
 pub mod bus;
 pub mod choices;
 pub mod feature;
+pub mod launch;
 /// Atomic small-file writes, shared with the app services.
 pub use spectra_servicekit::fsutil;
 mod game;
