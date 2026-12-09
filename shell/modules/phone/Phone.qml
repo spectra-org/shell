@@ -27,7 +27,7 @@ Singleton {
     // The launcher's phone row asks the bar on `monitor` to open the popout.
     signal popoutRequested(string monitor)
 
-    // ping | ring | share | run | accept | reject | messages, to `device`
+    // ping | ring | share | run | pair | accept | reject | messages, to `device`
     // (an id; "" the main one), `arg` the file or link to send or the
     // command's key.
     function act(op: string, device: string, arg: string): void {

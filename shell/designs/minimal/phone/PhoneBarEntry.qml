@@ -10,8 +10,10 @@ import "../blocks"
 // away; peach when low), a yellow dot while a device asks to pair, else a
 // primary one for unread messages. Hover
 // opens the phone popout, a click or right-click pins it; the launcher's
-// phone row pins it too. Empty (no layout space) while the phone app is
-// off or no phone is paired.
+// phone row pins it too. A device asking to pair is the one shown while it
+// asks; with nothing paired but devices in reach, the outlined glyph (the
+// popout offers Pair). Empty (no layout space) while the phone app is off
+// or nothing is paired, asking or in reach.
 //   info:    PhoneInfo (default: live)
 //   popouts: the bar's BarPopoutState (null: no popout, e.g. the gallery)
 Item {
@@ -20,8 +22,9 @@ Item {
     property var info: Phone.info
     property var popouts: null
 
-    readonly property var device: P.main(info)
-    readonly property bool empty: info?.enable !== true || (device === null && !P.anyAsking(info))
+    readonly property var device: P.shown(info)
+    readonly property bool unpaired: device === null && P.strangers(info).length > 0
+    readonly property bool empty: info?.enable !== true || (device === null && !unpaired)
     readonly property string dot: PhoneLook.dot(info)
 
     implicitHeight: Look.barPillWidth
@@ -70,10 +73,10 @@ Item {
 
         Icon {
             anchors.centerIn: parent
-            name: PhoneLook.glyph(root.device)
+            name: root.unpaired ? "smartphone" : PhoneLook.glyph(root.device)
             size: Look.barIconSize
-            filled: true
-            color: PhoneLook.tone(root.device)
+            filled: !root.unpaired
+            color: root.unpaired ? Theme.onSurfaceVariant : PhoneLook.tone(root.device)
         }
 
         Rectangle {

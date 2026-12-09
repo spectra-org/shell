@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../core"
+import "../../../modules/phone/phone.js" as P
 import ".."
 import "../blocks"
 
@@ -38,7 +39,7 @@ Rectangle {
             color: Theme.onPrimaryContainer
             wrapMode: Text.Wrap
             textFormat: Text.StyledText
-            text: root.device?.key ? "Check that the phone shows the same key: <b>" + root.device.key.replace(/(.{4})(?=.)/, "$1 ") + "</b>" : "Accept only if you asked on the phone; it shows the same request."
+            text: root.device?.key ? "Check that the phone shows the same key: <b>" + P.key(root.device) + "</b>" : "Accept only if you asked on the phone; it shows the same request."
         }
         RowLayout {
             spacing: Look.space.sm

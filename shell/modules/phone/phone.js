@@ -18,6 +18,31 @@ function main(info) {
     return paired.find(d => d.reachable) ?? paired[0] ?? null;
 }
 
+// The device the bar entry and the popout show: one asking to pair wins
+// while it asks (a new phone is not paired yet, so `main` never finds it),
+// else `main`.
+function shown(info) {
+    return (info?.devices ?? []).find(d => asking(d)) ?? main(info);
+}
+
+// Devices in reach that could be paired, listed while nothing is paired.
+function strangers(info) {
+    const ds = info?.devices ?? [];
+    if (ds.some(d => d.paired))
+        return [];
+    return ds.filter(d => !d.paired && d.reachable);
+}
+
+// We asked the device to pair; it answers on its screen.
+function requested(d) {
+    return d?.pairing === "requested";
+}
+
+// "4F2A 91C7" (the key both sides show).
+function key(d) {
+    return String(d?.key ?? "").replace(/(.{4})(?=.)/g, "$1 ");
+}
+
 // The charge while in reach (null: unknown or away).
 function charge(d) {
     return d && d.reachable && d.battery ? d.battery.charge : null;
@@ -75,6 +100,8 @@ function status(d, now) {
         return "";
     if (asking(d))
         return "Wants to pair";
+    if (requested(d))
+        return "Requested… accept on the phone";
     if (!d.paired)
         return d.reachable ? "Not paired" : "Not paired · away";
     if (!d.reachable) {
