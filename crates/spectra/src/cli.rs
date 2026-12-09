@@ -14,6 +14,7 @@ mod brightness;
 mod capture;
 mod config;
 mod daemon;
+mod fingerprint;
 mod game;
 mod monitors;
 mod notifications;
@@ -110,6 +111,12 @@ enum Cmd {
         #[command(subcommand)]
         cmd: brightness::BrightnessCmd,
     },
+    /// The fingerprint window (171): without a subcommand it opens; enroll
+    /// opens at a finger's scan; list prints the fingers.
+    Fingerprint {
+        #[command(subcommand)]
+        cmd: Option<fingerprint::FingerprintCmd>,
+    },
     /// Game detection (057). Without a subcommand: the interactive window list.
     Game {
         #[command(subcommand)]
@@ -200,6 +207,7 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         Cmd::Monitors { cmd } => monitors::run(&path, cmd).await,
         Cmd::Airplane { state } => radios::airplane(&path, state).await,
         Cmd::Game { cmd } => game::run(&path, cmd).await,
+        Cmd::Fingerprint { cmd } => fingerprint::run(&path, cmd).await,
         Cmd::Music { args } => apps::exec(apps::music(), args),
         Cmd::Home { args } => apps::exec(apps::home(), args),
         Cmd::Calendar { args } => apps::exec(apps::calendar(), args),

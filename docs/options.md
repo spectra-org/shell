@@ -13337,6 +13337,50 @@ null or boolean
 
 
 
+## programs\.spectra\.shell\.settings\.fingerprint
+
+
+
+` [fingerprint] `: the window to add and remove fingers (fprintd)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.fingerprint\.enable
+
+
+
+The fingerprint window, its launcher row (“Fingerprints”), the
+global ` spectra:fingerprints ` and ` spectra fingerprint `\. fprintd is
+asked only when the window opens\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.gaming
 
 
@@ -13444,8 +13488,6 @@ null or integer between 5 and 300 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.gaming\.dock
 
-
-
 A dock on the stats panel’s edge: slide out for it, or stay beside it\.
 
 
@@ -13485,6 +13527,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.gaming\.launchers
+
+
 
 Process names: a window whose process or a parent is one is a game\.
 
@@ -15577,8 +15621,6 @@ null or integer between 50 and 2000 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.launcher\.super_tap\.when
 
-
-
 When a tap toggles the launcher\.
 
  - ` off `
@@ -15622,6 +15664,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.lid
+
+
 
 ` [lid] `: what closing the laptop lid does\.
 
@@ -17764,8 +17808,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.music\.autoplay\.enable
 
-
-
 Autoplay’s starting value; the queue toggle overrides it until this
 changes in the config\.
 
@@ -17806,6 +17848,8 @@ null or integer between 0 and 1000 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.music\.autoplay\.source
+
+
 
 Where suggestions come from: the server’s Subsonic endpoints
 (` getSimilarSongs2 `, ` getSimilarSongs `, ` getTopSongs `; an AudioMuse
@@ -19887,8 +19931,6 @@ null or (list of (one of “notifications”, “music”, “calendar”, “wa
 
 ## programs\.spectra\.shell\.settings\.privacy\.share\.window_shares
 
-
-
 A window-only share hides the same (` same `), or only
 ` hide_for_window ` (` relaxed `)\.
 
@@ -19932,6 +19974,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.radios\.enable
+
+
 
 Airplane mode over rfkill and Bluetooth pairing through Spectra’s
 agent\. Wi-Fi and Bluetooth themselves are the bar’s (` wifi `,
@@ -22164,8 +22208,6 @@ TOML value
 
 ## programs\.spectra\.theming\.files
 
-
-
 Each built-in target’s file and the line that reads it, for app
 configs Home Manager doesn’t write (wrapped kitty or tmux, your own
 hyprland\.lua)\. ` path ` is ` $XDG_STATE_HOME/spectra/theming/<file> `,
@@ -22225,6 +22267,8 @@ null
 
 
 ## programs\.spectra\.theming\.files\.\<name>\.path
+
+
 
 The target’s file (it exists only while the target is live; ` vesktop `, ` obsidian `, ` prism `: the source the service copies into Vencord’s themes folder, your vaults and Prism’s themes folder)\.
 
@@ -24652,8 +24696,6 @@ null or boolean
 
 ## programs\.spectra\.vault\.settings\.lock\.on_suspend
 
-
-
 Lock before suspend and hibernate (logind)\.
 
 
@@ -24693,6 +24735,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.modes\.sharing
+
+
 
 What the vault shows while the screen is shared\.
 

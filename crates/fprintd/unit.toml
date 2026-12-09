@@ -1,0 +1,10 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "library"
+tier = "stable"
+what = "The daemon's fprintd adapter (net.reactivated.Fprint, system bus): the D-Bus proxies, finger names and error names the lock and the fingerprint window share."
+decisions = [171]
+options = []
+config = ""
+live = [
+  "nix develop -c cargo test -p spectra-fprintd (names and errors; the calls are tested against a fake fprintd in crates/fingerprint)",
+]

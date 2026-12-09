@@ -15,6 +15,7 @@ const ALL: Features = Features {
     notifications: true,
     screenshot: true,
     record: true,
+    fingerprint: true,
 };
 
 #[test]
@@ -25,10 +26,17 @@ fn rows_follow_features() {
         PowerAvail::default(),
     );
     assert!(!none.contains(&"dnd".to_string()));
+    assert!(!none.contains(&"fingerprints".to_string()));
     assert!(none.contains(&"mode.gaming".to_string()));
     assert!(none.contains(&"wallpapers".to_string()));
     let all = ids(&Config::default(), ALL, PowerAvail::default());
-    for id in ["dnd", "history", "screenshot", "record.region"] {
+    for id in [
+        "dnd",
+        "history",
+        "screenshot",
+        "record.region",
+        "fingerprints",
+    ] {
         assert!(all.contains(&id.to_string()), "{id}");
     }
 }

@@ -38,6 +38,7 @@ const SHARED_CRATES: &[&str] = &[
     "qsapp",
     "theme-file",
     "lint",
+    "fprintd",
 ];
 
 #[test]

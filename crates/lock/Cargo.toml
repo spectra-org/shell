@@ -7,6 +7,7 @@ license.workspace = true
 [dependencies]
 anyhow = "1.0.104"
 spectra-core = { path = "../core" }
+spectra-fprintd = { path = "../fprintd" }
 serde = { version = "1.0.229", features = ["derive"] }
 schemars = "1.2.3"
 zbus = { version = "6.1.0", default-features = false, features = [

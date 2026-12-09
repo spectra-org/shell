@@ -24,6 +24,8 @@ pub struct Config {
     pub wallpaper: spectra_wallpaper::Config,
     /// `[lock]`: the lockscreen.
     pub lock: spectra_lock::Config,
+    /// `[fingerprint]`: the window to add and remove fingers (fprintd).
+    pub fingerprint: spectra_fingerprint::Config,
     /// `[idle]`: what happens when the session is idle.
     pub idle: spectra_idle::Config,
     /// `[power]`: the laptop battery and the power profile.

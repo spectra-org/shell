@@ -8,6 +8,8 @@ members = [
   "crates/capture",
   "crates/clock",
   "crates/core",
+  "crates/fingerprint",
+  "crates/fprintd",
   "crates/gaming",
   "crates/home-client",
   "crates/hyprland",

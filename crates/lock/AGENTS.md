@@ -2,7 +2,7 @@
 Read the root AGENTS.md first; this file adds the rules for lock. Tier: stable.
 
 ## Rules
-- A feature module: depends on `spectra-core` only among Spectra crates, plus `zbus` (logind, UPower), anyhow, serde, schemars.
+- A feature module: depends on `spectra-core` and `spectra-fprintd` (the fprintd proxies, shared with the fingerprint window) among Spectra crates, plus `zbus` (logind, UPower), anyhow, serde, schemars.
 - Never lock the session and never send `lock` to a daemon a real shell uses (the user's default socket). Checks use a temp `SPECTRA_SOCKET`, `SPECTRA_CONFIG`, `XDG_STATE_HOME`.
 - Never talk to the real fprintd or run pam_fprintd in a check: the system bus is shared even in tools/sandbox (its config sets `[lock] fingerprint = "off"`). The finger's logic is checked against stand-in PAM stacks (`tools/lock-fingerprint-test`), the daemon side with fakes (`fingerprint/tests.rs`). `SPECTRA_LOCK_PREVIEW=pam` runs the finger too when the daemon says a reader is there.
 - Shell load checks set `SPECTRA_LOCK_PREVIEW=1` (overlay windows, no PAM, any Enter/Esc closes); `=pam` runs real PAM in the preview (Esc closes). Never the real session lock in checks.

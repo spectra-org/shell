@@ -97,6 +97,8 @@ In `sharing`, `monitors` is sorted and `indicator: null` means every monitor. Si
 {"type":"lock_failed"}
 {"type":"keyring_wake"}
 {"type":"keyring_check"}
+{"type":"fingerprint","op":"refresh"}
+{"type":"fingerprint","op":"enroll","finger":"right-index-finger"}
 {"type":"idle","stage":"lock","idle":true}
 {"type":"power_profile","profile":"power-saver"}
 {"type":"brightness","monitor":"DP-1","value":55}
@@ -155,6 +157,10 @@ Since 130 (additive) `{"type":"privacy_override","op":"status"|"show"|"hide"|"re
 `keyring_wake` (client) is sent by the lock screen right before it runs PAM: the daemon pings the Secret Service (`org.freedesktop.DBus.Peer.Ping` on `org.freedesktop.secrets`, so D-Bus activates a keyring daemon that crashed or has not started yet) and replies `keyring_ready` once it answered, after at most 3 s, or at once without a Secret Service. pam_gnome_keyring unlocks only a running daemon (111). No password passes the daemon.
 
 `keyring_check` (client, 171) asks whether the login keyring is locked; the daemon reads the default collection's `Locked` on the session bus (never unlocks it, never activates a Secret Service) and replies `keyring_state` with `locked`: `true`, `false` or `null` (no Secret Service running, no default collection, or no answer within 3 s). The lock asks when it locks with a finger on and after a fingerprint unlock: a finger gives pam_gnome_keyring no secret.
+
+`fingerprint` (client, 171) drives the fingerprint window. `op`: `open` (the CLI and the launcher row: the daemon bumps `state.fingerprint.open`, with `finger` also `open_finger`, and the shell opens the window), `refresh` (asks fprintd for the default reader and this user's fingers; bumps `rev`), `enroll` (claims the reader, reads `num-enroll-stages`, `EnrollStart(finger)`), `stop` (EnrollStop, Release; keeps `error`), `delete` (claim, `DeleteEnrolledFinger(finger)`, release, list), `delete_all` (`DeleteEnrolledFingers2`) or `close` (stop and forget `error`). `finger` is one of fprintd's ten names (`left-thumb` … `right-little-finger`); anything else is ignored, and so are `enroll` and `delete` while the session is locked. fprintd is asked only on these messages, never at start.
+
+`state.fingerprint` (171) is `{enable, open, open_finger, rev, reader, device, scan_type, fingers, enroll, error, working}`: `reader` `unknown` (not asked yet), `no-fprintd`, `none` (no reader) or `ready`; `scan_type` `press` or `swipe`; `fingers` `[{finger, added}]` (`added`: unix seconds when Spectra enrolled it, else null); `enroll` null or `{finger, stage, stages, hint, hints, done}` (`hint`: the last `EnrollStatus` without `enroll-`, `hints` counts them); `error` null, `busy` (AlreadyInUse), `permission` (polkit said no), `duplicate`, `data-full`, `disconnected` or `failed`; `working`: a call is under way (a polkit prompt may be up). The claim is released after every enroll and delete, on `stop`/`close`, when the session locks and before the daemon stops (`FlushHold` while claimed).
 
 `compat` (053) is `{caelestia_shortcuts: bool}` (`[compat] caelestia_shortcuts`, default false): the shell answers Caelestia's `caelestia:*` globals too. Published at daemon start and after each config reload (059).
 
@@ -223,6 +229,7 @@ In [[vault: docs/protocol.md](https://github.com/spectra-org/vault/blob/master/d
 - v1 — additive: lock_failed (038)
 - v1 — additive: keyring_wake, keyring_ready (111)
 - v1 — additive: state.lock_fingerprint, keyring_check, keyring_state (171)
+- v1 — additive: state.fingerprint, fingerprint (171)
 - v1 — additive: state.osd, state.brightness, brightness (041)
 - v1 — additive: state.media (042)
 - v1 — additive: state.weather, weather (043)

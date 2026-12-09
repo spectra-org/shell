@@ -1553,6 +1553,8 @@ dependencies = [
  "spectra-clock",
  "spectra-core",
  "spectra-files-core",
+ "spectra-fingerprint",
+ "spectra-fprintd",
  "spectra-gaming",
  "spectra-home-client",
  "spectra-home-core",
@@ -1721,6 +1723,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectra-fingerprint"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "spectra-fprintd",
+ "tempfile",
+ "toml",
+ "zbus",
+]
+
+[[package]]
+name = "spectra-fprintd"
+version = "0.10.0"
+dependencies = [
+ "zbus",
+]
+
+[[package]]
 name = "spectra-gaming"
 version = "0.10.0"
 dependencies = [
@@ -1808,6 +1832,7 @@ dependencies = [
  "schemars",
  "serde",
  "spectra-core",
+ "spectra-fprintd",
  "tempfile",
  "toml",
  "zbus",

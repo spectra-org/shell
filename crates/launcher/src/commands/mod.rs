@@ -18,6 +18,7 @@ pub struct Features {
     pub notifications: bool,
     pub screenshot: bool,
     pub record: bool,
+    pub fingerprint: bool,
 }
 
 /// What the daemon runs for `id`; None: not a `run` row (the shell's, or

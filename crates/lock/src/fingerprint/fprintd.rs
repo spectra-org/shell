@@ -1,32 +1,14 @@
-//! fprintd adapter (`net.reactivated.Fprint`, system bus): the default
-//! reader and this user's enrolled fingers, read-only. Both calls need
-//! only the `verify` polkit action, which an active local session has
-//! without a prompt. Needs the real system bus, so it has no unit test;
-//! the error mapping is tested.
+//! fprintd adapter (`net.reactivated.Fprint`, system bus; the proxies are
+//! spectra-fprintd's): the default reader and this user's enrolled fingers,
+//! read-only. Both calls need only the `verify` polkit action, which an
+//! active local session has without a prompt. Needs the real system bus,
+//! so it has no unit test; the error mapping is tested.
 
 use spectra_core::rt::stream::StreamExt;
 use spectra_core::rt::sync::mpsc;
-use zbus::OwnedObjectPath;
+use spectra_fprintd::{DEVICE, DEVICES, DeviceProxy, Failure, ManagerProxy};
 
 use super::{Probe, Reading};
-
-#[zbus::proxy(
-    interface = "net.reactivated.Fprint.Manager",
-    default_service = "net.reactivated.Fprint",
-    default_path = "/net/reactivated/Fprint/Manager"
-)]
-trait Manager {
-    fn get_default_device(&self) -> zbus::Result<OwnedObjectPath>;
-}
-
-#[zbus::proxy(
-    interface = "net.reactivated.Fprint.Device",
-    default_service = "net.reactivated.Fprint"
-)]
-trait Device {
-    /// `""`: the caller's own user.
-    fn list_enrolled_fingers(&self, username: &str) -> zbus::Result<Vec<String>>;
-}
 
 /// Asks fprintd on the system bus.
 pub async fn probe() -> Probe {
@@ -60,31 +42,21 @@ async fn ask() -> zbus::Result<Probe> {
 }
 
 fn classify(e: &zbus::Error) -> Probe {
-    match e {
-        zbus::Error::MethodError(name, _, _) => classify_name(name.as_str()),
-        zbus::Error::FDO(f) => match **f {
-            zbus::fdo::Error::ServiceUnknown(_) | zbus::fdo::Error::NameHasNoOwner(_) => {
-                Probe::NoReader
-            }
-            _ => Probe::Failed,
-        },
-        _ => Probe::Failed,
-    }
+    probe_of(spectra_fprintd::failure(e))
 }
 
 /// A D-Bus error name as fprintd (or the bus) sends it.
 pub fn classify_name(name: &str) -> Probe {
-    match name {
-        "org.freedesktop.DBus.Error.ServiceUnknown"
-        | "org.freedesktop.DBus.Error.NameHasNoOwner"
-        | "net.reactivated.Fprint.Error.NoSuchDevice" => Probe::NoReader,
-        "net.reactivated.Fprint.Error.NoEnrolledPrints" => Probe::NoFinger,
-        _ => Probe::Failed,
-    }
+    probe_of(spectra_fprintd::failure_name(name))
 }
 
-const DEVICES: &str = "/net/reactivated/Fprint/Device";
-const DEVICE: &str = "net.reactivated.Fprint.Device";
+fn probe_of(f: Failure) -> Probe {
+    match f {
+        Failure::NoService | Failure::NoReader => Probe::NoReader,
+        Failure::NoFingers => Probe::NoFinger,
+        Failure::Busy | Failure::Denied | Failure::Other => Probe::Failed,
+    }
+}
 
 /// Follows every reader's `finger-present` and `VerifyStatus` on the
 /// system bus. `None` without a system bus.

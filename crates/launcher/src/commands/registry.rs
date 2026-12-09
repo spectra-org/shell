@@ -33,7 +33,7 @@ const fn own(
 
 /// Spectra's rows whose feature is on (true: always there).
 fn spectra_rows(f: Features) -> Vec<Own> {
-    let rows: [(bool, Own); 12] = [
+    let rows: [(bool, Own); 13] = [
         (
             f.notifications,
             own(
@@ -152,6 +152,16 @@ fn spectra_rows(f: Features) -> Vec<Own> {
                 "Pick a wallpaper per monitor",
                 "wallpaper",
                 &["background", "picture"],
+            ),
+        ),
+        (
+            f.fingerprint,
+            own(
+                "fingerprints",
+                "Fingerprints",
+                "Add or remove fingers for the lock and the vault",
+                "fingerprint",
+                &["finger", "fprintd", "enroll", "reader", "biometric"],
             ),
         ),
     ];
