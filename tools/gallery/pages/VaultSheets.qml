@@ -9,8 +9,8 @@ import "../shell/designs/minimal/vault/sheets"
 
 // The vault's sheets (105 round 2, mockup VaultSheets): VK1 unlock (the
 // master password wrong once; a PIN being typed), PK1 passkey sign-in
-// (a click verifies, with the fingerprint "later" option; verify =
-// "always"; none found), PN1 save a passkey, WL1 which login (typing on),
+// (a click verifies; verify = "always"; none found; the finger: page
+// VaultFingerprint), PN1 save a passkey, WL1 which login (typing on),
 // SS1 SSH confirm. Each over a scrim, as on the focused monitor. Made-up
 // accounts and sites.
 Page {
@@ -159,10 +159,9 @@ Page {
             spacing: Look.space.xl
 
             Scene {
-                label: "PK1 · unlocked: a click verifies (fingerprint: a later option)"
+                label: "PK1 · unlocked: a click verifies"
                 PasskeySheet {
                     vault: page.vault
-                    later: true
                     sheet: ({
                             id: 4,
                             kind: "passkey",
