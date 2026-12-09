@@ -15707,6 +15707,31 @@ null or (list of string)
 
 
 
+## programs\.spectra\.shell\.settings\.lock\.fingerprint
+
+
+
+` auto `: a finger unlocks too, when fprintd has a reader and you an
+enrolled finger (PAM file ` spectra-lock-fingerprint `); ` off `: password only\.
+
+ - ` auto `: On when fprintd has a reader and the user an enrolled finger\.
+ - ` off `: Password only\.
+
+
+
+*Type:*
+null or one of “auto”, “off”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.lock\.input
 
 
@@ -15939,7 +15964,7 @@ null or (list of list of string)
 
 
 
-Folder with the PAM file (absolute path); unset: the one shipped with the shell\.
+Folder with the PAM files (absolute path); unset: the ones shipped with the shell\.
 
 
 
@@ -16128,8 +16153,6 @@ null or one of “rubik”, “inter”, “geist”
 
 
 ## programs\.spectra\.shell\.settings\.look\.style
-
-
 
 The minimal design’s style\.
 
@@ -18332,8 +18355,6 @@ null or one of “window”, “float”, “drawer”, “dock”, “widget”
 
 
 ## programs\.spectra\.shell\.settings\.music\.player_handover
-
-
 
 ` link ` (default) or ` build `\.
 
@@ -20759,8 +20780,6 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.default
-
-
 
 The wallpaper until the first pick (relative to ` dir `, or absolute)\.
 Optional: a pick in the picker is remembered\.
@@ -23269,8 +23288,6 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.qutebrowser
-
-
 
 Whether to enable the qutebrowser bridge: a small hook sourced at the end of config\.py
 (` programs.qutebrowser `) that tells the vault the origin

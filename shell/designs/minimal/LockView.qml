@@ -329,10 +329,10 @@ Item {
         const key = event.key;
         if (key === Qt.Key_Escape) {
             // In preview Esc always closes, even while PAM runs.
-            if (Lock.preview !== "")
+            if (Lock.preview !== "" && !Lock.keyringStep)
                 Lock.unlock();
             else
-                Lock.clear();
+                Lock.dismiss();
         } else if (key === Qt.Key_Return || key === Qt.Key_Enter) {
             Lock.submit();
         } else if (key === Qt.Key_Backspace) {

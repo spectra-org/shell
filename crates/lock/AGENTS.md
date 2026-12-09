@@ -4,12 +4,15 @@ Read the root AGENTS.md first; this file adds the rules for lock. Tier: stable.
 ## Rules
 - A feature module: depends on `spectra-core` only among Spectra crates, plus `zbus` (logind, UPower), anyhow, serde, schemars.
 - Never lock the session and never send `lock` to a daemon a real shell uses (the user's default socket). Checks use a temp `SPECTRA_SOCKET`, `SPECTRA_CONFIG`, `XDG_STATE_HOME`.
+- Never talk to the real fprintd or run pam_fprintd in a check: the system bus is shared even in tools/sandbox (its config sets `[lock] fingerprint = "off"`). The finger's logic is checked against stand-in PAM stacks (`tools/lock-fingerprint-test`), the daemon side with fakes (`fingerprint/tests.rs`). `SPECTRA_LOCK_PREVIEW=pam` runs the finger too when the daemon says a reader is there.
 - Shell load checks set `SPECTRA_LOCK_PREVIEW=1` (overlay windows, no PAM, any Enter/Esc closes); `=pam` runs real PAM in the preview (Esc closes). Never the real session lock in checks.
 - `at_start` may lock only on the daemon's first start, never on a config reload.
-- A hung system bus must never stall the lock or the daemon's start: logind and UPower are probed with timeouts in spawned tasks.
+- A hung system bus must never stall the lock or the daemon's start: logind, UPower and fprintd are probed with timeouts in spawned tasks.
 - Config types derive `schemars::JsonSchema`; after a change run `tools/nix-options/gen`.
 
 ## Gotchas
+- The finger needs `/run/current-system/sw/lib/security/pam_fprintd.so` (NixOS links it with `services.fprintd.enable`); elsewhere `[lock] pam_dir` with an own `spectra-lock-fingerprint`. pam_fprintd gives no "finger on the reader" event: there is no scanning state.
+- A finger never unlocks the login keyring (pam_gnome_keyring needs the password).
 - Without `XDG_RUNTIME_DIR` or `HYPRLAND_INSTANCE_SIGNATURE`, `at_start` has no marker and locks at every daemon start (logged).
 - A failed marker write is logged only; it never affects locking.
 - `spectra lock --wait` retries up to 60 s while the daemon is down, then errors and sends nothing; the daemon keeps a request until the shell locks.
@@ -21,5 +24,6 @@ Read the root AGENTS.md first; this file adds the rules for lock. Tier: stable.
 ## Live test
 1. `nix develop -c cargo test -p spectra-lock`.
 2. Shell with `SPECTRA_LOCK_PREVIEW=1` on a temp socket/config/state; trigger the preview, check layout and cards, Esc closes.
-3. `nix develop -c tools/gallery/render.sh <out> all Lock,LockCards,LockError`; motion and message probe `nix develop -c tools/lock-motion-test/run.sh`.
+3. `nix develop -c tools/gallery/render.sh <out> all Lock,LockCards,LockError,LockFingerprint` (`GALLERY_CELLS=1`: one picture per finger state); motion and message probe `nix develop -c tools/lock-motion-test/run.sh`; the finger's conversation `nix develop -c tools/lock-fingerprint-test/run.sh`.
+4. Fingerprint on real hardware: only the user, on their machine (a reader, `services.fprintd.enable`, an enrolled finger): lock, touch, a wrong finger three times (locked-out), wait 30 s (restarts), close the lid.
 Details: docs/running.md (lock).

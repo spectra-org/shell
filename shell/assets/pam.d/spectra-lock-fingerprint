@@ -1,0 +1,9 @@
+#%PAM-1.0
+
+# The lock's finger, beside spectra-lock while it is shown. NixOS links
+# pam_fprintd here with services.fprintd.enable (fprintd-tod too); elsewhere
+# point [lock] pam_dir at a copy with your path. fprintd retries a no-match
+# itself (max-tries) and gives up after `timeout` s without a finger; the
+# lock then starts it again. No faillock and no keyring: a finger feeds
+# neither.
+auth    required    /run/current-system/sw/lib/security/pam_fprintd.so    max-tries=3 timeout=30

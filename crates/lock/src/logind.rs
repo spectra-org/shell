@@ -80,3 +80,33 @@ pub async fn connect() -> anyhow::Result<Sleep> {
 
     Ok(Sleep { signals, cmds })
 }
+
+#[zbus::proxy(
+    interface = "org.freedesktop.login1.Manager",
+    default_service = "org.freedesktop.login1",
+    default_path = "/org/freedesktop/login1"
+)]
+trait Lid {
+    #[zbus(property)]
+    fn lid_closed(&self) -> zbus::Result<bool>;
+}
+
+/// The lid: closed or not now, then each change (for the lock's finger;
+/// a desktop says open). `None` without logind.
+pub async fn lid() -> Option<mpsc::Receiver<bool>> {
+    let conn = zbus::Connection::system().await.ok()?;
+    let proxy = LidProxy::new(&conn).await.ok()?;
+    let now = proxy.lid_closed().await.ok()?;
+    let mut changes = proxy.receive_lid_closed_changed().await;
+    let (tx, rx) = mpsc::channel(4);
+    let _ = tx.send(now).await;
+    spectra_core::rt::spawn(async move {
+        while let Some(c) = changes.next().await {
+            let Ok(closed) = c.get().await else { continue };
+            if tx.send(closed).await.is_err() {
+                break;
+            }
+        }
+    });
+    Some(rx)
+}

@@ -344,13 +344,14 @@ let
     debug = o.opt { type = t.bool; description = "Write a timing log, lock-debug.log in the state dir."; rust = false; };
     enable = o.opt { type = t.bool; description = "Lock on request (CLI, shortcut, idle, sleep); off: requests are ignored\nand no sleep inhibitor is held."; rust = true; };
     entries = o.opt { type = (t.listOf t.str); description = "What the lockscreen shows, in order: `clock`, `date`, `password`, `weather`,\n`calendar`, `media`, `notifications`, `battery`; unknown ones are left out."; rust = [ "clock" "date" "password" ]; };
+    fingerprint = o.opt { type = d.FingerprintMode; description = "`auto`: a finger unlocks too, when fprintd has a reader and you an\nenrolled finger (PAM file `spectra-lock-fingerprint`); `off`: password only.\n\n- `auto`: On when fprintd has a reader and the user an enrolled finger.\n- `off`: Password only."; rust = "auto"; };
     input = o.opt { type = t.str; description = "Where the password field goes: `main` (default), `focused`, `all`, or a\nmonitor spec (role, port, `desc:`)."; rust = "main"; };
     layout = o.opt { type = d.LockLayout; description = "`split` (clock and field left, cards on the right edge), the only layout."; rust = "split"; };
     lock_from = o.opt { type = d.LockFade; description = "What the lock fades in from and the unlock fades out to."; rust = "desktop"; };
     monitors = o.opt { type = (t.listOf d.Override3); description = "`[[lock.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     on_lock = o.opt { type = (t.listOf (t.listOf t.str)); description = "Commands (argv lists) run in order once locked, each capped at 10 s."; rust = [ ]; };
     on_unlock = o.opt { type = (t.listOf (t.listOf t.str)); description = "Commands (argv lists) run in order once unlocked, each capped at 10 s."; rust = [ ]; };
-    pam_dir = o.opt { type = t.str; description = "Folder with the PAM file (absolute path); unset: the one shipped with the shell."; rust = null; };
+    pam_dir = o.opt { type = t.str; description = "Folder with the PAM files (absolute path); unset: the ones shipped with the shell."; rust = null; };
     privacy = o.opt { type = (t.attrsOf d.LockPrivacy); description = "Privacy per entry, merged over the defaults."; rust = { }; };
     sleep_wait_ms = o.opt { type = t.ints.unsigned; description = "How long sleep waits for the lock, in ms (0-4500, default 2000)."; rust = 2000; };
     unlock_to = o.opt { type = d.LockFade; description = "What the lock fades in from and the unlock fades out to."; rust = "desktop"; };
@@ -397,6 +398,7 @@ let
     power = o.opt { type = t.str; description = "The computer's plug: a power sensor's entity id (shown as the\nroom's power fact)."; rust = null; };
   }; };
   d.Fallback = t.enum [ "hyprland" "cancel" ];
+  d.FingerprintMode = t.enum [ "auto" "off" ];
   d.Fit = t.enum [ "cover" "contain" "center" "tile" ];
   d.FocusHow = t.enum [ "switch" "bring" "none" ];
   d.Follow = t.enum [ "covered" "busy" "off" ];

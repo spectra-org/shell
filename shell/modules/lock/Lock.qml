@@ -83,6 +83,35 @@ Singleton {
         })
     readonly property var info: Daemon.state?.lock ?? defaultInfo
 
+    // The finger (171): the daemon says whether a reader with an enrolled
+    // finger is there ("off" without a daemon: no conversation in probes
+    // or tools that lock without one), whether the lid is closed and
+    // whether the screens are off.
+    readonly property var fingerInfo: Daemon.state?.lock_fingerprint ?? null
+    readonly property string fingerReader: fingerInfo?.reader ?? "off"
+    readonly property bool lidClosed: fingerInfo?.lid_closed === true
+    // How the last unlock went: "", "password" or "finger".
+    property string unlockedBy: ""
+    // The login keyring as the daemon last read it: true, false or null.
+    property var keyringLocked: null
+    // A finger unlocked, but the keyring still wants the password.
+    readonly property bool keyringStillLocked: unlockedBy === "finger" && keyringLocked === true
+    // KR1: a finger matched while the login keyring is locked: the lock
+    // stays one step and asks for the password (pam_gnome_keyring needs
+    // it); Esc or 10 s without a key unlock without it.
+    property bool keyringStep: false
+    readonly property LockFingerprint finger: LockFingerprint {
+        reader: root.fingerReader
+        configDirectory: root.pamDirectory
+        // Real locks once the compositor confirmed, or the `pam` preview.
+        wanted: root.fingerReader !== "off" && root.locked && root.restored && !root.unlocking && (root.preview === "pam" || (root.preview === "" && root.confirmed)) && !root.keyringStep
+        asleep: root.lidClosed || root.fingerInfo?.screens_off === true
+        fingerPresent: root.fingerInfo?.finger_present === true
+        noMatches: root.fingerInfo?.no_matches ?? 0
+        onMatched: root.fingerUnlock()
+    }
+    readonly property string pamDirectory: info.pam_dir ?? (Quickshell.shellDir + "/assets/pam.d")
+
     // Entries: cards (default) or chips.
     readonly property string widgets: info.widgets === "chips" ? "chips" : "cards"
     // A share is on or holding: no entry says more than a glance.
@@ -131,6 +160,7 @@ Singleton {
             unlockTimer.stop();
             buffer = "";
             message = "";
+            startFinger();
             relocked();
             return;
         }
@@ -153,7 +183,68 @@ Singleton {
         buffer = "";
         message = "";
         LockDebug.log("", "Lock.locked = true (the design creates the lock)");
+        startFinger();
         persist.locked = true;
+    }
+
+    // A new lock: the finger's limits start over; the keyring is read
+    // again (the design may say up front that a finger leaves it locked).
+    function startFinger() {
+        unlockedBy = "";
+        keyringStep = false;
+        keyringTimer.stop();
+        keyringLocked = null;
+        finger.reset();
+        if (fingerReader !== "off" && fingerReader !== "unavailable")
+            Daemon.send({
+                type: "keyring_check"
+            });
+    }
+
+    function fingerUnlock() {
+        if (!locked || unlocking)
+            return;
+        LockDebug.log("", "fingerprint matched");
+        unlockedBy = "finger";
+        if (keyringLocked === true) {
+            keyringStep = true;
+            buffer = "";
+            message = "";
+            keyringTimer.restart();
+            return;
+        }
+        unlock();
+    }
+
+    function skipKeyring() {
+        if (!keyringStep)
+            return;
+        LockDebug.log("", "keyring step skipped");
+        keyringStep = false;
+        keyringTimer.stop();
+        unlock();
+    }
+
+    // Esc: skips the keyring step, else clears the password.
+    function dismiss() {
+        if (keyringStep && !busy)
+            skipKeyring();
+        else
+            clear();
+    }
+
+    // A key on the lock: a resting reader wakes, the keyring step waits on.
+    function activity() {
+        finger.poke();
+        if (keyringStep && !busy)
+            keyringTimer.restart();
+    }
+
+    Timer {
+        id: keyringTimer
+        interval: 10000
+        onTriggered: if (!root.busy)
+            root.skipKeyring()
     }
 
     function unlock() {
@@ -181,6 +272,9 @@ Singleton {
     function release() {
         if (pam.active)
             pam.abort();
+        finger.stop();
+        keyringStep = false;
+        keyringTimer.stop();
         busy = false;
         buffer = "";
         LockDebug.log("", "released: Lock.locked = false");
@@ -249,12 +343,14 @@ Singleton {
     }
 
     function type(text) {
+        activity();
         if (busy || unlocking || !text)
             return;
         buffer += text;
     }
 
     function backspace() {
+        activity();
         if (busy || unlocking)
             return;
         buffer = buffer.slice(0, -1);
@@ -270,6 +366,8 @@ Singleton {
         busy = false;
         buffer = "";
         message = text;
+        if (keyringStep)
+            keyringTimer.restart();
     }
 
     function submit() {
@@ -283,6 +381,7 @@ Singleton {
         if (buffer === "")
             return;
         busy = true;
+        keyringTimer.stop();
         answered = false;
         pamError = "";
         message = "";
@@ -307,7 +406,7 @@ Singleton {
             return;
         if (pam.active)
             pam.abort();
-        pam.configDirectory = info.pam_dir ?? (Quickshell.shellDir + "/assets/pam.d");
+        pam.configDirectory = pamDirectory;
         if (!pam.start())
             fail("Could not start authentication");
     }
@@ -325,6 +424,8 @@ Singleton {
         function onMessage(msg) {
             if (msg.type === "keyring_ready" && root.waking)
                 root.startPam();
+            else if (msg.type === "keyring_state")
+                root.keyringLocked = msg.locked ?? null;
         }
     }
 
@@ -357,6 +458,11 @@ Singleton {
             if (!root.busy)
                 return;
             if (result === PamResult.Success) {
+                if (root.keyringStep)
+                    root.keyringLocked = false;
+                else
+                    root.unlockedBy = "password";
+                root.keyringStep = false;
                 root.unlock();
             } else if (result === PamResult.MaxTries) {
                 root.fail("Too many attempts");

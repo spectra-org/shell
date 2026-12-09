@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, bail};
 use serde::Deserialize;
 use spectra_core::model::{
-    LOCK_PRIVACY_DEFAULTS, LockFade, LockInfo, LockLayout, LockMotion, LockPrivacy, LockView,
-    LockWidgets,
+    FingerprintMode, LOCK_PRIVACY_DEFAULTS, LockFade, LockInfo, LockLayout, LockMotion,
+    LockPrivacy, LockView, LockWidgets,
 };
 
 const ENTRIES: [&str; 8] = [
@@ -45,8 +45,11 @@ pub struct Config {
     /// Where the password field goes: `main` (default), `focused`, `all`, or a
     /// monitor spec (role, port, `desc:`).
     pub input: String,
-    /// Folder with the PAM file (absolute path); unset: the one shipped with the shell.
+    /// Folder with the PAM files (absolute path); unset: the ones shipped with the shell.
     pub pam_dir: Option<String>,
+    /// `auto`: a finger unlocks too, when fprintd has a reader and you an
+    /// enrolled finger (PAM file `spectra-lock-fingerprint`); `off`: password only.
+    pub fingerprint: FingerprintMode,
     /// Animate lock and unlock.
     pub animation: bool,
     pub lock_from: LockFade,
@@ -87,6 +90,7 @@ impl Default for Config {
             blur: v.blur,
             input: i.input,
             pam_dir: i.pam_dir,
+            fingerprint: FingerprintMode::Auto,
             animation: i.animation,
             lock_from: i.lock_from,
             unlock_to: i.unlock_to,

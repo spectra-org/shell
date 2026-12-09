@@ -6,6 +6,8 @@ pub mod feature;
 pub use feature::LockFeature;
 
 mod config;
+pub mod fingerprint;
+pub mod keyring;
 pub mod logind;
 pub mod resolve;
 pub mod upower;

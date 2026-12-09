@@ -929,6 +929,14 @@
       "h": 9000,
       "page": "laptop",
       "title": "Lock on small screens (168): today, LS1 compact drawer (recommended), LS2 chips, LS3 rail, LS4 centred, LS5 on demand"
+    },
+    "Fingerprint.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 13300,
+      "page": "fingerprint",
+      "title": "Fingerprint (171): lock FL1-FL4 (FL1 glyph in the field recommended) + keyring KR1-KR2 (KR1), enrolling FE1-FE3 (FE1 ridges fill) with the retry hints, fingers FH1-FH2 (FH1 list), no reader / polkit / duplicate / busy, vault FV1-FV3 (FV1 row above the PIN) on VK1 and PK1; picked: pending"
     }
   },
   "createdOnFiles": {
@@ -1125,7 +1133,8 @@
     "LaptopScreens.dc.html",
     "LaptopTouch.dc.html",
     "DockRetract.dc.html",
-    "LockSmall.dc.html"
+    "LockSmall.dc.html",
+    "Fingerprint.dc.html"
   ],
   "pages": [
     {
@@ -1339,6 +1348,10 @@
     {
       "id": "laptop",
       "name": "Laptop"
+    },
+    {
+      "id": "fingerprint",
+      "name": "Fingerprint"
     }
   ],
   "title": "spectra look options"

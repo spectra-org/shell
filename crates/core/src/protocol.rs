@@ -105,6 +105,12 @@ pub enum ServerMsg {
     /// none, or it took too long (the lock runs PAM either way).
     #[serde(rename = "keyring_ready")]
     KeyringReady,
+    /// Reply to `keyring_check`: the login keyring is locked (`true`),
+    /// unlocked, or not known (`null`: no Secret Service, no answer).
+    #[serde(rename = "keyring_state")]
+    KeyringState {
+        locked: Option<bool>,
+    },
     /// The open windows, classified.
     #[serde(rename = "game_windows")]
     GameWindows(GameWindows),
@@ -318,6 +324,11 @@ pub enum ClientMsg {
     /// pam_gnome_keyring can unlock it; the reply is `keyring_ready`.
     #[serde(rename = "keyring_wake")]
     KeyringWake,
+    /// The lock screen asks whether the login keyring is locked (a finger
+    /// can't unlock it).
+    /// Read-only; the reply is `keyring_state`.
+    #[serde(rename = "keyring_check")]
+    KeyringCheck,
     Brightness {
         monitor: Option<String>,
         value: Option<u8>,
@@ -1285,6 +1296,16 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&ServerMsg::KeyringReady).unwrap(),
             r#"{"type":"keyring_ready"}"#
+        );
+        let m: ClientMsg = serde_json::from_str(r#"{"type":"keyring_check"}"#).unwrap();
+        assert_eq!(m, ClientMsg::KeyringCheck);
+        assert_eq!(
+            serde_json::to_string(&ServerMsg::KeyringState { locked: None }).unwrap(),
+            r#"{"type":"keyring_state","locked":null}"#
+        );
+        assert_eq!(
+            serde_json::to_string(&ServerMsg::KeyringState { locked: Some(true) }).unwrap(),
+            r#"{"type":"keyring_state","locked":true}"#
         );
         let m: ClientMsg =
             serde_json::from_str(r#"{"type":"idle","stage":"screens_off","idle":false}"#).unwrap();

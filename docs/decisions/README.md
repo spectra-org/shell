@@ -189,6 +189,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 168 | [Lock screen on small screens](168-lock-small-screens.md) | accepted: the full drawer, smaller (LS1–LS5 rejected); built on lock-small, renders pending your look |
 | 163 | [Big clock: the lock's clock on an unoccupied monitor](163-big-clock.md) | done (you: BC3 + BH1 with follow, busy); shell v0.10.0 |
 | 169 | [Apps started by Spectra run in their own systemd scope](169-app-scopes.md) | accepted (bugfix; built on branch `app-scope`) |
+| 171 | [Fingerprint (fprintd): the lock, the vault, enrolling](171-fingerprint.md) | accepted; FL1 KR1, FE1 FH1, FV2 picked |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

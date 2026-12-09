@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fingerprint: FL1 to FL4 lock, FE1 to FE3 enrolling, FH1 and FH2 fingers, FV1 to FV3 vault</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. Decision 171.
+     Everything at real (logical) scale. The lock on your laptop panel, 1920 x 1200 at 1.25 = 1536 x 960
+     logical, and crops of its left group at real scale; the enrolling window as an app window (AppWindow,
+     the Files look: 48 px header, padding 16, a 28 px status line); the vault's sheets 440 wide (VK1, PK1).
+     Fake data only: a made-up reader ("Synaptics Prometheus"), user alice, made-up vault accounts.
+     Sizes from Look.qml only: clockLarge 176 Light, lockFieldWidthLarge 380, field control.lg 48,
+     lockDashWidth 480, lockSplitInset 0.086, lockDim 0.45, control sm 32 / md 40 / lg 48,
+     icon sm 16 / md 20 / lg 24 / xl 32, radiusSmall 12, radiusNormal 17, radiusLarge 25, padding 16,
+     type caption 11 / label 12 / bodySmall 12 / body 13 / bodyStrong 13 / input 15 / title 15 /
+     headline 17 / headlineLarge 24, space xs 4 / sm 8 / md 12 / lg 16 / xl 24 / xxl 32, stroke ring 2. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust/onPrimary #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, yellow #eed49f, error #ed8796,
+   errorContainer #604456, green #a6da95, peach #f5a97f, mauve #c6a0f6. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+kbd{font:500 11px Rubik;color:var(--tx2);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus b{color:var(--grn)} .notes .flaw b{color:var(--red)} .notes .cfg b{color:var(--pri)}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:13px;line-height:1.45;color:var(--tx3);max-width:560px}
+.cap b{color:var(--tx2);font-weight:500}
+
+/* ---------- the lock (split layout, LK3) ---------- */
+.screen{position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.wp{position:absolute;inset:-60px;background:
+  radial-gradient(40% 55% at 18% 30%,rgba(198,160,246,.75),transparent 60%),
+  radial-gradient(45% 50% at 82% 70%,rgba(139,213,202,.65),transparent 60%),
+  radial-gradient(30% 40% at 60% 20%,rgba(245,169,127,.5),transparent 60%),
+  linear-gradient(160deg,#363a4f,#1e2030 55%,#181926);filter:blur(28px)}
+.crop .wp{background:radial-gradient(70% 120% at 20% 0%,rgba(198,160,246,.6),transparent 60%),linear-gradient(160deg,#3a3552,#1e2030 70%)}
+.ldim{position:absolute;inset:0;background:rgba(24,25,38,.45)}
+.lg{position:absolute;display:flex;flex-direction:column;gap:16px}
+.clk{font:300 176px/1 Rubik;font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap}
+.dat{font:500 15px Rubik;text-transform:uppercase;letter-spacing:2px;color:var(--tx2);white-space:nowrap}
+.fld{position:relative;width:380px;height:48px;border-radius:1000px;background:rgba(30,32,48,.85);box-shadow:inset 0 0 0 1px var(--hi2);display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;flex:none}
+.fld.foc{box-shadow:inset 0 0 0 2px var(--pri)}
+.fld.err{box-shadow:inset 0 0 0 2px var(--red)}
+.fld.ok{box-shadow:inset 0 0 0 2px var(--grn)}
+.fld>.ms{font-size:20px;color:var(--tx2)}
+.fld .ph{font:400 15px Rubik;color:var(--tx3);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld .dots{flex:1;display:flex;gap:4px}
+.fld .dots i{width:8px;height:8px;border-radius:99px;background:var(--tx)}
+.fld .go{width:32px;height:32px;border-radius:99px;background:var(--pri);color:var(--crust);display:flex;align-items:center;justify-content:center;flex:none}
+.fld .go .ms{font-size:20px}
+.slot{width:380px;height:36px;display:flex;gap:4px;align-items:flex-start;font:400 13px/18px Rubik;color:var(--tx2)}
+.slot .ms{font-size:16px;margin-top:1px;flex:none}
+.slot.err{color:var(--red)} .slot.ok{color:var(--grn)}
+.slot .sub{color:var(--tx3)}
+.halo{position:absolute;border-radius:99px;box-shadow:0 0 0 4px rgba(138,173,244,.35),0 0 18px 4px rgba(138,173,244,.35)}
+.fpbtn{position:relative;width:48px;height:48px;border-radius:99px;background:rgba(30,32,48,.85);box-shadow:inset 0 0 0 1px var(--hi2);display:flex;align-items:center;justify-content:center;flex:none}
+.fpbtn .ms{font-size:24px;color:var(--tx2)}
+.strike{position:relative;display:inline-flex}
+.strike::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg);border-radius:2px;box-shadow:0 0 0 1.5px var(--cont)}
+.drw{position:absolute;right:0;top:0;bottom:0;width:480px;background:var(--cont);padding:24px;display:flex;flex-direction:column;gap:12px}
+.fil{position:absolute}
+.cd{background:var(--hi);border-radius:25px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.ch{display:flex;align-items:center;gap:8px;font:500 12px Rubik;color:var(--tx2)}
+.ch .ms{font-size:16px}
+.r{display:flex;align-items:center;gap:8px;min-width:0}
+.t-title{font:500 15px Rubik} .t-body{font:400 13px Rubik} .t-bs{font:500 13px Rubik;font-variant-numeric:tabular-nums}
+.t-small{font:400 12px Rubik;color:var(--tx2)} .t-cap{font:400 11px Rubik;color:var(--tx2)}
+.f1{flex:1}
+.evb{width:4px;height:24px;border-radius:2px;flex:none}
+.callout{position:absolute;font:500 14px Rubik;color:var(--yel);background:rgba(24,25,38,.9);border:1px solid var(--yel);border-radius:12px;padding:10px 14px;max-width:380px;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(5,500px);gap:20px}
+.colh{font:500 14px Rubik;color:var(--tx2)}
+
+/* ---------- app window (AppWindow, the Files look) ---------- */
+.win{position:relative;background:var(--cont);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--hi);flex:none;display:flex;flex-direction:column}
+.whead{height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;flex:none}
+.whead .tt{font:500 15px Rubik;flex:1}
+.ib{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;color:var(--tx2);flex:none}
+.ib .ms{font-size:20px}
+.ib.hov{background:rgba(202,211,245,.08)}
+.ib.dng{color:var(--red)}
+.wbody{flex:1;display:flex;flex-direction:column;padding:0 16px 16px;min-height:0}
+.status{height:28px;display:flex;align-items:center;gap:8px;padding:0 16px;font:400 12px Rubik;color:var(--tx3);border-top:1px solid var(--hi);flex:none}
+.status .ms{font-size:16px}
+.btn{height:40px;border-radius:1000px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;font:500 13px Rubik;background:var(--hi);color:var(--tx);white-space:nowrap}
+.btn.p{background:var(--pri);color:var(--crust)}
+.btn.d{background:var(--errc);color:var(--red)}
+.btn.sm{height:32px;padding:0 12px;font-size:12px}
+.btn .ms{font-size:18px}
+.btns{display:flex;gap:8px;justify-content:flex-end}
+.btns.full .btn{flex:1}
+.lrow{height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 8px 0 12px}
+.lrow.sel{background:rgba(202,211,245,.08)}
+.lrow .ic{width:36px;height:36px;border-radius:12px;background:var(--hi);display:flex;align-items:center;justify-content:center;flex:none}
+.lrow .ic .ms{font-size:22px;color:var(--pri)}
+.lrow .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.lrow .tx b{font:500 13px Rubik}
+.lrow .tx span{font:400 12px Rubik;color:var(--tx3)}
+.sect{font:500 12px Rubik;color:var(--tx2);padding:8px 12px 4px}
+.scan{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.scan h3{margin:8px 0 0;font:500 17px Rubik}
+.scan .stg{font:500 13px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.hintl{min-height:40px;max-width:360px;font:400 13px/1.5 Rubik;color:var(--tx2);display:flex;gap:6px;align-items:flex-start;justify-content:center}
+.hintl .ms{font-size:16px;margin-top:2px}
+.hintl.warn{color:var(--pch)} .hintl.ok{color:var(--grn)} .hintl.err{color:var(--red)}
+.menu{position:absolute;background:var(--hi);border-radius:17px;padding:8px;box-shadow:0 12px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px;width:240px;z-index:3}
+.menu .mi{height:32px;border-radius:1000px;display:flex;align-items:center;gap:12px;padding:0 12px;font:400 13px Rubik}
+.menu .mi .ms{font-size:20px;color:var(--tx2)}
+.menu .mi.dis{color:var(--tx3)} .menu .mi.dis .ms{color:var(--tx3)}
+.menu .mi.hov{background:rgba(202,211,245,.08)}
+.menu .ms2{font:500 11px Rubik;color:var(--tx3);padding:6px 12px 2px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 24px}
+.empty .big{width:96px;height:96px;border-radius:99px;background:var(--hi);display:flex;align-items:center;justify-content:center}
+.empty .big .ms{font-size:48px;color:var(--tx2)}
+.empty h3{margin:4px 0 0;font:500 17px Rubik}
+.empty p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2);max-width:380px}
+.tip{font:400 12px/1.5 Rubik;color:var(--tx3);background:var(--surf);border-radius:12px;padding:10px 12px;text-align:left;max-width:400px}
+.confirm{position:absolute;inset:0;background:rgba(24,25,38,.6);display:flex;align-items:center;justify-content:center;z-index:3}
+.confirm .box{width:360px;background:var(--hi);border-radius:25px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.confirm h4{margin:0;font:500 17px Rubik}
+.confirm p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2)}
+
+/* ---------- vault sheets (VK1, PK1) ---------- */
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:28px;padding:48px 28px 32px;background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%)}
+.scene .tag{position:absolute;left:14px;top:12px;font:500 12px Rubik;color:var(--tx2);background:rgba(24,25,38,.6);padding:4px 10px;border-radius:1000px;z-index:2}
+.scene .dim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.stack{position:relative;display:flex;flex-direction:column;gap:8px;align-items:center}
+.scap{font:500 12px Rubik;color:var(--tx2);background:rgba(24,25,38,.6);padding:3px 10px;border-radius:1000px}
+.sheet{position:relative;background:var(--cont);border-radius:25px;padding:24px;width:440px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.sheet.c{align-items:center;text-align:center}
+.q .sheet h2{margin:0;font:500 17px/1.35 Rubik;color:var(--tx)}
+.sheet p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.why{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx2);background:var(--surf);border-radius:1000px;padding:6px 12px;align-self:center}
+.why .ms{font-size:16px;color:var(--pri)}
+.why b{color:var(--tx);font-weight:500}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--pri);color:var(--crust);display:flex;align-items:center;justify-content:center;font:500 26px Rubik;flex:none;position:relative}
+.avatar.w{background:var(--mve)}
+.avatar .badge{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--cont);display:flex;align-items:center;justify-content:center}
+.avatar .badge .ms{font-size:16px;color:var(--tx)}
+.avatar .badge.fp .ms{color:var(--pri)}
+.avatar .badge.pulse{box-shadow:0 0 0 3px rgba(138,173,244,.45)}
+.who{display:flex;flex-direction:column;gap:2px}
+.who b{font:500 15px Rubik}
+.who span{font:400 12px Rubik;color:var(--tx3)}
+.sfield{height:48px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;align-self:stretch;text-align:left}
+.sfield.foc{box-shadow:inset 0 0 0 2px var(--pri)} .sfield.err{box-shadow:inset 0 0 0 2px var(--red)}
+.sfield .ms{font-size:20px;color:var(--tx2)}
+.sfield .qq{font-size:15px;flex:1} .sfield .ph{color:var(--tx3)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:-3px;margin-left:1px}
+.pin{display:flex;gap:8px;justify-content:center}
+.pin span{width:44px;height:52px;border-radius:12px;background:var(--hi);display:flex;align-items:center;justify-content:center;font-size:20px}
+.pin span.f{box-shadow:inset 0 0 0 2px var(--pri)}
+.link{font:500 13px Rubik;color:var(--pri)}
+.links{display:flex;gap:16px;justify-content:center}
+.errl{display:flex;align-items:center;gap:6px;font:400 13px Rubik;color:var(--red);align-self:stretch}
+.errl .ms{font-size:16px}
+.fprow{display:flex;align-items:center;gap:12px;align-self:stretch;background:var(--surf);border-radius:17px;padding:8px 16px 8px 8px;text-align:left}
+.fprow .disc{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.fprow .disc .ms{font-size:28px;color:var(--pri)}
+.fprow .disc.err{background:var(--errc)} .fprow .disc.err .ms{color:var(--red)}
+.fprow .disc.ok{background:rgba(166,218,149,.2)} .fprow .disc.ok .ms{color:var(--grn)}
+.fprow .disc.off{background:var(--hi)} .fprow .disc.off .ms{color:var(--tx3)}
+.fprow .disc.scan{box-shadow:0 0 0 3px rgba(138,173,244,.45)}
+.fprow .t{display:flex;flex-direction:column;gap:2px;flex:1}
+.fprow .t b{font:500 13px Rubik} .fprow .t span{font:400 12px Rubik;color:var(--tx3)}
+.fprow.err .t b{color:var(--red)}
+.fprow .t span.link{color:var(--pri);font-weight:500}
+.or{font:400 12px Rubik;color:var(--tx3);display:flex;align-items:center;gap:12px;align-self:stretch}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--hi2)}
+.bigfp{width:96px;height:96px;flex:none;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center}
+.bigfp .ms{font-size:56px;color:var(--pri)}
+.bigfp.err{background:var(--errc)} .bigfp.err .ms{color:var(--red)}
+.bigfp.ok{background:rgba(166,218,149,.2)} .bigfp.ok .ms{color:var(--grn)}
+.bigfp.scan{box-shadow:0 0 0 4px rgba(138,173,244,.4)}
+.lockic{width:48px;height:48px;border-radius:17px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.lockic .ms{font-size:28px;color:var(--pri)}
+.list{display:flex;flex-direction:column;gap:4px;align-self:stretch;text-align:left}
+.prow{height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 12px}
+.prow.sel{background:rgba(202,211,245,.08)}
+.prow .ra{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tx3);flex:none}
+.prow .ra.on{box-shadow:inset 0 0 0 5px var(--pri)}
+.prow .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.prow .tx .n{font:500 15px Rubik} .prow .tx .d{font:400 12px Rubik;color:var(--tx3)}
+.acct{font:500 11px Rubik;border-radius:1000px;padding:3px 8px;background:var(--hi);color:var(--pri);flex:none}
+.acct.w{color:var(--mve)}
+.note{display:flex;gap:10px;align-items:flex-start;align-self:stretch;background:var(--surf);border-radius:17px;padding:12px 14px;text-align:left;font:400 12px/1.5 Rubik;color:var(--tx2)}
+.note .ms{font-size:20px;color:var(--yel);flex:none}
+.note b{color:var(--tx);font-weight:500}
+
+table.keys{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2200px}
+table.keys th,table.keys td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.keys th{color:var(--yel);font-weight:500}
+table.keys td:first-child{white-space:nowrap}
+table.keys td{color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Fingerprint (171): the lock, enrolling, the vault</h1>
+    <p><b>You (2026-12-09):</b> "fprintd could have some more support on spectra. most importantly the lock screen must work with it, 2. would be cool if spectra-vault could have an integration with that too, so one could allow the vault to unlock via fingerprint instead of master password or pin, and 3rd would be nice if the fprintd enrollment would have a ui that is nice to look at and help with the process, like phones have".</p>
+    <p><b>Three boards:</b> <b>FL</b> the fingerprint on today's split lock (LK3), in five states, at real scale on your laptop panel (1536 × 960 logical); <b>FE</b> the enrolling window (an app window in the Files look) with the scan picture, fprintd's retry hints and the list of fingers (<b>FH</b>); <b>FV</b> the vault's unlock sheet (VK1) and passkey sheet (PK1) with the finger. All data made up: user alice, a "Synaptics Prometheus" reader, vault accounts personal and work.</p>
+    <p><b>One rule across all three:</b> the finger and the keyboard work <b>at the same time</b>; nothing waits for one to give up before the other is possible, and the reader's state is always shown in one small, fixed place so nothing moves when it changes. Colours: waiting onSurfaceVariant, reading primary, no match error, accepted green, off outline.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick one per question</b>
+    <span><b>Lock (FL):</b> FL1 the glyph in the field, states in the message slot · FL2 the field unchanged, a status line under it · FL3 a round fingerprint button beside the field · FL4 finger first: a "touch the reader" pill that becomes the field on the first key. <b>Keyring after a finger unlock:</b> KR1 the lock stays one step and asks for the keyring password (Esc skips) · KR2 unlock at once, a notification says the keyring is locked.</span>
+    <span><b>Enrolling (FE):</b> FE1 a print whose ridges fill per stage · FE2 a ring of stage segments round the glyph · FE3 a fingertip that fills from the bottom. <b>Fingers (FH):</b> FH1 a list of enrolled fingers + "Add a finger" with a menu of the ten · FH2 two hands, click a finger.</span>
+    <span><b>Vault (FV):</b> FV1 a fingerprint row above the PIN, both live · FV2 finger first, like macOS Touch ID, PIN and password as links · FV3 only the avatar's badge turns into a fingerprint.</span>
+    <span><b>Recommendation:</b> <b>FL1 + KR1</b> (no new element on the lock: the field's own icon slot and the existing two-line message slot, so the layout never moves; KR1 is the only place that can hand pam_gnome_keyring the password), <b>FE1 + FH1</b> (the print itself is the progress, like phones; a list is clearer than a hand drawing and works with keys), <b>FV1</b> (the same "both at once" as the lock; the PIN stays one glance away).</span>
+  </div>
+
+  <div class="q" id="fl"><h2>FL · The lock <span>FL1 to FL4 · the whole screen once (FL1), then each variant in five states, crops at real scale</span></h2>
+    <p><b>Today:</b> the lock asks PAM only on submit (<code>spectra-lock</code>: faillock, pam_unix, the keyring). <b>With 171:</b> a second conversation (<code>spectra-lock-fingerprint</code>, pam_fprintd only) runs from the lock's first frame while a finger is enrolled; a match unlocks like the password. It retries after a no-match until fprintd's limit (3 by default), restarts after its timeout and after a wake, and stops while the lid is closed (the glyph goes away then). Off-input monitors show nothing new.</p>
+  </div>
+  <div class="q" id="kr"><h2>KR · After a finger unlock, the keyring is still locked <span>KR1, KR2 · only when the login keyring is locked (rare: usually it was opened at login)</span></h2></div>
+  <div class="q" id="fe"><h2>FE · Enrolling: the scan <span>FE1 to FE3 · a window (AppWindow, 520 × 640) · start, a stage with a hint, a retry, done</span></h2>
+    <p>Opened from the launcher ("Fingerprints") or <code>spectra fingerprint enroll</code>. fprintd says how many stages the reader needs (<code>num-enroll-stages</code>, 5 to 15; here 12) and whether it is a press or a swipe reader (<code>scan-type</code>); each <code>EnrollStatus</code> moves the picture one stage or shows a hint. The window claims the reader only while it is open (the lock's conversation does not run while you are unlocked).</p>
+  </div>
+  <div class="q" id="hints"><h2>FE · The hints <span>what each EnrollStatus says, in FE1's hint line</span></h2></div>
+  <div class="q" id="fh"><h2>FH · The fingers: list, add, remove <span>FH1, FH2 · the window's first page</span></h2></div>
+  <div class="q" id="fs"><h2>FE · When it can't enroll <span>no reader, permission (polkit), reader full, finger already enrolled, reader busy · in FE1 + FH1's look</span></h2></div>
+  <div class="q" id="fv"><h2>FV · The vault <span>FV1 to FV3 · the unlock sheet (VK1) in five states, then the passkey sheet (PK1) with verify = "always"</span></h2>
+    <p><b>The rule from 171:</b> a finger unlocks the vault only after one unlock with the master password since boot (or since the session started); the key is held for that (how: picked from the research). So the first unlock after a restart always shows the master password, and the sheet says why. A finger never replaces the master password for changing it, for a new device or for export.</p>
+  </div>
+  <div class="q" id="cfg"><h2>Config keys <span>from the decision; the vault ones inferred</span></h2></div>
+</div>
+
+<script>
+/* ---------- shared pieces ---------- */
+const $ = id => document.getElementById(id);
+const add = (id, html) => $(id).insertAdjacentHTML("beforeend", html);
+const ms = (n, st="") => `<span class="ms"${st?` style="${st}"`:""}>${n}</span>`;
+function variant(tag, title, rec, notes, body){
+  return `<div class="var"><div class="vt"><span class="tag">${tag}</span>${title}${rec?`<span class="rec">${rec===true?"recommended":rec}</span>`:""}</div>
+    <div class="notes">${notes.map(n=>`<div${n[0]?` class="${n[0]}"`:""}>${n[1]}</div>`).join("")}</div>${body}</div>`;
+}
+const fig = (inner, cap) => `<div class="fig">${inner}<div class="cap">${cap}</div></div>`;
+
+/* the fingerprint picture: ridges as open ellipse arcs, filled from the centre out */
+function print(w, n, k, opts={}){
+  const on = opts.on || "var(--pri)", off = opts.off || "var(--hi2)", sw = opts.sw || 3.4;
+  const cx=50, cy=66; let p="";
+  for(let i=0;i<n;i++){
+    const t = n===1?0:i/(n-1);
+    const rx = 5 + t*37, ry = rx*1.32;
+    const a0 = (128 + (i%3)*9 - t*14) * Math.PI/180;
+    const sweep = (292 - (i%2)*22 - t*10) * Math.PI/180;
+    const a1 = a0 + sweep;
+    const x0=cx+rx*Math.cos(a0), y0=cy+ry*Math.sin(a0), x1=cx+rx*Math.cos(a1), y1=cy+ry*Math.sin(a1);
+    const col = i<k ? on : off;
+    p += `<path d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${rx.toFixed(2)} ${ry.toFixed(2)} 0 ${sweep>Math.PI?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+  }
+  const id = "c"+Math.random().toString(36).slice(2,8);
+  return `<svg width="${w}" height="${Math.round(w*1.2)}" viewBox="0 0 100 120"><defs><clipPath id="${id}"><ellipse cx="50" cy="62" rx="45" ry="57"/></clipPath></defs><g clip-path="url(#${id})">${p}</g></svg>`;
+}
+/* FE2: a ring of n segments round the glyph, k done */
+function ring(w, n, k, glyphCol="var(--pri)"){
+  const R=86, C=2*Math.PI*R, gap=6, seg=C/n-gap;
+  let arr=[]; for(let i=0;i<k;i++) arr.push(seg.toFixed(2), gap); arr.push(0, C);
+  return `<svg width="${w}" height="${w}" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--hi)" stroke-width="10" stroke-dasharray="${seg.toFixed(2)} ${gap}" transform="rotate(-90 100 100)" stroke-linecap="butt"/>
+    <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--pri)" stroke-width="10" stroke-dasharray="${arr.join(" ")}" transform="rotate(-90 100 100)"/>
+    <circle cx="100" cy="100" r="66" fill="var(--surf)"/>
+    <text x="100" y="128" text-anchor="middle" font-family="Material Symbols Rounded" font-size="80" fill="${glyphCol}" style="font-variation-settings:'FILL' 1">fingerprint</text></svg>`;
+}
+/* FE3: a fingertip that fills from the bottom */
+function tip(w, n, k){
+  const id="t"+Math.random().toString(36).slice(2,8), h=k/n*150;
+  return `<svg width="${w}" height="${Math.round(w*1.25)}" viewBox="0 0 120 150"><defs><clipPath id="${id}"><path d="M14 150 V60 A46 52 0 0 1 106 60 V150 Z"/></clipPath></defs>
+    <g clip-path="url(#${id})"><rect width="120" height="150" fill="var(--hi)"/><rect y="${(150-h).toFixed(1)}" width="120" height="${h.toFixed(1)}" fill="var(--pric)"/>
+    <path d="M14 ${(150-h).toFixed(1)} q 23 -6 46 0 t 46 0" stroke="var(--pri)" stroke-width="3" fill="none"/></g>
+    <g transform="translate(10,22)">${print(100,9,9,{on:"rgba(24,25,38,.55)",sw:2.4}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g></svg>`;
+}
+
+/* ---------- FL: the lock ---------- */
+const W=1536, H=960, X=Math.round(W*0.086);
+const strike = (g, col) => `<span class="strike" style="color:${col}">${ms(g,`color:${col};font-size:20px`)}</span>`;
+// a field and its slot in each state, per variant
+function flState(v, s){
+  const go = `<span class="go" style="opacity:0"></span>`;
+  const fpIcon = (col) => ms("fingerprint", `color:${col}`);
+  let field="", slot="";
+  if(v==="FL1"){
+    const cfg = {
+      wait:  [``, fpIcon("var(--tx2)"), `<span class="ph">Password or finger</span>`, ``],
+      scan:  [`foc`, fpIcon("var(--pri)"), `<span class="ph">Password or finger</span>`, `<div class="slot">${ms("fingerprint","color:var(--pri)")}<span>Reading your finger…</span></div>`],
+      nomatch:[`err`, fpIcon("var(--red)"), `<span class="ph">Password or finger</span>`, `<div class="slot err">${ms("error")}<span>No match. Try again or type your password.<br><span class="sub">2 tries left</span></span></div>`],
+      off:   [``, strike("fingerprint","var(--tx3)"), `<span class="ph">Password</span>`, `<div class="slot">${ms("info")}<span>Fingerprint off after 3 tries.<br><span class="sub">Type your password.</span></span></div>`],
+      keyring:[`ok`, ms("key","color:var(--grn)"), `<span class="ph">Password for the keyring</span>`, `<div class="slot ok">${ms("check_circle")}<span>Fingerprint accepted. The keyring is still locked.<br><span class="sub">Type your password to open it · Esc skips</span></span></div>`]
+    }[s];
+    field = `<div class="fld ${cfg[0]}">${cfg[1]}${cfg[2]}${go}</div>`; slot = cfg[3] || `<div class="slot"></div>`;
+  }
+  if(v==="FL2"){
+    const f = `<div class="fld${s==="nomatch"?" err":""}${s==="keyring"?" ok":""}"><span class="ph">${s==="keyring"?"Password for the keyring":"Password"}</span>${go}</div>`;
+    const sl = {
+      wait: `<div class="slot">${ms("fingerprint")}<span>Touch the reader or type your password</span></div>`,
+      scan: `<div class="slot" style="color:var(--pri)">${ms("fingerprint")}<span>Reading your finger…</span></div>`,
+      nomatch: `<div class="slot err">${ms("fingerprint")}<span>No match. Try again or type your password.<br><span class="sub">2 tries left</span></span></div>`,
+      off: `<div class="slot" style="color:var(--tx3)">${strike("fingerprint","var(--tx3)").replace("font-size:20px","font-size:16px")}<span>&nbsp;Fingerprint off after 3 tries. Type your password.</span></div>`,
+      keyring: `<div class="slot ok">${ms("check_circle")}<span>Fingerprint accepted. The keyring is still locked.<br><span class="sub">Type your password to open it · Esc skips</span></span></div>`
+    }[s];
+    field=f; slot=sl;
+  }
+  if(v==="FL3"){
+    const b = {
+      wait: `<span class="fpbtn">${ms("fingerprint")}</span>`,
+      scan: `<span class="fpbtn" style="box-shadow:inset 0 0 0 2px var(--pri)">${ms("fingerprint","color:var(--pri)")}<span class="halo" style="inset:0"></span></span>`,
+      nomatch: `<span class="fpbtn" style="box-shadow:inset 0 0 0 2px var(--red)">${ms("fingerprint","color:var(--red)")}</span>`,
+      off: `<span class="fpbtn">${strike("fingerprint","var(--tx3)").replace("font-size:20px","font-size:24px")}</span>`,
+      keyring: `<span class="fpbtn" style="box-shadow:inset 0 0 0 2px var(--grn)">${ms("check","color:var(--grn)")}</span>`
+    }[s];
+    const ph = s==="keyring" ? "Password for the keyring" : "Password";
+    field = `<div style="display:flex;gap:12px"><div class="fld${s==="keyring"?" foc":""}" style="width:320px"><span class="ph">${ph}</span>${go}</div>${b}</div>`;
+    slot = {wait:`<div class="slot"></div>`, scan:`<div class="slot"></div>`,
+      nomatch:`<div class="slot err">${ms("error")}<span>No match. Try again. 2 tries left.</span></div>`,
+      off:`<div class="slot">${ms("info")}<span>Fingerprint off after 3 tries. Type your password.</span></div>`,
+      keyring:`<div class="slot ok">${ms("check_circle")}<span>Fingerprint accepted. The keyring is still locked.<br><span class="sub">Type your password to open it · Esc skips</span></span></div>`}[s];
+  }
+  if(v==="FL4"){
+    const pill = (cls, g, txt, col) => `<div class="fld ${cls}" style="justify-content:center;padding:0 16px">${ms(g,`color:${col};font-size:24px`)}<span style="font:400 15px Rubik;color:${col==="var(--tx2)"?"var(--tx2)":col}">${txt}</span></div>`;
+    field = {
+      wait: pill("", "fingerprint", "Touch the reader · or start typing", "var(--tx2)"),
+      scan: pill("foc", "fingerprint", "Reading…", "var(--pri)"),
+      nomatch: pill("err", "fingerprint", "No match · touch again", "var(--red)"),
+      off: `<div class="fld">${strike("fingerprint","var(--tx3)")}<span class="ph">Password</span>${go}</div>`,
+      keyring: `<div class="fld ok">${ms("key","color:var(--grn)")}<span class="ph">Password for the keyring</span>${go}</div>`
+    }[s];
+    slot = {wait:`<div class="slot"></div>`, scan:`<div class="slot"></div>`,
+      nomatch:`<div class="slot err"><span class="sub" style="color:var(--red)">2 tries left · any key types the password</span></div>`,
+      off:`<div class="slot">${ms("info")}<span>Fingerprint off after 3 tries. Type your password.</span></div>`,
+      keyring:`<div class="slot ok">${ms("check_circle")}<span>Fingerprint accepted. The keyring is still locked.<br><span class="sub">Type your password to open it · Esc skips</span></span></div>`}[s];
+  }
+  return field + slot;
+}
+function crop(v, s){
+  return `<div class="screen crop" style="width:500px;height:188px"><div class="wp"></div><div class="ldim"></div>
+    <div class="lg" style="left:40px;top:28px;gap:16px"><div class="dat">Wednesday · 9 December</div>${flState(v,s)}</div></div>`;
+}
+const STATES = [["wait","Waiting for a finger"],["scan","Reading (finger on the reader)"],["nomatch","No match, retry"],["off","Too many tries: password only"],["keyring","Finger accepted, keyring locked (KR1)"]];
+function stateGrid(v){
+  return `<div class="grid">${STATES.map(([s,t])=>`<div class="fig"><div class="colh">${t}</div>${crop(v,s)}</div>`).join("")}</div>`;
+}
+function drawer(){
+  const fl = `<span class="fil" style="right:480px;top:0;width:25px;height:25px;background:radial-gradient(circle at 0 100%,transparent 25px,var(--cont) 26px)"></span>
+    <span class="fil" style="right:480px;bottom:0;width:25px;height:25px;background:radial-gradient(circle at 0 0,transparent 25px,var(--cont) 26px)"></span>`;
+  return fl + `<div class="drw">
+    <div class="cd"><div class="ch">${ms("partly_cloudy_day")}Weather</div><div class="r" style="gap:12px"><span style="font:300 40px Rubik">4°</span><div style="display:flex;flex-direction:column"><span class="t-body">Cloudy · feels 1°</span><span class="t-small">H 6° · L 0°</span></div>${ms("cloud","margin-left:auto;font-size:32px;color:var(--yel)")}</div></div>
+    <div class="cd"><div class="ch">${ms("event")}Today</div>
+      <div class="r"><span class="evb" style="background:var(--grn)"></span><span class="t-bs">10:00</span><span class="t-body f1">Standup</span><span class="t-cap">in 19 min</span></div>
+      <div class="r"><span class="evb" style="background:var(--pch)"></span><span class="t-bs">13:30</span><span class="t-body f1">Design review</span></div></div>
+    <div class="cd"><div class="ch">${ms("notifications")}Notifications</div><div class="t-title">4 new</div></div>
+    <div class="cd"><div class="ch">${ms("battery_full")}Battery</div><div class="r">${ms("battery_5_bar","font-size:20px")}<span class="t-body f1">This device</span><span class="t-small">2 h 10 min left</span><span class="t-bs">64 %</span></div></div></div>`;
+}
+{
+  const left = `<div class="lg" style="left:${X}px;top:50%;transform:translateY(-50%)"><div class="clk">09:41</div><div class="dat">Wednesday · 9 December</div>${flState("FL1","wait")}</div>`;
+  const ann = `<div class="callout" style="left:${X+400}px;top:${H/2+60}px">FL1: the field's leading icon (FieldFrame's <code>icon</code>) is the reader's state; the message slot under it is the same two-line slot the password uses.</div>`;
+  const scr = `<div class="screen" style="width:${W}px;height:${H}px"><div class="wp"></div><div class="ldim"></div>${left}${drawer()}${ann}</div>`;
+  add("fl", fig(scr, "<b>FL1, waiting</b> · 1536 × 960, real scale · yellow: annotation, not part of the lock"));
+
+  add("fl", variant("FL1","The glyph in the field, states in the message slot",true,[
+    ["","<b>What:</b> the field gets a leading 20 px fingerprint glyph (onSurfaceVariant) and the placeholder \"Password or finger\". Reading: glyph and ring primary, \"Reading your finger…\" in the slot. No match: the field's error ring and shake (as a wrong password), the message with the tries left. Typing works in every state; the first key does not stop the reader."],
+    ["","<b>Too many tries:</b> the glyph is struck out (outline), the placeholder back to \"Password\", an info line (not an error: nothing is wrong). The reader comes back after the next wake or the next lock. <b>Lid closed / no finger enrolled:</b> no glyph, exactly today's field."],
+    ["plus","<b>Good:</b> nothing new to place: FieldFrame already has an icon slot, and the slot under the field is already two fixed lines, so no state moves the clock or the field. Reads as one input that takes two things."],
+    ["flaw","<b>Flaws:</b> a 20 px glyph is easy to miss the first time (the placeholder carries it); the error ring is shared by \"wrong password\" and \"no match\", so the slot's text is what tells them apart."],
+    ["cfg","<b>Config:</b> <code>[lock] fingerprint = \"auto\"</code> (on when a finger is enrolled) | <code>\"off\"</code>. Gallery: LockFingerprint, one picture per state."]
+  ], stateGrid("FL1")));
+
+  add("fl", variant("FL2","The field unchanged, a status line under it",false,[
+    ["","<b>What:</b> today's field as it is; the message slot always shows a quiet line with a 16 px glyph, \"Touch the reader or type your password\", and changes colour and text per state."],
+    ["plus","<b>Good:</b> the plainest change; says in words what you can do, which helps the first weeks."],
+    ["flaw","<b>Flaws:</b> the slot is never empty any more, so the lock always has a line of text under the field; a wrong password replaces the finger's line, and the two take turns in one slot."]
+  ], stateGrid("FL2")));
+
+  add("fl", variant("FL3","A round fingerprint button beside the field",false,[
+    ["","<b>What:</b> the field 320 wide plus a 48 px round button (the field's surface) holding the glyph: a ring and a glow while reading, error ring on no match, a check when accepted. A click restarts the reader after a timeout or the limit."],
+    ["plus","<b>Good:</b> the most visible; a click target that maps to \"try the finger again\" (useful after the limit, if PAM allows a fresh conversation)."],
+    ["flaw","<b>Flaws:</b> a new control on the lock that the keyboard can't reach (keys go to the field); the field is 60 px narrower than today's; the button is useless with the mouse most of the time (the finger is on the laptop's reader, not the screen)."]
+  ], stateGrid("FL3")));
+
+  add("fl", variant("FL4","Finger first: a pill that becomes the field",false,[
+    ["","<b>What:</b> like a phone: until you type, the field's place shows a pill \"Touch the reader · or start typing\" with a 24 px glyph. The first key turns it into the password field (that key goes in). After the limit it stays the field."],
+    ["plus","<b>Good:</b> says clearly that the finger is the main way; answers 171's open question (the reader runs before the first key) in the look itself."],
+    ["flaw","<b>Flaws:</b> two looks for the same slot and a swap on the first key; on your desktop (no reader) the lock looks different from the laptop; Caps Lock / layout hints have nowhere to go until you type."]
+  ], stateGrid("FL4")));
+}
+
+/* ---------- KR ---------- */
+{
+  const kr1 = `<div class="screen crop" style="width:560px;height:220px"><div class="wp"></div><div class="ldim"></div>
+    <div class="lg" style="left:40px;top:28px"><div class="dat">Wednesday · 9 December</div>
+    <div class="fld foc">${ms("key","color:var(--grn)")}<span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="go">${ms("arrow_forward")}</span></div>
+    <div class="slot ok">${ms("check_circle")}<span>Fingerprint accepted. The keyring is still locked.<br><span class="sub">Type your password to open it · Esc skips</span></span></div></div></div>`;
+  const notif = `<div style="width:360px;border-radius:17px;background:var(--cont);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+    <div style="display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx2)">${ms("lock","font-size:16px;color:var(--pri)")}Spectra · now</div>
+    <div style="display:flex;gap:12px"><div style="width:40px;height:40px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none">${ms("key","font-size:24px")}</div>
+    <div><div style="font:500 15px/1.35 Rubik">The keyring is still locked</div><div style="font:400 13px/1.4 Rubik;color:var(--tx2)">Unlocked with your finger. Apps that keep passwords in the keyring will ask for yours.</div></div></div>
+    <div style="display:flex;gap:8px"><span class="btn sm p">Unlock keyring</span><span class="btn sm">Dismiss</span></div></div>`;
+  add("kr", variant("KR1","The lock stays one step and asks for the keyring password",true,[
+    ["","<b>What:</b> after a finger match, when the login keyring is locked, the lock does not go away yet: the field becomes \"Password for the keyring\" (key glyph, green check line). Enter runs the password conversation, which unlocks the session (already done) and the keyring (pam_gnome_keyring). <b>Esc</b> or 10 s without a key: unlock without it."],
+    ["plus","<b>Good:</b> the only moment Spectra can give pam_gnome_keyring the password; one step, and only when the keyring is locked (it is usually open since login, so most finger unlocks never see this)."],
+    ["flaw","<b>Flaws:</b> a finger unlock that sometimes is not instant; needs the keyring's lock state over D-Bus (org.freedesktop.secrets Collection.Locked) before deciding."]
+  ], `<div class="row">${fig(kr1, "<b>KR1</b> · real scale crop, typing the password")}</div>`));
+  add("kr", variant("KR2","Unlock at once, a notification after",false,[
+    ["","<b>What:</b> the finger unlocks at once; a normal notification says the keyring is locked, \"Unlock keyring\" asks for it through the keyring's own prompt (gcr's prompter)."],
+    ["plus","<b>Good:</b> the finger is always instant."],
+    ["flaw","<b>Flaws:</b> depends on a prompter Spectra doesn't have (gcr-prompter's GTK window, not our look); easy to dismiss and then meet a surprise prompt from an app later."]
+  ], `<div class="row">${fig(notif, "<b>KR2</b> · the notification card, real scale")}</div>`));
+}
+
+/* ---------- FE: the enrolling window ---------- */
+const STATUS = `<div class="status">${ms("fingerprint")}Synaptics Prometheus · press reader<span style="flex:1"></span><kbd>Esc</kbd> cancel</div>`;
+function win(w, h, head, body, status=STATUS, extra=""){
+  return `<div class="win" style="width:${w}px;height:${h}px"><div class="whead">${head}</div><div class="wbody">${body}</div>${status}${extra}</div>`;
+}
+const backHead = (t) => `<span class="ib">${ms("arrow_back")}</span><span class="tt">${t}</span>`;
+function scanBody(pic, title, stage, hint, cls="", btns=`<div class="btns"><span class="btn">Cancel</span></div>`){
+  return `<div class="scan">${pic}<h3>${title}</h3><div class="stg">${stage}</div><div class="hintl ${cls}">${hint}</div></div>${btns}`;
+}
+const N=12;
+{
+  const s = [
+    [print(160,N,0), "Right index finger", "0 of 12", `Touch the reader with your finger, then lift it.`],
+    [print(160,N,5), "Right index finger", "5 of 12", `${ms("check_circle")}<span>Lift, then touch again with a slightly different part.</span>`, "ok"],
+    [print(160,N,5,{on:"var(--pch)"}), "Right index finger", "5 of 12", `${ms("info")}<span>Not centred. Put the middle of your finger on the reader.</span>`, "warn"],
+    [print(160,N,12,{on:"var(--grn)"}), "Right index finger added", "12 of 12", `You can unlock the lock${""} and the vault with it.`, "", `<div class="btns"><span class="btn">Add another</span><span class="btn p">Done</span></div>`]
+  ];
+  add("fe", variant("FE1","A print whose ridges fill per stage",true,[
+    ["","<b>What:</b> a 160 px fingerprint picture (12 ridges here, one per stage: the count follows <code>num-enroll-stages</code>), drawn in surfaceContainerHighest; each passed stage turns one more ridge primary, from the centre out. A hint (peach) tints the filled ridges for 1.5 s and says what to change. Done: all ridges green, the finger's name, \"Add another\" or \"Done\"."],
+    ["","<b>Stage text</b> \"5 of 12\" under the name, the hint line under it (two lines fixed, so nothing jumps); a swipe reader says \"Swipe…\" instead of \"Touch…\" (<code>scan-type</code>)."],
+    ["plus","<b>Good:</b> the picture is the progress, like phones; works for any stage count (ridges are spread evenly); one picture, no extra ring or bar."],
+    ["flaw","<b>Flaws:</b> 15 stages make thin ridges at 160 px (still readable); the ridges are a drawing, not your print (fprintd gives no image).", ],
+    ["cfg","<b>Window:</b> AppWindow, 520 × 640, float; Esc cancels (EnrollStop, the half-done finger is dropped). Gallery: FingerprintEnroll."]
+  ], `<div class="row">${s.map((x,i)=>fig(win(520,640,backHead("Add a finger"),scanBody(x[0],x[1],x[2],x[3],x[4]||"",x[5])), ["<b>Start</b>","<b>A stage passed</b> (5 of 12)","<b>A retry hint</b> (enroll-finger-not-centered)","<b>Done</b>"][i])).join("")}</div>`));
+
+  const r = [
+    [ring(200,N,0), "0 of 12", "Touch the reader with your finger, then lift it.",""],
+    [ring(200,N,5), "5 of 12", `${ms("check_circle")}<span>Lift, then touch again with a slightly different part.</span>`,"ok"],
+    [ring(200,N,5,"var(--pch)"), "5 of 12", `${ms("info")}<span>Not centred. Put the middle of your finger on the reader.</span>`,"warn"],
+    [ring(200,N,12,"var(--grn)").replace(/stroke="var\(--pri\)"/,'stroke="var(--grn)"'), "12 of 12", "Right index finger added.",""]
+  ];
+  add("fe", variant("FE2","A ring of stage segments round the glyph",false,[
+    ["","<b>What:</b> the fingerprint glyph (80 px) in a 200 px ring with one segment per stage; passed segments primary, the glyph tints peach on a hint and green when done."],
+    ["plus","<b>Good:</b> the count of stages is exact and visible at a glance; simple to draw (one Shape)."],
+    ["flaw","<b>Flaws:</b> a progress ring like any other (downloads, the OSD); less of a \"finger\" moment; 15 segments get short."]
+  ], `<div class="row">${r.map((x,i)=>fig(win(520,640,backHead("Add a finger"),scanBody(x[0],"Right index finger",x[1],x[2],x[3], i===3?`<div class="btns"><span class="btn">Add another</span><span class="btn p">Done</span></div>`:undefined)), ["<b>Start</b>","<b>A stage passed</b>","<b>A retry hint</b>","<b>Done</b>"][i])).join("")}</div>`));
+
+  const t = [[0,"0 of 12","Touch the reader with your finger, then lift it.",""],[5,"5 of 12",`${ms("check_circle")}<span>Lift, then touch again with a slightly different part.</span>`,"ok"],[5,"5 of 12",`${ms("info")}<span>Too short. Swipe your whole finger over the reader.</span>`,"warn"],[12,"12 of 12","Right index finger added.",""]];
+  add("fe", variant("FE3","A fingertip that fills from the bottom",false,[
+    ["","<b>What:</b> a fingertip silhouette (surfaceContainerHigh) that fills with primaryContainer from the bottom, one step per stage, a primary wave on top; the print drawn over it."],
+    ["plus","<b>Good:</b> playful, reads as \"filling up\" at any count."],
+    ["flaw","<b>Flaws:</b> the fill says nothing about which part of the finger to use next (FE1's ridges hint at \"from the centre out\"); the most drawing code."]
+  ], `<div class="row">${t.map((x,i)=>fig(win(520,640,backHead("Add a finger"),scanBody(tip(150,N,x[0]),"Right index finger",x[1],x[2],x[3], i===3?`<div class="btns"><span class="btn">Add another</span><span class="btn p">Done</span></div>`:undefined)), ["<b>Start</b>","<b>A stage passed</b>","<b>A retry hint</b> (enroll-swipe-too-short)","<b>Done</b>"][i])).join("")}</div>`));
+}
+
+/* hints table */
+{
+  const rows = [
+    ["enroll-stage-passed","one more ridge; \"Lift, then touch again with a slightly different part.\"","green check, 1.5 s"],
+    ["enroll-retry-scan","\"Didn't catch that. Touch the reader again.\"","peach info"],
+    ["enroll-swipe-too-short","\"Too short. Swipe your whole finger over the reader.\" (swipe readers)","peach info"],
+    ["enroll-finger-not-centered","\"Not centred. Put the middle of your finger on the reader.\"","peach info"],
+    ["enroll-remove-and-retry","\"Lift your finger and try again.\"","peach info"],
+    ["enroll-completed","all ridges green; \"Right index finger added.\"; Add another · Done","green"],
+    ["enroll-duplicate","\"This finger is already added as Right thumb.\"; stage back to 0; Try another finger","error"],
+    ["enroll-data-full","\"The reader is full. Remove a finger first.\"; back to the list","error"],
+    ["enroll-disconnected","\"The reader was disconnected.\"; back to the list","error"],
+    ["enroll-failed / enroll-unknown-error","\"That didn't work. Try again.\"; Try again (a fresh EnrollStart)","error"]
+  ];
+  add("hints", `<table class="keys"><tr><th>EnrollStatus</th><th>What the window shows</th><th>Tint</th></tr>${rows.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`);
+}
+
+/* ---------- FH: fingers ---------- */
+const FINGERS = ["thumb","index","middle","ring","little"];
+{
+  const row = (name, date, sel=false, hov=false) => `<div class="lrow${sel?" sel":""}"><span class="ic">${ms("fingerprint")}</span><span class="tx"><b>${name}</b><span>Added ${date}</span></span>${hov?`<span class="ib dng hov">${ms("delete")}</span>`:""}</div>`;
+  const listBody = `<div class="sect">alice · 2 fingers</div>${row("Right index finger","2 Dec")}${row("Right thumb","2 Dec",true,true)}
+    <div style="flex:1"></div><div class="btns full"><span class="btn p">${ms("add")}Add a finger</span></div>`;
+  const listWin = win(520,640,`<span class="tt">Fingerprints</span><span class="ib">${ms("more_vert")}</span>`, listBody);
+  const menu = `<div class="menu" style="left:140px;bottom:96px"><div class="ms2">LEFT HAND</div>${FINGERS.map((f,i)=>`<div class="mi${i===1?" hov":""}">${ms("front_hand")}Left ${f}</div>`).join("")}<div class="ms2">RIGHT HAND</div>${FINGERS.map(f=>`<div class="mi${f==="index"||f==="thumb"?" dis":""}">${ms("front_hand")}Right ${f}${f==="index"||f==="thumb"?`<span style="margin-left:auto;font-size:11px">added</span>`:""}</div>`).join("")}</div>`;
+  const pickWin = win(520,640,`<span class="tt">Fingerprints</span><span class="ib">${ms("more_vert")}</span>`, listBody, STATUS, menu);
+  const confirm = `<div class="confirm"><div class="box"><h4>Remove Right thumb?</h4><p>It won't unlock the lock or the vault any more. You can add it again.</p><div class="btns"><span class="btn">Cancel</span><span class="btn d">Remove</span></div></div></div>`;
+  const rmWin = win(520,640,`<span class="tt">Fingerprints</span><span class="ib">${ms("more_vert")}</span>`, listBody, STATUS, confirm);
+  const emptyWin = win(520,640,`<span class="tt">Fingerprints</span>`, `<div class="empty"><div class="big">${ms("fingerprint")}</div><h3>No fingers yet</h3><p>Add one to unlock the lock screen, and the vault after its first unlock, with your finger.</p></div><div class="btns full"><span class="btn p">${ms("add")}Add a finger</span></div>`);
+  add("fh", variant("FH1","A list of fingers, \"Add a finger\" with a menu of the ten",true,[
+    ["","<b>What:</b> the first page: one 56 px row per enrolled finger (ListEnrolledFingers), its name and when it was added (Spectra keeps the date; fprintd has none), a delete button on hover or focus with a confirm. \"Add a finger\" opens a menu of the ten, grouped by hand, the added ones disabled; picking one starts FE."],
+    ["","<b>Keys:</b> ↑/↓ rows, Del removes (confirm), A or Enter on the button adds, Esc closes. <b>Empty:</b> a big glyph and one line why. \"⋮\": Remove all fingers (DeleteEnrolledFingers2)."],
+    ["plus","<b>Good:</b> the Files/Passwords list look; keyboard first; the menu can't pick a finger twice."],
+    ["flaw","<b>Flaws:</b> no picture of which finger is which (the names do it)."]
+  ], `<div class="row">${fig(listWin,"<b>The list</b> (hover on Right thumb)")}${fig(pickWin,"<b>Add a finger</b>: the menu")}${fig(rmWin,"<b>Remove</b>: the confirm")}${fig(emptyWin,"<b>No fingers yet</b>")}</div>`));
+
+  /* FH2: hands */
+  function hand(mirror, enrolled, hover){
+    // thumb, index, middle, ring, little (right hand); mirrored for the left
+    let s=`<rect x="26" y="96" width="104" height="96" rx="28" fill="var(--hi)"/>`;
+    const f = [{x:18,y:108,w:22,h:70,r:-35},{x:30,y:22,w:22,h:84},{x:56,y:8,w:22,h:96},{x:82,y:18,w:22,h:86},{x:108,y:40,w:20,h:66}];
+    f.forEach((p,i)=>{
+      const on = enrolled.includes(i), hv = hover===i;
+      s += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="11" fill="${on?"var(--pri)":"var(--hi)"}" ${hv?'stroke="var(--tx)" stroke-width="2"':''} ${p.r?`transform="rotate(${p.r} ${p.x+22} ${p.y+p.h})"`:""}/>`;
+      if(on) s += `<text x="${p.x+p.w/2}" y="${p.y+24}" text-anchor="middle" font-family="Material Symbols Rounded" font-size="16" fill="var(--crust)" ${p.r?`transform="rotate(${p.r} ${p.x+22} ${p.y+p.h})"`:""}>fingerprint</text>`;
+    });
+    return `<svg width="160" height="200" viewBox="-24 0 160 200" style="${mirror?"transform:scaleX(-1)":""}">${s}</svg>`;
+  }
+  const hands = (hover, label) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+      <div style="display:flex;gap:48px">${hand(true,[],hover==="L"?1:-1)}${hand(false,[0,1],hover==="R"?0:-1)}</div>
+      <div style="display:flex;gap:120px;font:500 12px Rubik;color:var(--tx2)"><span>Left</span><span>Right</span></div>
+      <div class="hintl" style="min-height:20px">${label}</div></div>`;
+  const h1 = win(520,640,`<span class="tt">Fingerprints</span><span class="ib">${ms("more_vert")}</span>`, hands("L", `${ms("add_circle")}<span><b style="color:var(--tx);font-weight:500">Left index</b> · click to add</span>`) + `<div class="tip">${ms("fingerprint","font-size:16px;color:var(--pri)")} 2 fingers added: Right thumb, Right index. Click a finger to add or remove it; ←/→ and Enter with keys.</div>`);
+  const h2 = win(520,640,`<span class="tt">Fingerprints</span><span class="ib">${ms("more_vert")}</span>`, hands("R", `<span><b style="color:var(--tx);font-weight:500">Right thumb</b> · added 2 Dec</span>`) + `<div class="btns full"><span class="btn d">${ms("delete")}Remove Right thumb</span></div>`);
+  add("fh", variant("FH2","Two hands; click a finger",false,[
+    ["","<b>What:</b> two hands drawn in surfaceContainerHigh, added fingers in primary with a small print; hovering names the finger, a click on a free one starts FE, on an added one shows Remove. Keys walk the ten fingers in order."],
+    ["plus","<b>Good:</b> the most phone-like; which finger is obvious at a glance."],
+    ["flaw","<b>Flaws:</b> a drawing to keep right in every style (flat, outlined); ten small targets; keys over a picture are less obvious than a list; the date and any extra info have no place."]
+  ], `<div class="row">${fig(h1,"<b>Hover a free finger</b>")}${fig(h2,"<b>An added finger selected</b>")}</div>`));
+}
+
+/* ---------- FE: when it can't enroll ---------- */
+{
+  const H0 = `<span class="tt">Fingerprints</span>`;
+  const noReader = win(520,640,H0,`<div class="empty"><div class="big">${ms("sensors_off")}</div><h3>No fingerprint reader</h3><p>fprintd is running but sees no reader. Plug one in, or check that your reader is supported by libfprint.</p><div class="tip">On NixOS: <code>services.fprintd.enable = true;</code> Some readers need <code>services.fprintd.tod</code> with a driver.</div></div>`, `<div class="status">${ms("sensors_off")}no reader</div>`);
+  const perm = win(520,640,backHead("Add a finger"),`<div class="empty"><div class="big">${ms("admin_panel_settings")}</div><h3>Permission needed</h3><p>Adding a finger asks polkit (<code>net.reactivated.fprint.device.enroll</code>). Your system wants a password for it, and no polkit agent is running to ask you.</p><div class="tip">Allow it for your own user without a prompt, e.g. a polkit rule for <code>net.reactivated.fprint.device.enroll</code> when <code>subject.local &amp;&amp; subject.active</code> (most desktops ship this). Spectra may get its own polkit agent later.</div></div><div class="btns"><span class="btn">Back</span><span class="btn p">Try again</span></div>`, `<div class="status">${ms("lock")}polkit: not authorized</div>`);
+  const dup = win(520,640,backHead("Add a finger"),scanBody(print(160,N,0,{off:"var(--errc)"}),"Left index finger","0 of 12",`${ms("error")}<span>This finger is already added as Right thumb.</span>`,"err",`<div class="btns"><span class="btn">Back</span><span class="btn p">Try another finger</span></div>`));
+  const busy = win(520,640,H0,`<div class="empty"><div class="big">${ms("hourglass_top")}</div><h3>The reader is busy</h3><p>Another program is using it (an open <code>fprintd-enroll</code>, a login prompt). Spectra tries again when it's free.</p></div>`, `<div class="status">${ms("hourglass_top")}net.reactivated.Fprint.Error.AlreadyInUse</div>`);
+  add("fs", `<div class="row">${fig(noReader,"<b>No reader</b> (ListDevices empty; without fprintd the same page says \"fprintd isn't running\" and shows the NixOS line)")}${fig(perm,"<b>Permission needed</b> (polkit, no agent)")}${fig(dup,"<b>Already added</b> (enroll-duplicate)")}${fig(busy,"<b>Busy</b> (Claim fails)")}</div>
+    <div class="notes"><div><b>Launcher:</b> \"Fingerprints\" is only offered when fprintd answers; with no reader it still opens (to say so), so typing it never silently does nothing.</div><div class="flaw"><b>Polkit:</b> the big gap (171's flaw). Today the window can only explain; a Spectra polkit agent (a sheet like the vault's) is its own decision.</div><div><b>CLI:</b> <code>spectra fingerprint enroll [finger]</code> opens the window at the scan (or the list), <code>spectra fingerprint list</code> prints the fingers.</div></div>`);
+}
+
+/* ---------- FV: the vault ---------- */
+function vk(v, s){
+  const head = `<div class="avatar w">W<span class="badge${v==="FV3"?" fp":""}${v==="FV3"&&s==="scan"?" pulse":""}">${ms(v==="FV3"&&s!=="restart"&&s!=="off"?(s==="ok"?"check":"fingerprint"):"lock", v==="FV3"&&s==="nomatch"?"color:var(--red)":v==="FV3"&&s==="ok"?"color:var(--grn)":"")}</span></div>
+    <div class="who"><b>Unlock work</b><span>alice@work.example.org · bitwarden.eu</span></div>
+    <span class="why">${ms("rocket_launch")}<span><b>Spectra launcher</b> wants to unlock work</span></span>`;
+  const pin = (n, f=true) => `<div class="pin">${[0,1,2,3,4,5].map(i=>`<span class="${i===n&&f?"f":""}">${i<n?"●":i===n&&f?'<span class="caret" style="margin:0"></span>':""}</span>`).join("")}</div>`;
+  const btns = `<div class="btns full" style="align-self:stretch"><span class="btn">Cancel</span><span class="btn p">Unlock</span></div>`;
+  const restart = `<div class="note">${ms("restart_alt")}<span><b>Master password needed once after a restart.</b> Then your finger unlocks work until you log out.</span></div>
+    <div class="sfield foc">${ms("password")}<span class="qq"><span class="ph">Master password</span><span class="caret"></span></span>${ms("visibility")}</div>`;
+  if(s==="restart") return `<div class="sheet c">${head}${restart}${btns}</div>`;
+  if(v==="FV1"){
+    const row = {
+      wait:`<div class="fprow"><span class="disc">${ms("fingerprint")}</span><span class="t"><b>Touch the reader</b><span>or type your PIN</span></span></div>`,
+      scan:`<div class="fprow"><span class="disc scan">${ms("fingerprint")}</span><span class="t"><b>Reading…</b><span>keep your finger still</span></span></div>`,
+      nomatch:`<div class="fprow err"><span class="disc err">${ms("fingerprint")}</span><span class="t"><b>No match</b><span>Try again or type your PIN · 2 tries left</span></span></div>`,
+      off:`<div class="fprow"><span class="disc off">${ms("fingerprint")}</span><span class="t"><b>Fingerprint off after 3 tries</b><span>Type your PIN</span></span></div>`,
+      ok:`<div class="fprow"><span class="disc ok">${ms("check")}</span><span class="t"><b style="color:var(--grn)">Unlocked</b><span>closing…</span></span></div>`
+    }[s];
+    return `<div class="sheet c">${head}${row}<div class="or">or</div>${pin(s==="off"?2:0)}<span class="link">Use master password</span>${btns}</div>`;
+  }
+  if(v==="FV2"){
+    const big = {wait:["","fingerprint","Touch the reader to unlock work"],scan:["scan","fingerprint","Reading…"],nomatch:["err","fingerprint","No match. Try again."],ok:["ok","check","Unlocked"]}[s];
+    if(s==="off") return `<div class="sheet c">${head}<div class="errl" style="justify-content:center;color:var(--tx2)">${ms("info")}Fingerprint off after 3 tries. Type your PIN.</div>${pin(0)}<span class="link">Use master password</span>${btns}</div>`;
+    return `<div class="sheet c">${head}<div class="bigfp ${big[0]}">${ms(big[1])}</div><h2 style="${s==="nomatch"?"color:var(--red)":s==="ok"?"color:var(--grn)":""}">${big[2]}</h2>${s==="nomatch"?`<p>2 tries left</p>`:""}<div class="links"><span class="link">Use PIN</span><span class="link">Use master password</span></div><div class="btns full" style="align-self:stretch"><span class="btn">Cancel</span></div></div>`;
+  }
+  // FV3
+  const line = {wait:`<p>or touch the reader</p>`,scan:`<p style="color:var(--pri)">Reading your finger…</p>`,nomatch:`<div class="errl" style="justify-content:center">${ms("error")}No match. Try again or type your PIN.</div>`,off:`<p>Fingerprint off after 3 tries.</p>`,ok:`<p style="color:var(--grn)">Unlocked</p>`}[s];
+  return `<div class="sheet c">${head}${pin(0)}${line}<span class="link">Use master password</span>${btns}</div>`;
+}
+const VSTATES=[["wait","waiting"],["scan","reading"],["nomatch","no match"],["off","too many tries"],["restart","after a restart"]];
+const vscene = v => `<div class="scene"><div class="dim"></div><span class="tag">focused monitor, scrim · real scale</span>${VSTATES.map(([s,t])=>`<div class="stack"><span class="scap">${t}</span>${vk(v,s)}</div>`).join("")}</div>`;
+
+function pk(v, s){
+  const head = `<div style="display:flex;gap:14px;align-items:center;text-align:left"><div class="lockic">${ms("passkey")}</div><h2>Sign in to login.example.com with a passkey?</h2></div>
+    <div class="list"><div class="prow sel"><span class="ra on"></span><div class="tx"><span class="n">alice@example.org</span><span class="d">Alice · item "Example"</span></div><span class="acct">personal</span></div>
+    <div class="prow"><span class="ra"></span><div class="tx"><span class="n">alice@work.example.org</span><span class="d">Alice (Work) · item "Example SSO"</span></div><span class="acct w">work</span></div></div>`;
+  const b = `<div class="btns" style="align-self:stretch"><span class="btn">Cancel</span><span class="btn p">Continue</span></div>`;
+  if(v==="FV1"){
+    const row = s==="nomatch" ? `<div class="fprow err"><span class="disc err">${ms("fingerprint")}</span><span class="t"><b>No match</b><span>Try again · <span class="link" style="font-size:12px">Use PIN</span></span></span></div>`
+      : `<div class="fprow"><span class="disc">${ms("fingerprint")}</span><span class="t"><b>Touch the reader to continue</b><span>verifies it's you · <span class="link" style="font-size:12px">Use PIN</span></span></span></div>`;
+    return `<div class="sheet">${head}${row}<div class="btns" style="align-self:stretch"><span class="btn">Cancel</span></div></div>`;
+  }
+  return `<div class="sheet">${head}<div style="display:flex;align-items:center;gap:16px;align-self:stretch"><div class="bigfp${s==="nomatch"?" err":""}" style="width:64px;height:64px">${ms("fingerprint","font-size:36px")}</div><div style="display:flex;flex-direction:column;gap:4px"><b style="font:500 15px Rubik;${s==="nomatch"?"color:var(--red)":""}">${s==="nomatch"?"No match. Try again.":"Touch the reader"}</b><span class="link">Use PIN</span></div></div><div class="btns" style="align-self:stretch"><span class="btn">Cancel</span></div></div>`;
+}
+const pkscene = v => `<div class="scene"><div class="dim"></div><span class="tag">came from: firefox · verify = "always" · real scale</span>
+  <div class="stack"><span class="scap">PK1 with the finger</span>${pk(v,"wait")}</div><div class="stack"><span class="scap">no match</span>${pk(v,"nomatch")}</div></div>`;
+{
+  add("fv", variant("FV1","A fingerprint row above the PIN, both live",true,[
+    ["","<b>What:</b> VK1 with a row between the reason and the PIN: a 48 px disc (primaryContainer) with the glyph and two lines of state; \"or\", then the PIN boxes as today. Typing a digit goes to the PIN while the reader keeps listening. Match: the disc turns green, the sheet closes after 300 ms."],
+    ["","<b>PK1:</b> with <code>verify = \"always\"</code> the same row replaces the PIN field (\"Use PIN\" in it); without it a click on Continue stays enough and no finger is asked."],
+    ["plus","<b>Good:</b> the lock's rule (both at once, a fixed place for the reader's state); the PIN is never a click away; the row is one block for both sheets."],
+    ["flaw","<b>Flaws:</b> the tallest sheet (+64 px); \"or\" + a row is more text than macOS's sheet."],
+    ["cfg","<b>Config:</b> per account in the vault's state (like the PIN: a switch \"Unlock with fingerprint\" in the account page, VA1), not a config file key; <code>[vault] fingerprint = \"auto\"|\"off\"</code> for the machine."]
+  ], vscene("FV1") + pkscene("FV1")));
+  add("fv", variant("FV2","Finger first, like macOS Touch ID",false,[
+    ["","<b>What:</b> the sheet opens on a 96 px fingerprint disc and \"Touch the reader to unlock work\"; \"Use PIN\" and \"Use master password\" as links. A digit key switches to the PIN at once (that key goes in). After the limit it is VK1's PIN sheet."],
+    ["plus","<b>Good:</b> the clearest \"use your finger\"; the shortest sheet; the familiar Touch ID shape."],
+    ["flaw","<b>Flaws:</b> the PIN is hidden behind a link or a key you have to know; the sheet changes shape when you type; two sheets to keep in sync."]
+  ], vscene("FV2") + pkscene("FV2")));
+  add("fv", variant("FV3","Only the avatar's badge",false,[
+    ["","<b>What:</b> VK1 unchanged except the avatar's lock badge becomes a fingerprint (pulses while reading, green check on a match) and one line under the PIN: \"or touch the reader\"."],
+    ["plus","<b>Good:</b> the smallest change; the sheet keeps its size."],
+    ["flaw","<b>Flaws:</b> a 16 px badge is the whole state; no-match and tries-left need the line; easy to not notice the finger works."]
+  ], vscene("FV3")));
+}
+
+/* ---------- config ---------- */
+add("cfg", `<table class="keys">
+  <tr><th>Key</th><th>Values</th><th>What</th></tr>
+  <tr><td><code>[lock] fingerprint</code></td><td><code>"auto"</code> (default) · <code>"off"</code></td><td>auto: the finger conversation runs when fprintd has a reader with a finger enrolled for you; never while the lid is closed. (171)</td></tr>
+  <tr><td><code>[lock] fingerprint_keyring</code></td><td><code>"ask"</code> (KR1) · <code>"notify"</code> (KR2) · <code>"skip"</code></td><td>after a finger unlock with the login keyring locked (inferred, only if both KR variants are built)</td></tr>
+  <tr><td><code>[vault] fingerprint</code></td><td><code>"auto"</code> · <code>"off"</code></td><td>the vault's own config: allow the finger at all on this machine; per account it is switched on in the account page (state, not config) (inferred)</td></tr>
+  <tr><td>launcher / CLI</td><td>"Fingerprints" · <code>spectra fingerprint enroll|list</code></td><td>open the window (FE/FH); a runtime action, config can't scan a finger (171)</td></tr>
+</table>`);
+</script>
+</body>
+</html>

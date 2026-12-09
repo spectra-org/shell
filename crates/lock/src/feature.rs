@@ -7,11 +7,11 @@ use std::time::Duration;
 
 use spectra_core::bus::Event;
 use spectra_core::feature::{Ctx, Feature, Task};
-use spectra_core::model::{LockInfo, LockRequest};
+use spectra_core::model::{FingerprintMode, LockFingerprint, LockInfo, LockRequest};
 use spectra_core::reactions::{NoParams, Registry};
 use spectra_core::rt::time::timeout;
 
-use crate::{Config, Sleep, at_start_marker, logind, run_probed, upower};
+use crate::{Config, Sleep, at_start_marker, fingerprint, logind, run_probed, upower};
 
 pub struct LockFeature(pub Config);
 
@@ -20,7 +20,7 @@ impl Feature for LockFeature {
         "lock"
     }
 
-    spectra_core::parts!(LockInfo, LockRequest);
+    spectra_core::parts!(LockInfo, LockRequest, LockFingerprint);
 
     fn reactions(&self) -> Registry {
         Registry::new()
@@ -54,12 +54,21 @@ impl Feature for LockFeature {
                 );
             }
         }
-        Ok(vec![Box::pin(run_probed(
-            ctx.bus.clone(),
-            cfg,
-            sleep(),
-            upower,
-        ))])
+        // A disabled lock asks for no finger either.
+        let finger = if cfg.enable {
+            cfg.fingerprint
+        } else {
+            FingerprintMode::Off
+        };
+        Ok(vec![
+            Box::pin(run_probed(ctx.bus.clone(), cfg, sleep(), upower)),
+            Box::pin(fingerprint::run(
+                ctx.bus.clone(),
+                finger,
+                fingerprint::fprintd::probe,
+                fingerprint::watches(),
+            )),
+        ])
     }
 }
 
