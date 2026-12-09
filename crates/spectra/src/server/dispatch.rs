@@ -123,6 +123,13 @@ async fn handle(
                 let _ = tx.send(ServerMsg::KeyringReady);
             });
         }
+        ClientMsg::KeyringCheck => {
+            let tx = replies.clone();
+            spectra_core::rt::spawn(async move {
+                let locked = spectra_lock::keyring::locked(KEYRING_WAKE).await;
+                let _ = tx.send(ServerMsg::KeyringState { locked });
+            });
+        }
         // Placeholders: the writer fills in the latest list and forecast.
         ClientMsg::Wallpapers => {
             bus.publish(Event::Client(m));

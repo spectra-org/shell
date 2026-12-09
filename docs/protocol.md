@@ -17,6 +17,7 @@ Unix socket, one JSON object per line. Server sends `hello` first.
 {"type":"calendar_parsed","req":"r4","title":"Lunch with Anna","start":"2026-11-21T13:00:00+01:00","end":"2026-11-21T14:00:00+01:00","all_day":false,"location":"Café Central","account":"cloud","calendar":"family"}
 {"type":"own_capture_ok"}
 {"type":"keyring_ready"}
+{"type":"keyring_state","locked":true}
 {"type":"game_windows","windows":[{"number":1,"app":"Vintage Story","class":"Vintagestory","monitor":"DP-1","game":true,"why":"desktop","on_screen":true}],"game":{"class":"Vintagestory","monitor":"DP-1","why":"desktop"}}
 {"type":"game_marks","marked":["Vintagestory"],"unmarked":["steam_app_1"]}
 {"type":"game_status","game":null}
@@ -92,6 +93,7 @@ In `sharing`, `monitors` is sorted and `indicator: null` means every monitor. Si
 {"type":"locked","locked":true}
 {"type":"lock_failed"}
 {"type":"keyring_wake"}
+{"type":"keyring_check"}
 {"type":"idle","stage":"lock","idle":true}
 {"type":"brightness","monitor":"DP-1","value":55}
 {"type":"brightness","step":-1}
@@ -134,11 +136,13 @@ Since 127 (additive) `modes` may also hold user-defined modes (`[modes.<name>]`,
 
 Since 130 (additive) `{"type":"privacy_override","op":"status"|"show"|"hide"|"reset","items":["music"],"source":"card"|"key"|"cli"}` asks or changes what this share hides (`items`: item names or `"all"`, every item in `[privacy.share] live`; `source` defaults to `cli`). The reply: `{"type":"privacy","ok":true,"error":null,"share_privacy":{…}}`; `ok` is false with an `error` outside a confirmed share (no share, or the hold before the share is confirmed), for an unknown item and for one not in `live` (nothing changes then). `state.share_privacy` (a part): `{"active","held","changed","shown","items":[{"name","label","icon","hides","hidden","config","source":"config"|"override"|"window","by","at","live"}]}`: `active` while the sharing mode is on, `held` in the first moment before it, `changed` while an override is in force, `shown` when something is visible during the share (the chip's dot). An override lives in the reactions engine only: cleared when the sharing mode ends, on a config reload and on a daemon restart. `rules_explain` adds `share_privacy` (the same object; `null` without the sharing preset).
 
-`lock` (038) is the lockscreen configuration: `enable`, the `default` view (`entries`, `background`, `color`, `blur`), per-monitor `monitors` overrides, `input` (a monitor match), `input_monitors`, `pam_dir` (path or `null`), and (046) `animation` (bool), `lock_from` and `unlock_to` (`"black"` or `"desktop"`), and (093) `animation_look` (`"blur"` or `"push"`), `layout` (`"split"` or `"column"`), `debug` (bool: the timing log), `widgets` (`"cards"` or `"chips"`) and `privacy` (entry name to `"hidden"`, `"glance"` or `"full"`, every one of media, weather, calendar, notifications, battery present). `lock_request` is true while the daemon wants the shell to lock; the shell reports the result with `locked`. `idle` (039) is the idle configuration: `enable`, `lock_after_s`, `screens_off_after_s`, `respect_inhibitors`.
+`lock` (038) is the lockscreen configuration: `enable`, the `default` view (`entries`, `background`, `color`, `blur`), per-monitor `monitors` overrides, `input` (a monitor match), `input_monitors`, `pam_dir` (path or `null`), and (046) `animation` (bool), `lock_from` and `unlock_to` (`"black"` or `"desktop"`), and (093) `animation_look` (`"blur"` or `"push"`), `layout` (`"split"` or `"column"`), `debug` (bool: the timing log), `widgets` (`"cards"` or `"chips"`) and `privacy` (entry name to `"hidden"`, `"glance"` or `"full"`, every one of media, weather, calendar, notifications, battery present). `lock_request` is true while the daemon wants the shell to lock; the shell reports the result with `locked`. `lock_fingerprint` (171) is `{"reader","lid_closed"}`: `reader` `off` (`[lock] fingerprint = "off"`, the lock disabled, or no lock module), `available` (fprintd has a default reader and the user an enrolled finger), `unavailable` (no fprintd, reader or finger) or `unknown` (not asked yet, or the call failed or was denied: the shell tries and pam_fprintd's own failure stops it); asked at start and each time the shell reports locked. `lid_closed` follows logind's `LidClosed` (`false` without logind). Default `{"reader":"off","lid_closed":false}`. `idle` (039) is the idle configuration: `enable`, `lock_after_s`, `screens_off_after_s`, `respect_inhibitors`.
 
 `lock` (client) asks the daemon to lock now. `locked` reports that the session is locked or unlocked. `lock_failed` reports that the compositor refused or ended a lock attempt: the daemon drops a pending `lock_request` (publishes `false`), so a later request sets it `true` again; without a pending request it is ignored. A plain `locked:false` (sent on every connect) never drops a request. `idle` reports an idle `stage` (`lock` or `screens_off`) being reached (`idle: true`) or left (038, 039).
 
 `keyring_wake` (client) is sent by the lock screen right before it runs PAM: the daemon pings the Secret Service (`org.freedesktop.DBus.Peer.Ping` on `org.freedesktop.secrets`, so D-Bus activates a keyring daemon that crashed or has not started yet) and replies `keyring_ready` once it answered, after at most 3 s, or at once without a Secret Service. pam_gnome_keyring unlocks only a running daemon (111). No password passes the daemon.
+
+`keyring_check` (client, 171) asks whether the login keyring is locked; the daemon reads the default collection's `Locked` on the session bus (never unlocks it, never activates a Secret Service) and replies `keyring_state` with `locked`: `true`, `false` or `null` (no Secret Service running, no default collection, or no answer within 3 s). The lock asks when it locks with a finger on and after a fingerprint unlock: a finger gives pam_gnome_keyring no secret.
 
 `compat` (053) is `{caelestia_shortcuts: bool}` (`[compat] caelestia_shortcuts`, default false): the shell answers Caelestia's `caelestia:*` globals too. Published at daemon start and after each config reload (059).
 
@@ -206,6 +210,7 @@ In [[vault: docs/protocol.md](https://github.com/spectra-org/vault/blob/master/d
 - v1 — additive: state.lock, state.lock_request, state.idle, mode locked, lock, locked, idle (038, 039)
 - v1 — additive: lock_failed (038)
 - v1 — additive: keyring_wake, keyring_ready (111)
+- v1 — additive: state.lock_fingerprint, keyring_check, keyring_state (171)
 - v1 — additive: state.osd, state.brightness, brightness (041)
 - v1 — additive: state.media (042)
 - v1 — additive: state.weather, weather (043)
