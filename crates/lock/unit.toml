@@ -1,12 +1,12 @@
 # The unit's facts (126): what it is, its tier, its decisions and its live test.
 kind = "feature"
 tier = "stable"
-what = "The lockscreen: session lock with PAM, per-monitor views, cards, lock before sleep and at session start."
-decisions = [38, 40, 46, 93, 99]
+what = "The lockscreen: session lock with PAM (password and fingerprint), per-monitor views, cards, lock before sleep and at session start."
+decisions = [38, 40, 46, 93, 99, 171]
 options = ["programs.spectra.shell.settings.lock"]
 config = "config.toml [lock]"
 live = [
   "nix develop -c cargo test -p spectra-lock (config, entries, at_start marker, sleep hold, on_lock/on_unlock)",
   "qs with SPECTRA_LOCK_PREVIEW=1 and a temp SPECTRA_SOCKET/CONFIG/XDG_STATE_HOME (overlay windows, no PAM, Enter/Esc closes); never lock the session",
-  "nix develop -c tools/gallery/render.sh <out> all Lock,LockCards,LockError; motion: nix develop -c tools/lock-motion-test/run.sh",
+  "nix develop -c tools/gallery/render.sh <out> all Lock,LockCards,LockError,LockFingerprint; motion: nix develop -c tools/lock-motion-test/run.sh; finger: nix develop -c tools/lock-fingerprint-test/run.sh",
 ]
