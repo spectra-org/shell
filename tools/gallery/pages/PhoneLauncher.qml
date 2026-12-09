@@ -1,18 +1,21 @@
 import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
+import "../shell/designs/minimal/phone"
 import "../shell/modules/launcher"
 
 // The phone in the launcher (PF3): "phone" in the apps mode (one row per
 // action, then the phone itself; no app matches here), the phone's commands
 // in the commands mode (">run"). The rows come from state.phone (FakePhone)
-// as in the shell.
+// as in the shell (the design's PhoneLauncherLink).
 Page {
     id: page
 
     readonly property var galleryState: ({
             phone: FakePhone.info("ok")
         })
+
+    PhoneLauncherLink {}
 
     Row {
         spacing: Look.space.xl
@@ -22,7 +25,7 @@ Page {
             bar: false
             screenHeight: 560
             mode: "apps"
-            results: Launcher.phoneRows("phone")
+            results: Launcher.extraRows("phone")
         }
         LauncherScreen {
             label: "PF3: \">run\" (the phone's commands)"

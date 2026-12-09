@@ -60,7 +60,7 @@ Singleton {
     }
 
     // The launcher's commands for the phone (PF3), as the daemon's rows
-    // (id, name, description, icon, keywords) with the action in `phone`;
+    // (id, name, description, icon, keywords) with the action in `extra`;
     // none while off.
     readonly property var commands: enabled ? P.rows(main, true).map(r => ({
                 id: r.id,
@@ -69,6 +69,6 @@ Singleton {
                 icon: r.icon,
                 keywords: r.keywords,
                 section: "phone",
-                phone: r
+                extra: r
             })) : []
 }

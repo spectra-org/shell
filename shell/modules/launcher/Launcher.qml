@@ -5,7 +5,6 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 import "../../core"
-import "../phone"
 import "../wallpaper"
 import "fzf.js" as Fzf
 import "modes.js" as Modes
@@ -192,8 +191,14 @@ Singleton {
         selector: e => e.name ?? ""
     })
 
-    // `extra`: rows placed after the apps whose name matched (the phone's, 170).
-    function rank(q, extra) {
+    // Commands other modules add (the phone's, 170), set by the design: rows
+    // like the daemon's with an `extra` payload, carried out through
+    // extraActivated() (a module never imports another).
+    property var extra: []
+    signal extraActivated(var cmd)
+
+    // `more`: rows placed after the apps whose name matched (the extra ones).
+    function rank(q, more) {
         const counts = root.info.counts;
         const count = e => counts[e.id] ?? 0;
         const name = e => e.name ?? "";
@@ -220,18 +225,18 @@ Singleton {
         // Apps whose name did not match come after every name match, ranked by
         // their keywords, generic name and comment (141).
         const hit = new Set(named.map(e => e.id));
-        return named.concat(extra ?? [], Modes.rankByText(apps.filter(e => !hit.has(e.id)), q, count));
+        return named.concat(more ?? [], Modes.rankByText(apps.filter(e => !hit.has(e.id)), q, count));
     }
 
     // Command rows as list rows (ids prefixed so they never meet an app's);
-    // the phone's after Spectra's own (170 PF3).
+    // the extra ones after Spectra's own.
     function commandRows(q) {
-        return toRows(Modes.rankCommands(LauncherCommands.commands.concat(Phone.commands), q));
+        return toRows(Modes.rankCommands(LauncherCommands.commands.concat(root.extra), q));
     }
 
-    // The phone's rows for a search in the apps mode (none for an empty one).
-    function phoneRows(q) {
-        return q.trim() === "" ? [] : toRows(Modes.rankCommands(Phone.commands, q));
+    // The extra rows for a search in the apps mode (none for an empty one).
+    function extraRows(q) {
+        return q.trim() === "" ? [] : toRows(Modes.rankCommands(root.extra, q));
     }
 
     function toRows(commands) {
@@ -257,7 +262,7 @@ Singleton {
             return calcRow ? [calcRow] : [];
         default:
             {
-                const apps = rank(query, phoneRows(query));
+                const apps = rank(query, extraRows(query));
                 return calcRow ? [calcRow, ...apps] : apps;
             }
         }

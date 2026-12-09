@@ -7,7 +7,6 @@ import "../../core"
 import "../capture"
 import "../lock"
 import "../notifications"
-import "../phone"
 
 // The launcher's commands mode: the rows the daemon sends, their live
 // state, carrying them out, and the countdown of guarded rows. Data
@@ -96,11 +95,9 @@ Singleton {
     // launcher to slide away, or it would be in the picture.
     function execute(cmd: var): void {
         Launcher.hide();
-        // The phone's rows (170 PF3) carry their action.
-        if (cmd.phone) {
-            Phone.run(Object.assign({
-                monitor: Launcher.screenName
-            }, cmd.phone));
+        // A row another module added: the design hands it over.
+        if (cmd.extra) {
+            Launcher.extraActivated(cmd);
             return;
         }
         if (cmd.kind === "run") {
