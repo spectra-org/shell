@@ -263,43 +263,6 @@ async fn power_rows_follow_the_probe() {
 }
 
 #[spectra_core::rt::test]
-async fn launch_counts_the_app_and_starts_it_in_its_scope() {
-    let dir = tempfile::tempdir().unwrap();
-    let bus = Bus::new();
-    let mut rx = bus.subscribe();
-    let runner = Arc::new(FakeRunner::default());
-    let task = spectra_core::rt::spawn(run(
-        bus.clone(),
-        cfg(),
-        dir.path().join("l.json"),
-        deps(runner.clone()),
-    ));
-    next_info(&mut rx).await;
-    let env = [
-        ("QT_QPA_PLATFORMTHEME".to_string(), None),
-        ("A".to_string(), Some("1".to_string())),
-    ];
-    bus.publish(Event::Client(ClientMsg::Launch {
-        app: "zen-beta".into(),
-        argv: vec!["zen".into(), "--new-window".into()],
-        cwd: Some("/home/u".into()),
-        env: env.clone().into(),
-    }));
-    let info = next_info(&mut rx).await;
-    assert_eq!(info.counts.get("zen-beta"), Some(&1));
-    assert_eq!(
-        *runner.0.lock().unwrap(),
-        vec![Launch {
-            name: "zen-beta".into(),
-            argv: vec!["zen".into(), "--new-window".into()],
-            cwd: Some("/home/u".into()),
-            env: env.into(),
-        }]
-    );
-    task.abort();
-}
-
-#[spectra_core::rt::test]
 async fn run_rows_are_named_after_their_program() {
     let dir = tempfile::tempdir().unwrap();
     let bus = Bus::new();

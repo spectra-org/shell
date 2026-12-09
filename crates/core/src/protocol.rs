@@ -186,16 +186,6 @@ pub enum ClientMsg {
     Launched {
         app: String,
     },
-    /// Start a desktop app: counted like `launched`, then started by the
-    /// daemon in its own scope (`launch`). `env`: set, or unset when null.
-    Launch {
-        app: String,
-        argv: Vec<String>,
-        #[serde(default)]
-        cwd: Option<String>,
-        #[serde(default)]
-        env: BTreeMap<String, Option<String>>,
-    },
     Launcher,
     /// Run a launcher command of kind `run`.
     #[serde(rename = "launcher_run")]
@@ -854,26 +844,6 @@ mod tests {
                 app: "firefox".into()
             }
         );
-    }
-
-    #[test]
-    fn launch_parses() {
-        let m: ClientMsg = serde_json::from_str(
-            r#"{"type":"launch","app":"zen-beta","argv":["zen","--new"],"cwd":"/h","env":{"A":"1","B":null}}"#,
-        )
-        .unwrap();
-        assert_eq!(
-            m,
-            ClientMsg::Launch {
-                app: "zen-beta".into(),
-                argv: vec!["zen".into(), "--new".into()],
-                cwd: Some("/h".into()),
-                env: [("A".into(), Some("1".into())), ("B".into(), None)].into(),
-            }
-        );
-        let m: ClientMsg =
-            serde_json::from_str(r#"{"type":"launch","app":"x","argv":["x"]}"#).unwrap();
-        assert!(matches!(m, ClientMsg::Launch { cwd: None, ref env, .. } if env.is_empty()));
     }
 
     #[test]

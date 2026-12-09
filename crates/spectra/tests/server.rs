@@ -387,27 +387,6 @@ async fn launched_reaches_bus() {
 }
 
 #[spectra_core::rt::test]
-async fn launch_reaches_bus() {
-    let (_d, p, bus) = start().await;
-    let mut sub = bus.subscribe();
-    let (mut r, mut w) = connect(&p).await;
-    next(&mut r).await;
-    w.write_all(b"{\"type\":\"launch\",\"app\":\"zen\",\"argv\":[\"zen\"],\"env\":{\"A\":null}}\n")
-        .await
-        .unwrap();
-    expect_event(
-        &mut sub,
-        Event::Client(ClientMsg::Launch {
-            app: "zen".into(),
-            argv: vec!["zen".into()],
-            cwd: None,
-            env: [("A".into(), None)].into(),
-        }),
-    )
-    .await;
-}
-
-#[spectra_core::rt::test]
 async fn launcher_run_reaches_bus() {
     let (_d, p, bus) = start().await;
     let mut sub = bus.subscribe();

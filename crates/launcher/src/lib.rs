@@ -92,28 +92,6 @@ pub fn run(
                         publish(&counts, avail);
                     }
                 }
-                Ok(Event::Client(ClientMsg::Launch {
-                    app,
-                    argv,
-                    cwd,
-                    env,
-                })) => {
-                    if counts.bump(&app) {
-                        if let Err(e) = write_atomic(&state_path, &counts.save()) {
-                            eprintln!("launcher: could not save {}: {e}", state_path.display());
-                        }
-                        publish(&counts, avail);
-                    }
-                    let l = Launch {
-                        name: app,
-                        argv,
-                        cwd: cwd.map(PathBuf::from),
-                        env,
-                    };
-                    if let Err(e) = deps.runner.run(&l) {
-                        eprintln!("launcher: could not start {}: {e}", l.name);
-                    }
-                }
                 Ok(Event::Client(ClientMsg::LauncherRun { id })) => {
                     match commands::argv(&cfg, avail, &id) {
                         Some(argv) => {
