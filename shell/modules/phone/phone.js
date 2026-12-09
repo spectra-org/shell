@@ -18,11 +18,11 @@ function main(info) {
     return paired.find(d => d.reachable) ?? paired[0] ?? null;
 }
 
-// The device the bar entry and the popout show: one asking to pair wins
-// while it asks (a new phone is not paired yet, so `main` never finds it),
-// else `main`.
+// The device the bar entry and the popout show: `main`, else (nothing
+// paired yet) a new phone asking to pair. The Accept/Reject card shows
+// for any asking device on its own.
 function shown(info) {
-    return (info?.devices ?? []).find(d => asking(d)) ?? main(info);
+    return main(info) ?? (info?.devices ?? []).find(d => asking(d)) ?? null;
 }
 
 // Devices in reach that could be paired, listed while nothing is paired.

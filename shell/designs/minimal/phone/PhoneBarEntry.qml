@@ -10,8 +10,8 @@ import "../blocks"
 // away; peach when low), a yellow dot while a device asks to pair, else a
 // primary one for unread messages. Hover
 // opens the phone popout, a click or right-click pins it; the launcher's
-// phone row pins it too. A device asking to pair is the one shown while it
-// asks; with nothing paired but devices in reach, the outlined glyph (the
+// phone row pins it too. A new phone asking to pair is the one shown while
+// nothing is paired; with nothing paired but devices in reach, the outlined glyph (the
 // popout offers Pair). Empty (no layout space) while the phone app is off
 // or nothing is paired, asking or in reach.
 //   info:    PhoneInfo (default: live)
