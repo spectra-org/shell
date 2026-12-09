@@ -5,7 +5,8 @@ import "../shell/designs/minimal/blocks"
 
 // The phone on the lock (PL2): a row in the battery card, at "full" (with
 // the peripherals) and "glance" (the laptop and the phone only); away, the
-// phone leaves the card. Fake phone (FakePhone) and batteries.
+// phone leaves the card; a desktop without UPower (no batteries) shows
+// the phone alone. Fake phone (FakePhone) and batteries.
 Page {
     id: page
 
@@ -25,7 +26,7 @@ Page {
     ]
 
     Grid {
-        columns: 3
+        columns: 4
         columnSpacing: Look.space.xxl
         rowSpacing: Look.space.xl
 
@@ -40,6 +41,10 @@ Page {
         Label {
             role: "label"
             text: "phone away (glance)"
+        }
+        Label {
+            role: "label"
+            text: "desktop, no UPower"
         }
 
         LockBatteryCard {
@@ -56,6 +61,11 @@ Page {
             privacy: "glance"
             devices: page.batteries
             phone: FakePhone.info("away")
+        }
+        LockBatteryCard {
+            privacy: "full"
+            devices: []
+            phone: FakePhone.info("ok")
         }
     }
 }

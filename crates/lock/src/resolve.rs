@@ -53,5 +53,6 @@ pub fn lock_info(cfg: &Config, monitors: &[Monitor], roles: &Roles) -> LockInfo 
             p.extend(cfg.privacy.iter().map(|(k, v)| (k.clone(), *v)));
             p
         },
+        upower: cfg.upower,
     }
 }

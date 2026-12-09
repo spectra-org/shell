@@ -72,6 +72,10 @@ pub struct Config {
     pub before_sleep: bool,
     /// How long sleep waits for the lock, in ms (0-4500, default 2000).
     pub sleep_wait_ms: u64,
+    /// UPower is on the system bus, set by the probe (not a config key).
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub upower: bool,
     /// `[[lock.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies.
     pub monitors: Vec<Override>,
 }
@@ -103,6 +107,7 @@ impl Default for Config {
             on_unlock: Vec::new(),
             before_sleep: true,
             sleep_wait_ms: 2000,
+            upower: i.upower,
             monitors: Vec::new(),
         }
     }

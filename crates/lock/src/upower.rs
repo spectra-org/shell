@@ -1,11 +1,9 @@
-//! UPower presence: the lock's battery entry needs UPower on the
-//! system bus. Desktops often have none; there Quickshell's UPower service
-//! logs "Could not start UPower" as soon as the battery card touches it, so
-//! the daemon probes the bus once per (re)load and leaves the entry out.
-//! The probe needs the real system bus, so it has no unit test; dropping
-//! the entry is tested in `tests.rs`.
-
-use crate::Config;
+//! UPower presence: the lock's battery card reads UPower on the system
+//! bus. Desktops often have none; there Quickshell's UPower service logs
+//! "Could not start UPower" as soon as the card touches it, so the daemon
+//! probes the bus once per (re)load and tells the shell (`upower`); the card
+//! then shows only the phone. The probe needs the real system bus, so it
+//! has no unit test; the flag is tested in `tests.rs`.
 
 const NAME: &str = "org.freedesktop.UPower";
 
@@ -22,16 +20,4 @@ pub async fn present() -> anyhow::Result<bool> {
         .await?
         .iter()
         .any(|n| n.as_str() == NAME))
-}
-
-impl Config {
-    /// Leaves "battery" out of every view (no UPower).
-    pub fn drop_battery(&mut self) {
-        self.entries.retain(|e| e != "battery");
-        for o in &mut self.monitors {
-            if let Some(entries) = &mut o.entries {
-                entries.retain(|e| e != "battery");
-            }
-        }
-    }
 }
