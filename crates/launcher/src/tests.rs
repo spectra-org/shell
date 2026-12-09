@@ -1,5 +1,6 @@
 use super::*;
 use spectra_core::bus::{Bus, Event};
+use spectra_core::launch::Launch;
 use spectra_core::model::{LauncherInfo, LauncherLook, LauncherPosition};
 use spectra_core::protocol::ClientMsg;
 use std::sync::{Arc, Mutex};
@@ -26,11 +27,22 @@ fn cfg() -> Config {
 }
 
 #[derive(Default)]
-struct FakeRunner(Mutex<Vec<Vec<String>>>);
+struct FakeRunner(Mutex<Vec<Launch>>);
+
+impl FakeRunner {
+    fn argvs(&self) -> Vec<Vec<String>> {
+        self.0
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|l| l.argv.clone())
+            .collect()
+    }
+}
 
 impl Runner for FakeRunner {
-    fn run(&self, argv: &[String]) -> std::io::Result<()> {
-        self.0.lock().unwrap().push(argv.to_vec());
+    fn run(&self, app: &Launch) -> std::io::Result<()> {
+        self.0.lock().unwrap().push(app.clone());
         Ok(())
     }
 }
@@ -74,7 +86,7 @@ async fn publishes_commands_and_runs_only_run_rows() {
     }));
     next_info(&mut rx).await;
     assert_eq!(
-        *runner.0.lock().unwrap(),
+        runner.argvs(),
         vec![vec!["systemctl".to_string(), "poweroff".to_string()]]
     );
     task.abort();
@@ -244,8 +256,80 @@ async fn power_rows_follow_the_probe() {
     }));
     next_info(&mut rx).await;
     assert_eq!(
-        *runner.0.lock().unwrap(),
+        runner.argvs(),
         vec![vec!["systemctl".to_string(), "hibernate".to_string()]]
     );
+    task.abort();
+}
+
+#[spectra_core::rt::test]
+async fn launch_counts_the_app_and_starts_it_in_its_scope() {
+    let dir = tempfile::tempdir().unwrap();
+    let bus = Bus::new();
+    let mut rx = bus.subscribe();
+    let runner = Arc::new(FakeRunner::default());
+    let task = spectra_core::rt::spawn(run(
+        bus.clone(),
+        cfg(),
+        dir.path().join("l.json"),
+        deps(runner.clone()),
+    ));
+    next_info(&mut rx).await;
+    let env = [
+        ("QT_QPA_PLATFORMTHEME".to_string(), None),
+        ("A".to_string(), Some("1".to_string())),
+    ];
+    bus.publish(Event::Client(ClientMsg::Launch {
+        app: "zen-beta".into(),
+        argv: vec!["zen".into(), "--new-window".into()],
+        cwd: Some("/home/u".into()),
+        env: env.clone().into(),
+    }));
+    let info = next_info(&mut rx).await;
+    assert_eq!(info.counts.get("zen-beta"), Some(&1));
+    assert_eq!(
+        *runner.0.lock().unwrap(),
+        vec![Launch {
+            name: "zen-beta".into(),
+            argv: vec!["zen".into(), "--new-window".into()],
+            cwd: Some("/home/u".into()),
+            env: env.into(),
+        }]
+    );
+    task.abort();
+}
+
+#[spectra_core::rt::test]
+async fn run_rows_are_named_after_their_program() {
+    let dir = tempfile::tempdir().unwrap();
+    let bus = Bus::new();
+    let mut rx = bus.subscribe();
+    let runner = Arc::new(FakeRunner::default());
+    let mut c = cfg();
+    c.commands = vec![config::CustomCommand {
+        command: vec!["/usr/bin/kitty".into(), "-e".into(), "btop".into()],
+        name: "Top".into(),
+        description: String::new(),
+        icon: "terminal".into(),
+        dangerous: false,
+    }];
+    let task = spectra_core::rt::spawn(run(
+        bus.clone(),
+        c,
+        dir.path().join("l.json"),
+        deps(runner.clone()),
+    ));
+    next_info(&mut rx).await;
+    bus.publish(Event::Client(ClientMsg::LauncherRun {
+        id: "custom.0".into(),
+    }));
+    bus.publish(Event::Client(ClientMsg::Launched {
+        app: "firefox".into(),
+    }));
+    next_info(&mut rx).await;
+    let got = runner.0.lock().unwrap().clone();
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0].name, "kitty");
+    assert_eq!(got[0].argv[0], "/usr/bin/kitty");
     task.abort();
 }
