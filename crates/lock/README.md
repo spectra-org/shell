@@ -7,7 +7,7 @@ The lock module: the daemon side of the lockscreen. It validates `[lock]`, resol
 - Before sleep: a logind delay inhibitor (`logind.rs`; `before_sleep`, `sleep_wait_ms` default 2000, max 4500). No logind (or 5 s timeout): no lock before sleep, logged once.
 - At start: `[lock] at_start = true` locks once per Hyprland instance at daemon start, never on a config reload; marker `$XDG_RUNTIME_DIR/spectra/locked-at-start-<instance>`.
 - Defaults: entries `clock, date, password`; layout `split` (LK3: clock, date, field left; cards in a drawer on the right edge) (the only layout; `column` was removed, 126); `widgets = "cards"|"chips"`; `animation = true` with `animation_look = "blur"` (LM1) or `push` (LM3), `lock_from`, `unlock_to`.
-- Entries: `clock`, `date`, `password`, `weather`, `calendar`, `media`, `notifications`, `battery`; unknown ones are left out with a warning. `battery` is dropped when UPower is not on the system bus (probed once per load, 3 s).
+- Entries: `clock`, `date`, `password`, `weather`, `calendar`, `media`, `notifications`, `battery`; unknown ones are left out with a warning. `battery` is dropped when UPower is not on the system bus (probed once per load, 3 s). The battery card also lists the phone in reach (170 PL2: its name and charge, at "glance" too; from `state.phone`); without UPower the entry, and so the phone row, is left out.
 - Privacy per entry: `[lock.privacy] media|weather|calendar|notifications|battery = "hidden"|"glance"|"full"` (default full, notifications glance; during sharing: glance at most).
 - Per monitor: `[[lock.monitors]]` (`match`, entries, background, color, blur); `input` places the password field (`main` default).
 - The PAM run at an autologin also unlocks the keyring, which waiting services pick up (111).
