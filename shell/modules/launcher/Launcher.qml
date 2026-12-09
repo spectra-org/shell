@@ -307,28 +307,20 @@ Singleton {
             hide();
             return;
         }
-        // Same as entry.execute(), but apps start in $HOME, not in qs's cwd.
+        Daemon.send({
+            type: "launched",
+            app: entry.id
+        });
+        // Same as entry.execute(), but apps start in $HOME, not in qs's cwd,
+        // and in their own systemd scope (a restart of spectra.service
+        // leaves them running).
         const command = entry.runInTerminal ? [...Array.from(root.info.terminal), ...Array.from(entry.command)] : Array.from(entry.command);
-        const cwd = entry.workingDirectory || Quickshell.env("HOME");
-        // The session's own Qt settings, not the shell's (045).
-        const env = SessionEnv.restore;
-        if (Daemon.connected) {
-            // The daemon counts it and starts it in its own systemd scope,
-            // so a restart of spectra.service does not take the app along.
-            Daemon.send({
-                type: "launch",
-                app: entry.id,
-                argv: command,
-                cwd: cwd,
-                env: env
-            });
-        } else {
-            Quickshell.execDetached({
-                command: command,
-                workingDirectory: cwd,
-                environment: env
-            });
-        }
+        Quickshell.execDetached({
+            command: AppScope.command(entry.id, command),
+            workingDirectory: entry.workingDirectory || Quickshell.env("HOME"),
+            // The session's own Qt settings, not the shell's (045).
+            environment: SessionEnv.restore
+        });
         hide();
     }
 
