@@ -1,0 +1,13 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "experimental"
+what = "The fingerprint window: enroll and remove fingers over fprintd (FE1 scan, FH1 list), state.fingerprint, spectra fingerprint."
+decisions = [171]
+options = ["programs.spectra.shell.settings.fingerprint"]
+config = "config.toml [fingerprint]"
+live = [
+  "nix develop -c cargo test -p spectra-fingerprint (a fake fprintd on a private dbus-daemon: enroll, hints, errors, release, delete, lock)",
+  "nix develop -c tools/gallery/render.sh <out> all FingerprintEnroll with GALLERY_CELLS=1 (one picture per state)",
+  "a sandboxed daemon with DBUS_SYSTEM_BUS_ADDRESS on a private bus: spectra fingerprint opens the window, reader no-fprintd; never the real fprintd",
+  "on a reader (by you): add a finger, a retry hint, remove it, a polkit prompt",
+]
