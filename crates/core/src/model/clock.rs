@@ -13,7 +13,7 @@ pub struct ClockWidgetInfo {
     pub follow_monitors: Vec<String>,
     /// `follow_monitors` resolved to connected monitor names, in order.
     pub follow_targets: Vec<String>,
-    /// Moves slowly around the centre against burn-in.
+    /// Moves slowly around its place against burn-in (off by default).
     pub drift: bool,
 }
 
@@ -26,7 +26,7 @@ impl Default for ClockWidgetInfo {
             follow: "busy".into(),
             follow_monitors: Vec::new(),
             follow_targets: Vec::new(),
-            drift: true,
+            drift: false,
         }
     }
 }

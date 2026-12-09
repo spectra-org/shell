@@ -18,7 +18,7 @@ fn config_defaults() {
     assert_eq!(c.widget.monitor, "main");
     assert_eq!(c.widget.follow, Follow::Busy);
     assert!(c.widget.follow_monitors.is_empty());
-    assert!(c.widget.drift);
+    assert!(!c.widget.drift, "still by default");
     assert!(c.modes.is_empty());
     c.validate().unwrap();
     assert!(toml::from_str::<Config>("enable = true").is_err());
@@ -27,10 +27,10 @@ fn config_defaults() {
     assert!(toml::from_str::<Config>("[modes]\ngaming = \"dim\"").is_err());
     let c = cfg(
         "[widget]\nenable = true\nmonitor = \"right-of-main\"\nfollow = \"covered\"\n\
-         follow_monitors = [\"main\"]\ndrift = false\n[modes]\ngaming = \"hidden\"",
+         follow_monitors = [\"main\"]\ndrift = true\n[modes]\ngaming = \"hidden\"",
     );
     c.validate().unwrap();
-    assert!(c.widget.enable && !c.widget.drift);
+    assert!(c.widget.enable && c.widget.drift);
     assert_eq!(c.widget.follow, Follow::Covered);
     assert_eq!(c.modes["gaming"], ModeView::Hidden);
 }
@@ -94,7 +94,7 @@ fn resolve_monitors() {
     assert_eq!(r.widget.monitors, vec!["DP-3"]);
     assert_eq!(r.widget.follow, "busy");
     assert!(r.widget.follow_targets.is_empty());
-    assert!(r.widget.drift);
+    assert!(!r.widget.drift);
     // Nothing selected: the main monitor, as every widget.
     assert_eq!(
         i("[widget]\nmonitor = \"DP-9\"").widget.monitors,

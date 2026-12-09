@@ -25,6 +25,7 @@ SceneCalendarTimes SceneCalendarTimes.qml
 SceneHomeBarLook SceneHomeBarLook.qml
 SceneLock SceneLock.qml
 SceneLockLaptop SceneLockLaptop.qml
+SceneBigClockLock SceneBigClockLock.qml
 SceneGame SceneGame.qml
 FakeGamePanel FakeGamePanel.qml
 FakeGameStrip FakeGameStrip.qml

@@ -7,7 +7,7 @@
 // monitors: [{name, x, y, w, h, reserved: [left, top, right, bottom],
 //             special: bool (a special workspace is open on it),
 //             windows: [{x, y, w, h}] (windows on its current workspace)}]
-// widgets:  [{id, group, home, spot, w, h, margin, follow, candidates}]
+// widgets:  [{id, group, home, spot, w, h, margin, follow, candidates, full, atX}]
 //   group:      widgets of one group never share a monitor (one window per
 //               screen per widget kind)
 //   spot:       "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center"
@@ -15,6 +15,8 @@
 //   follow:     "covered" | "busy" | "off"
 //   candidates: monitor names to try after home; empty = every monitor left
 //               to right
+//   full, atX:  (optional) placed against the whole monitor, not the usable
+//               area (the big clock); atX: the left as a share of its width
 // previous:   the last result ({id: {monitor, spot}}), optional
 // returns {id: {monitor, spot}}
 
@@ -47,16 +49,22 @@ function usable(m) {
 }
 
 // The card's rectangle at `spot`, as the widget window puts it (anchored to
-// the usable edges with `margin`, centered when no corner).
-function cardRect(m, spot, w, h, margin) {
-    var u = usable(m);
+// the usable edges with `margin`, centered when no corner; `opts.full`: the
+// whole monitor, `opts.atX`: the left at that share of its width).
+function cardRect(m, spot, w, h, margin, opts) {
+    var u = opts && opts.full ? {
+        x: m.x,
+        y: m.y,
+        w: m.w,
+        h: m.h
+    } : usable(m);
     var x, y;
     if (spot.endsWith("left"))
         x = u.x + margin;
     else if (spot.endsWith("right"))
         x = u.x + u.w - margin - w;
     else
-        x = u.x + (u.w - w) / 2;
+        x = opts && opts.atX !== undefined && opts.atX !== null ? u.x + Math.round(u.w * opts.atX) : u.x + (u.w - w) / 2;
     if (spot.startsWith("top"))
         y = u.y + margin;
     else if (spot.startsWith("bottom"))
@@ -73,7 +81,7 @@ function cardRect(m, spot, w, h, margin) {
 
 // The widget's area: the card plus its margin on every side.
 function area(m, spot, wd) {
-    var c = cardRect(m, spot, wd.w, wd.h, wd.margin);
+    var c = cardRect(m, spot, wd.w, wd.h, wd.margin, wd);
     return {
         x: c.x - wd.margin,
         y: c.y - wd.margin,

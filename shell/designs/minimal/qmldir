@@ -26,6 +26,7 @@ LockPassword LockPassword.qml
 LockWeatherChip LockWeatherChip.qml
 LockEntry LockEntry.qml
 LockSplitLayout LockSplitLayout.qml
+LockClockGroup LockClockGroup.qml
 OsdPanel OsdPanel.qml
 OsdHoverStrip OsdHoverStrip.qml
 EdgeDrawer EdgeDrawer.qml
