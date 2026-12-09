@@ -176,6 +176,7 @@ async fn dispatch_loop(
 
 async fn windows_loop(dir: &std::path::Path, bus: &Bus, casts: &Casts) -> anyhow::Result<()> {
     let stream = UnixStream::connect(dir.join(".socket2.sock")).await?;
+    fullscreen::mark_live();
     let mut events = BufReader::new(stream);
     // Holds a partially read line across timeouts; cleared after each full line.
     let mut buf = Vec::new();
