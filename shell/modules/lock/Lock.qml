@@ -79,9 +79,14 @@ Singleton {
                 calendar: "full",
                 notifications: "glance",
                 battery: "full"
-            }
+            },
+            upower: true
         })
     readonly property var info: Daemon.state?.lock ?? defaultInfo
+
+    // UPower is on the system bus (daemon probe); false: the battery card
+    // shows only the phone and never starts the UPower service.
+    readonly property bool upower: info.upower !== false
 
     // Entries: cards (default) or chips.
     readonly property string widgets: info.widgets === "chips" ? "chips" : "cards"

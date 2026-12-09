@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 import "../../core"
+import "../../modules/lock"
 import "../../modules/phone"
 import "../../modules/phone/phone.js" as P
 import "blocks"
@@ -11,7 +12,8 @@ import "blocks"
 // Batteries on the lock: the laptop battery and the phone in reach (170
 // PL2: its name and charge, also at "glance"), and with "full" also
 // wireless peripherals (mouse, keyboard, headset, controller) that report
-// a charge. LockView hides it when there is none.
+// a charge. LockView hides it when there is none. Without UPower (a
+// desktop) only the phone; UPower is then never touched.
 //   privacy: "full" | "glance"
 //   devices: [{kind, name, level (0..1), charging}] (default: from UPower)
 //   phone:   PhoneInfo (default: live)
@@ -19,7 +21,7 @@ LockCard {
     id: card
 
     property string privacy: "full"
-    property var devices: fromUPower()
+    property var devices: Lock.upower ? fromUPower() : []
     property var phone: Phone.info
     readonly property var phoneRow: {
         const d = P.main(phone);

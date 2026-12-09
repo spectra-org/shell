@@ -80,8 +80,8 @@ async fn sleep() -> Option<Sleep> {
     }
 }
 
-/// Whether UPower is there for the battery entry: asked only when an entry
-/// list has "battery"; a bus that fails or hangs (3 s) keeps the entry.
+/// Whether UPower is there for the battery card: asked only when an entry
+/// list has "battery"; a bus that fails or hangs (3 s) counts as there.
 fn upower_probe(cfg: &Config) -> impl Future<Output = bool> + use<> {
     let wanted = cfg.entries.iter().any(|e| e == "battery")
         || cfg
@@ -95,11 +95,11 @@ fn upower_probe(cfg: &Config) -> impl Future<Output = bool> + use<> {
         match timeout(Duration::from_secs(3), upower::present()).await {
             Ok(Ok(true)) => true,
             Ok(Ok(false)) => {
-                eprintln!("lock: no UPower on the system bus; battery entry left out");
+                eprintln!("lock: no UPower on the system bus; battery card shows only the phone");
                 false
             }
             Ok(Err(e)) => {
-                eprintln!("lock: UPower probe failed ({e}); battery entry kept");
+                eprintln!("lock: UPower probe failed ({e}); UPower assumed");
                 true
             }
             Err(_) => true,

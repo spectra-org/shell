@@ -116,6 +116,14 @@ pub struct LockInfo {
     pub debug: bool,
     pub widgets: LockWidgets,
     pub privacy: BTreeMap<String, LockPrivacy>,
+    /// UPower is on the system bus; false: the battery card shows only the
+    /// phone, and the shell never starts its UPower service.
+    #[serde(default = "upower_default")]
+    pub upower: bool,
+}
+
+fn upower_default() -> bool {
+    true
 }
 
 impl Default for LockInfo {
@@ -135,6 +143,7 @@ impl Default for LockInfo {
             debug: false,
             widgets: LockWidgets::Cards,
             privacy: lock_privacy_defaults(),
+            upower: true,
         }
     }
 }

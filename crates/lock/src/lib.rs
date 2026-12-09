@@ -139,8 +139,8 @@ pub fn run_with(
     run_probed(bus, cfg, sleep, std::future::ready(true))
 }
 
-/// `run_with` plus the UPower probe: without UPower the battery
-/// entry is left out.
+/// `run_with` plus the UPower probe: without UPower the shell is told so
+/// (the battery card then shows only the phone).
 pub fn run_probed(
     bus: Bus,
     mut cfg: Config,
@@ -150,9 +150,7 @@ pub fn run_probed(
     let mut rx = bus.subscribe();
     async move {
         let (sleep, upower) = spectra_core::rt::future::zip(sleep, upower).await;
-        if !upower {
-            cfg.drop_battery();
-        }
+        cfg.upower = upower;
         let commands = command_runner();
         let (mut signals, cmds) = match sleep {
             Some(s) => (Some(s.signals), Some(s.cmds)),
