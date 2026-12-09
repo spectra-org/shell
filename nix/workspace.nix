@@ -58,10 +58,22 @@
     lockFile = toml.generate "Cargo.lock" lock;
     # The dependency builds see our own crates as 0.0.0: a release bump rebuilds no third-party crate.
     depsLock = lock // {package = map (p: p // lib.optionalAttrs (lib.elem p.name own) {version = "0.0.0";}) lock.package;};
-    patchConfig = ''
-        mkdir -p .cargo
-        cp ${patches} .cargo/config.toml
-    '';
+    # Temporary until phone v0.1.0 is tagged (TODO.md "New repo: phone"): the path
+    # dependency on the phone checkout beside this one (outside the source) points at
+    # the `phone` input instead. Goes with the switch to the git dependency.
+    phonePath = "../../../phone-window/crates/phone-core";
+    phoneUsers = lib.filter (m: lib.hasInfix phonePath (builtins.readFile (root + "/${m}/Cargo.toml"))) members;
+    phonePatch = lib.optionalString (spectraDeps ? phone) (lib.concatMapStrings (m: ''
+            substituteInPlace ${m}/Cargo.toml \
+                --replace-fail '"${phonePath}"' '"${spectraDeps.phone}/crates/phone-core"'
+        '')
+        phoneUsers);
+    patchConfig =
+        ''
+            mkdir -p .cargo
+            cp ${patches} .cargo/config.toml
+        ''
+        + phonePatch;
 
     commonArgs = {
         pname = "spectra-workspace";
