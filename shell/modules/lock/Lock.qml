@@ -92,14 +92,16 @@ Singleton {
     readonly property bool lidClosed: fingerInfo?.lid_closed === true
     // How the last unlock went: "", "password" or "finger".
     property string unlockedBy: ""
-    // The login keyring as the daemon last read it: true, false or null.
-    property var keyringLocked: null
+    // The login keyring (true, false or null) and its step (LockKeyring).
+    property alias keyringLocked: keyringState.locked
+    property alias keyringStep: keyringState.step
     // A finger unlocked, but the keyring still wants the password.
     readonly property bool keyringStillLocked: unlockedBy === "finger" && keyringLocked === true
-    // KR1: a finger matched while the login keyring is locked: the lock
-    // stays one step and asks for the password (pam_gnome_keyring needs
-    // it); Esc or 10 s without a key unlock without it.
-    property bool keyringStep: false
+    readonly property LockKeyring keyring: LockKeyring {
+        id: keyringState
+        busy: root.busy
+        onSkipped: root.unlock()
+    }
     readonly property LockFingerprint finger: LockFingerprint {
         reader: root.fingerReader
         configDirectory: root.pamDirectory
@@ -191,14 +193,8 @@ Singleton {
     // again (the design may say up front that a finger leaves it locked).
     function startFinger() {
         unlockedBy = "";
-        keyringStep = false;
-        keyringTimer.stop();
-        keyringLocked = null;
         finger.reset();
-        if (fingerReader !== "off" && fingerReader !== "unavailable")
-            Daemon.send({
-                type: "keyring_check"
-            });
+        keyring.check(fingerReader !== "off" && fingerReader !== "unavailable");
     }
 
     function fingerUnlock() {
@@ -207,22 +203,16 @@ Singleton {
         LockDebug.log("", "fingerprint matched");
         unlockedBy = "finger";
         if (keyringLocked === true) {
-            keyringStep = true;
             buffer = "";
             message = "";
-            keyringTimer.restart();
+            keyring.begin();
             return;
         }
         unlock();
     }
 
     function skipKeyring() {
-        if (!keyringStep)
-            return;
-        LockDebug.log("", "keyring step skipped");
-        keyringStep = false;
-        keyringTimer.stop();
-        unlock();
+        keyring.skip();
     }
 
     // Esc: skips the keyring step, else clears the password.
@@ -236,15 +226,7 @@ Singleton {
     // A key on the lock: a resting reader wakes, the keyring step waits on.
     function activity() {
         finger.poke();
-        if (keyringStep && !busy)
-            keyringTimer.restart();
-    }
-
-    Timer {
-        id: keyringTimer
-        interval: 10000
-        onTriggered: if (!root.busy)
-            root.skipKeyring()
+        keyring.poke();
     }
 
     function unlock() {
@@ -273,8 +255,7 @@ Singleton {
         if (pam.active)
             pam.abort();
         finger.stop();
-        keyringStep = false;
-        keyringTimer.stop();
+        keyring.end();
         busy = false;
         buffer = "";
         LockDebug.log("", "released: Lock.locked = false");
@@ -366,8 +347,7 @@ Singleton {
         busy = false;
         buffer = "";
         message = text;
-        if (keyringStep)
-            keyringTimer.restart();
+        keyring.poke();
     }
 
     function submit() {
@@ -381,7 +361,7 @@ Singleton {
         if (buffer === "")
             return;
         busy = true;
-        keyringTimer.stop();
+        keyring.hold();
         answered = false;
         pamError = "";
         message = "";
@@ -424,8 +404,6 @@ Singleton {
         function onMessage(msg) {
             if (msg.type === "keyring_ready" && root.waking)
                 root.startPam();
-            else if (msg.type === "keyring_state")
-                root.keyringLocked = msg.locked ?? null;
         }
     }
 
@@ -462,7 +440,7 @@ Singleton {
                     root.keyringLocked = false;
                 else
                     root.unlockedBy = "password";
-                root.keyringStep = false;
+                root.keyring.end();
                 root.unlock();
             } else if (result === PamResult.MaxTries) {
                 root.fail("Too many attempts");
