@@ -20,7 +20,7 @@ Singleton {
                 follow: "busy",
                 follow_monitors: [],
                 follow_targets: [],
-                drift: true
+                drift: false
             },
             hidden: false
         })

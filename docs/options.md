@@ -12856,7 +12856,8 @@ null or boolean
 
 
 It moves a few pixels each minute along a slow figure-eight around
-the centre (against burn-in); off: centred\.
+its place (against burn-in); off (default): it stays exactly where
+the lock draws its clock\.
 
 
 
@@ -12866,7 +12867,7 @@ null or boolean
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` true `)
+` null ` (unset: Spectra’s default, ` false `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13443,8 +13444,6 @@ null or integer between 0 and 86400 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.home
 
-
-
 ` [home] `: the Home Assistant app; validated here, the home
 service reads it (or home\.toml)\.
 
@@ -13487,6 +13486,8 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.home\.area
 
+
+
 The HA area this computer is in (id or name): only the default;
 the room is chosen in the app (the Accounts page, or
 ` spectra-home area `), which wins\.
@@ -13528,6 +13529,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.home\.bar\.icon
+
+
 
 The entry’s Material Symbols glyph; filled while a light is on\.
 
@@ -15602,8 +15605,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.lock\.before_sleep
 
-
-
 Lock before the machine sleeps (holds a logind delay inhibitor)\.
 
 
@@ -15622,6 +15623,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.lock\.blur
+
+
 
 Blur radius of the background picture, 0-64 (0 = none)\.
 
@@ -15662,6 +15665,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.lock\.debug
+
+
 
 Write a timing log, lock-debug\.log in the state dir\.
 
@@ -17736,8 +17741,6 @@ null or one of “headers”, “compact”
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.edit
 
-
-
 Edit ` inplace ` or in a ` sheet `\.
 
 
@@ -17798,6 +17801,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.count
+
+
 
 1-60\.
 
@@ -19855,8 +19860,6 @@ string
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.on
 
-
-
 The event it starts on: ` "daemon.start" `, ` { "mode.start" = "meeting" } ` …
 
 
@@ -19937,6 +19940,8 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.screenshot\.enable
 
+
+
 Off: screenshots do nothing\.
 
 
@@ -19955,6 +19960,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.screenshot\.after
+
+
 
 What happens after a shot, in order (one value or a list); without
 ` editor `, a notification offers Edit and Save\.
@@ -22222,8 +22229,6 @@ null or (submodule)
 
 ## programs\.spectra\.theming\.settings\.icons\.variants\.dark
 
-
-
 The icon theme while Spectra is dark\.
 
 
@@ -22274,6 +22279,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.theming\.settings\.kvantum\.dir
+
+
 
 Kvantum’s config folder; the theme is copied to ` <dir>/Spectra/ `
 (only while the folder exists)\. Default: ` $XDG_CONFIG_HOME/Kvantum `\.
@@ -22339,6 +22346,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.theming\.settings\.preview
+
+
 
 While the wallpaper picker previews a picture: ` all ` (default) recolours
 every app once the selection rests ` preview_delay_ms ` (GTK and Zen’s
@@ -24649,8 +24658,6 @@ null or integer between 100 and 5000 (both inclusive)
 
 ## programs\.spectra\.vault\.settings\.type\.enter
 
-
-
 Press Enter after the password (“type login”)\.
 
 
@@ -24711,6 +24718,8 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.window
+
+
 
 ` [window] `: the Passwords app’s window\.
 

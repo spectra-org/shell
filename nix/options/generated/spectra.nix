@@ -774,7 +774,7 @@ let
     size = o.opt { type = (t.ints.between 160 1200); description = "Card width in px, 160-1200."; rust = 360; };
   }; };
   d.WidgetConfig3 = t.submodule { options = {
-    drift = o.opt { type = t.bool; description = "It moves a few pixels each minute along a slow figure-eight around\nthe centre (against burn-in); off: centred."; rust = true; };
+    drift = o.opt { type = t.bool; description = "It moves a few pixels each minute along a slow figure-eight around\nits place (against burn-in); off (default): it stays exactly where\nthe lock draws its clock."; rust = false; };
     enable = o.opt { type = t.bool; description = "On: the big clock shows. Off by default."; rust = false; };
     follow = o.opt { type = d.Follow; description = "When it moves to another monitor and back: `busy` (default: any\nwindow on its monitor's workspace), `covered` (a window over it) or\n`off` (it stays).\n\n- `covered`: A window overlaps the widget's area on that monitor's workspace.\n- `busy`: Any window on that monitor's workspace.\n- `off`: It stays put."; rust = "busy"; };
     follow_monitors = o.opt { type = (t.listOf t.str); description = "Monitors (roles, ports or `desc:`) it may move to, in order; empty:\nhome, then every monitor left to right."; rust = [ ]; };
