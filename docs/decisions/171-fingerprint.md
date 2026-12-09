@@ -16,4 +16,6 @@ Status: accepted (you asked for all three); looks pending your picks (mockup Fin
 - No reader here to test on: tests against a fake fprintd on a private bus; live bugs later.
 - Enrolling may need polkit (`net.reactivated.fprint.device.enroll`), which needs a polkit agent; Spectra has none yet.
 
+**Mockups:** docs/designs/mockups/Fingerprint.dc.html
+
 **Open:** your picks on the boards; the vault's key-holding option; whether the lock tries the finger before the first keypress or only on a touch.

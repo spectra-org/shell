@@ -881,6 +881,14 @@
       "h": 11700,
       "page": "bigclock",
       "title": "Big clock (163), the lock's clock on an unoccupied monitor (DP-3, 2560 x 1440): BC1 centred, BC2 with a glance (recommended), BC3 drift, BC4 huge; BH1 desktop (recommended), BH2 overlay; modes, burn-in; picked: BC3 + BH1 with follow"
+    },
+    "Fingerprint.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 13300,
+      "page": "fingerprint",
+      "title": "Fingerprint (171): lock FL1-FL4 (FL1 glyph in the field recommended) + keyring KR1-KR2 (KR1), enrolling FE1-FE3 (FE1 ridges fill) with the retry hints, fingers FH1-FH2 (FH1 list), no reader / polkit / duplicate / busy, vault FV1-FV3 (FV1 row above the PIN) on VK1 and PK1; picked: pending"
     }
   },
   "createdOnFiles": {
@@ -1071,7 +1079,8 @@
     "CalendarRedesign2AppAgenda.dc.html",
     "CalendarRedesign2AppDay.dc.html",
     "CalendarAgendaRows.dc.html",
-    "BigClock.dc.html"
+    "BigClock.dc.html",
+    "Fingerprint.dc.html"
   ],
   "pages": [
     {
@@ -1281,6 +1290,10 @@
     {
       "id": "bigclock",
       "name": "Big clock"
+    },
+    {
+      "id": "fingerprint",
+      "name": "Fingerprint"
     }
   ],
   "title": "spectra look options"
