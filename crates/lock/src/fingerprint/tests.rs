@@ -15,7 +15,11 @@ async fn drain(rx: &mut broadcast::Receiver<Event>) -> Vec<LockFingerprint> {
 }
 
 fn fp(reader: FingerprintReader, lid_closed: bool) -> LockFingerprint {
-    LockFingerprint { reader, lid_closed }
+    LockFingerprint {
+        reader,
+        lid_closed,
+        ..Default::default()
+    }
 }
 
 /// Answers from `answers` in turn (the last one repeats); counts calls.
@@ -29,8 +33,8 @@ fn fake(answers: Vec<Probe>) -> (impl Fn() -> std::future::Ready<Probe>, Arc<Ato
     (f, calls)
 }
 
-fn no_lid() -> std::future::Ready<Option<mpsc::Receiver<bool>>> {
-    std::future::ready(None)
+fn no_watches() -> std::future::Ready<Watches> {
+    std::future::ready(Watches::default())
 }
 
 #[spectra_core::rt::test(paused)]
@@ -38,7 +42,7 @@ async fn off_publishes_off_and_never_asks() {
     let bus = Bus::new();
     let mut rx = bus.subscribe();
     let (probe, calls) = fake(vec![Probe::Ready]);
-    run(bus.clone(), FingerprintMode::Off, probe, no_lid())
+    run(bus.clone(), FingerprintMode::Off, probe, no_watches())
         .await
         .unwrap();
     assert_eq!(
@@ -84,7 +88,7 @@ async fn auto_probes_at_start_and_each_lock() {
     let bus = Bus::new();
     let mut rx = bus.subscribe();
     let (probe, calls) = fake(vec![Probe::NoFinger, Probe::Ready]);
-    spectra_core::rt::spawn(run(bus.clone(), FingerprintMode::Auto, probe, no_lid()));
+    spectra_core::rt::spawn(run(bus.clone(), FingerprintMode::Auto, probe, no_watches()));
     assert_eq!(
         drain(&mut rx).await,
         vec![
@@ -111,7 +115,7 @@ async fn hung_probe_is_unknown() {
     let bus = Bus::new();
     let mut rx = bus.subscribe();
     let probe = || std::future::pending::<Probe>();
-    spectra_core::rt::spawn(run(bus.clone(), FingerprintMode::Auto, probe, no_lid()));
+    spectra_core::rt::spawn(run(bus.clone(), FingerprintMode::Auto, probe, no_watches()));
     spectra_core::rt::time::sleep(PROBE_WAIT + Duration::from_millis(10)).await;
     assert_eq!(
         drain(&mut rx).await,
@@ -130,7 +134,10 @@ async fn lid_changes_are_published() {
         bus.clone(),
         FingerprintMode::Auto,
         probe,
-        std::future::ready(Some(lid_rx)),
+        std::future::ready(Watches {
+            lid: Some(lid_rx),
+            readings: None,
+        }),
     ));
     assert_eq!(
         drain(&mut rx).await,
@@ -148,4 +155,35 @@ async fn lid_changes_are_published() {
     // logind gone: the last state stays.
     drop(tx);
     assert!(drain(&mut rx).await.is_empty());
+}
+
+// The reader's signals: a finger on it, and each no-match counted (the
+// shell takes the difference per conversation).
+#[spectra_core::rt::test(paused)]
+async fn readings_are_published() {
+    let bus = Bus::new();
+    let mut rx = bus.subscribe();
+    let (probe, _) = fake(vec![Probe::Ready]);
+    let (tx, readings) = mpsc::channel(8);
+    spectra_core::rt::spawn(run(
+        bus.clone(),
+        FingerprintMode::Auto,
+        probe,
+        std::future::ready(Watches {
+            lid: None,
+            readings: Some(readings),
+        }),
+    ));
+    drain(&mut rx).await;
+    tx.send(Reading::Present(true)).await.unwrap();
+    tx.send(Reading::Present(false)).await.unwrap();
+    tx.send(Reading::NoMatch).await.unwrap();
+    tx.send(Reading::NoMatch).await.unwrap();
+    let got = drain(&mut rx).await;
+    assert_eq!(
+        got.iter()
+            .map(|f| (f.finger_present, f.no_matches))
+            .collect::<Vec<_>>(),
+        vec![(true, 0), (false, 0), (false, 1), (false, 2)]
+    );
 }

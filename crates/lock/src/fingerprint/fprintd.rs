@@ -4,9 +4,11 @@
 //! without a prompt. Needs the real system bus, so it has no unit test;
 //! the error mapping is tested.
 
+use spectra_core::rt::stream::StreamExt;
+use spectra_core::rt::sync::mpsc;
 use zbus::OwnedObjectPath;
 
-use super::Probe;
+use super::{Probe, Reading};
 
 #[zbus::proxy(
     interface = "net.reactivated.Fprint.Manager",
@@ -79,4 +81,65 @@ pub fn classify_name(name: &str) -> Probe {
         "net.reactivated.Fprint.Error.NoEnrolledPrints" => Probe::NoFinger,
         _ => Probe::Failed,
     }
+}
+
+const DEVICES: &str = "/net/reactivated/Fprint/Device";
+const DEVICE: &str = "net.reactivated.Fprint.Device";
+
+/// Follows every reader's `finger-present` and `VerifyStatus` on the
+/// system bus. `None` without a system bus.
+pub async fn watch() -> Option<mpsc::Receiver<Reading>> {
+    let conn = zbus::Connection::system().await.ok()?;
+    let rule = |b: zbus::match_rule::Builder<'static>| b.build().ok();
+    let props = rule(
+        zbus::MatchRule::builder()
+            .msg_type(zbus::message::Type::Signal)
+            .path_namespace(DEVICES)
+            .interface("org.freedesktop.DBus.Properties")
+            .member("PropertiesChanged")
+            .arg(0, DEVICE),
+    )?;
+    let status = rule(
+        zbus::MatchRule::builder()
+            .msg_type(zbus::message::Type::Signal)
+            .path_namespace(DEVICES)
+            .interface(DEVICE)
+            .member("VerifyStatus"),
+    )?;
+    let mut props = zbus::MessageStream::for_match_rule(props, &conn, None)
+        .await
+        .ok()?;
+    let mut status = zbus::MessageStream::for_match_rule(status, &conn, None)
+        .await
+        .ok()?;
+    let (tx, rx) = mpsc::channel(8);
+    let tx2 = tx.clone();
+    spectra_core::rt::spawn(async move {
+        while let Some(Ok(m)) = props.next().await {
+            let Ok((_, changed, _)) = m.body().deserialize::<(
+                String,
+                std::collections::HashMap<String, zbus::OwnedVariant>,
+                Vec<String>,
+            )>() else {
+                continue;
+            };
+            if let Some(v) = changed.get("finger-present")
+                && let Ok(p) = bool::try_from(v)
+                && tx.send(Reading::Present(p)).await.is_err()
+            {
+                break;
+            }
+        }
+    });
+    spectra_core::rt::spawn(async move {
+        while let Some(Ok(m)) = status.next().await {
+            let Ok((result, _done)) = m.body().deserialize::<(String, bool)>() else {
+                continue;
+            };
+            if result == "verify-no-match" && tx2.send(Reading::NoMatch).await.is_err() {
+                break;
+            }
+        }
+    });
+    Some(rx)
 }

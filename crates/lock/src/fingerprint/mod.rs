@@ -43,14 +43,49 @@ impl Probe {
     }
 }
 
-/// Publishes `LockFingerprint`. `probe` asks fprintd once; `lid` yields
-/// logind's lid state (the current one first, then changes), `None`
-/// without logind. Never fails: no fprintd is an answer, not an error.
-pub async fn run<P, F, L>(bus: Bus, mode: FingerprintMode, probe: P, lid: L) -> anyhow::Result<()>
+/// What a reader says while someone verifies on it (signals only).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reading {
+    /// `finger-present` changed: a finger is on the reader or left it.
+    Present(bool),
+    /// `VerifyStatus("verify-no-match")`: one try used.
+    NoMatch,
+}
+
+/// The adapters' streams, each `None` when its bus is not there: logind's
+/// lid (the current state first, then changes) and the reader's signals.
+#[derive(Default)]
+pub struct Watches {
+    pub lid: Option<mpsc::Receiver<bool>>,
+    pub readings: Option<mpsc::Receiver<Reading>>,
+}
+
+/// The real adapters: logind and fprintd on the system bus.
+pub async fn watches() -> Watches {
+    let (lid, readings) =
+        spectra_core::rt::future::zip(crate::logind::lid(), fprintd::watch()).await;
+    Watches { lid, readings }
+}
+
+async fn recv_or_wait<T>(r: &mut Option<mpsc::Receiver<T>>) -> Option<T> {
+    match r.as_mut() {
+        Some(r) => r.recv().await,
+        None => std::future::pending().await,
+    }
+}
+
+/// Publishes `LockFingerprint`. `probe` asks fprintd once. Never fails:
+/// no fprintd is an answer, not an error.
+pub async fn run<P, F, W>(
+    bus: Bus,
+    mode: FingerprintMode,
+    probe: P,
+    watches: W,
+) -> anyhow::Result<()>
 where
     P: Fn() -> F,
     F: Future<Output = Probe>,
-    L: Future<Output = Option<mpsc::Receiver<bool>>>,
+    W: Future<Output = Watches>,
 {
     let mut state = LockFingerprint::default();
     if mode == FingerprintMode::Off {
@@ -61,8 +96,11 @@ where
     state.reader = FingerprintReader::Unknown;
     bus.publish(Event::slice(state));
     let ask = async || timeout(PROBE_WAIT, probe()).await.unwrap_or(Probe::Failed);
-    let (first, lid) = spectra_core::rt::future::zip(ask(), lid).await;
-    let mut lid = lid;
+    let (first, w) = spectra_core::rt::future::zip(ask(), watches).await;
+    let Watches {
+        mut lid,
+        mut readings,
+    } = w;
     let set = |s: &mut LockFingerprint, next: LockFingerprint| {
         if *s != next {
             *s = next;
@@ -75,12 +113,6 @@ where
     };
     set(&mut state, next);
     loop {
-        let lid_next = async {
-            match lid.as_mut() {
-                Some(l) => l.recv().await,
-                None => std::future::pending().await,
-            }
-        };
         spectra_core::select! {
             ev = rx.recv() => match ev {
                 Ok(Event::LockChanged(true)) => {
@@ -91,12 +123,23 @@ where
                 Err(RecvError::Lagged(_)) => {}
                 Err(RecvError::Closed) => return Ok(()),
             },
-            l = lid_next => match l {
+            l = recv_or_wait(&mut lid) => match l {
                 Some(closed) => {
                     let next = LockFingerprint { lid_closed: closed, ..state };
                     set(&mut state, next);
                 }
                 None => lid = None,
+            },
+            r = recv_or_wait(&mut readings) => match r {
+                Some(Reading::Present(p)) => {
+                    let next = LockFingerprint { finger_present: p, ..state };
+                    set(&mut state, next);
+                }
+                Some(Reading::NoMatch) => {
+                    let next = LockFingerprint { no_matches: state.no_matches.wrapping_add(1), ..state };
+                    set(&mut state, next);
+                }
+                None => readings = None,
             },
         }
     }

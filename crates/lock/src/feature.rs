@@ -66,7 +66,7 @@ impl Feature for LockFeature {
                 ctx.bus.clone(),
                 finger,
                 fingerprint::fprintd::probe,
-                logind::lid(),
+                fingerprint::watches(),
             )),
         ])
     }

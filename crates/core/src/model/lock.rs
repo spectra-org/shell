@@ -175,12 +175,18 @@ pub enum FingerprintReader {
     Unknown,
 }
 
-/// The lock's fingerprint: the reader and whether the lid is closed
-/// (a reader in the keyboard deck can't be reached then).
+/// The lock's fingerprint: the reader, whether the lid is closed (a
+/// reader in the keyboard deck can't be reached then), and what the reader
+/// says while a verify runs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct LockFingerprint {
     pub reader: FingerprintReader,
     pub lid_closed: bool,
+    /// A finger is on the reader (fprintd's `finger-present`).
+    pub finger_present: bool,
+    /// No-matches seen since the daemon started (`verify-no-match`); the
+    /// shell counts its tries by the difference.
+    pub no_matches: u32,
 }
 
 crate::part!(LockFingerprint = "lock_fingerprint");

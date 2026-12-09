@@ -18,7 +18,7 @@ The lock module: the daemon side of the lockscreen. It validates `[lock]`, resol
 ## Files
 - `src/lib.rs`: the run loop (requests, sleep hold, commands, marker); `src/config.rs`: `[lock]`, overrides, unknown-entry drop.
 - `src/resolve.rs`: per-monitor views; `src/logind.rs`: sleep adapter and the lid (zbus); `src/upower.rs`: UPower presence probe.
-- `src/fingerprint/`: `state.lock_fingerprint` (`mod.rs`) and the fprintd adapter (`fprintd.rs`); `src/keyring.rs`: is the login keyring locked (`keyring_check`).
+- `src/fingerprint/`: `state.lock_fingerprint` (`mod.rs`) and the fprintd adapter (`fprintd.rs`: the probe, and the readers' `finger-present` and `VerifyStatus` signals); `src/keyring.rs`: is the login keyring locked (`keyring_check`).
 - `src/feature.rs`: `LockFeature` (at_start only on the first start, logind and UPower probes off the start path).
 - `shell/modules/lock/`: data (Lock, LockShots, LockDebug).
 - `shell/designs/minimal/Lock*.qml`: visuals (surface, layouts, cards, motion, preview).
