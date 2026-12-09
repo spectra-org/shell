@@ -25,6 +25,7 @@ pub use config::Config;
 use counts::Counts;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::fsutil::write_atomic;
+use spectra_core::launch::Launch;
 use spectra_core::model::LauncherInfo;
 use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::sync::broadcast::error::RecvError;
@@ -96,7 +97,11 @@ pub fn run(
                     match commands::argv(&cfg, avail, &id) {
                         Some(argv) => {
                             eprintln!("launcher: running {id}");
-                            if let Err(e) = deps.runner.run(&argv) {
+                            if let Err(e) = deps.runner.run(&Launch {
+                                name: commands::runner::row_name(&argv),
+                                argv: argv.clone(),
+                                ..Launch::default()
+                            }) {
                                 eprintln!("launcher: {id}: could not start {}: {e}", argv[0]);
                             }
                         }

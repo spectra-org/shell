@@ -1,30 +1,24 @@
-//! Port and adapter for running a command's argv. Tests use a fake;
-//! the daemon spawns it and reaps it in a thread.
+//! Port and adapter for starting an app or a `run` row's command. Tests
+//! use a fake; the daemon starts it in its own scope (`spectra_core::launch`).
 
-use std::process::{Command, Stdio};
+use spectra_core::launch::Launch;
 
 pub trait Runner: Send + Sync {
-    fn run(&self, argv: &[String]) -> std::io::Result<()>;
+    fn run(&self, app: &Launch) -> std::io::Result<()>;
 }
 
-/// Starts the argv (no stdin/stdout), waits for it in a thread (no zombies).
+/// Starts it detached from the daemon's cgroup and reaps it in a thread.
 pub struct SpawnRunner;
 
 impl Runner for SpawnRunner {
-    fn run(&self, argv: &[String]) -> std::io::Result<()> {
-        let (bin, args) = argv
-            .split_first()
-            .ok_or_else(|| std::io::Error::other("empty command"))?;
-        let mut child = Command::new(bin)
-            .args(args)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            // Its errors land in the daemon log.
-            .stderr(Stdio::inherit())
-            .spawn()?;
-        std::thread::spawn(move || {
-            let _ = child.wait();
-        });
-        Ok(())
+    fn run(&self, app: &Launch) -> std::io::Result<()> {
+        spectra_core::launch::start(app)
     }
+}
+
+/// A `run` row's scope name: its program's file name.
+pub fn row_name(argv: &[String]) -> String {
+    argv.first()
+        .map(|p| p.rsplit('/').next().unwrap_or(p).to_string())
+        .unwrap_or_default()
 }

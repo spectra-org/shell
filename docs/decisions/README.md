@@ -187,6 +187,8 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 164 | [Files: an editable path bar, and pasting into every input](164-files-path-bar.md) | accepted (you: "go build what you said"); built on files `path-bar`, live test pending |
 | 165 | [Files: archives, "Extract here" as yazi](165-files-archives.md) | accepted (built on files `archives`, live test pending) |
 | 168 | [Lock screen on small screens](168-lock-small-screens.md) | accepted: the full drawer, smaller (LS1–LS5 rejected); built on lock-small, renders pending your look |
+| 163 | [Big clock: the lock's clock on an unoccupied monitor](163-big-clock.md) | done (you: BC3 + BH1 with follow, busy); shell v0.10.0 |
+| 169 | [Apps started by Spectra run in their own systemd scope](169-app-scopes.md) | accepted (bugfix; built on branch `app-scope`) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

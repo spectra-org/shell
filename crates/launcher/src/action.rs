@@ -48,7 +48,12 @@ pub fn run(
     match argv(cfg, avail, a) {
         Ok(argv) => {
             eprintln!("launcher: running power.{} for {rule}", a.key());
-            if let Err(e) = runner.run(&argv) {
+            if let Err(e) = runner.run(&spectra_core::launch::Launch {
+                name: crate::commands::runner::row_name(&argv),
+                argv: argv.clone(),
+                cwd: None,
+                env: Default::default(),
+            }) {
                 fail(format!("could not start {}: {e}", argv[0]));
             }
         }

@@ -19,6 +19,9 @@
     gpu-screen-recorder,
     xdg-utils,
     coreutils,
+    # systemd-run: apps start in their own scope under app.slice; after the
+    # system's on PATH, so the one matching the running manager wins.
+    systemd,
     # FPS for the game overlay: spectra-mangohud runs a game with it.
     mangohud,
     # hyprland-share-picker: the share picker's fallback.
@@ -82,7 +85,8 @@ stdenvNoCC.mkDerivation {
             gpu-screen-recorder
             xdg-utils
             coreutils
-        ]}
+        ]} \
+          --suffix PATH : ${lib.makeBinPath [systemd]}
         runHook postInstall
     '';
 

@@ -20,6 +20,10 @@ pub trait Tools: Send + Sync {
         argv: Vec<String>,
         env: Vec<(String, String)>,
     ) -> BoxFuture<'static, io::Result<()>>;
+    /// Runs an app (`name` names it) until it exits, in its own systemd
+    /// scope when there is one (`spectra_core::launch`), so it outlives a
+    /// restart of the daemon.
+    fn spawn_app(&self, name: &str, argv: Vec<String>) -> BoxFuture<'static, io::Result<()>>;
 }
 
 fn command(argv: &[String]) -> io::Result<spectra_core::rt::process::Command> {
@@ -94,6 +98,24 @@ impl Tools for System {
                     "{} exited with {status}",
                     argv[0]
                 )));
+            }
+            Ok(())
+        })
+    }
+
+    fn spawn_app(&self, name: &str, argv: Vec<String>) -> BoxFuture<'static, io::Result<()>> {
+        let l = spectra_core::launch::Launch {
+            name: name.to_string(),
+            argv,
+            ..Default::default()
+        };
+        Box::pin(async move {
+            let prog = l.argv.first().cloned().unwrap_or_default();
+            let status = spectra_core::rt::spawn_blocking(move || spectra_core::launch::run(&l))
+                .await
+                .map_err(io::Error::other)??;
+            if !status.success() {
+                return Err(io::Error::other(format!("{prog} exited with {status}")));
             }
             Ok(())
         })

@@ -27,7 +27,7 @@ ShellRoot {
         const entry = s.substring(0, s.lastIndexOf("/")) + "/apps/music/shell/music-app.qml";
         const log = Paths.stateDir + "/music";
         console.log("music: the app moved to " + entry + "; starting it there");
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$3\" && sleep 2 && exec \"$1\" -p \"$2\" >\"$3/app.log\" 2>&1", "sh", qs, entry, log]);
+        Quickshell.execDetached(AppScope.command("spectra-music", ["sh", "-c", "mkdir -p \"$3\" && sleep 2 && exec \"$1\" -p \"$2\" >\"$3/app.log\" 2>&1", "sh", qs, entry, log]));
         quit.start();
     }
 }

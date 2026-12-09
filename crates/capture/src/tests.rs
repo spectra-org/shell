@@ -146,6 +146,7 @@ enum Call {
     Run(Vec<String>),
     Stdin(Vec<String>, PathBuf),
     Spawn(Vec<String>, Vec<(String, String)>),
+    App(String, Vec<String>),
 }
 
 #[derive(Default)]
@@ -194,7 +195,7 @@ impl Fake {
             .unwrap()
             .iter()
             .map(|c| match c {
-                Call::Run(a) | Call::Stdin(a, _) | Call::Spawn(a, _) => a.clone(),
+                Call::Run(a) | Call::Stdin(a, _) | Call::Spawn(a, _) | Call::App(_, a) => a.clone(),
             })
             .filter(|a| a[0] == prog)
             .collect()
@@ -254,6 +255,15 @@ impl Tools for Fake {
         let me = self.clone();
         Box::pin(async move {
             me.record(Call::Spawn(argv.clone(), env));
+            me.behave(&argv[0]).await
+        })
+    }
+
+    fn spawn_app(&self, name: &str, argv: Vec<String>) -> BoxFuture<'static, io::Result<()>> {
+        let me = self.clone();
+        let name = name.to_string();
+        Box::pin(async move {
+            me.record(Call::App(name, argv.clone()));
             me.behave(&argv[0]).await
         })
     }
@@ -869,6 +879,9 @@ async fn stamp_rejects_odd_output() {
             _: Vec<String>,
             _: Vec<(String, String)>,
         ) -> BoxFuture<'static, io::Result<()>> {
+            unreachable!()
+        }
+        fn spawn_app(&self, _: &str, _: Vec<String>) -> BoxFuture<'static, io::Result<()>> {
             unreachable!()
         }
     }
@@ -1628,10 +1641,10 @@ mod recording {
             } else {
                 r.dir.clone()
             };
-            // spawn_wait: nothing may hold a pipe of ours open.
-            assert!(r.fake.0.calls.lock().unwrap().contains(&Call::Spawn(
+            // An app in its own scope, like the launcher's.
+            assert!(r.fake.0.calls.lock().unwrap().contains(&Call::App(
+                "xdg-open".into(),
                 vec!["xdg-open".into(), want.to_string_lossy().into_owned()],
-                vec![]
             )));
             assert!(r.final_file().exists());
         }
