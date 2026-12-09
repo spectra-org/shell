@@ -106,7 +106,7 @@
             };
         };
         # Unreleased (170): the phone repo's `window` branch (local) until phone
-        # v0.1.0 is tagged; then git+https://github.com/spectra-org/phone?ref=refs/tags/v0.1.0.
+        # v0.1.0 is tagged; then git+https://github.com/spectra-org/phone?ref=refs/tags/v0.1.0
         phone = {
             url = "git+file:///home/jesse/Projects/Private/spectra-org/phone?ref=window";
             inputs = {
