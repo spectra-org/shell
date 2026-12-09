@@ -233,6 +233,21 @@ Singleton {
         return list.length === 0 || list.includes(name);
     }
 
+    // The entry names a monitor's lock draws: `password` only where `input`,
+    // appended there when the config lacks it.
+    function entriesFor(name, input) {
+        const list = (viewFor(name).entries ?? []).filter(e => e !== "password" || input);
+        if (input && !list.includes("password"))
+            list.push("password");
+        return list;
+    }
+
+    // Whether the lock will put the field on `name`, known before locking:
+    // with `input = "focused"` that is decided at the lock, so it reads no.
+    function showsInputAhead(name) {
+        return info.input !== "focused" && showsInput(name);
+    }
+
     function type(text) {
         if (busy || unlocking || !text)
             return;

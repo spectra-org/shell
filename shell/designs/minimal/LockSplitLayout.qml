@@ -5,7 +5,8 @@ import QtQuick.Layouts
 import "blocks"
 
 // The split lock layout: the large clock, the date and the
-// password field on the left over the wallpaper; the cards in a
+// password field on the left over the wallpaper (LockClockGroup, also
+// the big clock's face); the cards in a
 // dashboard drawer joined to the right screen edge (SideDrawer, as the
 // history drawer and the docked panel), which slides out with the
 // lock-in and back with the unlock. Off the input monitor: the clock and
@@ -17,7 +18,7 @@ import "blocks"
 //   entries: the entry names (LockView)
 //   input:   this monitor takes the password
 //   dashOpen: the dashboard is out
-//   small:   the screen is below `[look] compact_below` (LockView)
+//   (read) small: below `[look] compact_below` (LockClockGroup)
 //   (read) mover: what LockMotion moves (the left group)
 Item {
     id: root
@@ -25,17 +26,17 @@ Item {
     property var entries: []
     property bool input: true
     property bool dashOpen: true
-    property bool small: false
+    readonly property bool small: left.small
     // The gallery's stand-ins (LockEntry.fakes).
     property var fakes: null
-    readonly property Item mover: left
+    readonly property Item mover: left.column
 
     readonly property var leftNames: entries.filter(e => e === "clock" || e === "date" || e === "password")
     readonly property var dashNames: entries.filter(e => e !== "clock" && e !== "date" && e !== "password")
 
-    // Small: type about one step down (13 → 11 px body) and the drawer
-    // ~390 px (456 before the scale), every card's content on its lines.
-    readonly property real smallScale: 0.85
+    // Small: the drawer ~390 px (456 before the scale), every card's
+    // content on its lines.
+    readonly property real smallScale: left.smallScale
     readonly property bool compactLook: Look.compact === true
     readonly property real fit: small && !compactLook ? smallScale : 1
     // The drawer's width before `fit`: with the compact density the cards'
@@ -43,30 +44,10 @@ Item {
     readonly property real dashWidth: !small ? Look.lockDashWidth : compactLook ? Look.lockCardWidth + 2 * Look.space.lg : Look.lockDashWidth - Look.space.xl
     readonly property real dashMargin: small && compactLook ? Look.space.lg : Look.space.xl
 
-    Column {
+    LockClockGroup {
         id: left
-
-        // Vertical offset from its place, moved by LockMotion.
-        property real rise: 0
-
-        x: Math.round(root.width * Look.lockSplitInset)
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Look.space.lg
-        scale: root.small ? root.smallScale : 1
-        transformOrigin: Item.Left
-        transform: Translate {
-            y: left.rise
-        }
-
-        Repeater {
-            model: root.leftNames
-
-            LockEntry {
-                required property string modelData
-                name: modelData
-                large: true
-            }
-        }
+        anchors.fill: parent
+        names: root.leftNames
     }
 
     SideDrawer {

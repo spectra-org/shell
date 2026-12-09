@@ -29,12 +29,7 @@ Item {
     readonly property bool input: Lock.showsInput(screenName)
     // Entry names to draw: `password` only on input monitors, appended there
     // when the config lacks it.
-    readonly property var entries: {
-        const list = (cfg.entries ?? []).filter(e => e !== "password" || input);
-        if (input && !list.includes("password"))
-            list.push("password");
-        return list;
-    }
+    readonly property var entries: Lock.entriesFor(screenName, input)
 
     // The surface (LockSurface, LockPreview) is transparent while this is
     // true; it starts true for a fresh lock from the desktop, so even the
@@ -49,13 +44,6 @@ Item {
     property bool dashOpen: true
     // The gallery's stand-ins for a live session (LockEntry.fakes).
     property var fakes: null
-    // Below `[look] compact_below` (or with the compact density) the layout
-    // is drawn one size down (LockSplitLayout). Its own size: per monitor.
-    readonly property var compactBelow: Daemon.state?.look?.compact_below ?? ({
-            width: 1600,
-            height: 1000
-        })
-    readonly property bool small: (width > 0 && (width < compactBelow.width || height < compactBelow.height)) || Look.compact === true
     // The layout (clock, date, field, dashboard) draws nothing until this
     // flips: from creation (frame 0) until the lock-in motion starts from
     // its start state, so no frame shows it at rest first.
@@ -472,7 +460,6 @@ Item {
             input: view.input
             dashOpen: view.dashOpen
             fakes: view.fakes
-            small: view.small
         }
     }
 }
