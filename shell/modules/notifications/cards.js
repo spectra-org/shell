@@ -69,9 +69,11 @@ function ids(group) {
 
 // A notification's actions for buttons: "Open" first (the default action,
 // or, with `openable`, the app's window even without one), then the
-// others as sent.
-function actions(n, openable) {
-    const a = n.actions ?? [];
+// others as sent. With `reply` (inline replies on), KDE's "inline-reply"
+// comes right after Open.
+function actions(n, openable, reply) {
+    const all = n.actions ?? [];
+    const a = reply === true ? all.filter(x => x.key === "inline-reply").concat(all.filter(x => x.key !== "inline-reply")) : all;
     const open = a.some(x => x.key === "default") || openable === true ? [
         {
             key: "default",

@@ -25,3 +25,4 @@ HistoryGroupLine HistoryGroupLine.qml
 HistoryGroup HistoryGroup.qml
 HistoryDndRow HistoryDndRow.qml
 HistoryCaelestia HistoryCaelestia.qml
+NotifReply NotifReply.qml

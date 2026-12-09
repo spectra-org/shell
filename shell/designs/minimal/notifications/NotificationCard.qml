@@ -21,6 +21,8 @@ import "../blocks"
 //   compact:      the history's card: tighter padding, smaller body
 //   bodyLines:    maximum body lines
 //   pinned:       a pin glyph in the header line (kept on top in filters)
+//   replyPlace:   where its reply field opens (Notifications.replyPlace):
+//                 "history" or "popup:<screen>"
 //   clicked():    click on the card outside the buttons
 //   closeClicked(), actionClicked(key): close button, an action button
 Item {
@@ -35,6 +37,7 @@ Item {
     property bool compact: false
     property int bodyLines: 5
     property bool pinned: false
+    property string replyPlace: "history"
 
     signal clicked
     signal closeClicked
@@ -45,7 +48,13 @@ Item {
     readonly property bool critical: notification.urgency === "critical"
     readonly property color _fg: critical ? Theme.onErrorContainer : Theme.onSurface
     readonly property color _fgVariant: critical ? Theme.onErrorContainer : Theme.onSurfaceVariant
-    readonly property var _buttons: notification.actions.filter(a => a.key !== "default")
+    // A reply (PN3) is the first button; while open, the field replaces them.
+    readonly property bool _replyable: Notifications.canReply(notification)
+    readonly property bool _replying: _replyable && Notifications.replying(notification, replyPlace)
+    readonly property var _buttons: {
+        const a = notification.actions.filter(a => a.key !== "default");
+        return _replyable ? a.filter(a => a.key === "inline-reply").concat(a.filter(a => a.key !== "inline-reply")) : a;
+    }
     readonly property string _meta: [notification.desktop_entry, notification.category].filter(v => v).join(" · ")
 
     implicitWidth: Look.notifWidth
@@ -158,7 +167,7 @@ Item {
         Flow {
             id: actions
             Layout.fillWidth: true
-            visible: root._buttons.length > 0
+            visible: root._buttons.length > 0 && !root._replying
             spacing: Look.space.sm
 
             Repeater {
@@ -175,10 +184,27 @@ Item {
                     // Critical: the main action in onErrorContainer on the red fill.
                     fill: root.critical && index === 0 ? Theme.onErrorContainer : (kind === "tonal" ? Theme.secondaryContainer : Theme.primary)
                     contentColor: root.critical && index === 0 ? Theme.errorContainer : (kind === "tonal" ? Theme.onSecondaryContainer : Theme.onPrimary)
+                    readonly property bool _reply: root._replyable && modelData.key === "inline-reply"
+                    icon: _reply ? "reply" : ""
                     text: modelData.label
                     activeFocusOnTab: false
-                    onClicked: root.actionClicked(modelData.key)
+                    onClicked: {
+                        if (_reply)
+                            Notifications.startReply(root.notification.id, root.replyPlace);
+                        else
+                            root.actionClicked(modelData.key);
+                    }
                 }
+            }
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            active: root._replying
+            visible: active
+            sourceComponent: NotifReply {
+                notification: root.notification
+                fill: root.critical ? Theme.surfaceContainerHigh : Look.surfaceColor("high")
             }
         }
     }

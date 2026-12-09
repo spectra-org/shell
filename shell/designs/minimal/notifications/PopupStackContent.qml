@@ -9,11 +9,15 @@ import "../../../modules/notifications"
 // around it.
 //   popups: protocol `popups` entries (default: live)
 //   active: the stack is shown (the relative times tick only then)
+//   replyPlace: where a reply field opens here ("popup:<screen>")
 Item {
     id: stack
 
     property var popups: Notifications.popups
     property bool active: false
+    property string replyPlace: "popup"
+    // A reply field is open in one of these cards.
+    readonly property bool replying: Notifications.replyId !== -1 && Notifications.replyPlace === replyPlace
 
     // Wall clock for the relative times; ticks only while shown.
     property real now: Date.now()
@@ -48,6 +52,7 @@ Item {
                 notification: modelData
                 now: stack.now
                 bodyLines: 5
+                replyPlace: stack.replyPlace
                 // The app's default action, its window focused, gone.
                 onClicked: Notifications.activate(card.modelData.id)
                 onCloseClicked: Notifications.dismiss(card.modelData.id)

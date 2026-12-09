@@ -180,6 +180,88 @@ Singleton {
         });
     }
 
+    // Inline reply (KDE's `inline-reply`, `[notifications] reply`): one
+    // field open at a time, kept here because the cards are rebuilt on
+    // every state push. `replyPlace` is where it is open: "history", or
+    // "popup:<screen>" (a popup is held on screen meanwhile). The text is
+    // sent once and never kept.
+    readonly property bool replyOn: Daemon.state?.notifications?.reply === true
+    property int replyId: -1
+    property string replyPlace: ""
+    property string replyDraft: ""
+    // The field closed (sent or cancelled): the history takes its keys back.
+    signal replyEnded
+
+    function canReply(n): bool {
+        return replyOn && !shareHidden && (n?.actions ?? []).some(a => a.key === "inline-reply");
+    }
+
+    function replyPlaceholder(n): string {
+        return n?.reply_placeholder || "Reply…";
+    }
+
+    function replying(n, place): bool {
+        return replyId !== -1 && n?.id === replyId && replyPlace === place;
+    }
+
+    function startReply(id, place) {
+        if (replyId !== -1)
+            endReply();
+        replyId = id;
+        replyPlace = place;
+        replyDraft = "";
+        if (place.startsWith("popup"))
+            _hold(id, true);
+    }
+
+    function endReply() {
+        if (replyId === -1)
+            return;
+        if (replyPlace.startsWith("popup"))
+            _hold(replyId, false);
+        replyId = -1;
+        replyPlace = "";
+        replyDraft = "";
+        replyEnded();
+    }
+
+    // Enter: the daemon sends it to the app and closes the notification.
+    function sendReply() {
+        if (replyId === -1 || replyDraft.trim() === "")
+            return;
+        Daemon.send({
+            type: "reply",
+            id: replyId,
+            text: replyDraft
+        });
+        endReply();
+    }
+
+    function _hold(id, on) {
+        Daemon.send({
+            type: "popup_hold",
+            id: id,
+            on: on
+        });
+    }
+
+    // The field goes with its notification, the panel, or a share.
+    readonly property bool _replyGone: {
+        if (replyId === -1)
+            return false;
+        if (shareHidden || !replyOn)
+            return true;
+        if (replyPlace === "history")
+            return !panelOpen || !(history ?? []).some(n => n.id === replyId);
+        if (replyPlace.startsWith("popup"))
+            return !popups.some(n => n.id === replyId);
+        return false;
+    }
+    on_ReplyGoneChanged: {
+        if (_replyGone)
+            endReply();
+    }
+
     function remove(id) {
         Daemon.send({
             type: "delete",

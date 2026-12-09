@@ -2,12 +2,15 @@ import Quickshell
 import QtQuick
 import ".."
 import Quickshell.Wayland
+import "../../../platform"
+import "../../../modules/notifications"
 
 // Notification popups: the cards (PopupStackContent) at the
 // top right. Overlay: reserves no space. The window is the cards plus
 // Look.shadowRoom for their shadows; the input region is the cards only
-// (mask). The cards keep Look.spacing (at least the shadow room) to the
-// screen edges.
+// (mask). It takes the keyboard only while a reply field is open in it
+// (a click outside closes the field). The cards keep Look.spacing (at
+// least the shadow room) to the screen edges.
 PanelWindow {
     id: stack
 
@@ -26,10 +29,16 @@ PanelWindow {
     exclusiveZone: 0
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "spectra-notifications"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: content.replying ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
     mask: Region {
         item: content
+    }
+
+    FocusGrab {
+        want: content.replying && stack.visible
+        windows: [stack]
+        onCleared: Notifications.endReply()
     }
 
     PopupStackContent {
@@ -39,5 +48,6 @@ PanelWindow {
         width: parent.width - 2 * stack.room
         height: implicitHeight
         active: stack.visible
+        replyPlace: "popup:" + (stack.screen?.name ?? "")
     }
 }
