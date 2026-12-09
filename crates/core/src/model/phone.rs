@@ -36,6 +36,10 @@ pub struct PhoneDevice {
     pub commands: Vec<PhoneCommand>,
     /// What works now (its plugins loaded).
     pub can: PhoneCan,
+    /// Conversations with an unread newest message (a count only).
+    pub unread: u32,
+    /// The verification key while a pairing is in progress, else empty.
+    pub key: String,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

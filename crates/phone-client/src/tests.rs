@@ -52,6 +52,8 @@ fn phone(reachable: bool, charge: u8) -> PhoneState {
                 charge,
                 charging: false,
             }),
+            unread: 3,
+            key: "4F2A91C7".into(),
             ..Default::default()
         }],
     }
@@ -80,6 +82,7 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
             device: String::new(),
             spawn,
             messages,
+            build: Build::default(),
         },
     ));
     let (s, _) = listener.accept().await.unwrap();
@@ -101,6 +104,10 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
     assert!(i.enable && i.connected());
     assert_eq!(i.charge(), Some(72));
     assert_eq!(i.devices[0].pairing, "none");
+    assert_eq!(
+        (i.devices[0].unread, i.devices[0].key.as_str()),
+        (3, "4F2A91C7")
+    );
 
     // A command goes to the service with a seq; its error comes back as a notice.
     bus.publish(Event::Client(Shell::Phone {
@@ -171,6 +178,7 @@ async fn off_publishes_once_and_never_starts_the_service() {
             device: "Pixel".into(),
             spawn,
             messages,
+            build: Build::default(),
         },
     )
     .await
@@ -197,6 +205,7 @@ async fn starts_the_service_and_a_bye_holds_it() {
             device: String::new(),
             spawn,
             messages,
+            build: Build::default(),
         },
     ));
     // No service: started once (backing off), and a command says so.
@@ -340,4 +349,48 @@ mod kinds {
         );
         assert_eq!(cond(&r, "phone.battery", json!({}), &Event::Flush), None);
     }
+}
+
+/// 108: a service of another install is asked to quit and started again at
+/// once, its `bye` notwithstanding.
+#[spectra_core::rt::test]
+async fn another_install_is_restarted() {
+    let d = tempfile::tempdir().unwrap();
+    let sock = d.path().join("p.sock");
+    let listener = UnixListener::bind(&sock).unwrap();
+    let bus = Bus::new();
+    let (spawns, spawn) = counter();
+    let (_, messages) = counter();
+    let _t = spectra_core::rt::spawn(run(
+        bus.clone(),
+        Opts {
+            socket: sock.clone(),
+            wanted: true,
+            device: String::new(),
+            spawn,
+            messages,
+            build: Build {
+                exe: "/nix/store/new/bin/.spectra-phone-wrapped".into(),
+                id: "2-2.0".into(),
+            },
+        },
+    ));
+    let (s, _) = listener.accept().await.unwrap();
+    let mut lines = BufReader::new(s.clone()).lines();
+    lines.next_line().await.unwrap();
+    let mut w = s;
+    w.write_all(
+        b"{\"type\":\"hello\",\"version\":1,\"pid\":42,\"build\":\"1-1.0\",\"exe\":\"/nix/store/old/bin/.spectra-phone-wrapped\"}\n",
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        lines.next_line().await.unwrap().unwrap(),
+        r#"{"type":"quit"}"#
+    );
+    w.write_all(b"{\"type\":\"bye\"}\n").await.unwrap();
+    drop((w, lines, listener));
+    std::fs::remove_file(&sock).unwrap();
+    spectra_core::rt::time::sleep(Duration::from_millis(800)).await;
+    assert_eq!(spawns.load(Ordering::Relaxed), 1, "started again");
 }

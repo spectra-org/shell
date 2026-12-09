@@ -304,16 +304,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796848012,
-        "narHash": "sha256-hrZ9obzo8oKUGHJ3h8fy43qlNq3WOEt4LYORm6H9iLQ=",
-        "ref": "master",
-        "rev": "ea7f8c8f1ffaa5c05300701538f8498f729a4ce5",
-        "revCount": 5,
+        "lastModified": 1796849576,
+        "narHash": "sha256-huHLUF1HgGeqT4DqeBt+V5fzp1Qb2d7uYqOeDupekbk=",
+        "ref": "window",
+        "rev": "57cb54fb7f6f9fe9248ee1f218aec1c1ce874233",
+        "revCount": 12,
         "type": "git",
         "url": "file:///home/jesse/Projects/Private/spectra-org/phone"
       },
       "original": {
-        "ref": "master",
+        "ref": "window",
         "type": "git",
         "url": "file:///home/jesse/Projects/Private/spectra-org/phone"
       }

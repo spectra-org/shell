@@ -6,7 +6,7 @@ Read the root AGENTS.md first; this file adds the rules for crates/phone-client.
 - **Privacy:** the daemon is a `host`: never ask the service for SMS (conversations, messages, send_sms), never put a message, number or contact into `state.phone`, a notice or the log. Device names, charge and network are fine.
 - The phone's command lines (`Command::command`) stay out of the state: the shell runs a command by its key.
 - A feature crate: `src/feature.rs` implements `spectra_core::feature::Feature`; the daemon names it only in `crates/spectra/src/features.rs`.
-- **Unreleased dependency:** `spectra-phone-core` is a path dependency on the checkout beside this repo (`../phone`) until the phone repo has a tag; then it becomes `git = "https://github.com/spectra-org/phone", tag = "v<x.y.z>"` (here and in crates/spectra) and `tools/release bump shell phone <tag>` moves it after that.
+- **Unreleased dependency:** `spectra-phone-core` is a path dependency on the phone repo's `window` worktree (`../phone-window`) until the phone repo has a tag; then it becomes `git = "https://github.com/spectra-org/phone", tag = "v<x.y.z>"` (here and in crates/spectra) and `tools/release bump shell phone <tag>` moves it after that.
 
 ## Gotchas
 - Close a fake service's socket only after reading the daemon's `hello`: closing with unread data resets the connection and the client never reads what was written (a `bye` gets lost).

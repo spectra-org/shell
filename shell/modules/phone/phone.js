@@ -109,7 +109,7 @@ function rows(d, files) {
     add("ring", "ring_volume", "Find " + name, "Ring it loudly, even on silent", ["find", "ring", "lost", "phone"], on && can.ring);
     add("ping", "notifications_active", "Ping " + name, "Send a notification", ["ping", "phone"], on && can.ping);
     add("send", "upload_file", "Send file to " + name + "…", "Pick files in Files", ["send", "share", "file", "phone"], on && can.share && files);
-    add("messages", "sms", "Messages", "SMS · " + name, ["sms", "messages", "text", "phone"], true);
+    add("messages", "sms", "Messages", (d.unread > 0 ? d.unread + " unread · " : "") + name, ["sms", "messages", "text", "phone"], true);
     const c = charge(d);
     add("popout", "smartphone", name, [c !== null ? c + " %" : "", d.network?.kind ?? "", on ? "reachable" : "unreachable"].filter(s => s !== "").join(" · "), ["phone", "battery", String(d.kind)], true);
     for (const cmd of (on && can.commands ? d.commands ?? [] : []))

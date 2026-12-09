@@ -4,9 +4,8 @@ import "../../../core"
 import ".."
 import "../blocks"
 
-// A pairing request on top of the popout (PP1): who asks, Accept and
-// Reject. kdeconnectd does not hand out the verification key, so the
-// line says where to compare instead.
+// A pairing request on top of the popout (PP1): who asks, the verification
+// key the phone shows too (kdeconnectd's), Accept and Reject.
 //   device: the asking device
 //   answered(bool accept)
 Rectangle {
@@ -38,7 +37,8 @@ Rectangle {
             role: "bodySmall"
             color: Theme.onPrimaryContainer
             wrapMode: Text.Wrap
-            text: "Accept only if you asked on the phone; it shows the same request."
+            textFormat: Text.StyledText
+            text: root.device?.key ? "Check that the phone shows the same key: <b>" + root.device.key.replace(/(.{4})(?=.)/, "$1 ") + "</b>" : "Accept only if you asked on the phone; it shows the same request."
         }
         RowLayout {
             spacing: Look.space.sm

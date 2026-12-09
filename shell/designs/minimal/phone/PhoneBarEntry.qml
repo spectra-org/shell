@@ -7,7 +7,8 @@ import "../blocks"
 
 // The bar's "phone" entry (PB1): one bar slot with the phone's glyph
 // (smartphone, mobile_charge while charging, mobile_off dimmed while
-// away; peach when low), a yellow dot while a device asks to pair. Hover
+// away; peach when low), a yellow dot while a device asks to pair, else a
+// primary one for unread messages. Hover
 // opens the phone popout, a click or right-click pins it; the launcher's
 // phone row pins it too. Empty (no layout space) while the phone app is
 // off or no phone is paired.
@@ -82,7 +83,7 @@ Item {
             width: Look.sharingDot
             height: Look.sharingDot
             radius: Look.radiusFull
-            color: Theme.yellow
+            color: root.dot === "yellow" ? Theme.yellow : Theme.primary
             border.width: Look.stroke.ring
             border.color: Look.surfaceColor(Look.barLevel)
         }

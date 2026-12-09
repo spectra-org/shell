@@ -31,8 +31,11 @@ QtObject {
         return P.low(d) ? Theme.peach : Theme.onSurface;
     }
 
-    // The bar's dot: a pairing request (yellow); "" none.
+    // The bar's dot: a pairing request (yellow), else unread messages on
+    // the main phone (primary); "" none.
     function dot(info: var): string {
-        return P.anyAsking(info) ? "yellow" : "";
+        if (P.anyAsking(info))
+            return "yellow";
+        return (P.main(info)?.unread ?? 0) > 0 ? "primary" : "";
     }
 }

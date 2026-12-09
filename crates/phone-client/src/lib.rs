@@ -23,6 +23,7 @@ use spectra_core::protocol::ClientMsg as Shell;
 use spectra_core::rt::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, NextLine};
 use spectra_core::rt::net::UnixStream;
 use spectra_core::rt::sync::broadcast::error::RecvError;
+use spectra_phone_core::launch::{Ask, Build, Once, compare, why};
 use spectra_phone_core::protocol::{self, ClientMsg, Role, ServerMsg};
 use spectra_servicekit::backoff::Backoff;
 
@@ -43,6 +44,9 @@ pub struct Opts {
     pub spawn: Box<dyn Fn() -> std::io::Result<()> + Send + Sync>,
     /// Opens the phone app's messages window.
     pub messages: Box<dyn Fn() -> std::io::Result<()> + Send + Sync>,
+    /// Which build `spawn` starts (108): a service of another install or
+    /// build is asked to quit and started again.
+    pub build: Build,
 }
 
 fn line(m: &ClientMsg) -> String {
@@ -98,7 +102,14 @@ pub fn run(bus: Bus, o: Opts) -> impl std::future::Future<Output = anyhow::Resul
         let mut may_spawn = true;
         let mut backoff = Backoff::new(SPAWN_FIRST, SPAWN_MAX);
         let mut seq = 0u64;
+        let mut once = Once::default();
+        // Asked to quit for another build (108): started again at once.
+        let mut restarting = false;
         loop {
+            if std::mem::take(&mut restarting) {
+                may_spawn = true;
+                backoff.reset();
+            }
             v.publish(&bus, None, now_ms());
             let Ok(s) = UnixStream::connect(&o.socket).await else {
                 if may_spawn
@@ -141,11 +152,22 @@ pub fn run(bus: Bus, o: Opts) -> impl std::future::Future<Output = anyhow::Resul
                 spectra_core::select! {
                     l = lines.next_line() => match l {
                         Ok(Some(l)) => match serde_json::from_str::<ServerMsg>(&l) {
-                            Ok(ServerMsg::Hello { version, .. }) => {
+                            Ok(ServerMsg::Hello { version, build, exe, pid }) => {
                                 // One answers again: an earlier quit no longer holds.
                                 may_spawn = true;
-                                if version != protocol::VERSION {
-                                    eprintln!("phone: the service speaks protocol {version}, we {}", protocol::VERSION);
+                                // 108: another version, install or build is
+                                // stopped and started again from our binary.
+                                let r = why(version == protocol::VERSION, compare(&o.build, &Build { exe, id: build }), true);
+                                match once.ask(pid, r.is_some()) {
+                                    Ask::Replace => {
+                                        eprintln!("phone: the service is {}; restarting it", r.unwrap_or_default());
+                                        restarting = true;
+                                        if w.write_all(line(&ClientMsg::Quit).as_bytes()).await.is_err() {
+                                            break;
+                                        }
+                                    }
+                                    Ask::Left => eprintln!("phone: the new service is {} too; left as it is", r.unwrap_or_default()),
+                                    Ask::No => {}
                                 }
                             }
                             Ok(ServerMsg::State { state }) => v.publish(&bus, Some(&state), now_ms()),
@@ -156,8 +178,9 @@ pub fn run(bus: Bus, o: Opts) -> impl std::future::Future<Output = anyhow::Resul
                                     notice(&bus, op, error);
                                 }
                             }
-                            // Quit on purpose: not started again from here.
-                            Ok(ServerMsg::Bye) => may_spawn = false,
+                            // Quit on purpose: not started again from here
+                            // (unless we asked, for another build).
+                            Ok(ServerMsg::Bye) => may_spawn = restarting,
                             _ => {}
                         },
                         _ => break,

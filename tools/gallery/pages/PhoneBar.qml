@@ -6,11 +6,11 @@ import "../shell/designs/minimal/phone"
 
 // The bar's phone entry (PB1) in the mockup's states: reachable, low (14 %,
 // peach), charging (primary), away (mobile_off, outline), a pairing
-// request (yellow dot). Fake phone (FakePhone), no service.
+// request (yellow dot), 3 unread (primary dot). Fake phone (FakePhone), no service.
 Page {
     id: page
 
-    readonly property var cases: ["ok", "low", "charging", "away", "pairing"]
+    readonly property var cases: ["ok", "low", "charging", "away", "pairing", "msg"]
 
     Row {
         spacing: Look.space.xl

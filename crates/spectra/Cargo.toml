@@ -37,9 +37,9 @@ spectra-vault-core = { git = "https://github.com/spectra-org/vault", tag = "v0.4
 spectra-theming-core = { git = "https://github.com/spectra-org/theming", tag = "v0.5.5" }
 spectra-files-core = { git = "https://github.com/spectra-org/files", tag = "v0.2.0" }
 spectra-phone-client = { path = "../phone-client" }
-# Unreleased (170): the phone checkout beside this repo until phone v0.1.0;
+# Unreleased (170): the phone repo's `window` worktree beside this one until phone v0.1.0;
 # then `git = "https://github.com/spectra-org/phone", tag = "v0.1.0"`.
-spectra-phone-core = { path = "../../../phone/crates/phone-core" }
+spectra-phone-core = { path = "../../../phone-window/crates/phone-core" }
 spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
 spectra-capture = { path = "../capture" }
 spectra-core = { path = "../core" }

@@ -40,10 +40,12 @@ fn opts(dirs: &Dirs) -> anyhow::Result<Opts> {
     let log = dirs.state("phone/service.log")?;
     let app_log = dirs.state("phone/app.log")?;
     let app_bin = bin.clone();
+    let build = launch::Build::of_binary(&bin);
     Ok(Opts {
         socket,
         wanted: installed::on(cfg.enable, cfg.enable_set, &bin),
         device: cfg.device.trim().to_string(),
+        build,
         spawn: Box::new(move || launch::start_service(&paths::env, &bin, &["serve"], &log)),
         messages: Box::new(move || {
             launch::spawn_detached(&app_bin, &["app", "open"], &app_log).map(|_| ())

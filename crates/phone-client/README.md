@@ -10,7 +10,7 @@ The Spectra daemon's side of the phone app ([phone](https://github.com/spectra-o
 - Mirrors `state` into `state.phone` (`PhoneInfo` in spectra-core: devices with name, kind, reachable, paired, pairing, battery, network, the phone's commands without their command lines, what works now; `last_seen_ms` noted here when a device goes out of reach) and publishes `Event::PhoneChanged { before, now }` for the rules.
 - The shell's `{"type":"phone","op":…,"device":…,"arg":…}`: `ping`, `ring`, `share` (`arg` a path, made a `file://` URL, or a link), `run` (`arg` the command's key or name), `accept`, `reject` go to the service with a `seq`; a `done` with an error, a refused argument or no service becomes a notice (`Event::Notice`). `messages` starts `spectra-phone app open` (the app's window; log `phone/app.log`).
 - Rules (`src/kinds.rs`): triggers `phone.connected` (`true`: the phone comes in reach, `false`: it goes) and `phone.battery` (`{ below, above }`: the charge crosses into the range, both readings known), conditions of the same names on the state. "The phone" is `[phone] device`, else the first paired one in reach, else the first paired one (`PhoneInfo::main`).
-- Not done: replacing a service of another build (108): the phone's `hello` has no `exe` yet.
+- Replaces a service of another install, build or protocol version (108, by `exe` and `build` in its `hello`): `quit`, then started again at once; `Once` acts once per mismatch.
 - History: decision 170 (docs/decisions/).
 
 ## Files

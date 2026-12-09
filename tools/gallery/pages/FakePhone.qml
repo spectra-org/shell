@@ -4,7 +4,7 @@ import QtQuick
 
 // A made-up phone as state.phone (170): "Pixel 8" with two commands, in
 // the states of the mockup (Phone.dc.html): ok, low, charging, away,
-// pairing. Gallery only.
+// pairing, msg (3 unread). Gallery only.
 QtObject {
     // The fixed "now" the pages pass, so "last seen 12 min ago" stays.
     readonly property real now: 2000000000000
@@ -37,6 +37,8 @@ QtObject {
                     name: "Start hotspot"
                 }
             ],
+            unread: state === "msg" ? 3 : 0,
+            key: "",
             can: {
                 ping: !away,
                 ring: !away,
@@ -48,7 +50,7 @@ QtObject {
     }
 
     // state.phone in `state`: "ok" | "low" | "charging" | "away" | "pairing"
-    // (the phone in reach and a tablet asking) | "none" (nothing paired).
+    // (the phone in reach and a tablet asking) | "msg" | "none" (nothing paired).
     function info(state: string): var {
         const devices = state === "none" ? [] : [device(state)];
         if (state === "pairing")
@@ -63,6 +65,8 @@ QtObject {
                 battery: null,
                 network: null,
                 commands: [],
+                unread: 0,
+                key: "4F2A91C7",
                 can: {}
             });
         return {

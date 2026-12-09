@@ -104,5 +104,7 @@ fn device(d: &Device, last_seen_ms: u64) -> PhoneDevice {
             sms: d.can.sms,
             commands: d.can.commands,
         },
+        unread: d.unread,
+        key: d.key.clone(),
     }
 }
