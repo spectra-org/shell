@@ -4,14 +4,16 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/connect"
 
-// The bar's phone entry (PB1) in the mockup's states: reachable, low (14 %,
-// peach), charging (primary), away (mobile_off, outline), a pairing
-// request (yellow dot), 3 unread (primary dot), a new phone asking, two
-// unpaired in reach (outlined glyph), our request open. Fake phone (FakeConnect), no service.
+// The bar's connect entry, CE2 (`[connect.bar] look = "devices"`, 175): the
+// devices glyph with the count in reach under it; a yellow dot for a
+// pairing request, else a primary one for unread; a peach dot when one is
+// low; "–" with none in reach; the outlined glyph with only strangers.
+// Fake devices (FakeConnect), no service. ConnectBarMain: the same as CE1.
 Page {
     id: page
 
-    readonly property var cases: ["ok", "low", "charging", "away", "pairing", "msg", "new", "unpaired", "requested"]
+    property bool main: false
+    readonly property var cases: ["one", "three", "low", "unread", "ask", "laptop", "away", "unpaired", "new"]
 
     Row {
         spacing: Look.space.xl
@@ -26,7 +28,7 @@ Page {
 
                 Label {
                     role: "caption"
-                    text: "PB1 " + c.modelData
+                    text: (page.main ? "CE1 " : "CE2 ") + c.modelData
                 }
 
                 Rectangle {
@@ -52,7 +54,7 @@ Page {
 
                             ConnectBarEntry {
                                 width: parent.width
-                                info: FakeConnect.info(c.modelData)
+                                info: page.main ? FakeConnect.main(c.modelData) : FakeConnect.info(c.modelData)
                             }
                             BarClock {
                                 width: parent.width

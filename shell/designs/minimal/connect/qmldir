@@ -1,7 +1,7 @@
 singleton ConnectLook ConnectLook.qml
 ConnectBarEntry ConnectBarEntry.qml
 ConnectPopoutContent ConnectPopoutContent.qml
-ConnectHeader ConnectHeader.qml
+ConnectDeviceRow ConnectDeviceRow.qml
 ConnectAction ConnectAction.qml
 ConnectMenuRow ConnectMenuRow.qml
 ConnectPairAsk ConnectPairAsk.qml

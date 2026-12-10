@@ -139,15 +139,16 @@ PanelWindow {
         }
     }
 
-    // The connect popout (170).
+    // The connect menu (175).
     Component {
         id: connectMenu
         ConnectPopoutContent {
             controller: popouts
+            pinned: popouts.pinned
         }
     }
 
-    // The launcher's phone row on this bar's screen: the entry pins its popout.
+    // The launcher's device row on this bar's screen: the entry pins its popout.
     Connections {
         target: Connect
         function onPopoutRequested(monitor: string) {

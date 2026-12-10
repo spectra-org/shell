@@ -5,8 +5,8 @@ import "../../../modules/connect/connect.js" as P
 import ".."
 import "../blocks"
 
-// A device in reach that is not paired (the popout while nothing is
-// paired): its glyph, name, and Pair; once asked, "accept on the phone"
+// A device in reach that is not paired (the menu while nothing is
+// paired): its glyph, name, and Pair; once asked, "accept on the device"
 // with the key both sides show, and Cancel.
 //   device: the device (ConnectDevice)
 //   act(string op): "pair" or "reject" (cancels ours)
@@ -29,7 +29,7 @@ RowLayout {
 
         Icon {
             anchors.centerIn: parent
-            name: root.device?.kind === "tablet" ? "tablet_android" : "smartphone"
+            name: P.glyph(root.device)
             size: Look.icon.md
             color: Theme.onSurfaceVariant
         }
@@ -51,7 +51,7 @@ RowLayout {
             color: Theme.onSurfaceVariant
             wrapMode: Text.Wrap
             textFormat: Text.StyledText
-            text: root.asked ? "Requested… accept on the phone" + (root.device?.key ? "; key <b>" + P.key(root.device) + "</b>" : "") : "Not paired"
+            text: root.asked ? "Requested… accept on it" + (root.device?.key ? "; key <b>" + P.key(root.device) + "</b>" : "") : "Not paired"
         }
     }
 

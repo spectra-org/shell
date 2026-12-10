@@ -31,3 +31,5 @@ SceneGamePanel SceneGamePanel.qml
 singleton FakeServices FakeServices.qml
 singleton FakeModes FakeModes.qml
 singleton FakeConnect FakeConnect.qml
+ConnectBar ConnectBar.qml
+ConnectPopout ConnectPopout.qml

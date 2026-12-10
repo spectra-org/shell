@@ -3,10 +3,13 @@ import QtQuick.Layouts
 import "../../../core"
 import ".."
 import "../blocks"
+import "../sharepicker"
 
-// A menu row of the popout (PP1's commands): control.sm, a glyph and a
-// name; off (faded, no click) while the phone is away.
+// A menu row of the connect menu (175: Open Connect, Pair a new device…,
+// "n more"): control.sm, a glyph, a name and its key; off (faded, no click)
+// while it cannot work.
 //   icon, text: glyph and name
+//   hint:       its key ("" none)
 //   on:         it works now
 //   clicked()
 ListRow {
@@ -14,6 +17,7 @@ ListRow {
 
     property string icon: ""
     property string text: ""
+    property string hint: ""
     property bool on: true
 
     implicitHeight: Look.control.sm
@@ -38,6 +42,10 @@ ListRow {
             Layout.fillWidth: true
             elide: Text.ElideRight
             text: root.text
+        }
+        KeyHint {
+            visible: root.hint !== ""
+            key: root.hint
         }
     }
 }
