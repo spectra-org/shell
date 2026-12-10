@@ -31,10 +31,12 @@ pub enum File {
     Files,
     /// `connect.toml` (170).
     Connect,
+    /// `nextcloud.toml` (174).
+    Nextcloud,
 }
 
 impl File {
-    pub const ALL: [File; 8] = [
+    pub const ALL: [File; 9] = [
         File::Spectra,
         File::Music,
         File::Calendar,
@@ -43,6 +45,7 @@ impl File {
         File::Theming,
         File::Files,
         File::Connect,
+        File::Nextcloud,
     ];
 
     pub fn name(self) -> &'static str {
@@ -55,6 +58,7 @@ impl File {
             File::Theming => "theming",
             File::Files => "files",
             File::Connect => "connect",
+            File::Nextcloud => "nextcloud",
         }
     }
 
@@ -76,6 +80,7 @@ pub fn json(file: File) -> Value {
         File::Theming => generator.into_root_schema_for::<spectra_theming_core::Config>(),
         File::Files => generator.into_root_schema_for::<spectra_files_core::Config>(),
         File::Connect => generator.into_root_schema_for::<spectra_connect_core::Config>(),
+        File::Nextcloud => generator.into_root_schema_for::<spectra_nextcloud_core::Config>(),
     };
     let mut v = schema.to_value();
     // An app's own file turns it on unless `enable = false` (the loaders
@@ -134,6 +139,10 @@ pub fn check(file: File, path: &std::path::Path) -> anyhow::Result<Vec<String>> 
             spectra_connect_core::config::load(&spectra_connect_core::config::Source::App(p))?;
             Ok(Vec::new())
         }
+        File::Nextcloud => {
+            spectra_nextcloud_core::config::load(&spectra_nextcloud_core::config::Source::App(p))?;
+            Ok(Vec::new())
+        }
     }
 }
 
@@ -179,6 +188,7 @@ mod tests {
             File::Theming,
             File::Files,
             File::Connect,
+            File::Nextcloud,
         ] {
             let e = &json(f)["properties"]["enable"];
             assert_eq!(e["default"], true, "{f:?}: on in its own file");

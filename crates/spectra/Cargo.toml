@@ -42,6 +42,9 @@ spectra-connect-client = { path = "../connect-client" }
 # `connect` input, nix/workspace.nix) until connect v0.1.0;
 # then `git = "https://github.com/spectra-org/connect", tag = "v0.1.0"`.
 spectra-connect-core = { git = "file:///home/jesse/Projects/Private/spectra-org/connect", branch = "window" }
+# Unreleased (174): the local nextcloud repo's `try` branch (its config for
+# `spectra config check --file nextcloud`), as crates/nextcloud-client.
+spectra-nextcloud-core = { git = "file:///home/jesse/Projects/Private/spectra-org/nextcloud", branch = "try" }
 spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
 spectra-capture = { path = "../capture" }
 spectra-core = { path = "../core" }

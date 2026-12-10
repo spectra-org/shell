@@ -1570,6 +1570,7 @@ dependencies = [
  "spectra-music-client",
  "spectra-music-core",
  "spectra-nextcloud-client",
+ "spectra-nextcloud-core",
  "spectra-notifications",
  "spectra-osd",
  "spectra-power",
