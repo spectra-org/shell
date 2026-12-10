@@ -14,8 +14,10 @@ import "steps.js" as Steps
 // the design (WelcomeHost); actions on them go out as actionAsked(step).
 //   info:       state.welcome
 //   steps, current, index, skipped
-//   open, screenName, appOpen (an app's own window is open over it: no
-//               scrim, the stepper goes behind the windows)
+//   open, screenName, appOpen (a step's own window is out: the welcome
+//               steps aside until that step is done or the window closes)
+//   piece:      the shell's own window of the step is open (bound in)
+//   raiseAsked(): the welcome comes back to the front
 //   show(), close() (Esc), next(), back(), skip(), skipAll(), finish(),
 //   act() (the step's button), copy(text), recheck()
 Singleton {
@@ -59,8 +61,34 @@ Singleton {
     property bool open: false
     property string screenName: ""
     property bool appOpen: false
+    // The shell's own window or panel of the current step is open (home,
+    // the fingerprints, music in the shell): bound in by the design.
+    property bool piece: false
 
     signal actionAsked(string step)
+    signal raiseAsked
+
+    // The step's window: another app's by its class (only the class is
+    // read, never a title), or the shell's own piece.
+    readonly property bool stepWindow: {
+        if (!appOpen)
+            return false;
+        if (piece)
+            return true;
+        const classes = Steps.classes(current);
+        return classes.length > 0 && Hyprland.toplevels.values.some(t => classes.includes(t.wayland?.appId ?? t.lastIpcObject?.class ?? ""));
+    }
+    // Seen open since the step asked for it: its close brings the welcome back.
+    property bool stepSeen: false
+    onStepWindowChanged: {
+        if (stepWindow)
+            stepSeen = true;
+        else if (appOpen && stepSeen)
+            Qt.callLater(() => {
+                if (root.appOpen && !root.stepWindow)
+                    root.comeBack();
+            });
+    }
 
     // The step's own goal is reached (signed in, an account added).
     function stepDone(id: string): bool {
@@ -78,8 +106,8 @@ Singleton {
     }
     readonly property bool currentDone: stepDone(current)
     onCurrentDoneChanged: {
-        if (currentDone)
-            appOpen = false;
+        if (currentDone && appOpen)
+            comeBack();
     }
 
     function send(op: string, extra: var): void {
@@ -90,8 +118,10 @@ Singleton {
     }
 
     function show(): void {
-        if (open)
+        if (open) {
+            comeBack();
             return;
+        }
         screenName = Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? "";
         current = steps[0];
         skipped = [];
@@ -159,14 +189,25 @@ Singleton {
             AppAccounts.addAccount(id);
         else
             actionAsked(id);
+        stepSeen = false;
         appOpen = Steps.opensWindow(id);
     }
-    function backToWelcome(): void {
+    // The step is done, its window closed, or "Back to the welcome": the
+    // welcome shows again, in front and focused.
+    function comeBack(): void {
         appOpen = false;
+        if (open)
+            raiseAsked();
+    }
+    function backToWelcome(): void {
+        comeBack();
     }
     // A step's icon, title, text and button (steps.js).
     function words(id: string): var {
         return Steps.words(id);
+    }
+    function waitFor(id: string): string {
+        return Steps.waitFor(id);
     }
     function recheck(): void {
         send("check");

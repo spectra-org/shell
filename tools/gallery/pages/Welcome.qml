@@ -9,12 +9,12 @@ import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/welcome"
 import "../shell/designs/minimal/apps"
 
-// The welcome on the first login (173, WL1): the stepper over a monitor,
+// The welcome on the first login (173, WL1): the stepper in its window,
 // one picture per step. The daemon's state.welcome (checks), the
 // fingerprint part and the apps' services (no music account, the
 // calendar's account from config, home without a room) are fake input;
 // WelcomeFacts and the module derive the steps. "vault-open": the vault's
-// own window is open over it (no scrim). Render with GALLERY_CELLS=1.
+// own window is out (the waiting pill). Render with GALLERY_CELLS=1.
 //   (states) hello, vault, vault-open, music, calendar, room, fingerprint,
 //            checks, done
 Page {
@@ -124,15 +124,17 @@ Page {
     AppAccountsFacts {}
     WelcomeFacts {}
 
+    // The welcome's window (its floating size), or while a step's own
+    // window is out ("vault-open") the waiting pill over a desktop.
     Item {
         id: cell
-        width: 1280
-        height: 860
+        width: Welcome.appOpen ? 1280 : 35 * Look.space.lg + 2 * Look.space.xxl
+        height: Welcome.appOpen ? 300 : 820
         Component.onCompleted: Cells.add(Cells.variant, this)
 
-        // A desktop behind the scrim.
         Rectangle {
             anchors.fill: parent
+            visible: Welcome.appOpen
             gradient: Gradient {
                 GradientStop {
                     position: 0
@@ -144,9 +146,20 @@ Page {
                 }
             }
         }
+        Rectangle {
+            anchors.fill: parent
+            visible: !Welcome.appOpen
+            color: Look.surfaceColor("low")
+        }
         WelcomeView {
             anchors.fill: parent
-            behind: Welcome.appOpen
+            visible: !Welcome.appOpen
+        }
+        WelcomeWaitBar {
+            visible: Welcome.appOpen
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Look.space.xl + Look.space.md
         }
     }
 }

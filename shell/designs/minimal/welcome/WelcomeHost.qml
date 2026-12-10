@@ -2,12 +2,16 @@ import Quickshell
 import QtQuick
 import "../../../modules/welcome"
 
-// The welcome (173, WL1): its facts, and the stepper on the monitor it
-// opened on. While an app's own window is open over it (`appOpen`), the
-// stepper is made again on the Bottom layer without its scrim, so the app
-// window is on top.
+// The welcome (173, WL1): its facts, the stepper's window (Hyprland puts
+// it on the focused monitor) and, while a step's own window is out
+// (`appOpen`), the waiting pill on the monitor it opened on.
 Scope {
     WelcomeFacts {}
+
+    LazyLoader {
+        active: Welcome.open
+        WelcomeWindow {}
+    }
 
     Variants {
         model: Quickshell.screens
@@ -15,20 +19,12 @@ Scope {
         Scope {
             id: screenScope
             required property var modelData
-            readonly property bool here: Welcome.open && (Welcome.screenName === modelData.name || (Welcome.screenName === "" && modelData === Quickshell.screens[0]))
+            readonly property bool here: Welcome.screenName === modelData.name || (Welcome.screenName === "" && modelData === Quickshell.screens[0])
 
             LazyLoader {
-                active: screenScope.here && !Welcome.appOpen
-                WelcomeWindow {
+                active: Welcome.open && Welcome.appOpen && screenScope.here
+                WelcomeWait {
                     screen: screenScope.modelData
-                    behind: false
-                }
-            }
-            LazyLoader {
-                active: screenScope.here && Welcome.appOpen
-                WelcomeWindow {
-                    screen: screenScope.modelData
-                    behind: true
                 }
             }
         }

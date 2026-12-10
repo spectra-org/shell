@@ -5,6 +5,7 @@ import "../../../modules/vault"
 import "../../../modules/music"
 import "../../../modules/calendar"
 import "../../../modules/home"
+import "../../../modules/fingerprint"
 
 // Binds the other modules' facts into Welcome and carries out the steps
 // that open another module's window: the vault's own sign-in (its accounts
@@ -27,6 +28,22 @@ Item {
                 calendar: Calendar.enabled,
                 home: Home.available
             })
+    }
+    // The shell's own window or panel a step opened (the other apps'
+    // windows the module finds by their class).
+    Binding {
+        target: Welcome
+        property: "piece"
+        value: {
+            const s = Welcome.current;
+            if (s === "room" || s === "home")
+                return Home.overviewOpen;
+            if (s === "fingerprint")
+                return Fingerprint.open;
+            if (s === "music")
+                return Music.openOn !== "";
+            return false;
+        }
     }
     Binding {
         target: Welcome
