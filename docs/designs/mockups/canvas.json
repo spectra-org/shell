@@ -881,6 +881,14 @@
       "h": 11700,
       "page": "bigclock",
       "title": "Big clock (163), the lock's clock on an unoccupied monitor (DP-3, 2560 x 1440): BC1 centred, BC2 with a glance (recommended), BC3 drift, BC4 huge; BH1 desktop (recommended), BH2 overlay; modes, burn-in; picked: BC3 + BH1 with follow"
+    },
+    "Polkit.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 8900,
+      "page": "polkit",
+      "title": "Polkit agent (172): PA1 sheet over a scrim (recommended), PA2 card out of the bar, PA3 the lock's look, each in five states; FO1 finger first (recommended), FO2 password first, FO3 password only; safety rules; picked: pending"
     }
   },
   "createdOnFiles": {
@@ -1071,7 +1079,8 @@
     "CalendarRedesign2AppAgenda.dc.html",
     "CalendarRedesign2AppDay.dc.html",
     "CalendarAgendaRows.dc.html",
-    "BigClock.dc.html"
+    "BigClock.dc.html",
+    "Polkit.dc.html"
   ],
   "pages": [
     {
@@ -1281,6 +1290,10 @@
     {
       "id": "bigclock",
       "name": "Big clock"
+    },
+    {
+      "id": "polkit",
+      "name": "Polkit"
     }
   ],
   "title": "spectra look options"
