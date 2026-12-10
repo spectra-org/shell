@@ -24,8 +24,9 @@ import "blocks"
 //   sinkReady, volume, muted: values shown (default: live)
 //   outputs:   [{id, kind, label, active}] shown instead of the live ones
 //              (null = live), e.g. by the gallery
-//   plain:     inside the status pill: whatever the look, a glyph of the
-//              pill, the volume as its step (volume_mute/down/up)
+//   plain:     inside the status pill: whatever the look, the output's
+//              glyph alone like the pill's others (no level: the OSD and
+//              popout show the volume); muted crossed, in error
 Item {
     id: root
 
@@ -140,20 +141,21 @@ Item {
     Loader {
         id: body
         anchors.horizontalCenter: parent.horizontalCenter
-        sourceComponent: root.plain ? step : root.look === "output" ? plain : root.look === "outputs" ? pill : root.look === "bar" ? line : root.look === "volume" ? number : ring
+        sourceComponent: root.plain ? glyphOnly : root.look === "output" ? plain : root.look === "outputs" ? pill : root.look === "bar" ? line : root.look === "volume" ? number : ring
     }
 
     Component {
-        id: step
+        id: glyphOnly
         Item {
             implicitWidth: Look.barWsSlot
             implicitHeight: Look.barWsSlot
 
             Icon {
                 anchors.centerIn: parent
-                name: !root.sinkReady ? "no_sound" : root.muted ? "volume_off" : root.percent === 0 ? "volume_mute" : root.volume < 0.5 ? "volume_down" : "volume_up"
+                name: root.symbol
                 size: Look.barIconSize
-                filled: true
+                // Filled like the pill's other glyphs; a filled TV is a block.
+                filled: root.kind !== "tv" || !root.sinkReady
                 color: !root.sinkReady ? Look.barIconColor : root.muted ? Theme.error : Look.barStatusColor
             }
         }
