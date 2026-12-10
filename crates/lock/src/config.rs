@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, bail};
 use serde::Deserialize;
 use spectra_core::model::{
-    FingerprintMode, LOCK_PRIVACY_DEFAULTS, LockFade, LockInfo, LockLayout, LockMotion,
-    LockPrivacy, LockView, LockWidgets,
+    FingerprintMode, LOCK_PRIVACY_DEFAULTS, LockBattery, LockFade, LockInfo, LockLayout,
+    LockMotion, LockPrivacy, LockView, LockWidgets,
 };
 
 const ENTRIES: [&str; 8] = [
@@ -15,10 +15,10 @@ const ENTRIES: [&str; 8] = [
     "date",
     "password",
     "weather",
-    "calendar",
-    "media",
-    "notifications",
     "battery",
+    "media",
+    "calendar",
+    "notifications",
 ];
 
 #[derive(Deserialize, Debug, Clone, schemars::JsonSchema)]
@@ -33,8 +33,9 @@ pub struct Config {
     #[serde(skip)]
     pub at_start_marker: Option<PathBuf>,
     // The view fields mirror LockView: Default, base() and Override::apply change together.
-    /// What the lockscreen shows, in order: `clock`, `date`, `password`, `weather`,
-    /// `calendar`, `media`, `notifications`, `battery`; unknown ones are left out.
+    /// What the lockscreen shows, in order: `clock`, `date`, `password`, then the
+    /// cards top to bottom (steady first: `weather`, `battery`, `media`, `calendar`,
+    /// `notifications`); unknown ones are left out.
     pub entries: Vec<String>,
     /// `wallpaper` (that monitor's wallpaper, blurred), `color`, or an absolute image path.
     pub background: String,
@@ -64,6 +65,8 @@ pub struct Config {
     pub widgets: LockWidgets,
     /// Privacy per entry, merged over the defaults.
     pub privacy: BTreeMap<String, LockPrivacy>,
+    /// `[lock.battery]`: the battery and devices entry.
+    pub battery: LockBattery,
     /// Commands (argv lists) run in order once locked, each capped at 10 s.
     pub on_lock: Vec<Vec<String>>,
     /// Commands (argv lists) run in order once unlocked, each capped at 10 s.
@@ -103,6 +106,7 @@ impl Default for Config {
             debug: i.debug,
             widgets: i.widgets,
             privacy: BTreeMap::new(),
+            battery: i.battery,
             on_lock: Vec::new(),
             on_unlock: Vec::new(),
             before_sleep: true,

@@ -1,6 +1,7 @@
 use super::*;
 use spectra_core::model::{
-    LockFade, LockLayout, LockMotion, LockPrivacy, LockRequest, LockView, LockWidgets, Snapshot,
+    LockBatteryLook, LockFade, LockLayout, LockMotion, LockPrivacy, LockRequest, LockView,
+    LockWidgets, Snapshot,
 };
 use spectra_core::rt::sync::broadcast;
 use std::path::PathBuf;
@@ -98,6 +99,20 @@ fn widgets_and_privacy() {
     assert!(toml::from_str::<Config>("widgets = \"tiles\"").is_err());
     assert!(toml::from_str::<Config>("[privacy]\nmedia = \"some\"").is_err());
     assert!(err("[privacy]\nclock = \"full\"").starts_with("lock: privacy"));
+}
+
+// `[lock.battery] look`: the Devices card by default, the Power card as an option.
+#[test]
+fn battery_look() {
+    let c = cfg("");
+    assert_eq!(c.battery.look, LockBatteryLook::Devices);
+    let i = resolve::lock_info(&c, &[], &Roles::default());
+    assert_eq!(i.battery.look, LockBatteryLook::Devices);
+    let c = cfg("[battery]\nlook = \"power\"");
+    let i = resolve::lock_info(&c, &[], &Roles::default());
+    assert_eq!(i.battery.look, LockBatteryLook::Power);
+    assert!(toml::from_str::<Config>("[battery]\nlook = \"rings\"").is_err());
+    assert!(toml::from_str::<Config>("[battery]\nshape = \"power\"").is_err());
 }
 
 #[test]

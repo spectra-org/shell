@@ -17022,6 +17022,52 @@ null or string
 
 
 
+## programs\.spectra\.shell\.settings\.lock\.battery
+
+
+
+` [lock.battery] `: the battery and devices entry\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { look = "devices"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.lock\.battery\.look
+
+
+
+` devices ` (a Devices card with a row per device, default) or ` power `
+(a Power card with a ring per device)\.
+
+ - ` devices `: A “Devices” card like weather and media: the laptop as the hero, a row with a level bar per device, away ones dimmed with their last charge\.
+ - ` power `: A “Power” card: the laptop as the hero, a ring per device\.
+
+
+
+*Type:*
+null or one of “devices”, “power”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "devices" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.lock\.before_sleep
 
 
@@ -17110,8 +17156,9 @@ null or boolean
 
 
 
-What the lockscreen shows, in order: ` clock `, ` date `, ` password `, ` weather `,
-` calendar `, ` media `, ` notifications `, ` battery `; unknown ones are left out\.
+What the lockscreen shows, in order: ` clock `, ` date `, ` password `, then the
+cards top to bottom (steady first: ` weather `, ` battery `, ` media `, ` calendar `,
+` notifications `); unknown ones are left out\.
 
 
 
@@ -17794,8 +17841,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.dock
 
-
-
 The docked shape\.
 
 
@@ -17814,6 +17859,8 @@ null or one of “panel”, “card”
 
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.follow
+
+
 
 Whether a desktop widget moves away when its spot is covered\.
 
@@ -19928,8 +19975,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.music\.search\.history
 
-
-
 Keep and show recent searches (in the shell, ` music/search.json `)\.
 
 
@@ -19970,6 +20015,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.music\.spoken
+
+
 
 ` [music.spoken] `: smart rewind, the provider’s progress\.
 
@@ -22089,8 +22136,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.theme\.scheme
 
-
-
 The scheme: a name (shipped, or ` ~/.config/spectra/schemes/<name>.json `)
 or an absolute or ` ~/ ` path to a base16 YAML (the file Stylix is
 seeded with; light or dark from its ` variant `)\. With
@@ -22137,6 +22182,8 @@ null or one of “scheme”, “wallpaper”
 
 
 ## programs\.spectra\.shell\.settings\.theme\.transition
+
+
 
 Cross-fade the colours when they change\.
 
@@ -24435,8 +24482,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.web\.lessc
 
-
-
 The LESS compiler\. Default: ` lessc ` on PATH; the home-manager module
 sets nixpkgs’ lessc\.
 
@@ -24486,6 +24531,8 @@ null or one of “filter”, “theme”, “original”
 
 
 ## programs\.spectra\.theming\.settings\.web\.options
+
+
 
 A style’s own options (its ` @var `s, as in Stylus), by style, e\.g\.
 ` { github = { zen = "1" } } `\. Values are LESS\. Default: the style’s\.

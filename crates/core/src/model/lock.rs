@@ -69,6 +69,31 @@ pub enum LockWidgets {
     Chips,
 }
 
+/// How the lock's battery entry looks.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum LockBatteryLook {
+    /// A "Devices" card like weather and media: the laptop as the hero, a
+    /// row with a level bar per device, away ones dimmed with their last charge.
+    #[default]
+    Devices,
+    /// A "Power" card: the laptop as the hero, a ring per device.
+    Power,
+}
+
+/// `[lock.battery]`: the battery and devices entry.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(default, deny_unknown_fields)]
+pub struct LockBattery {
+    /// `devices` (a Devices card with a row per device, default) or `power`
+    /// (a Power card with a ring per device).
+    pub look: LockBatteryLook,
+}
+
 /// How much a lock entry says while locked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "lowercase")]
@@ -116,6 +141,9 @@ pub struct LockInfo {
     pub debug: bool,
     pub widgets: LockWidgets,
     pub privacy: BTreeMap<String, LockPrivacy>,
+    /// The battery entry's look (absent: `devices`).
+    #[serde(default)]
+    pub battery: LockBattery,
     /// UPower is on the system bus; false: the battery card shows only the
     /// phone, and the shell never starts its UPower service.
     #[serde(default = "upower_default")]
@@ -143,6 +171,7 @@ impl Default for LockInfo {
             debug: false,
             widgets: LockWidgets::Cards,
             privacy: lock_privacy_defaults(),
+            battery: LockBattery::default(),
             upower: true,
         }
     }

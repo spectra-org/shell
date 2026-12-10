@@ -371,12 +371,13 @@ let
     animation_look = o.opt { type = d.LockMotion; description = "`blur` (the desktop blurs into the lock, default) or `push` (it shrinks back, the lock slides up).\n\n- `blur`: The desktop blurs and dims into the lock (default).\n- `push`: The desktop shrinks back, the lock slides up."; rust = "blur"; };
     at_start = o.opt { type = t.bool; description = "Lock once at session start."; rust = false; };
     background = o.opt { type = t.str; description = "`wallpaper` (that monitor's wallpaper, blurred), `color`, or an absolute image path."; rust = "wallpaper"; };
+    battery = o.opt { type = d.LockBattery; description = "`[lock.battery]`: the battery and devices entry."; rust = { look = "devices"; }; };
     before_sleep = o.opt { type = t.bool; description = "Lock before the machine sleeps (holds a logind delay inhibitor)."; rust = true; };
     blur = o.opt { type = t.ints.u32; description = "Blur radius of the background picture, 0-64 (0 = none)."; rust = 32; };
     color = o.opt { type = t.str; description = "The background colour with `background = \"color\"`, opaque `#RRGGBB`."; rust = "#000000"; };
     debug = o.opt { type = t.bool; description = "Write a timing log, lock-debug.log in the state dir."; rust = false; };
     enable = o.opt { type = t.bool; description = "Lock on request (CLI, shortcut, idle, sleep); off: requests are ignored\nand no sleep inhibitor is held."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the lockscreen shows, in order: `clock`, `date`, `password`, `weather`,\n`calendar`, `media`, `notifications`, `battery`; unknown ones are left out."; rust = [ "clock" "date" "password" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the lockscreen shows, in order: `clock`, `date`, `password`, then the\ncards top to bottom (steady first: `weather`, `battery`, `media`, `calendar`,\n`notifications`); unknown ones are left out."; rust = [ "clock" "date" "password" ]; };
     fingerprint = o.opt { type = d.FingerprintMode; description = "`auto`: a finger unlocks too, when fprintd has a reader and you an\nenrolled finger (PAM file `spectra-lock-fingerprint`); `off`: password only.\n\n- `auto`: On when fprintd has a reader and the user an enrolled finger.\n- `off`: Password only."; rust = "auto"; };
     input = o.opt { type = t.str; description = "Where the password field goes: `main` (default), `focused`, `all`, or a\nmonitor spec (role, port, `desc:`)."; rust = "main"; };
     layout = o.opt { type = d.LockLayout; description = "`split` (clock and field left, cards on the right edge), the only layout."; rust = "split"; };
@@ -482,6 +483,10 @@ let
     alone = o.opt { type = d.Alone; description = "Closed with no other screen: `\"lock\"` locks before logind suspends\n(no frame of the desktop shows on wake); `\"nothing\"`."; };
     docked = o.opt { type = d.Docked; description = "Closed with another screen on: `\"panel_off\"` moves the panel's\nworkspaces to that screen and turns the panel off; `\"nothing\"`."; };
   }; };
+  d.LockBattery = t.submodule { options = {
+    look = o.opt { type = d.LockBatteryLook; description = "`devices` (a Devices card with a row per device, default) or `power`\n(a Power card with a ring per device).\n\n- `devices`: A \"Devices\" card like weather and media: the laptop as the hero, a row with a level bar per device, away ones dimmed with their last charge.\n- `power`: A \"Power\" card: the laptop as the hero, a ring per device."; rust = "devices"; };
+  }; };
+  d.LockBatteryLook = t.enum [ "devices" "power" ];
   d.LockConfig = t.submodule { options = {
     empty = o.opt { type = d.LockEmpty; description = "With nothing left today, the lock entry is left out or says\n\"Nothing more today\"."; rust = "hidden"; };
     look = o.opt { type = d.LockLook; description = "The lock screen entry: the next event and \"+N\", the next event\nalone, the next two or \"N more today\"."; rust = "line+count"; };
