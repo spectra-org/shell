@@ -57,11 +57,12 @@ function menuRows(info) {
     };
 }
 
-// The lock's battery rows: the listed devices in reach with a charge, at
-// most `max_rows`.
-function lockRows(info) {
+// The lock's devices (LD1): every listed one with a battery, in reach
+// (its charge) or away (it had one: last_charge), in the order, at most
+// `max_rows`.
+function lockDevices(info) {
     const max = Math.max(1, info?.max_rows || 6);
-    return inReach(info).filter(d => charge(d) !== null).slice(0, max);
+    return listed(info).filter(d => d.reachable ? charge(d) !== null : d.last_charge !== null && d.last_charge !== undefined).slice(0, max);
 }
 
 // We asked the device to pair; it answers on its screen.

@@ -3,9 +3,9 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 
-// The devices on the lock (PL2, 175): a battery row per listed device in
-// reach with a charge, in the order, at "full" (with the peripherals) and
-// "glance"; away ones leave the card; a desktop without UPower shows the
+// The devices on the lock's Power card (176 LD1): a ring per listed
+// device with a battery, in the order, at "full" (with the peripherals) and
+// "glance"; away ones dashed; a desktop without UPower shows the
 // devices alone; `max_rows` caps them. Fake devices (FakeConnect).
 Page {
     id: page
@@ -32,11 +32,11 @@ Page {
 
         Label {
             role: "label"
-            text: "PL2 full"
+            text: "full"
         }
         Label {
             role: "label"
-            text: "PL2 glance"
+            text: "glance"
         }
         Label {
             role: "label"

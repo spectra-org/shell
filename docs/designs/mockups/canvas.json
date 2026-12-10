@@ -997,6 +997,14 @@
       "x": 0,
       "y": -300
     },
+    "LockDevices.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2320,
+      "h": 4400,
+      "page": "lockdevices",
+      "title": "Lock devices and battery (176): LD1 one Power card, the laptop as hero and devices as rings (picked); LD2 a line under the date; LD3 a Devices card; LD4 only what matters"
+    },
     "head2": {
       "kind": "title1",
       "maxW": 4480,
@@ -1179,7 +1187,8 @@
     "Polkit.dc.html",
     "Welcome.dc.html",
     "Connect.dc.html",
-    "Nextcloud.dc.html"
+    "Nextcloud.dc.html",
+    "LockDevices.dc.html"
   ],
   "pages": [
     {
@@ -1417,6 +1426,10 @@
     {
       "id": "nextcloud",
       "name": "Nextcloud"
+    },
+    {
+      "id": "lockdevices",
+      "name": "Lock devices"
     }
   ],
   "title": "spectra look options"

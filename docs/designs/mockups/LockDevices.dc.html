@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock devices and battery: LD1 to LD4</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser.
+     The lock's "battery" entry (LockBatteryCard: the laptop battery plus each listed connect device in
+     reach, 175 PL2) on the owner's laptop lock: split layout, compact density (166 DS2) at 1536 x 960.
+     Real scale in logical pixels. Sizes from Look.qml at compact: card 346 in a 388 drawer, radiusLarge 17,
+     padding 12, space.sm 8, label 11 Medium, body 12, bodyStrong 12 Medium, bodySmall 11, title 13,
+     display 32 Light, icons 16/20/24. Tones from BatteryTone and connect.js: charging primary, low (<= 15 %)
+     peach, critical (<= 5 %) error, else onSurfaceVariant. Fake data only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, tertiary #eed49f, error #ed8796, green #a6da95, peach #f5a97f, mauve #c6a0f6. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--onpri:#181926;--yel:#eed49f;--red:#ed8796;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle;font-size:20px}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2320px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1800px}
+.intro b{font-weight:500;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.one{font:400 16px/1.5 Rubik;color:var(--tx);margin-top:-8px}
+.row{display:flex;gap:32px;align-items:flex-start}
+.notes{width:600px;flex:none;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.55;color:var(--tx2)}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus b{color:var(--grn)} .notes .flaw b{color:var(--red)} .notes .priv b{color:var(--mve)} .notes .cfg b{color:var(--pri)}
+.cap{font:400 14px Rubik;color:var(--tx3);margin-bottom:8px}
+.st{display:flex;flex-direction:column}
+
+/* a slice of the lock's drawer (SideDrawer, surfaceContainer) at the card's real width */
+.drw{width:388px;background:var(--cont);border-radius:17px 0 0 17px;padding:21px;display:flex;flex-direction:column;gap:8px;min-height:120px;position:relative}
+.drw.ctx{height:960px;border-radius:0;padding:20px 21px;gap:10px}
+.empty{border:1.5px dashed var(--hi2);border-radius:17px;padding:14px;font:400 12px Rubik;color:var(--tx3);text-align:center}
+
+/* LockCard: surface high, radiusLarge 17, padding 12, a quiet header */
+.cd{position:relative;overflow:hidden;width:346px;background:var(--hi);border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.ch{display:flex;align-items:center;gap:8px;font:500 11px Rubik;color:var(--tx2)}
+.ch .ms{font-size:16px;color:var(--tx2)}
+.r{display:flex;align-items:center;gap:8px;min-width:0;position:relative}
+.f1{flex:1;min-width:0}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-body{font:400 12px Rubik}
+.t-bs{font:500 12px Rubik;font-variant-numeric:tabular-nums}
+.t-small{font:400 11px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.t-cap{font:400 11px Rubik;color:var(--tx2)}
+.t-title{font:500 13px Rubik}
+.t-disp{font:300 32px/1 Rubik;font-variant-numeric:tabular-nums}
+.glow{position:absolute;right:-40px;top:-30px;width:200px;height:160px;border-radius:50%;filter:blur(30px);opacity:.22;pointer-events:none}
+
+/* context cards (compact) for the full-height drawers */
+.cov{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#c6a0f6,#7d5bb6);flex:none;position:relative}
+.cov:after{content:"";position:absolute;left:8px;top:8px;width:14px;height:14px;border-radius:50%;background:#f5bde6}
+.ib{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;color:var(--tx2)}
+.ib .ms{font-size:16px}
+.ib.f{background:var(--pri);color:var(--onpri)}
+.evb{width:3px;height:16px;border-radius:2px;flex:none}
+
+/* LD1 rings */
+.rings{display:flex;gap:8px}
+.ring{width:74px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.ring svg{display:block}
+.ring .gl{position:absolute;top:12px;left:50%;transform:translateX(-50%)}
+.ring .bd{position:absolute;top:0;left:47px;width:18px;height:18px;border-radius:99px;background:var(--pri);color:var(--onpri);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--hi)}
+.ring .bd .ms{font-size:13px}
+.bar{height:6px;border-radius:99px;background:var(--hi2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.bar.thin{height:3px}
+
+/* LD2 left group crop */
+.lgcrop{position:relative;width:520px;height:300px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b}
+.wp{position:absolute;inset:-60px;background:
+  radial-gradient(40% 55% at 18% 30%,rgba(198,160,246,.55),transparent 60%),
+  radial-gradient(45% 50% at 82% 70%,rgba(139,213,202,.45),transparent 60%),
+  linear-gradient(160deg,#363a4f,#1e2030 55%,#181926);filter:blur(28px)}
+.dim{position:absolute;inset:0;background:rgba(24,25,38,.45)}
+.lg{position:absolute;left:40px;top:-60px;display:flex;flex-direction:column;gap:16px}
+.clk{font:300 176px/1 Rubik;font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap}
+.dat{font:500 15px Rubik;text-transform:uppercase;letter-spacing:2px;color:var(--tx2);white-space:nowrap;display:flex;align-items:center;gap:18px}
+.fld{width:380px;height:48px;border-radius:1000px;background:rgba(30,32,48,.85);box-shadow:inset 0 0 0 1px var(--hi2);display:flex;align-items:center;padding:0 8px 0 20px}
+.fld .ph{font:400 15px Rubik;color:var(--tx3)}
+.pw{display:flex;align-items:center;gap:14px;font:500 13px Rubik;letter-spacing:0;text-transform:none;color:var(--tx2);font-variant-numeric:tabular-nums}
+.pw span.i{display:flex;align-items:center;gap:4px}
+.pw .ms{font-size:16px}
+.sep{width:1px;height:14px;background:var(--hi2)}
+
+/* LD4 notices */
+.nt{width:346px;border-radius:17px;padding:10px 12px;display:flex;align-items:center;gap:10px;background:var(--hi);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.nt.warn{background:color-mix(in srgb,var(--pch) 18%,var(--hi))}
+.nt .ic{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none}
+.flaws{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 32px;font:400 15px/1.5 Rubik;color:var(--tx2);max-width:1800px}
+.flaws div:before{content:"✕ ";color:var(--red)}
+.flaws b{color:var(--tx);font-weight:500}
+img.shot{display:block;border-radius:4px;box-shadow:0 0 0 1px var(--hi2)}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="intro">
+    <h1>Lock: devices and battery · LD1 to LD4</h1>
+    <p>You, 2026-12-10: <b>"lock screen devices/battery thing could use some design rework"</b>. The battery entry on your laptop lock (entries clock, date, media, weather, calendar, notifications, battery, password): the laptop's battery plus one row per listed KDE Connect device in reach (175, PL2).</p>
+    <p><b>Picked: LD1</b> (you, 2026-12-10: "yes LD1 perfect"; decision 176). Today's renders: gallery pages LockLaptop and ConnectLock (before), LockPower (LD1).</p>
+    <p>Every variant is shown in the same three states, real scale, compact density as on your 1536 × 960 laptop: <b>A</b> one device · <b>B</b> three devices, the phone charging, the work laptop away · <b>C</b> the laptop low (9 %), the tablet low too. At the bottom each one sits in the full drawer, state B. Fake data.</p>
+  </div>
+
+  <div class="q" id="now"><h2>Now <span>LockBatteryCard as built (gallery LockLaptop, ConnectLock)</span></h2></div>
+  <div class="q" id="vars"><h2>Variants <span>each with its one-line idea</span></h2></div>
+  <div class="q" id="ctx"><h2>In the drawer <span>state B, the full 960 px drawer with media, weather, today and notifications above, real scale</span></h2></div>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const S = {
+  A: {title:"A · one device", laptop:{level:82,charging:false,time:"3 h 12 min left"},
+      dev:[{name:"Pixel 8",kind:"phone",level:72}]},
+  B: {title:"B · three devices, one charging, one away", laptop:{level:82,charging:false,time:"3 h 12 min left"},
+      dev:[{name:"Pixel 8",kind:"phone",level:41,charging:true},{name:"Galaxy Tab",kind:"tablet",level:64},{name:"Work laptop",kind:"laptop",away:true,last:58,ago:"2 h ago"}]},
+  C: {title:"C · laptop low", laptop:{level:9,charging:false,time:"38 min left"},
+      dev:[{name:"Pixel 8",kind:"phone",level:72},{name:"Galaxy Tab",kind:"tablet",level:12},{name:"Work laptop",kind:"laptop",level:58}]},
+};
+const ORDER=["A","B","C"];
+
+function glyphOf(d){
+  if(d.kind==="phone") return d.charging?"mobile_charge":"smartphone";
+  return {tablet:"tablet_android",laptop:"laptop"}[d.kind]||"devices";
+}
+// the battery glyph in seven steps (Power.qml)
+function battGlyph(l,ch){
+  if(ch) return l>=95?"battery_charging_full":l>=80?"battery_charging_90":l>=60?"battery_charging_60":l>=40?"battery_charging_50":"battery_charging_30";
+  return l>=95?"battery_full":l>=80?"battery_6_bar":l>=65?"battery_5_bar":l>=50?"battery_4_bar":l>=35?"battery_3_bar":l>=20?"battery_2_bar":l>=8?"battery_1_bar":"battery_0_bar";
+}
+// BatteryTone
+function tone(l,ch){ return ch?"var(--pri)":l<=5?"var(--red)":l<=15?"var(--pch)":"var(--tx2)"; }
+function num(l,ch){ return !ch&&l<=15?(l<=5?"var(--red)":"var(--pch)"):"var(--tx)"; }
+
+/* ---------- NOW: today's card ---------- */
+function cardNow(s){
+  const L=s.laptop;
+  const low=v=>v<0.15*100;
+  let rows=`<div class="r"><span class="ms" style="color:${low(L.level)?'var(--red)':'var(--tx)'}">${L.charging?"battery_charging_full":"battery_full"}</span>
+    <span class="t-body f1">This device</span><span class="t-small">${L.time}</span>
+    <span class="t-bs" style="color:${low(L.level)?'var(--red)':'var(--tx)'}">${L.level} %</span></div>`;
+  for(const d of s.dev){ if(d.away) continue;
+    rows+=`<div class="r"><span class="ms o" style="color:${low(d.level)?'var(--red)':'var(--tx)'}">${glyphOf(d)}</span>
+      <span class="t-body f1 el">${d.name}</span>
+      <span class="t-bs" style="color:${low(d.level)?'var(--red)':'var(--tx)'}">${d.level} %</span></div>`; }
+  return `<div class="cd"><div class="ch"><span class="ms">battery_full</span>Battery</div>${rows}</div>`;
+}
+
+/* ---------- LD1: one power block, laptop hero + device rings ---------- */
+function ringSvg(level,col,dashed){
+  const r=20,c=2*Math.PI*r,len=dashed?0:c*level/100;
+  return `<svg width="48" height="48" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="${r}" fill="none" stroke="var(--hi2)" stroke-width="4" ${dashed?'stroke-dasharray="3 5"':''}/>
+    ${dashed?"":`<circle cx="24" cy="24" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${len} ${c}" transform="rotate(-90 24 24)"/>`}</svg>`;
+}
+function cardLD1(s){
+  const L=s.laptop, lc=L.charging?"var(--pri)":L.level<=15?"var(--pch)":"var(--tx2)";
+  const rings=s.dev.map(d=>{
+    const col=d.away?"var(--tx3)":tone(d.level,d.charging);
+    return `<div class="ring" style="${d.away?'opacity:.55':''}">${ringSvg(d.level,col,d.away)}
+      <span class="ms o gl" style="color:${d.away?'var(--tx3)':'var(--tx)'}">${glyphOf({...d,charging:false})}</span>
+      ${d.charging?`<span class="bd"><span class="ms">bolt</span></span>`:""}
+      <span class="t-bs" style="color:${d.away?'var(--tx3)':num(d.level,d.charging)}">${d.away?"away":d.level+" %"}</span>
+      <span class="t-cap el" style="max-width:74px">${d.name}</span></div>`;}).join("");
+  return `<div class="cd"><div class="ch"><span class="ms">bolt</span>Power</div>
+    <div class="r" style="align-items:flex-end;gap:10px"><span class="t-disp" style="color:${num(L.level,L.charging)}">${L.level}<span style="font-size:18px;margin-left:3px">%</span></span>
+      <div class="f1" style="display:flex;flex-direction:column;gap:2px;padding-bottom:3px"><span class="t-bs">This laptop</span><span class="t-small" style="color:${L.level<=15?'var(--pch)':'var(--tx2)'}">${L.time}</span></div>
+      <span class="ms" style="font-size:24px;color:${lc};padding-bottom:2px">${battGlyph(L.level,L.charging)}</span></div>
+    <div class="bar"><i style="width:${L.level}%;background:${lc}"></i></div>
+    <div class="rings" style="margin-top:6px">${rings}</div></div>`;
+}
+
+/* ---------- LD2: a line of power chips under the date; no card ---------- */
+function lineLD2(s,glance){
+  const L=s.laptop;
+  const items=[`<span class="i" style="color:${num(L.level,L.charging)==='var(--tx)'?'var(--tx2)':num(L.level,L.charging)}"><span class="ms">${battGlyph(L.level,L.charging)}</span>${L.level} %${L.level<=15?` · ${L.time.replace(" left","")}`:""}</span>`];
+  for(const d of s.dev){ if(d.away) continue;
+    const c=d.charging?"var(--pri)":d.level<=15?"var(--pch)":"var(--tx2)";
+    items.push(`<span class="i" style="color:${c}"><span class="ms o">${glyphOf({...d,charging:false})}</span>${d.charging?`<span class="ms" style="font-size:14px;margin:0 -2px">bolt</span>`:""}${d.level} %</span>`); }
+  return `<span class="pw">${items[0]}<span class="sep"></span>${items.slice(1).join("")}</span>`;
+}
+function cropLD2(s){
+  return `<div class="lgcrop"><div class="wp"></div><div class="dim"></div>
+    <div class="lg"><div class="clk">13:40</div>
+      <div class="dat">Friday · 20 November</div>
+      <div style="margin-top:-6px">${lineLD2(s)}</div>
+      <div class="fld"><span class="ph">Password</span></div></div></div>`;
+}
+
+/* ---------- LD3: a "Devices" card in the media/weather style ---------- */
+function cardLD3(s){
+  const L=s.laptop, lc=L.charging?"var(--pri)":L.level<=15?"var(--pch)":"var(--pri)";
+  const glowCol=L.level<=15?"var(--pch)":"var(--pri)";
+  const rows=s.dev.map(d=>{
+    if(d.away) return `<div class="r" style="opacity:.5"><span class="ms o" style="color:var(--tx2)">${glyphOf(d)}</span>
+      <span class="t-body f1 el">${d.name}</span><span class="t-small">away · ${d.last} % ${d.ago}</span></div>`;
+    const c=tone(d.level,d.charging);
+    return `<div style="display:flex;flex-direction:column;gap:5px">
+      <div class="r"><span class="ms o" style="color:${d.charging?'var(--pri)':d.level<=15?'var(--pch)':'var(--tx2)'}">${glyphOf(d)}</span>
+      <span class="t-body f1 el">${d.name}</span>${d.charging?`<span class="t-small" style="color:var(--pri)">charging</span>`:""}
+      <span class="t-bs" style="color:${num(d.level,d.charging)};min-width:34px;text-align:right">${d.level} %</span></div>
+      <div class="bar thin" style="margin-left:28px"><i style="width:${d.level}%;background:${c}"></i></div></div>`;}).join("");
+  return `<div class="cd"><span class="glow" style="background:${glowCol}"></span>
+    <div class="ch"><span class="ms">devices</span>Devices</div>
+    <div class="r" style="gap:12px"><span class="t-disp" style="color:${num(L.level,L.charging)}">${L.level} %</span>
+      <div class="f1" style="display:flex;flex-direction:column"><span class="t-body">This laptop${L.level<=15?" · <span style='color:var(--pch)'>low</span>":""}</span><span class="t-small">${L.time}</span></div>
+      <span class="ms" style="font-size:32px;color:${L.level<=15?'var(--pch)':'var(--tx2)'};transform:rotate(90deg)">${battGlyph(L.level,L.charging)}</span></div>
+    <div style="height:1px;background:var(--hi2);margin:2px 0"></div>
+    ${rows}</div>`;
+}
+
+/* ---------- LD4: only what matters ---------- */
+function noticesLD4(s){
+  const out=[]; const L=s.laptop;
+  if(L.charging || L.level<=15)
+    out.push(`<div class="nt ${L.level<=15?'warn':''}"><span class="ic" style="background:${L.level<=15?'var(--pch)':'var(--pri)'};color:var(--onpri)"><span class="ms">${battGlyph(L.level,L.charging)}</span></span>
+      <div class="f1" style="display:flex;flex-direction:column"><span class="t-title">This laptop · ${L.level} %</span><span class="t-small">${L.time} · plug in soon</span></div></div>`);
+  const ch=s.dev.filter(d=>!d.away&&d.charging), low=s.dev.filter(d=>!d.away&&!d.charging&&d.level<=15);
+  for(const d of low) out.push(`<div class="nt"><span class="ic" style="background:color-mix(in srgb,var(--pch) 25%,transparent);color:var(--pch)"><span class="ms o">${glyphOf(d)}</span></span>
+      <span class="t-body f1">${d.name} is low</span><span class="t-bs" style="color:var(--pch)">${d.level} %</span></div>`);
+  for(const d of ch) out.push(`<div class="nt"><span class="ic" style="background:color-mix(in srgb,var(--pri) 22%,transparent);color:var(--pri)"><span class="ms">${glyphOf(d)}</span></span>
+      <span class="t-body f1">${d.name} charging</span><span class="t-bs" style="color:var(--pri)">${d.level} %</span></div>`);
+  return out.length?out.join(""):`<div class="empty">nothing shown: every battery fine, nothing charging<br>(the drawer is one card shorter)</div>`;
+}
+
+/* ---------- render ---------- */
+function states(fn,wrap=true){
+  return ORDER.map(k=>`<div class="st"><div class="cap">${S[k].title}</div>${wrap?`<div class="drw">${fn(S[k])}</div>`:fn(S[k])}</div>`).join("");
+}
+function variant(tag,title,rec,one,body,notes){
+  return `<div style="display:flex;flex-direction:column;gap:16px;margin-top:12px"><div class="vt"><span class="tag">${tag}</span>${title}${rec?'<span class="rec">recommended</span>':''}</div>
+    <div class="one">${one}</div>
+    <div class="row"><div class="notes">${notes}</div>${body}</div></div>`;
+}
+
+document.getElementById("now").insertAdjacentHTML("beforeend", `
+  <div class="row"><div class="notes">
+    <div><b>What it draws:</b> a LockCard "Battery" (static <code>battery_full</code> glyph), one 20 px row per battery: glyph, name ("This device" for the laptop), time left (laptop only), percent. Away devices leave the card. Below 15 % the glyph and percent turn error red.</div>
+  </div>${states(cardNow)}</div>
+  <div class="flaws">
+    <div><b>A spreadsheet, not a picture:</b> every row the same weight; you read numbers to find out whether anything matters.</div>
+    <div><b>No level shown:</b> the laptop glyph is <code>battery_full</code> at 9 % and at 82 %; no bar or ring anywhere.</div>
+    <div><b>Charging is nearly invisible:</b> only the phone's glyph swaps (<code>mobile_charge</code>); a charging tablet or laptop looks the same as not charging.</div>
+    <div><b>Away devices vanish:</b> B shows two devices with no hint that the work laptop exists; the card changes height as devices come and go.</div>
+    <div><b>Other tones than the bar:</b> low is error red here, peach in the bar and its popout (BatteryTone); critical is not told apart.</div>
+    <div><b>The laptop is just a row:</b> "This device" is the battery you care about on a laptop lock, yet it looks like the tablet's; its time left squeezes the name.</div>
+    <div><b>Grows with the list:</b> 5 rows at full (laptop, mouse, three devices) make it the tallest card in the drawer.</div>
+    <div><b>Header says "Battery"</b> while it lists devices; the KDE Connect part has no identity.</div>
+  </div>`);
+
+const V=document.getElementById("vars");
+V.insertAdjacentHTML("beforeend", variant("LD1","One power block: the laptop as hero, devices as rings",true,
+  "The laptop big (32 px number, time left, a level bar); every device a 48 px ring with its glyph in a row below, like Caelestia's lock resources.",
+  states(cardLD1), `
+  <div><b>What:</b> one card "Power". Top: the laptop's percent in display type, "This laptop" and time left, its stepped battery glyph, a 6 px level bar. Below: up to four devices per row, each a ring (track surface highest, arc in its tone), the device glyph inside, percent and name under it. Charging: the arc turns primary and a bolt badge sits on the ring. Away: a dashed ring, "away", dimmed.</div>
+  <div class="priv"><b>Glance:</b> the same (no private data in it); peripherals (mouse, headset) only at full, as rings after the devices.</div>
+  <div class="plus"><b>Good:</b> readable at a glance from across the desk; height fixed for 1–4 devices (a fifth adds a ring row); laptop vs. the rest is obvious; tones match the bar (BatteryTone).</div>
+  <div class="flaw"><b>Flaws:</b> names elide at 74 px ("Work lapt…"); rings are new on the lock (the OSD has them, 054); the hero costs about 40 px even when nothing is wrong.</div>
+  <div class="cfg"><b>Config:</b> <code>[lock.battery] look = "power"</code> (default), today's list stays as <code>"list"</code>.</div>`));
+
+V.insertAdjacentHTML("beforeend", variant("LD2","A quiet line under the date; no card",false,
+  "Battery and devices become one line of glyph + percent under the date, in the date's colour; the drawer loses the card.",
+  `<div style="display:flex;gap:32px">${ORDER.map(k=>`<div class="st"><div class="cap">${S[k].title} · the left group, clock cut at the top</div>${cropLD2(S[k])}</div>`).join("")}</div>`, `
+  <div><b>What:</b> under "FRIDAY · 20 NOVEMBER", 13 Medium in onSurfaceVariant: the laptop's stepped glyph and percent, a hairline, then each device's glyph and percent. Charging adds a primary bolt, low turns peach and shows the time left. Away devices are left out.</div>
+  <div class="priv"><b>Glance:</b> the same line; peripherals only at full.</div>
+  <div class="plus"><b>Good:</b> the least visual weight; reads with the clock where your eyes are anyway; the drawer is one card shorter (more room for calendar and notifications); no names needed.</div>
+  <div class="flaw"><b>Flaws:</b> glyphs only, no names: two phones look the same; on a busy wallpaper the line needs the dim; with five or more batteries it gets long (wraps under 380 px at 6); breaks the "every entry is a card" rule of the split layout.</div>
+  <div class="cfg"><b>Config:</b> <code>[lock.battery] look = "line"</code>; it then sits in the left group, wherever <code>battery</code> is in <code>entries</code>.</div>`));
+
+V.insertAdjacentHTML("beforeend", variant("LD3","A Devices card like weather and media",false,
+  "Today's list grown up: the laptop as a weather-style hero (display number, rotated battery glyph, a soft glow), devices as rows with a thin level bar, away kept dim with its last charge.",
+  states(cardLD3), `
+  <div><b>What:</b> header "Devices". Hero row: the laptop's percent in display type, "This laptop" and time left, a 32 px battery glyph; a glow in primary (peach when low) like the weather card's light. A hairline, then one row per device: glyph, name, "charging" in primary, percent; a 3 px level bar under the name. Away rows stay, at half opacity: "away · 58 % 2 h ago" (connect's <code>last_charge</code>).</div>
+  <div class="priv"><b>Glance:</b> rows keep names (as today, PL2); peripherals only at full.</div>
+  <div class="plus"><b>Good:</b> closest to today's data, so nothing is lost; names stay readable; matches the other cards; away devices no longer just disappear.</div>
+  <div class="flaw"><b>Flaws:</b> still grows with each device (about 28 px a row); the tallest of the four; the most detail on a screen you only glance at.</div>
+  <div class="cfg"><b>Config:</b> <code>[lock.battery] look = "card"</code>, <code>show_away = true</code>.</div>`));
+
+V.insertAdjacentHTML("beforeend", variant("LD4","Only what matters",false,
+  "No card while everything is fine; a one-line notice per battery that is low or charging, the laptop tinted peach when it is low.",
+  states(noticesLD4), `
+  <div><b>What:</b> the entry shows nothing until a battery is at or below 15 % or charging. Then one 52 px notice each: a 32 px disc (peach for low, primary for charging) with the glyph, a sentence, the percent. The laptop low gets a peach-tinted notice with time left. Percentages of healthy devices are never shown.</div>
+  <div class="priv"><b>Glance:</b> the same.</div>
+  <div class="plus"><b>Good:</b> the calmest lock; when a notice shows it is worth reading; zero rows in the usual case (A).</div>
+  <div class="flaw"><b>Flaws:</b> you can't check "is my phone at 72 % or 30 %" from the lock any more; the drawer's height changes when you plug something in; a threshold to agree on (15 % today).</div>
+  <div class="cfg"><b>Config:</b> <code>[lock.battery] look = "alerts"</code>, threshold from <code>[connect] low</code>/the power <code>low</code>. Also works as an add-on to LD1: <code>only_when = "low"</code>.</div>`));
+
+/* ---------- in context: full drawer, state B ---------- */
+function ctxCards(){
+  return `
+  <div class="cd"><div class="ch"><span class="ms">music_note</span>Now playing</div>
+    <div class="r" style="gap:10px"><div class="cov"></div><div class="f1" style="display:flex;flex-direction:column"><span class="t-title el">Weightless</span><span class="t-cap">Marconi Union</span></div>
+    <div class="ib"><span class="ms">skip_previous</span></div><div class="ib f"><span class="ms">pause</span></div><div class="ib"><span class="ms">skip_next</span></div></div></div>
+  <div class="cd"><span class="glow" style="background:var(--tx2)"></span><div class="ch"><span class="ms">partly_cloudy_day</span>Weather</div>
+    <div class="r"><span class="t-disp">8°</span><span class="ms" style="margin-left:auto;font-size:32px;color:var(--tx)">cloud</span></div>
+    <span class="t-body"><b style="font-weight:500">Cloudy</b> · feels 6°</span><span class="t-cap" style="margin-top:-6px">H 11° L 3°</span></div>
+  <div class="cd"><div class="ch"><span class="ms">event</span>Today</div>
+    <div class="r"><span class="evb" style="background:var(--grn)"></span><span class="t-bs">14:00</span><span class="t-body f1">Dentist</span><span class="t-cap">in 20 min</span></div>
+    <div class="r"><span class="evb" style="background:var(--pch)"></span><span class="t-bs">16:00</span><span class="t-body f1">Design review</span><span class="t-cap">in 2 h</span></div>
+    <span class="t-cap">+1 more today</span></div>
+  <div class="cd"><div class="ch"><span class="ms">notifications</span>Notifications</div><span class="t-title">6 new</span>
+    ${[["Signal",3],["Thunderbird",2],["Nextcloud",1]].map(([a,n])=>`<div class="r"><span class="t-body f1">${a}</span><span class="t-bs" style="color:var(--tx2)">${n}</span></div>`).join("")}</div>`;
+}
+const C=document.getElementById("ctx");
+C.insertAdjacentHTML("beforeend", `<div class="row">${[
+  ["Now",cardNow(S.B)],["LD1",cardLD1(S.B)],["LD2 (card gone; the line is under the date)",""],["LD3",cardLD3(S.B)],["LD4",noticesLD4(S.B)]
+ ].map(([t,c])=>`<div class="st"><div class="cap">${t}</div><div class="drw ctx">${ctxCards()}${c}</div></div>`).join("")}</div>`);
+</script>
+</body>
+</html>
