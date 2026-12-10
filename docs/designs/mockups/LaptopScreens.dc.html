@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laptop screens: BO backlight OSD, DK dock and lid, DS density</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 166, parts 6, 7, 9, 10.
+     Fake monitors: "Built-in" (eDP-1, 1536 x 960 logical) and "DELL U2723QE" (DP-1, 2560 x 1440).
+     Sizes from Look.qml only: OSD ring 56 (osdRing), thickness 4, inset 4, icon 22, card pad 12,
+     gap 8, drawer radius 25 with 17 fillets; bar 48 (filled), ws slot 28, control sm 32, icon md 20;
+     launcher 600 wide, rows 56, icon 36, 8 rows; weather card 360 (tiles look); space xs 4 / sm 8 /
+     md 12 / lg 16 / xl 24. Compact (DS2, DS3) takes one step down on each: see the table under DS. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, secondary #b7bdf8, tertiary #eed49f, error #ed8796, green #a6da95, peach #f5a97f. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--sec:#b7bdf8;--yel:#eed49f;--red:#ed8796;--grn:#a6da95;--pch:#f5a97f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:28px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:var(--tx2)}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus{color:var(--grn)} .notes .flaw{color:var(--red)} .notes .cfg{color:var(--tx)}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font:400 13px/1.45 Rubik;color:var(--tx2);margin-top:6px}
+.cap b{color:var(--tx);font-weight:500}
+
+/* a screen: everything inside is absolutely placed */
+.scr{position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.scr svg.wp{position:absolute;inset:0;width:100%;height:100%}
+.scr .abs{position:absolute}
+.sbar{position:absolute;background:var(--cont);overflow:hidden}
+.mark{position:absolute;border:2px dashed var(--red);border-radius:6px;pointer-events:none}
+.mtag{position:absolute;font:500 14px/1.35 Rubik;color:var(--red);background:rgba(24,25,38,.9);border:1px solid var(--red);border-radius:8px;padding:6px 10px;max-width:330px;white-space:normal}
+.mtag.ok{color:var(--grn);border-color:var(--grn)}
+
+/* OSD close-ups */
+.crop{position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:linear-gradient(180deg,#22203a,#2c2546 60%,#1d1a2b);flex:none}
+.crop .edge{position:absolute;right:0;top:0;bottom:0;width:0;border-right:1px dashed var(--tx3)}
+.crop .elab{position:absolute;right:8px;bottom:8px;font:400 12px Rubik;color:var(--tx3)}
+.drawer{position:absolute;right:0;background:var(--cont);border-radius:25px 0 0 25px;padding:12px}
+.fil{position:absolute;width:17px;height:17px}
+.fil.up{right:0;bottom:100%;background:radial-gradient(circle at 0 0,transparent 16.5px,var(--cont) 17px)}
+.fil.dn{right:0;top:100%;background:radial-gradient(circle at 0 100%,transparent 16.5px,var(--cont) 17px)}
+.oent{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.olab{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+.olab .n{font:500 13px Rubik;color:var(--tx)}
+.olab .s{font:400 12px Rubik;color:var(--tx2)}
+.ring{position:relative;flex:none}
+.ring svg{position:absolute;inset:0}
+.ring .c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 13px Rubik;color:var(--tx);font-variant-numeric:tabular-nums}
+.badge{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:99px;background:var(--hi);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--cont)}
+
+/* dock diagrams */
+.dg{display:flex;align-items:center;gap:28px}
+.stage{display:flex;flex-direction:column;gap:10px}
+.stage .st{font:500 15px Rubik;color:var(--tx)}
+.mons{display:flex;align-items:flex-end;gap:16px}
+.mon{position:relative;border-radius:8px;background:var(--crust);box-shadow:0 0 0 2px var(--hi2);padding:10px;display:flex;flex-direction:column;gap:8px}
+.mon.off{background:#0d0d14;box-shadow:0 0 0 2px var(--hi)}
+.mon .mn{font:500 13px Rubik;color:var(--tx2)}
+.mon .mr{font:400 12px Rubik;color:var(--tx3)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.wsc{width:30px;height:30px;border-radius:8px;background:var(--hi);display:flex;align-items:center;justify-content:center;font:500 13px Rubik;color:var(--tx)}
+.wsc.moved{background:var(--pri);color:var(--crust)}
+.wdg{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;background:var(--hi);font:400 12px Rubik;color:var(--tx)}
+.wdg .ms{font-size:16px;color:var(--tx2)}
+.wdg.moved{box-shadow:0 0 0 2px var(--pri)}
+.wdg.gone{opacity:.45;text-decoration:line-through}
+.arrow{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 13px Rubik;color:var(--yel);width:120px;text-align:center}
+.arrow .ms{font-size:40px}
+.toast{display:flex;align-items:center;gap:12px;height:48px;padding:0 20px 0 14px;border-radius:999px;background:var(--cont);box-shadow:0 6px 18px rgba(0,0,0,.4);font:400 13px Rubik;color:var(--tx);white-space:nowrap}
+.toast .ms{font-size:20px;color:var(--pri)}
+.toast i{font-style:normal;color:var(--tx2)}
+.lid{display:flex;flex-direction:column;gap:10px;width:780px}
+table.dens{border-collapse:collapse;font-size:14px;line-height:1.5}
+table.dens th,table.dens td{border-bottom:1px solid var(--hi2);padding:8px 16px;text-align:left}
+table.dens th{color:var(--yel);font-weight:500}
+table.dens td{color:var(--tx2);font-variant-numeric:tabular-nums}
+table.dens td:first-child{color:var(--tx);font-weight:500}
+.thumb{overflow:hidden;border-radius:4px;flex:none}
+.thumb>.scr{transform:scale(.5);transform-origin:0 0}
+pre.cfg{margin:0;font:400 15px/1.6 ui-monospace,monospace;background:var(--cont);border-radius:12px;padding:20px 24px;color:var(--tx);white-space:pre}
+pre.cfg i{color:var(--tx3);font-style:normal}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Laptop screens (166, parts 6, 7, 9, 10): backlight OSD, dock and lid, density</h1>
+    <p><b>You (2026-12-08):</b> "for each that could need design make our usual mockups". Fake hardware throughout: the laptop panel <b>Built-in</b> (eDP-1, 1536 × 960 logical at 1.25) and the external <b>DELL U2723QE</b> (DP-1, 2560 × 1440). Names come from the monitor's EDID model; the panel is always "Built-in".</p>
+    <p><b>The OSD today</b> (054, the "drawer" look): one ring per value (56 px, 4 px stroke, symbol 22 px, the number in the middle while it changes) on a surface joined to the right edge with 17 px fillets. Brightness uses the secondary colour. Below: where it shows when docked and how it says which screen changed.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick three things</b>
+    <span><b>Backlight OSD:</b> BO1 the focused monitor's name beside the ring · BO2 both monitors listed, the changed one lit · BO3 a monitor glyph on the ring, no text. The keyboard backlight OSD follows the pick.</span>
+    <span><b>Dock:</b> DK1 silent · DK2 a toast when a remembered layout is restored. The lid cases are drawn only to confirm (no pick).</span>
+    <span><b>Density on small screens:</b> DS1 today's comfortable sizes · DS2 compact (bar 40, type and spacing one step down) · DS3 compact with the bar on top.</span>
+    <span><b>Recommendation:</b> <b>BO1 + DK2 + DS2</b> with <code>density = "auto"</code> (compact below 1600 × 1000 logical). BO1 is the one that stays clear with two externals; DK2 explains why windows just moved; DS2 keeps your left bar and fits 768 px.</span>
+  </div>
+
+  <div class="q" id="bo"><h2>Backlight OSD <span>BO1 to BO3 · docked, the brightness key pressed with the pointer on Built-in (keys = "focused")</span></h2></div>
+  <div class="q" id="dk"><h2>Dock and undock, lid <span>DK1, DK2 · diagrams, not full UI</span></h2></div>
+  <div class="q" id="ds"><h2>Density on a small screen <span>DS1 to DS3 · 1366 × 768 at real scale, the launcher open; 1536 × 960 at 50 %</span></h2></div>
+</div>
+
+<script>
+/* ---------- shared bits ---------- */
+const ms = (n, sz, col, extra="") => `<span class="ms" style="font-size:${sz}px;color:${col};${extra}">${n}</span>`;
+
+function wallpaper(){
+  return `<svg class="wp" viewBox="0 0 2560 1440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a28"/><stop offset=".55" stop-color="#2a2540"/><stop offset="1" stop-color="#17161f"/></linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8a2a8" stop-opacity=".9"/><stop offset=".25" stop-color="#8a7898" stop-opacity=".55"/><stop offset="1" stop-color="#4a3d6a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#sky)"/>
+  <circle cx="1980" cy="560" r="300" fill="url(#moon)"/>
+  <path d="M0 860 C420 700 760 940 1200 820 S2000 640 2560 860 V1440 H0Z" fill="#3a2f58" fill-opacity=".55"/>
+  <path d="M0 1010 C500 880 900 1120 1380 990 S2200 900 2560 1050 V1440 H0Z" fill="#2c2546" fill-opacity=".8"/>
+  <path d="M0 1180 C600 1080 1100 1260 1600 1170 S2300 1120 2560 1200 V1440 H0Z" fill="#1d1a2b" fill-opacity=".9"/>
+  </svg>`;
+}
+
+function arc(c, r, a0, a1){
+  const p = a => [c + r*Math.cos((a-90)*Math.PI/180), c + r*Math.sin((a-90)*Math.PI/180)];
+  const [x0,y0] = p(a0), [x1,y1] = p(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${(a1-a0)>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+/* ring: size, stroke, inset; frac 0..1 or {steps, on}; colour; centre html; badge html */
+function ring(o){
+  const sz=o.size??56, th=o.th??4, ins=o.inset??4, c=sz/2, r=c-ins-th/2, col=o.col??"var(--sec)";
+  let arcs = "";
+  if (o.steps){
+    const seg=360/o.steps, gap=16;
+    for (let i=0;i<o.steps;i++){
+      const a0=i*seg+gap/2, a1=(i+1)*seg-gap/2;
+      arcs += `<path d="${arc(c,r,a0,a1)}" fill="none" stroke="${i<o.on?col:'var(--hi2)'}" stroke-width="${th}" stroke-linecap="round"/>`;
+    }
+  } else {
+    arcs = `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--hi2)" stroke-width="${th}"/>`;
+    if (o.frac>0) arcs += `<path d="${arc(c,r,0,Math.min(359.9,o.frac*360))}" fill="none" stroke="${col}" stroke-width="${th}" stroke-linecap="round"/>`;
+  }
+  return `<div class="ring" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}">${arcs}</svg><div class="c" style="${o.cstyle??''}">${o.inner??''}</div>${o.badge??''}</div>`;
+}
+
+/* an OSD close-up: the right edge of a monitor at real scale */
+function crop(w, h, drawerHtml, label){
+  return `<div class="crop" style="width:${w}px;height:${h}px">
+    <div class="drawer" style="top:50%;transform:translateY(-50%)"><div class="fil up"></div>${drawerHtml}<div class="fil dn"></div></div>
+    <div class="edge"></div><div class="elab">${label}</div></div>`;
+}
+
+/* tiny monitors (25 %) for "where it shows" */
+function miniMon(name, port, w, h, focused, osdKind){
+  const s=.25, W=w*s, H=h*s;
+  let osd = "";
+  if (osdKind){
+    const oh = osdKind==="two" ? 34 : 20, ow = osdKind==="label" ? 50 : (osdKind==="two" ? 44 : 20);
+    osd = `<div class="abs" style="right:0;top:${H/2-oh/2}px;width:${ow}px;height:${oh}px;background:var(--cont);border-radius:6px 0 0 6px;box-shadow:0 0 0 1.5px var(--sec)"></div>`;
+  }
+  return `<div class="stage" style="gap:6px">
+    <div class="scr" style="width:${W}px;height:${H}px;${focused?'box-shadow:0 0 0 3px var(--pri)':''}">${wallpaper()}
+      <div class="sbar" style="left:0;top:0;bottom:0;width:12px"></div>${osd}
+      ${focused?`<div class="abs" style="left:${W*.45}px;top:${H*.55}px">${ms("arrow_selector_tool",22,"var(--tx)")}</div>`:''}
+    </div>
+    <div class="cap"><b>${name}</b> · ${port}${focused?' · <span style="color:var(--pri)">focused</span>':''}</div></div>`;
+}
+function wherePair(osdOn){
+  return `<div class="mons" style="gap:20px">${miniMon("DELL U2723QE","DP-1",2560,1440,false,null)}${miniMon("Built-in","eDP-1",1536,960,true,osdOn)}</div>`;
+}
+
+/* ---------- BO ---------- */
+const lapBadge = `<div class="badge">${ms("laptop",16,"var(--tx)")}</div>`;
+const extBadge = `<div class="badge">${ms("desktop_windows",15,"var(--tx)")}</div>`;
+const BO = [
+  {id:"BO1", rec:true, title:"The focused monitor's name beside the ring", osd:"label",
+   drawer: `<div class="oent"><div class="olab"><span class="n">Built-in</span><span class="s">60 %</span></div>${ring({frac:.6, inner:"60"})}</div>`,
+   other: `<div class="oent"><div class="olab"><span class="n">DELL U2723QE</span><span class="s">80 %</span></div>${ring({frac:.8, inner:"80"})}</div>`,
+   notes:[
+    `<b>How:</b> the drawer widens by a label (bodyStrong name, bodySmall percent, right-aligned) only for brightness, and only when more than one screen has a backlight; alone on the laptop it is today's ring.`,
+    `<span class="plus">+ Says exactly which screen changed, also with two externals. Same drawer, same motion.</span>`,
+    `<span class="flaw">− The drawer is wider (~ 190 px instead of 80); a long EDID model needs a cap (ellipsis at 160 px, or an alias in <code>[monitors]</code>).</span>`]},
+  {id:"BO2", title:"Both monitors listed, the changed one lit", osd:"two",
+   drawer: `<div style="display:flex;flex-direction:column;gap:8px">
+     <div class="oent"><div class="olab"><span class="n">Built-in</span><span class="s">60 %</span></div>${ring({frac:.6, inner:"60"})}</div>
+     <div class="oent" style="opacity:.55"><div class="olab"><span class="n" style="color:var(--tx2)">U2723QE</span><span class="s">80 %</span></div>${ring({frac:.8, col:"var(--tx3)", inner:ms("light_mode",22,"var(--tx3)")})}</div></div>`,
+   notes:[
+    `<b>How:</b> one drawer on the focused monitor lists every screen with a backlight; the changed one is in secondary with its number, the others quiet (outline, 55 %).`,
+    `<span class="plus">+ One glance shows all levels; good for matching the two screens by eye.</span>`,
+    `<span class="flaw">− Grows with every screen; with keys = "all" every row lights at once and the highlight means nothing. Twice the drawer height for a one-screen change.</span>`]},
+  {id:"BO3", title:"A monitor glyph on the ring, no text", osd:"glyph",
+   drawer: `<div class="oent">${ring({frac:.6, inner:"60", badge:lapBadge})}</div>`,
+   other: `<div class="oent">${ring({frac:.8, inner:"80", badge:extBadge})}</div>`,
+   notes:[
+    `<b>How:</b> today's single ring with a 24 px badge (laptop for the panel, desktop for an external) at its lower right; the drawer keeps its width.`,
+    `<span class="plus">+ Smallest change; looks exactly like today on the laptop alone.</span>`,
+    `<span class="flaw">− Two externals get the same glyph: it only tells panel from external. The badge is 16 px: easy to miss.</span>`]},
+];
+const bo = document.getElementById("bo");
+for (const v of BO){
+  bo.insertAdjacentHTML("beforeend", `<div class="var">
+    <div class="vt"><span class="tag">${v.id}</span>${v.title}${v.rec?'<span class="rec">recommended</span>':''}</div>
+    <div class="row">
+      <div class="stage"><span class="st">Where it shows (25 %)</span>${wherePair(v.osd)}</div>
+      <div class="stage"><span class="st">Built-in, right edge (real scale)</span>${crop(420, 260, v.drawer, "eDP-1 edge")}</div>
+      ${v.other?`<div class="stage"><span class="st">The same key on the DELL</span>${crop(420, 260, v.other, "DP-1 edge")}</div>`:''}
+      <div class="notes" style="width:${v.other?560:1020}px;margin-top:30px">${v.notes.map(n=>`<div>${n}</div>`).join("")}</div>
+    </div></div>`);
+}
+/* keyboard backlight */
+const kbd = [0,1,2,3].map(k => {
+  const t = k===0 ? "Off" : `${k} of 3`;
+  return `<div class="stage">${crop(300, 200, `<div class="oent"><div class="olab"><span class="n">Keyboard</span><span class="s">${t}</span></div>${ring({steps:3, on:k, col:"var(--yel)", inner: ms("keyboard",22, k? "var(--tx)":"var(--tx3)")})}</div>`, "edge")}<div class="cap"><b>${t}</b>${k===0?" · the symbol in outline":""}</div></div>`;
+}).join("");
+bo.insertAdjacentHTML("beforeend", `<div class="var">
+  <div class="vt"><span class="tag">KB</span>Keyboard backlight (XF86KbdBrightness), drawn in BO1's style</div>
+  <div class="row">${kbd}
+    <div class="notes" style="width:820px">
+      <div><b>How:</b> the ring splits into the device's steps (<code>max_brightness</code> of <code>kbd_backlight</code>: 3 here, 2 on many ThinkPads); the lit segments are the level, tertiary so it never reads as screen brightness. The symbol stays (no number: a step is not a percent).</div>
+      <div><b>Follows the BO pick:</b> BO1 draws the label as here; BO2 lists only the keyboard (one device); BO3 drops the label (the keyboard symbol says it all).</div>
+      <div><span class="flaw">− A keyboard with 100+ steps (some Dells) gets the plain ring with a percent instead: segments above 10 steps are unreadable.</span></div>
+    </div></div></div>`);
+
+/* ---------- DK ---------- */
+const ws = (n, moved) => `<div class="wsc${moved?' moved':''}">${n}</div>`;
+const wd = (icon, name, cls="") => `<div class="wdg ${cls}">${ms(icon,16,"var(--tx2)")}${name}</div>`;
+function mon(name, role, w, h, inner, off){
+  return `<div class="mon${off?' off':''}" style="width:${w}px;height:${h}px"><div><div class="mn">${name}</div><div class="mr">${role}</div></div>${inner}</div>`;
+}
+const dk = document.getElementById("dk");
+const undocked = mon("Built-in","alone: main", 300, 200, `<div class="chips">${[1,2,3,4,5,6].map(n=>ws(n)).join("")}</div><div class="chips">${wd("partly_cloudy_day","Weather","gone")}${wd("music_note","Media","gone")}</div><div class="mr">widgets that need a 2nd monitor: hidden (single_monitor = "hide")</div>`);
+const docked = `<div class="mons">
+  ${mon("DELL U2723QE","main", 420, 250, `<div class="chips">${[1,2,3,4].map(n=>ws(n,true)).join("")}</div><div class="mr">workspaces 1–4 back where they were</div>`)}
+  ${mon("Built-in","left-of-main", 300, 200, `<div class="chips">${[5,6].map(n=>ws(n)).join("")}</div><div class="chips">${wd("partly_cloudy_day","Weather","moved")}${wd("music_note","Media","moved")}</div><div class="mr">widget dock back on its role</div>`)}</div>`;
+dk.insertAdjacentHTML("beforeend", `<div class="var">
+  <div class="vt"><span class="tag">Plug</span>What happens when the DELL is plugged in (both variants)</div>
+  <div class="dg">
+    <div class="stage"><span class="st">Undocked</span>${undocked}</div>
+    <div class="arrow">${ms("cable",40,"var(--yel)")}DP-1 connected</div>
+    <div class="stage"><span class="st">Layout "desk" found (keyed by the set: eDP-1 + DELL U2723QE serial)</span>${docked}</div>
+    <div class="notes" style="width:620px">
+      <div><b>Restored:</b> the roles (main, left-of-main), the workspace → monitor placement, each widget back on its role's monitor. Windows move with their workspaces; nothing is re-tiled.</div>
+      <div><b>A new set of monitors</b> (first time at a desk): today's rules pick the roles, and the layout is saved under that set when you change nothing for a minute. <code>spectra monitors layouts</code> lists and forgets them.</div>
+      <div><b>Unplug:</b> the reverse: every workspace gathers on Built-in, in number order; the widgets with <code>single_monitor = "hide"</code> go, the others fall back as today.</div>
+    </div>
+  </div></div>`);
+
+const deskCrop = (toast) => `<div class="scr" style="width:820px;height:200px">${wallpaper()}<div class="sbar" style="left:0;top:0;bottom:0;width:48px"></div>
+  ${toast?`<div class="abs" style="left:${48+(772-330)/2}px;top:24px">${toast}</div>`:''}
+  <div class="abs" style="right:12px;bottom:8px;font:400 12px Rubik;color:var(--tx3)">DELL U2723QE, top, real scale</div></div>`;
+const toast = `<div class="toast">${ms("desktop_windows",20,"var(--pri)")}<span>Docked: layout 'desk' restored</span></div>`;
+dk.insertAdjacentHTML("beforeend", `<div class="row">
+  <div class="var"><div class="vt"><span class="tag">DK1</span>Silent</div>${deskCrop(null)}
+    <div class="notes" style="width:820px"><div>Workspaces just appear where they belong; nothing is shown.</div>
+    <div><span class="plus">+ Nothing to dismiss; the moves are the message.</span></div>
+    <div><span class="flaw">− Windows jump screens with no word why; a wrong restore (a different DELL of the same model at another desk) is silent too.</span></div></div></div>
+  <div class="var"><div class="vt"><span class="tag">DK2</span>A small toast<span class="rec">recommended</span></div>${deskCrop(toast)}
+    <div class="notes" style="width:820px"><div>A pill at the top of the main monitor for 3 s (notification motion, not a notification: nothing in the history), only when a saved layout was restored, never on a new set.</div>
+    <div><span class="plus">+ Says why things moved and which layout won; the name is the layout's (<code>name = "desk"</code>, default the external's model).</span></div>
+    <div><span class="flaw">− One more transient on screen; hidden in game and sharing mode (as notification popups).</span></div></div></div>
+</div>`);
+
+const lidCase = (title, stages, note) => `<div class="lid"><div class="vt" style="font-size:18px">${title}</div><div class="dg" style="gap:16px">${stages}</div><div class="notes"><div>${note}</div></div></div>`;
+const st = (label, html) => `<div class="stage"><span class="st" style="font-size:13px;color:var(--tx2)">${label}</span>${html}</div>`;
+const arr = t => `<div class="arrow" style="width:90px">${ms("arrow_forward",28,"var(--yel)")}${t}</div>`;
+dk.insertAdjacentHTML("beforeend", `<div class="var">
+  <div class="vt"><span class="tag">Lid</span>The lid cases (to confirm, no pick)</div>
+  <div class="row" style="gap:56px">
+  ${lidCase("Closed, docked",
+     st("lid closes", `<div class="mons">${mon("DELL","main",150,100,`<div class="chips">${ws(1)}${ws(2)}</div>`)}${mon("Built-in","",110,80,`<div class="chips">${ws(5)}</div>`)}</div>`)
+     + arr("switch:Lid on")
+     + st("panel off", `<div class="mons">${mon("DELL","main",150,100,`<div class="chips">${ws(1)}${ws(2)}${ws(5,true)}</div>`)}${mon("Built-in","off",110,80,"",true)}</div>`),
+     "The panel is disabled in Hyprland, its workspaces move to the external; logind ignores the lid (<code>HandleLidSwitchDocked = \"ignore\"</code>). Opening it brings the panel and the saved layout back.")}
+  ${lidCase("Closed, alone",
+     st("lid closes", `<div class="mons">${mon("Built-in","",130,90,`<div class="chips">${ws(1)}${ws(2)}</div>`)}</div>`)
+     + arr("lock")
+     + st("locked", `<div class="mons">${mon("Built-in","",130,90,`<div style="display:flex;justify-content:center;padding-top:4px">${ms("lock",28,"var(--tx2)")}</div>`)}</div>`)
+     + arr("logind")
+     + st("suspended", `<div class="mons">${mon("Built-in","",130,90,`<div style="display:flex;justify-content:center;padding-top:4px">${ms("bedtime",28,"var(--tx3)")}</div>`,true)}</div>`),
+     "Spectra locks first (the lock is drawn before the suspend, so no frame of the desktop shows on wake), then logind suspends (its inhibitor delay). Open: the lock screen.")}
+  ${lidCase("Closed, on AC, docked → unplugged",
+     st("unplug", `<div class="mons">${mon("Built-in","off, lid shut",130,90,"",true)}</div>`)
+     + arr("no screen left")
+     + st("as \"closed, alone\"", `<div class="mons">${mon("Built-in","",130,90,`<div style="display:flex;justify-content:center;padding-top:4px">${ms("lock",28,"var(--tx2)")}</div>`)}</div>`),
+     "Unplugging the last external with the lid shut is the same as closing it alone: lock, then suspend. (Open: a short grace so a cable wiggle does not suspend.)")}
+  </div></div>`);
+
+/* ---------- DS ---------- */
+const COMF = {name:"comfortable", bar:48, ws:28, slot:32, icon:20, dot:10, dotE:6, gap:12, pad:16, barPad:8, edge:24,
+  title:15, body:13, bodyS:12, label:12, display:40, field:48, lGap:12, lRow:56, lIcon:36, lW:600, lRows:8, lRowGap:4, wxW:360, tile:64, curve:80, audio:32, drawerR:25, fil:17};
+const COMP = {name:"compact", bar:40, ws:24, slot:28, icon:20, dot:8, dotE:6, gap:8, pad:12, barPad:6, edge:16,
+  title:13, body:12, bodyS:11, label:11, display:32, field:40, lGap:8, lRow:48, lIcon:32, lW:520, lRows:6, lRowGap:2, wxW:300, tile:52, curve:64, audio:28, drawerR:17, fil:12};
+
+const APPS = [["public","Firefox","Web browser"],["folder","Files","Browse your files"],["terminal","Foot","Terminal"],["forum","Fractal","Matrix chat"],
+  ["shield","Flatseal","Flatpak permissions"],["pie_chart","Filelight","Disk usage"],["draw","FreeCAD","3D modeller"],["font_download","Font Viewer","Fonts"]];
+
+/* bar entries: [kind, data]; laptop bar = your entries + wifi, bluetooth, battery */
+const ENTRIES = [["ws"],["spacer"],["icon","tune"],["icon","home"],["icon","chat",true],["icon","cloud_sync"],["icon","sports_esports"],["icon","devices"],["icon","shield"],
+  ["icon","wifi"],["icon","bluetooth"],["batt"],["clock"],["audio"]];
+const WS = [{on:false,occ:true},{on:true},{occ:true},{occ:true},{},{},{},{}];
+
+function barItem(e, d, vertical){
+  const k = e[0];
+  if (k==="ws"){
+    const box = d.ws;
+    const cells = WS.map(w => {
+      const s = w.on ? (vertical?`width:${d.dot}px;height:${box-4}px`:`width:${box-4}px;height:${d.dot}px`) : `width:${w.occ?d.dot:d.dotE}px;height:${w.occ?d.dot:d.dotE}px`;
+      return `<div style="width:${box}px;height:${box}px;display:flex;align-items:center;justify-content:center"><div style="${s};border-radius:99px;background:${w.on?'var(--pri)':(w.occ?'var(--tx2)':'var(--hi2)')}"></div></div>`;
+    }).join("");
+    return {len: WS.length*box + (WS.length-1)*4, html:`<div style="display:flex;flex-direction:${vertical?'column':'row'};gap:4px">${cells}</div>`};
+  }
+  if (k==="icon") return {len:d.slot, html:`<div style="width:${d.slot}px;height:${d.slot}px;display:flex;align-items:center;justify-content:center">${ms(e[1],d.icon,e[2]?'var(--pri)':'var(--tx2)')}</div>`};
+  if (k==="batt"){
+    if (vertical) return {len:d.slot+d.bodyS, html:`<div style="display:flex;flex-direction:column;align-items:center;width:${d.slot}px">${ms("battery_5_bar",d.icon,"var(--tx2)")}<span style="font:500 ${d.bodyS}px Rubik;color:var(--tx2)">72</span></div>`};
+    return {len:d.slot+20, html:`<div style="display:flex;align-items:center;gap:2px;height:${d.slot}px">${ms("battery_5_bar",d.icon,"var(--tx2)","transform:rotate(90deg)")}<span style="font:500 ${d.bodyS}px Rubik;color:var(--tx2)">72</span></div>`};
+  }
+  if (k==="clock"){
+    if (vertical){ const lh=Math.round(d.title*1.15); return {len:2*lh, html:`<div style="font:500 ${d.title}px/${lh}px Rubik;text-align:center;color:var(--tx);font-variant-numeric:tabular-nums">13<br>40</div>`}; }
+    return {len:44, html:`<div style="font:500 ${d.title}px Rubik;color:var(--tx);font-variant-numeric:tabular-nums">13:40</div>`};
+  }
+  if (k==="audio") return {len:d.audio, html: ring({size:d.audio, th:2, inset:0, frac:.45, col:"var(--pri)", inner:ms("volume_up",d.icon-4,"var(--tx2)")})};
+  return {len:0, html:""};
+}
+/* returns {html, overflow} */
+function bar(d, W, H, top){
+  const vertical = !top;
+  const items = ENTRIES.map(e => e[0]==="spacer" ? null : barItem(e, d, vertical));
+  const fixed = items.filter(Boolean).reduce((a,i)=>a+i.len,0) + (items.filter(Boolean).length-1)*d.gap + 2*d.barPad;
+  const avail = vertical ? H : W;
+  const free = avail - fixed;
+  let pos = d.barPad, html = "";
+  ENTRIES.forEach((e, i) => {
+    if (e[0]==="spacer"){ pos += Math.max(0, free); return; }
+    const it = items[i];
+    const style = vertical ? `left:0;width:${d.bar}px;top:${pos}px;display:flex;justify-content:center` : `top:0;height:${d.bar}px;left:${pos}px;display:flex;align-items:center`;
+    html += `<div class="abs" style="${style}">${it.html}</div>`;
+    pos += it.len + d.gap;
+  });
+  const box = vertical ? `left:0;top:0;bottom:0;width:${d.bar}px` : `left:0;right:0;top:0;height:${d.bar}px`;
+  return {html:`<div class="sbar" style="${box}">${html}</div>`, free};
+}
+
+function launcher(d, x){
+  const pad = d.pad, rows = d.lRows;
+  const h = pad + d.field + d.lGap + rows*d.lRow + (rows-1)*d.lRowGap + pad;
+  const rowsHtml = APPS.slice(0, rows).map((a, i) => `<div style="height:${d.lRow}px;border-radius:${d.drawerR-8}px;display:flex;align-items:center;gap:${d.gap}px;padding:0 ${d.gap}px;${i===0?'background:var(--hi)':''}">
+      <div style="width:${d.lIcon}px;height:${d.lIcon}px;border-radius:${d.lIcon>32?12:10}px;background:var(--hi2);display:flex;align-items:center;justify-content:center">${ms(a[0], d.lIcon>32?24:20, "var(--tx)")}</div>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font:400 ${d.title}px Rubik;color:var(--tx)">${a[1]}</span><span style="font:400 ${d.bodyS}px Rubik;color:var(--tx2)">${a[2]}</span></div></div>`).join(`<div style="height:${d.lRowGap}px"></div>`);
+  const html = `<div class="abs" style="left:${x}px;bottom:0;width:${d.lW}px;height:${h}px;background:var(--cont);border-radius:${d.drawerR}px ${d.drawerR}px 0 0;padding:${pad}px">
+     <div style="display:flex;flex-direction:column;gap:0">${rowsHtml}</div>
+     <div style="height:${d.lGap}px"></div>
+     <div style="height:${d.field}px;border-radius:99px;background:var(--hi);display:flex;align-items:center;gap:${d.gap}px;padding:0 ${d.pad}px">${ms("search",d.icon,"var(--tx2)")}<span style="font:400 ${d.title}px Rubik;color:var(--tx)">f</span><span style="width:2px;height:${d.title+4}px;background:var(--pri)"></span></div>
+   </div>
+   <div class="abs" style="left:${x-d.fil}px;bottom:0;width:${d.fil}px;height:${d.fil}px;background:radial-gradient(circle at 0 0,transparent ${d.fil-.5}px,var(--cont) ${d.fil}px)"></div>
+   <div class="abs" style="left:${x+d.lW}px;bottom:0;width:${d.fil}px;height:${d.fil}px;background:radial-gradient(circle at 100% 0,transparent ${d.fil-.5}px,var(--cont) ${d.fil}px)"></div>`;
+  return {html, h};
+}
+
+function weather(d, x, y){
+  const w = d.wxW, iw = w - 2*d.pad, tw = (iw - 2*d.gap)/3;
+  const tile = (icon, v, c) => `<div style="width:${tw}px;height:${d.tile}px;border-radius:${d.drawerR===25?17:12}px;background:var(--hi);display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 ${d.gap}px">
+      <div style="display:flex;align-items:center;gap:4px">${ms(icon,d.icon-4,"var(--tx2)")}<span style="font:500 ${d.body}px Rubik;color:var(--tx)">${v}</span></div><span style="font:400 ${d.bodyS}px Rubik;color:var(--tx2)">${c}</span></div>`;
+  const cw = iw, ch = d.curve - 16;
+  const pts = [8,8,9,10,11,11,10,9].map((t,i)=>[i*cw/7, ch - (t-7)*ch/5]);
+  const path = "M" + pts.map(p=>p.map(n=>n.toFixed(1)).join(" ")).join(" L");
+  const hrs = ["14","15","16","17","18","19","20","21"].map((h,i)=>`<span style="position:absolute;left:${i*cw/7-8}px;top:${ch+2}px;width:16px;text-align:center;font:400 ${d.bodyS}px Rubik;color:var(--tx3)">${h}</span>`).join("");
+  const h = d.pad + (d.label+6) + (d.display+4) + d.gap + d.tile + d.gap + d.curve + d.pad;
+  return {h, html:`<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:var(--cont);border-radius:${d.drawerR}px;padding:${d.pad}px;display:flex;flex-direction:column;gap:${d.gap}px">
+    <div><div style="font:500 ${d.label}px Rubik;color:var(--tx2);height:${d.label+6}px">Berlin</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;height:${d.display+4}px">
+        <div style="display:flex;align-items:baseline;gap:${d.gap}px"><span style="font:300 ${d.display}px Rubik;color:var(--tx)">8°</span><span style="font:400 ${d.body}px Rubik;color:var(--tx2)">Cloudy · H 11° L 3°</span></div>
+        ${ms("partly_cloudy_day",d.display-4,"var(--yel)")}</div></div>
+    <div style="display:flex;gap:${d.gap}px">${tile("air","14 km/h","Wind")}${tile("humidity_percentage","81 %","Humidity")}${tile("rainy","20 %","Rain")}</div>
+    <div style="position:relative;height:${d.curve}px"><svg width="${cw}" height="${ch}" style="position:absolute;left:0;top:0;overflow:visible"><path d="${path}" fill="none" stroke="var(--yel)" stroke-width="2" stroke-linecap="round"/></svg>${hrs}</div>
+  </div>`};
+}
+
+function screen(d, W, H, o={}){
+  const top = !!o.top;
+  const b = bar(d, W, H, top);
+  const left = top ? 0 : d.bar, topOff = top ? d.bar : 0;
+  const inner = W - left;
+  const lx = left + Math.round((inner - d.lW)/2);
+  const L = launcher(d, lx);
+  const wx = weather(d, W - d.edge - d.wxW, topOff + d.edge);
+  let marks = "";
+  if (o.marks){
+    const lTop = H - L.h, lRight = lx + d.lW, wxLeft = W - d.edge - d.wxW, wxBottom = topOff + d.edge + wx.h;
+    const lpct = Math.round(L.h / (H - topOff) * 100);
+    marks += `<div class="mtag ${lpct>65?'':'ok'}" style="left:${lx+d.lW+24}px;top:${H-120}px">Launcher ${L.h} px: ${lpct} % of the height</div>`;
+    if (lRight > wxLeft && lTop < wxBottom){
+      marks += `<div class="mark" style="left:${wxLeft-4}px;top:${lTop-4}px;width:${lRight-wxLeft+8}px;height:${wxBottom-lTop+8}px"></div>
+        <div class="mtag" style="left:${wxLeft-40}px;top:${wxBottom+16}px">Launcher runs ${lRight-wxLeft} px into the weather card</div>`;
+    } else {
+      marks += `<div class="mtag ok" style="left:${wxLeft}px;top:${wxBottom+12}px">Launcher clear of the card (${wxLeft-lRight} px)</div>`;
+    }
+    if (!top){
+      if (b.free < 0){
+        marks += `<div class="mark" style="left:2px;top:${H-56}px;width:${d.bar-4}px;height:52px"></div>
+          <div class="mtag" style="left:${d.bar+12}px;top:${H-140}px">Bar ${-b.free} px too long: no gap between workspaces and status; the volume ring is cut off</div>`;
+      } else {
+        marks += `<div class="mtag ok" style="left:${d.bar+12}px;top:${Math.round(H*.5)}px">Bar fits, ${b.free} px spare</div>`;
+      }
+    } else {
+      marks += `<div class="mtag ok" style="left:${Math.round(W*.42)}px;top:${d.bar+12}px">Bar fits, ${b.free} px spare (room for titles or media)</div>`;
+    }
+  }
+  return `<div class="scr" style="width:${W}px;height:${H}px">${wallpaper()}${wx.html}${L.html}${b.html}${marks}
+    <div class="abs" style="right:12px;bottom:8px;font:400 12px Rubik;color:var(--tx3)">${W} × ${H}</div></div>`;
+}
+
+const DS = [
+  {id:"DS1", title:"Today's comfortable sizes", d:COMF, top:false, notes:[
+    `<b>What it is:</b> nothing changes: bar 48, ws slot 28, launcher 600 × 8 rows of 56, weather card 360.`,
+    `<span class="flaw">− The bar with the laptop entries (Wi-Fi, Bluetooth, battery) plus your tray is longer than 768 px: the spacer is gone and the last entry is clipped.</span>`,
+    `<span class="flaw">− The launcher takes three quarters of the height and runs into the weather card; popouts (320 max) leave little for the window behind.</span>`,
+    `<span class="plus">+ Fine at 1536 × 960 (the thumbnail): density only matters below that.</span>`]},
+  {id:"DS2", rec:true, title:"Compact: bar 40, type and spacing one step down", d:COMP, top:false, notes:[
+    `<b>What changes:</b> one <code>density</code> switch on Look; every token below takes the next step down the existing scale (table). Big numbers (display, clock) stay readable, only one step.`,
+    `<span class="plus">+ Your left bar stays; ~ 90 px spare, the launcher (6 rows) is under half the height and clear of the card.</span>`,
+    `<span class="flaw">− Text at 11–12 px on a 1.0-scale 14" panel is small; with <code>auto</code> a 1920 × 1200 panel at 1.25 (1536 × 960) stays comfortable.</span>`]},
+  {id:"DS3", title:"Compact, the bar on top", d:COMP, top:true, notes:[
+    `<b>What changes:</b> DS2 plus <code>[bar] edge = "top"</code> (the horizontal bar the OsdOrientation board already allows); the OSD and popouts follow the edge as they do now.`,
+    `<span class="plus">+ A wide, short screen has width to spare: every entry fits with room for a window title or the media line.</span>`,
+    `<span class="flaw">− 40 px of height on a 768 px screen (5 %) instead of 40 px of width (3 %); a different layout docked vs. undocked unless the bar edge is per layout (DK).</span>`]},
+];
+const ds = document.getElementById("ds");
+for (const v of DS){
+  ds.insertAdjacentHTML("beforeend", `<div class="var">
+    <div class="vt"><span class="tag">${v.id}</span>${v.title}${v.rec?'<span class="rec">recommended</span>':''}</div>
+    <div class="row">
+      ${screen(v.d, 1366, 768, {top:v.top, marks:true})}
+      <div style="display:flex;flex-direction:column;gap:16px;width:768px">
+        <div class="thumb" style="width:768px;height:480px">${screen(v.d, 1536, 960, {top:v.top})}</div>
+        <div class="cap"><b>1536 × 960 at 50 %</b> (a 1920 × 1200 panel at 1.25)${v.d===COMP?" · compact forced here; with auto this size stays comfortable":""}</div>
+        <div class="notes">${v.notes.map(n=>`<div>${n}</div>`).join("")}</div>
+      </div>
+    </div></div>`);
+}
+ds.insertAdjacentHTML("beforeend", `<div class="row">
+<table class="dens">
+  <tr><th>Token (Look)</th><th>comfortable</th><th>compact</th><th>step</th></tr>
+  <tr><td>barWidth (filled)</td><td>48</td><td>40</td><td>control.lg → md</td></tr>
+  <tr><td>barWsSlot · bar slot</td><td>28 · 32</td><td>24 · 28</td><td>−4</td></tr>
+  <tr><td>type: headline · title · body · label</td><td>17 · 15 · 13 · 12</td><td>15 · 13 · 12 · 11</td><td>one role down</td></tr>
+  <tr><td>display (big numbers)</td><td>40</td><td>32</td><td>one step</td></tr>
+  <tr><td>spacing · padding</td><td>12 · 16</td><td>8 · 12</td><td>space.md → sm, lg → md</td></tr>
+  <tr><td>launcher width · row · icon · rows</td><td>600 · 56 · 36 · 8</td><td>520 · 48 · 32 · 6</td><td>row control.lg; the list scrolls</td></tr>
+  <tr><td>radiusLarge · fillet</td><td>25 · 17</td><td>17 · 12</td><td>radiusNormal</td></tr>
+  <tr><td>weather card · widget edge</td><td>360 · 24</td><td>300 · 16</td><td>space.xl → lg</td></tr>
+  <tr><td>icons</td><td>20</td><td>20</td><td>unchanged (tap targets)</td></tr>
+</table>
+<pre class="cfg"><i># [look] density (166); "auto" by the monitor's logical size</i>
+[look]
+density = "auto"          <i># "comfortable" | "compact" | "auto"</i>
+compact_below = [1600, 1000]   <i># auto: compact when narrower or shorter</i>
+
+[power.battery_mode]      <i># part 10's battery cost, no look</i>
+stats_interval = "10s"    <i># 2s on AC</i>
+animations = "reduced"</pre>
+<div class="notes" style="width:620px">
+  <div><b>Per monitor:</b> density is decided per screen, so docked the DELL stays comfortable while Built-in turns compact. Popouts, the OSD and notifications take their screen's density.</div>
+  <div><b>Not drawn:</b> outlined and flat (outlined's floating bar is 46 → 38, flat 40 → 36), 1920 × 1200 at 1.5 (1280 × 800: same as 1366 × 768 for density), light schemes.</div>
+</div></div>`);
+</script>
+</body>
+</html>

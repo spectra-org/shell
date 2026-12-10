@@ -7,7 +7,18 @@
 pub mod feature;
 pub use feature::BrightnessFeature;
 
+pub mod backlight;
 pub mod detect;
+mod dim;
+mod kbd;
+mod keys;
+mod write;
+
+pub use write::Backend;
+pub(crate) use write::{Abort, Writer, spawn_writer};
+
+pub use backlight::Io;
+pub use keys::Keys;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
@@ -22,7 +33,7 @@ use spectra_core::model::{BrightnessChange, BrightnessMap, Monitor, Roles};
 pub use spectra_core::rt::BoxFuture;
 use spectra_core::rt::JoinHandle;
 use spectra_core::rt::sync::broadcast::error::RecvError;
-use spectra_core::rt::sync::{mpsc, watch};
+use spectra_core::rt::sync::mpsc;
 
 /// Runs an argv (never a shell) and returns its stdout.
 pub type Runner = Arc<dyn Fn(Vec<String>) -> BoxFuture<'static, io::Result<String>> + Send + Sync>;
@@ -70,6 +81,10 @@ pub struct Config {
     pub step_percent: u32,
     /// Monitor specs (role, port or `desc:`) never controlled.
     pub ignore: Vec<String>,
+    /// Which screens the brightness keys change: `"focused"` (the monitor
+    /// the pointer is on), `"all"` or `"panel"` (the laptop's own; the
+    /// focused one without a panel).
+    pub keys: Keys,
 }
 
 impl Default for Config {
@@ -78,6 +93,7 @@ impl Default for Config {
             enable: true,
             step_percent: 5,
             ignore: Vec::new(),
+            keys: Keys::Focused,
         }
     }
 }
@@ -99,64 +115,6 @@ impl Config {
         }
         Ok(())
     }
-}
-
-/// How one monitor's brightness is controlled.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Backend {
-    Ddc { bus: u32, max: u32 },
-    Backlight { dev: String },
-}
-
-impl Backend {
-    fn write_argv(&self, pct: u8) -> Vec<String> {
-        match self {
-            Backend::Ddc { bus, max } => {
-                let raw = (u64::from(pct) * u64::from(*max) + 50) / 100;
-                [
-                    "ddcutil",
-                    "--bus",
-                    &bus.to_string(),
-                    "setvcp",
-                    "10",
-                    &raw.to_string(),
-                ]
-                .map(String::from)
-                .to_vec()
-            }
-            Backend::Backlight { dev } => ["brightnessctl", "-d", dev, "set", &format!("{pct}%")]
-                .map(String::from)
-                .to_vec(),
-        }
-    }
-}
-
-/// One worker per monitor: while a write runs, later values replace the
-/// pending one, so only the latest is written next. Dropping the `Writer`
-/// aborts the worker, so a removed or replaced monitor never gets its
-/// pending value (and a running command is killed via `kill_on_drop`).
-struct Writer {
-    tx: watch::Sender<u8>,
-    task: JoinHandle<()>,
-}
-
-impl Drop for Writer {
-    fn drop(&mut self) {
-        self.task.abort();
-    }
-}
-
-fn spawn_writer(name: String, backend: Backend, runner: Runner) -> Writer {
-    let (tx, mut rx) = watch::channel(0u8);
-    let task = spectra_core::rt::spawn(async move {
-        while rx.changed().await.is_ok() {
-            let v = *rx.borrow_and_update();
-            if let Err(e) = detect::call(&runner, backend.write_argv(v)).await {
-                eprintln!("brightness: {name}: writing {v}% failed: {e}");
-            }
-        }
-    });
-    Writer { tx, task }
 }
 
 /// Does `spec` (role, port or `desc:`) select the monitor `name`?
@@ -197,7 +155,7 @@ type Detected = (u64, bool, detect::Found);
 struct State {
     bus: Bus,
     cfg: Config,
-    runner: Runner,
+    io: Io,
     monitors: Vec<Monitor>,
     roles: Option<Roles>,
     allowed: Vec<String>,
@@ -214,6 +172,13 @@ struct State {
     no_target_logged: Option<u64>,
     ddcutil_logged: bool,
     brightnessctl_logged: bool,
+    /// The idle dim holds the panels down (`Some(None)`), or let go until
+    /// then: their sysfs changes are its own.
+    dimmed: Option<Option<spectra_core::rt::time::Instant>>,
+    /// Watches the panel's backlight in sysfs; sends its name on a change.
+    panel_watch: Option<Abort>,
+    light_tx: mpsc::UnboundedSender<String>,
+    kbd: kbd::Kbd,
 }
 
 impl State {
@@ -259,9 +224,9 @@ impl State {
     /// Starts a detection for the current generation; the retry waits
     /// `RETRY_DELAY` first.
     fn spawn_detect(&mut self, retry: bool) {
-        let (generation, runner, allowed, tx) = (
+        let (generation, io, allowed, tx) = (
             self.generation,
-            self.runner.clone(),
+            self.io.clone(),
             self.allowed.clone(),
             self.found_tx.clone(),
         );
@@ -269,7 +234,7 @@ impl State {
             if retry {
                 spectra_core::rt::time::sleep(RETRY_DELAY).await;
             }
-            let found = detect::detect(runner, allowed).await;
+            let found = detect::detect(io.runner, allowed, io.sysfs.as_deref()).await;
             let _ = tx.send((generation, retry, found));
         }));
     }
@@ -299,7 +264,7 @@ impl State {
             let writer = match old_writers.remove(&name) {
                 Some(w) if old_backends.get(&name) == Some(&backend) => w,
                 _ => {
-                    let w = spawn_writer(name.clone(), backend.clone(), self.runner.clone());
+                    let w = spawn_writer(name.clone(), backend.clone(), &self.io);
                     // A value set during detection still reaches the monitor.
                     if let Some(v) = optimistic {
                         w.tx.send_replace(v);
@@ -331,6 +296,7 @@ impl State {
         // Writers left in `old_writers` are dropped here, which aborts them.
         drop(old_writers);
         self.publish_if(&before);
+        self.watch_panel();
         // One delayed retry when an external monitor wasn't found or read.
         let missed = self
             .allowed
@@ -382,10 +348,16 @@ impl State {
     }
 }
 
+/// The module on commands only (no sysfs, no logind): the tests.
 pub fn run(bus: Bus, cfg: Config, runner: Runner) -> impl Future<Output = anyhow::Result<()>> {
+    run_with(bus, cfg, Io::commands(runner))
+}
+
+pub fn run_with(bus: Bus, cfg: Config, io: Io) -> impl Future<Output = anyhow::Result<()>> {
     let mut rx = bus.subscribe();
     async move {
         bus.publish(Event::slice(BrightnessMap::new()));
+        bus.publish(Event::slice(spectra_core::model::KbdBacklight::default()));
         if !cfg.enable {
             loop {
                 match rx.recv().await {
@@ -395,10 +367,12 @@ pub fn run(bus: Bus, cfg: Config, runner: Runner) -> impl Future<Output = anyhow
             }
         }
         let (found_tx, mut found_rx) = mpsc::unbounded_channel();
+        let (light_tx, mut light_rx) = mpsc::unbounded_channel();
+        let kbd = kbd::Kbd::open(&io, light_tx.clone());
         let mut s = State {
             bus,
             cfg,
-            runner,
+            io,
             monitors: Vec::new(),
             roles: None,
             allowed: Vec::new(),
@@ -412,7 +386,12 @@ pub fn run(bus: Bus, cfg: Config, runner: Runner) -> impl Future<Output = anyhow
             set_since_detect: BTreeSet::new(),
             ddcutil_logged: false,
             brightnessctl_logged: false,
+            dimmed: None,
+            panel_watch: None,
+            light_tx,
+            kbd,
         };
+        s.kbd.publish(&s.bus);
         loop {
             spectra_core::select! {
                 ev = rx.recv() => match ev {
@@ -425,11 +404,14 @@ pub fn run(bus: Bus, cfg: Config, runner: Runner) -> impl Future<Output = anyhow
                         s.update_allowed();
                     }
                     Ok(Event::BrightnessSet { monitor, change }) => s.set(monitor, change),
+                    Ok(Event::Dim(p)) => s.dim(p),
+                    Ok(Event::Client(m)) => s.client(m),
                     Ok(_) => {}
                     Err(RecvError::Lagged(n)) => eprintln!("brightness: bus lagged, skipped {n} events"),
                     Err(RecvError::Closed) => return Ok(()),
                 },
                 Some((generation, retry, found)) = found_rx.recv() => s.apply_found(generation, retry, found),
+                Some(name) = light_rx.recv() => s.light_changed(&name),
             }
         }
     }

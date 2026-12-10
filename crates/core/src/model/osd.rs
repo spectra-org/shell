@@ -55,7 +55,7 @@ impl Default for OsdInfo {
     fn default() -> Self {
         OsdInfo {
             enable: true,
-            entries: vec!["volume".into(), "brightness".into()],
+            entries: vec!["volume".into(), "brightness".into(), "keyboard".into()],
             hide_delay_ms: 2000,
             monitor: "focused".into(),
             monitors: Vec::new(),

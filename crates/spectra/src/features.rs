@@ -71,6 +71,9 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
     let mut core = CoreFeature {
         dock: DockInfo {
             separate: cfg.dock.separate,
+            retract: cfg.dock.retract,
+            stay_open: cfg.dock.stay_open,
+            open: cfg.dock.open,
         },
         compat: CompatInfo {
             caelestia_shortcuts: cfg.compat.caelestia_shortcuts,
@@ -94,6 +97,8 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         Box::new(spectra_bar::BarFeature(cfg.bar)),
         Box::new(spectra_wallpaper::WallpaperFeature(cfg.wallpaper)),
         Box::new(spectra_lock::LockFeature(cfg.lock)),
+        Box::new(spectra_power::PowerFeature(cfg.power)),
+        Box::new(spectra_radios::RadiosFeature(cfg.radios)),
         Box::new(spectra_idle::IdleFeature(cfg.idle)),
         Box::new(spectra_osd::OsdFeature(cfg.osd)),
         Box::new(spectra_theme::ThemeFeature {
@@ -111,7 +116,9 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         Box::new(spectra_music_client::MusicFeature),
         Box::new(spectra_home_client::HomeFeature),
         Box::new(spectra_vault_client::VaultFeature),
-        Box::new(spectra_hyprland::HyprlandFeature(Default::default())),
+        Box::new(spectra_hyprland::HyprlandFeature(
+            spectra_hyprland::Config { lid: cfg.lid },
+        )),
         Box::new(spectra_audio::AudioFeature),
     ]);
     let (r, m, ru, u) = &reactions;

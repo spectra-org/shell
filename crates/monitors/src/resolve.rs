@@ -157,7 +157,7 @@ mod tests {
             main: s("DP-1"),
             comms: s("DP-2"),
             media: s("DP-3"),
-            widget_menu: false,
+            ..Config::default()
         };
         assert_eq!(roles(&cfg, &[]), Roles::default());
     }

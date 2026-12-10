@@ -1567,6 +1567,8 @@ dependencies = [
  "spectra-music-core",
  "spectra-notifications",
  "spectra-osd",
+ "spectra-power",
+ "spectra-radios",
  "spectra-rules",
  "spectra-secret",
  "spectra-share-picker",
@@ -1620,10 +1622,13 @@ name = "spectra-brightness"
 version = "0.10.0"
 dependencies = [
  "anyhow",
+ "rustix",
  "schemars",
  "serde",
  "spectra-core",
+ "tempfile",
  "toml",
+ "zbus",
 ]
 
 [[package]]
@@ -1756,6 +1761,7 @@ name = "spectra-hyprland"
 version = "0.10.0"
 dependencies = [
  "anyhow",
+ "schemars",
  "serde",
  "serde_json",
  "spectra-core",
@@ -1769,6 +1775,7 @@ dependencies = [
  "anyhow",
  "schemars",
  "serde",
+ "serde_json",
  "spectra-core",
  "toml",
 ]
@@ -1883,6 +1890,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectra-power"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "toml",
+ "zbus",
+]
+
+[[package]]
 name = "spectra-qsapp"
 version = "0.3.0"
 source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
@@ -1890,6 +1910,20 @@ dependencies = [
  "anyhow",
  "rustix",
  "serde_json",
+]
+
+[[package]]
+name = "spectra-radios"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "rustix",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "toml",
+ "zbus",
 ]
 
 [[package]]

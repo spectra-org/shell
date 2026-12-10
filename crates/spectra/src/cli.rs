@@ -15,8 +15,10 @@ mod capture;
 mod config;
 mod daemon;
 mod game;
+mod monitors;
 mod notifications;
 mod privacy;
+mod radios;
 mod rules;
 mod wallpaper;
 
@@ -92,6 +94,16 @@ enum Cmd {
     Wallpaper {
         #[command(subcommand)]
         cmd: Option<wallpaper::WallpaperCmd>,
+    },
+    /// Airplane mode: rfkill blocks (on) or unblocks (off) every radio.
+    Airplane {
+        #[arg(value_enum, default_value = "toggle")]
+        state: radios::Switch,
+    },
+    /// Monitors: the remembered dock layouts (`monitors layouts`).
+    Monitors {
+        #[command(subcommand)]
+        cmd: monitors::MonitorsCmd,
     },
     /// Change monitor brightness (all controllable monitors unless --monitor).
     Brightness {
@@ -185,6 +197,8 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
             pause,
         } => capture::record(&path, region, sound, clipboard, pause).await,
         Cmd::Brightness { cmd } => brightness::run(&path, cmd).await,
+        Cmd::Monitors { cmd } => monitors::run(&path, cmd).await,
+        Cmd::Airplane { state } => radios::airplane(&path, state).await,
         Cmd::Game { cmd } => game::run(&path, cmd).await,
         Cmd::Music { args } => apps::exec(apps::music(), args),
         Cmd::Home { args } => apps::exec(apps::home(), args),

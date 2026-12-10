@@ -24,9 +24,14 @@ SceneCalendarWin SceneCalendarWin.qml
 SceneCalendarTimes SceneCalendarTimes.qml
 SceneHomeBarLook SceneHomeBarLook.qml
 SceneLock SceneLock.qml
+SceneLockLaptop SceneLockLaptop.qml
+SceneBigClockLock SceneBigClockLock.qml
 SceneGame SceneGame.qml
 FakeGamePanel FakeGamePanel.qml
 FakeGameStrip FakeGameStrip.qml
 SceneGamePanel SceneGamePanel.qml
 singleton FakeServices FakeServices.qml
 singleton FakeModes FakeModes.qml
+singleton FakeRadios FakeRadios.qml
+RadioFrame RadioFrame.qml
+DensityScene DensityScene.qml

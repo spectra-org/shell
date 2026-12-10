@@ -5,6 +5,7 @@ sources: {
         (sources.kit + "/nix/modules/nixos/common.nix")
         ./recording.nix
         ./brightness.nix
+        ./laptop.nix
         ./steam.nix
         (sources.vault + "/nix/nixos")
         (sources.theming + "/nix/nixos")

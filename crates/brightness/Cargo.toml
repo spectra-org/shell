@@ -9,6 +9,15 @@ anyhow = "1.0.104"
 spectra-core = { path = "../core" }
 serde = { version = "1.0.229", features = ["derive"] }
 schemars = "1.2.3"
+rustix = { version = "1", features = ["fs"] }
+# logind's SetBrightness; the same features as crates/power (one zbus build).
+zbus = { version = "6.1.0", default-features = false, features = [
+  "default-rt",
+  "service",
+  "p2p",
+  "proxy",
+] }
 
 [dev-dependencies]
 toml = "1.1.8"
+tempfile = "3.27.0"

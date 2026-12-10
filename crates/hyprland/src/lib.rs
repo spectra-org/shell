@@ -4,6 +4,7 @@ pub use feature::HyprlandFeature;
 mod cast;
 pub mod focus;
 pub mod ipc;
+pub mod lid;
 pub mod parse;
 
 use std::path::PathBuf;
@@ -23,7 +24,9 @@ const COALESCE: Duration = Duration::from_millis(50);
 const MAX_BURST: Duration = Duration::from_millis(250);
 
 #[derive(Clone, Debug, Default)]
-pub struct Config {}
+pub struct Config {
+    pub lid: lid::LidConfig,
+}
 
 /// Asks Hyprland for the monitors right now (focus, refresh rate, scale),
 /// for the recorder and monitor capture.
@@ -48,21 +51,21 @@ async fn fetch(dir: &std::path::Path) -> anyhow::Result<Snapshot> {
 ///
 /// It also listens for `Dpms` and `FocusApp` events and dispatches them
 /// (see `dispatch_loop`).
-pub fn run(bus: Bus, _cfg: Config) -> impl std::future::Future<Output = anyhow::Result<()>> {
+pub fn run(bus: Bus, cfg: Config) -> impl std::future::Future<Output = anyhow::Result<()>> {
     let dir = ipc::socket_dir();
     let rx = bus.subscribe();
-    async move { run_at(dir?, bus, rx).await }
+    async move { run_at(dir?, bus, rx, cfg).await }
 }
 
 /// Window share lines and config reloads for `cast_loop`; titles stay in this crate.
 type Casts = UnboundedSender<cast::Msg>;
 
-async fn run_at(dir: PathBuf, bus: Bus, rx: Receiver<Event>) -> anyhow::Result<()> {
+async fn run_at(dir: PathBuf, bus: Bus, rx: Receiver<Event>, cfg: Config) -> anyhow::Result<()> {
     let (casts, cast_rx) = unbounded_channel();
     spectra_core::select! {
         r = windows_loop(&dir, &bus, &casts) => r,
         () = cast_loop(&dir, cast_rx, &bus) => unreachable!(),
-        () = dispatch_loop(&dir, rx) => unreachable!(),
+        () = dispatch_loop(&dir, rx, &bus, &cfg.lid) => unreachable!(),
     }
 }
 
@@ -90,11 +93,69 @@ async fn focus_app(dir: &std::path::Path, req: &spectra_core::model::FocusReques
     }
 }
 
-/// Sends `Event::Dpms` and `Event::FocusApp` to Hyprland. A non-`ok` reply
+/// The lid closed: its plan from the monitors and workspaces right now.
+async fn lid_plan(
+    dir: &std::path::Path,
+    cfg: &lid::LidConfig,
+    lid: &mut lid::Lid,
+) -> anyhow::Result<Vec<lid::Step>> {
+    let monitors = ipc::request_at(dir, "j/monitors").await?;
+    let workspaces = ipc::request_at(dir, "j/workspaces").await?;
+    lid::closed(cfg, lid, &monitors, &workspaces)
+}
+
+/// Carries out a plan (the lid's, a layout's moves) in order; a failed
+/// request is logged.
+async fn run_steps(dir: &std::path::Path, bus: &Bus, steps: Vec<lid::Step>) {
+    for s in steps {
+        match s {
+            lid::Step::Lock => bus.publish(Event::LockRequest),
+            lid::Step::Request(cmd) => match ipc::request_at(dir, &cmd).await {
+                Ok(r) if r.trim() == "ok" => {}
+                Ok(r) => eprintln!("spectra-hyprland: {cmd}: {}", r.trim()),
+                Err(e) => eprintln!("spectra-hyprland: {cmd}: {e:#}"),
+            },
+        }
+    }
+}
+
+/// Sends `Event::Dpms`, `Event::FocusApp`, `Event::MoveWorkspaces` and the
+/// lid's plans to Hyprland. A non-`ok` reply
 /// or a request error is logged and never ends the module. Never returns.
-async fn dispatch_loop(dir: &std::path::Path, mut rx: Receiver<Event>) {
+async fn dispatch_loop(
+    dir: &std::path::Path,
+    mut rx: Receiver<Event>,
+    bus: &Bus,
+    lid_cfg: &lid::LidConfig,
+) {
+    let mut lid = lid::Lid::default();
     loop {
         match rx.recv().await {
+            Ok(Event::LidChanged(closed)) => {
+                let steps = if closed {
+                    match lid_plan(dir, lid_cfg, &mut lid).await {
+                        Ok(s) => s,
+                        Err(e) => {
+                            eprintln!("spectra-hyprland: lid: {e:#}");
+                            Vec::new()
+                        }
+                    }
+                } else {
+                    lid::opened(&mut lid)
+                };
+                run_steps(dir, bus, steps).await;
+            }
+            Ok(Event::WindowsChanged(snap)) => {
+                let names: Vec<String> = snap.monitors.iter().map(|m| m.name.clone()).collect();
+                run_steps(dir, bus, lid::monitors(lid_cfg, &mut lid, &names)).await;
+            }
+            Ok(Event::MoveWorkspaces(moves)) => {
+                let steps = moves
+                    .iter()
+                    .map(|m| lid::Step::Request(lid::move_workspace(m.workspace, &m.monitor)))
+                    .collect();
+                run_steps(dir, bus, steps).await;
+            }
             Ok(Event::FocusApp(req)) => focus_app(dir, &req).await,
             Ok(Event::Dpms(on)) => {
                 let action = if on { "on" } else { "off" };
@@ -303,6 +364,8 @@ mod tests {
         events: UnixListener,
         /// Every command the request socket received, in order.
         cmds: Arc<Mutex<Vec<String>>>,
+        /// Replaces `j/monitors` when set (a laptop's screens).
+        monitors: Arc<Mutex<Option<Vec<u8>>>>,
     }
 
     fn fake() -> Fake {
@@ -313,6 +376,8 @@ mod tests {
         let clients = Arc::new(Mutex::new(CLI.as_bytes().to_vec()));
         let garbage_on = Arc::new(AtomicUsize::new(0));
         let cmds = Arc::new(Mutex::new(Vec::new()));
+        let monitors = Arc::new(Mutex::new(None::<Vec<u8>>));
+        let mons = monitors.clone();
         let (n, c, g, log) = (
             monitors_reqs.clone(),
             clients.clone(),
@@ -323,6 +388,7 @@ mod tests {
             loop {
                 let (mut s, _) = req.accept().await.unwrap();
                 let (n, c, g, log) = (n.clone(), c.clone(), g.clone(), log.clone());
+                let mons = mons.clone();
                 spectra_core::rt::spawn(async move {
                     let mut buf = [0u8; 256];
                     let len = s.read(&mut buf).await.unwrap();
@@ -332,6 +398,12 @@ mod tests {
                     let reply: Vec<u8> = match &buf[..len] {
                         b"dispatch hl.dsp.dpms({ action = \"off\" })" => b"ok".to_vec(),
                         b"dispatch hl.dsp.dpms({ action = \"on\" })" => b"err".to_vec(),
+                        b"j/workspaces" => {
+                            br#"[{"id":3,"monitor":"eDP-1"},{"id":1,"monitor":"DP-1"}]"#.to_vec()
+                        }
+                        b"j/monitors" if mons.lock().unwrap().is_some() => {
+                            mons.lock().unwrap().clone().unwrap()
+                        }
                         b"j/activeworkspace" => br#"{"id":1,"name":"1"}"#.to_vec(),
                         b"j/monitors" => {
                             let i = n.fetch_add(1, Ordering::SeqCst) + 1;
@@ -354,6 +426,7 @@ mod tests {
             garbage_on,
             events,
             cmds,
+            monitors,
         }
     }
 
@@ -370,6 +443,7 @@ mod tests {
             f.dir.path().to_path_buf(),
             bus.clone(),
             bus.subscribe(),
+            Config::default(),
         ));
         let (ev, _) = f.events.accept().await.unwrap();
         // Writer side of the event socket.
@@ -583,6 +657,7 @@ mod tests {
             f.dir.path().to_path_buf(),
             bus.clone(),
             bus.subscribe(),
+            Config::default(),
         ));
         let (_ev, _) = f.events.accept().await.unwrap();
         settle().await;
@@ -602,6 +677,92 @@ mod tests {
         assert!(!h.is_finished());
     }
 
+    /// The lid on a docked laptop: the panel's workspace moves, the panel goes
+    /// off, and comes back when the lid opens; closed alone it locks.
+    #[spectra_core::rt::test]
+    async fn lid_turns_the_panel_off_and_on() {
+        let f = fake();
+        let bus = Bus::new();
+        let mut rx = bus.subscribe();
+        let h = spectra_core::rt::spawn(run_at(
+            f.dir.path().to_path_buf(),
+            bus.clone(),
+            bus.subscribe(),
+            Config::default(),
+        ));
+        let (_ev, _) = f.events.accept().await.unwrap();
+        settle().await;
+        *f.monitors.lock().unwrap() =
+            Some(br#"[{"name":"eDP-1","focused":true},{"name":"DP-1","focused":false}]"#.to_vec());
+        f.cmds.lock().unwrap().clear();
+        bus.publish(Event::LidChanged(true));
+        settle().await;
+        bus.publish(Event::LidChanged(false));
+        settle().await;
+        let sent: Vec<String> = f
+            .cmds
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|c| !c.starts_with("j/"))
+            .cloned()
+            .collect();
+        assert_eq!(
+            sent,
+            [
+                r#"dispatch hl.dsp.workspace.move({ workspace = "3", monitor = "DP-1" })"#,
+                r#"eval hl.monitor({ output = "eDP-1", disabled = true })"#,
+                r#"eval hl.monitor({ output = "eDP-1", disabled = false })"#,
+            ]
+        );
+        *f.monitors.lock().unwrap() = Some(br#"[{"name":"eDP-1","focused":true}]"#.to_vec());
+        while next(&mut rx).await.is_some() {}
+        bus.publish(Event::LidChanged(true));
+        let mut locked = false;
+        while let Some(e) = next(&mut rx).await {
+            locked |= matches!(e, Event::LockRequest);
+        }
+        assert!(locked);
+        assert!(!h.is_finished());
+    }
+
+    /// A restored dock layout: each workspace moved with a Lua dispatch.
+    #[spectra_core::rt::test]
+    async fn move_workspaces_dispatched() {
+        use spectra_core::model::WorkspaceMove;
+        let f = fake();
+        let bus = Bus::new();
+        let h = spectra_core::rt::spawn(run_at(
+            f.dir.path().to_path_buf(),
+            bus.clone(),
+            bus.subscribe(),
+            Config::default(),
+        ));
+        let (_ev, _) = f.events.accept().await.unwrap();
+        settle().await;
+        f.cmds.lock().unwrap().clear();
+        bus.publish(Event::MoveWorkspaces(vec![
+            WorkspaceMove {
+                workspace: 1,
+                monitor: "DP-3".into(),
+            },
+            WorkspaceMove {
+                workspace: 2,
+                monitor: "DP-3".into(),
+            },
+        ]));
+        settle().await;
+        let sent: Vec<String> = f.cmds.lock().unwrap().clone();
+        assert_eq!(
+            sent,
+            [
+                r#"dispatch hl.dsp.workspace.move({ workspace = "1", monitor = "DP-3" })"#,
+                r#"dispatch hl.dsp.workspace.move({ workspace = "2", monitor = "DP-3" })"#,
+            ]
+        );
+        assert!(!h.is_finished());
+    }
+
     /// A notification click: the sender's window by pid, moved to the
     /// active workspace with "bring", then focused; no match, no dispatch.
     #[spectra_core::rt::test]
@@ -613,6 +774,7 @@ mod tests {
             f.dir.path().to_path_buf(),
             bus.clone(),
             bus.subscribe(),
+            Config::default(),
         ));
         let (_ev, _) = f.events.accept().await.unwrap();
         settle().await;

@@ -1,6 +1,7 @@
 pub mod feature;
 pub use feature::MonitorsFeature;
 
+pub mod layouts;
 pub mod resolve;
 
 use std::collections::BTreeMap;
@@ -33,6 +34,12 @@ pub struct Config {
     /// did without it and remembered picks are set aside (kept, not used),
     /// so each widget's `monitor` key applies.
     pub widget_menu: bool,
+    /// Dock and undock layouts: remember which workspaces were on which
+    /// monitor per set of connected monitors, and put them back when a
+    /// known set is plugged in again (a 3 s pill says so). Default: on
+    /// once a laptop panel (`eDP`, `LVDS`, `DSI`) was seen, so a desktop
+    /// is untouched. `spectra monitors layouts` lists and forgets them.
+    pub layouts: Option<bool>,
 }
 
 /// What was picked at runtime (120), in `monitors.json`: widget -> the
@@ -106,7 +113,8 @@ impl State {
 
 /// Publishes `RolesChanged` when the resolved roles differ from the last
 /// published ones. Nothing is published before the first snapshot. `state`:
-/// where the widgets' picked monitors are kept.
+/// where the widgets' picked monitors are kept (`monitors.json`; the dock
+/// layouts beside it in `layouts.json`).
 pub fn run(
     bus: Bus,
     cfg: Config,
@@ -114,6 +122,7 @@ pub fn run(
 ) -> impl std::future::Future<Output = anyhow::Result<()>> {
     let mut rx = bus.subscribe();
     async move {
+        let mut layouts = layouts::Keep::load(cfg.layouts, state.with_file_name("layouts.json"));
         let mut st = State {
             choices: spectra_core::choices::load(&state, "monitors"),
             cfg,
@@ -123,7 +132,18 @@ pub fn run(
         };
         loop {
             match rx.recv().await {
-                Ok(Event::WindowsChanged(snap)) => st.monitors = Some(snap.monitors),
+                Ok(Event::WindowsChanged(snap)) => {
+                    layouts.snapshot(&snap, &bus);
+                    st.monitors = Some(snap.monitors);
+                }
+                Ok(Event::Client(ClientMsg::LayoutForget { layout })) => {
+                    layouts.forget(&layout, &bus);
+                    continue;
+                }
+                Ok(Event::Flush) => {
+                    layouts.flush();
+                    continue;
+                }
                 Ok(Event::Client(ClientMsg::WidgetMonitor { widget, monitor })) => {
                     st.pick(&widget, monitor.as_deref())
                 }

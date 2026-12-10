@@ -108,6 +108,9 @@ pub struct WidgetConfig {
     pub look: Look,
     /// How the hours and days show.
     pub hours: Hours,
+    /// While only one monitor is connected (a laptop alone): `show` (default)
+    /// or `hide` (a crowded small screen); back with a second monitor.
+    pub single_monitor: spectra_core::model::SingleMonitor,
 }
 
 impl Default for WidgetConfig {
@@ -123,6 +126,7 @@ impl Default for WidgetConfig {
             dock: DockLook::Panel,
             look: Look::default(),
             hours: Hours::default(),
+            single_monitor: Default::default(),
         }
     }
 }

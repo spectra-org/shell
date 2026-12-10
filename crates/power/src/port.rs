@@ -1,0 +1,47 @@
+//! The port the power loop reads and writes through: UPower and
+//! power-profiles-daemon in `crate::dbus`, a fake in the tests.
+
+use spectra_core::model::Charge;
+use spectra_core::rt::BoxFuture;
+use spectra_core::rt::sync::mpsc::UnboundedSender;
+
+/// UPower's view: the display device (the laptop battery) and the AC line.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Battery {
+    /// The display device is a present battery.
+    pub present: bool,
+    pub percent: f64,
+    pub charge: Charge,
+    pub on_battery: bool,
+    /// Seconds; 0 unknown.
+    pub time_to_empty_s: i64,
+    pub time_to_full_s: i64,
+    /// Watts; 0 unknown.
+    pub rate_w: f64,
+}
+
+/// power-profiles-daemon's view.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Profiles {
+    pub active: String,
+    pub list: Vec<String>,
+    /// Why performance is degraded ("lap-detected", "high-operating-temperature").
+    pub degraded: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Update {
+    /// UPower answered (`Some`) or is gone (`None`).
+    Battery(Option<Battery>),
+    /// power-profiles-daemon answered or is gone.
+    Profiles(Option<Profiles>),
+    /// logind's LidClosed (`None`: no logind).
+    Lid(Option<bool>),
+}
+
+pub trait Backend: Send + Sync + 'static {
+    /// Watches until dropped, sending every change (the first reading too).
+    fn watch(&self, tx: UnboundedSender<Update>) -> BoxFuture<'static, ()>;
+    /// Switches the power profile.
+    fn set_profile(&self, profile: String) -> BoxFuture<'static, anyhow::Result<()>>;
+}

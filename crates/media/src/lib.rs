@@ -158,6 +158,9 @@ pub struct WidgetConfig {
     pub shuffle: bool,
     /// The seek bar for a book with chapters.
     pub spoken_bar: SpokenBar,
+    /// While only one monitor is connected (a laptop alone): `show` (default)
+    /// or `hide` (a crowded small screen); back with a second monitor.
+    pub single_monitor: spectra_core::model::SingleMonitor,
 }
 
 impl Default for WidgetConfig {
@@ -177,6 +180,7 @@ impl Default for WidgetConfig {
             lyrics: true,
             shuffle: false,
             spoken_bar: SpokenBar::Chapter,
+            single_monitor: Default::default(),
         }
     }
 }

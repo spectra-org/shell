@@ -16,7 +16,7 @@ fn err(t: &str) -> String {
 fn config_defaults() {
     let c = cfg("");
     assert!(c.enable);
-    assert_eq!(c.entries, vec!["volume", "brightness"]);
+    assert_eq!(c.entries, vec!["volume", "brightness", "keyboard"]);
     assert_eq!(c.hide_delay_ms, 2000);
     assert_eq!(c.monitor, "focused");
     assert!(c.modes.is_empty());

@@ -132,7 +132,11 @@ pub struct Found {
 
 /// Detects both backends for the `allowed` monitors (Hyprland order) and
 /// reads each value. Monitors outside `allowed` are never read.
-pub async fn detect(runner: Runner, allowed: Vec<String>) -> Found {
+pub async fn detect(
+    runner: Runner,
+    allowed: Vec<String>,
+    sysfs: Option<&std::path::Path>,
+) -> Found {
     let mut found = Found::default();
     let detect_argv = argv(&["ddcutil", "detect", "--brief"]);
     match call_within(&runner, detect_argv, DETECT_TIMEOUT).await {
@@ -176,6 +180,21 @@ pub async fn detect(runner: Runner, allowed: Vec<String>) -> Found {
     let Some(panel) = panel else {
         return found;
     };
+    // sysfs first: no command, and the raw maximum logind needs.
+    if let Some(l) = sysfs.and_then(crate::backlight::sysfs::panel) {
+        match percent(l.cur, l.max) {
+            Some(pct) => found.monitors.push((
+                panel.clone(),
+                Backend::Backlight {
+                    dev: l.dev,
+                    max: l.max,
+                },
+                pct,
+            )),
+            None => eprintln!("brightness: {}: max brightness is 0", l.dev),
+        }
+        return found;
+    }
     match call(&runner, argv(&["brightnessctl", "-m", "--class=backlight"])).await {
         Ok(out) => {
             if let Some((dev, cur, max)) = parse_brightnessctl(&out).into_iter().next() {
@@ -183,7 +202,7 @@ pub async fn detect(runner: Runner, allowed: Vec<String>) -> Found {
                     Some(pct) => {
                         found
                             .monitors
-                            .push((panel.clone(), Backend::Backlight { dev }, pct))
+                            .push((panel.clone(), Backend::Backlight { dev, max }, pct))
                     }
                     None => eprintln!("brightness: {dev}: max brightness is 0"),
                 }

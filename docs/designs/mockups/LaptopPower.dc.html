@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laptop power: BB1 to BB4 battery, PP1 to PP3 profiles, BW1 to BW3 warnings, ID1 and ID2 idle dim</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 166, parts 1, 3, 4.
+     A laptop panel 1920 x 1200 at scale 1.25 = 1536 x 960 logical, drawn at real (logical) scale;
+     the close-ups of bar entries also at 200 %. The 48 px filled bar on the left.
+     The inline script draws every screen from one function, so all share one wallpaper, bar and time.
+     Sizes from Look.qml only: barWidth 48, barPadding 8, barGap 12, barIconSize 20, control.sm 32,
+     barAudioRingSize 32 / stroke.ring 2, barPopoutMaxWidth 320, padding 16, radiusNormal 17,
+     radiusLarge 25, notifWidth 360, launcherWidth 600 / launcherRowHeight 56 / launcherIconSize 36,
+     launcherCountdownBar 3, type label 12 / bodySmall 12 / body 13 / bodyStrong 13 / title 15 /
+     headline 17 / headlineLarge 24 / clock 96 Light, space xs 4 / sm 8 / md 12 / lg 16 / xl 24. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust/onPrimary #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, yellow #eed49f, error #ed8796,
+   errorContainer #604456, onErrorContainer #f4dbd6, green #a6da95, peach #f5a97f, mauve #c6a0f6, scrim #000. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--onerrc:#f4dbd6;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--scrim:0,0,0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes div b{color:var(--tx);font-weight:500}
+.notes .plus{color:var(--grn)} .notes .flaw{color:var(--red)} .notes .cfg{color:var(--tx)}
+.row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.cap{font-size:14px;line-height:1.5;color:var(--tx2);margin-top:8px}
+.cap b{color:var(--tx);font-weight:500}
+
+/* the laptop screen at real (logical) scale */
+.screen{position:relative;width:1536px;height:960px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.screen svg.wp{position:absolute;inset:0}
+.label{position:absolute;right:16px;bottom:12px;font:400 13px Rubik;color:var(--tx3)}
+.callout{position:absolute;font:500 15px Rubik;color:var(--yel);background:rgba(24,25,38,.88);border:1px solid var(--yel);border-radius:12px;padding:10px 14px;max-width:420px;line-height:1.45}
+.half{width:768px;height:480px;overflow:hidden;border-radius:4px;position:relative;flex:none}
+.half .screen{transform:scale(.5);transform-origin:0 0}
+
+/* the bar: filled, 48 wide, padding 8, gap 12 */
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:12px;z-index:2}
+.bar .wss{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
+.bar .ws{width:6px;height:6px;border-radius:99px;background:var(--hi2)}
+.bar .ws.occ{width:10px;height:10px;background:var(--tx3)}
+.bar .ws.on{width:10px;height:28px;background:var(--pri)}
+.bar .sp{flex:1}
+.bar .ic{font-size:20px;color:var(--tx2)}
+.bar .bclk{font:500 15px/1.15 Rubik;text-align:center;color:var(--tx);font-variant-numeric:tabular-nums}
+.ent{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:32px;border-radius:1000px;position:relative}
+.ent .num{font:500 12px/1 Rubik;font-variant-numeric:tabular-nums}
+.ent.hov{background:rgba(202,211,245,.08)}
+.ring{position:relative;width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center}
+.ring>i{position:absolute;inset:0;border-radius:1000px;-webkit-mask:radial-gradient(circle,transparent 14px,#000 14.5px);mask:radial-gradient(circle,transparent 14px,#000 14.5px)}
+
+/* the popout: the bar's surface, joined to the bar and the screen's bottom with fillets of 17 */
+.pop{position:absolute;left:48px;bottom:0;width:320px;background:var(--cont);border-radius:0 17px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.pop .fil{position:absolute;width:17px;height:17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--cont) 17.5px)}
+.pop .fil.tl{left:0;top:-17px}
+.pop .fil.br{right:-17px;bottom:0}
+.pop.free{position:relative;left:auto;bottom:auto}
+.hd{display:flex;align-items:center;gap:12px}
+.hd .big{font:500 24px/1 Rubik;font-variant-numeric:tabular-nums}
+.hd .st{font:400 12px/1.4 Rubik;color:var(--tx2)}
+.lvl{height:8px;border-radius:1000px;background:var(--hi);position:relative;overflow:hidden}
+.lvl>i{position:absolute;left:0;top:0;bottom:0;border-radius:1000px}
+.kv{display:flex;align-items:center;gap:12px;font:400 13px Rubik;color:var(--tx)}
+.kv .ms{font-size:20px;color:var(--tx2)}
+.kv .k{flex:1;color:var(--tx2)}
+.kv .v{font-weight:500;font-variant-numeric:tabular-nums}
+.div{height:1px;background:var(--hi2)}
+.sec{font:500 12px Rubik;color:var(--tx2)}
+.hint{font:400 11px/1.4 Rubik;color:var(--tx3)}
+
+/* PP1 segmented control: control.sm, the active segment primary */
+.seg{display:flex;height:32px;border-radius:1000px;background:var(--hi);padding:2px;gap:2px}
+.seg>span{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:1000px;font:500 12px Rubik;color:var(--tx2)}
+.seg>span .ms{font-size:16px}
+.seg>span.on{flex:2.1;background:var(--pri);color:var(--crust)}
+/* PP3 chip */
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;border-radius:1000px;background:var(--hi);padding:0 14px 0 10px;font:500 12px Rubik;color:var(--tx)}
+.chip .ms{font-size:16px;color:var(--pri)}
+
+/* notifications, the critical card */
+.ncard{width:360px;border-radius:17px;background:var(--cont);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.ncard .meta{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx2)}
+.ncard .meta .ms{font-size:16px;color:var(--pri)}
+.ncard .bd{display:flex;gap:12px;align-items:flex-start}
+.ncard .av{width:40px;height:40px;border-radius:1000px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.ncard .av .ms{font-size:24px;color:var(--tx)}
+.ncard .t{font:500 15px/1.35 Rubik;color:var(--tx)}
+.ncard .b{font:400 13px/1.4 Rubik;color:var(--tx2)}
+.ncard .acts{display:flex;gap:8px}
+.btn{height:32px;border-radius:1000px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;font:500 12px Rubik;background:var(--pri);color:var(--crust)}
+.btn.tonal{background:var(--hi);color:var(--tx)}
+.btn .ms{font-size:16px}
+.ncard.crit{background:var(--errc)}
+.ncard.crit .meta,.ncard.crit .t,.ncard.crit .b{color:var(--onerrc)}
+.ncard.crit .meta .ms{color:var(--onerrc)}
+.ncard.crit .av{background:var(--red)}
+.ncard.crit .av .ms{color:var(--crust)}
+.ncard.crit .btn{background:var(--onerrc);color:var(--errc)}
+.ncard.crit .btn.tonal{background:transparent;color:var(--onerrc);box-shadow:inset 0 0 0 1px var(--onerrc)}
+.cd{height:3px;border-radius:2px;background:rgba(244,219,214,.25);position:relative}
+.cd>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--onerrc)}
+.ncard.chg{background:var(--pric)}
+.ncard.chg .t{color:var(--tx)}
+
+/* windows */
+.win{position:absolute;background:var(--surf);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--hi)}
+.win .tb{height:36px;background:var(--cont);display:flex;align-items:center;padding:0 14px;gap:8px;font:500 12px Rubik;color:var(--tx2)}
+.win .ln{height:10px;border-radius:5px;background:var(--hi);margin:14px 20px 0}
+
+/* close-ups of the bar entry */
+.strip{display:flex;gap:28px;align-items:flex-start}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px}
+.zoom{width:96px;height:224px;overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px var(--hi2)}
+.zoom>div{transform:scale(2);transform-origin:0 0;width:48px;height:112px;background:var(--cont);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.tile .tl{font:400 12px/1.4 Rubik;color:var(--tx2);text-align:center;width:110px}
+
+/* launcher */
+.launch{width:600px;border-radius:25px;background:var(--cont);padding:12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.launch .fld{height:48px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;font:400 15px Rubik;color:var(--tx);margin-bottom:8px}
+.launch .fld .ms{font-size:20px;color:var(--tx2)}
+.lrow{height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 10px}
+.lrow.sel{background:rgba(202,211,245,.08)}
+.lrow .li{width:36px;height:36px;border-radius:12px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.lrow .li .ms{font-size:20px;color:var(--tx)}
+.lrow .lt{flex:1;display:flex;flex-direction:column;gap:2px}
+.lrow .lt b{font:500 13px Rubik;color:var(--tx)}
+.lrow .lt span{font:400 12px Rubik;color:var(--tx2)}
+.ch3{display:flex;gap:4px}
+.ch3>span{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;background:var(--hi);color:var(--tx2)}
+.ch3>span .ms{font-size:16px}
+.ch3>span.on{background:var(--pri);color:var(--crust)}
+.ch3>span.foc{box-shadow:0 0 0 2px var(--cont),0 0 0 5px var(--tx)}
+
+/* idle timeline, tables */
+.tline{display:flex;width:1300px;height:40px;border-radius:12px;overflow:hidden;font:500 13px Rubik}
+.tline>div{display:flex;align-items:center;padding:0 12px;color:var(--crust)}
+table.keys{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2200px}
+table.keys th,table.keys td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.keys th{color:var(--yel);font-weight:500}
+table.keys td:first-child{white-space:nowrap}
+table.keys td{color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Laptop power (166, parts 1, 3, 4): battery, power profiles, low-battery warnings, idle dim on battery</h1>
+    <p><b>You (2026-12-08):</b> "i need it all. for each that could need design make our usual mockups". Every screen below is a laptop panel, <b>1920 × 1200 at scale 1.25 = 1536 × 960 logical</b>, at real scale; 13:40, the 48 px filled bar on the left with your entries (workspaces, spacer, privacy, modes, tray, clock, audio) and the new <code>battery</code> entry <b>last, under audio</b>: the status icons stay together at the bottom and the popout joins the screen's bottom edge (as the audio popout does today). Privacy and modes draw nothing here (nothing shared, no mode on).</p>
+    <p><b>Colours:</b> theme roles only. Normal: the bar's icon colour (onSurfaceVariant) and onSurface for numbers; <b>low</b> (≤ <code>low</code>, 15 %): peach; <b>critical</b> (≤ <code>critical</code>, 5 %): error, on an errorContainer slot in the bar; <b>charging</b>: primary (the bar's status colour, as audio); <b>full on AC</b>: the icon colour with a plug. Fake data only.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick four things</b>
+    <span><b>Bar entry:</b> BB1 icon with fill level · BB2 icon + percent under it · BB3 a ring like audio's, percent inside · BB4 percent only, the icon on hover or charging. (The popout, BP, is the same with all four.)</span>
+    <span><b>Power profile:</b> PP1 segmented control in the popout · PP2 a launcher row with the three as choices · PP3 a chip that cycles on click.</span>
+    <span><b>Warnings:</b> BW1 a normal notification at 15 % · BW2 a critical card with the countdown at 5 % · BW3 a full-screen dim overlay for the last 60 s.</span>
+    <span><b>Idle dim:</b> ID1 dim + "Screens off in 30 s" hint · ID2 dim only.</span>
+    <span><b>Recommendation:</b> <b>BB2</b> (a number you can read at a glance, the icon still says charging/low), <b>PP1 + PP2</b> (the popout for the mouse, the launcher for the keyboard; same three), <b>BW1 + BW2</b> (BW3 as an option, off), <b>ID2</b> (the dim alone is the signal; no extra surface to keep in sync).</span>
+  </div>
+
+  <div class="q" id="bb"><h2>Battery bar entry <span>BB1 to BB4 · the whole screen once (BB2 + its popout), then each look in five states at 200 %</span></h2></div>
+  <div class="q" id="bp"><h2>The popout <span>BP · hover opens it, click pins it (the tray's rule, 050) · real scale</span></h2></div>
+  <div class="q" id="pp"><h2>Power profile switcher <span>PP1 to PP3 · performance, balanced, power-saver (power-profiles-daemon)</span></h2></div>
+  <div class="q" id="bw"><h2>Low and critical warnings <span>BW1 to BW3 · the whole screen once (BW2), then the others and what plugging in does, at 50 %</span></h2></div>
+  <div class="q" id="id"><h2>Idle on battery: the dim stage <span>ID1, ID2 · keep it simple</span></h2></div>
+  <div class="q" id="cfg"><h2>Config keys <span>from the decision; looks as picked above</span></h2></div>
+</div>
+
+<script>
+const S = {w:1536, h:960};
+
+function wallpaper(){
+  return `<svg class="wp" width="1536" height="960" viewBox="0 0 2560 1440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a28"/><stop offset=".55" stop-color="#2a2540"/><stop offset="1" stop-color="#17161f"/></linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8a2a8" stop-opacity=".9"/><stop offset=".25" stop-color="#8a7898" stop-opacity=".55"/><stop offset="1" stop-color="#4a3d6a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#sky)"/>
+  <circle cx="1980" cy="560" r="300" fill="url(#moon)"/>
+  <path d="M0 860 C420 700 760 940 1200 820 S2000 640 2560 860 V1440 H0Z" fill="#3a2f58" fill-opacity=".55"/>
+  <path d="M0 1010 C500 880 900 1120 1380 990 S2200 900 2560 1050 V1440 H0Z" fill="#2c2546" fill-opacity=".8"/>
+  <path d="M0 1180 C600 1080 1100 1260 1600 1170 S2300 1120 2560 1200 V1440 H0Z" fill="#1d1a2b" fill-opacity=".9"/>
+  </svg>`;
+}
+
+// Battery states: level 0..100, charging, onAC.
+const ST = {
+  d80:{lvl:80, chg:false, ac:false, name:"80 % discharging"},
+  low:{lvl:15, chg:false, ac:false, name:"15 % low"},
+  crit:{lvl:5, chg:false, ac:false, name:"5 % critical"},
+  chg:{lvl:64, chg:true, ac:true, name:"64 % charging"},
+  full:{lvl:100, chg:false, ac:true, name:"100 % full on AC"},
+};
+function tone(s){
+  if(s.chg) return "var(--pri)";
+  if(s.ac) return "var(--tx2)";
+  if(s.lvl<=5) return "var(--red)";
+  if(s.lvl<=15) return "var(--pch)";
+  return "var(--tx2)";
+}
+function numTone(s){ return (!s.ac && s.lvl<=15) ? tone(s) : "var(--tx)"; }
+// The Material battery glyph for a level (7 steps, as the real Icon would use).
+function glyph(s){
+  if(s.ac && !s.chg) return "power";
+  if(s.chg) return s.lvl>=95 ? "battery_charging_full" : s.lvl>=80 ? "battery_charging_80" : s.lvl>=60 ? "battery_charging_60" : s.lvl>=50 ? "battery_charging_50" : s.lvl>=30 ? "battery_charging_30" : "battery_charging_20";
+  if(s.lvl<=5) return "battery_alert";
+  const b = Math.min(6, Math.floor(s.lvl/100*7));
+  return s.lvl>=95 ? "battery_full" : `battery_${b}_bar`;
+}
+// One bar entry per look. `hover` for BB4.
+function entry(look, s, hover=false){
+  const t = tone(s), crit = !s.ac && s.lvl<=5;
+  const slotBg = crit ? "background:var(--errc);" : "";
+  const ic = (g, c=t) => `<span class="ms" style="font-size:20px;color:${c}">${g}</span>`;
+  if(look==="BB1"){
+    return `<div class="ent${hover?' hov':''}" style="height:32px;${slotBg}">${ic(glyph(s))}</div>`;
+  }
+  if(look==="BB2"){
+    return `<div class="ent${hover?' hov':''}" style="padding:6px 0;${slotBg}">${ic(glyph(s))}<span class="num" style="color:${crit?'var(--onerrc)':numTone(s)}">${s.lvl}</span></div>`;
+  }
+  if(look==="BB3"){
+    const c = s.chg ? "var(--pri)" : (s.ac ? "var(--tx2)" : t);
+    const inner = s.chg ? `<span class="ms" style="font-size:16px;color:var(--pri)">bolt</span>`
+      : s.ac ? `<span class="ms" style="font-size:16px;color:var(--tx2)">power</span>`
+      : `<span class="num" style="font:500 ${s.lvl>=100?11:12}px/1 Rubik;font-variant-numeric:tabular-nums;color:${crit?'var(--onerrc)':numTone(s)}">${s.lvl}</span>`;
+    return `<div class="ring" style="${crit?'background:var(--errc)':''}"><i style="background:conic-gradient(${c} ${s.lvl*3.6}deg, var(--hi2) 0)"></i>${inner}</div>`;
+  }
+  if(look==="BB4"){
+    const showIcon = hover || s.chg || s.ac;
+    const g = s.chg ? "bolt" : glyph(s);
+    return `<div class="ent${hover?' hov':''}" style="padding:6px 0;${slotBg}">${showIcon?ic(g, s.chg?'var(--pri)':t):''}<span class="num" style="font-size:13px;color:${crit?'var(--onerrc)':numTone(s)}">${s.lvl}</span></div>`;
+  }
+  return "";
+}
+function bar(look="BB2", s=ST.d80, o={}){
+  return `<div class="bar">
+    <div class="wss"><div class="ws occ"></div><div class="ws on"></div><div class="ws occ"></div><div class="ws"></div><div class="ws"></div></div>
+    <div class="sp"></div>
+    <span class="ms ic">forum</span><span class="ms ic">cloud_sync</span><span class="ms o ic">sports_esports</span>
+    <div class="bclk">13<br>40</div>
+    <span class="ms ic" style="color:var(--pri)">speaker</span>
+    ${entry(look, s, o.hover)}
+  </div>`;
+}
+function windowEl(x,y,w,h,title,glyph="terminal"){
+  let lines=""; for(let i=0;i<Math.floor((h-50)/24);i++) lines+=`<div class="ln" style="width:${30+((i*37)%60)}%"></div>`;
+  return `<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tb"><span class="ms" style="font-size:16px">${glyph}</span>${title}</div>${lines}</div>`;
+}
+const desk = () => windowEl(64, 16, 900, 928, "kitty — ~/notes") + windowEl(972, 16, 548, 928, "Files — Documents", "folder");
+function screen(inner, label, o={}){
+  return `<div class="screen">${wallpaper()}${o.noDesk?'':desk()}${inner}${bar(o.look, o.state, o)}${o.over||''}<div class="label">${label}</div></div>`;
+}
+
+// ---------- the popout (BP) ----------
+const PROF = [{id:"performance", g:"rocket_launch", n:"Performance"},{id:"balanced", g:"balance", n:"Balanced"},{id:"power-saver", g:"energy_savings_leaf", n:"Power saver"}];
+function seg(cur="balanced"){
+  return `<div class="seg">${PROF.map(p=>`<span class="${p.id===cur?'on':''}"><span class="ms">${p.g}</span>${p.id===cur?p.n:''}</span>`).join("")}</div>`;
+}
+function popBody(s, prof="balanced", pp="PP1"){
+  const t = tone(s), crit = !s.ac && s.lvl<=5;
+  const status = s.chg ? "Charging · 1 h 05 min to full" : s.ac ? "Fully charged" : crit ? "Critical · 9 min left" : s.lvl<=15 ? "Low · 38 min left" : "3 h 12 min left";
+  const src = s.ac ? "AC adapter" : "Battery";
+  const fillC = s.chg ? "var(--pri)" : s.ac ? "var(--grn)" : (s.lvl<=15 ? t : "var(--tx2)");
+  const profUi = pp==="PP1" ? seg(prof)
+    : `<div style="display:flex;align-items:center;gap:12px"><span class="chip"><span class="ms">${PROF.find(p=>p.id===prof).g}</span>${PROF.find(p=>p.id===prof).n}</span><span class="hint">click: next profile</span></div>`;
+  return `<div class="hd"><span class="ms" style="font-size:24px;color:${t}">${glyph(s)}</span><span class="big" style="color:${numTone(s)}">${s.lvl} %</span>
+      <span class="st" style="margin-left:auto;text-align:right">${status}</span></div>
+    <div class="lvl"><i style="width:${s.lvl}%;background:${fillC}"></i></div>
+    ${crit ? `<div class="kv" style="color:var(--red)"><span class="ms" style="color:var(--red)">timer</span><span class="k" style="color:var(--red)">Hibernating in 48 s</span><span class="v">plug in</span></div>` : ""}
+    <div class="kv"><span class="ms">${s.ac?'power':'battery_horiz_075'}</span><span class="k">Power source</span><span class="v">${src}</span></div>
+    <div class="kv"><span class="ms">bolt</span><span class="k">Draw</span><span class="v">${s.chg? '+38.2 W' : s.ac ? '0.0 W' : '9.4 W'}</span></div>
+    <div class="div"></div>
+    <div class="sec">Power profile</div>
+    ${profUi}
+    ${prof==="power-saver" && !s.ac ? `<div class="hint">Set by a rule: power = "battery", below 20 %</div>` : ``}`;
+}
+function popout(s, prof, pp, free=false){
+  return `<div class="pop${free?' free':''}">${free?'':'<span class="fil tl"></span><span class="fil br"></span>'}${popBody(s, prof, pp)}</div>`;
+}
+
+// ---------- BB ----------
+const bb = [
+  {id:"BB1", title:"Icon only, with its fill level", notes:[
+    `<b>What:</b> the Material battery glyph in seven steps (battery_1_bar … battery_full), the charging glyph while charging, battery_alert at critical, a plug when full on AC. One 32 px slot, like the tray's icons.`,
+    `<span class="plus">+</span> The smallest entry: it matters on a 960 px tall bar that already holds a tray. Looks like every other bar icon.`,
+    `<span class="flaw">−</span> Seven steps: 80 % and 70 % look the same; you hover for the number. A 20 px glyph's level is hard to read at 1.25.`,
+    `<span class="cfg">Config: <code>[bar.battery] look = "icon"</code></span>`]},
+  {id:"BB2", rec:true, title:"Icon with the percent under it", notes:[
+    `<b>What:</b> BB1's glyph and the number under it (label 12 Medium, tabular, no "%"), 2 px apart: as tall as the clock. Low turns both peach, critical puts them on an errorContainer slot.`,
+    `<span class="plus">+</span> The number at a glance, the glyph still says charging, low and AC. Fits 48 px for "100". Reads like the clock above it (stacked, centred).`,
+    `<span class="flaw">−</span> 18 px taller than BB1; one more number in a bar that has a clock (two numbers near each other: colour and the glyph tell them apart).`,
+    `<span class="cfg">Config: <code>look = "percent"</code> (default, inferred)</span>`]},
+  {id:"BB3", title:"A ring like audio's, the percent inside", notes:[
+    `<b>What:</b> audio's "ring" look (barAudioRingSize 32, stroke 2): the ring fills with the charge, the number inside; charging: a bolt inside and a primary ring; full on AC: a plug.`,
+    `<span class="plus">+</span> Matches the audio ring, so the bottom of the bar is one family; the level is continuous, not seven steps.`,
+    `<span class="flaw">−</span> "100" inside a 28 px hole needs 11 px; while charging the number is gone (popout only). A 2 px ring at low levels is a sliver.`,
+    `<span class="cfg">Config: <code>look = "ring"</code></span>`]},
+  {id:"BB4", title:"Percent only, the icon on hover or charging", notes:[
+    `<b>What:</b> just the number (bodyStrong 13); the glyph shows above it on hover, while charging (a bolt) and on AC (a plug). Low and critical colour the number.`,
+    `<span class="plus">+</span> The quietest look on battery; the number is what you read anyway.`,
+    `<span class="flaw">−</span> A bare "80" does not say battery: easy to mistake for a workspace count or a temperature. The entry changes height on hover (the bar below it shifts).`,
+    `<span class="cfg">Config: <code>look = "number"</code></span>`]},
+];
+const bbRoot = document.getElementById("bb");
+bbRoot.insertAdjacentHTML("beforeend", `<div class="var"><div class="vt"><span class="tag">BB2 + BP</span>The whole screen: the popout open on the battery entry (hover)</div>
+  <div class="notes"><div><b>Where:</b> last in the bar, under audio; the popout centres on the entry and, this close to the bottom, joins the screen's bottom edge (BarPopoutBody's <code>atBottom</code>), fillets of radiusNormal on both corners.</div>
+  <div><b>Popout:</b> 320 wide (barPopoutMaxWidth), padding 16. The percent (headlineLarge), the state and time left or to full, a level line, the power source and the draw, then the profile switcher (PP1). No link to a settings app: what you'd set there is config.</div>
+  <div><b>Not shown:</b> peripherals (mouse, headset) stay on the lock card and are not here (they'd grow the popout; Open). The degraded-performance warning (lap, heat) as a line in error when power-profiles-daemon reports one.</div></div>
+  ${screen(popout(ST.d80, "balanced", "PP1"), "1536 × 960 · BB2 + BP + PP1", {look:"BB2", state:ST.d80, hover:true})}</div>`);
+for(const v of bb){
+  const tiles = Object.values(ST).map(s=>`<div class="tile"><div class="zoom"><div>
+      <span class="ms" style="font-size:20px;color:var(--pri)">speaker</span>${entry(v.id, s)}</div></div><div class="tl">${s.name}</div></div>`).join("")
+    + (v.id==="BB4" ? `<div class="tile"><div class="zoom"><div><span class="ms" style="font-size:20px;color:var(--pri)">speaker</span>${entry("BB4", ST.d80, true)}</div></div><div class="tl">80 %, hovered</div></div>` : "");
+  bbRoot.insertAdjacentHTML("beforeend", `<div class="var"><div class="vt"><span class="tag">${v.id}</span>${v.title}${v.rec?'<span class="rec">recommended</span>':''}</div>
+    <div class="notes">${v.notes.map(n=>`<div>${n}</div>`).join("")}</div>
+    <div class="strip">${tiles}<div class="tile" style="align-items:flex-start;margin-left:24px"><div style="width:48px;height:112px;background:var(--cont);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:4px"><span class="ms" style="font-size:20px;color:var(--pri)">speaker</span>${entry(v.id, ST.d80)}</div><div class="tl" style="text-align:left">80 % at 100 %</div></div></div></div>`);
+}
+
+// ---------- BP ----------
+const bp = document.getElementById("bp");
+const bpCol = (s, prof, cap) => `<div><div style="position:relative;padding-left:48px;background:var(--cont);border-radius:4px;width:368px">${popout(s, prof, "PP1", true)}</div><div class="cap" style="width:368px">${cap}</div></div>`;
+bp.insertAdjacentHTML("beforeend", `<div class="row">
+  ${bpCol(ST.d80, "balanced", "<b>80 % on battery:</b> time left from UPower's time-to-empty; while it's still estimating: \"Estimating…\".")}
+  ${bpCol(ST.low, "power-saver", "<b>15 % low:</b> peach; a reactions rule (<code>power = \"battery\"</code>, below 20 %) switched to power-saver, and says so.")}
+  ${bpCol(ST.crit, "power-saver", "<b>5 % critical:</b> error; the countdown line (BW2's) is here too, so the popout never disagrees with the card.")}
+  ${bpCol(ST.chg, "balanced", "<b>Charging:</b> primary, time to full, the draw as + watts.")}
+  ${bpCol(ST.full, "balanced", "<b>Full on AC:</b> the plug, green line. Option <code>hide = \"full\"</code> drops the bar entry in this state (off by default).")}
+</div>`);
+
+// ---------- PP ----------
+const pp = document.getElementById("pp");
+pp.insertAdjacentHTML("beforeend", `
+<div class="var"><div class="vt"><span class="tag">PP1</span>Segmented control in the battery popout<span class="rec">recommended, with PP2</span></div>
+  <div class="notes"><div><b>What:</b> three segments in one control.sm pill (surfaceContainerHigh); the active one primary with its name, the others icon only (rocket_launch, balance, energy_savings_leaf, Caelestia's). Click a segment to switch; the indicator slides (Standard motion).</div>
+  <div><span class="plus">+</span> All three visible, one click, the state shown where you already look for battery. Caelestia's layout.</div>
+  <div><span class="flaw">−</span> Mouse only (the popout takes keys only when pinned); inactive segments without names need their tooltips. On a desktop without a battery the popout has nothing else (then the entry is a profile icon only, Open).</div></div>
+  <div class="row">
+    ${["performance","balanced","power-saver"].map(p=>`<div><div style="width:288px">${seg(p)}</div><div class="cap">${PROF.find(x=>x.id===p).n}</div></div>`).join("")}
+  </div></div>
+<div class="var"><div class="vt"><span class="tag">PP2</span>A launcher row with the three as choices</div>
+  <div class="notes"><div><b>What:</b> typing "power" (or "profile", "saver") gives one row, "Power profile: Balanced", with three 32 px choice chips at its end; ← → moves between them, Enter switches. The current one is primary.</div>
+  <div><span class="plus">+</span> Keyboard only, no hunting for the bar; the launcher already holds actions like this. A <code>spectra power profile …</code> CLI does the same for binds.</div>
+  <div><span class="flaw">−</span> Not discoverable on its own; the row is a new kind (a row with inline choices), all other rows are one action.</div></div>
+  <div class="launch">
+    <div class="fld"><span class="ms">search</span>power<span style="width:1px;height:20px;background:var(--tx)"></span></div>
+    <div class="lrow sel"><span class="li"><span class="ms">balance</span></span><span class="lt"><b>Power profile: Balanced</b><span>← → to choose, Enter to switch</span></span>
+      <span class="ch3"><span><span class="ms">rocket_launch</span></span><span class="on"><span class="ms">balance</span></span><span class="foc"><span class="ms">energy_savings_leaf</span></span></span></div>
+    <div class="lrow"><span class="li"><span class="ms">battery_5_bar</span></span><span class="lt"><b>Battery: 80 %</b><span>3 h 12 min left · on battery</span></span></div>
+    <div class="lrow"><span class="li"><span class="ms">power_settings_new</span></span><span class="lt"><b>Power off</b><span>Session</span></span></div>
+  </div>
+  <div class="cap">The focus ring is on Power saver (moved with →); Enter switches to it.</div></div>
+<div class="var"><div class="vt"><span class="tag">PP3</span>A chip that cycles on click</div>
+  <div class="notes"><div><b>What:</b> one chip with the current profile in the popout (instead of PP1); a click goes to the next (performance → balanced → power-saver → performance).</div>
+  <div><span class="plus">+</span> Smallest; also fits as a bar entry of its own on a desktop without a battery.</div>
+  <div><span class="flaw">−</span> Two clicks to go back one; you can't see the others; a cycling control is easy to overshoot.</div></div>
+  <div class="row">
+    ${bpCol(ST.d80, "balanced", "<b>PP3 in the popout:</b> the chip replaces the segments.").replace(seg("balanced"), "").replace('"PP1"','"PP3"')}
+  </div></div>`);
+// The PP3 column above must show the chip: redraw it explicitly.
+pp.querySelectorAll(".var")[2].querySelector(".row").innerHTML =
+  `<div><div style="position:relative;padding-left:48px;background:var(--cont);border-radius:4px;width:368px">${popout(ST.d80, "balanced", "PP3", true)}</div><div class="cap" style="width:368px"><b>PP3 in the popout:</b> the chip replaces the segments.</div></div>
+   <div style="display:flex;gap:16px;align-items:center;padding-top:40px">${PROF.map((p,i)=>`<span class="chip"><span class="ms">${p.g}</span>${p.n}</span>${i<2?'<span class="ms" style="font-size:20px;color:var(--tx3)">arrow_forward</span>':''}`).join("")}<span class="ms" style="font-size:20px;color:var(--tx3)">replay</span></div>`;
+
+// ---------- BW ----------
+function notifLow(){
+  return `<div class="ncard"><div class="meta"><span class="ms">notifications</span><span style="flex:1">Battery · now</span><span class="ms" style="color:var(--tx2)">close</span></div>
+    <div class="bd"><span class="av"><span class="ms" style="color:var(--pch)">battery_2_bar</span></span><div><div class="t">Battery low · 15 %</div><div class="b">About 38 min left. Plug in soon.</div></div></div>
+    <div class="acts"><span class="btn"><span class="ms">energy_savings_leaf</span>Power saver</span><span class="btn tonal">Dismiss</span></div></div>`;
+}
+function critCard(sec=48){
+  return `<div class="ncard crit" style="width:400px"><div class="meta"><span class="ms">priority_high</span><span style="flex:1">Urgent · Battery · now</span></div>
+    <div class="bd" style="align-items:center"><span class="av"><span class="ms">battery_alert</span></span><div><div class="t" style="font-size:17px">Battery critical · 5 %</div><div class="b">Hibernating in ${sec} s — plug in to cancel</div></div></div>
+    <div class="cd"><i style="width:${sec/60*100}%"></i></div>
+    <div class="acts"><span class="btn"><span class="ms">bedtime</span>Hibernate now</span><span class="btn tonal">Suspend instead</span></div></div>`;
+}
+function chgCard(){
+  return `<div class="ncard chg" style="width:400px"><div class="bd" style="align-items:center"><span class="av" style="background:var(--pri)"><span class="ms" style="color:var(--crust)">power</span></span><div><div class="t" style="font-size:17px">Charging · hibernate cancelled</div><div class="b">5 % · 1 h 40 min to full</div></div></div></div>`;
+}
+function overlay(sec=42){
+  return `<div style="position:absolute;inset:0;background:rgba(var(--scrim),.62);z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+    <span class="ms" style="font-size:32px;color:var(--red)">battery_alert</span>
+    <div style="font:300 96px/1 Rubik;color:var(--tx);font-variant-numeric:tabular-nums">0:${String(sec).padStart(2,"0")}</div>
+    <div style="font:500 17px Rubik;color:var(--tx)">Battery at 5 % · hibernating</div>
+    <div style="font:400 13px Rubik;color:var(--tx2)">Plug in to cancel · Esc hides this until 10 s</div>
+    <div style="display:flex;gap:8px;margin-top:8px"><span class="btn"><span class="ms">bedtime</span>Hibernate now</span></div></div>`;
+}
+const at = (x, y, html, z=4) => `<div style="position:absolute;left:${x}px;top:${y}px;z-index:${z}">${html}</div>`;
+const bw = document.getElementById("bw");
+bw.insertAdjacentHTML("beforeend", `
+<div class="var"><div class="vt"><span class="tag">BW2</span>The whole screen at 5 %: a critical card with the countdown<span class="rec">recommended, with BW1</span></div>
+  <div class="notes"><div><b>What:</b> the critical notification look (N7a: errorContainer, "Urgent", the headline) on the Overlay layer, top centre so it never stacks under other popups; a 3 px line drains over the 60 s; "Hibernate now" and a fallback action. It cannot be dismissed (it goes away by plugging in or by the action), and it stays over fullscreen windows and games.</div>
+  <div><span class="plus">+</span> One look you already picked for urgent things; the countdown is visible but not blocking, so you can save your work.</div>
+  <div><span class="flaw">−</span> Easy to miss in a fullscreen video if you look away (hence BW3 as an option). The action's word follows <code>critical_action</code> ("Hibernating", "Suspending", "Powering off").</div></div>
+  ${screen(at(592, 16, critCard(48)), "1536 × 960 · BW2 at 5 % · 48 s left", {look:"BB2", state:ST.crit})}</div>
+<div class="var"><div class="vt"><span class="tag">BW1</span>A normal notification at 15 %</div>
+  <div class="notes"><div><b>What:</b> a plain notification (the popup stack, top right) when the charge falls to <code>low</code>: time left and a "Power saver" action (PP's switch). Once per discharge; withdrawn when you plug in.</div>
+  <div><span class="plus">+</span> Uses the notification server as is: history, do-not-disturb rules, sound.</div>
+  <div><span class="flaw">−</span> Do-not-disturb would hide it: battery low is sent as normal urgency, so DND swallows it (inferred: that's right for 15 %; critical is never swallowed).</div></div>
+  <div class="row"><div class="half">${screen(at(1160, 16, notifLow()), "BW1 at 15 %", {look:"BB2", state:ST.low})}</div>
+  <div style="padding-top:8px">${notifLow()}<div class="cap">At real scale.</div></div>
+  <div style="padding-top:8px">${critCard(48)}<div class="cap">BW2 at real scale.</div></div></div></div>
+<div class="var"><div class="vt"><span class="tag">BW3</span>A full-screen dim overlay for the last 60 s</div>
+  <div class="notes"><div><b>What:</b> a scrim (62 %) over every monitor, the countdown in clock (96 Light), what happens and how to stop it. Esc hides it until the last 10 s. Could follow BW2 (card first, overlay from 15 s) or replace it.</div>
+  <div><span class="plus">+</span> Impossible to miss, also over a game or a video.</div>
+  <div><span class="flaw">−</span> Takes the screen when you most need it to save; a misread charge (old batteries jump) makes it very loud. Off by default (inferred): <code>critical_overlay = false</code>.</div></div>
+  <div class="row"><div class="half">${screen("", "BW3 · 42 s left", {look:"BB2", state:ST.crit, over:overlay(42)})}</div></div></div>
+<div class="var"><div class="vt"><span class="tag">Plug in</span>What plugging in does</div>
+  <div class="notes"><div><b>BW2:</b> the card turns primaryContainer, "Charging · hibernate cancelled", for 2 s, then shrinks away (the countdown stops at once). <b>BW3:</b> the scrim fades out (Standard motion) and the same card shows. <b>BW1:</b> the notification is withdrawn (also from history).</div>
+  <div><b>The bar entry</b> turns primary with the charging glyph; the critical slot goes. Unplug again under 5 %: a new 60 s countdown (never the rest of the old one).</div>
+  <div><b>Not drawn:</b> sounds; several batteries (UPower's display device sums them).</div></div>
+  <div class="row">
+    <div><div class="half">${screen(at(592, 16, critCard(48)), "", {look:"BB2", state:ST.crit})}</div><div class="cap"><b>1.</b> 5 %, 48 s left.</div></div>
+    <div><div class="half">${screen(at(592, 16, chgCard()), "", {look:"BB2", state:{lvl:5, chg:true, ac:true}})}</div><div class="cap"><b>2.</b> Plugged in: cancelled, for 2 s.</div></div>
+    <div><div class="half">${screen("", "", {look:"BB2", state:{lvl:6, chg:true, ac:true}})}</div><div class="cap"><b>3.</b> Gone; the bar says charging.</div></div>
+  </div></div>`);
+
+// ---------- ID ----------
+const dimmed = (hint) => `<div style="position:absolute;inset:0;background:rgba(var(--scrim),.5);z-index:3"></div>`
+  + (hint ? `<div style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;height:32px;padding:0 16px 0 12px;border-radius:1000px;background:var(--cont);font:400 13px Rubik;color:var(--tx2)"><span class="ms" style="font-size:16px;color:var(--tx2)">bedtime</span>Screens off in 30 s · move or type to wake</div>` : "");
+const dimScreen = (hint, label) => `<div style="filter:brightness(.7)">${screen("", label, {look:"BB2", state:ST.d80, over:dimmed(hint)})}</div>`;
+const idr = document.getElementById("id");
+idr.insertAdjacentHTML("beforeend", `
+<div class="notes"><div><b>The stages on battery</b> (<code>[idle.battery]</code>, the AC stages stay <code>[idle]</code>'s): dim, then lock, then screens off, then suspend. <b>Dim</b> lowers the panel's backlight to <code>dim_level</code> (30 % of the current, logind SetBrightness) and lays a scrim (50 %) over every monitor, external ones included; any input brings both back at once (no fade-in).</div>
+<div><b>Timeline</b> (defaults inferred, from the moment you stop touching it):</div><div></div></div>
+<div class="tline"><div style="flex:2;background:var(--hi2);color:var(--tx)">active</div><div style="flex:1;background:var(--yel)">dim · 2 min</div><div style="flex:2;background:var(--pch)">lock · 3 min</div><div style="flex:3;background:var(--red)">screens off · 3½ min</div><div style="flex:3;background:var(--mve)">suspend · 10 min</div></div>
+<div class="var"><div class="vt"><span class="tag">ID1</span>Dim with a "Screens off in 30 s" hint</div>
+  <div class="notes"><div><b>What:</b> ID2 plus a pill at the bottom centre (control.sm, surfaceContainer) saying what comes next and when; it counts down. On the lock (the stage after dim) the lock's own clock is enough, no pill.</div>
+  <div><span class="plus">+</span> Says why the screen went dark and what stops it.</div>
+  <div><span class="flaw">−</span> One more surface on every monitor; you're usually not looking (that's why it's idle), and when you are, you move the mouse anyway.</div></div>
+  ${dimScreen(true, "1536 × 960 · ID1 · dimmed, hint")}</div>
+<div class="var"><div class="vt"><span class="tag">ID2</span>Dim only, no hint<span class="rec">recommended</span></div>
+  <div class="notes"><div><b>What:</b> the backlight down and the scrim, nothing else; GNOME's and KDE's behaviour.</div>
+  <div><span class="plus">+</span> Nothing to draw or keep in sync; the dim itself is the warning.</div>
+  <div><span class="flaw">−</span> A first-time user may not know a key brings it back (everyone learns it once). <code>dim_hint = true</code> turns ID1 on.</div></div>
+  <div class="row"><div class="half">${dimScreen(false, "ID2")}</div><div class="half">${screen("", "Not idle (for comparison)", {look:"BB2", state:ST.d80})}</div></div></div>`);
+
+// ---------- config ----------
+document.getElementById("cfg").insertAdjacentHTML("beforeend", `
+<table class="keys">
+<tr><th>Key</th><th>Values (default)</th><th>What</th><th>Source</th></tr>
+<tr><td><code>[power] low</code></td><td><code>15</code> (percent)</td><td>BW1's notification, the bar entry and popout in peach</td><td>decision</td></tr>
+<tr><td><code>[power] critical</code></td><td><code>5</code> (percent)</td><td>BW2's card and countdown, the critical slot in the bar</td><td>decision</td></tr>
+<tr><td><code>[power] critical_action</code></td><td><code>"suspend" | "hibernate" | "off"</code> (<code>"hibernate"</code> when swap can take it, else <code>"suspend"</code>)</td><td>what the countdown ends in; plugging in cancels</td><td>decision</td></tr>
+<tr><td><code>[power] critical_countdown</code></td><td><code>60</code> (s)</td><td>the countdown's length</td><td>inferred</td></tr>
+<tr><td><code>[power] critical_overlay</code></td><td><code>false</code></td><td>BW3's full-screen overlay</td><td>inferred (this board)</td></tr>
+<tr><td><code>[bar.battery] look</code></td><td><code>"icon" | "percent" | "ring" | "number"</code> (BB1–BB4; your pick)</td><td>the bar entry</td><td>this board</td></tr>
+<tr><td><code>[bar.battery] hide</code></td><td><code>"never" | "full"</code> (<code>"never"</code>)</td><td>drop the entry when full on AC</td><td>inferred</td></tr>
+<tr><td><code>[idle.battery] dim_after</code></td><td>seconds (<code>120</code>)</td><td>the dim stage (ID)</td><td>decision; value inferred</td></tr>
+<tr><td><code>[idle.battery] lock_after</code></td><td>seconds (<code>180</code>)</td><td>lock</td><td>decision; value inferred</td></tr>
+<tr><td><code>[idle.battery] screens_off_after</code></td><td>seconds (<code>210</code>)</td><td>DPMS off</td><td>decision; value inferred</td></tr>
+<tr><td><code>[idle.battery] suspend_after</code></td><td>seconds (<code>600</code>)</td><td>suspend</td><td>decision; value inferred</td></tr>
+<tr><td><code>[idle.battery] dim_level</code>, <code>dim_hint</code></td><td><code>0.3</code>, <code>false</code></td><td>backlight while dimmed; ID1's hint</td><td>inferred (this board)</td></tr>
+<tr><td>reactions</td><td><code>power = "battery" | "ac"</code>, <code>profile = "performance" | "balanced" | "power-saver"</code></td><td>conditions for rules (127), e.g. power-saver on battery below 20 %</td><td>decision</td></tr>
+</table>`);
+</script>
+</body>
+</html>

@@ -58,7 +58,8 @@ Page {
             kind: "laptop",
             name: "",
             level: 0.82,
-            charging: false
+            charging: false,
+            time: 11520
         },
         {
             kind: "mouse",

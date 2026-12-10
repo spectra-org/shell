@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laptop network: NW1 to NW3 bar, Wi-Fi popout, BT1 and BT2 Bluetooth, AP1 and AP2 airplane mode</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. 166, part 5.
+     A laptop panel at real scale (1536 x 960 logical), the 48 px filled bar on the left; close-ups at real scale.
+     The inline script draws every piece from shared functions. Sizes from Look.qml only: bar 48, pill control.sm 32,
+     slot 28, icons sm 16 / md 20 / lg 24, rows control.sm 32, field control.md 40, switch 40 x 24,
+     popout barPopoutMaxWidth 320 with padding 16, radiusSmall 12 / radiusNormal 17 / full,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24, type caption 11, label 12 Medium, body 13, bodyStrong 13 Medium,
+     input 15, title 15 Medium, headlineLarge 24. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, tertiary #eed49f, error #ed8796, green #a6da95. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--yel:#eed49f;--red:#ed8796;--grn:#a6da95;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle;flex:none}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes div b{color:var(--tx);font-weight:500}
+.notes .plus{color:var(--grn)} .notes .flaw{color:var(--red)} .notes .cfg{color:var(--tx)}
+.row-of{display:flex;flex-wrap:wrap;gap:32px 40px;align-items:flex-start}
+.cap2{font-size:14px;line-height:1.5;color:var(--tx2);margin-top:10px}
+.cap2 b{color:var(--tx);font-weight:500}
+
+/* the laptop screen at real scale */
+.screen{position:relative;width:1536px;height:960px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.screen svg.wp{position:absolute;inset:0}
+.label{position:absolute;right:20px;bottom:16px;font:400 14px Rubik;color:var(--tx3)}
+.win{position:absolute;background:var(--surf);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--hi)}
+.win .tb{height:40px;background:var(--cont);display:flex;align-items:center;padding:0 16px;gap:8px;font:500 13px Rubik;color:var(--tx2)}
+.win .ln{height:12px;border-radius:6px;background:var(--hi);margin:16px 24px 0}
+.callout{position:absolute;font:500 15px Rubik;color:var(--yel);background:rgba(24,25,38,.88);border:1px solid var(--yel);border-radius:12px;padding:10px 14px;max-width:360px;line-height:1.45}
+
+/* the bar (filled) */
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:12px}
+.bar .push{margin-top:auto}
+.pill{width:32px;border-radius:1000px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px}
+.slot{width:28px;height:28px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:1000px}
+.slot.sel{background:var(--hov);box-shadow:0 0 0 2px var(--pri) inset}
+.dot{width:6px;height:6px;border-radius:99px;background:var(--tx3)}
+.dot.u{width:10px;height:10px;background:var(--tx2)}
+.slot.act{background:var(--pri)} .slot.act .dot{width:10px;height:10px;background:var(--crust)}
+.bclk{font:500 15px/1.15 Rubik;text-align:center;color:var(--tx);font-variant-numeric:tabular-nums}
+.bt-dot{position:absolute;right:1px;bottom:2px;width:8px;height:8px;border-radius:99px;background:var(--pri);box-shadow:0 0 0 2px var(--cont)}
+.bt-dot.idle{background:var(--cont);box-shadow:0 0 0 2px var(--cont),inset 0 0 0 2px var(--tx2)}
+.seg{position:relative;width:48px;height:200px;background:var(--cont);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 0;gap:12px;flex:none}
+.segcap{width:104px;font-size:12px;line-height:1.4;color:var(--tx2);text-align:center;margin-top:8px}
+.segcol{display:flex;flex-direction:column;align-items:center;width:104px}
+
+/* popouts (BarPopout: joined to the bar, surfaceContainer, padding 16, max 320 wide) */
+.frame{position:relative;background:#1b1a2b;border-radius:4px;padding:24px 24px 24px 0;display:flex;align-items:flex-start;flex:none}
+.frame .stub{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont)}
+.frame .stub .pill{position:absolute;left:8px}
+.pop{position:relative;margin-left:48px;width:320px;background:var(--cont);border-radius:0 17px 17px 0;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pop::before,.pop::after{content:"";position:absolute;left:0;width:17px;height:17px}
+.pop::before{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--cont) 17.5px)}
+.pop::after{bottom:-17px;background:radial-gradient(circle at 100% 100%,transparent 17px,var(--cont) 17.5px)}
+.hdr{display:flex;align-items:center;gap:12px;height:32px;padding:0 4px}
+.ht{flex:1;font:500 15px Rubik;color:var(--tx)}
+.lbl{display:flex;align-items:center;gap:8px;height:32px;padding:4px 4px 0;font:500 12px Rubik;color:var(--tx2)}
+.lbl .sp{flex:1}
+.row{display:flex;align-items:center;gap:12px;height:32px;border-radius:12px;padding:0 8px;font:400 13px Rubik;color:var(--tx)}
+.row.hov{background:var(--hov)}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.dim{color:var(--tx2)}
+.b{font-weight:500}
+.cap{font:400 11px Rubik;color:var(--tx2)}
+.card{background:var(--hi);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.card .row{padding:0;height:auto;min-height:32px}
+.two{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.two .b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{width:40px;height:24px;border-radius:1000px;background:var(--hi2);position:relative;flex:none}
+.sw i{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:99px;background:var(--tx3)}
+.sw.on{background:var(--pri)} .sw.on i{left:20px;background:var(--crust)}
+.ibtn{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ibtn.t{background:var(--hi2)}
+.btns{display:flex;justify-content:flex-end;gap:8px}
+.btn{height:32px;border-radius:1000px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font:500 13px Rubik;flex:none}
+.btn.fill{background:var(--pri);color:var(--crust)}
+.btn.text{color:var(--pri);padding:0 12px}
+.btn.danger{color:var(--red);padding:0 12px}
+.btn.tonal{background:var(--hi2);color:var(--tx)}
+.btn.wide{justify-content:center}
+.field{height:40px;border-radius:12px;background:var(--surf);display:flex;align-items:center;padding:0 4px 0 12px;gap:4px;font:400 15px Rubik;color:var(--tx);box-shadow:inset 0 0 0 2px var(--pri)}
+.field.err{box-shadow:inset 0 0 0 2px var(--red)}
+.field .v{flex:1;letter-spacing:1px}
+.field .dots{flex:1;letter-spacing:3px;font-size:15px}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:middle;margin-left:2px}
+.errline{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--red);padding:0 4px}
+.line{height:1px;background:var(--hi2);margin:8px 4px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;text-align:center;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.prog{height:3px;border-radius:99px;background:var(--hi2);overflow:hidden;position:relative}
+.prog i{position:absolute;top:0;bottom:0;width:40%;left:20%;border-radius:99px;background:var(--pri);animation:sweep 1.4s ease-in-out infinite}
+@keyframes sweep{0%{left:-40%}100%{left:100%}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.spin{animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skel{height:32px;border-radius:12px;background:var(--hov);margin:0}
+.batt{display:inline-flex;align-items:center;gap:2px;font:500 11px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.code{font:500 24px Rubik;letter-spacing:4px;color:var(--tx);font-variant-numeric:tabular-nums;text-align:center;padding:4px 0}
+
+/* launcher (AP2) */
+.launch{width:640px;background:var(--cont);border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.search{height:48px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;font:400 15px Rubik;color:var(--tx3)}
+.qt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{height:48px;border-radius:17px;background:var(--hi);display:flex;align-items:center;gap:8px;padding:0 12px;min-width:0}
+.tile.on{background:var(--pri)} .tile.on .two .b,.tile.on .two .cap{color:var(--crust)}
+.lrow{display:flex;align-items:center;gap:12px;height:40px;border-radius:12px;padding:0 12px;font:400 13px Rubik}
+pre.cfg{margin:0;font:400 15px/1.6 ui-monospace,monospace;background:var(--cont);border-radius:12px;padding:20px 24px;color:var(--tx);max-width:1300px;white-space:pre}
+pre.cfg i{color:var(--tx3);font-style:normal}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Laptop network (166, part 5): Wi-Fi and Bluetooth in the bar, their popouts, airplane mode</h1>
+    <p><b>You (2026-12-08):</b> "i need it all. for each that could need design make our usual mockups". Part 5 of 166: bar entries with popouts for Wi-Fi (networks with signal and lock, connect with a password, forget) and Bluetooth (devices with battery, connect, pair), airplane mode over rfkill. NetworkManager and BlueZ do the work; Spectra only shows and asks.</p>
+    <p><b>The screen:</b> a laptop panel at real scale, <b>1536 × 960 logical</b>, the 48 px filled bar on the left: workspaces on top, then (bottom up) audio, clock, the new network entries, tray, modes, privacy. Close-ups below are real scale too. Fake names only: Home-5G, Café Guest, WH-1000 Headphones.</p>
+    <p><b>Passwords never touch Spectra:</b> the typed password goes straight to NetworkManager (<code>AddAndActivateConnection</code> with the secret, or NM's secret agent), which stores it in its own system connection; Spectra keeps it nowhere: not in config, state, logs, or the protocol. The field clears when the popout closes. No settings-app links anywhere: what these popouts can't do stays with <code>nmcli</code>/<code>bluetoothctl</code>.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick three things</b>
+    <span><b>Bar:</b> NW1 two separate entries · NW2 one "connectivity" entry (Wi-Fi with a Bluetooth dot), one popout with two sections · NW3 icons only, in one "status" pill with the battery (each icon its own popout).</span>
+    <span><b>Bluetooth popout:</b> BT1 two sections (paired, pair new) · BT2 one compact list.</span>
+    <span><b>Airplane mode:</b> AP1 a switch at the top of the Wi-Fi (and Bluetooth) popout · AP2 a quick toggle in the launcher.</span>
+    <span><b>Recommendation:</b> <b>NW3 + BT1 + AP1</b> (plus an "Airplane mode" launcher action, which costs nothing). NW3 is Caelestia's status group: one pill holds Wi-Fi, Bluetooth and battery, so a small bar gains one pill, not three entries; each popout stays one job. BT1 keeps pairing apart from everyday connect, so a stray click never starts a pairing.</span>
+  </div>
+
+  <div class="q" id="full"><h2>The whole screen <span>NW3 + AP1, the Wi-Fi popout open on hover or click, connected to Home-5G</span></h2></div>
+  <div class="q" id="bars"><h2>Bar <span>NW1 to NW3 · the bottom of the bar in every state, real scale</span></h2></div>
+  <div class="q" id="wifi"><h2>The Wi-Fi popout <span>with NW3 (the same popout opens from NW1's Wi-Fi entry) · AP1's switch on top · every state</span></h2></div>
+  <div class="q" id="nw2"><h2>NW2's combined popout <span>Wi-Fi and Bluetooth in one</span></h2></div>
+  <div class="q" id="bt"><h2>The Bluetooth popout <span>BT1, BT2</span></h2></div>
+  <div class="q" id="ap"><h2>Airplane mode <span>AP1, AP2 · and how the bar shows it</span></h2></div>
+  <div class="q" id="cfg"><h2>Config sketch <span>looks and behaviour only; networks and devices live in NetworkManager and BlueZ</span></h2></div>
+</div>
+
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1,cls="")=>`<span class="ms ${cls}" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const sw=on=>`<span class="sw ${on?"on":""}"><i></i></span>`;
+const ibtn=(n,c="var(--tx2)",t=false,s=20)=>`<span class="ibtn ${t?"t":""}">${ic(n,s,c)}</span>`;
+const SIG=["signal_wifi_0_bar","network_wifi_1_bar","network_wifi_2_bar","network_wifi_3_bar","signal_wifi_4_bar"];
+
+/* ---------- bar ---------- */
+// net: strong|weak|connecting|limited|none|off|airplane|ethernet ; bt: conn|idle|off
+function wifiIcon(net){
+  return {strong:ic(SIG[4],20,"var(--pri)"), weak:ic(SIG[1],20,"var(--pri)"),
+    connecting:ic(SIG[3],20,"var(--pri)",1,"pulse"), limited:ic(SIG[4],20,"var(--yel)"),
+    none:ic(SIG[0],20,"var(--tx3)"), off:ic("signal_wifi_off",20,"var(--tx3)"),
+    airplane:ic("flight",20,"var(--pri)"), ethernet:ic("lan",20,"var(--pri)")}[net];
+}
+function btIcon(bt){
+  return bt==="conn"?ic("bluetooth_connected",20,"var(--pri)"):bt==="idle"?ic("bluetooth",20,"var(--tx2)"):ic("bluetooth_disabled",20,"var(--tx3)");
+}
+function status(v,net,bt,sel){
+  const s=x=>sel===x?" sel":"";
+  if(v==="NW1") return `<div class="slot${s("wifi")}">${wifiIcon(net)}</div>`+(bt==="off"&&net==="airplane"?"":`<div class="slot${s("bt")}">${btIcon(bt)}</div>`);
+  if(v==="NW2") return `<div class="slot${s("wifi")}">${wifiIcon(net)}${net==="airplane"||bt==="off"?"":`<span class="bt-dot ${bt==="idle"?"idle":""}"></span>`}</div>`;
+  return `<div class="pill"><div class="slot${s("wifi")}">${wifiIcon(net)}</div>${bt==="off"?"":`<div class="slot${s("bt")}">${btIcon(bt)}</div>`}<div class="slot">${ic("battery_5_bar",20,"var(--tx2)")}</div></div>`;
+}
+function wsPill(){
+  return `<div class="pill"><div class="slot"><i class="dot u"></i></div><div class="slot act"><i class="dot"></i></div><div class="slot"><i class="dot u"></i></div><div class="slot"><i class="dot"></i></div><div class="slot"><i class="dot"></i></div></div>`;
+}
+function fullBar(v,net,bt,sel){
+  return `<div class="bar">${wsPill()}
+    <div class="slot push">${ic("mic",20,"var(--yel)")}</div>
+    <div class="slot">${ic("sports_esports",20,"var(--tx2)",0)}</div>
+    <div class="pill"><div class="slot">${ic("chat",18,"var(--tx2)")}</div><div class="slot">${ic("cloud",18,"var(--tx2)")}</div></div>
+    ${status(v,net,bt,sel)}
+    <div class="bclk">13<br>40</div>
+    <div class="slot">${ic("speaker",20,"var(--pri)")}</div></div>`;
+}
+function seg(v,net,bt){
+  return `<div class="seg">${status(v,net,bt)}<div class="bclk">13<br>40</div><div class="slot">${ic("speaker",20,"var(--pri)")}</div></div>`;
+}
+
+/* ---------- Wi-Fi popout parts ---------- */
+const NETS={home:{n:"Home-5G",s:4,lock:1,saved:1},cafe:{n:"Café Guest",s:2},nb:{n:"Neighbour-5G",s:3,lock:1},
+  office:{n:"Office-WLAN",s:1,lock:1,saved:1},pixel:{n:"Pixel 8a hotspot",s:3,lock:1,saved:1},fritz:{n:"FRITZ!Box 7590 KL",s:1,lock:1}};
+function netRow(k,hov){
+  const x=NETS[k];
+  return `<div class="row ${hov?"hov":""}">${ic(SIG[x.s],20,"var(--tx2)")}<span class="nm">${x.n}</span>${x.saved?`<span class="cap">Saved</span>`:""}${x.lock?ic("lock",16,"var(--tx3)"):`<span style="width:16px"></span>`}</div>`;
+}
+const apRow=on=>`<div class="hdr">${ic("flight",20,on?"var(--pri)":"var(--tx2)")}<span class="ht" style="font:400 13px Rubik">Airplane mode</span>${sw(on)}</div><div class="line" style="margin:4px 4px"></div>`;
+const wifiHdr=(on,ap=true,apOn=false)=>(ap?apRow(apOn):"")+`<div class="hdr"><span class="ht">Wi-Fi</span>${sw(on)}</div>`;
+function current(kind){
+  if(kind==="conn") return `<div class="card"><div class="row">${ic(SIG[4],20,"var(--pri)")}<div class="two"><span class="b">Home-5G</span><span class="cap">Connected · 5 GHz</span></div>${ibtn("link_off","var(--tx)",true)}</div></div>`;
+  if(kind==="limited") return `<div class="card"><div class="row">${ic(SIG[4],20,"var(--yel)")}<div class="two"><span class="b">Café Guest</span><span class="cap" style="color:var(--yel)">Limited · the network wants a sign-in</span></div>${ibtn("link_off","var(--tx)",true)}</div><span class="btn tonal wide">${ic("open_in_new",16,"var(--tx)")}Open the sign-in page</span></div>`;
+  if(kind==="eth") return `<div class="card"><div class="row">${ic("lan",20,"var(--pri)")}<div class="two"><span class="b">Wired</span><span class="cap">Connected · 1 Gb/s · Wi-Fi stays on as fallback</span></div></div></div>`;
+  if(kind==="connecting") return `<div class="card"><div class="row">${ic(SIG[3],20,"var(--pri)",1,"pulse")}<div class="two"><span class="b">Neighbour-5G</span><span class="cap">Connecting…</span></div>${ibtn("close","var(--tx)",true)}</div><div class="prog"><i></i></div></div>`;
+  if(kind==="none") return `<div class="card"><div class="row">${ic(SIG[0],20,"var(--tx3)")}<div class="two"><span class="b" style="color:var(--tx2)">Not connected</span><span class="cap">Pick a network below</span></div></div></div>`;
+  return "";
+}
+function netsLbl(scanning){
+  return `<div class="lbl"><span>Networks</span><span class="sp"></span>${scanning?`<span class="cap">Scanning…</span>${ic("refresh",16,"var(--pri)",1,"spin")}`:`<span class="ibtn" style="width:24px;height:24px">${ic("refresh",16,"var(--tx2)")}</span>`}</div>`;
+}
+function pwCard(k,{err=false,shown=false}={}){
+  const x=NETS[k];
+  return `<div class="card"><div class="row">${ic(SIG[x.s],20,"var(--tx)")}<span class="nm b">${x.n}</span>${ic("lock",16,"var(--tx3)")}</div>
+    <div class="field ${err?"err":""}">${shown?`<span class="v">sunflower42<span class="caret"></span></span>`:`<span class="dots">••••••••••<span class="caret"></span></span>`}${ibtn(shown?"visibility_off":"visibility","var(--tx2)")}</div>
+    ${err?`<div class="errline">${ic("error",16,"var(--red)")}Wrong password. Try again.</div>`:""}
+    <div class="btns"><span class="btn text">Cancel</span><span class="btn fill">Connect</span></div></div>`;
+}
+function savedCard(k){
+  const x=NETS[k];
+  return `<div class="card"><div class="row">${ic(SIG[x.s],20,"var(--tx)")}<div class="two"><span class="b">${x.n}</span><span class="cap">Saved · weak signal</span></div>${ic("lock",16,"var(--tx3)")}</div>
+    <div class="btns"><span class="btn danger">${ic("delete",16,"var(--red)")}Forget</span><span class="sp" style="flex:1"></span><span class="btn fill">Connect</span></div></div>`;
+}
+function wifiPop(st){
+  const list=(...ks)=>ks.map(k=>netRow(k)).join("");
+  switch(st){
+    case "conn": return wifiHdr(true)+current("conn")+netsLbl()+list("pixel","cafe")+netRow("nb",true)+list("office","fritz");
+    case "scan": return wifiHdr(true)+current("conn")+netsLbl(true)+`<div class="prog" style="margin:0 4px 4px"><i></i></div>`+list("pixel","cafe")+`<div class="skel"></div><div class="skel" style="opacity:.6"></div>`;
+    case "pw": return wifiHdr(true)+current("conn")+netsLbl()+list("pixel","cafe")+pwCard("nb")+list("office");
+    case "connecting": return wifiHdr(true)+current("connecting")+netsLbl()+list("home","pixel","cafe","office");
+    case "wrong": return wifiHdr(true)+current("conn")+netsLbl()+list("pixel","cafe")+pwCard("nb",{err:true,shown:true})+list("office");
+    case "forget": return wifiHdr(true)+current("conn")+netsLbl()+list("pixel","cafe","nb")+savedCard("office")+list("fritz");
+    case "limited": return wifiHdr(true)+current("limited")+netsLbl()+list("home","pixel","nb","office");
+    case "eth": return wifiHdr(true)+current("eth")+netsLbl()+list("home","pixel","cafe","nb");
+    case "none": return wifiHdr(true)+current("none")+netsLbl()+list("cafe","nb","fritz");
+    case "off": return wifiHdr(false)+`<div class="empty">${ic("signal_wifi_off",24,"var(--tx3)")}Wi-Fi is off</div>`;
+    case "air": return wifiHdr(false,true,true)+`<div class="empty">${ic("flight",24,"var(--pri)")}Airplane mode: Wi-Fi and Bluetooth are off.<br>Turn Wi-Fi back on here for the plane's network; airplane mode stays on.</div>`;
+  }
+}
+// A popout at real scale beside a stub of the bar with the opening icon's pill at `py`.
+function frame(inner,{v="NW3",net="strong",bt="conn",sel="wifi",py=24,w=320}={}){
+  return `<div class="frame"><div class="stub"><div class="pill" style="top:${py}px;${v!=="NW3"?"background:none":""}">${v==="NW3"?status("NW3",net,bt,sel).replace(/^<div class="pill">|<\/div>$/g,""):status(v,net,bt,sel)}</div></div><div class="pop" style="width:${w}px">${inner}</div></div>`;
+}
+function fig(html,cap){return `<div>${html}<div class="cap2" style="width:368px">${cap}</div></div>`;}
+
+/* ---------- Bluetooth ---------- */
+const batt=(p,g="battery_5_bar")=>`<span class="batt">${ic(g,16,"var(--tx2)")}${p} %</span>`;
+function devRow({icon,name,on,b,act,hov,dim,cls=""}){
+  return `<div class="row ${hov?"hov":""} ${cls}">${ic(icon,20,on?"var(--pri)":dim?"var(--tx3)":"var(--tx2)")}<span class="nm ${on?"b":""}" ${dim?'style="color:var(--tx2)"':""}>${name}</span>${b||""}${act||""}</div>`;
+}
+const btHdr=(on,extra="")=>`<div class="hdr"><span class="ht">Bluetooth</span>${extra}${sw(on)}</div>`;
+const pairBtn=`<span class="btn text" style="height:28px">Pair</span>`;
+function bt1(st){
+  const paired=(hp="conn")=>
+    `<div class="lbl"><span>Paired</span></div>`+
+    (hp==="conn"?devRow({icon:"headphones",name:"WH-1000 Headphones",on:1,b:batt(72),act:ibtn("link_off","var(--tx)",true)})
+      :devRow({icon:"headphones",name:"WH-1000 Headphones",b:`<span class="cap pulse">Connecting…</span>`,act:ibtn("close","var(--tx)",true),cls:"hov"}))+
+    devRow({icon:"mouse",name:"MX Anywhere Mouse",on:1,b:batt(40,"battery_3_bar"),act:ibtn("link_off","var(--tx)",true)})+
+    devRow({icon:"smartphone",name:"Pixel 8a",act:ibtn("link","var(--tx2)"),hov:hp==="conn"});
+  const search=`<div class="lbl"><span>Pair new</span><span class="sp"></span><span class="cap">Searching…</span>${ic("bluetooth_searching",16,"var(--pri)",1,"pulse")}</div>`;
+  switch(st){
+    case "main": return btHdr(true)+paired()+search+
+      devRow({icon:"keyboard",name:"K380 Keyboard",dim:1,act:pairBtn})+devRow({icon:"speaker",name:"JBL Flip 6",dim:1,act:pairBtn})+devRow({icon:"bluetooth",name:"Unnamed device",dim:1,act:pairBtn});
+    case "code": return btHdr(true)+paired()+search+
+      `<div class="card"><div class="row">${ic("speaker",20,"var(--tx)")}<span class="nm b">JBL Flip 6</span></div><span class="cap" style="padding:0 4px;font-size:12px">Does JBL Flip 6 show this code?</span><div class="code">482 915</div><div class="btns"><span class="btn text">Cancel</span><span class="btn fill">Pair</span></div></div>`+
+      devRow({icon:"keyboard",name:"K380 Keyboard",dim:1,act:pairBtn});
+    case "type": return btHdr(true)+paired()+search+
+      `<div class="card"><div class="row">${ic("keyboard",20,"var(--tx)")}<span class="nm b">K380 Keyboard</span></div><span class="cap" style="padding:0 4px;font-size:12px">Type this on the keyboard, then Enter</span><div class="code">731 204</div><div class="prog"><i></i></div><div class="btns"><span class="btn text">Cancel</span></div></div>`;
+    case "connecting": return btHdr(true)+paired("connecting")+search+devRow({icon:"keyboard",name:"K380 Keyboard",dim:1,act:pairBtn});
+    case "off": return btHdr(false)+`<div class="empty">${ic("bluetooth_disabled",24,"var(--tx3)")}Bluetooth is off</div>`;
+  }
+}
+function bt2(st){
+  const hdr=btHdr(true,`<span class="ibtn" style="width:24px;height:24px">${ic("bluetooth_searching",16,st==="main"?"var(--tx2)":"var(--pri)",1,st==="main"?"":"pulse")}</span>`);
+  const known=devRow({icon:"headphones",name:"WH-1000 Headphones",on:1,b:batt(72)+ic("check",16,"var(--pri)")})+
+    devRow({icon:"mouse",name:"MX Anywhere Mouse",on:1,b:batt(40,"battery_3_bar")+ic("check",16,"var(--pri)")})+
+    devRow({icon:"smartphone",name:"Pixel 8a",hov:st==="main"});
+  if(st==="main") return hdr+known+`<div class="line"></div>`+devRow({icon:"keyboard",name:"K380 Keyboard",dim:1,act:ic("add",16,"var(--tx2)")})+devRow({icon:"speaker",name:"JBL Flip 6",dim:1,act:ic("add",16,"var(--tx2)")});
+  return hdr+known+`<div class="line"></div>`+
+    `<div class="card"><div class="row">${ic("speaker",20,"var(--tx)")}<span class="nm b">JBL Flip 6</span><span class="b" style="font-size:15px;letter-spacing:2px;font-variant-numeric:tabular-nums">482 915</span></div><div class="btns"><span class="cap" style="flex:1;align-self:center;font-size:12px">Same code on the speaker?</span><span class="btn text">Cancel</span><span class="btn fill">Pair</span></div></div>`+
+    devRow({icon:"keyboard",name:"K380 Keyboard",dim:1,act:ic("add",16,"var(--tx2)")});
+}
+
+/* ---------- full screen ---------- */
+function wallpaper(){
+  return `<svg class="wp" width="1536" height="960" viewBox="0 0 1536 960" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a28"/><stop offset=".55" stop-color="#2a2540"/><stop offset="1" stop-color="#17161f"/></linearGradient>
+  <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8a2a8" stop-opacity=".9"/><stop offset=".25" stop-color="#8a7898" stop-opacity=".55"/><stop offset="1" stop-color="#4a3d6a" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1536" height="960" fill="url(#sky)"/><circle cx="1190" cy="370" r="190" fill="url(#moon)"/>
+  <path d="M0 570 C250 470 460 620 720 545 S1200 430 1536 570 V960 H0Z" fill="#3a2f58" fill-opacity=".55"/>
+  <path d="M0 680 C300 600 540 750 830 665 S1320 610 1536 700 V960 H0Z" fill="#2c2546" fill-opacity=".8"/>
+  <path d="M0 800 C360 730 660 850 960 790 S1380 760 1536 810 V960 H0Z" fill="#1d1a2b" fill-opacity=".9"/></svg>`;
+}
+const full=document.getElementById("full");
+full.insertAdjacentHTML("beforeend",`<div class="var"><div class="screen">${wallpaper()}
+  <div class="win" style="left:440px;top:56px;width:1040px;height:620px"><div class="tb">${ic("public",16,"var(--tx2)")}Browser</div><div class="ln" style="width:60%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:72%"></div><div class="ln" style="width:40%"></div></div>
+  ${fullBar("NW3","strong","conn","wifi")}
+  <div class="pop" style="position:absolute;left:0;bottom:8px">${wifiPop("conn")}</div>
+  <div class="callout" style="left:400px;top:720px">NW3: the status pill (Wi-Fi, Bluetooth, battery). Each icon opens its own popout; the Wi-Fi popout is open, joined to the bar.</div>
+  <div class="label">laptop panel · 1536 × 960 logical · filled bar</div></div>
+  <div class="cap2">The popout is <b>320 wide</b> (barPopoutMaxWidth) and about <b>420 tall</b> with six networks: it fits the 960 px screen beside the bar with room to spare; longer lists scroll (the shell's scroll rule) after eight rows.</div></div>`);
+
+/* ---------- bar variants ---------- */
+const STATES=[["strong","conn","Connected, strong<br>BT: headphones"],["weak","idle","Connected, weak<br>BT on, nothing connected"],["connecting","conn","Connecting<br>(the bars pulse)"],["limited","off","Limited (captive portal)<br>BT off"],["none","idle","On, not connected"],["airplane","off","Airplane mode"],["ethernet","conn","Ethernet<br>(Wi-Fi icon swaps to wired)"]];
+const BARV=[
+  {id:"NW1",title:"Two separate entries: Wi-Fi, Bluetooth",notes:[
+    `<b>How:</b> two bar entries (<code>network</code>, <code>bluetooth</code>), each an icon in a 28 px slot, each its own popout. Off Bluetooth shows a struck icon or hides (<code>hide_when = "off"</code>).`,
+    `<span class="plus">+ Simplest, matches the audio entry; each placed anywhere in the bar on its own.</span>`,
+    `<span class="flaw">− Two more rows in a vertical bar that already crowds at 960 px; the Bluetooth icon is mostly idle noise.</span>`]},
+  {id:"NW2",title:"One connectivity entry: Wi-Fi with a Bluetooth dot",notes:[
+    `<b>How:</b> the Wi-Fi glyph carries a dot: filled primary when a Bluetooth device is connected, a ring when on and idle, none when off. One popout with both sections (below).`,
+    `<span class="plus">+ The smallest: one slot for both radios.</span>`,
+    `<span class="flaw">− An 8 px dot is hard to read; one popout with two lists gets tall and truncates both; Bluetooth battery has no home in the bar.</span>`]},
+  {id:"NW3",rec:true,title:"Icons only, in one status pill (with the battery)",notes:[
+    `<b>How:</b> a <code>status</code> pill (control.sm, surfaceContainerHigh, like the tray's) holds Wi-Fi, Bluetooth (hidden when off) and the battery of LaptopPower. Hover or click an icon: its own popout. Caelestia's status group.`,
+    `<span class="plus">+ One pill for three laptop entries; on a desktop without battery and radios it shrinks or goes. Each popout stays one job.</span>`,
+    `<span class="flaw">− Three popouts from one pill: the hovered icon needs the ring (shown in the full screen) so you know which opens; order is config, not drag.</span>`]}];
+const bars=document.getElementById("bars");
+for(const v of BARV){
+  bars.insertAdjacentHTML("beforeend",`<div class="var"><div class="vt"><span class="tag">${v.id}</span>${v.title}${v.rec?'<span class="rec">recommended</span>':''}</div>
+  <div class="row-of" style="gap:24px">${STATES.map(([n,b,c])=>`<div class="segcol">${seg(v.id,n,b)}<div class="segcap">${c}</div></div>`).join("")}</div>
+  <div class="notes">${v.notes.map(n=>`<div>${n}</div>`).join("")}</div></div>`);
+}
+bars.insertAdjacentHTML("beforeend",`<div class="notes"><div><b>Colours:</b> primary = connected (barStatusColor), tertiary = limited, outline = off or not connected. No error red in the bar: nothing there is your fault.</div><div><b>Tooltips</b> (hover) name the network and the signal: "Home-5G · 82 %"; "WH-1000 Headphones · 72 %".</div><div><b>Connecting:</b> the glyph pulses (opacity 1 → 0.35, 1.2 s) until NetworkManager reports activated or failed.</div></div>`);
+
+/* ---------- Wi-Fi popout states ---------- */
+const WIFI=[["conn","<b>Connected.</b> Current network on top with disconnect; below, networks by signal: saved first, a lock on secured ones, \"Saved\" on known ones. Hover row lit."],
+ ["scan","<b>Scanning.</b> The refresh button spins, a thin sweep under the label; old rows stay, new ones fade in. NetworkManager rescans on open too."],
+ ["pw","<b>Connecting a secured network.</b> Click Neighbour-5G: the row grows into a card with a masked field (focused), show toggle, Cancel and Connect. Enter connects."],
+ ["connecting","<b>Connecting.</b> The card moves to the top with a sweep; the list stays usable; × cancels the activation."],
+ ["wrong","<b>Wrong password.</b> NM's failure reason (<code>NO_SECRETS</code>/<code>SUPPLICANT_DISCONNECT</code>) brings the card back with an error outline; here with the password shown (visibility_off hides it)."],
+ ["forget","<b>A saved network.</b> Click Office-WLAN (saved, not in range well): Forget deletes NM's connection profile (asks nothing more, it's one click to re-add) or Connect."],
+ ["limited","<b>Limited (captive portal).</b> NM's connectivity is <code>PORTAL</code>/<code>LIMITED</code>: the card turns tertiary with a button that opens the portal's page in the browser."],
+ ["eth","<b>Ethernet.</b> Wired on top (no disconnect: unplug); the Wi-Fi list stays so you can still pick one."],
+ ["none","<b>On, not connected.</b> A placeholder card, the list right under it."],
+ ["off","<b>Wi-Fi off.</b> Only the switches."]];
+const wifi=document.getElementById("wifi");
+wifi.insertAdjacentHTML("beforeend",`<div class="row-of">${WIFI.map(([s,c])=>fig(frame(wifiPop(s),{net:s==="limited"?"limited":s==="eth"?"ethernet":s==="none"?"none":s==="off"?"off":s==="connecting"?"connecting":"strong"}),c)).join("")}</div>
+<div class="notes"><div><b>Rows:</b> control.sm 32, radiusSmall, the signal glyph (4 steps), name (body 13, elided), "Saved" (caption), lock (icon.sm). Sorted: current, saved in range, others by signal; duplicates (same SSID, several APs) merged.</div>
+<div class="cfg"><b>Passwords:</b> sent once to NetworkManager over D-Bus and stored by NM (system connection, root-only); Spectra never writes, logs or keeps them, and the field clears when the popout closes. Enterprise (802.1X) networks: "needs setup", left to <code>nmcli</code>.</div>
+<div><b>Not here:</b> hidden networks, VPN, IP settings, settings-app links. Open networks connect on click with no card.</div></div>`);
+
+/* ---------- NW2 combined ---------- */
+const nw2=document.getElementById("nw2");
+const nw2pop=wifiHdr(true,false)+current("conn")+netsLbl()+netRow("pixel")+netRow("cafe")+netRow("nb")+`<div class="row dim">${ic("expand_more",20,"var(--tx2)")}<span class="nm">3 more networks</span></div><div class="line"></div>`+
+  btHdr(true)+devRow({icon:"headphones",name:"WH-1000 Headphones",on:1,b:batt(72),act:ibtn("link_off","var(--tx)",true)})+devRow({icon:"mouse",name:"MX Anywhere Mouse",on:1,b:batt(40,"battery_3_bar"),act:ibtn("link_off","var(--tx)",true)})+`<div class="row dim">${ic("expand_more",20,"var(--tx2)")}<span class="nm">2 more devices · Pair new</span></div>`;
+nw2.insertAdjacentHTML("beforeend",`<div class="var"><div class="vt"><span class="tag">NW2</span>One popout, two sections</div>
+  <div class="row-of">${fig(frame(nw2pop,{v:"NW2",sel:"wifi"}),"<b>Combined.</b> Both radios at a glance; each list cut to three with a \"more\" row, which grows the popout to the screen's height on a laptop.")}</div>
+  <div class="notes"><div><b>How:</b> sections in config order (<code>["wifi", "bluetooth"]</code>), the audio popout's pattern.</div><div class="plus">+ One place for both; the airplane switch would sit once on top.</div><div class="flaw">− Already 520 px tall cut down; password and pairing cards push the other section off screen.</div></div></div>`);
+
+/* ---------- Bluetooth ---------- */
+const btq=document.getElementById("bt");
+btq.insertAdjacentHTML("beforeend",`<div class="var"><div class="vt"><span class="tag">BT1</span>Two sections: paired, pair new<span class="rec">recommended</span></div>
+  <div class="row-of">${[["main","<b>Main.</b> Paired devices with their battery (BlueZ <code>Battery1</code>), disconnect / connect; \"Pair new\" searches while the popout is open (discovery stops on close)."],
+    ["code","<b>Pair: confirm a code.</b> Spectra is BlueZ's agent while the popout is open; a numeric comparison shows the code large (headlineLarge 24) with Cancel and Pair."],
+    ["type","<b>Pair: type a code.</b> A keyboard asks for a passkey: shown large, the sweep waits for the device."],
+    ["connecting","<b>Connecting.</b> The row pulses \"Connecting…\", × cancels."],
+    ["off","<b>Bluetooth off.</b> Only the switch."]].map(([s,c])=>fig(frame(bt1(s),{sel:"bt",py:56,net:"strong",bt:s==="off"?"idle":"conn"}),c)).join("")}</div>
+  <div class="notes"><div><b>How:</b> Bluetooth header and switch, "Paired" (connected first), "Pair new" with discovered devices (unnamed ones last, dimmed). Click a paired row's name: it opens like a saved network (Forget / Connect); no hover-only or right-click controls (166 part 8).</div><div class="plus">+ Pairing can't start by accident; everyday connect stays one click; the code gets room to read.</div><div class="flaw">− Taller (about 430 px searching); discovery runs whenever it's open (battery cost, stops on close).</div></div></div>
+<div class="var"><div class="vt"><span class="tag">BT2</span>One compact list</div>
+  <div class="row-of">${[["main","<b>Main.</b> Connected (check, battery), then paired, a hairline, then discovered (+). A click toggles connect; the search button in the header starts discovery."],
+    ["code","<b>Pairing inline.</b> The row becomes a short card with the code beside the name and the question below."]].map(([s,c])=>fig(frame(bt2(s),{sel:"bt",py:56}),c)).join("")}</div>
+  <div class="notes"><div><b>How:</b> no section labels; state by colour and a trailing mark; discovery only on demand.</div><div class="plus">+ Shortest (about 280 px); no discovery unless asked.</div><div class="flaw">− A click on a dimmed row pairs, a click on a bright one connects: same gesture, different weight; the code is smaller.</div></div></div>`);
+
+/* ---------- airplane ---------- */
+const apq=document.getElementById("ap");
+const launcher=`<div class="frame" style="padding:24px"><div class="launch">
+  <div class="search">${ic("search",20,"var(--tx3)")}Type to search</div>
+  <div class="lbl" style="padding:0 4px;height:auto">Quick toggles</div>
+  <div class="qt">
+    <div class="tile">${ic("signal_wifi_off",20,"var(--tx2)")}<div class="two"><span class="b">Wi-Fi</span><span class="cap">Off</span></div></div>
+    <div class="tile">${ic("bluetooth_disabled",20,"var(--tx2)")}<div class="two"><span class="b">Bluetooth</span><span class="cap">Off</span></div></div>
+    <div class="tile on">${ic("flight",20,"var(--crust)")}<div class="two"><span class="b">Airplane</span><span class="cap">On</span></div></div>
+    <div class="tile">${ic("eco",20,"var(--tx2)")}<div class="two"><span class="b">Power saver</span><span class="cap">Profile</span></div></div></div>
+  <div class="lbl" style="padding:0 4px;height:auto">Apps</div>
+  <div class="lrow" style="background:var(--hov)">${ic("public",20,"var(--tx2)")}Browser</div><div class="lrow">${ic("folder",20,"var(--tx2)")}Files</div><div class="lrow">${ic("terminal",20,"var(--tx2)")}Terminal</div></div></div>`;
+const apBars=`<div class="row-of" style="gap:24px">${[["NW3","airplane","off","NW3: plane in the Wi-Fi slot, Bluetooth gone"],["NW1","airplane","off","NW1: plane, Bluetooth hidden"],["NW2","airplane","off","NW2: plane, no dot"],["NW3","strong","off","Airplane on, Wi-Fi turned back on (the plane's Wi-Fi): a small plane badge is not drawn; the popout says it"]].map(([v,n,b,c])=>`<div class="segcol">${seg(v,n,b)}<div class="segcap">${c}</div></div>`).join("")}</div>`;
+apq.insertAdjacentHTML("beforeend",`<div class="var"><div class="vt"><span class="tag">AP1</span>A switch at the top of the radio popouts<span class="rec">recommended</span></div>
+  <div class="row-of">${fig(frame(wifiPop("air"),{net:"airplane",bt:"off"}),"<b>Airplane on.</b> rfkill blocks Wi-Fi and Bluetooth (soft block, <code>org.freedesktop.NetworkManager</code> WirelessEnabled and BlueZ Powered follow). Each radio's switch can come back on alone; airplane stays on until switched off.")}
+  ${fig(frame(wifiPop("conn")),"<b>Off.</b> The first row of the Wi-Fi popout (and the Bluetooth one), a hairline under it.")}
+  <div><div class="lbl" style="padding:0 0 12px;font-size:14px">How the bar shows it (with each NW)</div>${apBars}</div></div>
+  <div class="notes"><div><b>How:</b> <code>airplane</code> as the first section of the network and Bluetooth popouts; also a launcher action "Airplane mode" and <code>spectra airplane on|off|toggle</code> for a bind (the XF86RFKill key is handled by the kernel/NM already; the bar follows).</div><div class="plus">+ Where you look when you think of radios; no new launcher section.</div><div class="flaw">− 44 px more on every radio popout; repeated in two popouts.</div></div></div>
+<div class="var"><div class="vt"><span class="tag">AP2</span>A quick toggle in the launcher</div>
+  <div class="row-of">${fig(launcher.replace('class="frame"','class="frame" style="width:auto"'),"<b>Launcher quick toggles.</b> A new row above the apps: Wi-Fi, Bluetooth, Airplane, the power profile (LaptopPower PP). Airplane on here.")}</div>
+  <div class="notes"><div><b>How:</b> a <code>launcher.toggles</code> section (off by default on desktops), tiles control.lg 48, radiusNormal.</div><div class="plus">+ The popouts stay lean; one keyboard-reachable place for all laptop switches.</div><div class="flaw">− A new launcher section to build and keep (the launcher is a search, not a control centre); airplane is two steps from the radio it affects.</div></div></div>`);
+
+/* ---------- config ---------- */
+document.getElementById("cfg").insertAdjacentHTML("beforeend",`<pre class="cfg"><i># NW3 + BT1 + AP1</i>
+[bar]
+entries = ["workspaces", "spacer", "privacy", "modes", "tray", "status", "clock", "audio"]
+
+[bar.status]                         <i># the pill; each icon its own popout</i>
+icons = ["network", "bluetooth", "battery"]
+bluetooth_hide_when = "off"          <i># "off" | "idle" | "never"</i>
+
+[bar.network.popout]
+sections = ["airplane", "current", "networks"]
+max_rows = 8                         <i># then it scrolls</i>
+
+[bar.bluetooth.popout]
+sections = ["airplane", "paired", "pair_new"]
+discover_on_open = true              <i># stops when the popout closes</i>
+<i># no passwords, SSIDs or device addresses in config: NetworkManager and BlueZ own them</i></pre>`);
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@
                 modules = [
                     ../modules/nixos/recording.nix
                     ../modules/nixos/brightness.nix
+                    ../modules/nixos/laptop.nix
                     ../modules/nixos/steam.nix
                     "${inputs.vault}/nix/nixos"
                     "${inputs.theming}/nix/nixos"

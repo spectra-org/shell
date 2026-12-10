@@ -45,6 +45,8 @@ spectra-idle = { path = "../idle" }
 spectra-launcher = { path = "../launcher" }
 spectra-lock = { path = "../lock" }
 spectra-osd = { path = "../osd" }
+spectra-power = { path = "../power" }
+spectra-radios = { path = "../radios" }
 spectra-clock = { path = "../clock" }
 spectra-theme = { path = "../theme" }
 spectra-media = { path = "../media" }

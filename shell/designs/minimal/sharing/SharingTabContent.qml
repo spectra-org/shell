@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../core"
+import "../../../modules/power"
 import ".."
 import "../blocks"
 
@@ -40,6 +41,7 @@ Item {
         spacing: Look.space.sm
 
         Rectangle {
+            id: pulseDot
             anchors.verticalCenter: parent.verticalCenter
             width: Look.sharingDot
             height: Look.sharingDot
@@ -47,8 +49,11 @@ Item {
             color: Theme.error
 
             SequentialAnimation on opacity {
-                running: root.pulse && root.visible
+                running: root.pulse && root.visible && !Power.batteryMode
                 loops: Animation.Infinite
+                // Held still in battery mode: back to fully shown.
+                onRunningChanged: if (!running)
+                    pulseDot.opacity = 1
                 NumberAnimation {
                     to: Look.stateLayer.disabled
                     duration: Look.sharingPulse / 2

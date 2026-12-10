@@ -9,6 +9,7 @@ The weather module: finds the location, fetches and caches the report from Open-
 - Cache: the report (always metric) in `<state>/weather.json`; on start a cache for the same location source is shown first (a changed location starts empty). `units = "metric"|"imperial"` converts for display only, no refetch.
 - Publishes `WeatherInfoChanged` (settings, widget monitors, mode views; `state.weather`) and `WeatherForecastChanged` (the report).
 - Widget `[weather.widget]`: `enable`, `monitor`, `position`, `size`, `place = "float"|"dock"`, `dock`, `follow`, `follow_monitors`, `look = "tiles"` (default)|`hero`|`minimal`, `hours = "curve"` (default)|`columns`|`toggle`.
+- `single_monitor = "show"` (default) | `"hide"` (166): hidden while only one monitor is connected (a laptop alone), back with a second; the daemon leaves its `monitors` empty (`SingleMonitor` in spectra-core).
 - Entries: `weather` in `[lock] entries` and `[bar] entries`. `[weather.modes] gaming|sharing|locked = "normal"|"hidden"`. No panel: a click on the widget or bar entry does nothing.
 - History: decisions 043, 056, 063, 068, 097 (docs/decisions/). 043's weather panel was removed; 097 replaced the widget looks (default `tiles`).
 

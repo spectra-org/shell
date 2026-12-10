@@ -21,11 +21,15 @@
             "SUPER + SPACE" = global "spectra:launcher";
             "SUPER + N" = global "spectra:history";
             "SUPER + W" = global "spectra:wallpaper";
+            # SUPER + W (167's pick) is the wallpaper picker here.
+            "SUPER + ALT + W" = global "spectra:dock";
             "SUPER + BACKSPACE" = global "spectra:lock";
             "SUPER + SHIFT + S" = global "spectra:screenshot";
             "CTRL + SUPER + R" = {exec = "spectra record";};
             "XF86MonBrightnessUp" = lockedGlobal "spectra:brightness_up";
             "XF86MonBrightnessDown" = lockedGlobal "spectra:brightness_down";
+            "XF86KbdBrightnessUp" = lockedGlobal "spectra:kbd_brightness_up";
+            "XF86KbdBrightnessDown" = lockedGlobal "spectra:kbd_brightness_down";
             "XF86AudioPlay" = lockedGlobal "spectra:media_toggle";
             "XF86AudioNext" = lockedGlobal "spectra:media_next";
             "XF86AudioPrev" = lockedGlobal "spectra:media_prev";
@@ -47,6 +51,7 @@
         "spectra-stats"
         "spectra-dock"
         "spectra-dock-zone"
+        "spectra-toast"
     ] (_: {no_anim = true;});
 in {
     programs.spectra.hyprland = {

@@ -13,7 +13,10 @@ pub fn media_info(
     settings: &Settings,
     screens_off: bool,
 ) -> MediaInfo {
-    let targets = widget_monitors_for("media", &cfg.widget.monitor, monitors, roles);
+    let targets = cfg.widget.single_monitor.apply(
+        widget_monitors_for("media", &cfg.widget.monitor, monitors, roles),
+        monitors,
+    );
     let hidden = get(settings, "hidden", false);
     let pause = get(settings, "paused", false) || (cfg.pause_on_idle && screens_off);
     MediaInfo {

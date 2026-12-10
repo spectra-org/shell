@@ -881,6 +881,54 @@
       "h": 11700,
       "page": "bigclock",
       "title": "Big clock (163), the lock's clock on an unoccupied monitor (DP-3, 2560 x 1440): BC1 centred, BC2 with a glance (recommended), BC3 drift, BC4 huge; BH1 desktop (recommended), BH2 overlay; modes, burn-in; picked: BC3 + BH1 with follow"
+    },
+    "LaptopPower.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 9000,
+      "page": "laptop",
+      "title": "Laptop power (166): battery bar entry BB1-BB4 (BB2 recommended) and its popout, power profiles PP1-PP3 (PP1+PP2), low/critical warnings BW1-BW3 (BW1+BW2), idle dim ID1-ID2 (ID2)"
+    },
+    "LaptopNetwork.dc.html": {
+      "x": 2800,
+      "y": 0,
+      "w": 2680,
+      "h": 9000,
+      "page": "laptop",
+      "title": "Laptop network (166): Wi-Fi/Bluetooth bar entries NW1-NW3 (NW3 status pill recommended), the Wi-Fi popout states, Bluetooth BT1-BT2 (BT1), airplane mode AP1-AP2 (AP1)"
+    },
+    "LaptopScreens.dc.html": {
+      "x": 5600,
+      "y": 0,
+      "w": 2680,
+      "h": 9000,
+      "page": "laptop",
+      "title": "Laptop screens (166): brightness OSD when docked BO1-BO3 (BO1), keyboard backlight, dock/undock DK1-DK2 (DK2), lid cases, density DS1-DS3 at 1366x768 (DS2 + auto)"
+    },
+    "LaptopTouch.dc.html": {
+      "x": 8400,
+      "y": 0,
+      "w": 2680,
+      "h": 9000,
+      "page": "laptop",
+      "title": "Laptop touch (166): bar popouts without hover TP1-TP3 (TP1), notification actions NA1-NA2 (NA1), touchpad gestures GS1-GS2 (GS2)"
+    },
+    "DockRetract.dc.html": {
+      "x": 11200,
+      "y": 0,
+      "w": 2680,
+      "h": 8200,
+      "page": "laptop",
+      "title": "Dock retract (167): DH1 hidden, DH2 rail with glances (recommended), DH3 drawer; triggers DT; when DW (main recommended)"
+    },
+    "LockSmall.dc.html": {
+      "x": 14000,
+      "y": 0,
+      "w": 2680,
+      "h": 9000,
+      "page": "laptop",
+      "title": "Lock on small screens (168): today, LS1 compact drawer (recommended), LS2 chips, LS3 rail, LS4 centred, LS5 on demand"
     }
   },
   "createdOnFiles": {
@@ -1071,7 +1119,13 @@
     "CalendarRedesign2AppAgenda.dc.html",
     "CalendarRedesign2AppDay.dc.html",
     "CalendarAgendaRows.dc.html",
-    "BigClock.dc.html"
+    "BigClock.dc.html",
+    "LaptopPower.dc.html",
+    "LaptopNetwork.dc.html",
+    "LaptopScreens.dc.html",
+    "LaptopTouch.dc.html",
+    "DockRetract.dc.html",
+    "LockSmall.dc.html"
   ],
   "pages": [
     {
@@ -1281,6 +1335,10 @@
     {
       "id": "bigclock",
       "name": "Big clock"
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop"
     }
   ],
   "title": "spectra look options"

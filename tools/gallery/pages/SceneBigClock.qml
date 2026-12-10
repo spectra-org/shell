@@ -2,15 +2,16 @@ import QtQuick
 import "../shell/designs/minimal"
 import "../shell/modules/clock"
 
-// The big clock (163) on a desktop with nothing else on it: drift off
-// (centred), and on at two times of its two-hour loop (15 and 105 minutes
-// in: right and below, left and above). The drift range comes from the
-// state; the minutes are the fake time.
-//   (states) centred, drift 15 min, drift 105 min
+// The big clock (163) on a desktop with nothing else on it, where the lock
+// draws its clock on this screen (BigClockLock checks the pixels): still
+// (the default), and drifting at two times of its two-hour loop (15 and 105
+// minutes in: right and below, then left (held clear of the bar) and above).
+// The drift comes from the state; the minutes are the fake time.
+//   (states) still, drift 15 min, drift 105 min
 Page {
     id: page
     readonly property var galleryStates: ({
-            "centred": clock(false),
+            "still": clock(false),
             "drift 15 min": clock(true),
             "drift 105 min": clock(true)
         })
@@ -42,11 +43,9 @@ Page {
             dock: false
 
             BigClockFace {
-                screenW: 1920
-                screenH: 1080
-                x: desk.areaX + (desk.areaW - width) / 2
-                y: desk.areaY + (desk.areaH - height) / 2
-                range: BigClock.driftRange
+                screenName: "DP-1"
+                screenW: desk.width
+                screenH: desk.height
                 offset: BigClock.driftAt(page.minutes, screenW, screenH)
             }
         }

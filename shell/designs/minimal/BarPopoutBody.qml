@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../core"
 import "blocks"
 import "motion"
 
@@ -18,6 +19,8 @@ import "motion"
 //   content: the content item's component (sized by its implicit height
 //            and its naturalWidth, else implicitWidth)
 //   minWidth, maxWidth: the width range (default Look.barPopoutMin/MaxWidth)
+//   pinned:  opened by a click (BarPopoutState.pinned): a pin badge in the
+//            outer padding at the top says it stays until closed
 //   radius:  the outer corners (default Look.radiusNormal, as the fillets;
 //            the launcher takes Look.launcherRadius)
 //   (read) shape: the drawn body without fillets (the window's input mask)
@@ -32,6 +35,7 @@ Item {
     property Component content: null
     property real minWidth: Look.barPopoutMinWidth
     property real maxWidth: Look.barPopoutMaxWidth
+    property bool pinned: false
     property real radius: Look.radiusNormal
     readonly property alias shape: body
     readonly property alias hovered: hover.hovered
@@ -153,6 +157,21 @@ Item {
 
         HoverHandler {
             id: hover
+        }
+
+        // Pinned: stays when the pointer leaves (a click, Esc or a click
+        // outside closes it). In the outer padding beside the content's top
+        // line, so it never covers a header's own controls.
+        Icon {
+            x: root.atRight ? Math.max(0, Math.round((root.pad - width) / 2)) : Math.min(body.width - width, body.width - Math.round((root.pad + width) / 2))
+            z: 1
+            y: root.pad
+            visible: root.pinned
+            name: "push_pin"
+            filled: true
+            size: Look.icon.sm
+            color: Theme.primary
+            Accessible.name: "Pinned"
         }
 
         // Content slides out with the outer edge.

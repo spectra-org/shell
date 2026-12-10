@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../core"
+import "../../../modules/power"
 import "../../../modules/sharing"
 import ".."
 import "../blocks"
@@ -91,8 +92,11 @@ Item {
             border.color: Look.surfaceColor(Look.barLevel)
 
             SequentialAnimation on opacity {
-                running: root.pulse && root.visible
+                running: root.pulse && root.visible && !Power.batteryMode
                 loops: Animation.Infinite
+                // Held still in battery mode: back to fully shown.
+                onRunningChanged: if (!running)
+                    dot.opacity = 1
                 NumberAnimation {
                     to: Look.stateLayer.disabled
                     duration: Look.sharingPulse / 2

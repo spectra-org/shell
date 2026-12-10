@@ -54,9 +54,10 @@ pub fn info(
 ) -> WeatherInfo {
     // Until roles are known no spec can resolve: leave the monitors empty.
     let targets = match roles {
-        Some(r) => {
-            spectra_core::model::widget_monitors_for("weather", &cfg.widget.monitor, monitors, r)
-        }
+        Some(r) => cfg.widget.single_monitor.apply(
+            spectra_core::model::widget_monitors_for("weather", &cfg.widget.monitor, monitors, r),
+            monitors,
+        ),
         None => Vec::new(),
     };
     WeatherInfo {

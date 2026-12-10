@@ -3,18 +3,18 @@ use spectra_core::feature::Feature;
 use spectra_core::rt::sync::broadcast::Receiver;
 use std::time::Duration;
 
-fn cfg(t: &str) -> Config {
+pub(super) fn cfg(t: &str) -> Config {
     toml::from_str(t).unwrap()
 }
 
-fn start(c: &str) -> (Bus, Receiver<Event>) {
+pub(super) fn start(c: &str) -> (Bus, Receiver<Event>) {
     let bus = Bus::new();
     let rx = bus.subscribe();
     spectra_core::rt::spawn(run(bus.clone(), cfg(c)));
     (bus, rx)
 }
 
-async fn next(rx: &mut Receiver<Event>) -> Option<Event> {
+pub(super) async fn next(rx: &mut Receiver<Event>) -> Option<Event> {
     spectra_core::rt::time::timeout(Duration::from_millis(200), rx.recv())
         .await
         .ok()?
@@ -22,7 +22,7 @@ async fn next(rx: &mut Receiver<Event>) -> Option<Event> {
 }
 
 /// Next event that is not an echo of what the test published itself.
-async fn out(rx: &mut Receiver<Event>) -> Option<Event> {
+pub(super) async fn out(rx: &mut Receiver<Event>) -> Option<Event> {
     loop {
         match next(rx).await? {
             Event::Client(ClientMsg::Idle { .. })
@@ -34,12 +34,12 @@ async fn out(rx: &mut Receiver<Event>) -> Option<Event> {
     }
 }
 
-fn report(bus: &Bus, stage: IdleStage, idle: bool) {
+pub(super) fn report(bus: &Bus, stage: IdleStage, idle: bool) {
     bus.publish(Event::Client(ClientMsg::Idle { stage, idle }));
 }
 
 /// The hold setting, as an except mode holds it.
-fn hold(on: bool) -> Event {
+pub(super) fn hold(on: bool) -> Event {
     Event::Settings {
         feature: "idle".into(),
         values: [("hold".to_string(), on.into())].into(),
@@ -89,6 +89,7 @@ async fn info_published() {
             lock_after_s: 600,
             screens_off_after_s: 900,
             respect_inhibitors: true,
+            ..Default::default()
         }))
     );
 }

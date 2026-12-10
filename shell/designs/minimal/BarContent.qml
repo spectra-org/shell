@@ -4,8 +4,14 @@ import QtQuick
 import QtQuick.Layouts
 import "../../core"
 import "../../modules/audio"
+import "../../modules/bluetooth"
+import "../../modules/network"
+import "../../modules/power"
+import "../../modules/radios"
 import "../../modules/privacy"
 import "../../modules/sharing"
+import "battery"
+import "radios"
 import "blocks"
 import "home"
 import "privacy"
@@ -46,6 +52,9 @@ Surface {
     // The privacy entry's {micApps, micBlocked, cameraApps, shareShown} shown instead of
     // the live ones (null = live; gallery).
     property var privacyFake: null
+    // The status pill's {net, bt, airplane, power} shown instead of the live
+    // ones (null = live; gallery).
+    property var statusFake: null
     property var modes: Daemon.state?.modes ?? []
     property string shareLook: Sharing.lookOn(monitorName)
     readonly property bool hasModes: (cfg?.entries ?? []).indexOf("modes") >= 0
@@ -128,6 +137,10 @@ Surface {
                         return privacy;
                     if (modelData === "sharing")
                         return sharing;
+                    if (modelData === "battery")
+                        return battery;
+                    if (modelData === "status" || modelData === "wifi" || modelData === "bluetooth")
+                        return status;
                     return spacer;
                 }
 
@@ -202,6 +215,25 @@ Surface {
                         cameraApps: body.privacyFake?.cameraApps ?? Privacy.cameraApps
                         shareShown: body.privacyFake?.shareShown
                         pulse: body.privacyFake === null
+                    }
+                }
+                Component {
+                    id: status
+                    // `wifi` and `bluetooth`: one glyph of the pill, without the pill.
+                    StatusEntry {
+                        icons: slot.modelData === "status" ? (body.cfg.status?.icons ?? ["wifi", "bluetooth", "battery"]) : [slot.modelData]
+                        pill: slot.modelData === "status"
+                        popouts: body.popouts
+                        net: body.statusFake?.net ?? Wifi.view
+                        bt: body.statusFake?.bt ?? Bt.view
+                        airplane: body.statusFake?.airplane ?? Radios.airplane
+                        power: body.statusFake?.power ?? Power.info
+                    }
+                }
+                Component {
+                    id: battery
+                    BatteryEntry {
+                        popouts: body.popouts
                     }
                 }
                 Component {

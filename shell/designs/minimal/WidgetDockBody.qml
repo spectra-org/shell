@@ -8,6 +8,7 @@ import "calendar"
 import "blocks"
 import "motion"
 import "home"
+import "weather"
 
 // A dock of desktop widgets on one screen edge, without the window
 // (WidgetDock is the window; the gallery shows this in a fake screen). One
@@ -78,7 +79,7 @@ Item {
     readonly property real sectionWidth: {
         let w = 0;
         for (const s of sections)
-            w = Math.max(w, s.group === "calendar" ? (CalendarLook.width[s.size] ?? CalendarLook.width.m) : (s.size ?? 360));
+            w = Math.max(w, s.group === "calendar" ? (CalendarLook.width[s.size] ?? CalendarLook.width.m) : s.group === "weather" ? WeatherLook.cardWidth(s.size ?? 360) : (s.size ?? 360));
         return w;
     }
     readonly property real dockWidth: sectionWidth + 2 * frame

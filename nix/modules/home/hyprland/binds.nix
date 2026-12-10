@@ -3,7 +3,7 @@
     config,
     lib,
     ...
-}: let
+} @ args: let
     cfg = config.programs.spectra;
     h = cfg.hyprland;
     t = lib.types;
@@ -63,6 +63,26 @@ in {
             '';
         };
 
+        gestures = {
+            enable = lib.mkOption {
+                type = t.bool;
+                # Home Manager inside NixOS: on with the laptop preset.
+                default = args.osConfig.programs.spectra.laptop.enable or false;
+                defaultText = lib.literalExpression "osConfig.programs.spectra.laptop.enable or false";
+                description = ''
+                    Touchpad gestures (`hl.gesture`): a sideways swipe switches
+                    workspaces, up opens the launcher (`spectra:launcher`), down the
+                    notification history (`spectra:history`). On by default with the
+                    NixOS laptop preset (`programs.spectra.laptop.enable`).
+                '';
+            };
+            fingers = lib.mkOption {
+                type = t.ints.between 2 9;
+                default = 3;
+                description = "How many fingers the gestures take.";
+            };
+        };
+
         extraLua = lib.mkOption {
             type = t.lines;
             default = "";
@@ -77,7 +97,7 @@ in {
                 Layer rules by namespace, on top of the recommended ones (no
                 Hyprland animation over the windows that move by themselves and
                 map only while shown: launcher, area picker, bar popout,
-                notification history, OSD, stats panel, docks). `null` drops one.
+                notification history, OSD, stats panel, docks, the dock pill). `null` drops one.
             '';
         };
 

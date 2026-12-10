@@ -38,6 +38,8 @@ Singleton {
         return ["caelestia", "cards", "timeline", "filters"].includes(l) ? l : "stacks";
     }
     readonly property string place: Daemon.state?.notifications?.history?.place === "float" ? "float" : "drawer"
+    // History cards show their actions and × always (166 NA1), or on hover.
+    readonly property bool actionsAlways: Daemon.state?.notifications?.history?.actions !== "hover"
     readonly property bool dnd: Daemon.state?.notifications?.dnd === true
 
     // The split lists, kept as a string so a state push that does not

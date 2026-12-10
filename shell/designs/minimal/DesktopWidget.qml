@@ -46,6 +46,13 @@ PanelWindow {
     // The input region and what slides out; a direct child of the content
     // (default: the whole box).
     property Item maskItem: null
+    // The window covers the whole screen and ignores the reserved space
+    // (bar, docks), so the content places itself against the screen and
+    // never moves when a zone changes; set boxWidth/boxHeight to the screen.
+    // `atX`: the card's left as a share of the screen width (null: centred),
+    // for the "covered" check.
+    property bool fullScreen: false
+    property var atX: null
 
     signal grabCleared
 
@@ -54,7 +61,7 @@ PanelWindow {
 
     readonly property string screenName: screen?.name ?? ""
     readonly property string requestId: group + ":" + screenName
-    readonly property int room: Look.shadowRoom
+    readonly property int room: fullScreen ? 0 : Look.shadowRoom
     // The card keeps Look.widgetEdge to the screen edge.
     readonly property int edge: Math.max(0, Look.widgetEdge - room)
     readonly property int cardHeight: card?.height ?? 0
@@ -77,7 +84,9 @@ PanelWindow {
         h: widget.cardHeight,
         margin: Look.widgetEdge,
         follow: widget.follow,
-        candidates: widget.candidates
+        candidates: widget.candidates,
+        full: widget.fullScreen,
+        atX: widget.atX
     } : null
     readonly property var target: Placement.at(group, screenName)
 
@@ -162,21 +171,21 @@ PanelWindow {
 
     // `center`: no anchors, the compositor centers it.
     anchors {
-        top: widget.spot.startsWith("top")
-        bottom: widget.spot.startsWith("bottom")
-        left: widget.spot.endsWith("left")
-        right: widget.spot.endsWith("right")
+        top: widget.fullScreen || widget.spot.startsWith("top")
+        bottom: widget.fullScreen || widget.spot.startsWith("bottom")
+        left: widget.fullScreen || widget.spot.endsWith("left")
+        right: widget.fullScreen || widget.spot.endsWith("right")
     }
     margins {
-        top: widget.edge
-        bottom: widget.edge
-        left: widget.edge
-        right: widget.edge
+        top: widget.fullScreen ? 0 : widget.edge
+        bottom: widget.fullScreen ? 0 : widget.edge
+        left: widget.fullScreen ? 0 : widget.edge
+        right: widget.fullScreen ? 0 : widget.edge
     }
     visible: showing && !remap.hold
     implicitWidth: boxWidth + 2 * room
     implicitHeight: Math.max(1, boxHeight + 2 * room)
-    exclusionMode: ExclusionMode.Normal
+    exclusionMode: fullScreen ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: 0
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.keyboardFocus: grabbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

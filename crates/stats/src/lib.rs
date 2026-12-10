@@ -4,22 +4,18 @@ pub use feature::StatsFeature;
 pub mod fps;
 mod gpu;
 mod history;
+pub mod pace;
 pub mod place;
 pub mod read;
-
-use std::path::PathBuf;
-use std::time::Duration;
 
 use serde::Deserialize;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{Fps, GameSession, Monitor, Roles, Stats, StatsHistory};
 use spectra_core::rt::sync::broadcast::error::RecvError;
 use spectra_core::rt::time::{Instant, Interval, MissedTickBehavior};
+use std::path::PathBuf;
 
-const TICK: Duration = Duration::from_millis(2000);
-/// MangoHud's log is read this often; FPS goes out once a second.
-const FPS_TICK: Duration = Duration::from_millis(250);
-const FPS_PUBLISH_EVERY: u32 = 4;
+use pace::Pace;
 
 /// MangoHud's `output_folder`: `$XDG_STATE_HOME/spectra/mangohud`
 /// (home is shared with Steam's container, so Proton games reach it).
@@ -70,7 +66,7 @@ impl Default for Paths {
     }
 }
 
-/// Samples every 2s while Gaming is active and publishes `StatsChanged`.
+/// Samples every 2s (5 s in battery mode) while Gaming is active and publishes `StatsChanged`.
 /// While a game session is away the timer stops and the last value
 /// stays published with `shown: false`, history and session kept; `None`
 /// once neither game mode nor a session is left.
@@ -133,6 +129,7 @@ struct State {
     fps_timer: Option<Interval>,
     fps: Option<Fps>,
     fps_ticks: u32,
+    pace: Pace,
 }
 
 impl State {
@@ -142,6 +139,7 @@ impl State {
             fps_timer: None,
             fps: None,
             fps_ticks: 0,
+            pace: Pace::new(false),
             bus,
             cfg,
             paths,
@@ -165,15 +163,7 @@ impl State {
                 let gaming = spectra_core::reactions::get(&values, "panel", false);
                 if gaming && !self.gaming {
                     self.gaming = true;
-                    let mut t = spectra_core::rt::time::interval_at(
-                        spectra_core::rt::time::Instant::now() + TICK,
-                        TICK,
-                    );
-                    t.set_missed_tick_behavior(MissedTickBehavior::Delay);
-                    self.timer = Some(t);
-                    if self.fps_reader.is_some() {
-                        self.fps_timer = Some(spectra_core::rt::time::interval(FPS_TICK));
-                    }
+                    self.start_timers();
                     self.prev_cpu = self.read_cpu();
                     self.sample(None);
                 } else if !gaming && self.gaming {
@@ -183,6 +173,15 @@ impl State {
                     self.fps = None;
                     self.prev_cpu = None;
                     self.settle();
+                }
+            }
+            Event::PowerChanged { now, .. } => {
+                let pace = Pace::new(now.battery_mode);
+                if pace != self.pace {
+                    self.pace = pace;
+                    if self.gaming {
+                        self.start_timers();
+                    }
                 }
             }
             Event::GameSessionChanged(s) => {
@@ -220,6 +219,18 @@ impl State {
                 self.replace();
             }
             _ => {}
+        }
+    }
+
+    /// The sample and FPS timers at the current pace, first tick one
+    /// period from now.
+    fn start_timers(&mut self) {
+        let mut t =
+            spectra_core::rt::time::interval_at(Instant::now() + self.pace.tick, self.pace.tick);
+        t.set_missed_tick_behavior(MissedTickBehavior::Delay);
+        self.timer = Some(t);
+        if self.fps_reader.is_some() {
+            self.fps_timer = Some(spectra_core::rt::time::interval(self.pace.fps_tick));
         }
     }
 
@@ -328,7 +339,7 @@ impl State {
         let flip = f.is_some() != self.fps.is_some();
         self.fps = f;
         self.fps_ticks = self.fps_ticks.wrapping_add(1);
-        if (flip || self.fps_ticks.is_multiple_of(FPS_PUBLISH_EVERY))
+        if (flip || self.fps_ticks.is_multiple_of(self.pace.fps_publish_every))
             && let Some(p) = self.published.clone()
         {
             self.emit(Some(p));
@@ -359,6 +370,7 @@ mod tests {
     use super::*;
     use spectra_core::model::Snapshot;
     use spectra_core::rt::time::timeout;
+    use std::time::Duration;
 
     /// The panel setting, as the gaming mode holds it.
     fn panel(on: bool) -> Event {
@@ -615,6 +627,51 @@ mod tests {
             st.published.as_ref().unwrap().session,
             session("b", 5, None)
         );
+    }
+
+    fn battery(on: bool) -> Event {
+        let now = spectra_core::model::PowerInfo {
+            present: true,
+            on_battery: on,
+            battery_mode: on,
+            ..Default::default()
+        };
+        Event::PowerChanged {
+            before: None,
+            now: Box::new(now),
+        }
+    }
+
+    #[spectra_core::rt::test(paused)]
+    async fn battery_mode_samples_every_5_s() {
+        let (_d, paths) = fake();
+        let bus = Bus::new();
+        let mut rx = bus.subscribe();
+        let meminfo = paths.meminfo.clone();
+        spectra_core::rt::spawn(run_with(bus.clone(), Config::default(), paths));
+
+        bus.publish(Event::WindowsChanged(snap()));
+        bus.publish(panel(true));
+        assert!(next_stats(&mut rx).await.is_some());
+        bus.publish(battery(true));
+        // A changed reading, so every sample publishes.
+        let mut ram = 500;
+        let mut sample_in = async |rx: &mut _| {
+            ram -= 10;
+            std::fs::write(
+                &meminfo,
+                format!("MemTotal: 1000 kB\nMemAvailable: {ram} kB\n"),
+            )
+            .unwrap();
+            let t = Instant::now();
+            next_stats(rx).await;
+            t.elapsed()
+        };
+        let slow = sample_in(&mut rx).await;
+        assert!(slow > Duration::from_millis(4900), "{slow:?}");
+        bus.publish(battery(false));
+        let fast = sample_in(&mut rx).await;
+        assert!(fast <= Duration::from_millis(2100), "{fast:?}");
     }
 
     #[spectra_core::rt::test(paused)]

@@ -1,7 +1,7 @@
 # The unit's facts (126): what it is, its tier, its decisions and its live test.
 kind = "feature"
 tier = "stable"
-what = "The big clock: the lock's clock and date as a desktop widget, drifting against burn-in."
+what = "The big clock: the lock's clock and date as a desktop widget, where the lock draws them."
 decisions = [163]
 options = ["programs.spectra.shell.settings.clock"]
 config = "config.toml [clock]"

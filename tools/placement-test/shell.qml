@@ -85,6 +85,25 @@ ShellRoot {
             w: 360,
             h: 200
         });
+        // The big clock: against the whole monitor (the bar's zone ignored),
+        // its left at the lock's inset.
+        eq("card full at the lock's inset", P.cardRect(m, "center", 516, 351, 24, {
+            full: true,
+            atX: 0.086
+        }), {
+            x: 220,
+            y: 544.5,
+            w: 516,
+            h: 351
+        });
+        eq("card full centred", P.cardRect(m, "center", 360, 200, 24, {
+            full: true
+        }), {
+            x: 1100,
+            y: 620,
+            w: 360,
+            h: 200
+        });
         eq("area", P.area(m, "top-right", wd("a", "A", "top-right")), {
             x: 2152,
             y: 0,

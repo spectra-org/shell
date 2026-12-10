@@ -7,7 +7,7 @@ use super::*;
 use spectra_core::bus::Bus;
 use spectra_core::bus::Event;
 use spectra_core::model::{
-    LookFont, LookInfo, LookStyle, PALETTE_ROLES, SHIPPED_SCHEME, THEME_ROLES,
+    LookFont, LookInfo, LookStyle, PALETTE_ROLES, SHIPPED_SCHEME, ScreenSize, THEME_ROLES,
 };
 use spectra_core::protocol::ClientMsg;
 use std::collections::BTreeMap;
@@ -119,6 +119,7 @@ fn theme_file_has_mode_and_transition() {
     let look = LookInfo {
         style: LookStyle::Filled,
         font: LookFont::Rubik,
+        ..LookInfo::default()
     };
     let v: serde_json::Value =
         serde_json::from_str(&theme_file_json(&ThemeInfo::default(), &look, true, None)).unwrap();
@@ -134,6 +135,7 @@ fn theme_file_base16_comes_from_the_scheme() {
     let look = LookInfo {
         style: LookStyle::Filled,
         font: LookFont::Rubik,
+        ..LookInfo::default()
     };
     let b16 = |info: &ThemeInfo, dir: Option<&std::path::Path>| {
         let t =
@@ -189,6 +191,7 @@ async fn a_wallpaper_source_keeps_the_last_wallpaper_scheme_at_start() {
     let look = LookInfo {
         style: LookStyle::Filled,
         font: LookFont::Rubik,
+        ..LookInfo::default()
     };
     spectra_core::fsutil::write_atomic(&f, &theme_file_json(&last, &look, true, None)).unwrap();
     let bus = Bus::new();
@@ -628,6 +631,7 @@ async fn run_publishes_both_events_once() {
         LookConfig {
             style: LookStyle::Outlined,
             font: LookFont::Inter,
+            ..LookConfig::default()
         },
         Files::default(),
     ));
@@ -638,7 +642,8 @@ async fn run_publishes_both_events_once() {
     assert!(got.contains(&Event::slice(ThemeInfo::default())));
     assert!(got.contains(&Event::slice(LookInfo {
         style: LookStyle::Outlined,
-        font: LookFont::Inter
+        font: LookFont::Inter,
+        ..LookInfo::default()
     })));
     h.abort();
 }
@@ -651,10 +656,11 @@ fn state_json_has_theme_and_look() {
     let look = LookInfo {
         style: LookStyle::Flat,
         font: LookFont::Geist,
+        ..LookInfo::default()
     };
     assert_eq!(
         serde_json::to_value(look).unwrap(),
-        serde_json::json!({"style":"flat","font":"geist"})
+        serde_json::json!({"style":"flat","font":"geist","density":"comfortable","compact_below":{"width":1600,"height":1000}})
     );
 }
 
@@ -782,4 +788,17 @@ async fn a_later_theme_event_rewrites_the_file() {
     }
     t.abort();
     assert!(seen.contains("\"scheme\":\"wallpaper\""), "{seen}");
+}
+
+#[test]
+fn compact_below_is_a_screen_size() {
+    let l: LookConfig = toml::from_str("").unwrap();
+    assert_eq!(l.compact_below, "1600x1000");
+    assert_eq!(l.compact_size(), ScreenSize::new(1600, 1000));
+    let l: LookConfig = toml::from_str("compact_below = \"1440 x 900\"").unwrap();
+    assert_eq!(l.compact_size(), ScreenSize::new(1440, 900));
+    for bad in ["1600", "x900", "0x900", "1600x", "wide", "1600x1000x2"] {
+        let t = format!("compact_below = \"{bad}\"");
+        assert!(toml::from_str::<LookConfig>(&t).is_err(), "{bad}");
+    }
 }

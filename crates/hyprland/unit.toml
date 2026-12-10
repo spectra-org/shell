@@ -2,7 +2,7 @@
 kind = "feature"
 tier = "stable"
 what = "The daemon's only link to Hyprland: windows, workspaces, monitors, screen-share events, DPMS and focus."
-decisions = [9, 16, 104]
+decisions = [9, 16, 104, 166]
 options = []
 config = ""
 live = [

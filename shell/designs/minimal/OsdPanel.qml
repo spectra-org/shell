@@ -23,7 +23,7 @@ PanelWindow {
     // Entries this screen can show right now, in config order, joined. A
     // string, so it only changes when the content does (the daemon pushes a
     // new state object on every brightness write).
-    readonly property string rowsKey: (Osd.info.entries ?? []).filter(e => e === "volume" ? Audio.sinkReady : e === "mic" ? Audio.sourceReady : e === "brightness" ? Osd.brightness[panel.screenName] !== undefined : false).join(",")
+    readonly property string rowsKey: (Osd.info.entries ?? []).filter(e => e === "volume" ? Audio.sinkReady : e === "mic" ? Audio.sourceReady : e === "brightness" ? (Osd.brightness[panel.screenName] !== undefined || Osd.brightness[Osd.brightnessTarget] !== undefined) : e === "keyboard" ? Osd.kbd.max > 0 : false).join(",")
     // The Repeater's model: reassigned only when rowsKey changes, so the
     // sliders aren't rebuilt mid-drag.
     property var rows: []

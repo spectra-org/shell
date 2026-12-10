@@ -2,7 +2,7 @@
 kind = "feature"
 tier = "stable"
 what = "The app launcher: fuzzy app search by use count, commands and power rows, wallpapers, a calculator, the SUPER tap."
-decisions = [35, 51, 95, 140]
+decisions = [35, 51, 95, 140, 166]
 options = ["programs.spectra.shell.settings.launcher"]
 config = "config.toml [launcher]"
 live = [

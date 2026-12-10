@@ -7147,6 +7147,57 @@ the generated Lua
 
 
 
+## programs\.spectra\.hyprland\.gestures\.enable
+
+
+
+Touchpad gestures (` hl.gesture `): a sideways swipe switches
+workspaces, up opens the launcher (` spectra:launcher `), down the
+notification history (` spectra:history `)\. On by default with the
+NixOS laptop preset (` programs.spectra.laptop.enable `)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+osConfig.programs.spectra.laptop.enable or false
+```
+
+*Declared by:*
+ - [nix/modules/home/hyprland/binds\.nix](../nix/modules/home/hyprland/binds.nix)
+
+
+
+## programs\.spectra\.hyprland\.gestures\.fingers
+
+
+
+How many fingers the gestures take\.
+
+
+
+*Type:*
+integer between 2 and 9 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+3
+```
+
+*Declared by:*
+ - [nix/modules/home/hyprland/binds\.nix](../nix/modules/home/hyprland/binds.nix)
+
+
+
 ## programs\.spectra\.hyprland\.layerRules
 
 
@@ -7154,7 +7205,7 @@ the generated Lua
 Layer rules by namespace, on top of the recommended ones (no
 Hyprland animation over the windows that move by themselves and
 map only while shown: launcher, area picker, bar popout,
-notification history, OSD, stats panel, docks)\. ` null ` drops one\.
+notification history, OSD, stats panel, docks, the dock pill)\. ` null ` drops one\.
 
 
 
@@ -8962,6 +9013,8 @@ null or one of “float”, “tile”, “rules”
 
 ## programs\.spectra\.sharePicker\.enable
 
+
+
 Whether to enable Spectra’s share picker for xdg-desktop-portal-hyprland: writes
 ~/\.config/hypr/xdph\.conf with ` screencopy:custom_picker_binary ` set to
 it\. Off by default, as that file may be yours already: then add the
@@ -8996,8 +9049,6 @@ true
 
 
 ## programs\.spectra\.sharePicker\.allowRestoreByDefault
-
-
 
 xdph’s ` screencopy:allow_token_by_default `: “Allow restore” starts on
 (with ` [sharing.picker] restore = "xdph" `, the default)\.
@@ -9678,7 +9729,8 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `; unknown ones are left out\.
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `, ` status ` (Wi-Fi, Bluetooth and battery in one
+pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
 
@@ -10237,6 +10289,92 @@ null or one of “used”, “always”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "used" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status
+
+
+
+This monitor’s status pill (replaces ` [bar.status] ` whole)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status\.discover
+
+
+
+The Bluetooth popout searches for new devices while it is open\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status\.icons
+
+
+
+The pill’s glyphs, in order: ` wifi `, ` bluetooth `, ` battery `\. A glyph
+without its hardware takes no space; Bluetooth also goes while off\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "wifi" "bluetooth" "battery" ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.status\.portal_url
+
+
+
+Opened by the Wi-Fi popout’s “Open the sign-in page” on a captive
+portal (a plain http page the portal can intercept)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "http://neverssl.com" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -10880,6 +11018,92 @@ null or one of “used”, “always”
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.status
+
+
+
+` [bar.status] `: the status pill and the Wi-Fi and Bluetooth popouts\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { discover = true; icons = [ "wifi" "bluetooth" "battery" ]; portal_url = "http://neverssl.com"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.status\.discover
+
+
+
+The Bluetooth popout searches for new devices while it is open\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.status\.icons
+
+
+
+The pill’s glyphs, in order: ` wifi `, ` bluetooth `, ` battery `\. A glyph
+without its hardware takes no space; Bluetooth also goes while off\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "wifi" "bluetooth" "battery" ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.status\.portal_url
+
+
+
+Opened by the Wi-Fi popout’s “Open the sign-in page” on a captive
+portal (a plain http page the portal can intercept)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "http://neverssl.com" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.tray
 
 
@@ -11062,8 +11286,6 @@ null or one of “glyphs”, “tint”, “app”
 
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.move_menu
-
-
 
 “Move to group” in a tray item’s right-click menu, remembered in the
 state dir\. Off: the menu shows only the tray id, and groups picked
@@ -11277,6 +11499,8 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.shown
+
+
 
 At least this many workspace slots show (more while a higher one is
 active or used), 1-30\.
@@ -11506,6 +11730,33 @@ null or (list of string)
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.brightness\.keys
+
+
+
+Which screens the brightness keys change: ` "focused" ` (the monitor
+the pointer is on), ` "all" ` or ` "panel" ` (the laptop’s own; the
+focused one without a panel)\.
+
+ - ` focused `: The monitor the pointer is on (what the keys always did)\.
+ - ` all `: Every controllable monitor\.
+ - ` panel `: The laptop’s panel; the focused monitor when there is none\.
+
+
+
+*Type:*
+null or one of “focused”, “all”, “panel”
+
+
+
+*Default:*
+` null ` (unset)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12605,7 +12856,8 @@ null or boolean
 
 
 It moves a few pixels each minute along a slow figure-eight around
-the centre (against burn-in); off: centred\.
+its place (against burn-in); off (default): it stays exactly where
+the lock draws its clock\.
 
 
 
@@ -12615,7 +12867,7 @@ null or boolean
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` true `)
+` null ` (unset: Spectra’s default, ` false `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12694,6 +12946,28 @@ null or string
 
 
 
+## programs\.spectra\.shell\.settings\.clock\.widget\.single_monitor
+
+
+
+While only one monitor is connected (a laptop alone): ` show ` (default)
+or ` hide ` (a crowded small screen); back with a second monitor\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.compat
 
 
@@ -12758,6 +13032,52 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.dock\.open
+
+
+
+An opened retracting dock: “reserve” (default) takes its column back,
+the windows make room; “overlay” slides over the windows\.
+
+
+
+*Type:*
+null or one of “reserve”, “overlay”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "reserve" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.dock\.retract
+
+
+
+Which docks retract: hidden and reserving nothing until the
+` spectra:dock ` global opens them on the focused monitor\. “main”
+(default): a dock that lands on the main monitor (also a widget whose
+monitor falls back onto it); “always”; “never” (always shown)\.
+
+
+
+*Type:*
+null or one of “main”, “always”, “never”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "main" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.dock\.separate
 
 
@@ -12775,6 +13095,29 @@ null or one of “spaced”, “hairline”, “cards”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "spaced" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.dock\.stay_open
+
+
+
+An opened retracting dock stays until ` spectra:dock ` again (default
+true; it never takes the keyboard)\. false: it closes on Esc or a
+click outside, like a popout\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13101,8 +13444,6 @@ null or integer between 0 and 86400 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.home
 
-
-
 ` [home] `: the Home Assistant app; validated here, the home
 service reads it (or home\.toml)\.
 
@@ -13426,6 +13767,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.rename
+
+
 
 Names by entity id, instead of HA’s\.
 
@@ -14218,6 +14561,154 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.idle\.battery
+
+
+
+` [idle.battery] `: the stages while on battery (needs ` [power] `)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.dim_after
+
+
+
+Seconds idle before the panel dims (0-86400; unset: no dim)\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.dim_hint
+
+
+
+While dimmed, a pill says when the screens go off\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.dim_percent
+
+
+
+While dimmed the panel’s backlight is at this percent of its value (0-100)\.
+
+
+
+*Type:*
+null or integer between 0 and 100 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.lock_after
+
+
+
+Seconds idle before the session locks (0-86400; unset: ` lock_after_min `)\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.screens_off_after
+
+
+
+Seconds idle before the screens turn off (0-86400; unset: ` screens_off_after_min `)\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.idle\.battery\.suspend_after
+
+
+
+Seconds idle before the computer suspends (0-86400; unset: never)\.
+Runs the launcher’s suspend command\.
+
+
+
+*Type:*
+null or integer between 0 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.idle\.except_modes
 
 
@@ -14248,7 +14739,7 @@ Minutes idle before the session locks (0-1440, 0 = never)\.
 
 
 *Type:*
-null or (unsigned integer, meaning >=0)
+null or integer between 0 and 1440 (both inclusive)
 
 
 
@@ -14315,7 +14806,7 @@ Minutes idle before the screens turn off (0-1440, 0 = never)\.
 
 
 *Type:*
-null or (unsigned integer, meaning >=0)
+null or integer between 0 and 1440 (both inclusive)
 
 
 
@@ -14917,6 +15408,71 @@ null or (list of string)
 
 
 
+## programs\.spectra\.shell\.settings\.lid
+
+
+
+` [lid] `: what closing the laptop lid does\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.lid\.alone
+
+
+
+Closed with no other screen: ` "lock" ` locks before logind suspends
+(no frame of the desktop shows on wake); ` "nothing" `\.
+
+
+
+*Type:*
+null or one of “lock”, “nothing”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.lid\.docked
+
+
+
+Closed with another screen on: ` "panel_off" ` moves the panel’s
+workspaces to that screen and turns the panel off; ` "nothing" `\.
+
+
+
+*Type:*
+null or one of “panel_off”, “nothing”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.lock
 
 
@@ -15048,8 +15604,6 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.lock\.before_sleep
-
-
 
 Lock before the machine sleeps (holds a logind delay inhibitor)\.
 
@@ -15507,6 +16061,51 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.look\.compact_below
+
+
+
+` density = "auto" `: compact while every screen is smaller than this
+(logical px, ` "<width>x<height>" `; smaller in either side counts)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "1600x1000" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.look\.density
+
+
+
+` "comfortable" ` (default), ` "compact" ` or ` "auto" ` (compact while
+every screen is smaller than ` compact_below `)\. An experiment
+(166 DS2): the shell only; the apps keep their sizes\.
+
+
+
+*Type:*
+null or one of “comfortable”, “compact”, “auto”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "comfortable" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.look\.font
 
 
@@ -15554,6 +16153,8 @@ null or one of “filled”, “outlined”, “flat”
 
 
 ## programs\.spectra\.shell\.settings\.media
+
+
 
 ` [media] `: the MPRIS player and the media widget\.
 
@@ -15966,6 +16567,28 @@ null or boolean
 
 
 
+## programs\.spectra\.shell\.settings\.media\.widget\.single_monitor
+
+
+
+While only one monitor is connected (a laptop alone): ` show ` (default)
+or ` hide ` (a crowded small screen); back with a second monitor\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.media\.widget\.size
 
 
@@ -16330,6 +16953,31 @@ The monitor for calls and screen shares: a monitor spec or a role
 
 *Type:*
 null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.monitors\.layouts
+
+
+
+Dock and undock layouts: remember which workspaces were on which
+monitor per set of connected monitors, and put them back when a
+known set is plugged in again (a 3 s pill says so)\. Default: on
+once a laptop panel (` eDP `, ` LVDS `, ` DSI `) was seen, so a desktop
+is untouched\. ` spectra monitors layouts ` lists and forgets them\.
+
+
+
+*Type:*
+null or boolean
 
 
 
@@ -17093,8 +17741,6 @@ null or one of “headers”, “compact”
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.edit
 
-
-
 Edit ` inplace ` or in a ` sheet `\.
 
 
@@ -17708,6 +18354,8 @@ null or one of “link”, “build”
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts
 
+
+
 ` [music.podcasts] `: order and play next\.
 
 
@@ -18132,7 +18780,28 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; } `)
+` null ` (unset: Spectra’s default, ` { actions = "always"; keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.notifications\.history\.actions
+
+
+
+The cards’ actions and × (the stacks look): ` "always" ` or ` "hover" `\.
+
+
+
+*Type:*
+null or one of “always”, “hover”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "always" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -18439,7 +19108,8 @@ null or boolean
 
 
 
-What it shows, in order: ` "volume" `, ` "mic" `, ` "brightness" `\.
+What it shows, in order: ` "volume" `, ` "mic" `, ` "brightness" `, ` "keyboard" `
+(the keyboard backlight; only where there is one)\.
 
 
 
@@ -18449,7 +19119,7 @@ null or (list of string)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` [ "volume" "brightness" ] `)
+` null ` (unset: Spectra’s default, ` [ "volume" "brightness" "keyboard" ] `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -18588,6 +19258,158 @@ null or one of “auto”, “vertical”, “horizontal”
 
 
 
+## programs\.spectra\.shell\.settings\.power
+
+
+
+` [power] `: the laptop battery and the power profile\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.enable
+
+
+
+Read the battery (UPower) and the power profile (power-profiles-daemon)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.battery_mode
+
+
+
+` [power.battery_mode] `: while on the battery, the stats panel samples
+every 5 s instead of 2 s, the shell shortens its long animations and
+holds its pulsing dots still, and desktop widgets look for windows less
+often\. Back on AC everything is as before\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.battery_mode\.enable
+
+
+
+Turn battery mode on while running on the battery\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.critical
+
+
+
+Percent at or under which the battery is critical: another
+notification, the bar entry in error (0-100, under ` low `; 0 = none)\.
+
+
+
+*Type:*
+null or integer between 0 and 100 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.low
+
+
+
+Percent at or under which the battery is low: a notification once
+per discharge, the bar entry in peach (1-100)\.
+
+
+
+*Type:*
+null or integer between 1 and 100 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 15 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.power\.notify
+
+
+
+Send the low and critical notifications\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.privacy
 
 
@@ -18714,6 +19536,50 @@ null or one of “same”, “relaxed”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "same" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.radios
+
+
+
+` [radios] `: airplane mode and Bluetooth pairing\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.radios\.enable
+
+
+
+Airplane mode over rfkill and Bluetooth pairing through Spectra’s
+agent\. Wi-Fi and Bluetooth themselves are the bar’s (` wifi `,
+` bluetooth ` entries)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -18993,8 +19859,6 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.on
-
-
 
 The event it starts on: ` "daemon.start" `, ` { "mode.start" = "meeting" } ` …
 
@@ -19896,6 +20760,8 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
 
+
+
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
 
@@ -20700,6 +21566,28 @@ null or one of “top-left”, “top-right”, “bottom-left”, “bottom-rig
 
 
 
+## programs\.spectra\.shell\.settings\.weather\.widget\.single_monitor
+
+
+
+While only one monitor is connected (a laptop alone): ` show ` (default)
+or ` hide ` (a crowded small screen); back with a second monitor\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.weather\.widget\.size
 
 
@@ -21340,8 +22228,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.theming\.settings\.icons\.variants\.dark
-
-
 
 The icon theme while Spectra is dark\.
 
@@ -22402,6 +23288,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.trigger
+
+
 
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only
@@ -23770,8 +24658,6 @@ null or integer between 100 and 5000 (both inclusive)
 
 ## programs\.spectra\.vault\.settings\.type\.enter
 
-
-
 Press Enter after the password (“type login”)\.
 
 
@@ -24023,6 +24909,146 @@ list of string
 
 *Declared by:*
  - [files: nix/nixos/portal\.nix](https://github.com/spectra-org/files/blob/master/nix/nixos/portal.nix)
+
+
+
+## programs\.spectra\.laptop\.enable
+
+
+
+Whether to enable the laptop preset: UPower, power-profiles-daemon, a writable
+backlight and logind’s lid settings, so the battery entry, the power profiles and the
+brightness keys work\. Each piece is its own option below\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.backlight\.enable
+
+
+
+A udev rule that gives the ` video ` group write access to the panel’s
+backlight and the keyboard backlight, and adds the users in
+` programs.spectra.users ` to that group, so the brightness keys work
+without root\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.lid\.enable
+
+
+
+logind’s lid settings for Spectra’s lid handling (` [lid] `): suspend
+when the lid closes on battery or AC, ignore it when docked (another
+screen on), so Spectra turns the panel off and moves its
+workspaces instead; closed alone Spectra locks first\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.powerProfiles\.enable
+
+
+
+Turn on ` services.power-profiles-daemon `, so the battery popout,
+the launcher and the reactions can switch performance, balanced
+and power-saver\. Left off while ` services.tlp ` or
+` services.auto-cpufreq ` is on: they conflict with it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
+
+
+
+## programs\.spectra\.laptop\.upower\.enable
+
+
+
+Turn on ` services.upower `: the battery’s percent, time left and
+the AC line for ` state.power `, the bar’s battery and the lock card\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.programs.spectra.laptop.enable
+```
+
+*Declared by:*
+ - [nix/modules/nixos/laptop\.nix](../nix/modules/nixos/laptop.nix)
 
 
 

@@ -77,10 +77,18 @@ async fn supervise(
 ) -> anyhow::Result<()> {
     let (tx, mut changes) = spectra_core::rt::sync::mpsc::channel::<()>(1);
     let mut watcher = JoinSet::new();
+    // Battery mode slows the config polls.
+    let (slow_tx, slow) = spectra_core::rt::sync::watch::channel(false);
     let mut reload = reload.map(|r| {
         let rules = watch::rules_dir(&r.config);
-        watcher.spawn(watch::poll_dir(rules, r.interval, r.quiet, tx.clone()));
-        watcher.spawn(watch::poll(r.config.clone(), r.interval, r.quiet, tx));
+        watcher.spawn(watch::poll_dir(
+            rules,
+            r.interval,
+            r.quiet,
+            slow.clone(),
+            tx.clone(),
+        ));
+        watcher.spawn(watch::poll(r.config.clone(), r.interval, r.quiet, slow, tx));
         let applied = watch::snapshot(&r.config);
         (r, applied)
     });
@@ -95,8 +103,12 @@ async fn supervise(
                 return Ok(());
             }
             ev = held.recv() => {
-                if let Ok(Event::FlushHold(b)) = ev {
-                    hold = b;
+                match ev {
+                    Ok(Event::FlushHold(b)) => hold = b,
+                    Ok(Event::PowerChanged { now, .. }) => {
+                        slow_tx.send_if_modified(|s| std::mem::replace(s, now.battery_mode) != now.battery_mode);
+                    }
+                    _ => {}
                 }
             }
             r = first_failure(server) => return r,

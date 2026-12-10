@@ -46,8 +46,12 @@ pub struct WidgetConfig {
     /// home, then every monitor left to right.
     pub follow_monitors: Vec<String>,
     /// It moves a few pixels each minute along a slow figure-eight around
-    /// the centre (against burn-in); off: centred.
+    /// its place (against burn-in); off (default): it stays exactly where
+    /// the lock draws its clock.
     pub drift: bool,
+    /// While only one monitor is connected (a laptop alone): `show` (default)
+    /// or `hide` (a crowded small screen); back with a second monitor.
+    pub single_monitor: spectra_core::model::SingleMonitor,
 }
 
 impl Default for WidgetConfig {
@@ -59,6 +63,7 @@ impl Default for WidgetConfig {
             follow: Follow::Busy,
             follow_monitors: i.follow_monitors,
             drift: i.drift,
+            single_monitor: Default::default(),
         }
     }
 }

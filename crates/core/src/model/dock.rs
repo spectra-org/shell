@@ -35,10 +35,50 @@ pub enum DockSeparate {
     Cards,
 }
 
+/// Which docks retract (hidden, reserving nothing, until `spectra:dock`
+/// opens them): one on the main monitor (default), every one, or none.
+#[derive(
+    Deserialize, Serialize, Debug, Clone, Copy, Default, PartialEq, Eq, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum DockRetract {
+    #[default]
+    Main,
+    Always,
+    Never,
+}
+
+/// How an opened retracting dock meets the windows: it reserves its
+/// column again so they make room (default), or slides over them.
+#[derive(
+    Deserialize, Serialize, Debug, Clone, Copy, Default, PartialEq, Eq, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum DockOpen {
+    #[default]
+    Reserve,
+    Overlay,
+}
+
 /// Dock-wide settings, `[dock]`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct DockInfo {
     pub separate: DockSeparate,
+    pub retract: DockRetract,
+    pub stay_open: bool,
+    pub open: DockOpen,
+}
+
+impl Default for DockInfo {
+    fn default() -> Self {
+        DockInfo {
+            separate: DockSeparate::default(),
+            retract: DockRetract::default(),
+            stay_open: true,
+            open: DockOpen::default(),
+        }
+    }
 }
 
 crate::part!(DockInfo = "dock");
@@ -47,6 +87,22 @@ crate::part!(DockInfo = "dock");
 mod tests {
     use super::*;
     use crate::game::GamingInfo;
+
+    #[test]
+    fn dock_info_defaults_and_old_peers() {
+        let d = DockInfo::default();
+        assert_eq!(d.retract, DockRetract::Main);
+        assert!(d.stay_open);
+        assert_eq!(d.open, DockOpen::Reserve);
+        let j = serde_json::to_value(d).unwrap();
+        assert_eq!(j["retract"], "main");
+        assert_eq!(j["stay_open"], true);
+        assert_eq!(j["open"], "reserve");
+        // A peer that only knows `separate` still reads.
+        let old: DockInfo = serde_json::from_str(r#"{"separate":"cards"}"#).unwrap();
+        assert_eq!(old.separate, DockSeparate::Cards);
+        assert!(old.stay_open);
+    }
 
     #[test]
     fn gaming_dock_parses() {

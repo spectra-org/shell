@@ -22,6 +22,8 @@ import "../../modules/home"
 import "music"
 import "notifications"
 import "game"
+import "idle"
+import "layouts"
 import "sharing"
 
 Item {
@@ -163,6 +165,21 @@ Item {
             required property var modelData
             screen: modelData
             target: modelData
+        }
+    }
+
+    // [look] density and battery mode's calmer motion on Look (166); the dock pill (DK2) on the main monitor.
+    LookDensity {}
+    LookMotion {}
+    LayoutToast {}
+
+    // The idle dim (166 ID1) on every screen.
+    Variants {
+        model: Quickshell.screens
+
+        DimOverlay {
+            required property var modelData
+            screen: modelData
         }
     }
 

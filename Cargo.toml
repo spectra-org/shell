@@ -19,6 +19,8 @@ members = [
   "crates/music-client",
   "crates/notifications",
   "crates/osd",
+  "crates/power",
+  "crates/radios",
   "crates/rules",
   "crates/share-picker",
   "crates/sharing",

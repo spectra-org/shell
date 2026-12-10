@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import "placement.js" as P
+import "../../core"
 
 // Where desktop widgets sit. Data only, no visuals. A design puts in
 // one request per widget instance (`set`) and reads back where it goes
@@ -27,7 +28,8 @@ Singleton {
     // new window gets its size a moment after it opens); at rest a slow poll
     // runs only while a shown workspace has windows (an empty desk changes
     // only through an event); a change seen polls fast until it settles.
-    readonly property int restPoll: 2000
+    // Battery mode (166): a slower rest poll; widgets move a little later.
+    readonly property int restPoll: (Daemon.state?.power?.battery_mode ?? false) ? 5000 : 2000
     readonly property int fastPoll: 100
     readonly property int debounceMs: 100
     readonly property int burstMs: 500

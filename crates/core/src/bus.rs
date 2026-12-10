@@ -141,6 +141,22 @@ pub enum Event {
         id: u64,
         reply: Arc<serde_json::Value>,
     },
+    /// The battery or the power profile changed (`state.power`), with the
+    /// reading before (`None`: the first one); triggers compare the two.
+    PowerChanged {
+        before: Option<Box<crate::model::PowerInfo>>,
+        now: Box<crate::model::PowerInfo>,
+    },
+    /// The idle dim stage (166 ID1): the panels' backlight down to this
+    /// percent of its value (`Some`), or back (`None`); crates/brightness
+    /// carries it out.
+    Dim(Option<u8>),
+    /// Put these workspaces on these monitors (166 DK2: a remembered
+    /// layout restored); crates/hyprland carries it out.
+    MoveWorkspaces(Vec<crate::model::WorkspaceMove>),
+    /// The laptop lid closed (true) or opened (logind's LidClosed, from
+    /// crates/power); crates/hyprland turns the panel off or locks (166).
+    LidChanged(bool),
     /// A rule asks a feature to act (127); `cause`: the rules that led here.
     Action {
         kind: String,

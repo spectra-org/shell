@@ -2,11 +2,11 @@
 kind = "feature"
 tier = "stable"
 what = "The on-screen display for volume, mic and brightness, out of the right edge."
-decisions = [41, 54]
+decisions = [41, 54, 166]
 options = ["programs.spectra.shell.settings.osd"]
 config = "config.toml [osd]"
 live = [
   "nix develop -c cargo test -p spectra-osd (config, target monitors, mode visibility)",
-  "nix develop -c tools/gallery/render.sh <out> all Osd,OsdDrawer and look at the PNGs",
+  "nix develop -c tools/gallery/render.sh <out> all Osd,OsdDrawer,OsdLaptop and look at the PNGs",
   "shell load check (temp SPECTRA_SOCKET/CONFIG/XDG_STATE_HOME, SPECTRA_LOCK_PREVIEW=1, [brightness] enable = false, ~6 s); never change real volume or brightness",
 ]

@@ -67,12 +67,27 @@ pub enum HistoryPlace {
     Float,
 }
 
+/// When a history card shows its actions and its ×: always, a compact
+/// row of chips under each card that has actions (default; one tap away,
+/// also without hover), or only while the pointer is over the card.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum HistoryActions {
+    #[default]
+    Always,
+    Hover,
+}
+
 /// `[notifications.history]`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct HistoryInfo {
     pub look: HistoryLook,
     pub place: HistoryPlace,
+    /// The cards' actions and × (the stacks look): `"always"` or `"hover"`.
+    pub actions: HistoryActions,
     /// Desktop ids whose notifications the history splits per image (one
     /// group per website), on top of the apps whose desktop file has
     /// Category WebBrowser.

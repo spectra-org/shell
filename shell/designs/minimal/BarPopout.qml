@@ -10,7 +10,7 @@ import QtQuick
 // puts it after the bar's reserved space). Only the shape takes input
 // (mask). Shows BarPopoutBody with `content`, driven by `controller`
 // (BarPopoutState). Hover-opened it never takes the keyboard; pinned
-// (right-click) it takes the keyboard (Esc closes) and a click outside it
+// (a click on the entry) it takes the keyboard (Esc closes) and a click outside it
 // and the bar closes it (focus grab).
 //   controller: the bar's BarPopoutState
 //   barWindow:  the bar's window (allowed during the focus grab)
@@ -62,6 +62,7 @@ PanelWindow {
         atRight: win.atRight
         anchorY: win.controller.anchorY
         content: win.content
+        pinned: win.controller.pinned
         onHoveredChanged: win.controller.setPopoutHovered(hovered)
 
         focus: true

@@ -29,12 +29,7 @@ Item {
     readonly property bool input: Lock.showsInput(screenName)
     // Entry names to draw: `password` only on input monitors, appended there
     // when the config lacks it.
-    readonly property var entries: {
-        const list = (cfg.entries ?? []).filter(e => e !== "password" || input);
-        if (input && !list.includes("password"))
-            list.push("password");
-        return list;
-    }
+    readonly property var entries: Lock.entriesFor(screenName, input)
 
     // The surface (LockSurface, LockPreview) is transparent while this is
     // true; it starts true for a fresh lock from the desktop, so even the
@@ -47,6 +42,8 @@ Item {
     property int logged: 0
     // The split layout's dashboard is out (it slides in with the lock-in).
     property bool dashOpen: true
+    // The gallery's stand-ins for a live session (LockEntry.fakes).
+    property var fakes: null
     // The layout (clock, date, field, dashboard) draws nothing until this
     // flips: from creation (frame 0) until the lock-in motion starts from
     // its start state, so no frame shows it at rest first.
@@ -462,6 +459,7 @@ Item {
             entries: view.entries
             input: view.input
             dashOpen: view.dashOpen
+            fakes: view.fakes
         }
     }
 }

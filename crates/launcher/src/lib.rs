@@ -4,6 +4,7 @@
 pub mod feature;
 pub use feature::LauncherFeature;
 
+mod action;
 pub mod calc;
 pub mod commands;
 pub mod config;
@@ -106,6 +107,13 @@ pub fn run(
                         }
                         None => eprintln!("launcher: no command to run for {id}"),
                     }
+                }
+                Ok(Event::Action {
+                    kind,
+                    params,
+                    cause,
+                }) if kind == "launcher.power" => {
+                    action::run(&bus, &cfg, avail, &*deps.runner, &params, &cause);
                 }
                 Ok(_) => {}
                 Err(RecvError::Lagged(n)) => eprintln!("launcher: bus lagged, skipped {n} events"),

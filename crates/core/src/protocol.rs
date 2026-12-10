@@ -233,6 +233,12 @@ pub enum ClientMsg {
         widget: String,
         monitor: Option<String>,
     },
+    /// Forget a remembered dock layout (166 DK2): its name or key, or
+    /// `"all"`.
+    #[serde(rename = "layout_forget")]
+    LayoutForget {
+        layout: String,
+    },
     /// The picker's live preview: `path` null when it ends.
     #[serde(rename = "wallpaper_preview")]
     WallpaperPreview {
@@ -308,6 +314,47 @@ pub enum ClientMsg {
         stage: IdleStage,
         idle: bool,
     },
+    /// Switch the power profile (power-profiles-daemon's name).
+    #[serde(rename = "power_profile")]
+    PowerProfile {
+        profile: String,
+    },
+    /// A brightness key on the focused monitor `focused`; the daemon's
+    /// `[brightness] keys` picks the screens it changes.
+    #[serde(rename = "brightness_key")]
+    BrightnessKey {
+        focused: Option<String>,
+        step: i32,
+    },
+    /// The keyboard backlight: exactly one of `value` (a level) or `step`.
+    #[serde(rename = "kbd_brightness")]
+    KbdBrightness {
+        value: Option<u8>,
+        step: Option<i32>,
+    },
+    /// Airplane mode on, off or (`on` missing) toggled: rfkill blocks or
+    /// unblocks every radio.
+    Airplane {
+        #[serde(default)]
+        on: Option<bool>,
+    },
+    /// Lift (or set) one radio's soft block, `radio` "wifi" or
+    /// "bluetooth"; airplane mode stays as it is.
+    #[serde(rename = "radio_block")]
+    RadioBlock {
+        radio: String,
+        blocked: bool,
+    },
+    /// Pair a Bluetooth device (its BlueZ object path) through Spectra's agent.
+    #[serde(rename = "bluetooth_pair")]
+    BluetoothPair {
+        device: String,
+    },
+    /// The answer to the pairing's question (`false` also cancels it).
+    #[serde(rename = "bluetooth_pair_reply")]
+    BluetoothPairReply {
+        accept: bool,
+    },
     #[serde(rename = "game_windows")]
     GameWindows,
     #[serde(rename = "game_marks")]
@@ -366,6 +413,49 @@ mod tests {
     };
     use crate::slice::Slice;
 
+    #[test]
+    fn laptop_radio_messages_parse() {
+        let p = |s: &str| serde_json::from_str::<ClientMsg>(s).unwrap();
+        assert_eq!(
+            p(r#"{"type":"airplane"}"#),
+            ClientMsg::Airplane { on: None }
+        );
+        assert_eq!(
+            p(r#"{"type":"airplane","on":true}"#),
+            ClientMsg::Airplane { on: Some(true) }
+        );
+        assert_eq!(
+            p(r#"{"type":"radio_block","radio":"wifi","blocked":false}"#),
+            ClientMsg::RadioBlock {
+                radio: "wifi".into(),
+                blocked: false
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"bluetooth_pair","device":"/org/bluez/hci0/dev_X"}"#),
+            ClientMsg::BluetoothPair {
+                device: "/org/bluez/hci0/dev_X".into()
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"bluetooth_pair_reply","accept":false}"#),
+            ClientMsg::BluetoothPairReply { accept: false }
+        );
+        assert_eq!(
+            p(r#"{"type":"brightness_key","focused":"eDP-1","step":-1}"#),
+            ClientMsg::BrightnessKey {
+                focused: Some("eDP-1".into()),
+                step: -1
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"kbd_brightness","step":1}"#),
+            ClientMsg::KbdBrightness {
+                value: None,
+                step: Some(1)
+            }
+        );
+    }
     fn game() -> Game {
         Game {
             class: "steam_app_1".into(),
@@ -711,11 +801,14 @@ mod tests {
 
     #[test]
     fn notifications_info_json() {
-        use crate::model::{HistoryInfo, HistoryLook, HistoryPlace, NotificationsInfo};
+        use crate::model::{
+            HistoryActions, HistoryInfo, HistoryLook, HistoryPlace, NotificationsInfo,
+        };
         let info = NotificationsInfo {
             history: HistoryInfo {
                 look: HistoryLook::Timeline,
                 place: HistoryPlace::Float,
+                actions: HistoryActions::Hover,
                 split_by_image: vec!["firefox".into()],
                 no_split: vec!["zen".into()],
                 keep_clicked: false,
@@ -726,7 +819,7 @@ mod tests {
         let s = serde_json::to_value(&info).unwrap();
         assert_eq!(
             s,
-            serde_json::json!({"history":{"look":"timeline","place":"float","split_by_image":["firefox"],"no_split":["zen"],"keep_clicked":false,"keep_dismissed":false},"dnd":true})
+            serde_json::json!({"history":{"look":"timeline","place":"float","actions":"hover","split_by_image":["firefox"],"no_split":["zen"],"keep_clicked":false,"keep_dismissed":false},"dnd":true})
         );
     }
 
@@ -1170,6 +1263,23 @@ mod tests {
         assert!(
             serde_json::from_str::<ClientMsg>(r#"{"type":"idle","stage":"nope","idle":true}"#)
                 .is_err()
+        );
+        let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"idle","stage":"dim","idle":true}"#).unwrap();
+        assert_eq!(
+            m,
+            ClientMsg::Idle {
+                stage: IdleStage::Dim,
+                idle: true
+            }
+        );
+        let m: ClientMsg =
+            serde_json::from_str(r#"{"type":"power_profile","profile":"power-saver"}"#).unwrap();
+        assert_eq!(
+            m,
+            ClientMsg::PowerProfile {
+                profile: "power-saver".into()
+            }
         );
     }
 

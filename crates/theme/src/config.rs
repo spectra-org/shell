@@ -2,7 +2,9 @@
 
 use anyhow::anyhow;
 use serde::Deserialize;
-use spectra_core::model::{LookFont, LookStyle, SHIPPED_SCHEME};
+use spectra_core::model::{
+    COMPACT_BELOW, LookDensity, LookFont, LookStyle, SHIPPED_SCHEME, ScreenSize,
+};
 
 /// Where the colours come from.
 #[derive(
@@ -156,10 +158,47 @@ impl ThemeConfig {
     }
 }
 
-/// `[look]`: the minimal design's style and font.
-#[derive(Deserialize, Debug, Clone, Default, schemars::JsonSchema)]
+/// `[look]`: the minimal design's style, font and density.
+#[derive(Deserialize, Debug, Clone, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct LookConfig {
     pub style: LookStyle,
     pub font: LookFont,
+    /// `"comfortable"` (default), `"compact"` or `"auto"` (compact while
+    /// every screen is smaller than `compact_below`). An experiment
+    /// (166 DS2): the shell only; the apps keep their sizes.
+    pub density: LookDensity,
+    /// `density = "auto"`: compact while every screen is smaller than this
+    /// (logical px, `"<width>x<height>"`; smaller in either side counts).
+    #[serde(deserialize_with = "screen_size")]
+    pub compact_below: String,
+}
+
+impl Default for LookConfig {
+    fn default() -> Self {
+        LookConfig {
+            style: LookStyle::default(),
+            font: LookFont::default(),
+            density: LookDensity::default(),
+            compact_below: format!("{}x{}", COMPACT_BELOW.width, COMPACT_BELOW.height),
+        }
+    }
+}
+
+impl LookConfig {
+    /// `compact_below` as a size (checked when read).
+    pub fn compact_size(&self) -> ScreenSize {
+        ScreenSize::parse(&self.compact_below).unwrap_or(COMPACT_BELOW)
+    }
+}
+
+/// A `"<width>x<height>"` string, refused unless both are over 0.
+fn screen_size<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let s = String::deserialize(d)?;
+    match ScreenSize::parse(&s) {
+        Some(_) => Ok(s),
+        None => Err(serde::de::Error::custom(format!(
+            "compact_below must be \"<width>x<height>\" (e.g. \"1600x1000\"), got {s:?}"
+        ))),
+    }
 }

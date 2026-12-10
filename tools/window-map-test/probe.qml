@@ -1,6 +1,8 @@
 // The windows that draw nothing at idle map only while shown (148): each
 // one (bar popout, notification history drawer, OSD drawer, stats panel,
-// widget dock) is opened and closed three times on a real Wayland output.
+// widget dock, the retracting dock opened by spectra:dock with open =
+// "reserve" and "overlay") is opened and closed three times on a real
+// Wayland output.
 // Checks: unmapped while closed (and its render thread gone), mapped at
 // the open with the slide starting from its first frame (drawn frames
 // between closed and open), the slide out drawn to its end before the
@@ -14,6 +16,7 @@ import "shell/designs/minimal"
 import "shell/designs/minimal/notifications"
 import "shell/modules/osd"
 import "shell/modules/media"
+import "shell/modules/dock"
 
 ShellRoot {
     id: root
@@ -42,7 +45,7 @@ ShellRoot {
     }
 
     // The state each piece reads, as the daemon would send it.
-    function stateWith(mediaHidden) {
+    function stateWith(mediaHidden, dock) {
         const widget = Object.assign({}, Media.defaultInfo.widget, {
             place: "dock",
             position: "bottom-right",
@@ -63,7 +66,16 @@ ShellRoot {
             media: Object.assign({}, Media.defaultInfo, {
                 widget: widget,
                 hidden: mediaHidden
-            })
+            }),
+            dock: Object.assign({
+                separate: "spaced",
+                retract: "never",
+                stay_open: true,
+                open: "reserve"
+            }, dock ?? {}),
+            roles: {
+                main: root.screenName
+            }
         };
     }
 
@@ -174,6 +186,29 @@ ShellRoot {
             hook: dockHook,
             windows: 2,
             set: on => Daemon.state = root.stateWith(!on)
+        },
+        {
+            name: "retracting dock",
+            win: dock,
+            hook: dockHook,
+            windows: 2,
+            prep: () => Daemon.state = root.stateWith(false, {
+                    retract: "main"
+                }),
+            set: on => Dock.setOpen(root.screenName, on),
+            zone: true
+        },
+        {
+            name: "overlay dock",
+            win: dock,
+            hook: dockHook,
+            windows: 2,
+            prep: () => Daemon.state = root.stateWith(false, {
+                    retract: "main",
+                    open: "overlay"
+                }),
+            set: on => Dock.setOpen(root.screenName, on),
+            zone: false
         }
     ]
 
@@ -227,7 +262,7 @@ ShellRoot {
     Connections {
         target: dockHook.Window.window
         function onFrameSwapped() {
-            root.onFrame("widget dock");
+            root.onFrame(root.cur?.win === dock ? root.cur.name : "widget dock");
         }
     }
 
@@ -259,6 +294,8 @@ ShellRoot {
         cur = pieces[i];
         curIndex = i;
         round = 0;
+        if (cur.prep)
+            cur.prep();
         expect(cur.name + ": unmapped while closed", !cur.win.visible);
         openRound();
     }
@@ -279,6 +316,8 @@ ShellRoot {
     function closeRound() {
         const openFrames = frames;
         const mid = openFrames.filter(p => p > 0.02 && p < 0.98).length;
+        if (round === 0 && cur.zone !== undefined)
+            expect(cur.name + ": open, reserves " + cur.win.zone + " px", (cur.win.zone > 0) === cur.zone);
         if (round === 0) {
             expect(cur.name + ": first frame early in the slide in (progress " + firstProgress.toFixed(2) + ")", firstProgress >= 0 && firstProgress < 0.5);
             expect(cur.name + ": slide in drawn (" + mid + " frames between)", mid >= 3);

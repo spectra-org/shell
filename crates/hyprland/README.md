@@ -7,6 +7,8 @@ The Hyprland adapter: the only Rust code that talks to Hyprland. It turns Hyprla
 - Snapshot: `j/monitors` + `j/clients` parsed (`parse.rs`, pure) into `Snapshot` (monitors; windows with class, pid, content type, workspace, monitor, hidden); published as `WindowsChanged` at start and on every change. Event bursts coalesce (50 ms quiet, at most 250 ms); title-only events are ignored; an unchanged snapshot is not published.
 - Screen shares (`cast.rs`): `screencastv2>>STATE,KIND,TARGET` lines go out as screencast events for `crates/sharing`. Hyprland names a window share by its title; the title is matched against `j/clients` here and only the window's address leaves (when exactly one window has that title), plus its rounding, rounding_power and border via `getprop` (again on `configreloaded`).
 - Dispatches (Lua syntax): `Dpms(on)` -> `hl.dsp.dpms`, `FocusApp` -> `hl.dsp.window.move` (bring to the active workspace) and `hl.dsp.focus` by address (`focus.rs`, pure plan; titles never read).
+- Lid (166): on `LidChanged` (logind's LidClosed, from crates/power) `lid.rs` plans: closed with another screen on, every workspace on the panel (`eDP`, `LVDS`, `DSI`) moves to the focused other screen (`hl.dsp.workspace.move`) and the panel goes off (`eval hl.monitor({ output, disabled = true })`); closed alone, `LockRequest` (logind suspends after, per HandleLidSwitch; the NixOS preset `programs.spectra.laptop.lid`); opened, the panel comes back (`disabled = false`; a runtime rule merged into a rule of that exact name, else Hyprland's defaults for it until a reload). The last other screen unplugged with the lid shut: the panel back on and lock. Config `[lid]`: `docked = "panel_off"|"nothing"`, `alone = "lock"|"nothing"`. logind's LidClosed rather than a `switch:Lid` bind: no bind to add, and it is the value logind itself acts on.
+- Dock layouts (166 DK2): on `MoveWorkspaces` (crates/monitors restoring a remembered layout) each workspace is moved with `hl.dsp.workspace.move` (`lid::move_workspace`, shared with the lid), in order; a failed request is logged.
 - `capture_monitors()`: the monitors right now (focus, refresh rate, scale) for the recorder and monitor shots; handed to `crates/capture` as a function by the daemon.
 - Special workspaces have no id in Hyprland 0.57.1; one is made from the name.
 - The shell talks to Hyprland on its own through `Quickshell.Hyprland` in `shell/modules/` (never in designs).
@@ -17,4 +19,5 @@ The Hyprland adapter: the only Rust code that talks to Hyprland. It turns Hyprla
 - `src/ipc.rs`: socket access; `src/parse.rs`: JSON -> Snapshot
 - `src/cast.rs`: screencast lines, title -> address, window look
 - `src/focus.rs`: which window a notification focuses, and the dispatches
+- `src/lid.rs`: the lid's plan and `[lid]`
 - `tests/fixtures/`: recorded `j/clients` and `j/monitors`

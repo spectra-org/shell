@@ -8,13 +8,16 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use spectra_core::rt::sync::mpsc;
-use spectra_core::rt::time::Instant;
+use spectra_core::rt::sync::{mpsc, watch};
+use spectra_core::rt::time::{Instant, Interval, MissedTickBehavior};
 
 /// Poll interval for the config file.
 pub const INTERVAL: Duration = Duration::from_millis(500);
 /// Debounce: how long the file must stay unchanged before a reload.
 pub const QUIET: Duration = Duration::from_millis(300);
+/// Battery mode (166): the polls run this many times slower (a config
+/// edit takes up to 2 s instead of 0.5 s to apply).
+pub const BATTERY_FACTOR: u32 = 4;
 
 /// What identifies one version of the file. `None` (from `stamp`) = missing.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -76,12 +79,64 @@ impl<T: PartialEq> Debounce<T> {
     }
 }
 
-/// Polls `path` every `interval` and sends `()` for each settled change.
-/// Ends when the receiver is gone.
-pub async fn poll(path: PathBuf, interval: Duration, quiet: Duration, tx: mpsc::Sender<()>) {
+/// Ticks every `interval`, [`BATTERY_FACTOR`] times slower while `slow`
+/// holds (battery mode).
+pub struct Ticker {
+    tick: Interval,
+    interval: Duration,
+    slow: watch::Receiver<bool>,
+}
+
+impl Ticker {
+    pub fn new(interval: Duration, slow: watch::Receiver<bool>) -> Ticker {
+        let tick = Self::make(interval, *slow.borrow(), true);
+        Ticker {
+            tick,
+            interval,
+            slow,
+        }
+    }
+
+    fn make(interval: Duration, slow: bool, now: bool) -> Interval {
+        let every = if slow {
+            interval * BATTERY_FACTOR
+        } else {
+            interval
+        };
+        let start = if now {
+            Instant::now()
+        } else {
+            Instant::now() + every
+        };
+        let mut t = spectra_core::rt::time::interval_at(start, every);
+        t.set_missed_tick_behavior(MissedTickBehavior::Delay);
+        t
+    }
+
+    pub async fn tick(&mut self) {
+        loop {
+            spectra_core::select! {
+                _ = self.tick.tick() => return,
+                Ok(()) = self.slow.changed() => {
+                    let slow = *self.slow.borrow_and_update();
+                    self.tick = Self::make(self.interval, slow, false);
+                }
+            }
+        }
+    }
+}
+
+/// Polls `path` every `interval` (slower while `slow`) and sends `()` for
+/// each settled change. Ends when the receiver is gone.
+pub async fn poll(
+    path: PathBuf,
+    interval: Duration,
+    quiet: Duration,
+    slow: watch::Receiver<bool>,
+    tx: mpsc::Sender<()>,
+) {
     let mut d = Debounce::new(stamp(&path), quiet);
-    let mut tick = spectra_core::rt::time::interval(interval);
-    tick.set_missed_tick_behavior(spectra_core::rt::time::MissedTickBehavior::Delay);
+    let mut tick = Ticker::new(interval, slow);
     loop {
         tick.tick().await;
         if d.observe(stamp(&path), Instant::now()) && tx.send(()).await.is_err() {
@@ -92,10 +147,15 @@ pub async fn poll(path: PathBuf, interval: Duration, quiet: Duration, tx: mpsc::
 
 /// Polls the user's `rules.d` folder (127) the same way: its files' names
 /// and contents, small text files.
-pub async fn poll_dir(dir: PathBuf, interval: Duration, quiet: Duration, tx: mpsc::Sender<()>) {
+pub async fn poll_dir(
+    dir: PathBuf,
+    interval: Duration,
+    quiet: Duration,
+    slow: watch::Receiver<bool>,
+    tx: mpsc::Sender<()>,
+) {
     let mut d = Debounce::new(spectra_rules::user::fingerprint(&dir), quiet);
-    let mut tick = spectra_core::rt::time::interval(interval);
-    tick.set_missed_tick_behavior(spectra_core::rt::time::MissedTickBehavior::Delay);
+    let mut tick = Ticker::new(interval, slow);
     loop {
         tick.tick().await;
         let now = spectra_rules::user::fingerprint(&dir);
@@ -237,7 +297,8 @@ mod tests {
         std::fs::write(&p, "a = 1\n").unwrap();
         let (tx, mut rx) = mpsc::channel(4);
         let ms = Duration::from_millis;
-        let task = spectra_core::rt::spawn(poll(p.clone(), ms(20), ms(60), tx));
+        let task =
+            spectra_core::rt::spawn(poll(p.clone(), ms(20), ms(60), watch::channel(false).1, tx));
         spectra_core::rt::time::sleep(ms(100)).await;
         assert!(rx.try_recv().is_err(), "no change, no signal");
         let tmp = dir.path().join("c.tmp");
@@ -250,5 +311,24 @@ mod tests {
         spectra_core::rt::time::sleep(ms(200)).await;
         assert!(rx.try_recv().is_err(), "one signal per change");
         task.abort();
+    }
+
+    #[spectra_core::rt::test(paused)]
+    async fn ticker_slows_down_in_battery_mode() {
+        let (tx, rx) = watch::channel(false);
+        let mut t = Ticker::new(Duration::from_millis(500), rx);
+        let count = async |t: &mut Ticker| {
+            let end = Instant::now() + Duration::from_secs(10);
+            let mut n = 0;
+            while Instant::now() < end {
+                t.tick().await;
+                n += 1;
+            }
+            n
+        };
+        // The first tick comes at once.
+        assert_eq!(count(&mut t).await, 21);
+        tx.send(true).unwrap();
+        assert_eq!(count(&mut t).await, 5);
     }
 }

@@ -35,6 +35,7 @@ let
   }; };
   d.Action = t.anything;
   d.After = t.enum [ "clipboard" "editor" "file" ];
+  d.Alone = t.enum [ "lock" "nothing" ];
   d.AppLook = t.submodule { options = {
     font = o.opt { type = t.str; description = "`rubik` | `inter` | `geist`."; rust = null; };
     style = o.opt { type = t.str; description = "`filled` | `outlined` | `flat`."; rust = null; };
@@ -94,6 +95,11 @@ let
     when = o.opt { type = d.SpecialWhen; description = "When special workspaces show at all: only while one is open on the\nbar's monitor (like Caelestia), or always."; rust = "open"; };
     windows = o.opt { type = t.bool; description = "The open special workspace also shows its windows' symbols."; rust = false; };
   }; };
+  d.BarStatus = t.submodule { options = {
+    discover = o.opt { type = t.bool; description = "The Bluetooth popout searches for new devices while it is open."; rust = true; };
+    icons = o.opt { type = (t.listOf t.str); description = "The pill's glyphs, in order: `wifi`, `bluetooth`, `battery`. A glyph\nwithout its hardware takes no space; Bluetooth also goes while off."; rust = [ "wifi" "bluetooth" "battery" ]; };
+    portal_url = o.opt { type = t.str; description = "Opened by the Wi-Fi popout's \"Open the sign-in page\" on a captive\nportal (a plain http page the portal can intercept)."; rust = "http://neverssl.com"; };
+  }; };
   d.BarTray = t.submodule { options = {
     groups = o.opt { type = (t.listOf d.TrayGroup); description = "Tray groups, in order; items in no group follow as one more group."; rust = [ ]; };
     look = o.opt { type = d.TrayLook; description = "How tray groups are drawn: own pill each, or one pill with dividers."; rust = "pills"; };
@@ -111,6 +117,17 @@ let
     per_monitor = o.opt { type = t.ints.u32; description = "Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the\nworkspaces on the bar's monitor by name instead."; rust = 10; };
     shown = o.opt { type = (t.ints.between 1 30); description = "At least this many workspace slots show (more while a higher one is\nactive or used), 1-30."; rust = 5; };
     special = o.opt { type = d.BarSpecial; description = "Special workspaces in the bar: where, which, and what the open one\nshows. `icons` maps a bare name (no `special:`) to a Material Symbol; the\nshell has built-in ones and falls back to the first letter."; rust = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; };
+  }; };
+  d.Battery = t.submodule { options = {
+    dim_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the panel dims (0-86400; unset: no dim)."; rust = null; };
+    dim_hint = o.opt { type = t.bool; description = "While dimmed, a pill says when the screens go off."; rust = true; };
+    dim_percent = o.opt { type = (t.ints.between 0 100); description = "While dimmed the panel's backlight is at this percent of its value (0-100)."; rust = 30; };
+    lock_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the session locks (0-86400; unset: `lock_after_min`)."; rust = null; };
+    screens_off_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the screens turn off (0-86400; unset: `screens_off_after_min`)."; rust = null; };
+    suspend_after = o.opt { type = (t.ints.between 0 86400); description = "Seconds idle before the computer suspends (0-86400; unset: never).\nRuns the launcher's suspend command."; rust = null; };
+  }; };
+  d.BatteryMode = t.submodule { options = {
+    enable = o.opt { type = t.bool; description = "Turn battery mode on while running on the battery."; rust = true; };
   }; };
   d.CalendarOverride = t.submodule { options = {
     color = o.opt { type = t.str; description = "A palette role (blue, mauve, green, peach, teal, pink, yellow, sky,\nred) or `#rrggbb`, instead of the server's colour."; rust = null; };
@@ -139,15 +156,26 @@ let
     session_grace_s = o.opt { type = (t.ints.between 0 86400); description = "Seconds a game session outlives the game leaving the screen;\n0 ends it at once. 0-86400."; rust = 300; };
   }; };
   d.Config10 = t.submodule { options = {
+    battery = o.opt { type = d.Battery; description = "`[idle.battery]`: the stages while on battery (needs `[power]`)."; };
     except_modes = o.opt { type = (t.listOf d.Mode); description = "With `mode = \"context\"`: no idle actions while one of these modes is on."; rust = [ "gaming" "sharing" ]; };
-    lock_after_min = o.opt { type = t.ints.unsigned; description = "Minutes idle before the session locks (0-1440, 0 = never)."; rust = 10; };
+    lock_after_min = o.opt { type = (t.ints.between 0 1440); description = "Minutes idle before the session locks (0-1440, 0 = never)."; rust = 10; };
     mode = o.opt { type = d.IdleMode; description = "When idle actions run.\n\n- `off`: No idle actions.\n- `timer`: Lock and screens off after the timeouts, always.\n- `context`: The timer, but not while one of `except_modes` is on."; rust = "off"; };
     respect_inhibitors = o.opt { type = t.bool; description = "Apps that ask to stay awake (a playing video, a call) hold the idle actions off."; rust = true; };
-    screens_off_after_min = o.opt { type = t.ints.unsigned; description = "Minutes idle before the screens turn off (0-1440, 0 = never)."; rust = 15; };
+    screens_off_after_min = o.opt { type = (t.ints.between 0 1440); description = "Minutes idle before the screens turn off (0-1440, 0 = never)."; rust = 15; };
   }; };
   d.Config11 = t.submodule { options = {
+    battery_mode = o.opt { type = d.BatteryMode; description = "`[power.battery_mode]`: while on the battery, the stats panel samples\nevery 5 s instead of 2 s, the shell shortens its long animations and\nholds its pulsing dots still, and desktop widgets look for windows less\noften. Back on AC everything is as before."; };
+    critical = o.opt { type = (t.ints.between 0 100); description = "Percent at or under which the battery is critical: another\nnotification, the bar entry in error (0-100, under `low`; 0 = none)."; rust = 5; };
+    enable = o.opt { type = t.bool; description = "Read the battery (UPower) and the power profile (power-profiles-daemon)."; rust = true; };
+    low = o.opt { type = (t.ints.between 1 100); description = "Percent at or under which the battery is low: a notification once\nper discharge, the bar entry in peach (1-100)."; rust = 15; };
+    notify = o.opt { type = t.bool; description = "Send the low and critical notifications."; rust = true; };
+  }; };
+  d.Config12 = t.submodule { options = {
+    enable = o.opt { type = t.bool; description = "Airplane mode over rfkill and Bluetooth pairing through Spectra's\nagent. Wi-Fi and Bluetooth themselves are the bar's (`wifi`,\n`bluetooth` entries)."; rust = true; };
+  }; };
+  d.Config13 = t.submodule { options = {
     enable = o.opt { type = t.bool; description = "Off: no OSD."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What it shows, in order: `\"volume\"`, `\"mic\"`, `\"brightness\"`."; rust = [ "volume" "brightness" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What it shows, in order: `\"volume\"`, `\"mic\"`, `\"brightness\"`, `\"keyboard\"`\n(the keyboard backlight; only where there is one)."; rust = [ "volume" "brightness" "keyboard" ]; };
     hide_delay_ms = o.opt { type = (t.ints.between 200 30000); description = "Milliseconds it stays up after the last change (and while the pointer\nis on it), 200-30000."; rust = 2000; };
     hover = o.opt { type = t.bool; description = "A 1 px strip on every monitor's free right edge shows the OSD on hover."; rust = true; };
     look = o.opt { type = d.OsdLook; description = "How the OSD draws its values: rings on one drawer joined to the\nscreen edge (default), rings on their own discs, rings on one card,\nbare rings, sliders on a card."; rust = "drawer"; };
@@ -155,7 +183,7 @@ let
     monitor = o.opt { type = t.str; description = "Where it shows: `\"focused\"`, `\"all\"`, a role (`\"main\"`) or a monitor\nspec; a spec that matches nothing falls back to the focused monitor."; rust = "focused"; };
     orientation = o.opt { type = d.OsdOrientation; description = "The OSD's direction: `auto` follows its spot (a column on a left or\nright edge, a row on the top or bottom)."; rust = "auto"; };
   }; };
-  d.Config12 = t.submodule { options = {
+  d.Config14 = t.submodule { options = {
     enable = o.opt { type = t.bool; description = "Off: no media widget or media key actions."; rust = true; };
     modes = o.opt { type = (t.attrsOf d.ModeView); description = "Per mode (`gaming`, `sharing`, `locked` or one of `[modes.<name>]`):\n`\"normal\"` or `\"hidden\"`."; };
     pause_on_idle = o.opt { type = t.bool; description = "Pause while idle has the screens off; resumes on wake."; rust = false; };
@@ -164,12 +192,13 @@ let
     prefer = o.opt { type = (t.listOf t.str); description = "MPRIS identities (e.g. `\"YT Music\"`) for `player = \"prefer\"`; the\nfirst open one wins."; rust = [ ]; };
     widget = o.opt { type = d.WidgetConfig; description = "`[media.widget]`: the desktop media widget."; };
   }; };
-  d.Config13 = t.submodule { options = {
+  d.Config15 = t.submodule { options = {
     enable = o.opt { type = t.bool; description = "Off: no monitor is detected or controlled."; rust = true; };
     ignore = o.opt { type = (t.listOf t.str); description = "Monitor specs (role, port or `desc:`) never controlled."; rust = [ ]; };
+    keys = o.opt { type = d.Keys; description = "Which screens the brightness keys change: `\"focused\"` (the monitor\nthe pointer is on), `\"all\"` or `\"panel\"` (the laptop's own; the\nfocused one without a panel).\n\n- `focused`: The monitor the pointer is on (what the keys always did).\n- `all`: Every controllable monitor.\n- `panel`: The laptop's panel; the focused monitor when there is none."; };
     step_percent = o.opt { type = (t.ints.between 1 50); description = "Percent per brightness up/down step, 1-50."; rust = 5; };
   }; };
-  d.Config14 = t.submodule { options = {
+  d.Config16 = t.submodule { options = {
     enable = o.opt { type = t.bool; description = "Off: no weather is fetched or shown."; rust = true; };
     ip_lookup = o.opt { type = d.IpLookupKind; description = "`\"ip-api\"` (a lookup over plain http) or `false` (none)."; rust = "ip-api"; };
     location = o.opt { type = t.str; description = "A place name (`\"Vienna\"`, looked up once by the geocoder) or\n`\"lat,lon\"`; unset: located by IP (`ip_lookup`)."; rust = null; };
@@ -180,11 +209,11 @@ let
     units = o.opt { type = d.Units; description = "Shown units; the cache stays metric, so a change needs no refetch.\n\n- `metric`: °C and km/h.\n- `imperial`: °F and mph."; rust = "metric"; };
     widget = o.opt { type = d.WidgetConfig2; description = "`[weather.widget]`: the desktop weather widget."; };
   }; };
-  d.Config15 = t.submodule { options = {
+  d.Config17 = t.submodule { options = {
     modes = o.opt { type = (t.attrsOf d.ModeView); description = "Per mode (`gaming`, `sharing`, `locked` or one of `[modes.<name>]`):\n`\"normal\"` or `\"hidden\"`. Unset, `locked` is `\"hidden\"` (the lock\ndraws its own clock)."; };
     widget = o.opt { type = d.WidgetConfig3; description = "`[clock.widget]`: the lock's clock and date on the desktop, under windows."; };
   }; };
-  d.Config16 = t.submodule { options = {
+  d.Config18 = t.submodule { options = {
     accounts = o.opt { type = (t.listOf d.Account); description = "Optional: accounts live in the app (its Accounts page or\n`spectra-calendar login`). One declared here is read-only in the\napp; with `password_file` / `password_command` it needs no sign-in."; rust = [ ]; };
     default_calendar = o.opt { type = t.str; description = "`\"<account>/<calendar id>\"`: where new events go. Unset: the\nfirst writable shown calendar."; rust = null; };
     edit = o.opt { type = t.bool; description = "The shell may add, change and delete events."; rust = true; };
@@ -198,7 +227,7 @@ let
     widget = o.opt { type = d.WidgetConfig4; description = "`[calendar.widget]`: the desktop widget."; };
     window = o.opt { type = d.WindowConfig; description = "`[calendar.window]`: the calendar window."; };
   }; };
-  d.Config17 = t.submodule { options = {
+  d.Config19 = t.submodule { options = {
     accounts = o.opt { type = (t.listOf d.Account2); description = "Optional: accounts live in the app (its Accounts page or\n`spectra-music login`). One declared here is read-only in the app;\nwith `password_file` / `password_command` it needs no sign-in. Any\nnumber, names unique; the first is the default."; };
     audio_rate = o.opt { type = t.ints.u32; description = "The output sample rate in Hz: 0 (default) follows each file (joins\nwithin an album are bit-exact, PipeWire resamples; a rate change\nbetween tracks reopens the output, about 20 ms of silence); a fixed\nrate (8000-384000) never reopens it, mpv resamples other rates with a\nsmall seam at their joins. Takes effect when the player starts mpv\nagain (`spectra music restart`, or idle)."; rust = 0; };
     autoplay = o.opt { type = d.Autoplay; description = "`[music.autoplay]`."; };
@@ -224,7 +253,11 @@ let
     theme = o.opt { type = d.AppTheme; description = "The app's own look, only while Spectra writes no theme.json."; };
     window = o.opt { type = d.WindowMode; description = "With place = \"window\"."; rust = "float"; };
   }; };
-  d.Config18 = t.submodule { options = {
+  d.Config2 = t.submodule { options = {
+    gpu = o.opt { type = t.str; description = "Overrides which DRM card to read GPU load from (e.g. `card1`).\nDefault: the card with the most VRAM."; rust = null; };
+    monitor = o.opt { type = t.str; description = "Which monitor shows the stats panel: a role (`comms`, `leftmost`, ...),\n`desc:`, `make:`, `model:`, `serial:` or a connector name. Never the\nmain monitor or the game's; without a match the panel goes to the\n`comms` monitor, else the nearest other one (none: no panel)."; rust = null; };
+  }; };
+  d.Config20 = t.submodule { options = {
     area = o.opt { type = t.str; description = "The HA area this computer is in (id or name): only the default;\nthe room is chosen in the app (the Accounts page, or\n`spectra-home area`), which wins."; rust = null; };
     bar = o.opt { type = d.Bar; description = "`[bar]`: the \"home\" entry in Spectra's bar."; };
     dashboards = o.opt { type = d.Dashboards; description = "`[dashboards]`: HA's Lovelace dashboards in the\noverview window's sidebar. Listed: the ones HA shows in its sidebar,\nminus `hide`, plus HA-hidden ones named in `show` (url path or title,\nany case). Dashboards with nothing we render are left out anyway."; };
@@ -240,12 +273,9 @@ let
     url = o.opt { type = t.str; description = "Optional: the account lives in the app (the overview's Accounts\npage or `spectra-home login`). Set here, Home Assistant's address,\ne.g. `https://home.example.org`, read-only in the app; with\n`token_file` / `token_command` it needs no sign-in."; rust = null; };
     widget = o.opt { type = d.Widget; description = "`[widget]`: the home widget on the desktop or in the dock."; };
   }; };
-  d.Config2 = t.submodule { options = {
-    gpu = o.opt { type = t.str; description = "Overrides which DRM card to read GPU load from (e.g. `card1`).\nDefault: the card with the most VRAM."; rust = null; };
-    monitor = o.opt { type = t.str; description = "Which monitor shows the stats panel: a role (`comms`, `leftmost`, ...),\n`desc:`, `make:`, `model:`, `serial:` or a connector name. Never the\nmain monitor or the game's; without a match the panel goes to the\n`comms` monitor, else the nearest other one (none: no panel)."; rust = null; };
-  }; };
   d.Config3 = t.submodule { options = {
     comms = o.opt { type = t.str; description = "The monitor for calls and screen shares: a monitor spec or a role\n(`secondary`, `left-of-main`, `right-of-main`, `leftmost`,\n`rightmost`); none by default."; rust = null; };
+    layouts = o.opt { type = t.bool; description = "Dock and undock layouts: remember which workspaces were on which\nmonitor per set of connected monitors, and put them back when a\nknown set is plugged in again (a 3 s pill says so). Default: on\nonce a laptop panel (`eDP`, `LVDS`, `DSI`) was seen, so a desktop\nis untouched. `spectra monitors layouts` lists and forgets them."; rust = null; };
     main = o.opt { type = t.str; description = "The main monitor (a monitor spec). Default: the largest monitor."; rust = null; };
     media = o.opt { type = t.str; description = "The monitor for media: a monitor spec or a role, as `comms`; none by\ndefault."; rust = null; };
     widget_menu = o.opt { type = t.bool; description = "Right-click a desktop widget to pick its monitor on a map (\"Show\non\"), remembered across restarts. Off: a right click does what it\ndid without it and remembered picks are set aside (kept, not used),\nso each widget's `monitor` key applies."; rust = false; };
@@ -261,7 +291,7 @@ let
     default_timeout_ms = o.opt { type = t.ints.unsigned; description = "How long a popup stays, in ms, when the app sets no timeout (critical ones stay)."; rust = 5000; };
     enable = o.opt { type = t.bool; description = "Run the notification server (off by default; stop Caelestia first)."; rust = false; };
     focus = o.opt { type = d.FocusHow; description = "How a click brings the app's window.\n\n- `switch`: Focus the window; Hyprland goes to its workspace (default).\n- `bring`: Move it to the current workspace first, then focus it.\n- `none`: Focus nothing."; rust = "switch"; };
-    history = o.opt { type = d.HistoryInfo; description = "`[notifications.history]`: the panel's look and place."; rust = { keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; }; };
+    history = o.opt { type = d.HistoryInfo; description = "`[notifications.history]`: the panel's look and place."; rust = { actions = "always"; keep_clicked = false; keep_dismissed = false; look = "stacks"; no_split = [ ]; place = "drawer"; split_by_image = [ ]; }; };
     rules = o.opt { type = (t.listOf d.Rule); description = "`[[notifications.rules]]`: per-app rules; the first whose keys all match decides."; };
   }; };
   d.Config6 = t.submodule { options = {
@@ -280,10 +310,11 @@ let
     clock = o.opt { type = d.BarClock; description = "`[bar.clock]`: the clock entry."; rust = { format = "hh\nmm"; }; };
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
     privacy = o.opt { type = d.BarPrivacy; description = "`[bar.privacy]`: the privacy entry (share, microphone, camera)."; rust = { show = "used"; }; };
+    status = o.opt { type = d.BarStatus; description = "`[bar.status]`: the status pill and the Wi-Fi and Bluetooth popouts."; rust = { discover = true; icons = [ "wifi" "bluetooth" "battery" ]; portal_url = "http://neverssl.com"; }; };
     tray = o.opt { type = d.BarTray; description = "`[bar.tray]`: the system tray, its groups and icon tint."; rust = { groups = [ ]; look = "pills"; menu_icons = "glyphs"; move_menu = false; recolour = true; rest_collapsed = false; spread_by = "hue"; submenu = "title"; tint = "spread"; tint_strength = 0.6; }; };
     workspaces = o.opt { type = d.BarWorkspaces; description = "`[bar.workspaces]`: the workspace indicator."; rust = { look = "dots"; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; }; };
   }; };
@@ -338,12 +369,18 @@ let
   }; };
   d.Discs = t.enum [ "headers" "compact" ];
   d.Dock = t.submodule { options = {
+    open = o.opt { type = d.DockOpen; description = "An opened retracting dock: \"reserve\" (default) takes its column back,\nthe windows make room; \"overlay\" slides over the windows."; rust = "reserve"; };
+    retract = o.opt { type = d.DockRetract; description = "Which docks retract: hidden and reserving nothing until the\n`spectra:dock` global opens them on the focused monitor. \"main\"\n(default): a dock that lands on the main monitor (also a widget whose\nmonitor falls back onto it); \"always\"; \"never\" (always shown)."; rust = "main"; };
     separate = o.opt { type = d.DockSeparate; description = "How the sections of one dock are set apart: even padding and gaps on\nthe dock's surface (default), a full-width line in each gap, or a\nlighter card per section."; rust = "spaced"; };
+    stay_open = o.opt { type = t.bool; description = "An opened retracting dock stays until `spectra:dock` again (default\ntrue; it never takes the keyboard). false: it closes on Esc or a\nclick outside, like a popout."; rust = true; };
   }; };
   d.DockLook = t.enum [ "panel" "card" ];
   d.DockLook2 = t.enum [ "panel" "card" ];
   d.DockLook3 = t.enum [ "panel" "card" ];
+  d.DockOpen = t.enum [ "reserve" "overlay" ];
+  d.DockRetract = t.enum [ "main" "always" "never" ];
   d.DockSeparate = t.enum [ "spaced" "hairline" "cards" ];
+  d.Docked = t.enum [ "panel_off" "nothing" ];
   d.Edge = t.enum [ "top" "bottom" ];
   d.Edit = t.enum [ "inplace" "sheet" ];
   d.Entities = t.submodule { options = {
@@ -366,7 +403,9 @@ let
   d.Follow3 = t.enum [ "covered" "busy" "off" ];
   d.GamingDock = t.enum [ "replace" "stack" ];
   d.Handover = t.enum [ "link" "build" ];
+  d.HistoryActions = t.enum [ "always" "hover" ];
   d.HistoryInfo = t.submodule { options = {
+    actions = o.opt { type = d.HistoryActions; description = "The cards' actions and × (the stacks look): `\"always\"` or `\"hover\"`."; rust = "always"; };
     keep_clicked = o.opt { type = t.bool; description = "Keep a clicked (activated) notification in history (default: removed)."; rust = false; };
     keep_dismissed = o.opt { type = t.bool; description = "Keep a popup closed with × in history (default: removed)."; rust = false; };
     look = o.opt { type = d.HistoryLook; description = "How the notification history panel lays out its entries: one big card\nper app stacked, fanned out on a click (default), Caelestia's\npicture-led app groups in a dark well, one card per app that opens\non a click, a timeline with search, app filter chips with\ncritical entries pinned."; rust = "stacks"; };
@@ -380,6 +419,7 @@ let
   d.Hours = t.enum [ "curve" "columns" "toggle" ];
   d.IdleMode = t.enum [ "off" "timer" "context" ];
   d.IpLookupKind = t.enum [ "ip-api" false ];
+  d.Keys = t.enum [ "focused" "all" "panel" ];
   d.Kind = t.enum [ "caldav" ];
   d.Kind2 = t.enum [ "subsonic" "audiobookshelf" "jellyfin" "local" ];
   d.LauncherLook = t.enum [ "tint" "filled" ];
@@ -396,6 +436,10 @@ let
     spoken_panel = o.opt { type = d.SpokenPanel; description = "What now playing lists beside a book or an episode: its `chapters`\nonly (default; nothing for an episode without), or\n`chapters+queue` (Chapters | Up next, an episode Up next | Lyrics)."; rust = "chapters"; };
   }; };
   d.LibrarySwitch = t.enum [ "header" "switch" ];
+  d.LidConfig = t.submodule { options = {
+    alone = o.opt { type = d.Alone; description = "Closed with no other screen: `\"lock\"` locks before logind suspends\n(no frame of the desktop shows on wake); `\"nothing\"`."; };
+    docked = o.opt { type = d.Docked; description = "Closed with another screen on: `\"panel_off\"` moves the panel's\nworkspaces to that screen and turns the panel off; `\"nothing\"`."; };
+  }; };
   d.LockConfig = t.submodule { options = {
     empty = o.opt { type = d.LockEmpty; description = "With nothing left today, the lock entry is left out or says\n\"Nothing more today\"."; rust = "hidden"; };
     look = o.opt { type = d.LockLook; description = "The lock screen entry: the next event and \"+N\", the next event\nalone, the next two or \"N more today\"."; rust = "line+count"; };
@@ -411,9 +455,12 @@ let
   d.Look2 = t.enum [ "hero" "tiles" "minimal" ];
   d.Look3 = t.enum [ "quiet" "bold" "balanced" ];
   d.LookConfig = t.submodule { options = {
+    compact_below = o.opt { type = t.str; description = "`density = \"auto\"`: compact while every screen is smaller than this\n(logical px, `\"<width>x<height>\"`; smaller in either side counts)."; rust = "1600x1000"; };
+    density = o.opt { type = d.LookDensity; description = "`\"comfortable\"` (default), `\"compact\"` or `\"auto\"` (compact while\nevery screen is smaller than `compact_below`). An experiment\n(166 DS2): the shell only; the apps keep their sizes."; rust = "comfortable"; };
     font = o.opt { type = d.LookFont; description = "The shell's font; all ship with Spectra."; rust = "rubik"; };
     style = o.opt { type = d.LookStyle; description = "The minimal design's style.\n\n- `filled`: Filled surfaces, like Caelestia.\n- `outlined`: Outlined, floating surfaces.\n- `flat`: Quiet, flat surfaces."; rust = "filled"; };
   }; };
+  d.LookDensity = t.enum [ "comfortable" "compact" "auto" ];
   d.LookFont = t.enum [ "rubik" "inter" "geist" ];
   d.LookStyle = t.enum [ "filled" "outlined" "flat" ];
   d.Lyrics = t.submodule { options = {
@@ -471,6 +518,7 @@ let
     match = o.req { type = t.str; description = "The monitor: a role (`main`, `comms`, `media`), a port name (`DP-3`) or\n`desc:<description prefix>`."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; };
     privacy = o.opt { type = d.BarPrivacy; description = "This monitor's privacy entry (replaces `[bar.privacy]` whole)."; };
+    status = o.opt { type = d.BarStatus; description = "This monitor's status pill (replaces `[bar.status]` whole)."; };
     tray = o.opt { type = d.BarTray; description = "This monitor's tray (replaces `[bar.tray]` whole)."; };
     workspaces = o.opt { type = d.BarWorkspaces; description = "This monitor's workspace indicator (replaces `[bar.workspaces]` whole)."; };
   }; };
@@ -631,6 +679,7 @@ let
   d.ShellConfig = t.submodule { options = {
     renderer = o.opt { type = d.Renderer; description = "The graphics API the shell draws with. Applies when the shell\nstarts. Under Vulkan check the lock screen, the screenshot area\npicker and the share picker's previews.\n\n- `gl`: OpenGL.\n- `vulkan`: Vulkan: about a quarter less memory, one thread per window instead of seven (measured on AMD; untested on NVIDIA)."; rust = "gl"; };
   }; };
+  d.SingleMonitor = t.enum [ "show" "hide" ];
   d.Size = t.enum [ "s" "m" "l" ];
   d.Size2 = t.enum [ "s" "m" "l" ];
   d.Source = t.enum [ "scheme" "wallpaper" ];
@@ -706,6 +755,7 @@ let
     position = o.opt { type = d.Position; description = "Widget corner on a monitor (media, weather)."; rust = "bottom-right"; };
     show_idle = o.opt { type = t.bool; description = "Also shown while no player exists (otherwise hidden)."; rust = false; };
     shuffle = o.opt { type = t.bool; description = "A shuffle button for Spectra's own player (off by default)."; rust = false; };
+    single_monitor = o.opt { type = d.SingleMonitor; description = "While only one monitor is connected (a laptop alone): `show` (default)\nor `hide` (a crowded small screen); back with a second monitor."; rust = "show"; };
     size = o.opt { type = (t.ints.between 160 1200); description = "Card width in px, 160-1200."; rust = 360; };
     spoken_bar = o.opt { type = d.SpokenBar; description = "The seek bar for a book with chapters.\n\n- `chapter`: Over the current chapter (its elapsed and left), a thin book line beside it (default).\n- `book`: Over the whole book with a tick per chapter.\n- `plain`: Over the whole book, no ticks.\n- `auto`: `book` up to 20 chapters, else `chapter`.\n- `marked`: Over the whole book, the current chapter's span marked."; rust = "chapter"; };
     switcher = o.opt { type = d.Switcher; description = "The player switcher.\n\n- `header`: The player as the section header, a menu of players.\n- `tabs`: Slim tabs, the shown one labelled.\n- `bubbles`: Overlapping app bubbles on the cover (default).\n- `chips`: A chip per player on top.\n- `dots`: A dot per player under the card, arrows and the wheel.\n- `below`: The other players as mini rows below.\n- `pill`: The player line as a pill opening a list."; rust = "bubbles"; };
@@ -720,14 +770,16 @@ let
     monitor = o.opt { type = t.str; description = "Its home monitor: a role (`main`, `secondary`, `left-of-main` ...), a\n`model:`/`serial:`/`make:`/`desc:` spec or a connector. A default:\n\"Show on\" (right-click) is remembered."; rust = "main"; };
     place = o.opt { type = d.Place2; description = "On the desktop or docked to the edge of `position`."; rust = "float"; };
     position = o.opt { type = d.Position; description = "Widget corner on a monitor (media, weather)."; rust = "top-right"; };
+    single_monitor = o.opt { type = d.SingleMonitor; description = "While only one monitor is connected (a laptop alone): `show` (default)\nor `hide` (a crowded small screen); back with a second monitor."; rust = "show"; };
     size = o.opt { type = (t.ints.between 160 1200); description = "Card width in px, 160-1200."; rust = 360; };
   }; };
   d.WidgetConfig3 = t.submodule { options = {
-    drift = o.opt { type = t.bool; description = "It moves a few pixels each minute along a slow figure-eight around\nthe centre (against burn-in); off: centred."; rust = true; };
+    drift = o.opt { type = t.bool; description = "It moves a few pixels each minute along a slow figure-eight around\nits place (against burn-in); off (default): it stays exactly where\nthe lock draws its clock."; rust = false; };
     enable = o.opt { type = t.bool; description = "On: the big clock shows. Off by default."; rust = false; };
     follow = o.opt { type = d.Follow; description = "When it moves to another monitor and back: `busy` (default: any\nwindow on its monitor's workspace), `covered` (a window over it) or\n`off` (it stays).\n\n- `covered`: A window overlaps the widget's area on that monitor's workspace.\n- `busy`: Any window on that monitor's workspace.\n- `off`: It stays put."; rust = "busy"; };
     follow_monitors = o.opt { type = (t.listOf t.str); description = "Monitors (roles, ports or `desc:`) it may move to, in order; empty:\nhome, then every monitor left to right."; rust = [ ]; };
     monitor = o.opt { type = t.str; description = "Its home monitor: a role (`main`, `right-of-main` ...), a\n`model:`/`serial:`/`make:`/`desc:` spec or a connector; one that\nmatches nothing: the main monitor."; rust = "main"; };
+    single_monitor = o.opt { type = d.SingleMonitor; description = "While only one monitor is connected (a laptop alone): `show` (default)\nor `hide` (a crowded small screen); back with a second monitor."; rust = "show"; };
   }; };
   d.WidgetConfig4 = t.submodule { options = {
     dock = o.opt { type = d.DockLook2; description = "The docked shape."; rust = "panel"; };
@@ -762,24 +814,27 @@ let
 in
 {
   bar = o.opt { type = d.Config7; description = "`[bar]`: the bar."; };
-  brightness = o.opt { type = d.Config13; description = "`[brightness]`: monitor brightness via ddcutil/brightnessctl."; };
-  calendar = o.opt { type = d.Config16; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
-  clock = o.opt { type = d.Config15; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
+  brightness = o.opt { type = d.Config15; description = "`[brightness]`: monitor brightness via ddcutil/brightnessctl."; };
+  calendar = o.opt { type = d.Config18; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
+  clock = o.opt { type = d.Config17; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
   compat = o.opt { type = d.Compat; description = "`[compat]`: switches for working with other shells' setups."; };
   dock = o.opt { type = d.Dock; description = "`[dock]`: settings for every dock."; };
   gaming = o.opt { type = d.Config; description = "`[gaming]`: game detection, game mode and the game overlay."; };
-  home = o.opt { type = d.Config18; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
+  home = o.opt { type = d.Config20; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
   idle = o.opt { type = d.Config10; description = "`[idle]`: what happens when the session is idle."; };
   launcher = o.opt { type = d.Config6; description = "`[launcher]`: the app launcher and its modes."; };
+  lid = o.opt { type = d.LidConfig; description = "`[lid]`: what closing the laptop lid does."; };
   lock = o.opt { type = d.Config9; description = "`[lock]`: the lockscreen."; };
   look = o.opt { type = d.LookConfig; description = "`[look]`: style and font of the minimal design."; };
-  media = o.opt { type = d.Config12; description = "`[media]`: the MPRIS player and the media widget."; };
+  media = o.opt { type = d.Config14; description = "`[media]`: the MPRIS player and the media widget."; };
   modes = o.opt { type = (t.attrsOf d.ModeDef); description = "`[modes.<name>]`: your own modes, and changes to a preset's keys (127)."; rust = { }; };
   monitors = o.opt { type = d.Config3; description = "`[monitors]`: which monitor is main, comms and media."; };
-  music = o.opt { type = d.Config17; description = "`[music]`: the music app; music.toml wins when it exists."; };
+  music = o.opt { type = d.Config19; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config5; description = "`[notifications]`: the notification server, popups and history."; };
-  osd = o.opt { type = d.Config11; description = "`[osd]`: the volume, brightness and mic OSD."; };
+  osd = o.opt { type = d.Config13; description = "`[osd]`: the volume, brightness and mic OSD."; };
+  power = o.opt { type = d.Config11; description = "`[power]`: the laptop battery and the power profile."; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };
+  radios = o.opt { type = d.Config12; description = "`[radios]`: airplane mode and Bluetooth pairing."; };
   reactions = o.opt { type = d.Reactions; description = "`[reactions]`: which shipped modes are in use (127)."; rust = { presets = [ "gaming" "sharing" "locked" ]; }; };
   record = o.opt { type = d.RecordConfig; description = "`[record]`: screen recording."; };
   rules = o.opt { type = (t.listOf d.Rule2); description = "`[[rules]]`: when a trigger fires and every condition holds, run\nthe actions in order (127)."; rust = [ ]; };
@@ -789,5 +844,5 @@ in
   stats = o.opt { type = d.Config2; description = "`[stats]`: the system stats panel of game mode."; };
   theme = o.opt { type = d.ThemeConfig; description = "`[theme]`: the colour scheme."; };
   wallpaper = o.opt { type = d.Config8; description = "`[wallpaper]`: wallpapers per monitor, picker, modes, rotation."; };
-  weather = o.opt { type = d.Config14; description = "`[weather]`: weather from Open-Meteo, its widget and entries."; };
+  weather = o.opt { type = d.Config16; description = "`[weather]`: weather from Open-Meteo, its widget and entries."; };
 }
