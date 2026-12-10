@@ -1,0 +1,6 @@
+AppAccountsHost AppAccountsHost.qml
+AppConnectCard AppConnectCard.qml
+AppConnectWidget AppConnectWidget.qml
+AppConnectEntry AppConnectEntry.qml
+singleton AppConnectWords AppConnectWords.qml
+AppAccountsFacts AppAccountsFacts.qml

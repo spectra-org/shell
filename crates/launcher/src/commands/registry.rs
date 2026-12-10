@@ -177,6 +177,13 @@ fn spectra_rows(f: Features) -> Vec<Own> {
         "shuffle",
         &["wallpaper", "background", "shuffle"],
     ));
+    out.push(own(
+        "welcome",
+        "Welcome",
+        "Sign-ins, keys and checks of the first login",
+        "waving_hand",
+        &["onboarding", "setup", "start", "sign in", "keys", "checks"],
+    ));
     out
 }
 

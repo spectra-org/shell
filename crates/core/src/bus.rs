@@ -169,6 +169,10 @@ pub enum Event {
         params: serde_json::Value,
         cause: Vec<String>,
     },
+    /// The welcome asks which globals Hyprland binds (173).
+    BindsQuery,
+    /// The hyprland feature's answer; `None`: `j/binds` failed.
+    BoundGlobals(Option<crate::model::BoundGlobals>),
 }
 
 /// Broadcast bus (capacity 256). A lagged receiver logs the gap and skips

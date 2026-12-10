@@ -54,6 +54,7 @@ spectra-osd = { path = "../osd" }
 spectra-power = { path = "../power" }
 spectra-radios = { path = "../radios" }
 spectra-clock = { path = "../clock" }
+spectra-welcome = { path = "../welcome" }
 spectra-theme = { path = "../theme" }
 spectra-media = { path = "../media" }
 spectra-monitors = { path = "../monitors" }

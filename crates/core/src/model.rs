@@ -2,6 +2,7 @@ pub use crate::calendar::*;
 pub use crate::game::*;
 pub use crate::music::*;
 
+mod apps;
 mod audio;
 mod bar;
 mod brightness;
@@ -33,8 +34,10 @@ mod theme;
 mod tray;
 mod wallpaper;
 mod weather;
+mod welcome;
 mod widget;
 
+pub use apps::*;
 pub use audio::*;
 pub use bar::*;
 pub use brightness::*;
@@ -66,4 +69,5 @@ pub use theme::*;
 pub use tray::*;
 pub use wallpaper::*;
 pub use weather::*;
+pub use welcome::*;
 pub use widget::*;

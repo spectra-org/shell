@@ -192,6 +192,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 170 | [Phone: a Spectra app over KDE Connect](170-phone.md) | accepted (you: "go build it"); looks pending (mockup Phone) |
 | 171 | [Fingerprint (fprintd): the lock, the vault, enrolling](171-fingerprint.md) | accepted; FL1 KR1, FE1 FH1, FV2 picked; lock and enrolling built (branches) |
 | 172 | [Polkit agent: Spectra's own authentication dialog](172-polkit-agent.md) | accepted (PA1; FO1 inferred), built on `polkit` |
+| 173 | [Welcome: the first login after an install (vault first, autostart after the sign-ins)](173-welcome.md) | accepted (WL1, KB2, VS1, VA1, AS1 + AS2, CK1); built on onboarding |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

@@ -7,7 +7,7 @@ use std::time::Duration;
 use spectra_capture::CaptureFeature;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::feature::{Ctx, Dirs, Feature, Task};
-use spectra_core::model::{CompatInfo, DockInfo, PolkitInfo};
+use spectra_core::model::{AppsInfo, CompatInfo, DockInfo, PolkitInfo};
 use spectra_launcher::commands::power::PowerAvail;
 use spectra_launcher::commands::{Features, runner::SpawnRunner};
 
@@ -67,6 +67,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
             runner: Arc::new(SpawnRunner),
         },
     };
+    let notifications_on = cfg.notifications.enable;
     let reactions = (cfg.reactions, cfg.modes, cfg.rules, cfg.user_rules);
     let share = cfg.privacy.share;
     let mut core = CoreFeature {
@@ -83,6 +84,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
             enable: cfg.polkit.enable,
             details: cfg.polkit.details,
         },
+        apps: cfg.apps,
         warnings: cfg.warnings,
     };
     let mut fs: Vec<Box<dyn Feature>> = vec![
@@ -113,9 +115,13 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         }),
     ];
     let core_at = fs.len();
-    fs.extend::<[Box<dyn Feature>; 11]>([
+    fs.extend::<[Box<dyn Feature>; 12]>([
         Box::new(spectra_media::MediaFeature(cfg.media)),
         Box::new(spectra_clock::ClockFeature(cfg.clock)),
+        Box::new(spectra_welcome::WelcomeFeature {
+            cfg: cfg.welcome,
+            notifications: notifications_on,
+        }),
         Box::new(spectra_brightness::BrightnessFeature(cfg.brightness)),
         Box::new(spectra_weather::WeatherFeature(cfg.weather)),
         Box::new(spectra_calendar_client::CalendarFeature),
@@ -181,6 +187,7 @@ struct CoreFeature {
     dock: DockInfo,
     compat: CompatInfo,
     polkit: PolkitInfo,
+    apps: AppsInfo,
     warnings: Vec<String>,
 }
 
@@ -189,7 +196,7 @@ impl Feature for CoreFeature {
         "core"
     }
 
-    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo);
+    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo, AppsInfo);
 
     fn reactions(&self) -> spectra_core::reactions::Registry {
         spectra_core::reactions::Registry::new().setting(
@@ -209,6 +216,7 @@ impl Feature for CoreFeature {
             bus.publish(Event::slice(self.compat));
             bus.publish(Event::slice(self.dock));
             bus.publish(Event::slice(self.polkit));
+            bus.publish(Event::slice(self.apps));
             bus.publish(Event::ConfigWarnings(self.warnings));
             std::future::pending().await
         };

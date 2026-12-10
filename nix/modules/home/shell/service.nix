@@ -52,5 +52,13 @@ in {
             };
             Install.WantedBy = ["graphical-session.target"];
         };
+
+        # Started by the vault's first unlock or by the daemon (welcome done, its timeout):
+        # units that need a sign-in are WantedBy it; exec lines use `spectra after-unlock`.
+        systemd.user.targets.spectra-signed-in.Unit = {
+            Description = "Spectra: signed in (the vault unlocked or the welcome done)";
+            After = ["graphical-session.target"];
+            PartOf = ["graphical-session.target"];
+        };
     };
 }

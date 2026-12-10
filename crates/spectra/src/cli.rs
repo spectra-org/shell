@@ -22,6 +22,7 @@ mod privacy;
 mod radios;
 mod rules;
 mod wallpaper;
+mod welcome;
 
 #[derive(Parser)]
 #[command(name = "spectra", version)]
@@ -151,6 +152,18 @@ enum Cmd {
         #[command(subcommand)]
         cmd: rules::RulesCmd,
     },
+    /// The welcome (173): without a subcommand, open it.
+    Welcome {
+        #[command(subcommand)]
+        cmd: Option<welcome::WelcomeCmd>,
+    },
+    /// Run a command once `spectra-signed-in.target` is active (after the
+    /// vault's first unlock or the welcome), e.g. an exec line in
+    /// hyprland.lua: `spectra after-unlock -- signal-desktop`.
+    AfterUnlock {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true, required = true)]
+        cmd: Vec<String>,
+    },
     /// What a screen share hides (130): without a subcommand, what is
     /// hidden now and why; show/hide/reset change it for this share only.
     Privacy {
@@ -178,6 +191,8 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         Cmd::Rules { cmd } if !matches!(cmd, rules::RulesCmd::Explain { .. }) => {
             return rules::run_offline(cmd);
         }
+        // Needs no daemon: it waits on systemd.
+        Cmd::AfterUnlock { cmd } => return welcome::after_unlock(cmd).await,
         _ => {}
     }
     let path = crate::server::socket_path()?;
@@ -217,6 +232,8 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         } => rules::explain(&path, name, json).await,
         Cmd::Rules { .. } => unreachable!("handled before the socket"),
         Cmd::Privacy { cmd, json } => privacy::run(&path, cmd, json).await,
+        Cmd::Welcome { cmd } => welcome::run(&path, cmd).await,
+        Cmd::AfterUnlock { .. } => unreachable!("handled before the socket"),
         Cmd::Daemon => daemon::run(path, daemon::signal_shutdown()?).await,
         Cmd::Shell {
             detach,

@@ -422,6 +422,12 @@ pub enum ClientMsg {
     /// Why the modes and settings are as they are (127).
     #[serde(rename = "rules_explain")]
     RulesExplain,
+    /// The welcome (173); `skipped`: the steps left on `done`/`skip`.
+    Welcome {
+        op: crate::model::WelcomeOp,
+        #[serde(default)]
+        skipped: Vec<String>,
+    },
     /// What a share hides, for this share only (130): `status` asks,
     /// `show`/`hide` change the named items (`all`: every live one),
     /// `reset` goes back to config. `source`: card, key or cli.

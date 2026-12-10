@@ -953,6 +953,14 @@
       "h": 8900,
       "page": "polkit",
       "title": "Polkit agent (172): PA1 sheet over a scrim (recommended), PA2 card out of the bar, PA3 the lock's look, each in five states; FO1 finger first (recommended), FO2 password first, FO3 password only; safety rules; picked: pending"
+    },
+    "Welcome.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 7400,
+      "page": "welcome",
+      "title": "Welcome (173), the first login after an install: WL1 full-screen stepper, WL2 window with a step list (recommended), WL3 checklist card; VS1/VS2 fill from the vault, VA1-VA3 where the secret goes; KB1/KB2 keys; CK1 checks; AS1-AS3 autostart after the sign-ins"
     }
   },
   "createdOnFiles": {
@@ -1152,7 +1160,8 @@
     "LockSmall.dc.html",
     "Fingerprint.dc.html",
     "Phone.dc.html",
-    "Polkit.dc.html"
+    "Polkit.dc.html",
+    "Welcome.dc.html"
   ],
   "pages": [
     {
@@ -1378,6 +1387,10 @@
     {
       "id": "polkit",
       "name": "Polkit"
+    },
+    {
+      "id": "welcome",
+      "name": "Welcome"
     }
   ],
   "title": "spectra look options"

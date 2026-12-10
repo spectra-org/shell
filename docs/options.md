@@ -9493,6 +9493,157 @@ submodule
 
 
 
+## programs\.spectra\.shell\.settings\.apps
+
+
+
+` [apps] `: how the shell shows music, calendar and home without an
+account\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.calendar
+
+
+
+The calendar app (its widget)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { no_account = "hide"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.calendar\.no_account
+
+
+
+With no account: its bar entry and desktop widget are hidden
+(` hide `) or show a quiet “Connect” that opens Add account (` connect `)\.
+
+
+
+*Type:*
+null or one of “hide”, “connect”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.home
+
+
+
+The home app (its bar entry and widget)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { no_account = "hide"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.home\.no_account
+
+
+
+With no account: its bar entry and desktop widget are hidden
+(` hide `) or show a quiet “Connect” that opens Add account (` connect `)\.
+
+
+
+*Type:*
+null or one of “hide”, “connect”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.music
+
+
+
+The music app (its widget, ` [music] place = "widget" `)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { no_account = "hide"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.music\.no_account
+
+
+
+With no account: its bar entry and desktop widget are hidden
+(` hide `) or show a quiet “Connect” that opens Add account (` connect `)\.
+
+
+
+*Type:*
+null or one of “hide”, “connect”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar
 
 
@@ -11167,8 +11318,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.bar\.position
 
-
-
 Which screen edge the bar sits on\.
 
 
@@ -11318,6 +11467,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.bar\.tray
+
+
 
 ` [bar.tray] `: the system tray, its groups and icon tint\.
 
@@ -13339,8 +13490,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.fingerprint
 
-
-
 ` [fingerprint] `: the window to add and remove fingers (fprintd)\.
 
 
@@ -13487,6 +13636,8 @@ null or integer between 5 and 300 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.gaming\.dock
+
+
 
 A dock on the stats panel’s edge: slide out for it, or stay beside it\.
 
@@ -15474,8 +15625,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.shutdown
 
-
-
 This option has no description\.
 
 
@@ -15620,6 +15769,8 @@ null or integer between 50 and 2000 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.super_tap\.when
+
+
 
 When a tap toggles the launcher\.
 
@@ -17660,8 +17811,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.proxy_same
 
-
-
 The proxy takes the server’s password (one secret, not two)\.
 
 
@@ -17807,6 +17956,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.music\.autoplay\.enable
+
+
 
 Autoplay’s starting value; the queue toggle overrides it until this
 changes in the config\.
@@ -19805,8 +19956,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.power\.battery_mode\.enable
 
-
-
 Turn battery mode on while running on the battery\.
 
 
@@ -19932,6 +20081,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.privacy\.share\.hide
+
+
 
 Hidden from every share\. Default: all\.
 
@@ -21957,8 +22108,6 @@ null or one of “curve”, “columns”, “toggle”
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.look
 
-
-
 The look\.
 
  - ` hero `: Condition-tinted hero\.
@@ -22082,6 +22231,179 @@ null or integer between 160 and 1200 (both inclusive)
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` 360 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome
+
+
+
+` [welcome] `: the welcome on the first login\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.enable
+
+
+
+On: it shows by itself once, on the first login without
+` $XDG_STATE_HOME/spectra/welcome.json `, after the first unlock and
+never in game or sharing mode\. Off: only ` spectra welcome ` and the
+launcher row open it\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra
+
+
+
+Your own checks in the checks step, e\.g\. Tailscale or the sops age
+key\. They run only while the welcome is open\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.check
+
+
+
+The command, as an argv list (no shell): exit 0 is OK\. Runs with a
+5 s timeout, no input; it should only read\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.fix
+
+
+
+A line to copy that fixes it; shown, never run\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.help
+
+
+
+A help URL (https)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.name
+
+
+
+What the row says (` Tailscale is up `)\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.signed_in_timeout_min
+
+
+
+Minutes after the login until ` spectra-signed-in.target ` starts
+anyway (with a notification) when neither the vault nor the
+welcome started it; 0: never\.
+
+
+
+*Type:*
+null or integer between 0 and 1440 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 10 `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -22218,6 +22540,8 @@ list of (one of “kitty”, “btop”, “tmux”, “hyprland”, “vesktop�
 
 
 ## programs\.spectra\.theming\.element\.withLoader
+
+
 
 As ` signal.withLoader `, for Element Desktop (` element.css `)\.
 Set for ` programs.element-desktop ` already; for an Element
@@ -24383,8 +24707,6 @@ null or one of “domain”, “host”, “starts_with”, “exact”, “rege
 
 ## programs\.spectra\.vault\.settings\.autofill\.others
 
-
-
 A login field with no login for its page or app still gets the
 bubble with “Other logins…” (the search over every login this app
 may see, a pick for another site asked first), and the fill key
@@ -24699,6 +25021,8 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.lock
+
+
 
 ` [lock] `: when the vault locks itself\.
 

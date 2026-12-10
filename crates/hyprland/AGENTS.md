@@ -10,6 +10,7 @@ Read the root AGENTS.md first; this file adds the rules for hyprland. Tier: stab
 
 ## Gotchas
 - Event lines are bytes: titles may be invalid UTF-8; the reader must survive that.
+- `j/binds` under the Lua config (0.57.1) carries no global's name except in `description`; verified on a nested Hyprland (173).
 - Hyprland 0.57.1 sends a window share's title, a region share's monitor only (no box), a workspace share's name.
 - Special workspaces have no `id` (null or missing); `parse.rs` makes one from the name.
 - Only the initial fetch is fatal; later failed fetches are logged and the loop goes on; an event-socket EOF ends the task with `Err`.

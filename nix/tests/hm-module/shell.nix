@@ -73,6 +73,7 @@ in
     assert lib.assertMsg (svc.Unit ? X-Restart-Triggers) "lacks X-Restart-Triggers";
     assert lib.assertMsg (!(cfgEmpty.systemd.user.services.spectra.Unit ? X-Restart-Triggers)) "empty settings still has restart triggers";
     assert lib.assertMsg (svc.Install.WantedBy == ["graphical-session.target"]) "WantedBy";
+    assert lib.assertMsg (cfg.systemd.user.targets.spectra-signed-in.Unit.PartOf == ["graphical-session.target"]) "spectra-signed-in.target is part of the session";
     assert lib.assertMsg ((vals cfg.programs.spectra.shell).monitors.comms == "DP-3") "config.toml lacks comms = DP-3";
     assert lib.assertMsg (!(cfgEmpty.xdg.configFile ? "spectra/config.toml")) "empty settings still wrote config.toml";
     assert lib.assertMsg (map (p: p.pname or "") cfg.home.packages == ["spectra"]) "the shell alone installs spectra only";

@@ -1,0 +1,11 @@
+WelcomeHost WelcomeHost.qml
+WelcomeFacts WelcomeFacts.qml
+WelcomeWindow WelcomeWindow.qml
+WelcomeView WelcomeView.qml
+WelcomeCard WelcomeCard.qml
+WelcomeBody WelcomeBody.qml
+WelcomeRow WelcomeRow.qml
+WelcomeCode WelcomeCode.qml
+WelcomeKeys WelcomeKeys.qml
+WelcomeChecks WelcomeChecks.qml
+WelcomeDone WelcomeDone.qml

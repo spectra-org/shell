@@ -29,6 +29,8 @@ import "layouts"
 import "sharing"
 import "phone"
 import "polkit"
+import "apps"
+import "welcome"
 
 Item {
     // Lockscreen (038): a session lock, or overlay windows in preview (below).
@@ -364,7 +366,7 @@ Item {
         CalendarWidget {
             required property var modelData
             screen: modelData
-            available: Calendar.widgetOn(modelData.name) && !Dock.holds("calendar", modelData.name)
+            available: Calendar.widgetOn(modelData.name) && !Dock.holds("calendar", modelData.name) && !AppAccounts.noAccount("calendar")
         }
     }
 
@@ -423,7 +425,8 @@ Item {
                 active: Music.place === "widget"
                 MusicWidget {
                     screen: musicScope.modelData
-                    available: Music.widgetOn(musicScope.modelData.name)
+                    // No account: only while opened (its accounts page).
+                    available: Music.widgetOn(musicScope.modelData.name) && (!AppAccounts.noAccount("music") || musicScope.here)
                 }
             }
         }
@@ -473,4 +476,7 @@ Item {
         active: Polkit.open
         PolkitWindow {}
     }
+
+    AppAccountsHost {}
+    WelcomeHost {}
 }

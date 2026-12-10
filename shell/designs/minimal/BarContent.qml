@@ -13,6 +13,7 @@ import "../../modules/sharing"
 import "battery"
 import "radios"
 import "blocks"
+import "apps"
 import "home"
 import "phone"
 import "privacy"
@@ -133,7 +134,7 @@ Surface {
                     if (modelData === "weather")
                         return weather;
                     if (modelData === "home")
-                        return home;
+                        return AppAccounts.connects("home") ? homeConnect : home;
                     if (modelData === "phone")
                         return phone;
                     if (modelData === "privacy")
@@ -253,6 +254,12 @@ Surface {
                     id: phone
                     PhoneBarEntry {
                         popouts: body.popouts
+                    }
+                }
+                Component {
+                    id: homeConnect
+                    AppConnectEntry {
+                        app: "home"
                     }
                 }
             }

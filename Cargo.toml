@@ -33,6 +33,7 @@ members = [
   "crates/vault-client",
   "crates/wallpaper",
   "crates/weather",
+  "crates/welcome",
 ]
 
 [workspace.package]

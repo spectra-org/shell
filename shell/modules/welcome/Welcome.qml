@@ -1,0 +1,206 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Hyprland
+import QtQuick
+import "../../core"
+import "steps.js" as Steps
+
+// The welcome on the first login (173, WL1). Data only. The daemon keeps
+// welcome.json and says when it is due (state.welcome); this opens the
+// stepper on the focused monitor a moment after that (the lock at start
+// comes first), walks the steps and tells the daemon what happened.
+// Facts of other modules (the vault, the apps, the room) are bound in by
+// the design (WelcomeHost); actions on them go out as actionAsked(step).
+//   info:       state.welcome
+//   steps, current, index, skipped
+//   open, screenName, appOpen (an app's own window is open over it: no
+//               scrim, the stepper goes behind the windows)
+//   show(), close() (Esc), next(), back(), skip(), skipAll(), finish(),
+//   act() (the step's button), copy(text), copyAllKeys(), recheck()
+Singleton {
+    id: root
+
+    readonly property var defaultInfo: ({
+            enable: true,
+            done: false,
+            due: false,
+            open: 0,
+            skipped: [],
+            keys: {
+                read: false,
+                bound: 0,
+                unbound: [],
+                opaque: 0
+            },
+            checks: [],
+            checking: false,
+            signed_in: false
+        })
+    readonly property var info: Daemon.state?.welcome ?? defaultInfo
+
+    // Bound in by the design: null while the piece isn't there.
+    //   vault: {signedIn, unlocked}
+    //   apps:  {music, calendar, home}: installed
+    //   room:  {needed}: home has an account and no room is set
+    property var vault: null
+    property var apps: ({})
+    property var room: null
+    // Not built yet (174): the step shows once a Nextcloud part exists.
+    readonly property var nextcloud: Daemon.state?.nextcloud ?? null
+    // Only with the fingerprint feature and a reader.
+    readonly property var fingerprint: Daemon.state?.fingerprint ?? null
+    readonly property bool fingerReader: fingerprint?.enable === true && fingerprint?.reader === "ready"
+
+    readonly property var steps: Steps.list({
+        vault: vault !== null,
+        nextcloud: nextcloud !== null,
+        apps: apps,
+        room: room?.needed === true,
+        fingerprint: fingerReader
+    })
+    property string current: "hello"
+    readonly property int index: Math.max(0, steps.indexOf(current))
+    property var skipped: []
+    property bool open: false
+    property string screenName: ""
+    property bool appOpen: false
+
+    signal actionAsked(string step)
+
+    // The step's own goal is reached (signed in, an account added).
+    function stepDone(id: string): bool {
+        if (id === "vault")
+            return vault?.signedIn === true;
+        if (Steps.isApp(id))
+            return AppAccounts.facts(id) !== null && !AppAccounts.noAccount(id);
+        if (id === "room")
+            return room?.needed !== true;
+        if (id === "fingerprint")
+            return (fingerprint?.fingers ?? []).length > 0;
+        return false;
+    }
+    readonly property bool currentDone: stepDone(current)
+    onCurrentDoneChanged: {
+        if (currentDone)
+            appOpen = false;
+    }
+
+    function send(op: string, extra: var): void {
+        Daemon.send(Object.assign({
+            type: "welcome",
+            op: op
+        }, extra ?? {}));
+    }
+
+    function show(): void {
+        if (open)
+            return;
+        screenName = Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? "";
+        current = steps[0];
+        skipped = [];
+        appOpen = false;
+        open = true;
+        send("shown");
+        if (fingerprint?.enable === true && fingerprint.reader === "unknown")
+            Daemon.send({
+                type: "fingerprint",
+                op: "refresh"
+            });
+    }
+    // Esc: not finished; it shows again on the next login.
+    function close(): void {
+        if (!open)
+            return;
+        open = false;
+        appOpen = false;
+        send("close");
+    }
+    function goTo(id: string): void {
+        if (steps.includes(id))
+            current = id;
+        appOpen = false;
+    }
+    function next(): void {
+        goTo(steps[Math.min(index + 1, steps.length - 1)]);
+    }
+    function back(): void {
+        goTo(steps[Math.max(index - 1, 0)]);
+    }
+    function skip(): void {
+        if (!skipped.includes(current) && !stepDone(current))
+            skipped = [...skipped, current];
+        next();
+    }
+    // What is left: the skipped steps and every step after this one.
+    function left(): var {
+        const rest = steps.slice(index).filter(s => s !== "done" && !stepDone(s));
+        return [...new Set([...skipped, ...rest])];
+    }
+    function skipAll(): void {
+        send("skip", {
+            skipped: left()
+        });
+        open = false;
+        appOpen = false;
+    }
+    function finish(): void {
+        send("done", {
+            skipped: skipped
+        });
+        open = false;
+        appOpen = false;
+    }
+    // The step's button: opens the app's own sign-in over the stepper.
+    function act(): void {
+        const id = current;
+        if (id === "fingerprint")
+            Daemon.send({
+                type: "fingerprint",
+                op: "open"
+            });
+        else if (Steps.isApp(id))
+            AppAccounts.addAccount(id);
+        else
+            actionAsked(id);
+        appOpen = Steps.opensWindow(id);
+    }
+    function backToWelcome(): void {
+        appOpen = false;
+    }
+    // A step's icon, title, text and button (steps.js).
+    function words(id: string): var {
+        return Steps.words(id);
+    }
+    function recheck(): void {
+        send("check");
+    }
+    function copy(text: string): void {
+        Quickshell.clipboardText = text;
+    }
+    function copyAllKeys(): void {
+        copy((info.keys?.unbound ?? []).map(k => k.line).join("\n"));
+    }
+
+    // Shows itself a moment after it is due: the lock at start, a game or
+    // a share would make it not due again before then.
+    Timer {
+        running: root.info.due === true && !root.open
+        interval: 4000
+        onTriggered: {
+            if (root.info.due === true && !root.open)
+                root.show();
+        }
+    }
+
+    // `spectra welcome` and the launcher row bump state.welcome.open; the
+    // first value seen (the state cache, a reconnect) opens nothing.
+    readonly property int openAsked: info.open ?? 0
+    property int lastOpen: -1
+    onOpenAskedChanged: {
+        if (lastOpen >= 0 && openAsked !== lastOpen && openAsked > 0)
+            show();
+        lastOpen = openAsked;
+    }
+    Component.onCompleted: lastOpen = openAsked
+}

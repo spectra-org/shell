@@ -19,4 +19,5 @@ with pkgs; [
     xvfb # the gallery renders on Mesa llvmpipe under Xvfb, so shaders show
     sway # tools/shell-load: a headless compositor with layer shell
     mangohud # tools/mangohud/spectra-mangohud
+    jq # tools/welcome-test: reads the state
 ]

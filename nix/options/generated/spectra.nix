@@ -40,8 +40,16 @@ let
     font = o.opt { type = t.str; description = "`rubik` | `inter` | `geist`."; rust = null; };
     style = o.opt { type = t.str; description = "`filled` | `outlined` | `flat`."; rust = null; };
   }; };
+  d.AppShell = t.submodule { options = {
+    no_account = o.opt { type = d.NoAccount; description = "With no account: its bar entry and desktop widget are hidden\n(`hide`) or show a quiet \"Connect\" that opens Add account (`connect`)."; rust = "hide"; };
+  }; };
   d.AppTheme = t.submodule { options = {
     scheme = o.opt { type = t.str; description = "A scheme name: `catppuccin-macchiato` (built in) or a file\n`~/.config/spectra/schemes/<name>.json` (as Spectra's); or an\nabsolute or `~/` path to a base16 YAML (light or dark from its\n`variant`). A bad file logs and the default applies."; rust = null; };
+  }; };
+  d.AppsInfo = t.submodule { options = {
+    calendar = o.opt { type = d.AppShell; description = "The calendar app (its widget)."; rust = { no_account = "hide"; }; };
+    home = o.opt { type = d.AppShell; description = "The home app (its bar entry and widget)."; rust = { no_account = "hide"; }; };
+    music = o.opt { type = d.AppShell; description = "The music app (its widget, `[music] place = \"widget\"`)."; rust = { no_account = "hide"; }; };
   }; };
   d.AudioClick = t.enum [ "next-output" "mute" "none" "popout" ];
   d.AudioIcon = t.enum [ "headphones" "speaker" "tv" ];
@@ -217,6 +225,15 @@ let
     widget = o.opt { type = d.WidgetConfig3; description = "`[clock.widget]`: the lock's clock and date on the desktop, under windows."; };
   }; };
   d.Config19 = t.submodule { options = {
+    enable = o.opt { type = t.bool; description = "On: it shows by itself once, on the first login without\n`$XDG_STATE_HOME/spectra/welcome.json`, after the first unlock and\nnever in game or sharing mode. Off: only `spectra welcome` and the\nlauncher row open it."; rust = true; };
+    extra = o.opt { type = (t.listOf d.Extra); description = "Your own checks in the checks step, e.g. Tailscale or the sops age\nkey. They run only while the welcome is open."; };
+    signed_in_timeout_min = o.opt { type = (t.ints.between 0 1440); description = "Minutes after the login until `spectra-signed-in.target` starts\nanyway (with a notification) when neither the vault nor the\nwelcome started it; 0: never."; rust = 10; };
+  }; };
+  d.Config2 = t.submodule { options = {
+    gpu = o.opt { type = t.str; description = "Overrides which DRM card to read GPU load from (e.g. `card1`).\nDefault: the card with the most VRAM."; rust = null; };
+    monitor = o.opt { type = t.str; description = "Which monitor shows the stats panel: a role (`comms`, `leftmost`, ...),\n`desc:`, `make:`, `model:`, `serial:` or a connector name. Never the\nmain monitor or the game's; without a match the panel goes to the\n`comms` monitor, else the nearest other one (none: no panel)."; rust = null; };
+  }; };
+  d.Config20 = t.submodule { options = {
     accounts = o.opt { type = (t.listOf d.Account); description = "Optional: accounts live in the app (its Accounts page or\n`spectra-calendar login`). One declared here is read-only in the\napp; with `password_file` / `password_command` it needs no sign-in."; rust = [ ]; };
     default_calendar = o.opt { type = t.str; description = "`\"<account>/<calendar id>\"`: where new events go. Unset: the\nfirst writable shown calendar."; rust = null; };
     edit = o.opt { type = t.bool; description = "The shell may add, change and delete events."; rust = true; };
@@ -230,11 +247,7 @@ let
     widget = o.opt { type = d.WidgetConfig4; description = "`[calendar.widget]`: the desktop widget."; };
     window = o.opt { type = d.WindowConfig; description = "`[calendar.window]`: the calendar window."; };
   }; };
-  d.Config2 = t.submodule { options = {
-    gpu = o.opt { type = t.str; description = "Overrides which DRM card to read GPU load from (e.g. `card1`).\nDefault: the card with the most VRAM."; rust = null; };
-    monitor = o.opt { type = t.str; description = "Which monitor shows the stats panel: a role (`comms`, `leftmost`, ...),\n`desc:`, `make:`, `model:`, `serial:` or a connector name. Never the\nmain monitor or the game's; without a match the panel goes to the\n`comms` monitor, else the nearest other one (none: no panel)."; rust = null; };
-  }; };
-  d.Config20 = t.submodule { options = {
+  d.Config21 = t.submodule { options = {
     accounts = o.opt { type = (t.listOf d.Account2); description = "Optional: accounts live in the app (its Accounts page or\n`spectra-music login`). One declared here is read-only in the app;\nwith `password_file` / `password_command` it needs no sign-in. Any\nnumber, names unique; the first is the default."; };
     audio_rate = o.opt { type = t.ints.u32; description = "The output sample rate in Hz: 0 (default) follows each file (joins\nwithin an album are bit-exact, PipeWire resamples; a rate change\nbetween tracks reopens the output, about 20 ms of silence); a fixed\nrate (8000-384000) never reopens it, mpv resamples other rates with a\nsmall seam at their joins. Takes effect when the player starts mpv\nagain (`spectra music restart`, or idle)."; rust = 0; };
     autoplay = o.opt { type = d.Autoplay; description = "`[music.autoplay]`."; };
@@ -260,7 +273,7 @@ let
     theme = o.opt { type = d.AppTheme; description = "The app's own look, only while Spectra writes no theme.json."; };
     window = o.opt { type = d.WindowMode; description = "With place = \"window\"."; rust = "float"; };
   }; };
-  d.Config21 = t.submodule { options = {
+  d.Config22 = t.submodule { options = {
     area = o.opt { type = t.str; description = "The HA area this computer is in (id or name): only the default;\nthe room is chosen in the app (the Accounts page, or\n`spectra-home area`), which wins."; rust = null; };
     bar = o.opt { type = d.Bar; description = "`[bar]`: the \"home\" entry in Spectra's bar."; };
     dashboards = o.opt { type = d.Dashboards; description = "`[dashboards]`: HA's Lovelace dashboards in the\noverview window's sidebar. Listed: the ones HA shows in its sidebar,\nminus `hide`, plus HA-hidden ones named in `show` (url path or title,\nany case). Dashboards with nothing we render are left out anyway."; };
@@ -276,7 +289,7 @@ let
     url = o.opt { type = t.str; description = "Optional: the account lives in the app (the overview's Accounts\npage or `spectra-home login`). Set here, Home Assistant's address,\ne.g. `https://home.example.org`, read-only in the app; with\n`token_file` / `token_command` it needs no sign-in."; rust = null; };
     widget = o.opt { type = d.Widget; description = "`[widget]`: the home widget on the desktop or in the dock."; };
   }; };
-  d.Config22 = t.submodule { options = {
+  d.Config23 = t.submodule { options = {
     device = o.opt { type = t.str; description = "The device a command goes to when none is named: its name or id.\nEmpty: the one paired device in reach."; rust = ""; };
     enable = o.opt { type = t.bool; description = "Use the phone app (on where it is installed unless set)."; rust = false; };
     sms = o.opt { type = d.Sms; description = "`[sms]`: the conversations."; rust = { messages = 30; }; };
@@ -401,6 +414,12 @@ let
     show_unavailable = o.opt { type = t.bool; description = "Also show entities HA reports as `unavailable` or `unknown`."; rust = false; };
   }; };
   d.Explicit = t.enum [ "hide" "show" ];
+  d.Extra = t.submodule { options = {
+    check = o.req { type = (t.listOf t.str); description = "The command, as an argv list (no shell): exit 0 is OK. Runs with a\n5 s timeout, no input; it should only read."; };
+    fix = o.opt { type = t.str; description = "A line to copy that fixes it; shown, never run."; rust = null; };
+    help = o.opt { type = t.str; description = "A help URL (https)."; rust = null; };
+    name = o.req { type = t.str; description = "What the row says (`Tailscale is up`)."; };
+  }; };
   d.Facts = t.submodule { options = {
     house_power = o.opt { type = t.str; description = "The whole house's power (the overview's summary; pinned like\n`power`). Without it the overview shows no house power."; rust = null; };
     power = o.opt { type = t.str; description = "The computer's plug: a power sensor's entity id (shown as the\nroom's power fact)."; rust = null; };
@@ -512,6 +531,7 @@ let
   }; };
   d.Month = t.enum [ "split" "bars" "heat" ];
   d.Nav = t.enum [ "sidebar" "rail" "tabs" "bottom" ];
+  d.NoAccount = t.enum [ "hide" "connect" ];
   d.NowPlaying = t.enum [ "panel" "bar" "bar+panel" ];
   d.Open = t.enum [ "hover" "click" ];
   d.OsdLook = t.enum [ "drawer" "discs" "card" "bare" "sliders" ];
@@ -832,15 +852,16 @@ let
   d.WorkspacesLook = t.enum [ "dots" "numbers" "numbers-merged" "dots-merged" ];
 in
 {
+  apps = o.opt { type = d.AppsInfo; description = "`[apps]`: how the shell shows music, calendar and home without an\naccount."; rust = { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; }; };
   bar = o.opt { type = d.Config7; description = "`[bar]`: the bar."; };
   brightness = o.opt { type = d.Config16; description = "`[brightness]`: monitor brightness via ddcutil/brightnessctl."; };
-  calendar = o.opt { type = d.Config19; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
+  calendar = o.opt { type = d.Config20; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
   clock = o.opt { type = d.Config18; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
   compat = o.opt { type = d.Compat; description = "`[compat]`: switches for working with other shells' setups."; };
   dock = o.opt { type = d.Dock; description = "`[dock]`: settings for every dock."; };
   fingerprint = o.opt { type = d.Config10; description = "`[fingerprint]`: the window to add and remove fingers (fprintd)."; };
   gaming = o.opt { type = d.Config; description = "`[gaming]`: game detection, game mode and the game overlay."; };
-  home = o.opt { type = d.Config21; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
+  home = o.opt { type = d.Config22; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
   idle = o.opt { type = d.Config11; description = "`[idle]`: what happens when the session is idle."; };
   launcher = o.opt { type = d.Config6; description = "`[launcher]`: the app launcher and its modes."; };
   lid = o.opt { type = d.LidConfig; description = "`[lid]`: what closing the laptop lid does."; };
@@ -849,10 +870,10 @@ in
   media = o.opt { type = d.Config15; description = "`[media]`: the MPRIS player and the media widget."; };
   modes = o.opt { type = (t.attrsOf d.ModeDef); description = "`[modes.<name>]`: your own modes, and changes to a preset's keys (127)."; rust = { }; };
   monitors = o.opt { type = d.Config3; description = "`[monitors]`: which monitor is main, comms and media."; };
-  music = o.opt { type = d.Config20; description = "`[music]`: the music app; music.toml wins when it exists."; };
+  music = o.opt { type = d.Config21; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config5; description = "`[notifications]`: the notification server, popups and history."; };
   osd = o.opt { type = d.Config14; description = "`[osd]`: the volume, brightness and mic OSD."; };
-  phone = o.opt { type = d.Config22; description = "`[phone]`: the phone app (170); validated here, the phone service\nand the daemon's phone client read it (or phone.toml)."; rust = { device = ""; enable = false; sms = { messages = 30; }; }; };
+  phone = o.opt { type = d.Config23; description = "`[phone]`: the phone app (170); validated here, the phone service\nand the daemon's phone client read it (or phone.toml)."; rust = { device = ""; enable = false; sms = { messages = 30; }; }; };
   polkit = o.opt { type = d.Polkit; description = "`[polkit]`: the shell as the session's polkit agent."; };
   power = o.opt { type = d.Config12; description = "`[power]`: the laptop battery and the power profile."; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };
@@ -867,4 +888,5 @@ in
   theme = o.opt { type = d.ThemeConfig; description = "`[theme]`: the colour scheme."; };
   wallpaper = o.opt { type = d.Config8; description = "`[wallpaper]`: wallpapers per monitor, picker, modes, rotation."; };
   weather = o.opt { type = d.Config17; description = "`[weather]`: weather from Open-Meteo, its widget and entries."; };
+  welcome = o.opt { type = d.Config19; description = "`[welcome]`: the welcome on the first login."; };
 }

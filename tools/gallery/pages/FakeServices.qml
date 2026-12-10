@@ -25,8 +25,11 @@ Singleton {
     // vault-core: [modes] sharing = "hidden" (the default).
     readonly property bool vaultPrivate: sharing
 
+    // The accounts as the page's state has them (`calendar.accounts`; none: a
+    // fresh install).
     function calendarInfo(): var {
         return Object.assign({}, Fake.calendarInfo, {
+            accounts: Daemon.state?.calendar?.accounts ?? Fake.calendarInfo.accounts,
             private: root.calendarPrivate
         });
     }

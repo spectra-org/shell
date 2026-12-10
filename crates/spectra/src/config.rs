@@ -48,6 +48,8 @@ pub struct Config {
     pub weather: spectra_weather::Config,
     /// `[clock]`: the big clock, the lock's clock on the desktop.
     pub clock: spectra_clock::Config,
+    /// `[welcome]`: the welcome on the first login.
+    pub welcome: spectra_welcome::Config,
     /// `[calendar]`: the calendar app; calendar.toml wins when it exists.
     pub calendar: spectra_calendar_core::Config,
     /// `[music]`: the music app; music.toml wins when it exists.
@@ -58,6 +60,9 @@ pub struct Config {
     /// `[phone]`: the phone app (170); validated here, the phone service
     /// and the daemon's phone client read it (or phone.toml).
     pub phone: spectra_phone_core::Config,
+    /// `[apps]`: how the shell shows music, calendar and home without an
+    /// account.
+    pub apps: spectra_core::model::AppsInfo,
     /// `[screenshot]`: screenshots.
     pub screenshot: spectra_capture::ScreenshotConfig,
     /// `[record]`: screen recording.
@@ -241,6 +246,9 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.clock
+        .validate()
+        .with_context(|| format!("invalid {}", path.display()))?;
+    cfg.welcome
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.calendar
@@ -888,6 +896,19 @@ mod tests {
         std::fs::write(&p, "[home]\nurl = \"ftp://x\"\n").unwrap();
         let e = format!("{:#}", load_from(&p).err().unwrap());
         assert!(e.contains("c.toml") && e.contains("home: url"), "{e}");
+    }
+
+    #[test]
+    fn apps_section_parses() {
+        use spectra_core::model::NoAccount;
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("c.toml");
+        std::fs::write(&p, "[apps.home]\nno_account = \"connect\"\n").unwrap();
+        let a = load_from(&p).unwrap().apps;
+        assert_eq!(a.home.no_account, NoAccount::Connect);
+        assert_eq!(a.music.no_account, NoAccount::Hide);
+        std::fs::write(&p, "[apps.music]\nno_account = \"ask\"\n").unwrap();
+        assert!(load_from(&p).is_err());
     }
 
     #[test]
