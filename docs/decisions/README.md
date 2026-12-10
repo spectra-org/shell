@@ -182,7 +182,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 161 | [Calendar: redesign of the widget, the docked calendar and the window](161-calendar-redesign.md) | done (calendar v0.4.0; CA1, WW2, WM1, WA2, AM1, AA1, AD1; Year dropped (parked)) |
 | 162 | [Calendar: the agenda's rows (widget and dock)](162-calendar-agenda-rows.md) | done (AR1, the v0.3.3 pills; calendar v0.4.1) |
 | 163 | [Big clock: the lock's clock on an unoccupied monitor](163-big-clock.md) | done (you: BC3 + BH1 with follow, busy); shell v0.10.0 |
-| 173 | [Welcome: the first login after an install (vault first, autostart after the sign-ins)](173-welcome.md) | proposed (picks open: WL1–WL3, VS1–VS2, VA1–VA3, KB1–KB2, AS1–AS3, CK1; recommended WL2, VS1, VA1, KB2, AS1) |
+| 173 | [Welcome: the first login after an install (vault first, autostart after the sign-ins)](173-welcome.md) | accepted (WL1, KB2, VS1, VA1, AS1 + AS2, CK1) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

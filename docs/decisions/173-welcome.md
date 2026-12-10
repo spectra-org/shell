@@ -1,5 +1,5 @@
 # 173 Welcome: the first login after an install
-Status: proposed · Source: you (2026-12-10: "can we please work on the onboarding of this desktop on a newly installed system"; asked what that means, you picked OB1: a welcome window on the first login that walks through what config can't hold; not an install template or `spectra doctor`; then "for onboarding it could make sense to make vault be the first one to log in to so the rest can be logged in with its capabilities?") + inferred (everything below unless marked)
+Status: accepted (WL1; KB2, VS1, VA1, AS1 with AS2, CK1: you, 2026-12-10: "i like your decisions (recommended ones)") · Source: you (2026-12-10: "can we please work on the onboarding of this desktop on a newly installed system"; asked what that means, you picked OB1: a welcome window on the first login that walks through what config can't hold; not an install template or `spectra doctor`; then "for onboarding it could make sense to make vault be the first one to log in to so the rest can be logged in with its capabilities?") + inferred (everything below unless marked)
 
 **Decision (inferred):** a Welcome window on the first login after an install. It walks through only what config can't hold (sign-ins, a finger, the room, binds the user's Hyprland config lacks) and writes only app state, never config.toml: for config it shows the Nix or Lua lines to copy. Mockup `docs/designs/mockups/Welcome.dc.html`.
 - **When:** once, on the first login where no `$XDG_STATE_HOME/spectra/welcome.json` exists (written on Done or Skip all, with the steps finished); never while locked, in game or sharing mode (it waits for the next normal moment), never blocks the desktop, every step skippable. Reopened by the launcher row "Welcome" and `spectra welcome`; `[welcome] enable = true` (false: never by itself, the row and CLI still work).
@@ -38,7 +38,7 @@ Status: proposed · Source: you (2026-12-10: "can we please work on the onboardi
 - Steps live in other repos' UIs (vault, music, calendar, home): the welcome only opens them and watches their state, so the look jumps between windows, with WL1 the most: an app's sign-in window opens over the stepper, which drops its scrim while that window is open (inferred).
 
 **Open:**
-- Pick KB1–KB2, VS1–VS2, VA1–VA3 and AS1–AS3 (recommended: KB2, VS1, VA1, AS1 with AS2 for exec lines).
+- Picked: WL1, KB2, VS1, VA1, AS1 with AS2 for exec lines, CK1 (you, 2026-12-10: "i like your decisions (recommended ones)"). The target is `spectra-signed-in.target` (inferred, as proposed).
 - The target's name (`spectra-signed-in.target` vs `spectra-vault-unlocked.target`: the second lies once "welcome done" also starts it).
 - Whether the keys step offers a Nix option instead (`programs.spectra.hyprland.binds`, written like 140's superTap binds) so the lines needn't be copied by hand.
 - Whether "Done" also writes a short summary to the notification history.
