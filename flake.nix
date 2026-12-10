@@ -23,8 +23,8 @@
         };
         # The other Spectra repos, at their tags (tools/workspace overrides them).
         # Unreleased (174), temporary: the kit branch `nextcloud` (the shared
-        # accounts nextcloud-core needs) until it is tagged; then
-        # git+https://github.com/spectra-org/kit?ref=refs/tags/<tag>, as in Cargo.toml.
+        # accounts nextcloud-core needs) until it is tagged; then its tag, as in
+        # Cargo.toml (tools/release bump kit <tag>).
         kit = {
             url = "git+file:///home/jesse/Projects/Private/spectra-org/kit?ref=nextcloud";
             inputs = {
@@ -109,8 +109,7 @@
             };
         };
         # Unreleased (174), temporary: the nextcloud repo's `sync` branch (local)
-        # until nextcloud v0.1.0 is tagged; then
-        # git+https://github.com/spectra-org/nextcloud?ref=refs/tags/v0.1.0
+        # until nextcloud is tagged; then its tag on GitHub, as in Cargo.toml.
         nextcloud = {
             url = "git+file:///home/jesse/Projects/Private/spectra-org/nextcloud?ref=sync";
             inputs = {
