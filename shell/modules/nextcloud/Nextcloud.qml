@@ -11,7 +11,8 @@ import "../../core"
 // starts it, and never opens a browser or a window by itself: only the
 // user's press does. Data only.
 //   info:      the service's last `state` (null while none answers)
-//   kind:      what the entry shows: "" (nothing: no service, no account),
+//   kind:      what the entry shows: "" (nothing: no service, no account
+//              unless [apps.nextcloud] no_account = "connect"),
 //              "idle", "syncing" (a run longer than syncDelayMs), "conflict",
 //              "error", "paused", "signin"
 //   conflicts: conflict copies over every folder
@@ -49,9 +50,12 @@ Singleton {
     }
 
     readonly property string kind: {
-        // No account at all: the app is not in use; nothing shows (173).
-        if (info === null || account === null)
+        // No account at all: nothing shows (173), or the sign-in with
+        // `[apps.nextcloud] no_account = "connect"`.
+        if (info === null)
             return "";
+        if (account === null)
+            return Daemon.state?.apps?.nextcloud?.no_account === "connect" ? "signin" : "";
         if (!signedIn || raw === "signin")
             return "signin";
         if (raw === "error" || raw === "conflict" || raw === "paused")
@@ -89,26 +93,20 @@ Singleton {
             op: "sign_in"
         });
     }
-    function open(target: string): void {
-        if (target === "")
-            return;
-        Quickshell.execDetached({
-            command: ["xdg-open", target],
-            workingDirectory: Quickshell.env("HOME"),
-            environment: SessionEnv.restore
-        });
-    }
     function openInBrowser(): void {
-        open(account?.url ?? "");
+        AppScope.openUrl(account?.url ?? "");
     }
-    // The folder holding the folder's first conflict copy, in the file
-    // manager (Files' conflict view, NC, takes it from there).
+    // The folder's first conflict copy in Files: `spectra-files open` on a
+    // conflict copy opens Files' conflict view (NC) on it.
     function openConflict(folder: var): void {
         const c = (folder?.conflicts ?? [])[0];
         if (!folder || c === undefined)
             return;
-        const cut = c.lastIndexOf("/");
-        open(folder.id + (cut > 0 ? "/" + c.substring(0, cut) : ""));
+        Quickshell.execDetached({
+            command: AppScope.command("spectra-files", ["spectra-files", "open", folder.id + "/" + c]),
+            workingDirectory: Quickshell.env("HOME"),
+            environment: SessionEnv.restore
+        });
     }
 
     ServiceLink {

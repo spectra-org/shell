@@ -25,7 +25,7 @@ pub struct AppShell {
 }
 
 /// `[apps]`: how the shell hosts the apps (the apps' own settings are in
-/// `[music]`, `[calendar]` and `[home]`).
+/// `[music]`, `[calendar]`, `[home]` and `[nextcloud]`).
 #[derive(
     Deserialize, Serialize, Debug, Clone, Copy, Default, PartialEq, Eq, schemars::JsonSchema,
 )]
@@ -37,6 +37,8 @@ pub struct AppsInfo {
     pub calendar: AppShell,
     /// The home app (its bar entry and widget).
     pub home: AppShell,
+    /// The nextcloud app (its bar entry; `connect` shows the entry's sign-in).
+    pub nextcloud: AppShell,
 }
 
 crate::part!(AppsInfo = "apps");
@@ -71,7 +73,8 @@ mod tests {
             serde_json::json!({
                 "music": {"no_account": "hide"},
                 "calendar": {"no_account": "connect"},
-                "home": {"no_account": "hide"}
+                "home": {"no_account": "hide"},
+                "nextcloud": {"no_account": "hide"}
             })
         );
     }

@@ -50,6 +50,7 @@ let
     calendar = o.opt { type = d.AppShell; description = "The calendar app (its widget)."; rust = { no_account = "hide"; }; };
     home = o.opt { type = d.AppShell; description = "The home app (its bar entry and widget)."; rust = { no_account = "hide"; }; };
     music = o.opt { type = d.AppShell; description = "The music app (its widget, `[music] place = \"widget\"`)."; rust = { no_account = "hide"; }; };
+    nextcloud = o.opt { type = d.AppShell; description = "The nextcloud app (its bar entry; `connect` shows the entry's sign-in)."; rust = { no_account = "hide"; }; };
   }; };
   d.AudioClick = t.enum [ "next-output" "mute" "none" "popout" ];
   d.AudioIcon = t.enum [ "headphones" "speaker" "tv" ];
@@ -869,7 +870,7 @@ let
   d.WorkspacesLook = t.enum [ "dots" "numbers" "numbers-merged" "dots-merged" ];
 in
 {
-  apps = o.opt { type = d.AppsInfo; description = "`[apps]`: how the shell shows music, calendar and home without an\naccount."; rust = { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; }; };
+  apps = o.opt { type = d.AppsInfo; description = "`[apps]`: how the shell shows music, calendar and home without an\naccount."; rust = { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; nextcloud = { no_account = "hide"; }; }; };
   bar = o.opt { type = d.Config7; description = "`[bar]`: the bar."; };
   brightness = o.opt { type = d.Config16; description = "`[brightness]`: monitor brightness via ddcutil/brightnessctl."; };
   calendar = o.opt { type = d.Config20; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };

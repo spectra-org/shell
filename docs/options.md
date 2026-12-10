@@ -9687,7 +9687,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; } `)
+` null ` (unset: Spectra’s default, ` { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; nextcloud = { no_account = "hide"; }; } `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -9802,6 +9802,49 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.apps\.music\.no_account
+
+
+
+With no account: its bar entry and desktop widget are hidden
+(` hide `) or show a quiet “Connect” that opens Add account (` connect `)\.
+
+
+
+*Type:*
+null or one of “hide”, “connect”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.nextcloud
+
+
+
+The nextcloud app (its bar entry; ` connect ` shows the entry’s sign-in)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { no_account = "hide"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.nextcloud\.no_account
 
 
 
@@ -11280,8 +11323,6 @@ null or one of “none”, “accent”, “shade”, “primary”, “spread�
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.tray\.tint_strength
 
-
-
 How much of the accent a tinted icon gets, 0\.0-1\.0: 1\.0 the
 full accent, lower closer to the bar’s muted icon colour\.
 
@@ -11322,6 +11363,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.look
+
+
 
 How the bar’s workspaces are drawn: dot or number labels, with one
 window-symbol row per window, or merged backgrounds for runs of used ones\.
@@ -13444,8 +13487,6 @@ null or (attribute set of (one of “normal”, “hidden”))
 
 ## programs\.spectra\.shell\.settings\.clock\.widget
 
-
-
 ` [clock.widget] `: the lock’s clock and date on the desktop, under windows\.
 
 
@@ -13464,6 +13505,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.clock\.widget\.enable
+
+
 
 On: the big clock shows\. Off by default\.
 
@@ -15605,8 +15648,6 @@ null or integer between 0 and 86400 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.idle\.except_modes
 
-
-
 With ` mode = "context" `: no idle actions while one of these modes is on\.
 
 
@@ -15646,6 +15687,8 @@ null or integer between 0 and 1440 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.idle\.mode
+
+
 
 When idle actions run\.
 
@@ -17756,8 +17799,6 @@ null or (list of anything)
 
 ## programs\.spectra\.shell\.settings\.modes\.\<name>\.priority
 
-
-
 When modes set the same setting, the higher priority wins; equal:
 the mode defined later\. Presets: sharing 100, locked 90, gaming 10\.
 
@@ -17798,6 +17839,8 @@ null or (attribute set of anything)
 
 
 ## programs\.spectra\.shell\.settings\.modes\.\<name>\.start_after_ms
+
+
 
 The condition must hold this long before the mode starts, in ms\.
 
@@ -19905,8 +19948,6 @@ null or (list of (submodule))
 
 ## programs\.spectra\.shell\.settings\.notifications\.rules\.\*\.action
 
-
-
 What a matching rule does with a notification\.
 
 
@@ -19941,6 +19982,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.notifications\.rules\.\*\.category
+
+
 
 The ` category ` hint (exact, e\.g\. ` email.arrived `)\.
 
@@ -22064,8 +22107,6 @@ string
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.sets\.\*\.pictures
 
-
-
 Monitor -> picture (relative to ` dir `, or absolute)\. The monitor is a
 position (` left-of-main `, ` main `, ` right-of-main `, ` leftmost `,
 ` rightmost `) or any monitor spec\.
@@ -22112,6 +22153,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.share_linger_s
+
+
 
 How long every monitor stays safe after the last share ends\. Bridges an
 app’s preview stream and the real share (Vesktop: off, then on again)\.
@@ -24612,8 +24655,6 @@ true
 
 ## programs\.spectra\.vault\.browser\.package
 
-
-
 The host package (binary and native-messaging manifest)\.
 
 
@@ -24691,6 +24732,8 @@ true
 
 
 ## programs\.spectra\.vault\.browser\.refreshProfiles\.roots
+
+
 
 Folders that hold browser profiles\.
 
