@@ -1,5 +1,5 @@
 # 175 Connect: the phone app renamed, one bar entry, a menu and a window
-Status: accepted (you: the name, one entry + menu + window); looks pending (mockup Connect, round 2) · Source: you (2026-12-10: "phone … its not really fitting name, maybe change it to something more along the lines of kdeconnect so it makes more sense when used with stuff other than phones, i can currently connect with other devices that have it installed too, is this integration able to manage multiple devices at once btw? would be good if it could"; picked the name "connect"; after round 1's boards: "now that i see it maybe not per device bar entries, rather have a more proper menu + window") + inferred (marked)
+Status: accepted (you: the name, one entry + menu + window); looks picked: CE2, CM2, CW1 (you, 2026-12-10: "CE2 CM2 CW1") · Source: you (2026-12-10: "phone … its not really fitting name, maybe change it to something more along the lines of kdeconnect so it makes more sense when used with stuff other than phones, i can currently connect with other devices that have it installed too, is this integration able to manage multiple devices at once btw? would be good if it could"; picked the name "connect"; after round 1's boards: "now that i see it maybe not per device bar entries, rather have a more proper menu + window") + inferred (marked)
 
 **Supersedes in 170:** the names (`phone` → `connect`: the repo and app `spectra-connect`, `connect-core`, `crates/connect-client`, `[connect]` and connect.toml, the bar entry `connect`, the rules `connect.*`, the shell's `{"type":"connect",…}`); PP1 (one device's popout) by the menu; PS1 (the messages window) by the window's Messages page; PL2's one phone row; `[phone] device`. PB1's glyph and dots carry over into CE1.
 
@@ -30,4 +30,4 @@ Status: accepted (you: the name, one entry + menu + window); looks pending (mock
 
 **Mockups:** docs/designs/mockups/Connect.dc.html (round 2; round 1 at its end)
 
-**Open:** your picks: CE1/CE2, CM1–CM3, CW1/CW2; the tab set (Notifications and Commands as their own tabs or inside Overview); whether the lock shows tablets and laptops or phones only; the rule shape.
+**Open:** (picked: CE2, CM2, CW1, you, 2026-12-10: "CE2 CM2 CW1"; the rest of the recommendations taken as defaults: all six tabs, Messages only with SMS, `[connect.menu] away = "show"`, `max_rows = 6`, the `devices` order) the tab set (Notifications and Commands as their own tabs or inside Overview); whether the lock shows tablets and laptops or phones only; the rule shape.
