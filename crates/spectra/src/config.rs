@@ -874,11 +874,12 @@ mod tests {
         let p = dir.path().join("c.toml");
         std::fs::write(
             &p,
-            "[connect]\ndevice = \"Pixel 8\"\n[connect.sms]\nmessages = 40\n",
+            "[connect]\ndevices = [\"Pixel 8\", \"*\"]\n[connect.sms]\nmessages = 40\n[connect.menu]\nmax_rows = 4\n",
         )
         .unwrap();
         let c = load_from(&p).unwrap().connect;
-        assert_eq!(c.default_device(), Some("Pixel 8"));
+        assert_eq!(c.devices, ["Pixel 8", "*"]);
+        assert_eq!(c.menu.max_rows, 4);
         assert_eq!(c.sms.messages, 40);
         std::fs::write(&p, "[connect.sms]\nmessages = 0\n").unwrap();
         let e = format!("{:#}", load_from(&p).err().unwrap());

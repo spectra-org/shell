@@ -3,7 +3,7 @@
 The notification server module: the daemon owns `org.freedesktop.Notifications` on the session bus and keeps popups, the history and do not disturb. The shell draws popups and the history panel (SUPER + N, `spectra:history`). Off by default; the user runs it instead of Caelestia's.
 
 ## How it works now
-- `server/` (zbus adapter) takes `Notify`/`CloseNotification` calls and parses hints (`image-data`, `desktop-entry`, `category`, urgency); `store/` is the pure popup and history logic; `policy/` holds the rules and DND; `run/` ties them together in the module loop.
+- `server/` (zbus adapter) takes `Notify`/`CloseNotification` calls and parses hints (`image-data`, `desktop-entry`, `category`, urgency, KDE Connect's `x-kdeconnect-source-device` as `origin`: the card names the device, 175); `store/` is the pure popup and history logic; `policy/` holds the rules and DND; `run/` ties them together in the module loop.
 - Published to the shell: `PopupsChanged` (`state.popups`), `NotificationsInfoChanged` (`state.notifications`: history look and place, DND, focus), `HistoryChanged` (bumps `state.history_rev`; the shell then asks for the history).
 - Popups expire after `default_timeout_ms` (5000) unless the app sets a timeout; critical ones stay. With DND on, only critical ones pop up; history stores everything.
 - Rules: `[[notifications.rules]]`, exact keys (`app`, `desktop_entry`, `category`, urgency), the first rule whose keys all match decides. No text matching.

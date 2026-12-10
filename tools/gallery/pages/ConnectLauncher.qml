@@ -12,7 +12,7 @@ Page {
     id: page
 
     readonly property var galleryState: ({
-            connect: FakeConnect.info("ok")
+            connect: FakeConnect.info("three")
         })
 
     ConnectLauncherLink {}
@@ -21,14 +21,14 @@ Page {
         spacing: Look.space.xl
 
         LauncherScreen {
-            label: "PF3: \"phone\" (apps mode)"
+            label: "PF3: \"pixel\" (apps mode)"
             bar: false
             screenHeight: 560
             mode: "apps"
-            results: Launcher.extraRows("phone")
+            results: Launcher.extraRows("pixel")
         }
         LauncherScreen {
-            label: "PF3: \">run\" (the phone's commands)"
+            label: "PF3: \">run\" (the devices' commands)"
             bar: false
             screenHeight: 560
             mode: "commands"

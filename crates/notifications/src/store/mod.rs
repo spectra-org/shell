@@ -46,6 +46,8 @@ pub struct Incoming {
     pub transient: bool,
     pub desktop_entry: Option<String>,
     pub category: Option<String>,
+    /// The device it was forwarded from (KDE Connect).
+    pub origin: Option<String>,
     /// Raw `image-data` hint; beats `image` (spec precedence).
     pub image_data: Option<RawImage>,
     /// Milliseconds; `-1` default, `0` never.
@@ -139,6 +141,7 @@ impl Store {
             desktop_entry: inc.desktop_entry,
             category: inc.category,
             reply_placeholder: inc.reply_placeholder,
+            origin: inc.origin,
         };
         if !(inc.transient || rule == RuleAction::PopupOnly) {
             if rule == RuleAction::KeepAll {

@@ -13390,7 +13390,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { device = ""; enable = false; sms = { messages = 30; }; } `)
+` null ` (unset: Spectra’s default, ` { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; } `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13418,22 +13418,129 @@ null or boolean
 
 
 
-## programs\.spectra\.shell\.settings\.connect\.device
+## programs\.spectra\.shell\.settings\.connect\.bar
 
 
 
-The device a command goes to when none is named: its name or id\.
-Empty: the one paired device in reach\.
+` [bar] `: Spectra’s connect bar entry\.
 
 
 
 *Type:*
-null or string
+null or (submodule)
 
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` "" `)
+` null ` (unset: Spectra’s default, ` { look = "devices"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.bar\.look
+
+
+
+` devices `: a devices glyph with the count in reach under it (CE2);
+` main `: the first device’s glyph with a count badge (CE1)\.
+
+
+
+*Type:*
+null or one of “devices”, “main”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "devices" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.devices
+
+
+
+The order of the paired devices in Spectra’s menu, the window and the
+lock: names (any case) or ids, ` "*" ` the rest by name; a paired device
+none of them names is left out\. A command without a device goes to the
+first one in reach in this order\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "*" ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.menu
+
+` [menu] `: Spectra’s connect menu (the bar entry’s popout)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { away = "show"; max_rows = 6; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.menu\.away
+
+
+
+Paired devices out of reach: ` show ` (dimmed, at the end) or ` hide `\.
+The window always lists them\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.menu\.max_rows
+
+
+
+Device rows at most; past it the last row is “n more in Connect”\.
+
+
+
+*Type:*
+null or integer between 1 and 20 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 6 `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13484,6 +13591,8 @@ null or integer between 1 and 500 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.dock
+
+
 
 ` [dock] `: settings for every dock\.
 
@@ -15523,8 +15632,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.launcher\.look
 
-
-
 How the selection is drawn\.
 
 
@@ -15627,6 +15734,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.firmware
+
+
 
 This option has no description\.
 
@@ -17709,8 +17818,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.format
 
-
-
 Stream format (Subsonic ` format `, e\.g\. “opus”, “mp3”, “raw”)\.
 
 
@@ -17811,6 +17918,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.password_command
+
+
 
 A shell command (` sh -c `) that prints the server password\.
 
@@ -19823,8 +19932,6 @@ null or one of “auto”, “vertical”, “horizontal”
 
 ## programs\.spectra\.shell\.settings\.polkit
 
-
-
 ` [polkit] `: the shell as the session’s polkit agent\.
 
 
@@ -19955,6 +20062,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.power\.battery_mode\.enable
+
+
 
 Turn battery mode on while running on the battery\.
 
@@ -22015,8 +22124,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.dock
 
-
-
 The docked shape\.
 
 
@@ -22107,6 +22214,8 @@ null or one of “curve”, “columns”, “toggle”
 
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.look
+
+
 
 The look\.
 
@@ -24603,8 +24712,6 @@ null or boolean
 
 ## programs\.spectra\.vault\.settings\.autofill\.code_s
 
-
-
 After a fill, offer the item’s code on the next short field of the
 same window for this long (seconds; 0: never)\.
 
@@ -24706,6 +24813,8 @@ null or one of “domain”, “host”, “starts_with”, “exact”, “rege
 
 
 ## programs\.spectra\.vault\.settings\.autofill\.others
+
+
 
 A login field with no login for its page or app still gets the
 bubble with “Other logins…” (the search over every login this app

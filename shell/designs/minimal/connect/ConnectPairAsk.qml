@@ -5,8 +5,8 @@ import "../../../modules/connect/connect.js" as P
 import ".."
 import "../blocks"
 
-// A pairing request on top of the popout (PP1): who asks, the verification
-// key the phone shows too (kdeconnectd's), Accept and Reject.
+// A pairing request on top of the popout (175: one card per asking device): who asks, the verification
+// key it shows too (kdeconnectd's), Accept and Reject.
 //   device: the asking device
 //   answered(bool accept)
 Rectangle {
@@ -39,7 +39,7 @@ Rectangle {
             color: Theme.onPrimaryContainer
             wrapMode: Text.Wrap
             textFormat: Text.StyledText
-            text: root.device?.key ? "Check that the phone shows the same key: <b>" + P.key(root.device) + "</b>" : "Accept only if you asked on the phone; it shows the same request."
+            text: root.device?.key ? "Check that it shows the same key: <b>" + P.key(root.device) + "</b>" : "Accept only if you asked on that device."
         }
         RowLayout {
             spacing: Look.space.sm

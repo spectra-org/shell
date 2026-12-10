@@ -961,6 +961,14 @@
       "h": 7400,
       "page": "welcome",
       "title": "Welcome (173), the first login after an install: WL1 full-screen stepper, WL2 window with a step list (recommended), WL3 checklist card; VS1/VS2 fill from the vault, VA1-VA3 where the secret goes; KB1/KB2 keys; CK1 checks; AS1-AS3 autostart after the sign-ins"
+    },
+    "Connect.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 12600,
+      "page": "connect",
+      "title": "Connect (175), round 2: CE1 first device + count, CE2 devices glyph + count (recommended); menu CM1 expand, CM2 action strip (recommended), CM3 compact; window CW1 sidebar + tabs (recommended), CW2 card grid; pairing, away, the lock, notifications; round 1 CB/CO/AW/CP not picked"
     }
   },
   "createdOnFiles": {
@@ -1161,7 +1169,8 @@
     "Fingerprint.dc.html",
     "Phone.dc.html",
     "Polkit.dc.html",
-    "Welcome.dc.html"
+    "Welcome.dc.html",
+    "Connect.dc.html"
   ],
   "pages": [
     {
@@ -1391,6 +1400,10 @@
     {
       "id": "welcome",
       "name": "Welcome"
+    },
+    {
+      "id": "connect",
+      "name": "Connect"
     }
   ],
   "title": "spectra look options"

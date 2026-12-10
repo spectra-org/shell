@@ -387,9 +387,9 @@ pub enum ClientMsg {
     BluetoothPairReply {
         accept: bool,
     },
-    /// Ask the connect app (170): `device` an id or name (empty: `[connect]
-    /// device`, else the one paired in reach), `arg` the file or link to
-    /// share or the command to run.
+    /// Ask the connect app (170, 175): `device` an id or name (empty: the
+    /// first paired one in reach in `[connect] devices`), `arg` the file or
+    /// link to share, the command to run, or the window's page (`open`).
     Connect {
         op: crate::model::ConnectOp,
         #[serde(default)]
@@ -815,6 +815,7 @@ mod tests {
             actions: vec![],
             time: 0,
             desktop_entry: None,
+            origin: None,
             category: None,
             reply_placeholder: None,
         }

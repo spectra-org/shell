@@ -39,6 +39,10 @@ pub struct Notif {
     /// placeholder when the notification offers `inline-reply`.
     #[serde(default)]
     pub reply_placeholder: Option<String>,
+    /// The device it was forwarded from (KDE Connect's
+    /// `x-kdeconnect-source-device` hint, 175): the card names it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<String>,
 }
 
 /// The text of an inline reply. Its Debug form hides it, so a reply never

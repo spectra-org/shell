@@ -3,10 +3,10 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 
-// The phone on the lock (PL2): a row in the battery card, at "full" (with
-// the peripherals) and "glance" (the laptop and the phone only); away, the
-// phone leaves the card; a desktop without UPower (no batteries) shows
-// the phone alone. Fake phone (FakeConnect) and batteries.
+// The devices on the lock (PL2, 175): a battery row per listed device in
+// reach with a charge, in the order, at "full" (with the peripherals) and
+// "glance"; away ones leave the card; a desktop without UPower shows the
+// devices alone; `max_rows` caps them. Fake devices (FakeConnect).
 Page {
     id: page
 
@@ -26,7 +26,7 @@ Page {
     ]
 
     Grid {
-        columns: 4
+        columns: 5
         columnSpacing: Look.space.xxl
         rowSpacing: Look.space.xl
 
@@ -40,22 +40,26 @@ Page {
         }
         Label {
             role: "label"
-            text: "phone away (glance)"
+            text: "all away (glance)"
         }
         Label {
             role: "label"
             text: "desktop, no UPower"
         }
+        Label {
+            role: "label"
+            text: "max_rows = 3"
+        }
 
         LockBatteryCard {
             privacy: "full"
             devices: page.batteries
-            connect: FakeConnect.info("ok")
+            connect: FakeConnect.info("three")
         }
         LockBatteryCard {
             privacy: "glance"
             devices: page.batteries
-            connect: FakeConnect.info("ok")
+            connect: FakeConnect.info("three")
         }
         LockBatteryCard {
             privacy: "glance"
@@ -65,7 +69,12 @@ Page {
         LockBatteryCard {
             privacy: "full"
             devices: []
-            connect: FakeConnect.info("ok")
+            connect: FakeConnect.info("three")
+        }
+        LockBatteryCard {
+            privacy: "glance"
+            devices: []
+            connect: FakeConnect.info("more")
         }
     }
 }

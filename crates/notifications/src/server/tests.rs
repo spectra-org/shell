@@ -179,3 +179,34 @@ fn inline_reply_is_a_capability_only_when_on() {
     assert!(!capabilities(false).contains(&"inline-reply".to_string()));
     assert!(capabilities(false).contains(&"actions".to_string()));
 }
+
+#[test]
+fn kde_connect_names_the_device() {
+    let mut h = HashMap::new();
+    h.insert(
+        "x-kdeconnect-source-device".to_string(),
+        OwnedVariant::try_from(Variant::from("Pixel 8")).unwrap(),
+    );
+    let i = incoming(
+        "KDE Connect".into(),
+        0,
+        String::new(),
+        "Mara".into(),
+        "Friday?".into(),
+        Vec::new(),
+        &h,
+        -1,
+    );
+    assert_eq!(i.origin.as_deref(), Some("Pixel 8"));
+    let i = incoming(
+        "x".into(),
+        0,
+        String::new(),
+        String::new(),
+        String::new(),
+        Vec::new(),
+        &HashMap::new(),
+        -1,
+    );
+    assert_eq!(i.origin, None);
+}

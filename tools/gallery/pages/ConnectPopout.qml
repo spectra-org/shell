@@ -4,14 +4,17 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/connect"
 
-// The connect popout (PP1) beside a bar edge with the connect entry:
-// reachable, a pairing request (a tablet asks), away (last seen 12 min
-// ago, actions off), low and charging; nothing paired: a new phone asks,
-// two in reach with Pair, our request open (the key, Cancel). Fake phone (FakeConnect).
+// The connect menu (CM2, 175) beside a bar edge with the connect entry:
+// three in reach and the TV away (the Pixel selected), a tablet asking to
+// pair, none in reach; nothing paired: two in reach with Pair, a new phone
+// asks, our request open. Pinned: the key hints. ConnectMenuStates: the
+// rest. Fake devices (FakeConnect).
 Page {
     id: page
 
-    readonly property var cases: ["ok", "pairing", "away", "low", "charging", "new", "unpaired", "requested"]
+    property var cases: ["three", "ask", "away", "unpaired", "new", "requested"]
+    property var selected: ({})
+    property bool pinned: true
 
     Row {
         spacing: Look.space.xl
@@ -26,12 +29,12 @@ Page {
 
                 Label {
                     role: "caption"
-                    text: "PP1 " + c.modelData
+                    text: "CM2 " + c.modelData
                 }
 
                 Rectangle {
                     width: Look.barWidth + 2 * Look.barMargin + Look.barPopoutMaxWidth + Look.space.lg
-                    height: 640
+                    height: 720
                     radius: Look.radiusSmall
                     color: Look.barFloating ? Theme.surface : Theme.secondaryContainer
                     clip: true
@@ -63,6 +66,8 @@ Page {
                             ConnectPopoutContent {
                                 info: FakeConnect.info(c.modelData)
                                 now: FakeConnect.now
+                                pinned: page.pinned
+                                selected: page.selected[c.modelData] ?? 0
                             }
                         }
                     }

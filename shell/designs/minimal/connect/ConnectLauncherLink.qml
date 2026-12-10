@@ -2,7 +2,7 @@ import QtQuick
 import "../../../modules/launcher"
 import "../../../modules/connect"
 
-// The phone's launcher rows (170 PF3): hands Connect.commands to the launcher
+// The devices' launcher rows (170 PF3, 175): hands Connect.commands to the launcher
 // and carries out the chosen one (modules never import each other).
 QtObject {
     readonly property Binding rows: Binding {

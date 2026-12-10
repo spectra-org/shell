@@ -10,11 +10,12 @@ import "../../modules/connect"
 import "../../modules/connect/connect.js" as P
 import "blocks"
 
-// Batteries on the lock: the laptop battery and the phone in reach (170
-// PL2: its name and charge, also at "glance"), and with "full" also
+// Batteries on the lock: the laptop battery and every listed device in
+// reach with a charge (175, PL2: its name and charge, also at "glance";
+// in the `[connect] devices` order, at most `max_rows`), and with "full" also
 // wireless peripherals (mouse, keyboard, headset, controller) that report
 // a charge. LockView hides it when there is none. Without UPower (a
-// desktop) only the phone; UPower is then never touched.
+// desktop) only the devices; UPower is then never touched.
 //   privacy: "full" | "glance"
 //   devices: [{kind, name, level (0..1), charging, time}] (default: from
 //            UPower; time: seconds to empty or to full, 0 unknown, the
@@ -26,21 +27,14 @@ LockCard {
     property string privacy: "full"
     property var devices: Lock.upower ? fromUPower() : []
     property var connect: Connect.info
-    readonly property var connectRow: {
-        const d = P.main(connect);
-        const c = P.charge(d);
-        if (connect?.enable !== true || c === null)
-            return [];
-        return [
-            {
+    readonly property var connectRows: connect?.enable !== true ? [] : P.lockRows(connect).map(d => ({
                 kind: "connect",
+                glyph: P.glyph(d),
                 name: d.name,
-                level: c / 100,
+                level: P.charge(d) / 100,
                 charging: P.charging(d)
-            }
-        ];
-    }
-    readonly property var shown: (devices ?? []).filter(d => privacy === "full" || d.kind === "laptop").concat(connectRow)
+            }))
+    readonly property var shown: (devices ?? []).filter(d => privacy === "full" || d.kind === "laptop").concat(connectRows)
 
     function kindOf(d) {
         if (d.isLaptopBattery)
@@ -94,7 +88,7 @@ LockCard {
         case "gamepad":
             return "sports_esports";
         case "connect":
-            return d.charging ? "mobile_charge" : "smartphone";
+            return d.glyph;
         default:
             return d.charging ? "battery_charging_full" : "battery_full";
         }

@@ -1,9 +1,10 @@
 //! The service's state as Spectra shows it: `state.connect` (devices and their
-//! state; the service sends a host no SMS) and `ConnectChanged` for the rules.
+//! state, in the `[connect] devices` order; the service sends a host no SMS)
+//! and `ConnectChanged` for the rules.
 
-use std::collections::BTreeMap;
-
-use spectra_connect_core::model::{ConnectState, Device, Pairing};
+use spectra_connect_core::Config;
+use spectra_connect_core::config::{Away, BarLook};
+use spectra_connect_core::model::{Can, ConnectState, Device, Pairing, order};
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{
     ConnectBattery, ConnectCan, ConnectCommand, ConnectDevice, ConnectInfo, ConnectNetwork,
@@ -12,41 +13,23 @@ use spectra_core::model::{
 #[derive(Default)]
 pub(crate) struct View {
     pub enable: bool,
-    pub device: String,
+    pub config: Config,
     /// The last published state (`None`: nothing yet).
     last: Option<ConnectInfo>,
-    /// When each device went out of reach (unix ms), kept across states.
-    gone: BTreeMap<String, u64>,
 }
 
 impl View {
-    pub fn new(enable: bool, device: String) -> Self {
+    pub fn new(enable: bool, config: Config) -> Self {
         Self {
             enable,
-            device,
-            ..Default::default()
+            config,
+            last: None,
         }
     }
 
     /// Publishes `state` (or, `None`, no service) when it changed.
-    pub fn publish(&mut self, bus: &Bus, state: Option<&ConnectState>, now_ms: u64) {
-        let devices = state.map(|s| s.devices.as_slice()).unwrap_or_default();
-        for d in devices {
-            if d.reachable {
-                self.gone.remove(&d.id);
-            } else if self.was_reachable(&d.id) {
-                self.gone.insert(d.id.clone(), now_ms);
-            }
-        }
-        let info = ConnectInfo {
-            enable: self.enable,
-            available: state.is_some_and(|s| s.available),
-            device: self.device.clone(),
-            devices: devices
-                .iter()
-                .map(|d| device(d, self.gone.get(&d.id).copied().unwrap_or(0)))
-                .collect(),
-        };
+    pub fn publish(&mut self, bus: &Bus, state: Option<&ConnectState>) {
+        let info = self.info(state);
         if self.last.as_ref() == Some(&info) {
             return;
         }
@@ -58,32 +41,71 @@ impl View {
         });
     }
 
-    fn was_reachable(&self, id: &str) -> bool {
-        self.last
-            .as_ref()
-            .and_then(|l| l.devices.iter().find(|d| d.id == id))
-            .is_some_and(|d| d.reachable)
+    fn info(&self, state: Option<&ConnectState>) -> ConnectInfo {
+        let all = state.map(|s| s.devices.as_slice()).unwrap_or_default();
+        let listed = order::paired(all, &self.config.devices);
+        let mut rest: Vec<&Device> = all
+            .iter()
+            .filter(|d| !listed.iter().any(|l| l.id == d.id))
+            .collect();
+        rest.sort_by_key(|d| d.name.to_lowercase());
+        let devices = listed
+            .iter()
+            .map(|d| device(d, true))
+            .chain(rest.iter().map(|d| device(d, false)))
+            .collect();
+        ConnectInfo {
+            enable: self.enable,
+            available: state.is_some_and(|s| s.available),
+            look: match self.config.bar.look {
+                BarLook::Devices => "devices",
+                BarLook::Main => "main",
+            }
+            .into(),
+            away: match self.config.menu.away {
+                Away::Show => "show",
+                Away::Hide => "hide",
+            }
+            .into(),
+            max_rows: self.config.menu.max_rows,
+            devices,
+        }
     }
 }
 
-fn device(d: &Device, last_seen_ms: u64) -> ConnectDevice {
+fn can(c: &Can) -> ConnectCan {
+    ConnectCan {
+        ping: c.ping,
+        ring: c.ring,
+        share: c.share,
+        sms: c.sms,
+        commands: c.commands,
+    }
+}
+
+fn device(d: &Device, listed: bool) -> ConnectDevice {
     ConnectDevice {
         id: d.id.clone(),
         name: d.name.clone(),
         kind: d.kind.clone(),
         reachable: d.reachable,
         paired: d.paired,
+        listed,
         pairing: match d.pairing {
             Pairing::None => "none",
             Pairing::Requested => "requested",
             Pairing::Incoming => "incoming",
         }
         .into(),
-        last_seen_ms,
+        last_seen_ms: if d.reachable { 0 } else { d.seen.max(0) as u64 },
         battery: d.battery.map(|b| ConnectBattery {
             charge: b.charge.min(100),
             charging: b.charging,
         }),
+        last_charge: d
+            .last_battery
+            .filter(|_| !d.reachable)
+            .map(|b| b.charge.min(100)),
         network: d.network.as_ref().map(|n| ConnectNetwork {
             kind: n.kind.clone(),
             strength: n.strength.min(4),
@@ -97,13 +119,8 @@ fn device(d: &Device, last_seen_ms: u64) -> ConnectDevice {
                 name: c.name.clone(),
             })
             .collect(),
-        can: ConnectCan {
-            ping: d.can.ping,
-            ring: d.can.ring,
-            share: d.can.share,
-            sms: d.can.sms,
-            commands: d.can.commands,
-        },
+        can: can(&d.can),
+        has: can(&d.has),
         unread: d.unread,
         key: d.key.clone(),
     }

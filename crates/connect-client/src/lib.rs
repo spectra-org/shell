@@ -1,4 +1,4 @@
-//! The phone in Spectra (170): the daemon is one client of the connect service
+//! The devices in Spectra (170, 175): the daemon is one client of the connect service
 //! (`spectra-connect`, spectra-org/connect), as a `host`. While the connect app is
 //! on it keeps the service running (starts it when none answers, unless it
 //! was quit on purpose: a `bye`, until a service answers again), publishes
@@ -15,7 +15,7 @@ mod view;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use spectra_connect_core::launch::{Ask, Build, Once, compare, why};
 use spectra_connect_core::protocol::{self, ClientMsg, Role, ServerMsg};
@@ -34,16 +34,19 @@ const SPAWN_MAX: Duration = Duration::from_secs(60);
 /// A connection closed sooner waits this long before the next try.
 const SHORT: Duration = Duration::from_millis(200);
 
+/// Runs `spectra-connect` with these words, detached.
+pub type Window = Box<dyn Fn(&[String]) -> std::io::Result<()> + Send + Sync>;
+
 pub struct Opts {
     pub socket: PathBuf,
     /// The connect app is on: keep the service running.
     pub wanted: bool,
-    /// `[connect] device`.
-    pub device: String,
+    /// `[connect]`: the devices' order, the menu and the bar entry.
+    pub config: spectra_connect_core::Config,
     /// Starts `spectra-connect serve`.
     pub spawn: Box<dyn Fn() -> std::io::Result<()> + Send + Sync>,
-    /// Opens the connect app's messages window.
-    pub messages: Box<dyn Fn() -> std::io::Result<()> + Send + Sync>,
+    /// Runs `spectra-connect <args>` detached (the window).
+    pub window: Window,
     /// Which build `spawn` starts (108): a service of another install or
     /// build is asked to quit and started again.
     pub build: Build,
@@ -53,12 +56,6 @@ fn line(m: &ClientMsg) -> String {
     let mut s = serde_json::to_string(m).expect("a message serializes");
     s.push('\n');
     s
-}
-
-fn now_ms() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis() as u64)
 }
 
 fn notice(bus: &Bus, op: ConnectOp, error: impl Into<String>) {
@@ -78,7 +75,7 @@ fn on_shell(bus: &Bus, o: &Opts, m: Shell, seq: &mut u64) -> Option<(u64, Connec
     *seq += 1;
     match command::to_service(op, &device, &arg, *seq) {
         None => {
-            if let Err(e) = (o.messages)() {
+            if let Err(e) = (o.window)(&command::window_args(op, &device, &arg)) {
                 notice(bus, op, format!("the connect app did not start: {e}"));
             }
             None
@@ -94,8 +91,8 @@ fn on_shell(bus: &Bus, o: &Opts, m: Shell, seq: &mut u64) -> Option<(u64, Connec
 pub fn run(bus: Bus, o: Opts) -> impl std::future::Future<Output = anyhow::Result<()>> {
     let mut rx = bus.subscribe();
     async move {
-        let mut v = View::new(o.wanted, o.device.clone());
-        v.publish(&bus, None, now_ms());
+        let mut v = View::new(o.wanted, o.config.clone());
+        v.publish(&bus, None);
         if !o.wanted {
             return Ok(());
         }
@@ -110,7 +107,7 @@ pub fn run(bus: Bus, o: Opts) -> impl std::future::Future<Output = anyhow::Resul
                 may_spawn = true;
                 backoff.reset();
             }
-            v.publish(&bus, None, now_ms());
+            v.publish(&bus, None);
             let Ok(s) = UnixStream::connect(&o.socket).await else {
                 if may_spawn
                     && backoff.due()
@@ -170,7 +167,7 @@ pub fn run(bus: Bus, o: Opts) -> impl std::future::Future<Output = anyhow::Resul
                                     Ask::No => {}
                                 }
                             }
-                            Ok(ServerMsg::State { state }) => v.publish(&bus, Some(&state), now_ms()),
+                            Ok(ServerMsg::State { state }) => v.publish(&bus, Some(&state)),
                             Ok(ServerMsg::Done { seq, error }) => {
                                 if let Some(op) = sent.remove(&seq)
                                     && !error.is_empty()
