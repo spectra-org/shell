@@ -39,7 +39,7 @@ spectra-files-core = { git = "https://github.com/spectra-org/files", tag = "v0.2
 spectra-phone-client = { path = "../phone-client" }
 # Unreleased (170): the phone repo's `window` worktree beside this one until phone v0.1.0;
 # then `git = "https://github.com/spectra-org/phone", tag = "v0.1.0"`.
-spectra-phone-core = { path = "../../../.worktrees/phone-window/crates/phone-core" }
+spectra-phone-core = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/phone-window/crates/phone-core" }
 spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
 spectra-capture = { path = "../capture" }
 spectra-core = { path = "../core" }

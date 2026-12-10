@@ -15,7 +15,7 @@ spectra-core = { path = "../core" }
 spectra-servicekit = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0", default-features = false }
 # Unreleased (170): the phone repo's `window` worktree beside this one until phone v0.1.0;
 # then `git = "https://github.com/spectra-org/phone", tag = "v0.1.0"`.
-spectra-phone-core = { path = "../../../.worktrees/phone-window/crates/phone-core" }
+spectra-phone-core = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/phone-window/crates/phone-core" }
 
 [dev-dependencies]
 tempfile = "3.27.0"
