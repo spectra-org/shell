@@ -39,6 +39,8 @@ Status: accepted (WL1; KB2, VS1, VA1, AS1 with AS2, CK1: you, 2026-12-10: "i lik
 
 **Open:**
 - Picked: WL1, KB2, VS1, VA1, AS1 with AS2 for exec lines, CK1 (you, 2026-12-10: "i like your decisions (recommended ones)"). The target is `spectra-signed-in.target` (inferred, as proposed).
+- Picked (you, 2026-12-10): **extra checks from config** in CK1's list: `[[welcome.extra]]` with `name`, `check` (an argv list, not a shell string; run with a short timeout, read-only, exit 0 = OK), `fix` (a line to copy, never run) and an optional `help` URL, so the dotfiles can declare e.g. Tailscale or the sops age key. They run only while the welcome is open, never at daemon start.
+- Picked (you, 2026-12-10: "Hide"): **apps without an account hide**: music, calendar or home with no account hides its bar entry and widget; the welcome is where you connect. Per app `no_account = "hide" | "connect"` (`connect`: a quiet "Connect" state that opens the app's Add account).
 - The target's name (`spectra-signed-in.target` vs `spectra-vault-unlocked.target`: the second lies once "welcome done" also starts it).
 - Whether the keys step offers a Nix option instead (`programs.spectra.hyprland.binds`, written like 140's superTap binds) so the lines needn't be copied by hand.
 - Whether "Done" also writes a short summary to the notification history.
