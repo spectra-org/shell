@@ -158,6 +158,27 @@ pub struct BarPrivacy {
     pub show: PrivacyShow,
 }
 
+/// When the Nextcloud entry shows (174).
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum NextcloudShow {
+    /// Only while something happens: a run longer than 2 s, a conflict, an
+    /// error, a pause or a sign-in needed (NB1).
+    #[default]
+    Active,
+    /// Always, a quiet cloud while all is synced (NB2).
+    Always,
+}
+
+/// The bar's Nextcloud entry: the folder sync's state and its popout.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct BarNextcloud {
+    pub show: NextcloudShow,
+}
+
 /// One bar's resolved configuration.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -171,6 +192,7 @@ pub struct Bar {
     pub clock: BarClock,
     pub audio: BarAudio,
     pub privacy: BarPrivacy,
+    pub nextcloud: BarNextcloud,
 }
 
 impl Default for Bar {
@@ -187,6 +209,7 @@ impl Default for Bar {
             clock: BarClock::default(),
             audio: BarAudio::default(),
             privacy: BarPrivacy::default(),
+            nextcloud: BarNextcloud::default(),
         }
     }
 }

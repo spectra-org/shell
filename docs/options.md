@@ -9678,7 +9678,7 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `; unknown ones are left out\.
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `; unknown ones are left out\.
 
 
 
@@ -10171,6 +10171,51 @@ The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 
 *Type:*
 string
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.nextcloud
+
+
+
+This monitor’s Nextcloud entry (replaces ` [bar.nextcloud] ` whole)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.nextcloud\.show
+
+
+
+When the Nextcloud entry shows (174)\.
+
+ - ` active `: Only while something happens: a run longer than 2 s, a conflict, an error, a pause or a sign-in needed (NB1)\.
+ - ` always `: Always, a quiet cloud while all is synced (NB2)\.
+
+
+
+*Type:*
+null or one of “active”, “always”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "active" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -10814,6 +10859,51 @@ null or boolean
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.nextcloud
+
+
+
+` [bar.nextcloud] `: the Nextcloud entry (folder sync, its popout)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { show = "active"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.nextcloud\.show
+
+
+
+When the Nextcloud entry shows (174)\.
+
+ - ` active `: Only while something happens: a run longer than 2 s, a conflict, an error, a pause or a sign-in needed (NB1)\.
+ - ` always `: Always, a quiet cloud while all is synced (NB2)\.
+
+
+
+*Type:*
+null or one of “active”, “always”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "active" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.position
 
 
@@ -11191,8 +11281,6 @@ null or one of “none”, “accent”, “shade”, “primary”, “spread�
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.tint_strength
 
-
-
 How much of the accent a tinted icon gets, 0\.0-1\.0: 1\.0 the
 full accent, lower closer to the bar’s muted icon colour\.
 
@@ -11277,6 +11365,8 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.shown
+
+
 
 At least this many workspace slots show (more while a higher one is
 active or used), 1-30\.
@@ -13340,8 +13430,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.home\.entities
 
-
-
 Overrides of what discovery finds: ` pin ` adds entities from
 outside the area, ` hide ` drops some, ` order ` puts these first within
 their section, ` rename ` gives a name; unavailable entities (HA says
@@ -13426,6 +13514,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.rename
+
+
 
 Names by entity id, instead of HA’s\.
 
@@ -15467,8 +15557,6 @@ null or one of “black”, “desktop”
 
 ## programs\.spectra\.shell\.settings\.lock\.widgets
 
-
-
 How entries are drawn: ` cards ` (default) or ` chips `\.
 
 
@@ -15554,6 +15642,8 @@ null or one of “filled”, “outlined”, “flat”
 
 
 ## programs\.spectra\.shell\.settings\.media
+
+
 
 ` [media] `: the MPRIS player and the media widget\.
 
@@ -17619,8 +17709,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.music\.modes\.sharing
 
-
-
 What a screen share shows of the own player\.
 
 
@@ -17707,6 +17795,8 @@ null or one of “link”, “build”
 
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts
+
+
 
 ` [music.podcasts] `: order and play next\.
 
@@ -19782,8 +19872,6 @@ null or one of “auto”, “tonalspot”, “vibrant”, “expressive”, “
 
 ## programs\.spectra\.shell\.settings\.theme\.wallpapers
 
-
-
 Which monitors’ wallpapers make the colours\.
 
  - ` all `: Every monitor’s: their quantized colours merged, then the seed scored from them (a colour of one picture, steered by what they share)\.
@@ -19895,6 +19983,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
+
+
 
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
@@ -22252,8 +22342,6 @@ pkgs.callPackage <spectra>/apps/vault/nix/package.nix { }
 
 ## programs\.spectra\.vault\.autofill\.enable
 
-
-
 Whether to enable the vault’s autofill (` [autofill] enable ` in vault\.toml): logins offered
 at the focused login field\. It needs the session’s accessibility on,
 so every app exposes its fields over the accessibility bus; off,
@@ -22402,6 +22490,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.trigger
+
+
 
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only

@@ -61,6 +61,9 @@ Singleton {
             },
             privacy: {
                 show: "used"
+            },
+            nextcloud: {
+                show: "active"
             }
         })
 

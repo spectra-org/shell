@@ -181,6 +181,10 @@ In [[home: docs/protocol.md](https://github.com/spectra-org/home/blob/master/doc
 
 In [[vault: docs/protocol.md](https://github.com/spectra-org/vault/blob/master/docs/protocol.md)](https://github.com/spectra-org/vault/blob/master/docs/protocol.md).
 
+## Nextcloud app
+
+The sync service's own protocol: in [nextcloud: docs/protocol.md](https://github.com/spectra-org/nextcloud/blob/master/docs/protocol.md). The daemon's side (174): `state.nextcloud` is `null` while the app is off or not installed, else `{"connected","sync","state","account","signed_in","signing_in","folders","paused","conflicts","errors","last_sync"}`: counts and states only (`state`: `idle`, `paused`, `pending`, `syncing`, `conflict`, `error`, `signin`), never folder or file names, paths, the server or the user (the shell's bar entry reads those from the service). Client `{"type":"nextcloud","op":"sign_in"}` opens the app's window (`spectra-nextcloud app open`), where the sign-in starts on the user's press; no reply.
+
 ## Semantics
 
 - Socket path: `SPECTRA_SOCKET`, else `$XDG_RUNTIME_DIR/spectra.sock` (no fallback).
@@ -282,3 +286,4 @@ In [[vault: docs/protocol.md](https://github.com/spectra-org/vault/blob/master/d
 - v1 — additive (163): `state.clock`
 - v1 — additive (128): `wallpapers.sets`, `wallpapers.set`; client `wallpaper_sets`, `wallpaper_preview_set`
 - v1 — additive (140): `launcher.super_tap`; client `launcher_tap`, reply `launcher_toggle`
+- v1 — additive (174): `state.nextcloud`; client `nextcloud` (`sign_in`); `state.bar.*.nextcloud` (`show`)
