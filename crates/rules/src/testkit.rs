@@ -52,6 +52,7 @@ pub fn registry() -> Registry {
         .setting("privacy.wallpaper", "Private wallpapers hidden", false)
         .setting("privacy.music", "Music private", false)
         .setting("privacy.calendar", "Calendar private", false)
+        .setting("privacy.nextcloud", "Nextcloud private", false)
         .setting("idle.hold", "Hold idle actions", false)
         .setting("wallpaper.group", "A wallpaper set", None::<String>)
         .mode_set(Mode::Gaming, "idle.hold", true, "config: idle.except_modes")

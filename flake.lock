@@ -210,18 +210,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796239624,
-        "narHash": "sha256-Orl3PiTNFPwhKs2mbDB5OBcn42qqK7cz0Q1KbzfyAjE=",
-        "ref": "refs/tags/v0.3.0",
-        "rev": "07c319991b331d5310abb2fbde07c07239b5d0bf",
-        "revCount": 1,
+        "lastModified": 1796878800,
+        "narHash": "sha256-kyRitk4422xnoGUawau672A1J/MplRKMiiKV4PXsOkE=",
+        "ref": "nextcloud",
+        "rev": "b148b7a21d9ff08a0ff1c2a70fb4ed330ce1ae92",
+        "revCount": 25,
         "type": "git",
-        "url": "https://github.com/spectra-org/kit"
+        "url": "file:///home/jesse/Projects/Private/spectra-org/kit"
       },
       "original": {
-        "ref": "refs/tags/v0.3.0",
+        "ref": "nextcloud",
         "type": "git",
-        "url": "https://github.com/spectra-org/kit"
+        "url": "file:///home/jesse/Projects/Private/spectra-org/kit"
       }
     },
     "music": {
@@ -263,6 +263,45 @@
         "url": "https://github.com/spectra-org/music"
       }
     },
+    "nextcloud": {
+      "inputs": {
+        "crane": [
+          "crane"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "kit": [
+          "kit"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796879100,
+        "narHash": "sha256-rcVI0MGMD/7kPwoU4BWupeXzhfNrh9q/cWid2OuWym0=",
+        "ref": "sync",
+        "rev": "be7d8d4acff9fe4957034c95e256ea856cc407dc",
+        "revCount": 6,
+        "type": "git",
+        "url": "file:///home/jesse/Projects/Private/spectra-org/nextcloud"
+      },
+      "original": {
+        "ref": "sync",
+        "type": "git",
+        "url": "file:///home/jesse/Projects/Private/spectra-org/nextcloud"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796087880,
@@ -290,6 +329,7 @@
         "import-tree": "import-tree",
         "kit": "kit",
         "music": "music",
+        "nextcloud": "nextcloud",
         "nixpkgs": "nixpkgs",
         "theming": "theming",
         "treefmt-nix": "treefmt-nix",

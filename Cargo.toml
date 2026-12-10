@@ -17,6 +17,7 @@ members = [
   "crates/media",
   "crates/monitors",
   "crates/music-client",
+  "crates/nextcloud-client",
   "crates/notifications",
   "crates/osd",
   "crates/rules",
@@ -94,3 +95,20 @@ opt-level = 3
 
 [profile.dev.package.hmac]
 opt-level = 3
+
+# Unreleased (174), temporary: crates/nextcloud-client needs the kit's shared
+# accounts (kit branch `nextcloud`, not tagged yet). The dependencies name the
+# tag they will take; this points them at the checkout of that branch the
+# nextcloud repo uses. Nix builds take the flake's `kit` input instead (its
+# [patch] in .cargo/config.toml wins). Remove it once the kit is tagged
+# (tools/release bump kit <tag>).
+[patch."https://github.com/spectra-org/kit"]
+spectra-accounts = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/accounts" }
+spectra-build = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/build" }
+spectra-lint = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/lint" }
+spectra-macros = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/macros" }
+spectra-qsapp = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/qsapp" }
+spectra-rt = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/rt" }
+spectra-secret = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/secret" }
+spectra-servicekit = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/servicekit" }
+spectra-theme-file = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/theme-file" }

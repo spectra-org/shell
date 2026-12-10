@@ -19,7 +19,7 @@ priority = 100
 manual = false
 hidden = true
 active_while = { any = ["sharing.held", { mode = "sharing" }] }
-set = { "notifications.dnd" = true, "privacy.notifications" = true, "privacy.lock" = true, "privacy.wallpaper" = true, "privacy.music" = true, "privacy.calendar" = true }
+set = { "notifications.dnd" = true, "privacy.notifications" = true, "privacy.lock" = true, "privacy.wallpaper" = true, "privacy.music" = true, "privacy.calendar" = true, "privacy.nextcloud" = true }
 
 # What one share shows or hides for itself (130): `set` changes at run
 # time (the share card, the key, `spectra privacy`). On only while the
@@ -61,6 +61,12 @@ label = "Calendar"
 icon = "calendar_month"
 hides = "Event names (busy only)"
 keys = ["privacy.calendar"]
+
+[items.nextcloud]
+label = "Nextcloud"
+icon = "cloud"
+hides = "Folder names, account and server"
+keys = ["privacy.nextcloud"]
 
 [items.wallpaper]
 label = "Wallpaper"
