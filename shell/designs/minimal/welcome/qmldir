@@ -8,3 +8,5 @@ WelcomeRow WelcomeRow.qml
 WelcomeCode WelcomeCode.qml
 WelcomeChecks WelcomeChecks.qml
 WelcomeDone WelcomeDone.qml
+WelcomeWait WelcomeWait.qml
+WelcomeWaitBar WelcomeWaitBar.qml

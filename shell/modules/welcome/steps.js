@@ -32,6 +32,20 @@ function opensWindow(id) {
     return ["vault", "nextcloud", "room", "fingerprint"].includes(id) || isApp(id);
 }
 
+// The app ids (Hyprland classes) of the other processes' windows a step
+// opens; the shell's own pieces (home, the fingerprints, music in the
+// shell) are bound in by the design instead (Welcome.piece).
+const CLASSES = {
+    vault: ["spectra-vault"],
+    nextcloud: ["spectra-nextcloud"],
+    calendar: ["spectra-calendar"],
+    music: ["spectra-music"]
+};
+
+function classes(id) {
+    return CLASSES[id] ?? [];
+}
+
 const WORDS = {
     hello: {
         icon: "waving_hand",
@@ -101,4 +115,19 @@ function words(id) {
 
 function title(id) {
     return words(id).title;
+}
+
+// What the waiting pill names while a step's window is out.
+const WAITS = {
+    vault: "the vault sign-in",
+    nextcloud: "the Nextcloud sign-in",
+    music: "Music's sign-in",
+    calendar: "Calendar's account",
+    home: "Home's sign-in",
+    room: "the room",
+    fingerprint: "the finger"
+};
+
+function waitFor(id) {
+    return WAITS[id] ?? "the other window";
 }
