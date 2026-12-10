@@ -6,6 +6,7 @@ import "shell/core"
 import "shell/designs/minimal"
 import "shell/modules/bar"
 import "shell/modules/calendar"
+import "shell/modules/nextcloud"
 import "shell/modules/weather"
 import "pages"
 
@@ -33,7 +34,7 @@ ShellRoot {
     readonly property string style: Quickshell.env("GALLERY_STYLE") || "filled"
     readonly property string font: Quickshell.env("GALLERY_FONT") || "rubik"
     readonly property bool cells: Quickshell.env("GALLERY_CELLS") === "1"
-    readonly property var allPages: ["Blocks", "Bar", "AudioLooks", "AudioPopout", "Workspaces", "Tray", "TrayMenu", "TrayIcons", "TintAlpha", "Osd", "OsdDrawer", "Launcher", "LauncherPlaces", "LauncherPlaces2", "LauncherModes", "History", "HistoryStacks", "HistoryCaelestia", "Popups", "Notifications", "MediaWidget", "MediaCard", "MediaSwitch", "MediaLooks", "MediaSkeleton", "MediaSwitchers", "WeatherWidget", "WeatherLooks", "WeatherHours", "WallpaperSets", "RuntimeChoices", "Stats", "GameStrip", "ShareIndicator", "SharePrivacy", "PrivacyChips", "Lock", "LockCards", "LockError", "CalendarSizes", "CalendarViews", "CalendarViewsL", "CalendarLooks", "CalendarStates", "CalendarExpand", "CalendarExpandedWeek", "CalendarToggles", "CalendarLock", "CalendarMonthSplit", "CalendarMonthBars", "CalendarMonthHeat", "CalendarWeekM", "Dock", "DockColumn", "DockCards", "DockBar", "DockSeparate", "DockAgenda", "DockAgendaM", "DockViews", "DockWidgets", "DockSharing", "CalendarSheet", "CalendarEdit", "CalendarQuickAdd", "CalendarEditor", "CalendarWeekDrag", "CalendarShared", "CalendarWindow", "CalendarWindowEdit", "CalendarWindowNew", "CalendarWindowMonth", "CalendarWindowAgenda", "CalendarWindowAgendaOpen", "CalendarWindowSearch", "CalendarWindowShare", "CalendarWindowDay", "CalendarWindowDayNarrow", "CalendarWindowMonthNarrow", "CalendarWindowAgendaNarrow", "CalendarWindowNarrow", "CalendarAgendaEnd", "CalendarAccounts", "MusicFloat", "MusicNarrow", "MusicStates", "MusicMediaExtras", "MusicPlayerError", "MusicSync", "MusicOffline", "MusicWindow", "MusicApp", "MusicNav", "MusicPanel", "MusicEdit", "MusicLyrics", "MusicLyricsStates", "MusicKeys", "MusicAutoplay", "MusicAlbum", "MusicSpokenLib", "MusicBookGroups", "MusicSpaces", "MusicPodcasts", "MusicSpokenPlay", "MusicSpokenSide", "MediaSpoken", "MusicAudiobooks", "MusicBookPages", "MusicNoCover", "MusicContinueMenu", "HomeBar", "HomePopout", "HomeLights", "HomeWidget", "HomeDock", "HomeOverview", "HomeOverviewWindow", "HomeDashboards", "HomeDashboardsWide", "HomeAccounts", "VaultSheets", "VaultPin", "VaultAccounts", "Passwords", "PasswordsEdit", "PasswordsSecurity", "PasswordsNew", "PasswordsSharing", "AutofillBubble", "SaveLogin", "SharePicker", "SharePickerMonitors", "SharePickerWindows", "SceneDesktop", "SceneLauncher", "SceneNotifications", "SceneLock", "SceneSharing", "SceneMusic", "SceneCalendar", "ScenePasswords", "SceneHome", "SceneBar", "SceneBarClose", "SceneLaunchers", "SceneWallpapers", "SceneHistory", "SceneShare", "SceneOsdClose", "SceneDockClose", "SceneShareClose", "SceneTrayClose", "SceneWidgets", "SceneFontInter", "SceneFontGeist", "SceneLockChips", "SceneCalendarWeek", "SceneCalendarDay", "SceneCalendarMonth", "SceneCalendarAgenda", "SceneCalendarNoSidebar", "SceneCalendarSunday", "SceneCalendar24hClose", "SceneCalendar12hClose", "SceneHomePlaces", "SceneHomeChipClose", "SceneHomeGlyphClose", "SceneHomeWidgetClose", "SceneMusicLayouts", "SceneMusicPlaces", "SceneGaming", "SceneGameClose", "SceneCaptureClose", "SceneModes", "SceneBigClock"]
+    readonly property var allPages: ["Blocks", "Bar", "AudioLooks", "AudioPopout", "Workspaces", "Tray", "TrayMenu", "TrayIcons", "TintAlpha", "Osd", "OsdDrawer", "Launcher", "LauncherPlaces", "LauncherPlaces2", "LauncherModes", "History", "HistoryStacks", "HistoryCaelestia", "Popups", "Notifications", "MediaWidget", "MediaCard", "MediaSwitch", "MediaLooks", "MediaSkeleton", "MediaSwitchers", "WeatherWidget", "WeatherLooks", "WeatherHours", "WallpaperSets", "RuntimeChoices", "Stats", "GameStrip", "ShareIndicator", "SharePrivacy", "PrivacyChips", "Lock", "LockCards", "LockError", "CalendarSizes", "CalendarViews", "CalendarViewsL", "CalendarLooks", "CalendarStates", "CalendarExpand", "CalendarExpandedWeek", "CalendarToggles", "CalendarLock", "CalendarMonthSplit", "CalendarMonthBars", "CalendarMonthHeat", "CalendarWeekM", "Dock", "DockColumn", "DockCards", "DockBar", "DockSeparate", "DockAgenda", "DockAgendaM", "DockViews", "DockWidgets", "DockSharing", "CalendarSheet", "CalendarEdit", "CalendarQuickAdd", "CalendarEditor", "CalendarWeekDrag", "CalendarShared", "CalendarWindow", "CalendarWindowEdit", "CalendarWindowNew", "CalendarWindowMonth", "CalendarWindowAgenda", "CalendarWindowAgendaOpen", "CalendarWindowSearch", "CalendarWindowShare", "CalendarWindowDay", "CalendarWindowDayNarrow", "CalendarWindowMonthNarrow", "CalendarWindowAgendaNarrow", "CalendarWindowNarrow", "CalendarAgendaEnd", "CalendarAccounts", "MusicFloat", "MusicNarrow", "MusicStates", "MusicMediaExtras", "MusicPlayerError", "MusicSync", "MusicOffline", "MusicWindow", "MusicApp", "MusicNav", "MusicPanel", "MusicEdit", "MusicLyrics", "MusicLyricsStates", "MusicKeys", "MusicAutoplay", "MusicAlbum", "MusicSpokenLib", "MusicBookGroups", "MusicSpaces", "MusicPodcasts", "MusicSpokenPlay", "MusicSpokenSide", "MediaSpoken", "MusicAudiobooks", "MusicBookPages", "MusicNoCover", "MusicContinueMenu", "HomeBar", "HomePopout", "HomeLights", "HomeWidget", "HomeDock", "HomeOverview", "HomeOverviewWindow", "HomeDashboards", "HomeDashboardsWide", "HomeAccounts", "Nextcloud", "VaultSheets", "VaultPin", "VaultAccounts", "Passwords", "PasswordsEdit", "PasswordsSecurity", "PasswordsNew", "PasswordsSharing", "AutofillBubble", "SaveLogin", "SharePicker", "SharePickerMonitors", "SharePickerWindows", "SceneDesktop", "SceneLauncher", "SceneNotifications", "SceneLock", "SceneSharing", "SceneMusic", "SceneCalendar", "ScenePasswords", "SceneHome", "SceneBar", "SceneBarClose", "SceneLaunchers", "SceneWallpapers", "SceneHistory", "SceneShare", "SceneOsdClose", "SceneDockClose", "SceneShareClose", "SceneTrayClose", "SceneWidgets", "SceneFontInter", "SceneFontGeist", "SceneLockChips", "SceneCalendarWeek", "SceneCalendarDay", "SceneCalendarMonth", "SceneCalendarAgenda", "SceneCalendarNoSidebar", "SceneCalendarSunday", "SceneCalendar24hClose", "SceneCalendar12hClose", "SceneHomePlaces", "SceneHomeChipClose", "SceneHomeGlyphClose", "SceneHomeWidgetClose", "SceneMusicLayouts", "SceneMusicPlaces", "SceneGaming", "SceneGameClose", "SceneCaptureClose", "SceneModes", "SceneBigClock"]
     readonly property var pages: {
         const want = (Quickshell.env("GALLERY_PAGES") || "").split(",").filter(p => p !== "");
         return want.length > 0 ? want : allPages;
@@ -45,6 +46,7 @@ ShellRoot {
     property var states: ({})
     property int variant: -1
     property var extra: ({})
+    property string nextcloudKey: ""
 
     // The look (Look.style), the weather and the lock config come from the
     // daemon state. There is no daemon here: Daemon drops its state (and
@@ -97,6 +99,12 @@ ShellRoot {
             CalendarLink.info = FakeServices.calendarInfo();
             CalendarLink.reply = FakeServices.calendarReply();
         }
+        // The nextcloud service (174): drops its state on every failed connect too.
+        const nc = JSON.stringify(Daemon.state?.nextcloud ?? null);
+        if (root.nextcloudKey !== nc || (Nextcloud.info === null && nc !== "null")) {
+            root.nextcloudKey = nc;
+            Nextcloud.info = FakeServices.nextcloudInfo();
+        }
     }
 
     Connections {
@@ -107,6 +115,12 @@ ShellRoot {
     }
     Connections {
         target: CalendarLink
+        function onInfoChanged() {
+            root.fakeState();
+        }
+    }
+    Connections {
+        target: Nextcloud
         function onInfoChanged() {
             root.fakeState();
         }
@@ -177,6 +191,7 @@ ShellRoot {
     Component.onCompleted: {
         Calendar.fixedNow = Fake.calendarNow;
         Clock.fixed = Fake.calendarNow;
+        Nextcloud.syncDelayMs = 0;
         fakeState();
         Qt.callLater(next);
     }

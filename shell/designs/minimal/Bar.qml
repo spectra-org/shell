@@ -6,6 +6,7 @@ import "../../modules/dock"
 import "../../modules/sharing"
 import "home"
 import "privacy"
+import "nextcloud"
 import "sharing"
 
 // Vertical bar, one per screen: the body (BarContent). Reserves its
@@ -92,7 +93,7 @@ PanelWindow {
         controller: popouts
         barWindow: bar
         atRight: bar.atRight
-        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : null
+        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "nextcloud" ? nextcloudCard : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -133,6 +134,14 @@ PanelWindow {
         id: privacyCard
         PrivacyCard {
             share: popouts.data?.share ?? false
+            popouts: popouts
+        }
+    }
+
+    // The Nextcloud entry's popout.
+    Component {
+        id: nextcloudCard
+        NextcloudCard {
             popouts: popouts
         }
     }

@@ -8,6 +8,7 @@ import "../../modules/privacy"
 import "../../modules/sharing"
 import "blocks"
 import "home"
+import "nextcloud"
 import "privacy"
 import "sharing"
 
@@ -128,6 +129,8 @@ Surface {
                         return privacy;
                     if (modelData === "sharing")
                         return sharing;
+                    if (modelData === "nextcloud")
+                        return nextcloud;
                     return spacer;
                 }
 
@@ -211,6 +214,13 @@ Surface {
                 Component {
                     id: home
                     HomeBarEntry {
+                        popouts: body.popouts
+                    }
+                }
+                Component {
+                    id: nextcloud
+                    NextcloudEntry {
+                        show: body.cfg.nextcloud?.show ?? "active"
                         popouts: body.popouts
                     }
                 }
