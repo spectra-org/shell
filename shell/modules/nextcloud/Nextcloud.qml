@@ -96,11 +96,10 @@ Singleton {
     function openInBrowser(): void {
         AppScope.openUrl(account?.url ?? "");
     }
-    // The app's window on its Folders page: `app open` shows it while
-    // signed in (the app has no page argument).
+    // The app's window on its Folders page.
     function manageFolders(): void {
         Quickshell.execDetached({
-            command: AppScope.command("spectra-nextcloud", ["spectra-nextcloud", "app", "open"]),
+            command: AppScope.command("spectra-nextcloud", ["spectra-nextcloud", "app", "open", "--page", "folders"]),
             workingDirectory: Quickshell.env("HOME"),
             environment: SessionEnv.restore
         });

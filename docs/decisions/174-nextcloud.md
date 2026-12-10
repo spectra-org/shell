@@ -34,7 +34,7 @@ Status: accepted (NC1–NC4; SE1 nextcloudcmd, the new `nextcloud` app, NB1, NF1
 - Files today (files repo, 155): WebDAV (`dav`/`davs`) already mounts through GVfs, passwords handed to GVfs' ask; NP1 reuses that with the shared app password.
 - Your setup: four folder pairs, virtual files off, `fs.inotify.max_user_watches = 524288` already set in the dotfiles.
 
-**Built (shell branch `try`):** the bar entry NB1 and its popout (gallery Nextcloud); the popout's **Manage folders** (inferred, after your first try, 2026-12-10) opens the app's window on its Folders page (`spectra-nextcloud app open`: the window shows Folders while signed in; the app has no page argument yet), where the app adds "Add folder…".
+**Built (shell branch `try`):** the bar entry NB1 and its popout (gallery Nextcloud); the popout's **Manage folders** (inferred, after your first try, 2026-12-10) opens the app's window on its Folders page (`spectra-nextcloud app open --page folders`), where the app adds "Add folder…".
 
 **Flaws:**
 - Per-file state is coarser than Nautilus's (above); NF1's green checks claim "unchanged since the last good run", not "matches the server".
@@ -47,6 +47,7 @@ Status: accepted (NC1–NC4; SE1 nextcloudcmd, the new `nextcloud` app, NB1, NF1
 
 **Open:**
 - **Picked** (you, 2026-12-10: "i like your decisions (recommended ones)"): SE1, the `nextcloud` app repo, NB1, NF1 with the "Nextcloud ▸" submenu (`emblems = "problems"` gives NF3), NA1, NA2, NP1 with runtime "Sync this folder…" as state (default `~/Nextcloud/<name>`), NC.
+  - **NA2:** An app with no account of its own uses the shared account by itself (calendar does; source inferred, 2026-12-10).
 - First run on your existing folders: nextcloudcmd computes the same journal name, so it likely reuses the GUI client's `.sync_*.db` (no full re-download); to prove on a throwaway server before your folders. Without it, unchanged files are matched by size and mtime.
 - Whether a runtime "Sync this folder…" is wanted at all (declarative only?), and its default local path.
 - Menu keys in Files (yazi's map has few free letters); Share options' depth (link, password, expiry, people) vs. "More in the browser".
