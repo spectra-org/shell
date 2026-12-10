@@ -18588,6 +18588,73 @@ null or one of “auto”, “vertical”, “horizontal”
 
 
 
+## programs\.spectra\.shell\.settings\.polkit
+
+
+
+` [polkit] `: the shell as the session’s polkit agent\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.polkit\.enable
+
+
+
+Register the shell as the session’s polkit agent (the dialog for
+pkexec, systemctl, enrolling a finger)\. Off by default: a session
+has one agent, so stop any other (polkit-gnome, hyprpolkitagent)
+first; while another one holds the session the shell shows nothing
+and logs it once\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.polkit\.details
+
+
+
+Whether the dialog’s Details start ` collapsed ` or ` open `\.
+
+
+
+*Type:*
+null or one of “collapsed”, “open”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "collapsed" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.privacy
 
 
@@ -19808,8 +19875,6 @@ null or one of “all”, “main”, “nudge”, “pick”
 
 ## programs\.spectra\.shell\.settings\.theme\.weight
 
-
-
 How much each wallpaper counts (` wallpapers ` other than ` "main" `)\.
 
  - ` equal `: The same for every monitor\.
@@ -19895,6 +19960,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
+
+
 
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
@@ -22289,8 +22356,6 @@ true
 
 ## programs\.spectra\.vault\.autofill\.packages
 
-
-
 Chromium-based browsers (chromium, ungoogled-chromium, brave,
 vivaldi, google-chrome) and Electron apps, installed with
 ` --force-renderer-accessibility ` on their main program (` meta.mainProgram `) and
@@ -22402,6 +22467,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.trigger
+
+
 
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only

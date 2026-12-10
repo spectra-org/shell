@@ -7,7 +7,7 @@ use std::time::Duration;
 use spectra_capture::CaptureFeature;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::feature::{Ctx, Dirs, Feature, Task};
-use spectra_core::model::{CompatInfo, DockInfo};
+use spectra_core::model::{CompatInfo, DockInfo, PolkitInfo};
 use spectra_launcher::commands::power::PowerAvail;
 use spectra_launcher::commands::{Features, runner::SpawnRunner};
 
@@ -75,6 +75,10 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         compat: CompatInfo {
             caelestia_shortcuts: cfg.compat.caelestia_shortcuts,
         },
+        polkit: PolkitInfo {
+            enable: cfg.polkit.enable,
+            details: cfg.polkit.details,
+        },
         warnings: cfg.warnings,
     };
     let mut fs: Vec<Box<dyn Feature>> = vec![
@@ -122,7 +126,9 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         share: &share,
         user: u,
     };
-    let rules = spectra_rules::RulesFeature(spectra_rules::compile(src, registry(&fs)));
+    // The core part is inserted below, after its warnings are complete.
+    let reg = registry(&fs).merge(core.reactions());
+    let rules = spectra_rules::RulesFeature(spectra_rules::compile(src, reg));
     core.warnings.extend(rules.0.warnings.iter().cloned());
     core.warnings
         .extend(rules.0.privacy.iter().map(|p| format!("privacy: {p}")));
@@ -164,6 +170,7 @@ pub fn registry(features: &[Box<dyn Feature>]) -> spectra_core::reactions::Regis
 struct CoreFeature {
     dock: DockInfo,
     compat: CompatInfo,
+    polkit: PolkitInfo,
     warnings: Vec<String>,
 }
 
@@ -172,7 +179,15 @@ impl Feature for CoreFeature {
         "core"
     }
 
-    spectra_core::parts!(CompatInfo, DockInfo);
+    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo);
+
+    fn reactions(&self) -> spectra_core::reactions::Registry {
+        spectra_core::reactions::Registry::new().setting(
+            "privacy.polkit",
+            "The polkit dialog hides its message (pkexec names the program there)",
+            false,
+        )
+    }
 
     fn start(self: Box<Self>, ctx: &Ctx) -> anyhow::Result<Vec<Task>> {
         // Logged once per config load, kept in the state (094).
@@ -183,6 +198,7 @@ impl Feature for CoreFeature {
         let publish = async move {
             bus.publish(Event::slice(self.compat));
             bus.publish(Event::slice(self.dock));
+            bus.publish(Event::slice(self.polkit));
             bus.publish(Event::ConfigWarnings(self.warnings));
             std::future::pending().await
         };

@@ -55,6 +55,8 @@ pub struct Config {
     pub compat: Compat,
     /// `[dock]`: settings for every dock.
     pub dock: Dock,
+    /// `[polkit]`: the shell as the session's polkit agent.
+    pub polkit: Polkit,
     /// `[shell]`: how the shell's Quickshell process renders.
     pub shell: crate::shell::env::ShellConfig,
     /// `[reactions]`: which shipped modes are in use (127).
@@ -86,6 +88,21 @@ pub struct Compat {
     /// Answer Caelestia's Hyprland globals (caelestia:launcher, lock,
     /// screenshot, brightnessUp, brightnessDown) like the spectra: ones.
     pub caelestia_shortcuts: bool,
+}
+
+/// `[polkit]`: the shell's own authentication dialog. Too small for a
+/// crate; the daemon publishes it as the state's `polkit`.
+#[derive(Default, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct Polkit {
+    /// Register the shell as the session's polkit agent (the dialog for
+    /// pkexec, systemctl, enrolling a finger). Off by default: a session
+    /// has one agent, so stop any other (polkit-gnome, hyprpolkitagent)
+    /// first; while another one holds the session the shell shows nothing
+    /// and logs it once.
+    pub enable: bool,
+    /// Whether the dialog's Details start `collapsed` or `open`.
+    pub details: spectra_core::model::PolkitDetails,
 }
 
 /// `[dock]`: settings for every dock. Too small for a crate; the
@@ -672,6 +689,24 @@ mod tests {
         let e = format!("{:#}", load_from(&p).err().unwrap());
         assert!(e.contains("caelestia_shortcut"), "{e}");
         std::fs::write(&p, "[compat]\ncaelestia_shortcuts = 1\n").unwrap();
+        assert!(load_from(&p).is_err());
+    }
+
+    #[test]
+    fn polkit_section_parses() {
+        use spectra_core::model::PolkitDetails;
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("c.toml");
+        let c = load_from(&p).unwrap();
+        assert!(!c.polkit.enable);
+        assert_eq!(c.polkit.details, PolkitDetails::Collapsed);
+        std::fs::write(&p, "[polkit]\nenable = true\ndetails = \"open\"\n").unwrap();
+        let c = load_from(&p).unwrap();
+        assert!(c.polkit.enable);
+        assert_eq!(c.polkit.details, PolkitDetails::Open);
+        std::fs::write(&p, "[polkit]\ndetails = \"wide\"\n").unwrap();
+        assert!(load_from(&p).is_err());
+        std::fs::write(&p, "[polkit]\nenabled = true\n").unwrap();
         assert!(load_from(&p).is_err());
     }
 

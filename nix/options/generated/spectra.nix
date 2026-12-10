@@ -504,6 +504,11 @@ let
     order = o.opt { type = d.PodcastOrder; description = "A show's episodes oldest first (from the first episode on, the\ndefault: how you listen) or newest first."; rust = "oldest"; };
     play_next = o.opt { type = t.bool; description = "While an episode plays and nothing comes after it, the show's next\none (in its order) is queued."; rust = true; };
   }; };
+  d.Polkit = t.submodule { options = {
+    details = o.opt { type = d.PolkitDetails; description = "Whether the dialog's Details start `collapsed` or `open`."; rust = "collapsed"; };
+    enable = o.opt { type = t.bool; description = "Register the shell as the session's polkit agent (the dialog for\npkexec, systemctl, enrolling a finger). Off by default: a session\nhas one agent, so stop any other (polkit-gnome, hyprpolkitagent)\nfirst; while another one holds the session the shell shows nothing\nand logs it once."; rust = false; };
+  }; };
+  d.PolkitDetails = t.enum [ "collapsed" "open" ];
   d.Position = t.enum [ "top-left" "top-right" "bottom-left" "bottom-right" "center" ];
   d.Position2 = t.enum [ "top-left" "top-right" "bottom-left" "bottom-right" "center" ];
   d.Position3 = t.enum [ "left" "right" "top-left" "top-right" "bottom-left" "bottom-right" "center" ];
@@ -779,6 +784,7 @@ in
   music = o.opt { type = d.Config17; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config5; description = "`[notifications]`: the notification server, popups and history."; };
   osd = o.opt { type = d.Config11; description = "`[osd]`: the volume, brightness and mic OSD."; };
+  polkit = o.opt { type = d.Polkit; description = "`[polkit]`: the shell as the session's polkit agent."; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };
   reactions = o.opt { type = d.Reactions; description = "`[reactions]`: which shipped modes are in use (127)."; rust = { presets = [ "gaming" "sharing" "locked" ]; }; };
   record = o.opt { type = d.RecordConfig; description = "`[record]`: screen recording."; };

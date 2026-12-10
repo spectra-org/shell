@@ -261,6 +261,7 @@ async fn share_privacy_holds_from_the_first_moment() {
         "notifications.dnd",
         "privacy.music",
         "privacy.calendar",
+        "privacy.polkit",
     ] {
         assert!(on(&s, k), "{k}");
     }
