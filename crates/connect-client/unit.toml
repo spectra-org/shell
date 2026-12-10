@@ -1,8 +1,8 @@
 # The unit's facts (126): what it is, its tier, its decisions and its live test.
 kind = "client"
 tier = "experimental"
-what = "The daemon's client of the connect service: keeps it running, mirrors state.connect (devices, no SMS), carries out the shell's phone actions, the connect rule kinds."
-decisions = [170]
+what = "The daemon's client of the connect service: keeps it running, mirrors state.connect (devices, no SMS), carries out the shell's device actions and opens the window, the connect rule kinds (CE1 as look = main: experimental)."
+decisions = [170, 175]
 options = []
 config = "connect.toml or config.toml [connect] (read as the service reads it)"
 live = [

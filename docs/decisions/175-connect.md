@@ -19,6 +19,8 @@ Status: accepted (you: the name, one entry + menu + window); looks picked: CE2, 
 
 **Why:** KDE Connect pairs computers, tablets and TVs too; one entry keeps the bar calm, the menu covers the quick actions, the window holds the rest that KDE's own apps did (messages, pairing, settings).
 
+**Built (shell branch `connect-menu`, connect branch `window`; status stays accepted until merged):** the shell side: CE2 as the default bar entry and CE1 kept as `[connect.bar] look = "main"` (gallery ConnectBar, ConnectBarMain); the CM2 menu (request cards, rows in the order, away dimmed or hidden, `max_rows` with "n more in Connect", the strip with p f s m r, Open Connect o, Pair a new device… n; gallery ConnectPopout, ConnectMenuStates); a lock battery row per listed device in reach; launcher rows per device; the rules with `device`; `[connect] devices` replaces `device`; forwarded notifications name their device (kdeconnectd sets `x-kdeconnect-source-device` and `x-kde-origin-name` to the device name, 26.08.3 plugins/notifications/notification.cpp). "Pair a new device…" opens the window as it is (no pairing page in `--page`). The window (CW1) is the connect repo's part.
+
 **Flaws:**
 - `can` comes from plugins kdeconnectd loads only while a device is reachable: an away device's page can't tell "never" from "away" without kdeconnectd's `supportedPlugins` in the model (a connect-core change).
 - Settings: kdeconnectd has no per-device alias (the name is the device's own, set there), which apps forward notifications is set on the phone, and per-device plugin switches need checking against kdeconnectd 26.08's D-Bus interface.

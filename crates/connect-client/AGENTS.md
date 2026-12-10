@@ -10,7 +10,7 @@ Read the root AGENTS.md first; this file adds the rules for crates/connect-clien
 
 ## Gotchas
 - Close a fake service's socket only after reading the daemon's `hello`: closing with unread data resets the connection and the client never reads what was written (a `bye` gets lost).
-- `last_seen_ms` is only what this daemon saw (0 after a restart while the phone is away).
+- `last_seen_ms` and `last_charge` come from the connect service (its `devices.json`); 0/none for a device it never saw in reach.
 - Socket: `<SPECTRA_SOCKET>-connect` when SPECTRA_SOCKET is set; binary: SPECTRA_CONNECT, else beside the daemon, else PATH.
 
 ## Live test
