@@ -12,6 +12,7 @@ sources: {
         (sources.theming + "/nix/home")
         (sources.files + "/nix/home")
         (sources.connect + "/nix/home")
+        (sources.nextcloud + "/nix/home")
         (sources.vault + "/browser/nix/home")
     ];
 }
