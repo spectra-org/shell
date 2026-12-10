@@ -11,8 +11,9 @@ import "../shell/designs/minimal/vault/sheets"
 // opens on the print while the service holds a key (waiting, reading, no
 // match with the tries left, a retry hint, unlocked), falls back to the PIN
 // after 3 tries or with the reader busy, and says the master password is
-// needed once after a restart; PK1 with verify = "always" takes a finger
-// (waiting, no match). The finger's state is the service's (`finger`).
+// needed once after a restart; PK1 and PN1 with verify = "always" take a
+// finger (waiting, no match, saved); the autofill bubble's inline unlock
+// takes one too (waiting, no match, no key held). The finger's state is the service's (`finger`).
 // Made-up accounts and sites.
 Page {
     id: page
@@ -63,6 +64,57 @@ Page {
             pin: true,
             reason: "Spectra launcher",
             error: "",
+            finger: finger
+        };
+    }
+    function save(id, finger) {
+        return {
+            id: id,
+            kind: "passkey_save",
+            rp: "login.example.com",
+            user: "alice@example.org",
+            targets: [
+                {
+                    id: "personal:1",
+                    account: "personal",
+                    name: "Example",
+                    username: "alice@example.org",
+                    has_passkey: false
+                }
+            ],
+            accounts: ["personal"],
+            verify: true,
+            error: "",
+            finger: finger
+        };
+    }
+    function bubble(id, finger) {
+        return {
+            id: id,
+            kind: "autofill",
+            app: "zen",
+            host: "cloud.example.org",
+            x: 0,
+            y: 0,
+            w: 300,
+            h: 40,
+            field: "password",
+            choices: [],
+            code: null,
+            code_item: "",
+            code_id: "",
+            locked: "personal",
+            pin: true,
+            passkey: "",
+            keyboard: false,
+            error: "",
+            more: 0,
+            hint: "",
+            unlock: [],
+            expanded: false,
+            all: [],
+            suggest: "",
+            confirm: null,
             finger: finger
         };
     }
@@ -247,6 +299,68 @@ Page {
                     vault: page.vault
                     sheet: page.passkey(12, {
                         state: "off"
+                    })
+                }
+            }
+        }
+        Row {
+            spacing: Look.space.xl
+
+            Scene {
+                label: "PN1 · save with the finger"
+                PasskeySaveSheet {
+                    vault: page.vault
+                    sheet: page.save(13, {
+                        state: "waiting",
+                        tries_left: 3
+                    })
+                }
+            }
+            Scene {
+                label: "PN1 · matched: saving"
+                PasskeySaveSheet {
+                    vault: page.vault
+                    busy: true
+                    sheet: page.save(14, {
+                        state: "matched"
+                    })
+                }
+            }
+        }
+        Row {
+            spacing: Look.space.xl
+
+            Scene {
+                label: "Bubble · inline unlock, finger first"
+                AutofillBubble {
+                    width: implicitWidth
+                    height: implicitHeight
+                    sheet: page.bubble(15, {
+                        state: "waiting",
+                        tries_left: 3
+                    })
+                }
+            }
+            Scene {
+                label: "Bubble · no match"
+                AutofillBubble {
+                    width: implicitWidth
+                    height: implicitHeight
+                    sheet: page.bubble(16, {
+                        state: "no_match",
+                        tries_left: 2
+                    })
+                }
+            }
+            Scene {
+                label: "Bubble · no key held: the PIN once"
+                AutofillBubble {
+                    width: implicitWidth
+                    height: implicitHeight
+                    sheet: page.bubble(17, {
+                        state: "needs_unlock",
+                        why: "restart",
+                        max_age_h: 24
                     })
                 }
             }
