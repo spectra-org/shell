@@ -8,6 +8,7 @@ sources: {
         (sources.kit + "/nix/modules/home/common.nix")
         ./core.nix
         ./service.nix
+        ./polkit.nix
         ../gaming.nix
         ../hyprland
         ../share-picker.nix
