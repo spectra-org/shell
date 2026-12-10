@@ -9401,6 +9401,490 @@ null or one of “float”, “tile”, “rules”
 
 
 
+## programs\.spectra\.nextcloud\.enable
+
+
+
+Whether to enable the Nextcloud app: spectra-nextcloud, folder sync with nextcloudcmd
+and the shared Nextcloud account (with or without the shell)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.package
+
+
+
+The spectra-nextcloud package\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.callPackage <spectra>/apps/nextcloud/nix/package.nix { }
+```
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.extraSettings
+
+
+
+Raw TOML merged over ` settings ` into nextcloud\.toml, unchecked by the types:
+for keys a newer Spectra knows and these options do not yet\.
+
+
+
+*Type:*
+TOML value
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ some_new_key = true; }
+```
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings
+
+
+
+Written to ~/\.config/spectra/nextcloud\.toml\. Typed: every key of the file,
+generated from Spectra’s config types (see the options below)\. Unset
+keys keep Spectra’s default and are left out of the file; when
+nothing is set, no file is written\. Secrets: give ` *_file ` a path
+outside the store (sops-nix ` config.sops.secrets.<x>.path `, agenix
+` config.age.secrets.<x>.path `) or use ` *_command `\.
+
+
+
+*Type:*
+submodule
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{
+  sync.folders = [
+    { local = "~/Documents"; remote = "/Documents"; }
+    { local = "~/Pictures"; remote = "/Photos"; skip = [ "/Photos/Raw" ]; }
+  ];
+}
+```
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.enable
+
+
+
+Use the Nextcloud app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.account
+
+
+
+` [account] `: the shared Nextcloud account, declared by the config (106’s
+managed accounts: locked in the app)\. Without it the account is signed in
+from the app’s window (Login Flow v2)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.account\.name
+
+
+
+The shared account’s name (other apps refer to it by it)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "nextcloud" `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.account\.password_file
+
+
+
+A file holding the app password (sops-nix, agenix); without it the
+password is signed in once in the app and kept in the keyring\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.account\.server
+
+
+
+The server’s address, ` https://cloud.example.org `\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.account\.user
+
+
+
+The login name\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync
+
+
+
+` [sync] `: folder sync with nextcloudcmd\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { debounce_secs = 3; enable = true; exclude = [ ]; folders = [ ]; hidden = false; poll_secs = 300; } `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.enable
+
+
+
+Sync the folders (off: only the account and the calls Files uses)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.debounce_secs
+
+
+
+Local changes settle this long before a run\.
+
+
+
+*Type:*
+null or integer between 0 and 600 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 3 `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.exclude
+
+
+
+Names never synced, as in Nextcloud’s exclude list (` *.tmp `)\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.folders
+
+
+
+This option has no description\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.folders\.\*\.local
+
+
+
+The local folder (` ~/Documents `)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.folders\.\*\.paused
+
+
+
+Not synced until resumed (` spectra-nextcloud resume `)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.folders\.\*\.remote
+
+
+
+The folder on the server (` /Documents `)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.folders\.\*\.skip
+
+
+
+Server folders not synced (selective sync), as server paths
+(` /Photos/Raw `) or relative to ` remote ` (` Raw `)\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.hidden
+
+
+
+Sync hidden files (dotfiles; nextcloudcmd ` -h `)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.sync\.poll_secs
+
+
+
+A run per folder this often even without changes (server changes when
+the server has no notify_push)\.
+
+
+
+*Type:*
+null or integer between 30 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 300 `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.sharePicker\.enable
 
 
@@ -10862,8 +11346,6 @@ null or one of “active”, “always”
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.position
 
-
-
 Which screen edge the bar sits on\.
 
 
@@ -11322,6 +11804,8 @@ null or one of “none”, “accent”, “shade”, “primary”, “spread�
 
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.tray\.tint_strength
+
+
 
 How much of the accent a tinted icon gets, 0\.0-1\.0: 1\.0 the
 full accent, lower closer to the bar’s muted icon colour\.
@@ -13008,8 +13492,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.calendar\.widget\.enable
 
-
-
 Show the calendar widget on the desktop\.
 
 
@@ -13486,6 +13968,8 @@ null or (attribute set of (one of “normal”, “hidden”))
 
 
 ## programs\.spectra\.shell\.settings\.clock\.widget
+
+
 
 ` [clock.widget] `: the lock’s clock and date on the desktop, under windows\.
 
@@ -15201,8 +15685,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.home\.token_command
 
-
-
 A shell command (` sh -c `) that prints the access token\.
 
 
@@ -15647,6 +16129,8 @@ null or integer between 0 and 86400 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.idle\.except_modes
+
+
 
 With ` mode = "context" `: no idle actions while one of these modes is on\.
 
@@ -17331,8 +17815,6 @@ null or one of “panel”, “card”
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.follow
 
-
-
 Whether a desktop widget moves away when its spot is covered\.
 
  - ` covered `: A window overlaps the widget’s area on that monitor’s workspace\.
@@ -17798,6 +18280,8 @@ null or (list of anything)
 
 
 ## programs\.spectra\.shell\.settings\.modes\.\<name>\.priority
+
+
 
 When modes set the same setting, the higher priority wins; equal:
 the mode defined later\. Presets: sharing 100, locked 90, gaming 10\.
@@ -19487,8 +19971,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.music\.spoken
 
-
-
 ` [music.spoken] `: smart rewind, the provider’s progress\.
 
 
@@ -19947,6 +20429,8 @@ null or (list of (submodule))
 
 
 ## programs\.spectra\.shell\.settings\.notifications\.rules\.\*\.action
+
+
 
 What a matching rule does with a notification\.
 
@@ -21654,8 +22138,6 @@ null or one of “scheme”, “wallpaper”
 
 ## programs\.spectra\.shell\.settings\.theme\.transition
 
-
-
 Cross-fade the colours when they change\.
 
 
@@ -22106,6 +22588,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.sets\.\*\.pictures
+
+
 
 Monitor -> picture (relative to ` dir `, or absolute)\. The monitor is a
 position (` left-of-main `, ` main `, ` right-of-main `, ` leftmost `,
@@ -24003,8 +24487,6 @@ null or one of “filter”, “theme”, “original”
 
 ## programs\.spectra\.theming\.settings\.web\.options
 
-
-
 A style’s own options (its ` @var `s, as in Stylus), by style, e\.g\.
 ` { github = { zen = "1" } } `\. Values are LESS\. Default: the style’s\.
 
@@ -24654,6 +25136,8 @@ true
 
 
 ## programs\.spectra\.vault\.browser\.package
+
+
 
 The host package (binary and native-messaging manifest)\.
 

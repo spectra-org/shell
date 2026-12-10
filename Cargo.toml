@@ -118,3 +118,16 @@ spectra-rt = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", bran
 spectra-secret = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
 spectra-servicekit = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
 spectra-theme-file = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
+
+# Unreleased, temporary (the try integration): the apps' cores at their local
+# checkouts' branch `try`, the same trees the flake inputs give Nix (so the
+# generated options and the tests see one version). Remove each with its tag
+# (tools/release bump <repo> <tag>).
+[patch."https://github.com/spectra-org/calendar"]
+spectra-calendar-core = { git = "file:///home/jesse/Projects/Private/spectra-org/calendar", branch = "try" }
+
+[patch."https://github.com/spectra-org/vault"]
+spectra-vault-core = { git = "file:///home/jesse/Projects/Private/spectra-org/vault", branch = "try" }
+
+[patch."https://github.com/spectra-org/files"]
+spectra-files-core = { git = "file:///home/jesse/Projects/Private/spectra-org/files", branch = "try" }

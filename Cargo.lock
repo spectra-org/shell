@@ -1657,7 +1657,7 @@ dependencies = [
 [[package]]
 name = "spectra-calendar-core"
 version = "0.4.1"
-source = "git+https://github.com/spectra-org/calendar?tag=v0.4.1#d22a70be3cedc4088c200a2f5065526dc4ccf816"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/calendar?branch=try#c739e802ecbb88d0aec48c361fa9f8c7af03b50a"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1741,7 +1741,7 @@ dependencies = [
 [[package]]
 name = "spectra-files-core"
 version = "0.2.0"
-source = "git+https://github.com/spectra-org/files?tag=v0.2.0#ddd0e0bb8b23e5bd9fe3e091f1a61c8d538334be"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/files?branch=try#76d8652e778a33293ff9e62e61440d6a2608d463"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2147,7 +2147,7 @@ dependencies = [
 [[package]]
 name = "spectra-vault-core"
 version = "0.4.5"
-source = "git+https://github.com/spectra-org/vault?tag=v0.4.5#4a084cfbcad6f34242b2a13fe0f4a4f1cac6f7c1"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/vault?branch=try#7d6e1703c0f191a9f604bbe09d1cd898b8ca4e82"
 dependencies = [
  "anyhow",
  "schemars",

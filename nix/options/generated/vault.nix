@@ -36,6 +36,13 @@ let
   d.Fill = t.submodule { options = {
     atspi = o.opt { type = t.bool; description = "Ask the accessibility bus (AT-SPI) about the focused field."; rust = true; };
     enable = o.opt { type = t.bool; description = "The Fill hotkey (`spectra:vault_fill`)."; rust = true; };
+    request = o.opt { type = t.bool; description = "Apps' \"Fill from vault\" buttons (`fill_request`): the vault's sheet\nopens for the app's server and types user name, Tab, password into\nthe app's window once you confirm (also with `[type] enable` off)."; rust = true; };
+    request_classes = o.opt { type = (t.listOf t.str); description = "The window classes whose apps may ask (any case); one ending in `*`\nis a prefix. `spectra-*`: each Spectra app's own class (its\n`//@ pragma AppId`, e.g. `spectra-calendar`); `spectra`: the shell's\nwindows. The asker must also be the focused window's process, and\nyou confirm in the sheet."; rust = [ "spectra" "spectra-*" ]; };
+  }; };
+  d.Fingerprint = t.submodule { options = {
+    enable = o.opt { type = t.bool; description = "A finger unlocks (also in the autofill bubble) and verifies passkey sign-ins and saves with `[passkeys] verify = \"always\"`."; rust = false; };
+    forget_on_suspend = o.opt { type = t.bool; description = "Forget the held keys before every suspend too, not only before a\nhibernate (a machine that can hibernate always forgets them: logind\ndoes not say which sleep comes)."; rust = false; };
+    max_age_h = o.opt { type = (t.ints.between 1 168); description = "Hours a held key lasts after the unlock that kept it (suspended time counts)."; rust = 24; };
   }; };
   d.Lock = t.submodule { options = {
     idle_min = o.opt { type = (t.ints.between 0 1440); description = "Minutes without use until every account locks; 0 never."; rust = 15; };
@@ -54,6 +61,9 @@ let
   }; };
   d.Placement = t.enum [ "float" "tile" "rules" ];
   d.Privacy = t.enum [ "shown" "hidden" ];
+  d.Session = t.submodule { options = {
+    signed_in_target = o.opt { type = t.bool; description = "Start the systemd user target `spectra-signed-in.target` on the\nfirst unlock of a session, so apps behind it (`WantedBy` it) start\nonce you're signed in. Nothing happens without a systemd user manager."; rust = true; };
+  }; };
   d.Show = t.enum [ "focus" "key" ];
   d.Ssh = t.submodule { options = {
     ask = o.opt { type = d.SshAsk; description = "Where the question shows.\n\n- `sheet`: The vault's own sheet (the sheets app) on the focused monitor; \"Allow for this session\" lasts until the vault locks.\n- `shell`: A card in Spectra's shell; \"10 min\" remembers a key that long."; rust = "sheet"; };
@@ -73,6 +83,7 @@ let
     enter = o.opt { type = t.bool; description = "Press Enter after the password (\"type login\")."; rust = false; };
   }; };
   d.Unlock = t.submodule { options = {
+    fingerprint = o.opt { type = d.Fingerprint; description = "`[unlock.fingerprint]`: a finger on the reader (fprintd) unlocks."; };
     keyring = o.opt { type = t.bool; description = "Keep each account's user key in the session keyring and unlock from it."; rust = false; };
   }; };
   d.Verify = t.enum [ "unlock" "always" ];
@@ -91,6 +102,7 @@ in
   lock = o.opt { type = d.Lock; description = "`[lock]`: when the vault locks itself."; };
   modes = o.opt { type = d.Modes; description = "`[modes]`: what shows in modes (sharing)."; };
   passkeys = o.opt { type = d.Passkeys; description = "`[passkeys]`: passkeys through the FIDO helper."; };
+  session = o.opt { type = d.Session; description = "`[session]`: the vault's part in the login session."; };
   ssh = o.opt { type = d.Ssh; description = "`[ssh]`: the SSH agent."; };
   sync = o.opt { type = d.Sync; description = "`[sync]`: syncing with the server."; };
   type = o.opt { type = d.Typing; description = "`[type]`: typing into the focused window."; };
