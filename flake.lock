@@ -39,6 +39,45 @@
         "url": "https://github.com/spectra-org/calendar"
       }
     },
+    "connect": {
+      "inputs": {
+        "crane": [
+          "crane"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "kit": [
+          "kit"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796878860,
+        "narHash": "sha256-pd8Q0oTdFHVb7c4NaXa39OzPu8+9oBEf94ZWrCbnaHo=",
+        "ref": "window",
+        "rev": "e10695dae7c7eee6e79adde7f1efae8132f3c940",
+        "revCount": 15,
+        "type": "git",
+        "url": "file:///home/jesse/Projects/Private/spectra-org/connect"
+      },
+      "original": {
+        "ref": "window",
+        "type": "git",
+        "url": "file:///home/jesse/Projects/Private/spectra-org/connect"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1794962885,
@@ -279,48 +318,10 @@
         "type": "github"
       }
     },
-    "phone": {
-      "inputs": {
-        "crane": [
-          "crane"
-        ],
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "git-hooks": [
-          "git-hooks"
-        ],
-        "import-tree": [
-          "import-tree"
-        ],
-        "kit": [
-          "kit"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "treefmt-nix": [
-          "treefmt-nix"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796849576,
-        "narHash": "sha256-huHLUF1HgGeqT4DqeBt+V5fzp1Qb2d7uYqOeDupekbk=",
-        "ref": "window",
-        "rev": "57cb54fb7f6f9fe9248ee1f218aec1c1ce874233",
-        "revCount": 12,
-        "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/phone"
-      },
-      "original": {
-        "ref": "window",
-        "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/phone"
-      }
-    },
     "root": {
       "inputs": {
         "calendar": "calendar",
+        "connect": "connect",
         "crane": "crane",
         "files": "files",
         "flake-parts": "flake-parts",
@@ -330,7 +331,6 @@
         "kit": "kit",
         "music": "music",
         "nixpkgs": "nixpkgs",
-        "phone": "phone",
         "theming": "theming",
         "treefmt-nix": "treefmt-nix",
         "vault": "vault"

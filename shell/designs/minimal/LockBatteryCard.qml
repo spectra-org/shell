@@ -5,8 +5,8 @@ import QtQuick.Layouts
 import Quickshell.Services.UPower
 import "../../core"
 import "../../modules/lock"
-import "../../modules/phone"
-import "../../modules/phone/phone.js" as P
+import "../../modules/connect"
+import "../../modules/connect/connect.js" as P
 import "blocks"
 
 // Batteries on the lock: the laptop battery and the phone in reach (170
@@ -16,28 +16,28 @@ import "blocks"
 // desktop) only the phone; UPower is then never touched.
 //   privacy: "full" | "glance"
 //   devices: [{kind, name, level (0..1), charging}] (default: from UPower)
-//   phone:   PhoneInfo (default: live)
+//   connect: ConnectInfo (default: live)
 LockCard {
     id: card
 
     property string privacy: "full"
     property var devices: Lock.upower ? fromUPower() : []
-    property var phone: Phone.info
-    readonly property var phoneRow: {
-        const d = P.main(phone);
+    property var connect: Connect.info
+    readonly property var connectRow: {
+        const d = P.main(connect);
         const c = P.charge(d);
-        if (phone?.enable !== true || c === null)
+        if (connect?.enable !== true || c === null)
             return [];
         return [
             {
-                kind: "phone",
+                kind: "connect",
                 name: d.name,
                 level: c / 100,
                 charging: P.charging(d)
             }
         ];
     }
-    readonly property var shown: (devices ?? []).filter(d => privacy === "full" || d.kind === "laptop").concat(phoneRow)
+    readonly property var shown: (devices ?? []).filter(d => privacy === "full" || d.kind === "laptop").concat(connectRow)
 
     function kindOf(d) {
         if (d.isLaptopBattery)
@@ -83,7 +83,7 @@ LockCard {
             return "headphones";
         case "gamepad":
             return "sports_esports";
-        case "phone":
+        case "connect":
             return d.charging ? "mobile_charge" : "smartphone";
         default:
             return d.charging ? "battery_charging_full" : "battery_full";

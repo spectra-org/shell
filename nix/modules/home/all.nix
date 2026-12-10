@@ -11,7 +11,7 @@ sources: {
         (sources.vault + "/nix/home")
         (sources.theming + "/nix/home")
         (sources.files + "/nix/home")
-        (sources.phone + "/nix/home")
+        (sources.connect + "/nix/home")
         (sources.vault + "/browser/nix/home")
     ];
 }

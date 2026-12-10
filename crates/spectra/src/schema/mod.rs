@@ -29,8 +29,8 @@ pub enum File {
     Theming,
     /// `files.toml` (153).
     Files,
-    /// `phone.toml` (170).
-    Phone,
+    /// `connect.toml` (170).
+    Connect,
 }
 
 impl File {
@@ -42,7 +42,7 @@ impl File {
         File::Vault,
         File::Theming,
         File::Files,
-        File::Phone,
+        File::Connect,
     ];
 
     pub fn name(self) -> &'static str {
@@ -54,7 +54,7 @@ impl File {
             File::Vault => "vault",
             File::Theming => "theming",
             File::Files => "files",
-            File::Phone => "phone",
+            File::Connect => "connect",
         }
     }
 
@@ -75,7 +75,7 @@ pub fn json(file: File) -> Value {
         File::Vault => generator.into_root_schema_for::<spectra_vault_core::config::Config>(),
         File::Theming => generator.into_root_schema_for::<spectra_theming_core::Config>(),
         File::Files => generator.into_root_schema_for::<spectra_files_core::Config>(),
-        File::Phone => generator.into_root_schema_for::<spectra_phone_core::Config>(),
+        File::Connect => generator.into_root_schema_for::<spectra_connect_core::Config>(),
     };
     let mut v = schema.to_value();
     // An app's own file turns it on unless `enable = false` (the loaders
@@ -130,8 +130,8 @@ pub fn check(file: File, path: &std::path::Path) -> anyhow::Result<Vec<String>> 
             spectra_files_core::config::load(&spectra_files_core::config::Source::App(p))?;
             Ok(Vec::new())
         }
-        File::Phone => {
-            spectra_phone_core::config::load(&spectra_phone_core::config::Source::App(p))?;
+        File::Connect => {
+            spectra_connect_core::config::load(&spectra_connect_core::config::Source::App(p))?;
             Ok(Vec::new())
         }
     }
@@ -178,7 +178,7 @@ mod tests {
             File::Vault,
             File::Theming,
             File::Files,
-            File::Phone,
+            File::Connect,
         ] {
             let e = &json(f)["properties"]["enable"];
             assert_eq!(e["default"], true, "{f:?}: on in its own file");

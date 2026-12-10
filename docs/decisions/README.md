@@ -182,7 +182,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 161 | [Calendar: redesign of the widget, the docked calendar and the window](161-calendar-redesign.md) | done (calendar v0.4.0; CA1, WW2, WM1, WA2, AM1, AA1, AD1; Year dropped (parked)) |
 | 162 | [Calendar: the agenda's rows (widget and dock)](162-calendar-agenda-rows.md) | done (AR1, the v0.3.3 pills; calendar v0.4.1) |
 | 163 | [Big clock: the lock's clock on an unoccupied monitor](163-big-clock.md) | done (you: BC3 + BH1 with follow, busy); shell v0.10.0 |
-| 170 | [Phone: a Spectra app over KDE Connect](170-phone.md) | accepted (you: "go build it"); looks pending (mockup Phone) |
+| 170 | [Phone: a Spectra app over KDE Connect](170-phone.md) (renamed connect, 175) | accepted (you: "go build it"); looks pending (mockup Phone) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

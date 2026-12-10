@@ -3,10 +3,10 @@ import Quickshell.Wayland
 import QtQuick
 import "../../modules/launcher"
 import "../../modules/dock"
-import "../../modules/phone"
+import "../../modules/connect"
 import "../../modules/sharing"
 import "home"
-import "phone"
+import "connect"
 import "privacy"
 import "sharing"
 
@@ -94,7 +94,7 @@ PanelWindow {
         controller: popouts
         barWindow: bar
         atRight: bar.atRight
-        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "phone" ? phoneMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : null
+        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "connect" ? connectMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -139,20 +139,20 @@ PanelWindow {
         }
     }
 
-    // The phone popout (170).
+    // The connect popout (170).
     Component {
-        id: phoneMenu
-        PhonePopoutContent {
+        id: connectMenu
+        ConnectPopoutContent {
             controller: popouts
         }
     }
 
     // The launcher's phone row on this bar's screen: the entry pins its popout.
     Connections {
-        target: Phone
+        target: Connect
         function onPopoutRequested(monitor: string) {
             if (monitor === "" || monitor === (bar.screen?.name ?? ""))
-                popouts.keyOpen("phone");
+                popouts.keyOpen("connect");
         }
     }
 

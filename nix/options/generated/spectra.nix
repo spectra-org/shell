@@ -242,7 +242,7 @@ let
   }; };
   d.Config19 = t.submodule { options = {
     device = o.opt { type = t.str; description = "The device a command goes to when none is named: its name or id.\nEmpty: the one paired device in reach."; rust = ""; };
-    enable = o.opt { type = t.bool; description = "Use the phone app (on where it is installed unless set)."; rust = false; };
+    enable = o.opt { type = t.bool; description = "Use the connect app (on where it is installed unless set)."; rust = false; };
     sms = o.opt { type = d.Sms; description = "`[sms]`: the conversations."; rust = { messages = 30; }; };
   }; };
   d.Config2 = t.submodule { options = {
@@ -285,7 +285,7 @@ let
     clock = o.opt { type = d.BarClock; description = "`[bar.clock]`: the clock entry."; rust = { format = "hh\nmm"; }; };
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `phone`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `connect`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
     privacy = o.opt { type = d.BarPrivacy; description = "`[bar.privacy]`: the privacy entry (share, microphone, camera)."; rust = { show = "used"; }; };
@@ -774,6 +774,7 @@ in
   calendar = o.opt { type = d.Config16; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
   clock = o.opt { type = d.Config15; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
   compat = o.opt { type = d.Compat; description = "`[compat]`: switches for working with other shells' setups."; };
+  connect = o.opt { type = d.Config19; description = "`[connect]`: the connect app (170); validated here, the connect service\nand the daemon's connect client read it (or connect.toml)."; rust = { device = ""; enable = false; sms = { messages = 30; }; }; };
   dock = o.opt { type = d.Dock; description = "`[dock]`: settings for every dock."; };
   gaming = o.opt { type = d.Config; description = "`[gaming]`: game detection, game mode and the game overlay."; };
   home = o.opt { type = d.Config18; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };
@@ -787,7 +788,6 @@ in
   music = o.opt { type = d.Config17; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config5; description = "`[notifications]`: the notification server, popups and history."; };
   osd = o.opt { type = d.Config11; description = "`[osd]`: the volume, brightness and mic OSD."; };
-  phone = o.opt { type = d.Config19; description = "`[phone]`: the phone app (170); validated here, the phone service\nand the daemon's phone client read it (or phone.toml)."; rust = { device = ""; enable = false; sms = { messages = 30; }; }; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };
   reactions = o.opt { type = d.Reactions; description = "`[reactions]`: which shipped modes are in use (127)."; rust = { presets = [ "gaming" "sharing" "locked" ]; }; };
   record = o.opt { type = d.RecordConfig; description = "`[record]`: screen recording."; };

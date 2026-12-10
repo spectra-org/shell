@@ -23,7 +23,7 @@ import "music"
 import "notifications"
 import "game"
 import "sharing"
-import "phone"
+import "connect"
 
 Item {
     // Lockscreen (038): a session lock, or overlay windows in preview (below).
@@ -483,5 +483,5 @@ Item {
     VaultHost {}
 
     // The phone's launcher rows (170).
-    PhoneLauncherLink {}
+    ConnectLauncherLink {}
 }
