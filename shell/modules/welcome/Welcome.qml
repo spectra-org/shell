@@ -46,7 +46,7 @@ Singleton {
     property var vault: null
     property var apps: ({})
     property var room: null
-    // Not built yet (174): the step shows once a Nextcloud part exists.
+    // The Nextcloud app's summary (174): the step shows while it is there.
     readonly property var nextcloud: Daemon.state?.nextcloud ?? null
     // Only with the fingerprint feature and a reader.
     readonly property var fingerprint: Daemon.state?.fingerprint ?? null
@@ -72,6 +72,8 @@ Singleton {
     function stepDone(id: string): bool {
         if (id === "vault")
             return vault?.signedIn === true;
+        if (id === "nextcloud")
+            return nextcloud?.signed_in === true;
         if (Steps.isApp(id))
             return AppAccounts.facts(id) !== null && !AppAccounts.noAccount(id);
         if (id === "room")
