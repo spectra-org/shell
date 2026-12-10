@@ -18,6 +18,6 @@ Read the root AGENTS.md first; this file adds the rules for welcome. Tier: exper
 ## Live test
 1. `nix develop -c cargo test -p spectra-welcome -p spectra-hyprland`.
 2. `nix develop -c tools/gallery/render.sh <out> all Welcome` and look at the PNGs.
-3. In tools/sandbox: a daemon on the temp socket with `[[welcome.extra]]` fake commands, `spectra welcome status`, send `{"type":"welcome","op":"shown"}`, read the checks.
+3. `nix develop -c tools/welcome-test/run.sh` (in tools/sandbox: a daemon with a fake Hyprland and `[[welcome.extra]]` fake commands; `shown`, then the keys and checks are checked).
 4. Live (by you): a fresh `welcome.json`-less login, the vault step, Skip all, `systemctl --user is-active spectra-signed-in.target`.
 Details: docs/running.md (welcome).

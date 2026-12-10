@@ -8,5 +8,5 @@ config = "config.toml [welcome]"
 live = [
   "nix develop -c cargo test -p spectra-welcome (state, timeout, checks, extras, the globals list)",
   "nix develop -c tools/gallery/render.sh <out> all Welcome and look at the PNGs",
-  "tools/sandbox: a daemon on a temp socket, `spectra welcome status`, an extra check with a fake command",
+  "nix develop -c tools/welcome-test/run.sh (tools/sandbox: a daemon with a fake Hyprland, j/binds, the checks, fake extra commands)",
 ]
