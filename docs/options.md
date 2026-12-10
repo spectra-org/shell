@@ -19670,6 +19670,73 @@ null or integer between 1 and 500 (both inclusive)
 
 
 
+## programs\.spectra\.shell\.settings\.polkit
+
+
+
+` [polkit] `: the shell as the session’s polkit agent\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.polkit\.enable
+
+
+
+Register the shell as the session’s polkit agent (the dialog for
+pkexec, systemctl, enrolling a finger)\. Off by default: a session
+has one agent, so stop any other (polkit-gnome, hyprpolkitagent)
+first; while another one holds the session the shell shows nothing
+and logs it once\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.polkit\.details
+
+
+
+Whether the dialog’s Details start ` collapsed ` or ` open `\.
+
+
+
+*Type:*
+null or one of “collapsed”, “open”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "collapsed" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.power
 
 
@@ -19866,8 +19933,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.privacy\.share\.hide
 
-
-
 Hidden from every share\. Default: all\.
 
 
@@ -19930,6 +19995,8 @@ null or (list of (one of “notifications”, “music”, “calendar”, “wa
 
 
 ## programs\.spectra\.shell\.settings\.privacy\.share\.window_shares
+
+
 
 A window-only share hides the same (` same `), or only
 ` hide_for_window ` (` relaxed `)\.
@@ -22152,8 +22219,6 @@ list of (one of “kitty”, “btop”, “tmux”, “hyprland”, “vesktop�
 
 ## programs\.spectra\.theming\.element\.withLoader
 
-
-
 As ` signal.withLoader `, for Element Desktop (` element.css `)\.
 Set for ` programs.element-desktop ` already; for an Element
 installed another way\.
@@ -22207,6 +22272,8 @@ TOML value
 
 
 ## programs\.spectra\.theming\.files
+
+
 
 Each built-in target’s file and the line that reads it, for app
 configs Home Manager doesn’t write (wrapped kitty or tmux, your own
@@ -24633,8 +24700,6 @@ null or boolean
 
 ## programs\.spectra\.vault\.settings\.lock
 
-
-
 ` [lock] `: when the vault locks itself\.
 
 
@@ -24695,6 +24760,8 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.lock\.on_suspend
+
+
 
 Lock before suspend and hibernate (logind)\.
 

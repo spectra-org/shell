@@ -51,6 +51,9 @@ Singleton {
         };
     }
 
+    // A pkexec request's message (the Polkit pages).
+    readonly property string polkitMessage: "Authentication is needed to run `/run/current-system/sw/bin/demo-recorder' as the super user"
+
     // Every fake text a share must never show (shell.qml fails a sharing
     // render that draws one): event titles and places, notification texts,
     // track, album and artist names, lyrics, usernames and hosts.
@@ -76,6 +79,7 @@ Singleton {
         }
         for (const l of FakeMusic.lyricLines)
             add(l);
+        add(root.polkitMessage);
         for (const s of ["alice.dev", "alice-dev", "alice@example.org", "alice@contoso.com", "alice@proton.me", "alicegames", "github.com", "2208 4471"])
             add(s);
         return Array.from(out);

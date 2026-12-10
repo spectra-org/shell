@@ -945,6 +945,14 @@
       "h": 12900,
       "page": "phone",
       "title": "Phone (170), a Spectra app over KDE Connect: bar entry PB1-PB3 (PB2 recommended), popout PP1-PP3 (PP1), lock card PL1-PL3 (PL1), messages window PS1-PS3 (PS1), send to phone PF1-PF4 (PF1 + PF3), phone notifications PN1-PN3 (PN3, needs inline-reply); picked: pending"
+    },
+    "Polkit.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 8900,
+      "page": "polkit",
+      "title": "Polkit agent (172): PA1 sheet over a scrim (recommended), PA2 card out of the bar, PA3 the lock's look, each in five states; FO1 finger first (recommended), FO2 password first, FO3 password only; safety rules; picked: pending"
     }
   },
   "createdOnFiles": {
@@ -1143,7 +1151,8 @@
     "DockRetract.dc.html",
     "LockSmall.dc.html",
     "Fingerprint.dc.html",
-    "Phone.dc.html"
+    "Phone.dc.html",
+    "Polkit.dc.html"
   ],
   "pages": [
     {
@@ -1365,6 +1374,10 @@
     {
       "id": "phone",
       "name": "Phone"
+    },
+    {
+      "id": "polkit",
+      "name": "Polkit"
     }
   ],
   "title": "spectra look options"

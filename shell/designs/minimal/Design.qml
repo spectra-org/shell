@@ -20,6 +20,7 @@ import "../../modules/dock"
 import "../../modules/music"
 import "../../modules/fingerprint"
 import "fingerprint"
+import "../../modules/polkit"
 import "music"
 import "notifications"
 import "game"
@@ -27,6 +28,7 @@ import "idle"
 import "layouts"
 import "sharing"
 import "phone"
+import "polkit"
 
 Item {
     // Lockscreen (038): a session lock, or overlay windows in preview (below).
@@ -459,4 +461,16 @@ Item {
 
     // The phone's launcher rows (170).
     PhoneLauncherLink {}
+
+    // The polkit agent (172): its dialog only while a request is open and
+    // the screen is not locked (the module cancels requests while locked).
+    Binding {
+        target: Polkit
+        property: "locked"
+        value: Lock.locked
+    }
+    LazyLoader {
+        active: Polkit.open
+        PolkitWindow {}
+    }
 }

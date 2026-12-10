@@ -1,0 +1,9 @@
+singleton PolkitLook PolkitLook.qml
+PolkitWindow PolkitWindow.qml
+PolkitSheet PolkitSheet.qml
+PolkitHead PolkitHead.qml
+PolkitWho PolkitWho.qml
+PolkitField PolkitField.qml
+PolkitSlot PolkitSlot.qml
+PolkitFacts PolkitFacts.qml
+PolkitAvatar PolkitAvatar.qml

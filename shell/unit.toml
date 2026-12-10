@@ -2,7 +2,7 @@
 kind = "shell"
 tier = "stable"
 what = "The Quickshell shell: bar, widgets, launcher, lock, OSD, panels; data modules plus swappable designs."
-decisions = [21, 47, 48, 91, 96, 118]
+decisions = [21, 47, 48, 91, 96, 118, 172]
 options = [
   "programs.spectra.shell.design",
   "programs.spectra.advanced.quickshell",

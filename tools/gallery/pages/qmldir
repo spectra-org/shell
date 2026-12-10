@@ -36,3 +36,4 @@ singleton FakeRadios FakeRadios.qml
 RadioFrame RadioFrame.qml
 DensityScene DensityScene.qml
 singleton FakePhone FakePhone.qml
+FakeAuthFlow FakeAuthFlow.qml

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Polkit: PA1 to PA3 the authentication dialog, FO1 to FO3 finger and password order</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. Decision 172.
+     Everything at real (logical) scale: the laptop panel 1920 x 1200 at 1.25 = 1536 x 960 logical,
+     the left bar 48 wide (filled), the dialogs as drawn. Fake data only: users alice and bob, a made-up
+     unit and recorder command line, made-up PIDs.
+     Sizes from Look.qml only: lockFieldWidthLarge 380, field control.lg 48, lockDim 0.45, barWidth 48,
+     barPopoutMaxWidth 320, control sm 32 / md 40 / lg 48, icon sm 16 / md 20 / lg 24 / xl 32,
+     radiusSmall 12, radiusNormal 17, radiusLarge 25, padding 16, the vault sheet 440 wide with padding 24,
+     type caption 11 / label 12 / body 13 / input 15 / title 15 / headline 17,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust/onPrimary #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, yellow #eed49f, error #ed8796,
+   errorContainer #604456, green #a6da95, peach #f5a97f, mauve #c6a0f6. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+code{font:400 13px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+kbd{font:500 11px Rubik;color:var(--tx2);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px Rubik;color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus b{color:var(--grn)} .notes .flaw b{color:var(--red)} .notes .cfg b{color:var(--pri)}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:13px;line-height:1.45;color:var(--tx3);max-width:760px}
+.cap b{color:var(--tx2);font-weight:500}
+.callout{position:absolute;font:500 14px Rubik;color:var(--yel);background:rgba(24,25,38,.9);border:1px solid var(--yel);border-radius:12px;padding:10px 14px;max-width:360px;line-height:1.45;z-index:5}
+
+/* ---------- the screen ---------- */
+.screen{position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.wp{position:absolute;inset:-60px;background:
+  radial-gradient(40% 55% at 18% 30%,rgba(198,160,246,.75),transparent 60%),
+  radial-gradient(45% 50% at 82% 70%,rgba(139,213,202,.65),transparent 60%),
+  radial-gradient(30% 40% at 60% 20%,rgba(245,169,127,.5),transparent 60%),
+  linear-gradient(160deg,#363a4f,#1e2030 55%,#181926);filter:blur(28px)}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;z-index:2}
+.bar .ws{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:500 13px Rubik;color:var(--tx3)}
+.bar .ws.on{background:var(--pri);color:var(--crust)}
+.bar .ms{font-size:20px;color:var(--tx2)}
+.bar .clk{font:500 13px/1.2 Rubik;color:var(--tx);text-align:center;font-variant-numeric:tabular-nums}
+.bar .sp{flex:1}
+.fil{position:absolute;z-index:2}
+.wnd{position:absolute;background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--hi2);overflow:hidden}
+.wnd .th{height:32px;display:flex;align-items:center;gap:8px;padding:0 12px;font:400 12px Rubik;color:var(--tx3);border-bottom:1px solid var(--hi)}
+.wnd pre{margin:0;padding:12px 14px;font:400 13px/1.55 ui-monospace,monospace;color:var(--tx2);white-space:pre-wrap}
+.wnd pre b{color:var(--grn);font-weight:400} .wnd pre i{color:var(--pri);font-style:normal}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.55);z-index:3}
+.lockdim{position:absolute;inset:0;background:rgba(24,25,38,.45);backdrop-filter:blur(24px);z-index:3}
+.centre{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4}
+
+/* ---------- PA1: the sheet (VK1) ---------- */
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;justify-content:flex-start;align-items:flex-start;gap:28px;padding:48px 28px 32px;background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%)}
+.scene .tag{position:absolute;left:14px;top:12px;font:500 12px Rubik;color:var(--tx2);background:rgba(24,25,38,.6);padding:4px 10px;border-radius:1000px;z-index:2}
+.scene .dim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.scene.lk{background:#1b1a2b}
+.scene.lk .dim{background:rgba(24,25,38,.45)}
+.scene.lk .wp{filter:blur(40px)}
+.stack{position:relative;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:1}
+.scap{font:500 12px Rubik;color:var(--tx2);background:rgba(24,25,38,.6);padding:3px 10px;border-radius:1000px}
+.sheet{position:relative;background:var(--cont);border-radius:25px;padding:24px;width:440px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.sheet h3{margin:0;font:500 17px/1.35 Rubik;color:var(--tx)}
+.sheet p,.card p,.lkcol p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.hd .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lockic{width:48px;height:48px;border-radius:17px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.lockic .ms{font-size:28px;color:var(--pri)}
+.aid{font:400 11px ui-monospace,monospace;color:var(--tx3);overflow-wrap:anywhere}
+.why{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx2);background:var(--surf);border-radius:1000px;padding:6px 12px;align-self:flex-start;max-width:100%}
+.why .ms{font-size:16px;color:var(--pri)}
+.why b{color:var(--tx);font-weight:500}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--pri);color:var(--crust);display:flex;align-items:center;justify-content:center;font:500 14px Rubik;flex:none}
+.av.b{background:var(--mve)}
+.av.l{width:48px;height:48px;font-size:20px}
+.who .t{display:flex;flex-direction:column;gap:1px}
+.who .t b{font:500 13px Rubik} .who .t span{font:400 12px Rubik;color:var(--tx3)}
+.sfield{height:48px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;align-self:stretch;flex:none}
+.sfield.md{height:40px;padding:0 12px;gap:8px}
+.sfield.foc{box-shadow:inset 0 0 0 2px var(--pri)} .sfield.err{box-shadow:inset 0 0 0 2px var(--red)} .sfield.dis{opacity:.75}
+.sfield>.ms{font-size:20px;color:var(--tx2)}
+.sfield .qq{font-size:15px;flex:1;display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+.sfield .ph{color:var(--tx3)}
+.dots{display:flex;gap:4px} .dots i{width:8px;height:8px;border-radius:99px;background:var(--tx)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);margin-left:1px}
+.slot{min-height:18px;display:flex;gap:6px;align-items:flex-start;font:400 13px/18px Rubik;color:var(--tx2);align-self:stretch}
+.slot .ms{font-size:16px;margin-top:1px;flex:none}
+.slot.err{color:var(--red)} .slot.pri{color:var(--pri)}
+.slot .sub{color:var(--tx3)}
+.foot{display:flex;align-items:center;gap:8px;align-self:stretch}
+.link{font:500 13px Rubik;color:var(--pri);display:inline-flex;align-items:center;gap:2px}
+.link .ms{font-size:18px}
+.btn{height:40px;border-radius:1000px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;font:500 13px Rubik;background:var(--hi);color:var(--tx);white-space:nowrap}
+.btn.p{background:var(--pri);color:var(--crust)}
+.btn.sm{height:32px;padding:0 12px;font-size:12px}
+.btn.off{opacity:.45}
+.f1{flex:1}
+.det{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-self:stretch;background:var(--surf);border-radius:17px;padding:12px 14px;font:400 12px/1.45 Rubik;text-align:left}
+.det dt{color:var(--tx3)} .det dd{margin:0;color:var(--tx);overflow-wrap:anywhere}
+.det dd code{font-size:12px;padding:0 4px;background:var(--hi)}
+.det .patch{grid-column:1/3;color:var(--yel);font-size:11px}
+.list{display:flex;flex-direction:column;gap:4px;align-self:stretch}
+.prow{height:48px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 12px}
+.prow.sel{background:rgba(202,211,245,.08)}
+.prow .ra{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tx3);flex:none}
+.prow .ra.on{box-shadow:inset 0 0 0 5px var(--pri)}
+.prow .t{display:flex;flex-direction:column;gap:1px;flex:1}
+.prow .t b{font:500 13px Rubik} .prow .t span{font:400 12px Rubik;color:var(--tx3)}
+
+/* ---------- PA2: the card from the bar ---------- */
+.card{position:relative;background:var(--cont);border-radius:0 25px 25px 0;padding:16px;width:320px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:500 15px Rubik}
+.cardwrap{position:relative;display:flex;align-items:flex-start}
+.cardwrap .stub{width:48px;align-self:stretch;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding-top:16px}
+.cardwrap .stub .ms{font-size:20px;color:var(--pri);background:var(--pric);border-radius:99px;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;border-radius:1000px;background:var(--hi);padding:0 10px 0 4px;font:500 12px Rubik;color:var(--tx)}
+.chip .av{width:20px;height:20px;font-size:11px}
+.chip .ms{font-size:16px;color:var(--tx2)}
+.menu{background:var(--hi);border-radius:17px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.menu .mi{height:36px;border-radius:1000px;display:flex;align-items:center;gap:10px;padding:0 10px;font:400 13px Rubik}
+.menu .mi.sel{background:rgba(202,211,245,.08)}
+.menu .mi .ms{font-size:18px;color:var(--pri);margin-left:auto}
+
+/* ---------- PA3: lock-style ---------- */
+.lkcol{display:flex;flex-direction:column;align-items:center;gap:16px;width:440px;text-align:center}
+.lkcol h3{margin:0;font:500 17px/1.35 Rubik}
+.bigic{width:64px;height:64px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center}
+.bigic .ms{font-size:36px;color:var(--pri)}
+.fld{position:relative;width:380px;height:48px;border-radius:1000px;background:rgba(30,32,48,.85);box-shadow:inset 0 0 0 1px var(--hi2);display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;flex:none;text-align:left}
+.fld.foc{box-shadow:inset 0 0 0 2px var(--pri)} .fld.err{box-shadow:inset 0 0 0 2px var(--red)}
+.fld>.ms{font-size:20px;color:var(--tx2)}
+.fld .ph{font:400 15px Rubik;color:var(--tx3);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld .dots{flex:1}
+.fld .go{width:32px;height:32px;border-radius:99px;background:var(--pri);color:var(--crust);display:flex;align-items:center;justify-content:center;flex:none}
+.fld .go .ms{font-size:20px}
+.fld .go.off{background:var(--hi);color:var(--tx3)}
+.users{display:flex;gap:20px;justify-content:center}
+.users .u{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px Rubik;color:var(--tx2)}
+.users .u .av{box-shadow:0 0 0 2px transparent}
+.users .u.sel{color:var(--tx)} .users .u.sel .av{box-shadow:0 0 0 3px var(--cont),0 0 0 5px var(--pri)}
+.users .u:not(.sel) .av{opacity:.6}
+.hint{font:400 12px Rubik;color:var(--tx3);display:flex;gap:16px;justify-content:center;align-items:center}
+.lkdet{background:rgba(30,32,48,.85);border-radius:17px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;width:380px;text-align:left;font:400 12px/1.45 Rubik}
+.lkdet dt{color:var(--tx3)} .lkdet dd{margin:0;overflow-wrap:anywhere}
+.lkdet .patch{grid-column:1/3;color:var(--yel);font-size:11px}
+
+table.keys{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2300px}
+table.keys th,table.keys td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.keys th{color:var(--yel);font-weight:500}
+table.keys td:first-child{white-space:nowrap}
+table.keys td{color:var(--tx2)}
+table.keys td b{color:var(--tx);font-weight:500}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Polkit agent (172): Spectra's own authentication dialog</h1>
+    <p><b>Today:</b> polkit-gnome's GTK dialog (a systemd user unit in your dotfiles) asks whenever a program needs polkit: enrolling a finger (fprintd's <code>enroll</code> is <code>auth_self_keep</code>), <code>pkexec</code>, <code>systemctl restart</code>, mounting, the recorder without its wrapper. It looks like nothing else on the desktop and is an ordinary window apps can cover or fake.</p>
+    <p><b>Proposed:</b> the shell's qs registers as the session's polkit agent (<code>Quickshell.Services.Polkit</code>, <code>PolkitAgent</code> + <code>AuthFlow</code>) and shows the request on a layer-shell surface with exclusive keyboard, like the lock and the vault's sheets. Five states per variant: <b>password</b> (enrolling a finger: the reader is busy with the enroll, so only the password), <b>finger</b> (pkexec of the recorder: pam_fprintd asks first), <b>wrong password</b>, <b>details</b> (action id, program, PID, command line), <b>several identities</b> (restarting a unit, two admins in <code>wheel</code>). Made-up data: users alice and bob.</p>
+    <p><b>One rule across all three:</b> the dialog always shows <b>what</b> (polkit's message), <b>for whom</b> (the identity) and the action id; who asked and its command line are one click away. The field takes only what PAM asks for; a finger prompt from PAM is shown as the field's state (the lock's FL1 glyph), never as a second field.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick one per question</b>
+    <span><b>Look (PA):</b> PA1 a centred sheet over a scrim on the focused monitor (the vault's VK1) · PA2 a card out of the bar like a popout, no scrim · PA3 the lock's look: every monitor dimmed and blurred, the lock's field in the middle.</span>
+    <span><b>Finger and password (FO):</b> FO1 finger first (NixOS's default polkit-1 stack with fprintd: the password field opens when the finger times out or fails) · FO2 password first, Enter on an empty field hands over to the finger (Spectra's module reorders the stack) · FO3 password only for polkit (fprintAuth off for polkit-1).</span>
+    <span><b>Recommendation:</b> <b>PA1 + FO1</b>. PA1 is the vault's sheet you already know: big enough to carry the details and an identity list, the scrim says "the system is asking", and only one monitor is touched. PA3 is the strongest signal but blacks out every monitor for a <code>systemctl</code> prompt (and while sharing the screen everyone sees a lock-like screen). PA2 is the lightest but a 320 px popout is easy to fake and too narrow for a command line. FO1 needs no change to PAM and matches the lock's "finger works from the first frame"; its cost (the password waits until the finger times out or fails 3 times) is shown in the field with a countdown; if that wait annoys you, FO2 is one NixOS option away.</span>
+  </div>
+
+  <div class="q" id="flow"><h2>What polkit asks <span>the flow Quickshell's AuthFlow exposes, and what each step shows</span></h2></div>
+  <div class="q" id="pa1"><h2>PA1 · A centred sheet over a scrim <span>the vault's VK1 shape, 440 wide, on the focused monitor; the other monitors untouched</span></h2></div>
+  <div class="q" id="pa2"><h2>PA2 · A card out of the bar <span>a popout from the left bar (barPopoutMaxWidth 320), no scrim, a shield in the bar while it waits</span></h2></div>
+  <div class="q" id="pa3"><h2>PA3 · The lock's look <span>every monitor dimmed (lockDim 0.45) and blurred; the lock's 380 px field; the column on the focused monitor</span></h2></div>
+  <div class="q" id="fo"><h2>FO · Finger and password <span>polkit runs one PAM conversation (polkit-1), so the two can't run side by side as on the lock (171); in PA1's look</span></h2></div>
+  <div class="q" id="sec"><h2>Safety rules <span>for every variant</span></h2></div>
+  <div class="q" id="cfg"><h2>Config and Nix <span>inferred</span></h2></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const add = (id, html) => $(id).insertAdjacentHTML("beforeend", html);
+const ms = (n, st="") => `<span class="ms"${st?` style="${st}"`:""}>${n}</span>`;
+function variant(tag, title, rec, notes, body){
+  return `<div class="var"><div class="vt"><span class="tag">${tag}</span>${title}${rec?`<span class="rec">${rec===true?"recommended":rec}</span>`:""}</div>
+    <div class="notes">${notes.map(n=>`<div${n[0]?` class="${n[0]}"`:""}>${n[1]}</div>`).join("")}</div>${body}</div>`;
+}
+const fig = (inner, cap) => `<div class="fig">${inner}<div class="cap">${cap}</div></div>`;
+
+/* ---------- the requests (fake) ---------- */
+const RQ = {
+  enroll: {msg:"Privileges are required to enroll new fingerprints.", action:"net.reactivated.fprint.device.enroll",
+    who:"Spectra · Fingerprints", whoIcon:"fingerprint", ids:[["A","Alice Example","alice"]],
+    det:[["Action","<code>net.reactivated.fprint.device.enroll</code>"],["Vendor","fprintd"],["Asked by","spectra (PID 2314)"],["Through","fprintd (PID 1187)"],["Kept","5 min after this (auth_self_keep)"]]},
+  pkexec: {msg:"Authentication is needed to run `/run/current-system/sw/bin/gpu-screen-recorder' as the super user", action:"org.freedesktop.policykit.exec",
+    who:"pkexec · gpu-screen-recorder", whoIcon:"terminal", ids:[["A","Alice Example","alice"]],
+    det:[["Action","<code>org.freedesktop.policykit.exec</code>"],["Program","/run/current-system/sw/bin/gpu-screen-recorder"],["Command","<code>gpu-screen-recorder -w portal -f 60 -k h264 -o /home/alice/Videos/clip.mp4</code>"],["As user","root"],["Asked by","spectra (PID 4182)"],["Vendor","The polkit project"]]},
+  unit: {msg:"Authentication is required to restart 'tailscaled.service'.", action:"org.freedesktop.systemd1.manage-units",
+    who:"systemctl", whoIcon:"terminal", ids:[["A","Alice Example","alice"],["B","Bob Example","bob"]],
+    det:[["Action","<code>org.freedesktop.systemd1.manage-units</code>"],["Unit","tailscaled.service · restart"],["Asked by","systemctl (PID 5120)"]]}
+};
+// state -> request
+const SR = {password:"enroll", finger:"pkexec", wrong:"enroll", details:"pkexec", ids:"unit"};
+const STATES = [["password","Password (enrolling a finger)"],["finger","Finger first (pkexec)"],["wrong","Wrong password"],["details","Details open"],["ids","Several identities (two admins)"]];
+const PATCH = "Program, PID and command line come from polkit's details, which Quickshell 0.3.2 drops: needs a small Quickshell patch (AuthFlow.details).";
+
+const dots = n => `<span class="dots">${Array.from({length:n},()=>"<i></i>").join("")}</span>`;
+const detGrid = (r, cls="det") => `<dl class="${cls}">${r.det.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}<span class="patch">${ms("info","font-size:14px")} ${PATCH}</span></dl>`;
+
+/* the field + message slot, per state (sheet and card share it) */
+function fieldSlot(s, size="lg", fo="FO1"){
+  const cls = size==="md" ? "sfield md" : "sfield";
+  const eye = ms("visibility");
+  if(fo==="FO2" && s==="finger") return `<div class="${cls} foc">${ms("fingerprint")}<span class="qq"><span class="ph">Password · Enter alone: finger</span><span class="caret"></span></span>${eye}</div><div class="slot">${ms("info")}<span>Type your password, or press Enter on the empty field and touch the reader.</span></div>`;
+  if(fo==="FO3" && s==="finger") return `<div class="${cls} foc">${ms("password")}<span class="qq"><span class="caret"></span><span class="ph">Password</span></span>${eye}</div><div class="slot"></div>`;
+  if(s==="finger") return `<div class="${cls} foc dis">${ms("fingerprint","color:var(--pri)")}<span class="qq"><span class="ph">Touch the reader</span></span></div><div class="slot pri">${ms("fingerprint")}<span>Place your finger on the reader.<br><span class="sub">The password opens in 24 s, or after 3 tries.</span></span></div>`;
+  if(s==="wrong") return `<div class="${cls} err">${ms("password")}<span class="qq"><span class="caret"></span><span class="ph">Password</span></span>${eye}</div><div class="slot err">${ms("error")}<span>Wrong password. Try again.</span></div>`;
+  if(s==="details" || s==="ids") return `<div class="${cls} foc">${ms("password")}<span class="qq"><span class="caret"></span><span class="ph">Password for ${s==="ids"?"bob":"alice"}</span></span>${eye}</div>`;
+  return `<div class="${cls} foc">${ms("password")}<span class="qq">${dots(9)}<span class="caret"></span></span>${eye}</div>`;
+}
+
+/* ---------- PA1 ---------- */
+function pa1(s, fo="FO1"){
+  const r = RQ[SR[s]];
+  const head = `<div class="hd"><div class="lockic">${ms("shield_lock")}</div><div class="tx"><h3>Authentication required</h3><p>${r.msg}</p><span class="aid">${r.action}</span></div></div>
+    <span class="why">${ms(r.whoIcon)}<span>asked by <b>${r.who}</b></span></span>`;
+  const id = s==="ids"
+    ? `<div class="list">${r.ids.map(([a,n,u],i)=>`<div class="prow${i===1?" sel":""}"><span class="ra${i===1?" on":""}"></span><span class="av${i===1?" b":""}">${a}</span><div class="t"><b>${n}</b><span>${u}</span></div></div>`).join("")}</div>`
+    : `<div class="who"><span class="av">A</span><div class="t"><b>Alice Example</b><span>alice${s==="finger"?" · administrator":""}</span></div></div>`;
+  const det = s==="details" ? detGrid(r) : "";
+  const auth = s==="finger" && fo==="FO1" ? `<span class="btn p off">Authenticate</span>` : `<span class="btn p">Authenticate</span>`;
+  const usepw = `<span class="link">Details ${ms(s==="details"?"expand_less":"expand_more")}</span>`;
+  return `<div class="sheet">${head}${id}${fieldSlot(s,"lg",fo)}${det}<div class="foot">${usepw}<span class="f1"></span><span class="btn">Cancel</span>${auth}</div></div>`;
+}
+const scene = (fn, tag) => `<div class="scene"><div class="dim"></div><span class="tag">${tag}</span>${STATES.map(([s,t])=>`<div class="stack"><span class="scap">${t}</span>${fn(s)}</div>`).join("")}</div>`;
+
+/* ---------- PA2 ---------- */
+function pa2(s){
+  const r = RQ[SR[s]];
+  const idc = s==="ids"
+    ? `<span class="chip"><span class="av b">B</span>as bob ${ms("expand_more")}</span>`
+    : `<span class="chip"><span class="av">A</span>as alice</span>`;
+  const menu = s==="ids" ? `<div class="menu">${r.ids.map(([a,n,u],i)=>`<div class="mi${i===1?" sel":""}"><span class="av${i===1?" b":""}" style="width:24px;height:24px;font-size:12px">${a}</span>${n} · ${u}${i===1?ms("check"):""}</div>`).join("")}</div>` : "";
+  const det = s==="details" ? detGrid(r) : "";
+  const foot = s==="finger" ? `<span class="link">Details ${ms("expand_more")}</span><span class="f1"></span><span class="btn sm">Cancel</span>`
+    : `<span class="link">Details ${ms(s==="details"?"expand_less":"expand_more")}</span><span class="f1"></span><span class="btn sm">Cancel</span><span class="btn sm p">OK</span>`;
+  return `<div class="cardwrap"><span class="fil" style="left:48px;top:-25px;width:25px;height:25px;background:radial-gradient(circle at 100% 0,transparent 25px,var(--cont) 26px)"></span><span class="fil" style="left:48px;bottom:-25px;width:25px;height:25px;background:radial-gradient(circle at 100% 100%,transparent 25px,var(--cont) 26px)"></span><div class="stub">${ms("shield_lock")}</div><div class="card">
+    <div style="display:flex;align-items:center;gap:8px">${ms("shield_lock","font-size:20px;color:var(--pri)")}<h3 class="f1">Authenticate</h3>${idc}</div>
+    ${menu}<p>${r.msg}</p><span class="aid">${r.action} · ${r.who}</span>${fieldSlot(s,"md")}${det}<div class="foot">${foot}</div></div></div>`;
+}
+const scene2 = () => `<div class="scene"><span class="tag">no scrim · the bar's edge on the left · real scale</span>${STATES.map(([s,t])=>`<div class="stack" style="align-items:flex-start"><span class="scap">${t}</span>${pa2(s)}</div>`).join("")}</div>`;
+
+/* ---------- PA3 ---------- */
+function pa3(s){
+  const r = RQ[SR[s]];
+  const fld = {
+    password:`<div class="fld foc">${ms("password")}${dots(9)}<span class="go">${ms("arrow_forward")}</span></div><div class="slot" style="width:380px"></div>`,
+    finger:`<div class="fld foc">${ms("fingerprint","color:var(--pri)")}<span class="ph">Touch the reader</span><span class="go off">${ms("arrow_forward")}</span></div><div class="slot pri" style="width:380px">${ms("fingerprint")}<span>Place your finger on the reader.<br><span class="sub">The password opens in 24 s, or after 3 tries.</span></span></div>`,
+    wrong:`<div class="fld err">${ms("password")}<span class="ph">Password</span><span class="go off">${ms("arrow_forward")}</span></div><div class="slot err" style="width:380px">${ms("error")}<span>Wrong password. Try again.</span></div>`,
+    details:`<div class="fld foc">${ms("password")}<span class="ph">Password</span><span class="go off">${ms("arrow_forward")}</span></div>`,
+    ids:`<div class="fld foc">${ms("password")}<span class="ph">Password for bob</span><span class="go off">${ms("arrow_forward")}</span></div>`
+  }[s];
+  const who = s==="ids"
+    ? `<div class="users">${r.ids.map(([a,n,u],i)=>`<div class="u${i===1?" sel":""}"><span class="av l${i===1?" b":""}">${a}</span>${u}</div>`).join("")}</div>`
+    : `<div class="who"><span class="av">A</span><div class="t" style="text-align:left"><b>Alice Example</b><span>alice</span></div></div>`;
+  const det = s==="details" ? detGrid(r,"lkdet") : "";
+  return `<div class="lkcol"><div class="bigic">${ms("shield_lock")}</div><h3>${r.msg}</h3><span class="why" style="align-self:center">${ms(r.whoIcon)}<span>asked by <b>${r.who}</b></span></span><span class="aid" style="margin-top:-8px">${r.action}</span>
+    ${who}${fld}${det}<div class="hint"><span class="link">Details</span><span><kbd>Enter</kbd> authenticate</span><span><kbd>Esc</kbd> cancel</span></div></div>`;
+}
+const scene3 = () => `<div class="scene lk"><div class="wp"></div><div class="dim"></div><span class="tag">a crop of the dimmed screen · real scale</span>${STATES.map(([s,t])=>`<div class="stack" style="width:470px"><span class="scap">${t}</span>${pa3(s)}</div>`).join("")}</div>`;
+
+/* ---------- a full screen ---------- */
+const W=1536, H=960;
+function desk(){
+  const bar = `<div class="bar"><span class="ws on">1</span><span class="ws">2</span><span class="ws">3</span><span class="ws">4</span><span class="sp"></span>${ms("mic")}${ms("wifi")}${ms("battery_5_bar")}<span class="clk">09<br>41</span>${ms("volume_up")}</div>`;
+  const term = `<div class="wnd" style="left:64px;top:16px;width:720px;height:${H-32}px"><div class="th">${ms("terminal","font-size:16px")}alice@thinkpad: ~</div><pre><b>alice@thinkpad</b> <i>~</i> ❯ spectra fingerprint enroll right-index-finger
+<b>alice@thinkpad</b> <i>~</i> ❯ sudo -k; pkexec gpu-screen-recorder -w portal …
+</pre></div>`;
+  const ed = `<div class="wnd" style="left:800px;top:16px;width:${W-816}px;height:${H-32}px"><div class="th">${ms("description","font-size:16px")}notes.md</div><pre>## Thursday
+- enroll the right index finger
+- record the demo clip
+- restart tailscale after the update</pre></div>`;
+  return `<div class="wp"></div>${term}${ed}${bar}`;
+}
+function screen(inner, ann=""){ return `<div class="screen" style="width:${W}px;height:${H}px">${desk()}${inner}${ann}</div>`; }
+
+/* ---------- the flow ---------- */
+add("flow", `<table class="keys">
+  <tr><th>Step (Quickshell 0.3.2)</th><th>What polkit / PAM gives</th><th>What the dialog does</th></tr>
+  <tr><td><code>PolkitAgent.authenticationRequestStarted</code></td><td><code>flow.message</code>, <code>actionId</code>, <code>iconName</code> (often empty), <code>identities</code> (users; <code>auth_admin</code>: the members of <code>wheel</code> on NixOS), <code>selectedIdentity</code> (the first; you if listed)</td><td>open; the message as the title text, the action id under it, the identity (a list when several)</td></tr>
+  <tr><td><code>supplementaryMessage</code>, <code>supplementaryIsError</code></td><td>PAM's text: pam_fprintd's "Place your finger on the fingerprint reader" (info), "Failed to match fingerprint" (error), pam_unix's nothing</td><td>the message slot under the field; a fingerprint message turns the field's glyph primary (FL1's language)</td></tr>
+  <tr><td><code>isResponseRequired</code>, <code>inputPrompt</code>, <code>responseVisible</code></td><td>PAM asks for input: "Password: " (echo off); a second factor may ask again (OTP: echo on)</td><td>the field opens and takes focus; dots unless <code>responseVisible</code>; the prompt as placeholder when it isn't "Password:"</td></tr>
+  <tr><td><code>submit(text)</code></td><td>the text goes to polkit-agent-helper-1 (polkit 127: a socket-activated system service, <code>polkit-agent-helper@.service</code>, not a setuid binary), which runs PAM as root</td><td>the field clears at once; nothing is logged or kept</td></tr>
+  <tr><td><code>authenticationFailed</code></td><td>Quickshell starts a fresh PAM session by itself</td><td>error ring and shake, "Wrong password. Try again." (pam_fprintd starts again first under FO1)</td></tr>
+  <tr><td><code>authenticationSucceeded</code> · <code>authenticationRequestCancelled</code></td><td>done · polkit or the caller withdrew it</td><td>close (the next queued request opens; Quickshell queues them)</td></tr>
+  <tr><td><code>cancelAuthenticationRequest()</code> · <code>selectedIdentity = …</code></td><td>Cancel / Esc · another identity restarts PAM for that user (its finger, its password)</td><td>Esc and Cancel; the identity list</td></tr>
+  <tr><td>(not exposed)</td><td>polkit's <b>details</b>: <code>polkit.subject-pid</code>, <code>polkit.caller-pid</code>, pkexec's <code>program</code>, <code>command_line</code>, <code>user</code>, systemd's <code>unit</code>, <code>verb</code></td><td>Quickshell 0.3.2 ignores them (<code>PolkitDetails* /*unused*/</code>): "asked by" and the details need a small Quickshell patch; without it the dialog has the message and the action id only</td></tr>
+</table>`);
+
+/* ---------- PA1 ---------- */
+{
+  const ann = `<div class="callout" style="left:${W/2+240}px;top:120px">PA1: a layer-shell overlay on the focused monitor, exclusive keyboard; the scrim takes clicks (a click outside does nothing, Esc cancels).</div>`;
+  add("pa1", fig(screen(`<div class="scrim"></div><div class="centre">${pa1("password")}</div>`, ann), "<b>PA1, password</b> · 1536 × 960, real scale · yellow: annotation"));
+  add("pa1", variant("PA1","A centred sheet over a scrim",true,[
+    ["","<b>What:</b> the vault's sheet (440 wide, radius 25, padding 24) with a shield tile, \"Authentication required\", polkit's message, the action id in monospace, an \"asked by\" chip, the identity, the field (sfield, 48), the message slot, Details, Cancel and Authenticate. Several identities: radio rows (PK1's account list); picking one restarts PAM for that user."],
+    ["","<b>Where:</b> the monitor with keyboard focus; scrim 0.55 there only. Esc cancels, Enter submits; a click on the scrim does nothing (a stray click must not cancel a pkexec). Details opens a grid in place (the sheet grows down)."],
+    ["plus","<b>Good:</b> the shape you know from the vault, so the vault's sheet code (VaultSheetsMain: Overlay, Exclusive) is the template; room for a long pkexec command line and an identity list; the scrim reads as \"the system asks\" without blacking out the other monitors."],
+    ["flaw","<b>Flaws:</b> looks like the vault's sheet: an app that copies the look can fake it (true of every variant; see the safety rules). A long message wraps to three lines."],
+    ["cfg","<b>Config:</b> <code>[polkit] enable</code>, <code>details = \"collapsed\"|\"open\"</code>. Gallery page PolkitSheet, one picture per state."]
+  ], scene(s=>pa1(s), "focused monitor, scrim · real scale")));
+}
+
+/* ---------- PA2 ---------- */
+{
+  const card = `<div style="position:absolute;left:0;top:180px;z-index:4">${pa2("password")}</div>`;
+  const ann = `<div class="callout" style="left:420px;top:200px">PA2: the bar grows a shield while a request waits; the card hangs out of the bar like the tray's popouts. No scrim: the windows stay visible.</div>`;
+  add("pa2", fig(screen(card, ann), "<b>PA2, password</b> · 1536 × 960, real scale"));
+  add("pa2", variant("PA2","A card out of the bar",false,[
+    ["","<b>What:</b> a 320 px popout from the left bar at the height of a shield that appears in the bar; title row with the identity as a chip (\"as alice\"; a menu when several), the message, the action id and who asked in one caption line, a 40 px field, Details, Cancel and OK."],
+    ["plus","<b>Good:</b> the lightest: nothing dims, it feels like part of the shell, and it sits where the eye goes for system things. Works on the bar's monitor only, so no question which monitor."],
+    ["flaw","<b>Flaws:</b> 320 px is tight for a pkexec command line (details wrap a lot); a popout is the easiest look to fake and the easiest to miss on another monitor; with the bar hidden (game mode) it has nothing to hang from."]
+  ], scene2()));
+}
+
+/* ---------- PA3 ---------- */
+{
+  const ann = `<div class="callout" style="left:${W/2+260}px;top:140px">PA3: every monitor dims and blurs like the lock (lockDim 0.45); the column sits on the focused one. Not a session lock: windows keep running, only input is taken.</div>`;
+  add("pa3", fig(screen(`<div class="lockdim"></div><div class="centre">${pa3("password")}</div>`, ann), "<b>PA3, password</b> · 1536 × 960, real scale"));
+  add("pa3", variant("PA3","The lock's look",false,[
+    ["","<b>What:</b> the lock's dim and blur on every monitor, a 64 px shield, polkit's message as the headline, the asked-by chip with the action id, the identity (several: avatars to pick, like a login screen), the lock's 380 px field with its go button, the message slot, and a hint line (Details, Enter, Esc)."],
+    ["plus","<b>Good:</b> the strongest \"this is the system\" signal and the lock's field you type into daily; nothing else on screen competes; the lock's code (LockPassword, FieldFrame) is the template."],
+    ["flaw","<b>Flaws:</b> heavy for a <code>systemctl restart</code>; every monitor goes dark, so a screen share shows a lock-like screen to everyone; easy to confuse with the real lock (\"did it lock?\"); details on a blurred background read worse."]
+  ], scene3()));
+}
+
+/* ---------- FO ---------- */
+{
+  const one = (fo, t) => `<div class="stack"><span class="scap">${t}</span>${pa1("finger", fo)}</div>`;
+  add("fo", `<p><b>Why it matters:</b> polkit-agent-helper-1 runs the <code>polkit-1</code> PAM service, one conversation. NixOS adds <code>pam_fprintd</code> to it as <code>sufficient</code> before <code>pam_unix</code> whenever <code>services.fprintd.enable</code> is on (<code>security.pam.services.polkit-1.fprintAuth</code> defaults to it). So the finger is asked first and the password only after pam_fprintd gives up (its timeout, 30 s, or 3 failed tries). The agent can't run the finger itself: only the helper's PAM success counts. Enrolling a finger is the exception: the enroll window holds the reader, pam_fprintd can't claim it and fails at once, so that prompt is password only (inferred; check on the thinkpad).</p>`);
+  add("fo", `<div class="scene"><div class="dim"></div><span class="tag">pkexec of the recorder, PA1 · real scale</span>${one("FO1","FO1 · finger first (NixOS default)")}${one("FO2","FO2 · password first, Enter alone: finger")}${one("FO3","FO3 · password only")}</div>`);
+  add("fo", `<div class="notes">
+    <div><b>FO1, finger first</b> (recommended): no PAM change. The field shows the finger state (glyph primary, \"Touch the reader\") and a countdown to the password; Authenticate stays off until PAM asks for the password (no "Use password": PAM gives no way to skip a module from the agent). A no-match shows pam_fprintd's error in the slot and the tries left.</div>
+    <div><b>FO2, password first:</b> Spectra's NixOS module moves pam_fprintd after pam_unix in polkit-1 (<code>security.pam.services.polkit-1.rules.auth.fprintd.order</code>); Enter on an empty field fails pam_unix (no faillock in polkit-1) and hands over to the finger. Fast for typists; the finger needs a key first, and the shape is unlike the lock.</div>
+    <div><b>FO3, password only:</b> <code>security.pam.services.polkit-1.fprintAuth = false</code>. Simplest and predictable; loses the finger for pkexec and systemctl, which is half the point of having a reader.</div>
+  </div>`);
+}
+
+/* ---------- safety ---------- */
+add("sec", `<table class="keys">
+  <tr><th>Rule</th><th>How</th></tr>
+  <tr><td><b>One agent per session</b></td><td>polkitd refuses a second agent for the same session ("An authentication agent already exists for the given subject"). polkit-gnome must go: today it is your own systemd user unit in the dotfiles (<code>modules/desktop/hyprland/polkit.nix</code>), so you remove it; Spectra's home-manager module sets <code>services.polkit-gnome.enable</code> and <code>services.hyprpolkitagent.enable</code> to false (an assertion, not a silent override) and warns in <code>spectra status</code> when <code>isRegistered</code> stays false.</td></tr>
+  <tr><td><b>Not spoofable by apps (as far as Wayland allows)</b></td><td>an Overlay layer-shell surface with exclusive keyboard (the vault's sheets, LockPreview): no window can sit above it or read keys while it is up. Wayland has no trusted path: any client with layer-shell can draw the same picture, so the dialog never asks for anything but what PAM asks, never for the vault's master password, and shows the action id so a fake has to know it. A copy of a Spectra look by an app stays possible in every variant.</td></tr>
+  <tr><td><b>Show what and who</b></td><td>polkit's message and action id always; the identity; with the Quickshell patch: the asking program's name and PID (<code>polkit.subject-pid</code> → <code>/proc/PID/comm</code> and <code>exe</code> only, never <code>environ</code> or <code>cmdline</code> of other processes), pkexec's program and command line.</td></tr>
+  <tr><td><b>Never log or keep the password</b></td><td>the field's text goes to <code>flow.submit()</code> and is cleared in the same handler; no binding copies it, no <code>console.log</code>, no daemon message. Quickshell logs only "submitting response" (debug), never the value. The daemon only hears "a request is open" (for the bar's shield and modes), never the message.</td></tr>
+  <tr><td><b>Sharing and locked</b></td><td>while the screen is shared the dialog still shows (you must see it) but the message and details are hidden from share like other private text (130); while locked no dialog: polkit's request waits (queued) until unlock, or is cancelled by the caller.</td></tr>
+  <tr><td><b>No click-through</b></td><td>a click outside does nothing; only Esc or Cancel cancel; Enter submits only with the field focused.</td></tr>
+</table>`);
+
+/* ---------- config ---------- */
+add("cfg", `<table class="keys">
+  <tr><th>Key</th><th>Values</th><th>What</th></tr>
+  <tr><td><code>[polkit] enable</code></td><td><code>true</code> (default) · <code>false</code></td><td>register the shell's qs as the session's agent; false keeps whatever agent you run</td></tr>
+  <tr><td><code>[polkit] details</code></td><td><code>"collapsed"</code> (default) · <code>"open"</code></td><td>whether Details starts open</td></tr>
+  <tr><td>home-manager</td><td><code>services.polkit-gnome.enable = false</code>, <code>services.hyprpolkitagent.enable = false</code></td><td>asserted off when <code>[polkit] enable</code>; your own unit in the dotfiles goes by hand</td></tr>
+  <tr><td>NixOS (FO2 / FO3 only)</td><td><code>programs.spectra.polkit.fingerprint = "first"|"after-password"|"off"</code></td><td>sets the polkit-1 PAM stack: FO1 changes nothing, FO2 the rule order, FO3 <code>fprintAuth = false</code></td></tr>
+</table>`);
+</script>
+</body>
+</html>

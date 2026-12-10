@@ -27,6 +27,21 @@ t: let
             ];
         };
     };
+    # [polkit] enable asserts against another agent (polkit-gnome, hyprpolkitagent).
+    pkAgent = gnome: let
+        c = t.hm [
+            {options.services.polkit-gnome.enable = lib.mkEnableOption "polkit-gnome";}
+            {
+                services.polkit-gnome.enable = gnome;
+                programs.spectra = {
+                    shell.enable = true;
+                    advanced.checkConfig = false;
+                    shell.settings.polkit.enable = true;
+                };
+            }
+        ];
+    in
+        lib.all (a: a.assertion) c.assertions;
     unmanaged = evalWith {
         music.enable = true;
         advanced.services.manage = false;
@@ -70,4 +85,5 @@ in
             new_key = 1;
         }) "extraSettings merges raw keys";
     assert lib.assertMsg (lib.length storeSecret.warnings == 1 && lib.hasInfix "calendar.settings.accounts.0.password_file" (lib.head storeSecret.warnings)) "a store path secret warns: ${toString storeSecret.warnings}";
+    assert lib.assertMsg (pkAgent false && !(pkAgent true)) "[polkit] enable fails next to services.polkit-gnome";
     assert lib.assertMsg (builtins.attrNames unmanaged.systemd.user.services == ["spectra"] && !(unmanaged.systemd.user.sessionVariables ? SPECTRA_SERVICES)) "services.manage = false: no app units"; ""
