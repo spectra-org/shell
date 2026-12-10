@@ -881,6 +881,14 @@
       "h": 11700,
       "page": "bigclock",
       "title": "Big clock (163), the lock's clock on an unoccupied monitor (DP-3, 2560 x 1440): BC1 centred, BC2 with a glance (recommended), BC3 drift, BC4 huge; BH1 desktop (recommended), BH2 overlay; modes, burn-in; picked: BC3 + BH1 with follow"
+    },
+    "Connect.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4500,
+      "page": "connect",
+      "title": "Connect (175), several KDE Connect devices: CB1 ring, CB2 percent, CB3 glyph + low dot (recommended); popouts per device; CO1 \"+2\" fold; AW1 hidden (recommended), AW2 dimmed; CP1 entry per asking device (recommended), CP2 stacked; the lock with two rows; notifications, messages window, Files; config, CLI, rules"
     }
   },
   "createdOnFiles": {
@@ -1071,7 +1079,8 @@
     "CalendarRedesign2AppAgenda.dc.html",
     "CalendarRedesign2AppDay.dc.html",
     "CalendarAgendaRows.dc.html",
-    "BigClock.dc.html"
+    "BigClock.dc.html",
+    "Connect.dc.html"
   ],
   "pages": [
     {
@@ -1281,6 +1290,10 @@
     {
       "id": "bigclock",
       "name": "Big clock"
+    },
+    {
+      "id": "connect",
+      "name": "Connect"
     }
   ],
   "title": "spectra look options"
