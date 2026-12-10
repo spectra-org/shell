@@ -9,6 +9,21 @@ use spectra_core::rt::sync::broadcast::Receiver;
 
 use super::*;
 
+type Args = Arc<std::sync::Mutex<Vec<String>>>;
+
+/// A `window` that keeps the words it was called with.
+fn counter_args() -> (Args, Window) {
+    let n = Args::default();
+    let m = n.clone();
+    (
+        n,
+        Box::new(move |a: &[String]| {
+            m.lock().unwrap().push(a.join(" "));
+            Ok(())
+        }),
+    )
+}
+
 fn counter() -> (
     Arc<AtomicUsize>,
     Box<dyn Fn() -> std::io::Result<()> + Send + Sync>,
@@ -48,10 +63,15 @@ fn phone(reachable: bool, charge: u8) -> ConnectState {
             reachable,
             paired: true,
             pairing: Pairing::None,
-            battery: Some(Battery {
+            battery: reachable.then_some(Battery {
                 charge,
                 charging: false,
             }),
+            last_battery: (!reachable).then_some(Battery {
+                charge,
+                charging: false,
+            }),
+            seen: if reachable { 0 } else { 1234 },
             unread: 3,
             key: "4F2A91C7".into(),
             ..Default::default()
@@ -73,15 +93,15 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
     let bus = Bus::new();
     let mut rx = bus.subscribe();
     let (spawns, spawn) = counter();
-    let (opened, messages) = counter();
+    let (opened, window) = counter_args();
     let _t = spectra_core::rt::spawn(run(
         bus.clone(),
         Opts {
             socket: sock.clone(),
             wanted: true,
-            device: String::new(),
+            config: Default::default(),
             spawn,
-            messages,
+            window,
             build: Build::default(),
         },
     ));
@@ -101,8 +121,9 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
         e.part::<ConnectInfo>().filter(|i| i.available).cloned()
     })
     .await;
-    assert!(i.enable && i.connected());
-    assert_eq!(i.charge(), Some(72));
+    assert!(i.enable && i.connected(None));
+    assert_eq!(i.main().and_then(|d| d.charge()), Some(72));
+    assert!(i.devices[0].listed);
     assert_eq!(i.devices[0].pairing, "none");
     assert_eq!(
         (i.devices[0].unread, i.devices[0].key.as_str()),
@@ -143,7 +164,7 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
         serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
     assert_eq!(ping["type"], "ping");
     assert_eq!(ping["seq"], 3, "{ping}");
-    assert_eq!(opened.load(Ordering::Relaxed), 1);
+    assert_eq!(*opened.lock().unwrap(), ["messages"]);
 
     // Out of reach: last seen is noted; the rules see the change.
     w.write_all(state_line(phone(false, 72)).as_bytes())
@@ -153,13 +174,14 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
         Event::ConnectChanged {
             before: Some(b),
             now,
-        } if !now.connected() => Some((b.clone(), now.clone())),
+        } if !now.connected(None) => Some((b.clone(), now.clone())),
         _ => None,
     })
     .await;
-    assert!(before.connected());
-    assert!(now.devices[0].last_seen_ms > 0);
-    assert_eq!(now.charge(), None);
+    assert!(before.connected(None));
+    assert_eq!(now.devices[0].last_seen_ms, 1234, "the service's");
+    assert_eq!(now.devices[0].last_charge, Some(72));
+    assert_eq!(now.charges().count(), 0);
     assert_eq!(spawns.load(Ordering::Relaxed), 0, "a service answered");
 }
 
@@ -169,15 +191,15 @@ async fn off_publishes_once_and_never_starts_the_service() {
     let bus = Bus::new();
     let mut rx = bus.subscribe();
     let (spawns, spawn) = counter();
-    let (_, messages) = counter();
+    let (_, window) = counter_args();
     run(
         bus.clone(),
         Opts {
             socket: d.path().join("none.sock"),
             wanted: false,
-            device: "Pixel".into(),
+            config: Default::default(),
             spawn,
-            messages,
+            window,
             build: Build::default(),
         },
     )
@@ -185,7 +207,10 @@ async fn off_publishes_once_and_never_starts_the_service() {
     .unwrap();
     let i = until(&mut rx, |e| e.part::<ConnectInfo>().cloned()).await;
     assert!(!i.enable && !i.available);
-    assert_eq!(i.device, "Pixel");
+    assert_eq!(
+        (i.look.as_str(), i.away.as_str(), i.max_rows),
+        ("devices", "show", 6)
+    );
     assert_eq!(spawns.load(Ordering::Relaxed), 0);
 }
 
@@ -196,15 +221,15 @@ async fn starts_the_service_and_a_bye_holds_it() {
     let bus = Bus::new();
     let mut rx = bus.subscribe();
     let (spawns, spawn) = counter();
-    let (_, messages) = counter();
+    let (_, window) = counter_args();
     let _t = spectra_core::rt::spawn(run(
         bus.clone(),
         Opts {
             socket: sock.clone(),
             wanted: true,
-            device: String::new(),
+            config: Default::default(),
             spawn,
-            messages,
+            window,
             build: Build::default(),
         },
     ));
@@ -252,22 +277,32 @@ mod kinds {
     use spectra_core::model::{ConnectBattery, ConnectDevice, ConnectInfo};
     use spectra_core::reactions::Registry;
 
+    fn dev(id: &str, name: &str, reachable: bool, charge: Option<u8>) -> ConnectDevice {
+        ConnectDevice {
+            id: id.into(),
+            name: name.into(),
+            paired: true,
+            listed: true,
+            reachable,
+            battery: charge.map(|c| ConnectBattery {
+                charge: c,
+                charging: false,
+            }),
+            ..Default::default()
+        }
+    }
+
     fn info(reachable: bool, charge: Option<u8>) -> ConnectInfo {
+        two(reachable, charge, false, None)
+    }
+
+    /// The Pixel and a tablet.
+    fn two(p: bool, pc: Option<u8>, t: bool, tc: Option<u8>) -> ConnectInfo {
         ConnectInfo {
             enable: true,
             available: true,
-            device: String::new(),
-            devices: vec![ConnectDevice {
-                id: "p1".into(),
-                name: "Pixel 8".into(),
-                paired: true,
-                reachable,
-                battery: charge.map(|c| ConnectBattery {
-                    charge: c,
-                    charging: false,
-                }),
-                ..Default::default()
-            }],
+            devices: vec![dev("p1", "Pixel 8", p, pc), dev("t1", "Tab", t, tc)],
+            ..Default::default()
         }
     }
 
@@ -309,6 +344,33 @@ mod kinds {
     }
 
     #[test]
+    fn connected_any_or_one_device() {
+        let r = crate::kinds::registry();
+        // The tablet comes while the Pixel is there: "any" holds already.
+        let tab = change(
+            two(true, None, false, None),
+            two(true, None, true, Some(30)),
+        );
+        assert_eq!(trigger(&r, "connect.connected", json!(true), &tab), None);
+        let one = json!({"device": "tab", "is": true});
+        assert_eq!(
+            trigger(&r, "connect.connected", one.clone(), &tab),
+            Some(json!({"device": "Tab", "charge": 30}))
+        );
+        let s = Event::slice(two(true, None, false, None));
+        assert_eq!(cond(&r, "connect.connected", one, &s), Some(false));
+        assert_eq!(
+            cond(
+                &r,
+                "connect.connected",
+                json!({"device": "p1", "is": true}),
+                &s
+            ),
+            Some(true)
+        );
+    }
+
+    #[test]
     fn battery_fires_on_crossing_with_both_known() {
         let r = crate::kinds::registry();
         let low = json!({"below": 15});
@@ -329,6 +391,24 @@ mod kinds {
         );
         let full = change(info(true, Some(80)), info(true, Some(81)));
         assert!(trigger(&r, "connect.battery", json!({"above": 80}), &full).is_some());
+        // Any device, or only the one named.
+        let tab_low = change(
+            two(true, Some(50), true, Some(16)),
+            two(true, Some(50), true, Some(14)),
+        );
+        assert_eq!(
+            trigger(&r, "connect.battery", low.clone(), &tab_low),
+            Some(json!({"device": "Tab", "charge": 14}))
+        );
+        assert_eq!(
+            trigger(
+                &r,
+                "connect.battery",
+                json!({"below": 15, "device": "Pixel 8"}),
+                &tab_low
+            ),
+            None
+        );
     }
 
     #[test]
@@ -340,6 +420,15 @@ mod kinds {
         assert_eq!(
             cond(&r, "connect.battery", json!({"below": 15}), &s),
             Some(true)
+        );
+        assert_eq!(
+            cond(
+                &r,
+                "connect.battery",
+                json!({"below": 15, "device": "tab"}),
+                &s
+            ),
+            Some(false)
         );
         let away = Event::slice(info(false, Some(10)));
         assert_eq!(
@@ -360,15 +449,15 @@ async fn another_install_is_restarted() {
     let listener = UnixListener::bind(&sock).unwrap();
     let bus = Bus::new();
     let (spawns, spawn) = counter();
-    let (_, messages) = counter();
+    let (_, window) = counter_args();
     let _t = spectra_core::rt::spawn(run(
         bus.clone(),
         Opts {
             socket: sock.clone(),
             wanted: true,
-            device: String::new(),
+            config: Default::default(),
             spawn,
-            messages,
+            window,
             build: Build {
                 exe: "/nix/store/new/bin/.spectra-connect-wrapped".into(),
                 id: "2-2.0".into(),

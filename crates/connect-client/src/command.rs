@@ -7,7 +7,7 @@ use spectra_connect_core::protocol::{ClientMsg, share};
 use spectra_core::model::ConnectOp;
 
 /// What the service is asked, or why not; `None`: not the service's (the
-/// messages window opens from here).
+/// window opens from here, `window_args`).
 pub(crate) fn to_service(
     op: ConnectOp,
     device: &str,
@@ -46,9 +46,27 @@ pub(crate) fn to_service(
         ConnectOp::Pair => ClientMsg::Pair { seq, device },
         ConnectOp::Accept => ClientMsg::Accept { seq, device },
         ConnectOp::Reject => ClientMsg::Reject { seq, device },
-        ConnectOp::Messages => return None,
+        ConnectOp::Messages | ConnectOp::Open => return None,
     };
     Some(Ok(m))
+}
+
+/// `spectra-connect`'s words for the window: `messages [device]`, or
+/// `app open [device] [--page <page>]`.
+pub(crate) fn window_args(op: ConnectOp, device: &str, arg: &str) -> Vec<String> {
+    let device = device.trim();
+    let mut a: Vec<String> = match op {
+        ConnectOp::Messages => vec!["messages".into()],
+        _ => vec!["app".into(), "open".into()],
+    };
+    if !device.is_empty() {
+        a.push(device.into());
+    }
+    let page = arg.trim();
+    if op == ConnectOp::Open && !page.is_empty() {
+        a.extend(["--page".into(), page.into()]);
+    }
+    a
 }
 
 /// The words for a failed command ("Find my phone: …").
@@ -56,10 +74,11 @@ pub(crate) fn what(op: ConnectOp) -> &'static str {
     match op {
         ConnectOp::Ping => "Ping",
         ConnectOp::Ring => "Find my phone",
-        ConnectOp::Share => "Send to phone",
-        ConnectOp::Run => "Phone command",
+        ConnectOp::Share => "Send to device",
+        ConnectOp::Run => "Run command",
         ConnectOp::Pair | ConnectOp::Accept | ConnectOp::Reject => "Pairing",
         ConnectOp::Messages => "Messages",
+        ConnectOp::Open => "Connect",
     }
 }
 
@@ -113,5 +132,14 @@ mod tests {
             }))
         );
         assert_eq!(what(ConnectOp::Pair), "Pairing");
+        assert_eq!(to_service(ConnectOp::Open, "", "", 2), None);
+        let w = |op, d, a| window_args(op, d, a).join(" ");
+        assert_eq!(w(ConnectOp::Messages, " p1 ", ""), "messages p1");
+        assert_eq!(w(ConnectOp::Messages, "", ""), "messages");
+        assert_eq!(w(ConnectOp::Open, "", ""), "app open");
+        assert_eq!(
+            w(ConnectOp::Open, "p1", "settings"),
+            "app open p1 --page settings"
+        );
     }
 }

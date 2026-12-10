@@ -59,10 +59,14 @@ let
     source = o.opt { type = d.AutoplaySource; description = "Where suggestions come from: the server's Subsonic endpoints\n(`getSimilarSongs2`, `getSimilarSongs`, `getTopSongs`; an AudioMuse\nNavidrome plugin answers these too), or AudioMuse-AI's own API\n(not built yet: rejected)."; rust = "subsonic"; };
   }; };
   d.AutoplaySource = t.enum [ "subsonic" "audiomuse" ];
+  d.Away = t.enum [ "show" "hide" ];
   d.Bar = t.submodule { options = {
     icon = o.opt { type = t.str; description = "The entry's Material Symbols glyph; filled while a light is on."; rust = "home"; };
     look = o.opt { type = d.BarLook; description = "The bar entry: a room chip or the glyph only."; rust = "chip"; };
     open = o.opt { type = d.Open; description = "What opens the popout from the bar entry."; rust = "hover"; };
+  }; };
+  d.Bar2 = t.submodule { options = {
+    look = o.opt { type = d.BarLook2; description = "`devices`: a devices glyph with the count in reach under it (CE2);\n`main`: the first device's glyph with a count badge (CE1)."; rust = "devices"; };
   }; };
   d.BarAudio = t.submodule { options = {
     click = o.opt { type = d.AudioClick; description = "What a click on the bar's audio entry does.\n\n- `next-output`\n- `mute`\n- `none`\n- `popout`: Opens the popout pinned."; rust = "next-output"; };
@@ -82,6 +86,7 @@ let
   }; };
   d.BarCorners = t.enum [ "all" "round" "square" ];
   d.BarLook = t.enum [ "chip" "glyph" ];
+  d.BarLook2 = t.enum [ "devices" "main" ];
   d.BarPosition = t.enum [ "left" "right" ];
   d.BarPrivacy = t.submodule { options = {
     show = o.opt { type = d.PrivacyShow; description = "When the privacy entry shows its microphone and camera chips.\n\n- `used`: A chip only while in use (or the microphone is blocked).\n- `always`: Always, dim outlines while idle."; rust = "used"; };
@@ -241,8 +246,10 @@ let
     widget = o.opt { type = d.Widget; description = "`[widget]`: the home widget on the desktop or in the dock."; };
   }; };
   d.Config19 = t.submodule { options = {
-    device = o.opt { type = t.str; description = "The device a command goes to when none is named: its name or id.\nEmpty: the one paired device in reach."; rust = ""; };
+    bar = o.opt { type = d.Bar2; description = "`[bar]`: Spectra's connect bar entry."; rust = { look = "devices"; }; };
+    devices = o.opt { type = (t.listOf t.str); description = "The order of the paired devices in Spectra's menu, the window and the\nlock: names (any case) or ids, `\"*\"` the rest by name; a paired device\nnone of them names is left out. A command without a device goes to the\nfirst one in reach in this order."; rust = [ "*" ]; };
     enable = o.opt { type = t.bool; description = "Use the connect app (on where it is installed unless set)."; rust = false; };
+    menu = o.opt { type = d.Menu; description = "`[menu]`: Spectra's connect menu (the bar entry's popout)."; rust = { away = "show"; max_rows = 6; }; };
     sms = o.opt { type = d.Sms; description = "`[sms]`: the conversations."; rust = { messages = 30; }; };
   }; };
   d.Config2 = t.submodule { options = {
@@ -428,6 +435,10 @@ let
     online = o.opt { type = t.bool; description = "Also ask LRCLIB (sends artist, title, album and length there)."; rust = false; };
   }; };
   d.LyricsLook = t.enum [ "cover" "full" "strip" ];
+  d.Menu = t.submodule { options = {
+    away = o.opt { type = d.Away; description = "Paired devices out of reach: `show` (dimmed, at the end) or `hide`.\nThe window always lists them."; rust = "show"; };
+    max_rows = o.opt { type = (t.ints.between 1 20); description = "Device rows at most; past it the last row is \"n more in Connect\"."; rust = 6; };
+  }; };
   d.Mixer = t.submodule { options = {
     voice = o.opt { type = (t.listOf t.str); description = "Voice chat apps whose streams the Sound card controls, up to 32 names."; rust = [ "vesktop" "discord" "webcord" "teamspeak" "mumble" ]; };
   }; };
@@ -774,7 +785,7 @@ in
   calendar = o.opt { type = d.Config16; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
   clock = o.opt { type = d.Config15; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
   compat = o.opt { type = d.Compat; description = "`[compat]`: switches for working with other shells' setups."; };
-  connect = o.opt { type = d.Config19; description = "`[connect]`: the connect app (170); validated here, the connect service\nand the daemon's connect client read it (or connect.toml)."; rust = { device = ""; enable = false; sms = { messages = 30; }; }; };
+  connect = o.opt { type = d.Config19; description = "`[connect]`: the connect app (170); validated here, the connect service\nand the daemon's connect client read it (or connect.toml)."; rust = { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; }; };
   dock = o.opt { type = d.Dock; description = "`[dock]`: settings for every dock."; };
   gaming = o.opt { type = d.Config; description = "`[gaming]`: game detection, game mode and the game overlay."; };
   home = o.opt { type = d.Config18; description = "`[home]`: the Home Assistant app; validated here, the home\nservice reads it (or home.toml)."; };

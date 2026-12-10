@@ -12965,7 +12965,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { device = ""; enable = false; sms = { messages = 30; }; } `)
+` null ` (unset: Spectra’s default, ` { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; } `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12993,22 +12993,131 @@ null or boolean
 
 
 
-## programs\.spectra\.shell\.settings\.connect\.device
+## programs\.spectra\.shell\.settings\.connect\.bar
 
 
 
-The device a command goes to when none is named: its name or id\.
-Empty: the one paired device in reach\.
+` [bar] `: Spectra’s connect bar entry\.
 
 
 
 *Type:*
-null or string
+null or (submodule)
 
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` "" `)
+` null ` (unset: Spectra’s default, ` { look = "devices"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.bar\.look
+
+
+
+` devices `: a devices glyph with the count in reach under it (CE2);
+` main `: the first device’s glyph with a count badge (CE1)\.
+
+
+
+*Type:*
+null or one of “devices”, “main”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "devices" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.devices
+
+
+
+The order of the paired devices in Spectra’s menu, the window and the
+lock: names (any case) or ids, ` "*" ` the rest by name; a paired device
+none of them names is left out\. A command without a device goes to the
+first one in reach in this order\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "*" ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.menu
+
+
+
+` [menu] `: Spectra’s connect menu (the bar entry’s popout)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { away = "show"; max_rows = 6; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.menu\.away
+
+
+
+Paired devices out of reach: ` show ` (dimmed, at the end) or ` hide `\.
+The window always lists them\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.menu\.max_rows
+
+
+
+Device rows at most; past it the last row is “n more in Connect”\.
+
+
+
+*Type:*
+null or integer between 1 and 20 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 6 `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13357,8 +13466,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.gaming\.overlay\.place
 
-
-
 Where the overlay lives: ` panel ` (side panel, default) or ` strip ` (a HUD
 strip on the game’s monitor); ` card ` (over the game) is not built yet\.
 
@@ -13488,6 +13595,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.home\.bar
+
+
 
 ` [bar] `: the “home” entry in Spectra’s bar\.
 
@@ -15498,8 +15607,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.lock\.layout
 
-
-
 ` split ` (clock and field left, cards on the right edge), the only layout\.
 
 
@@ -15602,6 +15709,8 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.lock\.monitors\.\*\.color
+
+
 
 This monitor’s background colour (replaces ` [lock] color `)\.
 
@@ -17641,8 +17750,6 @@ null or one of “header”, “switch”
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.nav
 
-
-
 ` sidebar ` with playlists, ` rail `, ` tabs ` or a ` bottom ` bar\.
 
 
@@ -17748,6 +17855,8 @@ null or one of “chapters”, “chapters+queue”
 
 
 ## programs\.spectra\.shell\.settings\.music\.look
+
+
 
 The app’s own style and font, only while Spectra writes no
 theme\.json\.
@@ -19789,8 +19898,6 @@ null or (unsigned integer, meaning >=0)
 
 ## programs\.spectra\.shell\.settings\.shell
 
-
-
 ` [shell] `: how the shell’s Quickshell process renders\.
 
 
@@ -19902,6 +20009,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.theme
+
+
 
 ` [theme] `: the colour scheme\.
 
@@ -22140,8 +22249,6 @@ null or (submodule)
 
 ## programs\.spectra\.theming\.settings\.web\.accent
 
-
-
 The accent the styles use (a Catppuccin colour name: ` blue ` is
 Spectra’s base0D, ` mauve ` base0E, …)\.
 
@@ -22259,6 +22366,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.theming\.settings\.web\.userstyles
+
+
 
 A catppuccin/userstyles checkout (with ` lib/ ` and ` styles/ `)\. The
 home-manager module sets a pinned copy\.
