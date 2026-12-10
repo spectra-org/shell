@@ -16,11 +16,13 @@ import "../blocks"
 // space) while the connect app is off or nothing is paired, asking or in reach.
 //   info:    ConnectInfo (default: live)
 //   popouts: the bar's BarPopoutState (null: no popout, e.g. the gallery)
+//   ground:  the colour behind it (the dots' and the badge's rim)
 Item {
     id: root
 
     property var info: Connect.info
     property var popouts: null
+    property color ground: Look.surfaceColor(Look.barLevel)
 
     readonly property bool main: info?.look === "main"
     readonly property int reach: P.inReach(info).length
@@ -30,7 +32,11 @@ Item {
     readonly property string dot: P.dot(info)
     readonly property bool lowDot: !main && P.anyLow(info)
 
-    implicitHeight: main ? Look.barPillWidth : Look.barPillWidth + Look.space.md
+    // CE2 as the mockup: the glyph and the count 2 px under it, the slot's
+    // padding above and below.
+    readonly property real pad: (Look.barPillWidth - Look.barIconSize) / 2
+
+    implicitHeight: main ? Look.barPillWidth : pad + Look.barIconSize + Look.space.xs / 2 + count.height + pad
 
     function centre(): real {
         return root.mapToItem(null, 0, root.height / 2).y;
@@ -73,9 +79,9 @@ Item {
     Item {
         id: glyphBox
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.main ? (root.height - height) / 2 : Look.space.xs
+        y: root.main ? (root.height - height) / 2 : root.pad
         width: Look.barPillWidth
-        height: root.main ? Look.barPillWidth : Look.barIconSize + Look.space.sm
+        height: root.main ? Look.barPillWidth : Look.barIconSize
 
         Icon {
             anchors.centerIn: parent
@@ -87,12 +93,12 @@ Item {
 
         Dot {
             visible: root.dot !== ""
-            y: root.main ? Look.space.xs / 2 : 0
+            y: root.main ? Look.space.xs / 2 : -Look.space.xs
             color: ConnectLook.dotColor(root.dot)
         }
         Dot {
             visible: root.lowDot
-            y: parent.height - height
+            y: parent.height - height - Look.space.xs / 2
             color: Theme.peach
         }
 
@@ -106,7 +112,7 @@ Item {
             radius: Look.radiusFull
             color: Theme.surfaceContainerHighest
             border.width: Look.stroke.ring
-            border.color: Look.surfaceColor(Look.barLevel)
+            border.color: root.ground
 
             Label {
                 id: badge
@@ -119,11 +125,15 @@ Item {
         }
     }
 
-    // CE2's count.
+    // CE2's count: one line of the label size, no leading.
     Label {
+        id: count
         visible: !root.main
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: glyphBox.bottom
+        anchors.topMargin: Look.space.xs / 2
+        height: font.pixelSize
+        verticalAlignment: Text.AlignVCenter
         role: "label"
         tabular: true
         color: root.reach > 0 ? Theme.onSurface : Theme.outline
@@ -131,11 +141,11 @@ Item {
     }
 
     component Dot: Rectangle {
-        x: glyphBox.width - width - Look.space.xs / 2 - (root.main ? 0 : Look.space.sm)
+        x: glyphBox.width - width - (root.main ? Look.space.xs / 2 : Look.space.xs)
         width: Look.sharingDot
         height: Look.sharingDot
         radius: Look.radiusFull
         border.width: Look.stroke.ring
-        border.color: Look.surfaceColor(Look.barLevel)
+        border.color: root.ground
     }
 }

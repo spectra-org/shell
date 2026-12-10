@@ -9,6 +9,7 @@
     }: let
         plain = [
             "tray-match-test"
+            "status-group-test"
             "share-picker-test"
             "share-test"
             "window-symbols-test"

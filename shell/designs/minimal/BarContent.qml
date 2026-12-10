@@ -10,6 +10,7 @@ import "../../modules/power"
 import "../../modules/radios"
 import "../../modules/privacy"
 import "../../modules/sharing"
+import "../../modules/bar/statusGroup.js" as Group
 import "battery"
 import "radios"
 import "blocks"
@@ -87,6 +88,18 @@ Surface {
     readonly property bool screenCorners: !Look.barFloating && (cfg.corners ?? "all") === "all"
     color: rounded ? "transparent" : fill
 
+    // The status group (statusGroup.js): the shown entries next to
+    // `status` share its pill.
+    // Bumped when a slot's item comes, goes or hides (Repeater.itemAt isn't a binding).
+    property int slotsRev: 0
+    readonly property var grouping: {
+        slotsRev;
+        const shown = [];
+        for (let i = 0; i < slots.count; i++)
+            shown.push(slots.itemAt(i)?.visible ?? false);
+        return Group.groups(body.cfg.entries ?? [], shown);
+    }
+
     JoinedShape {
         visible: body.rounded
         x: body.atRight ? -Look.barFillet : 0
@@ -104,6 +117,15 @@ Surface {
         br: body.atRight || body.joinBottom ? "square" : "right"
     }
 
+    // The groups' pills, under the entries.
+    BarGroupPills {
+        anchors.fill: parent
+        anchors.topMargin: Look.barPadding
+        anchors.bottomMargin: anchors.topMargin
+        groups: body.grouping.groups
+        slots: slots
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: Look.barPadding
@@ -111,16 +133,27 @@ Surface {
         spacing: Look.barGap
 
         Repeater {
+            id: slots
             model: body.cfg.entries
+            onItemAdded: body.slotsRev++
+            onItemRemoved: body.slotsRev++
 
             Loader {
                 id: slot
                 required property string modelData
+                required property int index
+                readonly property var place: body.grouping.per[index] ?? ({
+                        grouped: false,
+                        joined: false
+                    })
 
                 Layout.fillWidth: true
+                // In a group the entries sit as close as the pill's glyphs.
+                Layout.topMargin: place.joined ? Look.barWsGap - Look.barGap : 0
                 Layout.fillHeight: modelData === "spacer"
                 // Hidden entries (an empty tray, no modes) take no layout space.
                 visible: !(item?.empty ?? false)
+                onVisibleChanged: body.slotsRev++
                 sourceComponent: {
                     if (modelData === "workspaces")
                         return workspaces;
@@ -229,7 +262,7 @@ Surface {
                     // `wifi` and `bluetooth`: one glyph of the pill, without the pill.
                     StatusEntry {
                         icons: slot.modelData === "status" ? (body.cfg.status?.icons ?? ["wifi", "bluetooth", "battery"]) : [slot.modelData]
-                        pill: slot.modelData === "status"
+                        pill: slot.modelData === "status" && !slot.place.grouped
                         popouts: body.popouts
                         net: body.statusFake?.net ?? Wifi.view
                         bt: body.statusFake?.bt ?? Bt.view
@@ -257,6 +290,7 @@ Surface {
                     id: connect
                     ConnectBarEntry {
                         popouts: body.popouts
+                        ground: slot.place.grouped ? Look.surfaceColor("high") : Look.surfaceColor(body.level)
                     }
                 }
                 Component {

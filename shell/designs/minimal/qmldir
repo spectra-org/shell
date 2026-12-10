@@ -52,6 +52,7 @@ SmallColorAnim motion/SmallColorAnim.qml
 EnterAnim motion/EnterAnim.qml
 ExitAnim motion/ExitAnim.qml
 BarContent BarContent.qml
+BarGroupPills BarGroupPills.qml
 ScreenCorner ScreenCorner.qml
 ScreenCornerShape ScreenCornerShape.qml
 OsdPanelContent OsdPanelContent.qml
