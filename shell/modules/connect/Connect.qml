@@ -44,17 +44,17 @@ Singleton {
         act("open", device, page);
     }
 
-    // Send file: Files opens; its "Send to <device>" (Files' menu, `g p`)
-    // sends the selection. The shell has no file chooser of its own.
-    function sendFile(): void {
-        Quickshell.execDetached(["spectra-files", "app", "open"]);
+    // Send file: the connect service opens the desktop's file chooser (the
+    // XDG portal) and sends what is picked to `device` ("" the first in reach).
+    function sendFile(device: string): void {
+        act("share", device, "");
     }
 
     // A launcher row (connect.js rows) carried out.
     function run(row: var): void {
         switch (row.op) {
         case "send":
-            sendFile();
+            sendFile(row.device ?? "");
             break;
         case "popout":
             popoutRequested(row.monitor ?? "");
@@ -67,7 +67,7 @@ Singleton {
     // The launcher's rows for the devices (PF3), as the daemon's rows (id,
     // name, description, icon, keywords) with the action in `extra`; none
     // while off.
-    readonly property var commands: enabled ? P.rows(info, true).map(r => ({
+    readonly property var commands: enabled ? P.rows(info).map(r => ({
                 id: r.id,
                 name: r.name,
                 description: r.description,

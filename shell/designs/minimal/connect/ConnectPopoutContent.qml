@@ -78,7 +78,7 @@ ColumnLayout {
             return;
         switch (op) {
         case "send":
-            Connect.sendFile();
+            Connect.sendFile(id);
             root.away();
             break;
         case "messages":

@@ -231,16 +231,15 @@ function actions(d) {
 }
 
 // The launcher's rows (PF3) for every listed device: its actions while it
-// is in reach, and the device itself (opens the menu). `files`: Files is
-// there for "Send file".
-function rows(info, files) {
+// is in reach, and the device itself (opens the menu).
+function rows(info) {
     const out = [];
     for (const d of listed(info))
-        out.push(...deviceRows(d, files));
+        out.push(...deviceRows(d));
     return out;
 }
 
-function deviceRows(d, files) {
+function deviceRows(d) {
     const out = [];
     const on = d.reachable;
     const can = d.can ?? {};
@@ -259,7 +258,7 @@ function deviceRows(d, files) {
     };
     add("ring", "ring_volume", "Find " + name, "Ring it loudly, even on silent", ["find", "ring", "lost", String(d.kind)], on && can.ring);
     add("ping", "notifications_active", "Ping " + name, "Send a notification", ["ping", String(d.kind)], on && can.ping);
-    add("send", "upload_file", "Send file to " + name + "…", "Pick files in Files", ["send", "share", "file", String(d.kind)], on && can.share && files);
+    add("send", "upload_file", "Send file to " + name + "…", "Pick files to send", ["send", "share", "file", String(d.kind)], on && can.share);
     add("messages", "sms", "Messages on " + name, (d.unread > 0 ? d.unread + " unread" : "SMS"), ["sms", "messages", "text"], (d.has ?? {}).sms || can.sms);
     const c = charge(d);
     add("popout", glyph(d), name, [c !== null ? c + " %" : "", d.network?.kind ?? "", on ? "reachable" : "unreachable"].filter(s => s !== "").join(" · "), ["connect", "battery", String(d.kind)], true);

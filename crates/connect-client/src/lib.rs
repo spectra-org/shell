@@ -175,6 +175,10 @@ pub fn run(bus: Bus, o: Opts) -> impl std::future::Future<Output = anyhow::Resul
                                     notice(&bus, op, error);
                                 }
                             }
+                            // The file chooser closed and its files went out.
+                            Ok(ServerMsg::Sent { seq, .. }) => {
+                                sent.remove(&seq);
+                            }
                             // Quit on purpose: not started again from here
                             // (unless we asked, for another build).
                             Ok(ServerMsg::Bye) => may_spawn = restarting,

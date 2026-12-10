@@ -23,10 +23,13 @@ pub(crate) fn to_service(
             message: String::new(),
         },
         ConnectOp::Ring => ClientMsg::Ring { seq, device },
+        // Nothing named: the desktop's file chooser (the portal) picks files.
+        ConnectOp::Share if arg.is_empty() => ClientMsg::SendPick {
+            seq,
+            device,
+            parent: String::new(),
+        },
         ConnectOp::Share => {
-            if arg.is_empty() {
-                return Some(Err("nothing to send".into()));
-            }
             // A path from the shell is absolute; a link stays as it is.
             match share::target(arg, Path::new("/")) {
                 Ok(url) => ClientMsg::Share { seq, device, url },
@@ -119,6 +122,15 @@ mod tests {
             to_service(ConnectOp::Share, "", "/no/such/file", 2),
             Some(Err(_))
         ));
+        assert_eq!(
+            to_service(ConnectOp::Share, "p1", " ", 5),
+            Some(Ok(ClientMsg::SendPick {
+                seq: 5,
+                device: "p1".into(),
+                parent: String::new()
+            })),
+            "nothing named: the file chooser"
+        );
         assert!(matches!(
             to_service(ConnectOp::Run, "", " ", 2),
             Some(Err(_))

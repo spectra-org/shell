@@ -149,6 +149,19 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
     .await;
     assert_eq!(body, "not reachable");
 
+    // Send file with nothing named: the service opens the file chooser.
+    bus.publish(Event::Client(Shell::Connect {
+        op: ConnectOp::Share,
+        device: "p1".into(),
+        arg: String::new(),
+    }));
+    let pick: serde_json::Value =
+        serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
+    assert_eq!(pick, json!({"type":"send_pick","seq":2,"device":"p1"}));
+    w.write_all(b"{\"type\":\"sent\",\"seq\":2,\"device\":\"p1\",\"count\":2}\n")
+        .await
+        .unwrap();
+
     // Messages opens the app's window; nothing goes to the service.
     bus.publish(Event::Client(Shell::Connect {
         op: ConnectOp::Messages,
@@ -163,7 +176,7 @@ async fn mirrors_the_state_as_host_and_carries_out_commands() {
     let ping: serde_json::Value =
         serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
     assert_eq!(ping["type"], "ping");
-    assert_eq!(ping["seq"], 3, "{ping}");
+    assert_eq!(ping["seq"], 4, "{ping}");
     assert_eq!(*opened.lock().unwrap(), ["messages"]);
 
     // Out of reach: last seen is noted; the rules see the change.
