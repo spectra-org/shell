@@ -886,9 +886,9 @@
       "x": 0,
       "y": 0,
       "w": 1440,
-      "h": 4500,
+      "h": 12600,
       "page": "connect",
-      "title": "Connect (175), several KDE Connect devices: CB1 ring, CB2 percent, CB3 glyph + low dot (recommended); popouts per device; CO1 \"+2\" fold; AW1 hidden (recommended), AW2 dimmed; CP1 entry per asking device (recommended), CP2 stacked; the lock with two rows; notifications, messages window, Files; config, CLI, rules"
+      "title": "Connect (175), round 2: CE1 first device + count, CE2 devices glyph + count (recommended); menu CM1 expand, CM2 action strip (recommended), CM3 compact; window CW1 sidebar + tabs (recommended), CW2 card grid; pairing, away, the lock, notifications; round 1 CB/CO/AW/CP not picked"
     }
   },
   "createdOnFiles": {
