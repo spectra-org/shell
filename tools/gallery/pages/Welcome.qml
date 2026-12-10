@@ -9,7 +9,7 @@ import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/welcome"
 import "../shell/designs/minimal/apps"
 
-// The welcome on the first login (173, WL1): the stepper in its window,
+// The welcome on the first login (173, WL1): the stepper over a monitor,
 // one picture per step. The daemon's state.welcome (checks), the
 // fingerprint part and the apps' services (no music account, the
 // calendar's account from config, home without a room) are fake input;
@@ -124,17 +124,17 @@ Page {
     AppAccountsFacts {}
     WelcomeFacts {}
 
-    // The welcome's window (its floating size), or while a step's own
-    // window is out ("vault-open") the waiting pill over a desktop.
+    // The stepper over a desktop on a monitor, or while a step's own
+    // window is out ("vault-open") only the waiting pill (as WelcomeHost).
     Item {
         id: cell
-        width: Welcome.appOpen ? 1280 : 35 * Look.space.lg + 2 * Look.space.xxl
-        height: Welcome.appOpen ? 300 : 820
+        width: 1280
+        height: 860
         Component.onCompleted: Cells.add(Cells.variant, this)
 
+        // A desktop behind the scrim.
         Rectangle {
             anchors.fill: parent
-            visible: Welcome.appOpen
             gradient: Gradient {
                 GradientStop {
                     position: 0
@@ -145,11 +145,6 @@ Page {
                     color: Theme.tertiaryContainer
                 }
             }
-        }
-        Rectangle {
-            anchors.fill: parent
-            visible: !Welcome.appOpen
-            color: Look.surfaceColor("low")
         }
         WelcomeView {
             anchors.fill: parent

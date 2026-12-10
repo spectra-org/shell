@@ -17,7 +17,6 @@ import "steps.js" as Steps
 //   open, screenName, appOpen (a step's own window is out: the welcome
 //               steps aside until that step is done or the window closes)
 //   piece:      the shell's own window of the step is open (bound in)
-//   raiseAsked(): the welcome comes back to the front
 //   show(), close() (Esc), next(), back(), skip(), skipAll(), finish(),
 //   act() (the step's button), copy(text), recheck()
 Singleton {
@@ -66,7 +65,6 @@ Singleton {
     property bool piece: false
 
     signal actionAsked(string step)
-    signal raiseAsked
 
     // The step's window: another app's by its class (only the class is
     // read, never a title), or the shell's own piece.
@@ -193,11 +191,9 @@ Singleton {
         appOpen = Steps.opensWindow(id);
     }
     // The step is done, its window closed, or "Back to the welcome": the
-    // welcome shows again, in front and focused.
+    // welcome's layer maps again, in front and focused.
     function comeBack(): void {
         appOpen = false;
-        if (open)
-            raiseAsked();
     }
     function backToWelcome(): void {
         comeBack();
