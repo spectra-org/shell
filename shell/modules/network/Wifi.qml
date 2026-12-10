@@ -137,9 +137,9 @@ Singleton {
         byName(name)?.forget();
     }
 
-    // The captive portal's sign-in page, in the browser.
+    // The captive portal's sign-in page, in the browser (its own scope).
     function openPortal(url: string): void {
-        Quickshell.execDetached(["xdg-open", url]);
+        AppScope.openUrl(url);
     }
 
     Instantiator {
