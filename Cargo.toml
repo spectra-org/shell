@@ -123,8 +123,14 @@ spectra-theme-file = { git = "file:///home/jesse/Projects/Private/spectra-org/ki
 # checkouts' branch `try`, the same trees the flake inputs give Nix (so the
 # generated options and the tests see one version). Remove each with its tag
 # (tools/release bump <repo> <tag>).
+[patch."https://github.com/spectra-org/music"]
+spectra-music-core = { git = "file:///home/jesse/Projects/Private/spectra-org/music", branch = "try" }
+
 [patch."https://github.com/spectra-org/calendar"]
 spectra-calendar-core = { git = "file:///home/jesse/Projects/Private/spectra-org/calendar", branch = "try" }
+
+[patch."https://github.com/spectra-org/home"]
+spectra-home-core = { git = "file:///home/jesse/Projects/Private/spectra-org/home", branch = "try" }
 
 [patch."https://github.com/spectra-org/vault"]
 spectra-vault-core = { git = "file:///home/jesse/Projects/Private/spectra-org/vault", branch = "try" }

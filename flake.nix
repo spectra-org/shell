@@ -22,9 +22,10 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
         # The other Spectra repos, at their tags (tools/workspace overrides them).
-        # Unreleased, temporary (the try integration): kit, calendar, vault, files,
-        # nextcloud and connect are their local checkouts' branches `try` (connect:
-        # `window`) until they are tagged; then their tags, as in Cargo.toml.
+        # Unreleased, temporary (the try integration): kit, music, calendar, home,
+        # vault, files, nextcloud and connect are their local checkouts' branches
+        # `try` (connect: `window`) until they are tagged; then their tags, as in
+        # Cargo.toml.
         kit = {
             url = "git+file:///home/jesse/Projects/Private/spectra-org/kit?ref=try";
             inputs = {
@@ -37,7 +38,7 @@
             };
         };
         music = {
-            url = "git+https://github.com/spectra-org/music?ref=refs/tags/v0.4.3";
+            url = "git+file:///home/jesse/Projects/Private/spectra-org/music?ref=try";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -61,7 +62,7 @@
             };
         };
         home = {
-            url = "git+https://github.com/spectra-org/home?ref=refs/tags/v0.3.3";
+            url = "git+file:///home/jesse/Projects/Private/spectra-org/home?ref=try";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -106,6 +107,7 @@
                 git-hooks.follows = "git-hooks";
                 treefmt-nix.follows = "treefmt-nix";
                 kit.follows = "kit";
+                nextcloud.follows = "nextcloud";
             };
         };
         # Unreleased (170): the connect repo's `window` branch (local) until connect
