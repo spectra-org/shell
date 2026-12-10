@@ -687,6 +687,7 @@ mod tests {
             actions: vec![],
             time: 0,
             desktop_entry: None,
+            origin: None,
             category: None,
         }
     }

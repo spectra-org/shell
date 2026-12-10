@@ -493,6 +493,7 @@ fn saved_notif(id: u32, icon: &str, image: Option<&str>) -> Notif {
         actions: vec![],
         time: 1,
         desktop_entry: None,
+        origin: None,
         category: None,
     }
 }

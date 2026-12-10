@@ -155,6 +155,7 @@ fn notif(id: u32) -> spectra_core::model::Notif {
         actions: vec![],
         time: 1,
         desktop_entry: None,
+        origin: None,
         category: None,
     }
 }

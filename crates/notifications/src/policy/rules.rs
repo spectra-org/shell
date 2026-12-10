@@ -69,6 +69,7 @@ mod tests {
             image: None,
             transient: false,
             desktop_entry: None,
+            origin: None,
             category: None,
             image_data: None,
             expire_timeout: -1,

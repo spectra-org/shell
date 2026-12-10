@@ -116,6 +116,8 @@ pub fn incoming(
         transient,
         desktop_entry: string_hint(hints, "desktop-entry"),
         category: string_hint(hints, "category"),
+        origin: string_hint(hints, "x-kdeconnect-source-device")
+            .or_else(|| string_hint(hints, "x-kde-origin-name")),
         image_data,
         expire_timeout,
         pid: None,

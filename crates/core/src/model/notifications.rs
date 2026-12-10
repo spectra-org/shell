@@ -35,6 +35,10 @@ pub struct Notif {
     pub desktop_entry: Option<String>,
     #[serde(default)]
     pub category: Option<String>,
+    /// The device it was forwarded from (KDE Connect's
+    /// `x-kdeconnect-source-device` hint, 175): the card names it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<String>,
 }
 
 /// How the notification history panel lays out its entries: one big card

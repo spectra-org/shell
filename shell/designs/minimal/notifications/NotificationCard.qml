@@ -83,7 +83,7 @@ Item {
                 color: root._fgVariant
                 opacity: root.critical ? Look.notifCriticalQuiet : 1
                 elide: Text.ElideRight
-                text: [root.critical ? "Urgent" : "", root.notification.app, Notifications.ago(root.notification.time, root.now)].filter(v => v).join(" · ")
+                text: [root.critical ? "Urgent" : "", root.notification.origin ?? "", root.notification.app, Notifications.ago(root.notification.time, root.now)].filter(v => v).join(" · ")
             }
             Icon {
                 visible: root.pinned
