@@ -9229,6 +9229,157 @@ submodule
 
 
 
+## programs\.spectra\.shell\.settings\.apps
+
+
+
+` [apps] `: how the shell shows music, calendar and home without an
+account\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.calendar
+
+
+
+The calendar app (its widget)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { no_account = "hide"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.calendar\.no_account
+
+
+
+With no account: its bar entry and desktop widget are hidden
+(` hide `) or show a quiet “Connect” that opens Add account (` connect `)\.
+
+
+
+*Type:*
+null or one of “hide”, “connect”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.home
+
+
+
+The home app (its bar entry and widget)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { no_account = "hide"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.home\.no_account
+
+
+
+With no account: its bar entry and desktop widget are hidden
+(` hide `) or show a quiet “Connect” that opens Add account (` connect `)\.
+
+
+
+*Type:*
+null or one of “hide”, “connect”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.music
+
+
+
+The music app (its widget, ` [music] place = "widget" `)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { no_account = "hide"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.apps\.music\.no_account
+
+
+
+With no account: its bar entry and desktop widget are hidden
+(` hide `) or show a quiet “Connect” that opens Add account (` connect `)\.
+
+
+
+*Type:*
+null or one of “hide”, “connect”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar
 
 
@@ -11128,8 +11279,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.bar\.tray\.spread_by
 
-
-
 With ` tint = "spread" `: which of the spread colours an icon gets\.
 
 
@@ -11277,6 +11426,8 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.shown
+
+
 
 At least this many workspace slots show (more while a higher one is
 active or used), 1-30\.
@@ -13297,8 +13448,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.home\.dashboards\.hide
 
-
-
 Dashboards left out (url path or title, any case)\.
 
 
@@ -13426,6 +13575,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.rename
+
+
 
 Names by entity id, instead of HA’s\.
 
@@ -15404,8 +15555,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.lock\.privacy
 
-
-
 Privacy per entry, merged over the defaults\.
 
 
@@ -15554,6 +15703,8 @@ null or one of “filled”, “outlined”, “flat”
 
 
 ## programs\.spectra\.shell\.settings\.media
+
+
 
 ` [media] `: the MPRIS player and the media widget\.
 
@@ -17556,8 +17707,6 @@ null or one of “cover”, “full”, “strip”
 
 ## programs\.spectra\.shell\.settings\.music\.lyrics\.offset_ms
 
-
-
 Shifts every line: positive shows lines earlier (as LRC’s ` [offset:] `)\.
 
 
@@ -17707,6 +17856,8 @@ null or one of “link”, “build”
 
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts
+
+
 
 ` [music.podcasts] `: order and play next\.
 
@@ -19715,8 +19866,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.theme\.source
 
-
-
 Where the colours come from\.
 
  - ` scheme `: A scheme file (` scheme `)\.
@@ -19895,6 +20044,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.dir
+
+
 
 The wallpaper folder (picker, rotation, relative paths); ` ~/ ` is expanded\.
 
@@ -22066,8 +22217,6 @@ null or one of “filter”, “theme”, “original”
 
 ## programs\.spectra\.theming\.settings\.web\.options
 
-
-
 A style’s own options (its ` @var `s, as in Stylus), by style, e\.g\.
 ` { github = { zen = "1" } } `\. Values are LESS\. Default: the style’s\.
 
@@ -22246,6 +22395,8 @@ list of (one of “all”, “btop”, “fish”, “hyprland”, “kitty”, 
 
 
 ## programs\.spectra\.theming\.teams\.withLoader
+
+
 
 As ` signal.withLoader `, for teams-for-linux (` teams.css `: only
 Spectra’s light/dark; Electron reads no settings portal, so this

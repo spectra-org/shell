@@ -49,6 +49,9 @@ pub struct Config {
     /// `[home]`: the Home Assistant app; validated here, the home
     /// service reads it (or home.toml).
     pub home: spectra_home_core::Config,
+    /// `[apps]`: how the shell shows music, calendar and home without an
+    /// account.
+    pub apps: spectra_core::model::AppsInfo,
     /// `[screenshot]`: screenshots.
     pub screenshot: spectra_capture::ScreenshotConfig,
     /// `[record]`: screen recording.
@@ -775,6 +778,19 @@ mod tests {
         std::fs::write(&p, "[home]\nurl = \"ftp://x\"\n").unwrap();
         let e = format!("{:#}", load_from(&p).err().unwrap());
         assert!(e.contains("c.toml") && e.contains("home: url"), "{e}");
+    }
+
+    #[test]
+    fn apps_section_parses() {
+        use spectra_core::model::NoAccount;
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("c.toml");
+        std::fs::write(&p, "[apps.home]\nno_account = \"connect\"\n").unwrap();
+        let a = load_from(&p).unwrap().apps;
+        assert_eq!(a.home.no_account, NoAccount::Connect);
+        assert_eq!(a.music.no_account, NoAccount::Hide);
+        std::fs::write(&p, "[apps.music]\nno_account = \"ask\"\n").unwrap();
+        assert!(load_from(&p).is_err());
     }
 
     #[test]

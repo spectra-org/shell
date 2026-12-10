@@ -39,8 +39,16 @@ let
     font = o.opt { type = t.str; description = "`rubik` | `inter` | `geist`."; rust = null; };
     style = o.opt { type = t.str; description = "`filled` | `outlined` | `flat`."; rust = null; };
   }; };
+  d.AppShell = t.submodule { options = {
+    no_account = o.opt { type = d.NoAccount; description = "With no account: its bar entry and desktop widget are hidden\n(`hide`) or show a quiet \"Connect\" that opens Add account (`connect`)."; rust = "hide"; };
+  }; };
   d.AppTheme = t.submodule { options = {
     scheme = o.opt { type = t.str; description = "A scheme name: `catppuccin-macchiato` (built in) or a file\n`~/.config/spectra/schemes/<name>.json` (as Spectra's); or an\nabsolute or `~/` path to a base16 YAML (light or dark from its\n`variant`). A bad file logs and the default applies."; rust = null; };
+  }; };
+  d.AppsInfo = t.submodule { options = {
+    calendar = o.opt { type = d.AppShell; description = "The calendar app (its widget)."; rust = { no_account = "hide"; }; };
+    home = o.opt { type = d.AppShell; description = "The home app (its bar entry and widget)."; rust = { no_account = "hide"; }; };
+    music = o.opt { type = d.AppShell; description = "The music app (its widget, `[music] place = \"widget\"`)."; rust = { no_account = "hide"; }; };
   }; };
   d.AudioClick = t.enum [ "next-output" "mute" "none" "popout" ];
   d.AudioIcon = t.enum [ "headphones" "speaker" "tv" ];
@@ -465,6 +473,7 @@ let
   }; };
   d.Month = t.enum [ "split" "bars" "heat" ];
   d.Nav = t.enum [ "sidebar" "rail" "tabs" "bottom" ];
+  d.NoAccount = t.enum [ "hide" "connect" ];
   d.NowPlaying = t.enum [ "panel" "bar" "bar+panel" ];
   d.Open = t.enum [ "hover" "click" ];
   d.OsdLook = t.enum [ "drawer" "discs" "card" "bare" "sliders" ];
@@ -772,6 +781,7 @@ let
   d.WorkspacesLook = t.enum [ "dots" "numbers" "numbers-merged" "dots-merged" ];
 in
 {
+  apps = o.opt { type = d.AppsInfo; description = "`[apps]`: how the shell shows music, calendar and home without an\naccount."; rust = { calendar = { no_account = "hide"; }; home = { no_account = "hide"; }; music = { no_account = "hide"; }; }; };
   bar = o.opt { type = d.Config7; description = "`[bar]`: the bar."; };
   brightness = o.opt { type = d.Config13; description = "`[brightness]`: monitor brightness via ddcutil/brightnessctl."; };
   calendar = o.opt { type = d.Config17; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };

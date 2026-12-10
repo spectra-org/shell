@@ -7,7 +7,7 @@ use std::time::Duration;
 use spectra_capture::CaptureFeature;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::feature::{Ctx, Dirs, Feature, Task};
-use spectra_core::model::{CompatInfo, DockInfo};
+use spectra_core::model::{AppsInfo, CompatInfo, DockInfo};
 use spectra_launcher::commands::power::PowerAvail;
 use spectra_launcher::commands::{Features, runner::SpawnRunner};
 
@@ -76,6 +76,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         compat: CompatInfo {
             caelestia_shortcuts: cfg.compat.caelestia_shortcuts,
         },
+        apps: cfg.apps,
         warnings: cfg.warnings,
     };
     let mut fs: Vec<Box<dyn Feature>> = vec![
@@ -169,6 +170,7 @@ pub fn registry(features: &[Box<dyn Feature>]) -> spectra_core::reactions::Regis
 struct CoreFeature {
     dock: DockInfo,
     compat: CompatInfo,
+    apps: AppsInfo,
     warnings: Vec<String>,
 }
 
@@ -177,7 +179,7 @@ impl Feature for CoreFeature {
         "core"
     }
 
-    spectra_core::parts!(CompatInfo, DockInfo);
+    spectra_core::parts!(CompatInfo, DockInfo, AppsInfo);
 
     fn start(self: Box<Self>, ctx: &Ctx) -> anyhow::Result<Vec<Task>> {
         // Logged once per config load, kept in the state (094).
@@ -188,6 +190,7 @@ impl Feature for CoreFeature {
         let publish = async move {
             bus.publish(Event::slice(self.compat));
             bus.publish(Event::slice(self.dock));
+            bus.publish(Event::slice(self.apps));
             bus.publish(Event::ConfigWarnings(self.warnings));
             std::future::pending().await
         };
