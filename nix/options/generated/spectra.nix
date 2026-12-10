@@ -96,6 +96,9 @@ let
   d.BarCorners = t.enum [ "all" "round" "square" ];
   d.BarLook = t.enum [ "chip" "glyph" ];
   d.BarLook2 = t.enum [ "devices" "main" ];
+  d.BarNextcloud = t.submodule { options = {
+    show = o.opt { type = d.NextcloudShow; description = "When the Nextcloud entry shows (174).\n\n- `active`: Only while something happens: a run longer than 2 s, a conflict, an error, a pause or a sign-in needed (NB1).\n- `always`: Always, a quiet cloud while all is synced (NB2)."; rust = "active"; };
+  }; };
   d.BarPosition = t.enum [ "left" "right" ];
   d.BarPrivacy = t.submodule { options = {
     show = o.opt { type = d.PrivacyShow; description = "When the privacy entry shows its microphone and camera chips.\n\n- `used`: A chip only while in use (or the microphone is blocked).\n- `always`: Always, dim outlines while idle."; rust = "used"; };
@@ -339,8 +342,9 @@ let
     clock = o.opt { type = d.BarClock; description = "`[bar.clock]`: the clock entry."; rust = { format = "hh\nmm"; }; };
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `connect`, `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
+    nextcloud = o.opt { type = d.BarNextcloud; description = "`[bar.nextcloud]`: the Nextcloud entry (folder sync, its popout)."; rust = { show = "active"; }; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
     privacy = o.opt { type = d.BarPrivacy; description = "`[bar.privacy]`: the privacy entry (share, microphone, camera)."; rust = { show = "used"; }; };
     status = o.opt { type = d.BarStatus; description = "`[bar.status]`: the status pill and the Wi-Fi and Bluetooth popouts."; rust = { discover = true; icons = [ "wifi" "bluetooth" "battery" ]; portal_url = "http://neverssl.com"; }; };
@@ -542,6 +546,7 @@ let
   }; };
   d.Month = t.enum [ "split" "bars" "heat" ];
   d.Nav = t.enum [ "sidebar" "rail" "tabs" "bottom" ];
+  d.NextcloudShow = t.enum [ "active" "always" ];
   d.NoAccount = t.enum [ "hide" "connect" ];
   d.NowPlaying = t.enum [ "panel" "bar" "bar+panel" ];
   d.Open = t.enum [ "hover" "click" ];
@@ -558,6 +563,7 @@ let
     enable = o.opt { type = t.bool; description = "Show the bar on this monitor (replaces `[bar] enable`)."; };
     entries = o.opt { type = (t.listOf t.str); description = "This monitor's entries (replaces `[bar] entries` whole)."; };
     match = o.req { type = t.str; description = "The monitor: a role (`main`, `comms`, `media`), a port name (`DP-3`) or\n`desc:<description prefix>`."; };
+    nextcloud = o.opt { type = d.BarNextcloud; description = "This monitor's Nextcloud entry (replaces `[bar.nextcloud]` whole)."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; };
     privacy = o.opt { type = d.BarPrivacy; description = "This monitor's privacy entry (replaces `[bar.privacy]` whole)."; };
     status = o.opt { type = d.BarStatus; description = "This monitor's status pill (replaces `[bar.status]` whole)."; };

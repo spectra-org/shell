@@ -16,6 +16,7 @@ import "blocks"
 import "apps"
 import "home"
 import "connect"
+import "nextcloud"
 import "privacy"
 import "sharing"
 
@@ -145,6 +146,8 @@ Surface {
                         return battery;
                     if (modelData === "status" || modelData === "wifi" || modelData === "bluetooth")
                         return status;
+                    if (modelData === "nextcloud")
+                        return nextcloud;
                     return spacer;
                 }
 
@@ -260,6 +263,13 @@ Surface {
                     id: homeConnect
                     AppConnectEntry {
                         app: "home"
+                    }
+                }
+                Component {
+                    id: nextcloud
+                    NextcloudEntry {
+                        show: body.cfg.nextcloud?.show ?? "active"
+                        popouts: body.popouts
                     }
                 }
             }

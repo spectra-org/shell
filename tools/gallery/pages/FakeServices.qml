@@ -57,6 +57,79 @@ Singleton {
     // A pkexec request's message (the Polkit pages).
     readonly property string polkitMessage: "Authentication is needed to run `/run/current-system/sw/bin/demo-recorder' as the super user"
 
+    // The nextcloud service (174) for the daemon's state.nextcloud: a page
+    // sets the summary (nextcloudPart), the service answers with folders to
+    // match. Folder names, the user and the server are private.
+    readonly property var nextcloudFolderNames: ["Thesis", "Band demos", "Holiday photos", "Tax papers"]
+    function nextcloudPart(kind: string): var {
+        return {
+            connected: true,
+            sync: true,
+            state: kind === "none" ? "signin" : kind,
+            account: kind !== "none",
+            signed_in: kind !== "none" && kind !== "signin",
+            signing_in: false,
+            folders: 4,
+            paused: kind === "paused" ? 4 : 1,
+            conflicts: kind === "conflict" ? 2 : 0,
+            errors: kind === "error" ? 1 : 0
+        };
+    }
+    function nextcloudInfo(): var {
+        const part = Daemon.state?.nextcloud ?? null;
+        if (part === null)
+            return null;
+        const kind = part.state ?? "idle";
+        const now = Math.floor(Date.now() / 1000);
+        const n = root.nextcloudFolderNames;
+        const folder = (i, local, remote, state, extra) => Object.assign({
+                id: "/home/alice/" + local,
+                name: n[i],
+                local: "~/" + local,
+                remote: "/" + remote,
+                source: "config",
+                state: state,
+                paused: false,
+                last_sync: now - 120,
+                pending: 0,
+                remote_changed: false,
+                conflicts: [],
+                errors: []
+            }, extra ?? {});
+        const pick = (want, other) => kind === want ? want : other;
+        const folders = kind === "signin" ? [] : [folder(0, "Thesis", "Thesis", pick("error", "idle"), kind === "error" ? {
+                error: "offline"
+            } : {}), folder(1, "Music/demos", "Band", pick("syncing", "idle"), kind === "syncing" ? {
+                progress: {
+                    files_done: 12,
+                    files_total: 40
+                }
+            } : {}), folder(2, "Pictures", "Photos", pick("conflict", "idle"), kind === "conflict" ? {
+                conflicts: ["IMG_2041 (conflicted copy 2026-12-10 101512).jpg", "trip/IMG_2042 (conflicted copy 2026-12-10 101512).jpg"]
+            } : {}), folder(3, "Documents/tax", "Tax", "paused", {
+                paused: true
+            })];
+        if (kind === "paused")
+            for (const f of folders)
+                f.paused = true, f.state = "paused";
+        return {
+            state: kind,
+            enabled: true,
+            account: part.account ? {
+                name: "nextcloud",
+                kind: "nextcloud",
+                url: "https://cloud.example.org",
+                host: "cloud.example.org",
+                login: part.signed_in ? "ok" : "expired",
+                status: "ok",
+                user: "alice",
+                used_by: ["calendar"],
+                shared: true
+            } : null,
+            folders: folders
+        };
+    }
+
     // Every fake text a share must never show (shell.qml fails a sharing
     // render that draws one): event titles and places, notification texts,
     // track, album and artist names, lyrics, usernames and hosts.
@@ -83,6 +156,9 @@ Singleton {
         for (const l of FakeMusic.lyricLines)
             add(l);
         add(root.polkitMessage);
+        for (const f of root.nextcloudFolderNames)
+            add(f);
+        add("cloud.example.org");
         for (const s of ["alice.dev", "alice-dev", "alice@example.org", "alice@contoso.com", "alice@proton.me", "alicegames", "github.com", "2208 4471"])
             add(s);
         return Array.from(out);

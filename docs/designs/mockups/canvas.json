@@ -969,6 +969,14 @@
       "h": 12600,
       "page": "connect",
       "title": "Connect (175), round 2: CE1 first device + count, CE2 devices glyph + count (recommended); menu CM1 expand, CM2 action strip (recommended), CM3 compact; window CW1 sidebar + tabs (recommended), CW2 card grid; pairing, away, the lock, notifications; round 1 CB/CO/AW/CP not picked"
+    },
+    "Nextcloud.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 11200,
+      "page": "nextcloud",
+      "title": "Nextcloud (174): NB1-NB3 bar entry and popout, NF1-NF3 Files emblems and the menu (submenu or flat), what the menu opens (share, versions, activity), NA1 signing in once, NA2 an app's choice, NP1 the account under Places, NC a conflict; recommended NB1 + NF1 with the submenu"
     }
   },
   "createdOnFiles": {
@@ -1170,7 +1178,8 @@
     "Phone.dc.html",
     "Polkit.dc.html",
     "Welcome.dc.html",
-    "Connect.dc.html"
+    "Connect.dc.html",
+    "Nextcloud.dc.html"
   ],
   "pages": [
     {
@@ -1404,6 +1413,10 @@
     {
       "id": "connect",
       "name": "Connect"
+    },
+    {
+      "id": "nextcloud",
+      "name": "Nextcloud"
     }
   ],
   "title": "spectra look options"

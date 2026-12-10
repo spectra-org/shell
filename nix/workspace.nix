@@ -42,10 +42,16 @@
 
     # [patch."<org>/<repo>"] <crate> = { path = <its source> } for every crate of a
     # dependency that Cargo.lock has (an unused patch would change the lock).
+    # Temporary, until their tags: a dependency named by its local checkout (a git
+    # dependency, or Cargo.toml's [patch], on file:///…/spectra-org/<repo>) is
+    # patched from its input the same way.
+    localRoot = "file:///home/jesse/Projects/Private/spectra-org";
+    local = lib.genAttrs ["nextcloud" "connect"] (r: "${localRoot}/${r}");
+    urlOf = repo: local.${repo} or "${org}/${repo}";
     locked = map (p: p.name) (lib.importTOML ../Cargo.lock).package;
     patches = toml.generate "cargo-config.toml" {
         patch = lib.mapAttrs' (repo: dir:
-            lib.nameValuePair "${org}/${repo}" (lib.listToAttrs (lib.filter (c: lib.elem c.name locked)
+            lib.nameValuePair (urlOf repo) (lib.listToAttrs (lib.filter (c: lib.elem c.name locked)
                 (map (m: lib.nameValuePair (nameOf "${dir}" m) {path = "${dir}/${m}";})
                     (lib.importTOML "${dir}/Cargo.toml").workspace.members))))
         spectraDeps;
@@ -54,26 +60,14 @@
     lock = let
         l = lib.importTOML ../Cargo.lock;
     in
-        l // {package = map (p: removeAttrs p (lib.optional (lib.hasPrefix "git+${org}/" (p.source or "")) "source")) l.package;};
+        l // {package = map (p: removeAttrs p (lib.optional (lib.any (u: lib.hasPrefix "git+${u}/" (p.source or "")) [org localRoot]) "source")) l.package;};
     lockFile = toml.generate "Cargo.lock" lock;
     # The dependency builds see our own crates as 0.0.0: a release bump rebuilds no third-party crate.
     depsLock = lock // {package = map (p: p // lib.optionalAttrs (lib.elem p.name own) {version = "0.0.0";}) lock.package;};
-    # Temporary until connect v0.1.0 is tagged (TODO.md "New repo: connect"): the path
-    # dependency on the connect checkout beside this one (outside the source) points at
-    # the `connect` input instead. Goes with the switch to the git dependency.
-    connectPath = "/home/jesse/Projects/Private/spectra-org/.worktrees/connect-window/crates/connect-core";
-    connectUsers = lib.filter (m: lib.hasInfix connectPath (builtins.readFile (root + "/${m}/Cargo.toml"))) members;
-    connectPatch = lib.optionalString (spectraDeps ? connect) (lib.concatMapStrings (m: ''
-            substituteInPlace ${m}/Cargo.toml \
-                --replace-fail '"${connectPath}"' '"${spectraDeps.connect}/crates/connect-core"'
-        '')
-        connectUsers);
-    patchConfig =
-        ''
-            mkdir -p .cargo
-            cp ${patches} .cargo/config.toml
-        ''
-        + connectPatch;
+    patchConfig = ''
+        mkdir -p .cargo
+        cp ${patches} .cargo/config.toml
+    '';
 
     commonArgs = {
         pname = "spectra-workspace";

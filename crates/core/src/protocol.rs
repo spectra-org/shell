@@ -439,6 +439,18 @@ pub enum ClientMsg {
         #[serde(default)]
         source: Option<String>,
     },
+    /// The Nextcloud app (174): `sign_in` opens its window, where the
+    /// sign-in starts on the user's press (the welcome's step).
+    Nextcloud {
+        op: NextcloudOp,
+    },
+}
+
+/// What a `nextcloud` message does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NextcloudOp {
+    SignIn,
 }
 
 /// What a `privacy_override` message does.

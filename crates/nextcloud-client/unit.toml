@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "client"
+tier = "experimental"
+what = "The daemon's client of the nextcloud sync service: keeps it running, publishes state.nextcloud (counts only), opens the app's window on sign_in."
+decisions = [108, 173, 174]
+options = []
+config = "nextcloud.toml or config.toml [nextcloud] (read as the service reads it; only `enable` matters here)"
+live = [
+  "cargo test -p spectra-nextcloud-client (a fake service socket: counts without names, starts, missing binary, quit hold, sign_in opens the window)",
+  "tools/sandbox: a temp daemon with spectra-nextcloud beside it and SPECTRA_NEXTCLOUDCMD pointing at a fake; never the user's Nextcloud, folders or keyring",
+  "spectra status shows state.nextcloud with counts and no folder names; null with [nextcloud] enable = false",
+]

@@ -1,0 +1,6 @@
+NextcloudBadge NextcloudBadge.qml
+NextcloudCard NextcloudCard.qml
+NextcloudEntry NextcloudEntry.qml
+NextcloudFolderRow NextcloudFolderRow.qml
+NextcloudGlyph NextcloudGlyph.qml
+singleton NextcloudWords NextcloudWords.qml

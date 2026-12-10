@@ -115,7 +115,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         }),
     ];
     let core_at = fs.len();
-    fs.extend::<[Box<dyn Feature>; 12]>([
+    fs.extend::<[Box<dyn Feature>; 13]>([
         Box::new(spectra_media::MediaFeature(cfg.media)),
         Box::new(spectra_clock::ClockFeature(cfg.clock)),
         Box::new(spectra_welcome::WelcomeFeature {
@@ -129,6 +129,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         Box::new(spectra_home_client::HomeFeature),
         Box::new(spectra_vault_client::VaultFeature),
         Box::new(spectra_connect_client::ConnectFeature),
+        Box::new(spectra_nextcloud_client::NextcloudFeature),
         Box::new(spectra_hyprland::HyprlandFeature(
             spectra_hyprland::Config { lid: cfg.lid },
         )),

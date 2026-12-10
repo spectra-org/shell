@@ -1318,22 +1318,131 @@ null or boolean
 
 
 
-## programs\.spectra\.connect\.settings\.device
+## programs\.spectra\.connect\.settings\.bar
 
 
 
-The device a command goes to when none is named: its name or id\.
-Empty: the one paired device in reach\.
+` [bar] `: Spectra’s connect bar entry\.
 
 
 
 *Type:*
-null or string
+null or (submodule)
 
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` "" `)
+` null ` (unset: Spectra’s default, ` { look = "devices"; } `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.bar\.look
+
+
+
+` devices `: a devices glyph with the count in reach under it (CE2);
+` main `: the first device’s glyph with a count badge (CE1)\.
+
+
+
+*Type:*
+null or one of “devices”, “main”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "devices" `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.devices
+
+
+
+The order of the paired devices in Spectra’s menu, the window and the
+lock: names (any case) or ids, ` "*" ` the rest by name; a paired device
+none of them names is left out\. A command without a device goes to the
+first one in reach in this order\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "*" ] `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.menu
+
+
+
+` [menu] `: Spectra’s connect menu (the bar entry’s popout)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { away = "show"; max_rows = 6; } `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.menu\.away
+
+
+
+Paired devices out of reach: ` show ` (dimmed, at the end) or ` hide `\.
+The window always lists them\.
+
+
+
+*Type:*
+null or one of “show”, “hide”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "show" `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.menu\.max_rows
+
+
+
+Device rows at most; past it the last row is “n more in Connect”\.
+
+
+
+*Type:*
+null or integer between 1 and 20 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 6 `)
 
 *Declared by:*
  - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
@@ -2213,8 +2322,6 @@ null or (list of (submodule))
 
 ## programs\.spectra\.files\.settings\.keymap\.help\.append_keymap\.\*\.desc
 
-
-
 Shown in help and in the which popup\.
 
 
@@ -2325,6 +2432,8 @@ null or string
 
 
 ## programs\.spectra\.files\.settings\.keymap\.help\.keymap\.\*\.on
+
+
 
 The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
 list is a sequence\.
@@ -4480,8 +4589,6 @@ null or boolean
 
 ## programs\.spectra\.files\.settings\.modes
 
-
-
 ` [modes] `: what a screen share shows\.
 
 
@@ -4515,6 +4622,53 @@ null or one of “hide”, “shown”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.nextcloud
+
+
+
+This option has no description\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { emblems = "all"; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.nextcloud\.emblems
+
+
+
+Which files in a synced folder carry a badge on their icon\.
+
+ - ` all `: Every file in a synced folder, synced ones with a check (Nautilus)\.
+ - ` problems `: Only what needs you (syncing, pending, conflict, error) and shared
+   files; the header says when the folder last synced\.
+ - ` off `: None (the menu and the details stay)\.
+
+
+
+*Type:*
+null or one of “all”, “problems”, “off”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "all" `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -4585,6 +4739,8 @@ null or boolean
 
 
 ## programs\.spectra\.files\.settings\.notify\.safe_to_remove
+
+
 
 A drive was ejected or unmounted: safe to remove\.
 
@@ -5154,7 +5310,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { bookmarks = [ ]; recent_max = 5; servers = [ ]; ssh_hosts = "suggest"; } `)
+` null ` (unset: Spectra’s default, ` { bookmarks = [ ]; nextcloud = true; recent_max = 5; servers = [ ]; ssh_hosts = "suggest"; } `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -5213,6 +5369,29 @@ null or string
 
 *Type:*
 string
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.places\.nextcloud
+
+
+
+The NEXTCLOUD section (174): the shared Nextcloud account to browse
+over WebDAV and the synced folders, while the Nextcloud sync service
+runs\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -6623,8 +6802,6 @@ null or boolean
 
 ## programs\.spectra\.home\.settings\.overview\.window
 
-
-
 How the overview’s window is placed (like music’s ` window `): opened
 floating and centred, tiled by Hyprland, or left to your rules\.
 
@@ -6795,6 +6972,8 @@ null or string
 
 
 ## programs\.spectra\.home\.settings\.react\.sharing
+
+
 
 What a mode does when it starts (` on `) and ends (` off `); see ` react `\.
 
@@ -8879,8 +9058,6 @@ null or one of “window”, “float”, “drawer”, “dock”, “widget”
 
 ## programs\.spectra\.music\.settings\.player_handover
 
-
-
 ` link ` (default) or ` build `\.
 
 
@@ -9048,6 +9225,8 @@ null or boolean
 
 
 ## programs\.spectra\.music\.settings\.shuffle_button
+
+
 
 A shuffle button in the playback controls (off by default; S, the
 queue header and the page buttons shuffle anyway)\.
@@ -10093,7 +10272,7 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `, ` connect `, ` status ` (Wi-Fi, Bluetooth and battery in one
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` status ` (Wi-Fi, Bluetooth and battery in one
 pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
@@ -10587,6 +10766,51 @@ The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 
 *Type:*
 string
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.nextcloud
+
+
+
+This monitor’s Nextcloud entry (replaces ` [bar.nextcloud] ` whole)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.nextcloud\.show
+
+
+
+When the Nextcloud entry shows (174)\.
+
+ - ` active `: Only while something happens: a run longer than 2 s, a conflict, an error, a pause or a sign-in needed (NB1)\.
+ - ` always `: Always, a quiet cloud while all is synced (NB2)\.
+
+
+
+*Type:*
+null or one of “active”, “always”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "active" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -11099,8 +11323,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.look
 
-
-
 How the bar’s workspaces are drawn: dot or number labels, with one
 window-symbol row per window, or merged backgrounds for runs of used ones\.
 
@@ -11316,7 +11538,54 @@ null or boolean
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.nextcloud
+
+
+
+` [bar.nextcloud] `: the Nextcloud entry (folder sync, its popout)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { show = "active"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.nextcloud\.show
+
+
+
+When the Nextcloud entry shows (174)\.
+
+ - ` active `: Only while something happens: a run longer than 2 s, a conflict, an error, a pause or a sign-in needed (NB1)\.
+ - ` always `: Always, a quiet cloud while all is synced (NB2)\.
+
+
+
+*Type:*
+null or one of “active”, “always”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "active" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.position
+
+
 
 Which screen edge the bar sits on\.
 
@@ -13196,8 +13465,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.clock\.widget\.enable
 
-
-
 On: the big clock shows\. Off by default\.
 
 
@@ -13486,6 +13753,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.connect\.menu
+
+
 
 ` [menu] `: Spectra’s connect menu (the bar entry’s popout)\.
 
@@ -15378,8 +15647,6 @@ null or integer between 0 and 1440 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.idle\.mode
 
-
-
 When idle actions run\.
 
  - ` off `: No idle actions\.
@@ -15631,6 +15898,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.look
+
+
 
 How the selection is drawn\.
 
@@ -17530,8 +17799,6 @@ null or (attribute set of anything)
 
 ## programs\.spectra\.shell\.settings\.modes\.\<name>\.start_after_ms
 
-
-
 The condition must hold this long before the mode starts, in ms\.
 
 
@@ -17817,6 +18084,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.format
+
+
 
 Stream format (Subsonic ` format `, e\.g\. “opus”, “mp3”, “raw”)\.
 
@@ -19673,8 +19942,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.notifications\.rules\.\*\.category
 
-
-
 The ` category ` hint (exact, e\.g\. ` email.arrived `)\.
 
 
@@ -19931,6 +20198,8 @@ null or one of “auto”, “vertical”, “horizontal”
 
 
 ## programs\.spectra\.shell\.settings\.polkit
+
+
 
 ` [polkit] `: the shell as the session’s polkit agent\.
 
@@ -21844,8 +22113,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.share_linger_s
 
-
-
 How long every monitor stays safe after the last share ends\. Bridges an
 app’s preview stream and the real share (Vesktop: off, then on again)\.
 
@@ -22123,6 +22390,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.dock
+
+
 
 The docked shape\.
 
@@ -24423,8 +24692,6 @@ true
 
 ## programs\.spectra\.vault\.browser\.refreshProfiles\.roots
 
-
-
 Folders that hold browser profiles\.
 
 
@@ -24711,6 +24978,8 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.autofill\.code_s
+
+
 
 After a fill, offer the item’s code on the next short field of the
 same window for this long (seconds; 0: never)\.
@@ -25129,6 +25398,54 @@ null or boolean
 
 
 
+## programs\.spectra\.vault\.settings\.fill\.request
+
+
+
+Apps’ “Fill from vault” buttons (` fill_request `): the vault’s sheet
+opens for the app’s server and types user name, Tab, password into
+the app’s window once you confirm (also with ` [type] enable ` off)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
+## programs\.spectra\.vault\.settings\.fill\.request_classes
+
+
+
+The window classes whose apps may ask (any case); one ending in ` * `
+is a prefix\. ` spectra-* `: each Spectra app’s own class (its
+` //@ pragma AppId `, e\.g\. ` spectra-calendar `); ` spectra `: the shell’s
+windows\. The asker must also be the focused window’s process, and
+you confirm in the sheet\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ "spectra" "spectra-*" ] `)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.vault\.settings\.lock
 
 
@@ -25370,6 +25687,50 @@ null or one of “unlock”, “always”
 
 
 
+## programs\.spectra\.vault\.settings\.session
+
+
+
+` [session] `: the vault’s part in the login session\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
+## programs\.spectra\.vault\.settings\.session\.signed_in_target
+
+
+
+Start the systemd user target ` spectra-signed-in.target ` on the
+first unlock of a session, so apps behind it (` WantedBy ` it) start
+once you’re signed in\. Nothing happens without a systemd user manager\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.vault\.settings\.ssh
 
 
@@ -25602,6 +25963,92 @@ null or (submodule)
 
 *Default:*
 ` null ` (unset)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
+## programs\.spectra\.vault\.settings\.unlock\.fingerprint
+
+
+
+` [unlock.fingerprint] `: a finger on the reader (fprintd) unlocks\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
+## programs\.spectra\.vault\.settings\.unlock\.fingerprint\.enable
+
+
+
+A finger unlocks (also in the autofill bubble) and verifies passkey sign-ins and saves with ` [passkeys] verify = "always" `\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
+## programs\.spectra\.vault\.settings\.unlock\.fingerprint\.forget_on_suspend
+
+
+
+Forget the held keys before every suspend too, not only before a
+hibernate (a machine that can hibernate always forgets them: logind
+does not say which sleep comes)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
+## programs\.spectra\.vault\.settings\.unlock\.fingerprint\.max_age_h
+
+
+
+Hours a held key lasts after the unlock that kept it (suspended time counts)\.
+
+
+
+*Type:*
+null or integer between 1 and 168 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 24 `)
 
 *Declared by:*
  - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)

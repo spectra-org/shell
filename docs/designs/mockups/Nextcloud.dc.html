@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nextcloud: NB bar entry, NF Files emblems and menu, NA account, NP Places, NC conflicts</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. Decision 174.
+     Everything at real (logical) scale: the left bar 48 wide (filled), popouts 320 wide (barPopoutMaxWidth),
+     the Files window 1200 x 640 (FM1 with MS1's header), the accounts window 900 x 560.
+     Fake data only: user alice on cloud.example.org, bob as a collaborator, made-up files, sizes and times.
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, icon sm 16 / md 20 / lg 24, radiusSmall 12,
+     radiusNormal 17, radiusLarge 25, padding 16, type caption 11 / label 12 / body 13 / title 15 / headline 17,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, tertiary #c6a0f6, tertiaryContainer #554b72,
+   yellow #eed49f, error #ed8796, errorContainer #604456, green #a6da95, peach #f5a97f. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--ter:#c6a0f6;--terc:#554b72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;
+  --sans:Rubik,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:var(--sans);color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle;font-size:20px;flex:none}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px var(--mono);color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px var(--sans);color:var(--yel)}
+.decide>span{font:400 15px/1.6 var(--sans);color:var(--tx)}
+.decide>span b{font-weight:500}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px var(--sans);color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px var(--sans);color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus b{color:var(--grn)} .notes .flaw b{color:var(--red)} .notes .cfg b{color:var(--pri)}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:13px;line-height:1.45;color:var(--tx3);max-width:760px}
+.cap b{color:var(--tx2);font-weight:500}
+
+/* ---------- bar scene ---------- */
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;align-items:flex-start;background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%);flex:none}
+.bar{width:48px;align-self:stretch;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;flex:none}
+.bar .ws{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:500 13px var(--sans);color:var(--tx3)}
+.bar .ws.on{background:var(--pri);color:var(--crust)}
+.bar .ic{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;position:relative}
+.bar .ic .ms{font-size:20px;color:var(--tx2)}
+.bar .ic.act{background:var(--pric)} .bar .ic.act .ms{color:var(--pri)}
+.bar .ic .bd{position:absolute;right:-2px;top:-2px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;font:500 9px/14px var(--sans);text-align:center;color:var(--crust)}
+.bar .ic .rg{position:absolute;inset:1px;border-radius:50%;border:2px solid transparent;border-top-color:var(--pri);border-right-color:var(--pri)}
+.bar .cnt{font:500 10px/1.1 var(--sans);color:var(--pri);text-align:center;margin-top:-6px}
+.bar .clk{font:500 13px/1.2 var(--sans);color:var(--tx);text-align:center;font-variant-numeric:tabular-nums}
+.bar .sp{flex:1}
+.bar .new{outline:2px dashed var(--yel);outline-offset:3px;border-radius:99px}
+.pop{background:var(--cont);border-radius:0 25px 25px 0;padding:16px;width:320px;display:flex;flex-direction:column;gap:12px;margin-top:180px;box-shadow:8px 8px 30px rgba(0,0,0,.25)}
+.pop h3{margin:0;font:500 15px var(--sans);display:flex;align-items:center;gap:8px}
+.pop h3 .ms{color:var(--pri)}
+.pop .sub{font:400 12px var(--sans);color:var(--tx3);margin-top:-8px}
+.prog{height:4px;border-radius:2px;background:var(--hi);overflow:hidden}.prog>i{display:block;height:100%;background:var(--pri);border-radius:2px}
+.frow{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:12px}
+.frow.hov{background:var(--hi)}
+.frow .ms{font-size:20px}
+.frow .t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.frow .t b{font:500 13px var(--sans)} .frow .t span{font:400 11px var(--sans);color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .end{font:400 11px var(--sans);color:var(--tx3);white-space:nowrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:32px;border-radius:1000px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font:500 12px var(--sans);background:var(--hi);color:var(--tx);white-space:nowrap}
+.btn .ms{font-size:16px;color:var(--tx2)}
+.btn.p{background:var(--pri);color:var(--crust)} .btn.p .ms{color:var(--crust)}
+.btn.lg{height:40px;padding:0 16px;font-size:13px}
+.btn.y{background:var(--yel);color:var(--crust)} .btn.y .ms{color:var(--crust)}
+.banner{flex:none;display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;font:400 12px/1.45 var(--sans)}
+.banner .ms{font-size:18px}
+.banner>div{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.banner.bn-y{background:rgba(238,212,159,.12);color:var(--yel)} .banner.bn-r{background:var(--errc);color:var(--red)} .banner.bn-b{background:var(--pric);color:var(--tx)}
+.banner b{font-weight:500;color:var(--tx)}
+.states{display:flex;gap:16px}
+.stt{display:flex;flex-direction:column;align-items:center;gap:8px}
+.stt .strip{width:48px;height:56px;background:var(--cont);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.stt .lb{font:400 11px var(--sans);color:var(--tx3);text-align:center;width:84px}
+.act-list{display:flex;flex-direction:column;gap:2px}
+.al{display:flex;gap:8px;align-items:center;font:400 12px var(--sans);color:var(--tx2);height:28px}
+.al .ms{font-size:16px} .al b{color:var(--tx);font-weight:400;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Files window (FM1 + MS1) ---------- */
+.app{position:relative;background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--hi2),0 16px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;flex:none}
+.c-head{display:flex;align-items:center;gap:4px;height:48px;padding:0 16px;flex:none;white-space:nowrap}
+.cr{display:inline-flex;align-items:center;height:32px;padding:0 2px;color:var(--tx2);font:400 15px var(--sans)}
+.cr.last{color:var(--tx);font-weight:500}
+.lead{font-size:20px;color:var(--pri);margin-right:8px}
+.spx{flex:1}
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:1000px;color:var(--tx2);flex:none}
+.hchip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:400 12px var(--sans);background:#414560;color:var(--tx)}
+.hchip .ms{font-size:16px;color:#b7bdf8}
+.hchip.g .ms{color:var(--grn)}
+.c-body{flex:1;display:flex;gap:12px;padding:0 16px;min-height:0}
+.col{min-width:0;background:var(--surf);border-radius:17px;padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.col.side{flex:none;width:232px}
+.col.c{flex:4 0 0}.col.v{flex:3 0 0}.col.p{flex:1.4 0 0}
+.r{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:1000px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap;position:relative;flex:none}
+.r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.r .lm{font:400 11px var(--sans);color:var(--tx3);font-variant-numeric:tabular-nums;width:64px;text-align:right}
+.r.dir .nm{font-weight:500}
+.r.cur{background:var(--pric)}
+.r.cur .lm{color:var(--tx2)}
+.r .fi{position:relative;width:20px;height:20px;flex:none}
+.r .fi>.ms{font-size:20px}
+.fi .em{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--surf)}
+.r.cur .fi .em{box-shadow:0 0 0 2px var(--pric)}
+.fi .em .ms{font-size:11px;color:var(--crust);font-variation-settings:'FILL' 1,'wght' 700,'GRAD' 0,'opsz' 20}
+.r .tl{display:flex;gap:4px;align-items:center;width:44px;justify-content:flex-end}
+.r .tl .ms{font-size:16px}
+.r .tw{font:400 11px var(--sans);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.r .tw .ms{font-size:14px}
+.sec{font:500 11px var(--sans);color:var(--tx3);padding:10px 10px 4px;flex:none;display:flex;align-items:center;gap:6px}
+.capb{width:48px;height:4px;border-radius:2px;background:var(--hi2);overflow:hidden;flex:none}.capb>i{display:block;height:100%;background:var(--pri)}
+.c-status{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;flex:none;font:400 12px var(--sans);color:var(--tx2);white-space:nowrap}
+.mode{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:1000px;font:500 11px var(--sans);letter-spacing:.06em;background:var(--pri);color:var(--crust)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px var(--sans)}
+.pill .ms{font-size:14px}
+.perm{font:400 12px var(--mono);color:var(--tx2)}
+.pvbox{flex:none;aspect-ratio:3/2;border-radius:12px;background:linear-gradient(180deg,#363a4f,#2a2d42);display:flex;align-items:center;justify-content:center}
+.pvbox .ms{font-size:64px;color:var(--grn)}
+.meta{display:flex;flex-direction:column;gap:4px;padding:12px 4px 4px;font:400 12px var(--sans);color:var(--tx2)}
+.meta>div{display:flex;gap:8px}.meta b{width:96px;font-weight:400;color:var(--tx3);flex:none}
+.meta .em2{display:inline-flex;gap:4px;align-items:center}
+.meta .em2 .ms{font-size:14px}
+.menu{position:absolute;background:var(--hi);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:6px;display:flex;flex-direction:column;z-index:3;min-width:244px}
+.mi{display:flex;align-items:center;gap:12px;height:32px;padding:0 10px;border-radius:8px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap}
+.mi .ms{font-size:18px;color:var(--tx2)}
+.mi .k{margin-left:auto;font:400 11px var(--sans);color:var(--tx3);padding-left:16px}
+.mi.hov{background:var(--hi2)}
+.mi .chev{margin-left:auto;font-size:18px}
+.mi.dim{color:var(--tx3)}
+.msep{height:1px;background:var(--hi2);margin:4px 6px}
+.mhead{font:500 11px var(--sans);color:var(--tx3);padding:6px 10px 2px;display:flex;align-items:center;gap:6px}
+.ov{position:absolute;background:var(--cont);border-radius:17px;box-shadow:0 0 0 2px var(--hi2),0 12px 40px rgba(0,0,0,.45);padding:16px;display:flex;flex-direction:column;gap:12px;z-index:4}
+.ov h3{margin:0;font:500 15px var(--sans);display:flex;align-items:center;gap:8px}
+.ov h3 .ms{color:var(--pri)}
+.ov .sub{font:400 12px var(--sans);color:var(--tx3);margin-top:-6px}
+.scrimw{position:absolute;inset:0;background:rgba(24,25,38,.55);z-index:3}
+.toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:var(--hi);border-radius:1000px;padding:0 16px;height:40px;display:flex;align-items:center;gap:8px;font:400 13px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:4}
+.toast .ms{color:var(--grn);font-size:18px}
+.vrow{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;font:400 13px var(--sans)}
+.vrow.cur{background:var(--pric)}
+.vrow .w{color:var(--tx3);font-size:12px;width:90px}
+.vrow .s{color:var(--tx3);font-size:12px;width:60px;text-align:right}
+.vrow .nm{flex:1}
+.av{width:24px;height:24px;border-radius:50%;background:var(--ter);color:var(--crust);display:flex;align-items:center;justify-content:center;font:500 11px var(--sans);flex:none}
+.av.a{background:var(--pri)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font:400 13px var(--sans);color:var(--tx2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- conflict ---------- */
+.cmp{display:flex;gap:12px}
+.cc{flex:1;background:var(--surf);border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 2px transparent}
+.cc.sel{box-shadow:inset 0 0 0 2px var(--pri)}
+.cc .hd{display:flex;align-items:center;gap:8px;font:500 13px var(--sans)}
+.cc .hd .ms{font-size:18px;color:var(--pri)}
+.cc .doc{height:150px;border-radius:12px;background:var(--cont);padding:10px 12px;font:400 11px/1.6 var(--mono);color:var(--tx2);overflow:hidden}
+.cc .doc i{font-style:normal;background:rgba(166,218,149,.18);color:var(--grn)}
+.cc .doc u{text-decoration:none;background:rgba(237,135,150,.18);color:var(--red)}
+.cc .m{font:400 12px var(--sans);color:var(--tx3);display:flex;flex-direction:column;gap:2px}
+.cc .m b{color:var(--tx2);font-weight:400}
+
+/* ---------- accounts window (the kit's AccountsPage) ---------- */
+.acc{width:900px;height:560px;display:flex;flex-direction:row}
+.acc .side2{width:260px;background:var(--surf);margin:12px 0 12px 12px;border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.acc .main{flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.acc .main h2{margin:0;font:500 17px var(--sans)}
+.acc .main p{margin:0;font:400 13px/1.55 var(--sans);color:var(--tx2)}
+.arow{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;border-radius:12px}
+.arow.cur{background:var(--pric)}
+.arow .t{display:flex;flex-direction:column;flex:1;min-width:0}
+.arow .t b{font:500 13px var(--sans)} .arow .t span{font:400 11px var(--sans);color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .lg{width:32px;height:32px;border-radius:12px;background:var(--hi);display:flex;align-items:center;justify-content:center}
+.arow .lg .ms{font-size:18px;color:var(--pri)}
+.steps{display:flex;gap:8px;align-items:center;font:500 12px var(--sans);color:var(--tx3)}
+.steps .on{color:var(--pri)} .steps .done{color:var(--grn)}
+.fld{height:48px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;font:400 15px var(--sans)}
+.fld.foc{box-shadow:inset 0 0 0 2px var(--pri)}
+.fld .ms{color:var(--tx2)}
+.fld .ph{color:var(--tx3)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);margin-left:-10px}
+.choice{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:17px;background:var(--surf);box-shadow:inset 0 0 0 2px transparent}
+.choice.sel{box-shadow:inset 0 0 0 2px var(--pri)}
+.choice .ra{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tx3);flex:none;margin-top:2px}
+.choice.sel .ra{box-shadow:inset 0 0 0 5px var(--pri)}
+.choice .t{display:flex;flex-direction:column;gap:3px}
+.choice .t b{font:500 13px var(--sans)} .choice .t span{font:400 12px/1.5 var(--sans);color:var(--tx2)}
+.chk{display:flex;gap:10px;align-items:center;font:400 13px var(--sans);color:var(--tx)}
+.chk i{width:18px;height:18px;border-radius:5px;background:var(--pri);display:flex;align-items:center;justify-content:center}
+.chk i .ms{font-size:14px;color:var(--crust)}
+.wait{display:flex;align-items:center;gap:14px;padding:16px;border-radius:17px;background:var(--surf)}
+.spin{width:32px;height:32px;border-radius:50%;border:3px solid var(--hi2);border-top-color:var(--pri);flex:none}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font:400 13px var(--sans);background:var(--surf);border-radius:17px;padding:14px 16px}
+.facts dt{color:var(--tx3)} .facts dd{margin:0}
+.uses{display:flex;gap:6px;flex-wrap:wrap}
+.uses>span{display:inline-flex;gap:4px;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:var(--hi);font:500 11px var(--sans)}
+.uses span .ms{font-size:14px;color:var(--pri)}
+
+table.keys{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2400px}
+table.keys th,table.keys td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.keys th{color:var(--yel);font-weight:500}
+table.keys td:first-child{white-space:nowrap}
+table.keys td{color:var(--tx2)}
+table.keys td b{color:var(--tx);font-weight:500}
+pre.cfg{margin:0;background:var(--cont);border-radius:17px;padding:16px 20px;font:400 13px/1.6 var(--mono);color:var(--tx2);max-width:1200px;white-space:pre}
+pre.cfg i{color:var(--tx3);font-style:normal} pre.cfg b{color:var(--pri);font-weight:400}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Nextcloud (174): one account, folder sync, Files emblems and menu, the account in Places</h1>
+    <p><b>Picked already (you, 2026-12-10):</b> NC1 one shared Nextcloud account the apps can use (never required: Calendar keeps its own sign-in), NC2 folder sync in place of the Nextcloud desktop client, NC3 emblems and a menu in Files like Nautilus's Nextcloud extension, NC4 the account under Places without syncing.</p>
+    <p><b>Proposed engine (inferred):</b> a Spectra sync service drives <code>nextcloudcmd</code> (the desktop client's own sync engine, no UI) once per folder pair, when the folder changes, on a timer and when the server's notify_push says so. <b>It never opens a browser or a window by itself</b> (you: the client "opening up nextcloud website without me wanting it" is the most annoying part): no account or an expired app password is a quiet bar state and at most one notification with a <b>Sign in</b> action.</p>
+    <p><b>Per-file state is coarser than Nautilus's:</b> the GUI client knows each file's state from its journal; we only know what changed since the last good run (our watcher), what a run is doing, conflict files by name and the run's errors. So "synced" means "unchanged since the last good run", and a change on the server shows as the folder's "pending", not per file, until the next run.</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick one per question</b>
+    <span><b>Bar (NB):</b> NB1 hidden while idle, a glyph while syncing or wrong · NB2 always shown (a quiet cloud when idle) · NB3 hidden while idle, a counter under the glyph and a recent-changes list in the popout.</span>
+    <span><b>Files emblems (NF):</b> NF1 a small badge on the file's icon, every state (Nautilus's look) · NF2 a glyph at the row's end, every state · NF3 only what needs you (syncing, pending, conflict, error, shared); synced is quiet and the header chip says "Synced 2 min ago".</span>
+    <span><b>Menu:</b> a "Nextcloud ▸" submenu (shown with NF1, as Nautilus) or the items flat under a separator (shown with NF2); pick with the emblem.</span>
+    <span><b>Account (NA), Places (NP1), conflicts (NC):</b> one design each, to confirm or correct.</span>
+    <span><b>Recommendation:</b> <b>NB1 + NF1 with the submenu</b>. NB1: the bar stays as today until something happens. NF1 is what you asked for (Nautilus's look); with <code>emblems = "problems"</code> it becomes NF3, the honest one for our coarser state. NB3's list needs per-file progress from nextcloudcmd's log, which changes with updates.</span>
+  </div>
+
+  <div class="q" id="nb"><h2>NB · The bar entry and its popout <span>the left bar (48, filled) at real scale; the new entry outlined in yellow; popouts 320 wide</span></h2></div>
+  <div class="q" id="nf"><h2>NF · Emblems and the menu in Files <span>FM1 with MS1's header, 1200 × 640, the folder <code>~/Documents</code> synced to <code>/Documents</code></span></h2></div>
+  <div class="q" id="menuopens"><h2>What the menu opens <span>over Nextcloud's public APIs (OCS sharing, WebDAV, versions, activity)</span></h2></div>
+  <div class="q" id="na"><h2>NA · The account <span>the kit's AccountsPage (list + detail), 900 × 560</span></h2></div>
+  <div class="q" id="np"><h2>NP1 · The account under Places <span>browse the whole account over WebDAV (GVfs, as Files' servers today), next to the synced folders</span></h2></div>
+  <div class="q" id="nc"><h2>NC · A conflict <span>keep mine, keep theirs, keep both</span></h2></div>
+  <div class="q" id="eng"><h2>How it works <span>inferred; the engine and the states</span></h2></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const add = (id, html) => $(id).insertAdjacentHTML("beforeend", html);
+const ms = (n, st="", o=false) => `<span class="ms${o?" o":""}"${st?` style="${st}"`:""}>${n}</span>`;
+function variant(tag, title, rec, notes, body){
+  return `<div class="var"><div class="vt"><span class="tag">${tag}</span>${title}${rec?`<span class="rec">${rec===true?"recommended":rec}</span>`:""}</div>
+    <div class="notes">${notes.map(n=>`<div${n[0]?` class="${n[0]}"`:""}>${n[1]}</div>`).join("")}</div>${body}</div>`;
+}
+const fig = (inner, cap) => `<div class="fig">${inner}<div class="cap">${cap}</div></div>`;
+
+/* ---------- states ---------- */
+const ST = {
+  synced:  {g:"check",        c:"var(--grn)", n:"Synced"},
+  syncing: {g:"sync",         c:"var(--pri)", n:"Syncing"},
+  pending: {g:"schedule",     c:"var(--tx2)", n:"Changed, not synced yet"},
+  conflict:{g:"priority_high",c:"var(--yel)", n:"Conflict"},
+  error:   {g:"close",        c:"var(--red)", n:"Error"},
+  shared:  {g:"share",        c:"var(--ter)", n:"Shared"},
+};
+
+/* ---------- NB: the bar ---------- */
+// entry: {g, cls, badge, badgeC, ring, cnt}
+function bar(entry, h=600){
+  const e = entry ? `<div class="ic new${entry.act?" act":""}">${ms(entry.g, entry.c?`color:${entry.c}`:"")}${entry.ring?`<i class="rg"></i>`:""}${entry.badge?`<span class="bd" style="background:${entry.badgeC}">${entry.badge}</span>`:""}</div>${entry.cnt?`<div class="cnt">${entry.cnt}</div>`:""}` : "";
+  return `<div class="bar" style="height:${h}px">
+    <div class="ws on">1</div><div class="ws">2</div><div class="ws">3</div><div class="ws">4</div>
+    <div class="sp"></div>
+    <div class="ic">${ms("home")}</div><div class="ic">${ms("chat")}</div><div class="ic">${ms("apps")}</div>
+    ${e}
+    <div class="clk">14<br>32</div><div class="ic">${ms("volume_up")}</div></div>`;
+}
+function stateStrip(items){
+  return `<div class="states">${items.map(([e,l])=>`<div class="stt"><div class="strip">${e?`<div class="ic${e.act?" act":""}" style="width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;position:relative;${e.act?"background:var(--pric)":""}">${ms(e.g,`font-size:20px;color:${e.c||"var(--tx2)"}`)}${e.ring?`<i style="position:absolute;inset:1px;border-radius:50%;border:2px solid transparent;border-top-color:var(--pri);border-right-color:var(--pri)"></i>`:""}${e.badge?`<span style="position:absolute;right:-2px;top:-2px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;font:500 9px/14px Rubik;text-align:center;color:var(--crust);background:${e.badgeC}">${e.badge}</span>`:""}</div>${e.cnt?`<div style="font:500 10px Rubik;color:var(--pri)">${e.cnt}</div>`:""}`:`<span style="font:400 11px Rubik;color:var(--tx3)">—</span>`}</div><div class="lb">${l}</div></div>`).join("")}</div>`;
+}
+const folders = `
+  <div class="frow">${ms("folder","color:var(--grn)")}<div class="t"><b>Documents</b><span>~/Documents ↔ /Documents</span></div><span class="end">${ms("check","font-size:16px;color:var(--grn)")} 2 min ago</span></div>
+  <div class="frow hov">${ms("folder","color:var(--pri)")}<div class="t"><b>Music</b><span>12 of 40 files · 48 of 210 MB</span><div class="prog" style="margin-top:4px"><i style="width:23%"></i></div></div><span class="end">${ms("sync","font-size:16px;color:var(--pri)")}</span></div>
+  <div class="frow">${ms("folder","color:var(--yel)")}<div class="t"><b>Pictures</b><span>~/Pictures ↔ /Photos · 2 conflicts</span></div><span class="end" style="color:var(--yel)">Open</span></div>
+  <div class="frow">${ms("folder","color:var(--tx3)")}<div class="t"><b>Videos</b><span>~/Videos ↔ /Videos · paused</span></div><span class="end">${ms("pause","font-size:16px;color:var(--tx3)")}</span></div>`;
+const popHead = (sub) => `<h3>${ms("cloud")}Nextcloud</h3><div class="sub">alice · cloud.example.org · ${sub}</div>`;
+const popFoot = `<div class="btns"><span class="btn">${ms("pause")}Pause all</span><span class="btn">${ms("sync")}Sync now</span><span class="btn">${ms("open_in_new")}Open in browser</span></div>`;
+const popNB1 = `<div class="pop">${popHead("syncing Music")}${folders}${popFoot}</div>`;
+const popErr = `<div class="pop" style="margin-top:220px">${popHead("not signed in")}<div class="banner bn-r">${ms("key")}<div><b>Sign in again.</b> The server refused the app password (it was removed in the web UI). Nothing syncs until you sign in; your files stay as they are.</div></div>
+  <div class="btns"><span class="btn p">${ms("login")}Sign in</span><span class="btn">${ms("settings")}Accounts</span></div>
+  <div class="cap" style="max-width:none">The browser opens only on <b>Sign in</b>. No window, no browser tab, no repeat: one notification "Nextcloud needs you to sign in again" with the same action.</div></div>`;
+
+const ENTRY = {
+  syncing:{g:"cloud_sync",c:"var(--pri)",act:true,ring:true},
+  conflict:{g:"cloud",c:"var(--yel)",badge:"2",badgeC:"var(--yel)"},
+  error:{g:"cloud_off",c:"var(--red)"},
+  signin:{g:"key",c:"var(--red)",badge:"!",badgeC:"var(--red)"},
+  paused:{g:"cloud",c:"var(--tx3)",badge:"‖",badgeC:"var(--tx3)"},
+  idle2:{g:"cloud_done",c:"var(--tx3)"},
+};
+add("nb", variant("NB1","Hidden while idle, a glyph when something happens", true, [
+  ["plus","<b>Quiet:</b> the bar looks as today while everything is synced; the glyph comes for a run longer than 2 s (no flicker on small runs), a conflict, an error, a pause or a missing sign-in."],
+  ["","<b>Popout:</b> one row per folder pair (state, last good sync, progress while it runs from nextcloudcmd's own counts), Pause all, Sync now, Open in browser; a conflict row opens Files on the conflict (NC)."],
+  ["flaw","<b>Nothing to click while idle:</b> pausing or Sync now when all is synced goes through the CLI (<code>spectra-nextcloud pause</code>), the launcher or the app's window. Hidden = no reassurance that sync runs at all."],
+  ["cfg","<b>Config:</b> <code>\"nextcloud\"</code> in <code>[bar] entries</code>; <code>[bar.nextcloud] show = \"active\"</code> (NB1) or <code>\"always\"</code> (NB2)."],
+  ["","<b>Progress:</b> files and bytes come from nextcloudcmd's progress lines in its log (inferred, to verify): if those change with an update, the row falls back to \"Syncing…\" with no numbers, nothing breaks."],
+  ["","<b>Sharing mode:</b> folder names are your own data: hidden during a share (\"3 folders\")."]
+], `<div class="row">
+  ${fig(stateStrip([[null,"idle: hidden"],[ENTRY.syncing,"syncing (> 2 s)"],[ENTRY.conflict,"2 conflicts"],[ENTRY.error,"server unreachable"],[ENTRY.signin,"sign in needed"],[ENTRY.paused,"paused"]]),"<b>States.</b> Syncing turns the glyph's ring; conflicts in yellow with a count; red for errors; a key for the sign-in.")}
+  ${fig(`<div class="scene" style="width:420px;height:600px">${bar(ENTRY.syncing)}${popNB1}</div>`,"<b>Syncing.</b> Hover or click opens the popout out of the bar.")}
+  ${fig(`<div class="scene" style="width:420px;height:600px">${bar(ENTRY.signin)}${popErr}</div>`,"<b>Sign in needed.</b> The hard rule: the service never opens the browser by itself.")}
+</div>`));
+
+const popNB3 = `<div class="pop" style="margin-top:120px">${popHead("syncing Music")}
+  <div class="act-list">
+    ${[["arrow_downward","var(--pri)","Music/Album 3/07 Track.flac","now"],["arrow_downward","var(--pri)","Music/Album 3/06 Track.flac","now"],["arrow_upward","var(--grn)","Documents/notes.md","1 min"],["priority_high","var(--yel)","Pictures/IMG_2041 (conflicted copy …).jpg","4 min"],["delete","var(--tx3)","Documents/old-draft.odt","9 min"],["arrow_upward","var(--grn)","Documents/report-2026.odt","12 min"]].map(([g,c,f,t])=>`<div class="al">${ms(g,`color:${c}`)}<b>${f}</b>${t}</div>`).join("")}
+  </div>
+  <div class="msep" style="height:1px;background:var(--hi2)"></div>
+  ${folders}${popFoot}</div>`;
+add("nb", variant("NB2 · NB3","Always shown · a counter and recent changes", false, [
+  ["","<b>NB2</b>: the same popout as NB1, the glyph always there: a quiet <code>cloud_done</code> while idle. Reassuring, one more icon in a bar you keep short."],
+  ["","<b>NB3</b>: hidden while idle like NB1; while syncing a counter under the glyph (files left), the popout leads with the last changes (↓ ↑, deleted, conflicts), like the client's activity list."],
+  ["flaw","<b>NB3's list</b> needs per-file lines from nextcloudcmd's log (its format is internal and changes with updates: against \"least maintaining\"); file names are private data (hidden during a share). Our watcher gives only the local side."]
+], `<div class="row">
+  ${fig(stateStrip([[ENTRY.idle2,"NB2 idle"],[ENTRY.syncing,"NB2 syncing"],[ENTRY.conflict,"NB2 conflict"]]),"<b>NB2 states.</b> Same as NB1 but idle is shown.")}
+  ${fig(`<div class="scene" style="width:420px;height:600px">${bar(ENTRY.idle2)}<div class="pop">${popHead("all synced 2 min ago")}${folders.replace("12 of 40 files · 48 of 210 MB","~/Music ↔ /Music").replace('<div class="prog" style="margin-top:4px"><i style="width:23%"></i></div>','')}${popFoot}</div></div>`,"<b>NB2 idle,</b> popout open.")}
+  ${fig(`<div class="scene" style="width:420px;height:600px">${bar({...ENTRY.syncing,cnt:"28"})}${popNB3}</div>`,"<b>NB3 syncing:</b> 28 files left, recent changes first.")}
+</div>`));
+
+/* ---------- NF: Files ---------- */
+const ROWS = [
+  {n:"Invoices", d:1, s:"synced", lm:"14 items"},
+  {n:"Notes", d:1, s:"syncing", lm:"6 items"},
+  {n:"Shared with Bob", d:1, s:"synced", sh:1, lm:"3 items"},
+  {n:"budget.ods", s:"conflict", lm:"24 KB", g:"table_chart", gc:"var(--grn)"},
+  {n:"budget (conflicted copy 2026-12-10 101512).ods", s:"conflict", lm:"23 KB", g:"table_chart", gc:"var(--grn)"},
+  {n:"draft.md", s:"pending", lm:"3 KB", g:"description", gc:"var(--tx2)"},
+  {n:"report-2026.odt", s:"synced", sh:1, lm:"88 KB", g:"article", gc:"var(--pri)", cur:1},
+  {n:"scan:aux.pdf", s:"error", lm:"1.2 MB", g:"picture_as_pdf", gc:"var(--red)", err:"name not allowed"},
+  {n:"thesis.pdf", s:"synced", lm:"4.1 MB", g:"picture_as_pdf", gc:"var(--red)"},
+  {n:"todo.txt", s:"synced", lm:"1 KB", g:"description", gc:"var(--tx2)"},
+];
+function icon(r, mode){
+  const g = r.d ? "folder" : r.g, c = r.d ? "var(--pri)" : r.gc;
+  let em = "";
+  if(mode==="badge"){ const s = r.sh && r.s==="synced" ? "shared" : r.s; em = `<span class="em" style="background:${ST[s].c}">${ms(ST[s].g)}</span>`; }
+  return `<span class="fi">${ms(g,`color:${c}`)}${em}</span>`;
+}
+function tail(r, mode){
+  if(mode==="tail"){
+    return `<span class="tl">${r.sh?ms("share",`color:${ST.shared.c}`):""}${ms(ST[r.s].g,`color:${ST[r.s].c}`)}</span>`;
+  }
+  if(mode==="quiet"){
+    if(r.s==="synced" && !r.sh) return `<span class="tl"></span>`;
+    const parts = [];
+    if(r.sh) parts.push(ms("share",`color:${ST.shared.c}`));
+    if(r.s!=="synced") parts.push(ms(ST[r.s].g,`color:${ST[r.s].c}`));
+    return `<span class="tl">${parts.join("")}</span>`;
+  }
+  return "";
+}
+function filesWin(mode, opts={}){
+  const rows = ROWS.map((r,i)=>`<div class="r${r.d?" dir":""}${(opts.cur??6)===i?" cur":""}">${icon(r,mode)}<span class="nm">${r.n}</span>${mode==="quiet"&&r.err?`<span class="tw" style="color:var(--red)">${r.err}</span>`:""}<span class="lm">${r.lm}</span>${tail(r,mode)}</div>`).join("");
+  const chip = mode==="quiet" ? `<span class="hchip g">${ms("cloud_done")}Synced 2 min ago · 2 conflicts</span>` : `<span class="hchip">${ms("cloud")}Nextcloud · /Documents</span>`;
+  const r = ROWS[opts.cur??6];
+  const st = r.sh && r.s==="synced" ? "Synced · shared by link" : ST[r.s].n;
+  return `<div class="app" style="width:1200px;height:640px">
+    <div class="c-head"><span class="ib">${ms("arrow_back")}</span><span class="ib">${ms("arrow_forward")}</span><span class="ib">${ms("arrow_upward")}</span><span class="ib">${ms("bookmarks")}</span>
+      <span class="lead ms" style="margin-left:8px">home</span><span class="cr">~</span><span class="cr">/</span><span class="cr last">Documents</span><span class="spx"></span>${chip}<span style="width:8px"></span><span class="ib">${ms("search")}</span><span class="ib">${ms("add")}</span><span class="ib">${ms("visibility")}</span><span class="ib">${ms("more_horiz")}</span></div>
+    <div class="c-body">
+      <div class="col p"><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Desktop</span></div><div class="r dir" style="background:var(--hi)">${ms("folder","color:var(--pri)")}<span class="nm">Documents</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Downloads</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Music</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Pictures</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Videos</span></div></div>
+      <div class="col c">${rows}</div>
+      <div class="col v"><div class="pvbox">${ms(r.d?"folder":r.g,`color:${r.d?"var(--pri)":r.gc}`)}</div>
+        <div class="meta"><div><b>Size</b>88 KB</div><div><b>Modified</b>Today 09:40</div><div><b>Nextcloud</b><span class="em2">${ms(ST[r.s].g,`color:${ST[r.s].c}`)}${st}</span></div><div><b>On the server</b>/Documents/${r.n}</div><div><b>Shared</b>public link, expires 2027-01-10 · Bob (can edit)</div></div></div>
+    </div>
+    <div class="c-status"><span class="mode">NORMAL</span><span class="perm">-rw-r--r-- alice users</span><span class="spx"></span><span>7/10</span></div>
+    ${opts.extra||""}
+  </div>`;
+}
+const legend = `<div class="legend">${Object.entries(ST).map(([k,v])=>`<span><span class="em" style="position:static;display:inline-flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;background:${v.c}">${ms(v.g,"font-size:12px;color:var(--crust);font-variation-settings:'FILL' 1,'wght' 700")}</span>${v.n}</span>`).join("")}</div>`;
+
+const MENU_ITEMS = [
+  ["link","Copy share link",""],["group_add","Share options…",""],["tag","Copy internal link",""],["open_in_new","Open in browser",""],
+  ["history","Versions…",""],["timeline","Activity…",""],["sync","Sync now",""]];
+const subMenu = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">
+  <div class="mi">${ms("open_in_new")}Open<span class="k">l</span></div>
+  <div class="mi">${ms("apps")}Open with…<span class="k">O</span></div>
+  <div class="mi">${ms("content_copy")}Copy<span class="k">y</span></div>
+  <div class="mi">${ms("content_cut")}Cut<span class="k">x</span></div>
+  <div class="mi">${ms("edit")}Rename<span class="k">r</span></div>
+  <div class="mi">${ms("delete")}Trash<span class="k">d</span></div>
+  <div class="msep"></div>
+  <div class="mi hov">${ms("cloud")}Nextcloud${ms("chevron_right","","").replace('class="ms"','class="ms chev"')}</div>
+  </div>
+  <div class="menu" style="left:${x+250}px;top:${y+196}px">
+  ${MENU_ITEMS.map(([g,t],i)=>`<div class="mi${i===0?" hov":""}">${ms(g)}${t}</div>`).join("")}
+  </div>`;
+const flatMenu = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">
+  <div class="mi">${ms("open_in_new")}Open<span class="k">l</span></div>
+  <div class="mi">${ms("content_copy")}Copy<span class="k">y</span></div>
+  <div class="mi">${ms("edit")}Rename<span class="k">r</span></div>
+  <div class="mi">${ms("delete")}Trash<span class="k">d</span></div>
+  <div class="mhead">${ms("cloud","font-size:14px")}NEXTCLOUD</div>
+  ${MENU_ITEMS.map(([g,t],i)=>`<div class="mi${i===0?" hov":""}">${ms(g)}${t}</div>`).join("")}
+  </div>`;
+const conflictMenu = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">
+  <div class="mhead">${ms("cloud","font-size:14px")}NEXTCLOUD</div>
+  <div class="mi hov">${ms("call_split","color:var(--yel)")}Resolve conflict…</div>
+  <div class="mi">${ms("history")}Versions…</div><div class="mi">${ms("open_in_new")}Open in browser</div></div>`;
+
+add("nf", `<div class="fig">${legend}<div class="cap"><b>States and their glyphs</b> (the same in every NF). Folders take the worst state inside them (conflict > error > syncing > pending > synced). Shared comes from the server (PROPFIND <code>oc:share-types</code>, read after each run).</div></div>`);
+add("nf", variant("NF1","A badge on the icon, every state (Nautilus's look); the menu as a submenu", true, [
+  ["plus","<b>What you asked for:</b> the look of Nautilus with the client's extension; the menu items in a \"Nextcloud ▸\" submenu as there."],
+  ["flaw","<b>A green check on every row</b> claims more than we know: \"synced\" is \"unchanged here since the last good run\"; a file changed on the server shows as the folder's pending (notify_push says <i>something</i> changed) until the next run, not per file."],
+  ["cfg","<b>Config:</b> <code>[nextcloud] emblems = \"all\"</code> (NF1, NF2) or <code>\"problems\"</code> (NF3) or <code>\"off\"</code>; <code>emblems_at = \"icon\"</code> (NF1) or <code>\"end\"</code> (NF2)."],
+  ["","<b>Where:</b> inside a synced folder's tree only; Files asks the sync service over its socket (one answer per listed folder, then pushed changes), never reads nextcloudcmd's journal."],
+  ["","<b>Keys:</b> the menu's items are Files commands (<code>nc_share</code>, <code>nc_link</code>, …) so a keymap can bind them; no default keys (yazi's map has no free letters that read well; to decide)."],
+  ["","<b>Sharing mode:</b> emblems stay (no names in them); the share dialog's people are hidden as Files hides owners today."]
+], `<div class="row">${fig(filesWin("badge",{extra:subMenu(520,110)}),"<b>NF1</b>, the menu on report-2026.odt: Nextcloud ▸ Copy share link.")}
+  ${fig(filesWin("badge",{cur:4,extra:conflictMenu(520,240)}),"<b>NF1, a conflict file:</b> its menu leads with Resolve conflict (NC).")}</div>`));
+add("nf", variant("NF2 · NF3","A glyph at the row's end · only what needs you", false, [
+  ["","<b>NF2:</b> the glyph after the size, like a linemode column: icons stay clean, the column of checks reads as a list; the menu flat under a NEXTCLOUD heading (one level less)."],
+  ["plus","<b>NF3:</b> synced files carry nothing; the header chip says \"Synced 2 min ago · 2 conflicts\"; syncing, pending, conflict, error and shared show at the end; an error says why in words (\"name not allowed\"). Fits the coarse state best."],
+  ["flaw","<b>NF3</b> is not Nautilus's look; no per-file \"yes, this one is on the server\" (the chip says it for the folder)."]
+], `<div class="row">${fig(filesWin("tail",{extra:flatMenu(520,200)}),"<b>NF2</b>, the flat menu.")}${fig(filesWin("quiet"),"<b>NF3</b>, the quiet emblems and the header chip.")}</div>`));
+
+/* ---------- what the menu opens ---------- */
+const shareOv = `<div class="scrimw"></div><div class="ov" style="left:330px;top:110px;width:540px">
+  <h3>${ms("group_add")}Share report-2026.odt</h3><div class="sub">on cloud.example.org · /Documents/report-2026.odt</div>
+  <div class="frow" style="background:var(--surf)">${ms("link","color:var(--ter)")}<div class="t"><b>Public link</b><span>https://cloud.example.org/s/Xk3…  · read only · expires 2027-01-10</span></div><span class="btn">${ms("content_copy")}Copy</span></div>
+  <div class="frow" style="background:var(--surf)"><span class="av">B</span><div class="t"><b>Bob Example</b><span>can edit</span></div><span class="btn">${ms("expand_more")}Can edit</span></div>
+  <div class="fld" style="height:40px;font-size:13px">${ms("person_add")}<span class="ph">Add a person or group on cloud.example.org</span></div>
+  <div class="btns"><span class="btn">${ms("lock")}Password…</span><span class="btn">${ms("event")}Expiry…</span><span class="btn">${ms("open_in_new")}More in the browser</span><span class="spx" style="flex:1"></span><span class="btn p">Done</span></div></div>`;
+const versOv = `<div class="scrimw"></div><div class="ov" style="left:330px;top:90px;width:540px">
+  <h3>${ms("history")}Versions of report-2026.odt</h3><div class="sub">kept by the server · j k move, Enter opens a copy, r restores</div>
+  ${[["Current","Today 09:40","88 KB","A","alice",1],["","Today 08:12","86 KB","B","bob"],["","Yesterday 17:55","80 KB","A","alice"],["","Mon 11:02","61 KB","A","alice"],["","2026-11-28","40 KB","A","alice"]].map(([c,w,s,a,u,cur])=>`<div class="vrow${cur?"":""}${w==="Today 08:12"?" cur":""}"><span class="av${a==="A"?" a":""}">${a}</span><span class="nm">${w}${c?` · <span style="color:var(--grn)">${c}</span>`:""}</span><span class="w">${u}</span><span class="s">${s}</span></div>`).join("")}
+  <div class="btns"><span class="btn">${ms("open_in_new")}Open this version</span><span class="btn y">${ms("restore")}Restore</span><span class="spx" style="flex:1"></span><span class="btn">Close</span></div></div>`;
+const actOv = `<div class="scrimw"></div><div class="ov" style="left:330px;top:90px;width:540px">
+  <h3>${ms("timeline")}Activity on report-2026.odt</h3><div class="sub">from the server's activity app</div>
+  ${[["edit","var(--pri)","You changed the file","Today 09:40"],["edit","var(--ter)","Bob changed the file","Today 08:12"],["link","var(--ter)","You shared it by public link","Yesterday 18:01"],["group_add","var(--ter)","You shared it with Bob","Yesterday 17:58"],["add","var(--grn)","You created the file","2026-11-28"]].map(([g,c,t,w])=>`<div class="vrow">${ms(g,`font-size:18px;color:${c}`)}<span class="nm">${t}</span><span class="w" style="width:110px;text-align:right">${w}</span></div>`).join("")}
+  <div class="btns"><span class="btn">${ms("open_in_new")}All activity in the browser</span><span class="spx" style="flex:1"></span><span class="btn">Close</span></div></div>`;
+const toast = `<div class="toast">${ms("check_circle")}Share link copied · read only, expires 2027-01-10</div>`;
+add("menuopens", `<div class="notes"><div><b>Copy share link:</b> the file's public link (an existing one, else a new read-only one with your server's default expiry) to the clipboard, a toast says so. <b>Share options…</b> the small overlay below; anything more (talk, federated, mail) opens the web's share sidebar.</div>
+  <div><b>Copy internal link / Open in browser:</b> <code>https://cloud.example.org/f/&lt;fileid&gt;</code> (the id from PROPFIND <code>oc:fileid</code>; only people with access can open it). <b>Versions…</b> the server's versions (WebDAV <code>versions/</code>), restore puts one back on the server and the next run brings it down.</div>
+  <div><b>Activity…</b> the activity app's list for this file (if the server has the app; else the item is hidden). Every item is one HTTP call from the sync service with the shared account's app password; Files never holds the password.</div></div>`);
+add("menuopens", `<div class="row">${fig(filesWin("badge",{extra:toast}),"<b>Copy share link</b>: a toast.")}${fig(filesWin("badge",{extra:shareOv}),"<b>Share options…</b>")}</div>`);
+add("menuopens", `<div class="row">${fig(filesWin("badge",{extra:versOv}),"<b>Versions…</b> as a list overlay (moves like Files' other overlays).")}${fig(filesWin("badge",{extra:actOv}),"<b>Activity…</b>")}</div>`);
+
+/* ---------- NA: the account ---------- */
+function accWin(side, main){
+  return `<div class="app acc">${`<div class="side2"><div class="sec">ACCOUNTS</div>${side}<div style="flex:1"></div><div class="arow">${ms("add","color:var(--pri)")}<div class="t"><b style="color:var(--pri)">Add account</b></div></div></div>`}<div class="main">${main}</div></div>`;
+}
+const ncRow = (cur, sub="cloud.example.org · signed in") => `<div class="arow${cur?" cur":""}"><span class="lg">${ms("cloud")}</span><div class="t"><b>alice</b><span>${sub}</span></div></div>`;
+const na1a = accWin(ncRow(1,"Nextcloud · new"), `<div class="steps"><span class="on">1 Server</span>›<span>2 Sign in</span>›<span>3 Done</span></div>
+  <h2>Sign in to Nextcloud</h2><p>Your server's address. The sign-in happens on your server's own page in your browser; Spectra gets an app password you can remove there any time.</p>
+  <div class="fld foc">${ms("dns")}<span>cloud.example.org</span><span class="caret"></span></div>
+  <div class="chk"><i>${ms("check")}</i>Let my other apps use this account (Calendar, Files, sync)</div>
+  <div class="spx" style="flex:1"></div><div class="btns" style="justify-content:flex-end"><span class="btn lg">Cancel</span><span class="btn lg p">${ms("open_in_new")}Continue in the browser</span></div>`);
+const na1b = accWin(ncRow(1,"Nextcloud · waiting"), `<div class="steps"><span class="done">1 Server</span>›<span class="on">2 Sign in</span>›<span>3 Done</span></div>
+  <h2>Approve in your browser</h2><p>Your browser opened cloud.example.org's sign-in page (because you pressed Continue). Log in there and press <b>Grant access</b>; this page goes on by itself.</p>
+  <div class="wait"><span class="spin"></span><div style="display:flex;flex-direction:column;gap:2px"><b style="font:500 13px Rubik">Waiting for cloud.example.org</b><span style="font:400 12px Rubik;color:var(--tx3)">the link works for 19 more minutes</span></div></div>
+  <div class="btns"><span class="btn">${ms("open_in_new")}Open the page again</span><span class="btn">${ms("content_copy")}Copy the link</span></div>
+  <div class="spx" style="flex:1"></div><div class="btns" style="justify-content:flex-end"><span class="btn lg">Cancel</span></div>`);
+const na1c = accWin(ncRow(1), `<div class="steps"><span class="done">1 Server</span>›<span class="done">2 Sign in</span>›<span class="on">3 Done</span></div>
+  <h2>alice on cloud.example.org</h2>
+  <dl class="facts"><dt>Server</dt><dd>https://cloud.example.org · Nextcloud 32</dd><dt>User</dt><dd>alice (Alice Example)</dd><dt>Storage</dt><dd>38 GB of 100 GB</dd><dt>Push</dt><dd>notify_push: yes (changes arrive at once)</dd><dt>Password</dt><dd>an app password in the keyring (spectra/nextcloud/alice)</dd></dl>
+  <div><div class="sec" style="padding-left:0">USED BY</div><div class="uses"><span>${ms("calendar_month")}Calendar</span><span>${ms("folder")}Files</span><span>${ms("sync")}Sync: 4 folders</span></div></div>
+  <div class="spx" style="flex:1"></div><div class="btns" style="justify-content:flex-end"><span class="btn lg">Sign out everywhere</span><span class="btn lg p">Done</span></div>`);
+add("na", variant("NA1","Signing in once (Login Flow v2: \"opens your browser\" only on Continue)", true, [
+  ["","<b>Where:</b> the kit's AccountsPage, in the Nextcloud app's window and wherever an app offers \"Sign in to Nextcloud\" (NA2), and onboarding's welcome step (173). One flow: calendar's Login Flow v2 adapter, moved to the kit so every app runs the same one."],
+  ["plus","<b>Never by itself:</b> the browser opens only on Continue or \"Open the page again\". An expired app password shows \"Sign in again\" here, the bar's key (NB) and one notification; never a browser tab."],
+  ["cfg","<b>Stored:</b> <code>&lt;state&gt;/spectra/accounts.json</code> (version, server, user, keyring ref; no secret) + the keyring entry; config can declare it (server, user, <code>password_file</code>) as 106's managed accounts."]
+], `<div class="row">${fig(na1a,"<b>1 Server.</b>")}${fig(na1b,"<b>2 Waiting</b> (polls every 3 s, 20 min).")}${fig(na1c,"<b>3 Done:</b> which apps use it.")}</div>`));
+
+const na2a = `<div class="app acc">${`<div class="side2"><div class="sec">CALENDAR ACCOUNTS</div><div class="arow cur">${ms("add","color:var(--pri)")}<div class="t"><b>New account</b><span>Nextcloud</span></div></div></div>`}<div class="main">
+  <div class="steps"><span class="done">1 Kind</span>›<span class="on">2 Account</span>›<span>3 Done</span></div>
+  <h2>Which Nextcloud account?</h2>
+  <div class="choice sel"><span class="ra"></span><div class="t"><b>Use your Nextcloud account</b><span>alice on cloud.example.org, already signed in. Calendar reads its calendars over CalDAV with the same app password; signing out there signs Calendar out too.</span></div></div>
+  <div class="choice"><span class="ra"></span><div class="t"><b>Sign in separately</b><span>A login just for Calendar: another server or user, or keep Calendar apart from the rest. Same browser sign-in, its own app password.</span></div></div>
+  <div class="spx" style="flex:1"></div><div class="btns" style="justify-content:flex-end"><span class="btn lg">Back</span><span class="btn lg p">Add</span></div></div></div>`;
+const na2b = `<div class="app acc">${`<div class="side2"><div class="sec">CALENDAR ACCOUNTS</div><div class="arow cur">${ms("add","color:var(--pri)")}<div class="t"><b>New account</b><span>Nextcloud</span></div></div></div>`}<div class="main">
+  <div class="steps"><span class="done">1 Kind</span>›<span class="on">2 Server</span>›<span>3 Sign in</span>›<span>4 Done</span></div>
+  <h2>Sign in to Nextcloud</h2><p>No Nextcloud account yet. Calendar works on its own; the other apps can use this sign-in if you let them.</p>
+  <div class="fld">${ms("dns")}<span class="ph">cloud.example.org</span></div>
+  <div class="chk"><i>${ms("check")}</i>Let my other apps use this account (Files, sync)</div>
+  <div class="spx" style="flex:1"></div><div class="btns" style="justify-content:flex-end"><span class="btn lg">Back</span><span class="btn lg p">${ms("open_in_new")}Continue in the browser</span></div></div></div>`;
+const na2c = accWin(`<div class="arow cur"><span class="lg">${ms("cloud")}</span><div class="t"><b>alice</b><span>Nextcloud · your Nextcloud account</span></div></div><div class="arow"><span class="lg">${ms("calendar_month")}</span><div class="t"><b>work</b><span>CalDAV · dav.work.example</span></div></div>`, `<h2>alice <span style="font:400 13px Rubik;color:var(--tx3)">· your Nextcloud account</span></h2>
+  <dl class="facts"><dt>Server</dt><dd>https://cloud.example.org</dd><dt>Calendars</dt><dd>Personal, Family, Bob's shifts (shared)</dd><dt>Sign-in</dt><dd>shared: managed in Nextcloud's account</dd></dl>
+  <div class="banner bn-b">${ms("info")}<div>Removing it here stops Calendar using it; the account and the other apps stay signed in.</div></div>
+  <div class="spx" style="flex:1"></div><div class="btns" style="justify-content:flex-end"><span class="btn lg">Remove from Calendar</span><span class="btn lg">${ms("open_in_new")}Manage account</span></div>`);
+add("na", variant("NA2","An app's choice: \"Use your Nextcloud account\" or \"Sign in separately\"", true, [
+  ["plus","<b>Never required (you):</b> \"Sign in separately\" stays a full path; Calendar with its own Nextcloud login or plain CalDAV works with no shared account, no sync, no Files."],
+  ["","<b>With no shared account,</b> the app's sign-in offers to become the shared one (the box, on by default; inferred). Off: the login stays Calendar's own, as today."],
+  ["flaw","<b>Signing out</b> the shared account signs out every app that uses it; the done page and \"Remove from Calendar\" say which. Two app passwords for one user (shared + separate) are allowed; the server lists both."]
+], `<div class="row">${fig(na2a,"<b>A shared account exists:</b> preselected.")}${fig(na2b,"<b>None yet:</b> Calendar signs in, and offers it to the others.")}${fig(na2c,"<b>In Calendar's accounts</b> afterwards.")}</div>`));
+
+/* ---------- NP1 ---------- */
+function placesWin(){
+  const side = `<div class="col side">
+    <div class="sec">PLACES</div>
+    <div class="r">${ms("home","color:var(--pri)")}<span class="nm">Home</span></div><div class="r">${ms("download","color:var(--pri)")}<span class="nm">Downloads</span></div><div class="r">${ms("delete","color:var(--tx2)")}<span class="nm">Trash</span><span class="lm" style="width:auto">3</span></div>
+    <div class="sec">${ms("cloud","font-size:14px")}NEXTCLOUD</div>
+    <div class="r cur">${ms("cloud","color:var(--pri)")}<span class="nm">alice@cloud.example.org</span><span class="capb"><i style="width:38%"></i></span></div>
+    <div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Documents</span>${ms("check","font-size:16px;color:var(--grn)")}</div>
+    <div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Music</span>${ms("sync","font-size:16px;color:var(--pri)")}</div>
+    <div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Pictures</span>${ms("priority_high","font-size:16px;color:var(--yel)")}</div>
+    <div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Videos</span>${ms("pause","font-size:16px;color:var(--tx3)")}</div>
+    <div class="sec">DEVICES</div><div class="r">${ms("hard_drive","color:var(--tx2)")}<span class="nm">File system</span><span class="capb"><i style="width:62%"></i></span></div>
+    <div class="sec">NETWORK</div><div class="r">${ms("dns","color:var(--tx2)")}<span class="nm">nas</span></div></div>`;
+  const rem = [["Documents","synced to ~/Documents","check","var(--grn)"],["Music","synced to ~/Music","sync","var(--pri)"],["Photos","synced to ~/Pictures","priority_high","var(--yel)"],["Videos","synced to ~/Videos · paused","pause","var(--tx3)"],["Archive","on the server only",null],["Projects","on the server only",null],["Talk","on the server only",null],["Notes.md","on the server only",null,null,"description"],["Nextcloud Manual.pdf","on the server only",null,null,"picture_as_pdf"]];
+  const rows = rem.map(([n,w,g,c,fi],i)=>`<div class="r${fi?"":" dir"}${i===4?" cur":""}">${ms(fi||"folder",`color:${fi?"var(--tx2)":"var(--pri)"}`)}<span class="nm">${n}</span><span class="tw" style="color:var(--tx3)">${w}</span><span class="tl">${g?ms(g,`color:${c}`):ms("cloud","color:var(--tx3)",true)}</span></div>`).join("");
+  return `<div class="app" style="width:1200px;height:640px">
+    <div class="c-head"><span class="ib">${ms("arrow_back")}</span><span class="ib">${ms("arrow_forward")}</span><span class="ib">${ms("arrow_upward")}</span><span class="ib">${ms("bookmarks")}</span>
+      <span class="lead ms" style="margin-left:8px">cloud</span><span class="cr last">alice@cloud.example.org</span><span class="spx"></span><span class="hchip">${ms("cloud")}davs · cloud.example.org</span><span style="width:8px"></span><span class="ib">${ms("search")}</span><span class="ib">${ms("more_horiz")}</span></div>
+    <div class="c-body">${side}<div class="col c">${rows}</div>
+      <div class="col v"><div class="pvbox">${ms("folder","color:var(--pri)")}</div><div class="meta"><div><b>Folder</b>/Archive · 214 items · 12.4 GB</div><div><b>Here</b>browsing over WebDAV, not synced</div><div><b>Modified</b>2026-10-02</div></div>
+        <div class="btns" style="padding:8px 4px"><span class="btn">${ms("sync")}Sync this folder…</span><span class="btn">${ms("open_in_new")}Open in browser</span></div></div></div>
+    <div class="c-status"><span class="mode">NORMAL</span><span>on the server · copies and moves are tasks</span><span class="spx"></span><span>5/9</span></div>
+    ${`<div class="menu" style="left:560px;top:250px"><div class="mhead">${ms("cloud","font-size:14px")}NEXTCLOUD</div><div class="mi hov">${ms("sync")}Sync this folder…</div><div class="mi">${ms("link")}Copy share link</div><div class="mi">${ms("open_in_new")}Open in browser</div><div class="mi">${ms("timeline")}Activity…</div></div>`}
+  </div>`;
+}
+add("np", variant("NP1","The account under Places: browse everything, see what is synced", true, [
+  ["","<b>Browse:</b> the account's row opens <code>davs://alice@cloud.example.org/remote.php/dav/files/alice/</code> through GVfs, as Files' servers do today (copies, previews, tasks); the password is the shared account's app password, handed to GVfs' ask, never saved by GVfs."],
+  ["","<b>Synced folders</b> list under the account with their state (NB's); a synced folder opens its local copy. On the server a synced folder says where it lives; others say \"on the server only\"."],
+  ["plus","<b>Sync this folder…</b> on a server folder adds a folder pair: it asks where (default <code>~/Nextcloud/&lt;name&gt;</code>) and writes it to the app's state, not the config (inferred: \"declarative\" pairs stay in config; runtime-added ones are state, shown with \"added here\")."],
+  ["flaw","<b>Over WebDAV:</b> slow for big folders, no offline; emblems on the server side are only synced/not synced; the shared state would need a PROPFIND per folder (inferred: shown, it is one call)."],
+  ["cfg","<b>Config:</b> <code>[places] nextcloud = true</code> (on when a shared account exists)."]
+], fig(placesWin(), "<b>NP1</b>: the account's row selected, browsing /, the Archive folder's menu.")));
+
+/* ---------- NC ---------- */
+const ncOv = `<div class="scrimw"></div><div class="ov" style="left:180px;top:60px;width:840px">
+  <h3>${ms("call_split","color:var(--yel)")}budget.ods changed here and on the server</h3><div class="sub">~/Documents · conflict 1 of 2 · found in the 10:15 sync</div>
+  <div class="cmp">
+    <div class="cc sel"><div class="hd">${ms("computer")}Mine (this computer)</div><div class="doc">Rent ........ 1200<br>Food ........ 450<br><i>Bike repair . 180</i><br>Internet .... 45<br>Savings ..... 300</div>
+      <div class="m"><b>Modified today 10:14 by you · 24 KB</b><span>kept as budget (conflicted copy 2026-12-10 101512).ods</span></div></div>
+    <div class="cc"><div class="hd">${ms("cloud")}Theirs (the server)</div><div class="doc">Rent ........ 1200<br>Food ........ <u>480</u><br>Internet .... 45<br>Savings ..... 300<br>&nbsp;</div>
+      <div class="m"><b>Modified today 10:12 by Bob · 23 KB</b><span>now at budget.ods (the server's copy)</span></div></div>
+  </div>
+  <div class="banner bn-b">${ms("info")}<div>Nextcloud kept both: the server's copy took the name, yours became the conflicted copy. Nothing is lost whatever you pick; the replaced one goes to the trash here and to the server's versions there.</div></div>
+  <div class="btns"><span class="btn lg p">${ms("computer")}Keep mine</span><span class="btn lg">${ms("cloud")}Keep theirs</span><span class="btn lg">${ms("content_copy")}Keep both</span><span class="spx" style="flex:1"></span><span class="btn lg">${ms("open_in_new")}Open both</span><span class="btn lg">Later</span></div></div>`;
+add("nc", variant("NC","Resolve a conflict in Files", true, [
+  ["","<b>Keep mine:</b> the conflicted copy moves over budget.ods (the server's copy to Files' trash, undo works), the next run uploads it. <b>Keep theirs:</b> the conflicted copy goes to the trash. <b>Keep both:</b> the conflicted copy is renamed \"budget (alice, 2026-12-10).ods\" and synced as a normal file (the client does not upload conflict files by default; inferred, to verify)."],
+  ["","<b>Opened from:</b> the bar popout's conflict row (Files opens on the folder, the overlay on the first conflict), Files' menu \"Resolve conflict…\" on either file, or the notification \"2 conflicts in Pictures\". j k between conflicts; the compare shows text and images, else sizes and dates."],
+  ["flaw","<b>Found by name only:</b> conflict files are recognised by the client's naming (\"name (conflicted copy [user ]2026-12-10 101512).ext\", \"name (case clash from …).ext\"); nextcloudcmd exits 0 on a run that only made conflicts (read in its source), so the service looks for these names after every run; a renamed or moved conflict file is just a file. Bob's name comes from the server's versions (one call), else \"the server\"."]
+], fig(filesWin("badge",{cur:3,extra:ncOv}), "<b>NC</b>: the overlay over the folder; mine selected.")));
+
+/* ---------- engine ---------- */
+add("eng", `<table class="keys">
+  <tr><th>State</th><th>Where it comes from (ours)</th><th>What Nautilus + the GUI client knows instead</th></tr>
+  <tr><td><b>Synced</b></td><td>no change seen by our inotify watcher since the last run that exited 0 for this pair</td><td>per file, from its journal (etag match)</td></tr>
+  <tr><td><b>Pending</b></td><td>a local change since the last good run (per file); a server change (notify_push or the poll's etag of the folder root) marks the <b>folder</b> pending</td><td>per file, both sides</td></tr>
+  <tr><td><b>Syncing</b></td><td>a run of this pair is going; pending files inside it show syncing</td><td>per file, the file being transferred</td></tr>
+  <tr><td><b>Conflict</b></td><td>files named like the client's conflict copies, and their originals</td><td>the same, plus its journal's conflict table</td></tr>
+  <tr><td><b>Error</b></td><td>the run's exit code and its log lines (a name not allowed, too big, no space); per file where the log names one</td><td>per file</td></tr>
+  <tr><td><b>Shared</b></td><td>PROPFIND <code>oc:share-types</code> on the synced folders after each run, cached</td><td>the same (it asks the server)</td></tr>
+</table>`);
+add("eng", `<pre class="cfg"><i># ~/.config/spectra/nextcloud.toml (behaviour; the login is the shared account, never here)</i>
+<b>[sync]</b>
+enable = true
+poll_secs = 300            <i># a timer run even without changes (server changes when notify_push is missing)</i>
+debounce_secs = 3          <i># local changes settle before a run</i>
+hidden = true              <i># nextcloudcmd -h: sync dotfiles (your ignoreHiddenFiles = false)</i>
+exclude = ["*.tmp", ".~lock.*"]
+
+<b>[[sync.folders]]</b>
+local = "~/Documents"
+remote = "/Documents"
+
+<b>[[sync.folders]]</b>
+local = "~/Pictures"
+remote = "/Photos"
+skip = ["/Photos/Raw"]     <i># selective sync (--unsyncedfolders)</i>
+
+<b>[[sync.folders]]</b>
+local = "~/Videos"
+remote = "/Videos"
+paused = true</pre>`);
+</script>
+</body>
+</html>

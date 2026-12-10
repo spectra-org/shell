@@ -1569,6 +1569,7 @@ dependencies = [
  "spectra-monitors",
  "spectra-music-client",
  "spectra-music-core",
+ "spectra-nextcloud-client",
  "spectra-notifications",
  "spectra-osd",
  "spectra-power",
@@ -1592,7 +1593,7 @@ dependencies = [
 [[package]]
 name = "spectra-accounts"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 dependencies = [
  "serde",
  "serde_json",
@@ -1639,7 +1640,7 @@ dependencies = [
 [[package]]
 name = "spectra-build"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 
 [[package]]
 name = "spectra-calendar-client"
@@ -1710,6 +1711,7 @@ dependencies = [
 [[package]]
 name = "spectra-connect-core"
 version = "0.1.0"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/connect?branch=window#8cc8f122f992c130c74af1805a67942f4cdaf9c5"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1849,7 +1851,7 @@ dependencies = [
 [[package]]
 name = "spectra-lint"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 
 [[package]]
 name = "spectra-lock"
@@ -1868,7 +1870,7 @@ dependencies = [
 [[package]]
 name = "spectra-macros"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 
 [[package]]
 name = "spectra-media"
@@ -1908,6 +1910,33 @@ dependencies = [
 name = "spectra-music-core"
 version = "0.4.3"
 source = "git+https://github.com/spectra-org/music?tag=v0.4.3#dd04becf6ef97ef8bb0c5fcf80440d7800df3ddd"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-accounts",
+ "spectra-servicekit",
+ "toml",
+]
+
+[[package]]
+name = "spectra-nextcloud-client"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "spectra-nextcloud-core",
+ "spectra-servicekit",
+ "tempfile",
+]
+
+[[package]]
+name = "spectra-nextcloud-core"
+version = "0.1.0"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/nextcloud?branch=try#96190c22d630d5f0efe06b23865ac352183f9237"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1959,7 +1988,7 @@ dependencies = [
 [[package]]
 name = "spectra-qsapp"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 dependencies = [
  "anyhow",
  "rustix",
@@ -1983,7 +2012,7 @@ dependencies = [
 [[package]]
 name = "spectra-rt"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 dependencies = [
  "event-listener",
  "parking",
@@ -2009,7 +2038,7 @@ dependencies = [
 [[package]]
 name = "spectra-secret"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 dependencies = [
  "oo7",
  "spectra-rt",
@@ -2019,7 +2048,7 @@ dependencies = [
 [[package]]
 name = "spectra-servicekit"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 dependencies = [
  "anyhow",
  "rustix",
@@ -2083,7 +2112,7 @@ dependencies = [
 [[package]]
 name = "spectra-theme-file"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#b49ef32db6f84ee15df1308bee3584c1d73f2e74"
 dependencies = [
  "serde",
  "serde_json",

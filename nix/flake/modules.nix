@@ -24,6 +24,7 @@ in {
             spectra-theming = module "${inputs.theming}/nix/home";
             spectra-files = module "${inputs.files}/nix/home";
             spectra-connect = module "${inputs.connect}/nix/home";
+            spectra-nextcloud = module "${inputs.nextcloud}/nix/home";
         };
         nixosModules = {
             default = import ../modules/nixos/all.nix sources;

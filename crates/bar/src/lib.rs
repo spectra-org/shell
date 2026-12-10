@@ -13,8 +13,8 @@ use anyhow::{anyhow, bail};
 use serde::Deserialize;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{
-    Bar, BarAudio, BarClock, BarCorners, BarInfo, BarPosition, BarPrivacy, BarStatus, BarTray,
-    BarWorkspaces, Monitor, Roles,
+    Bar, BarAudio, BarClock, BarCorners, BarInfo, BarNextcloud, BarPosition, BarPrivacy, BarStatus,
+    BarTray, BarWorkspaces, Monitor, Roles,
 };
 use spectra_core::rt::sync::broadcast::error::RecvError;
 
@@ -27,7 +27,7 @@ pub struct Config {
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `connect`, `status` (Wi-Fi, Bluetooth and battery in one
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `status` (Wi-Fi, Bluetooth and battery in one
     /// pill), `wifi`, `bluetooth`; unknown ones are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
@@ -42,6 +42,8 @@ pub struct Config {
     pub privacy: BarPrivacy,
     /// `[bar.status]`: the status pill and the Wi-Fi and Bluetooth popouts.
     pub status: BarStatus,
+    /// `[bar.nextcloud]`: the Nextcloud entry (folder sync, its popout).
+    pub nextcloud: BarNextcloud,
     /// `[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies.
     pub monitors: Vec<Override>,
 }
@@ -60,6 +62,7 @@ impl Default for Config {
             audio: b.audio,
             privacy: b.privacy,
             status: b.status,
+            nextcloud: b.nextcloud,
             monitors: Vec::new(),
         }
     }
@@ -90,6 +93,8 @@ pub struct Override {
     pub privacy: Option<BarPrivacy>,
     /// This monitor's status pill (replaces `[bar.status]` whole).
     pub status: Option<BarStatus>,
+    /// This monitor's Nextcloud entry (replaces `[bar.nextcloud]` whole).
+    pub nextcloud: Option<BarNextcloud>,
 }
 
 impl Override {
@@ -109,6 +114,10 @@ impl Override {
             audio: self.audio.clone().unwrap_or_else(|| base.audio.clone()),
             privacy: self.privacy.clone().unwrap_or_else(|| base.privacy.clone()),
             status: self.status.clone().unwrap_or_else(|| base.status.clone()),
+            nextcloud: self
+                .nextcloud
+                .clone()
+                .unwrap_or_else(|| base.nextcloud.clone()),
         }
     }
 }
@@ -210,7 +219,8 @@ fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
 fn known_entry(e: &str, groups: &HashSet<&str>) -> bool {
     match e {
         "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
-        | "sharing" | "privacy" | "battery" | "connect" | "status" | "wifi" | "bluetooth" => true,
+        | "sharing" | "privacy" | "nextcloud" | "battery" | "connect" | "status" | "wifi"
+        | "bluetooth" => true,
         other => other
             .strip_prefix("tray:")
             .is_some_and(|n| groups.contains(n)),
@@ -249,6 +259,7 @@ impl Config {
             audio: self.audio.clone(),
             privacy: self.privacy.clone(),
             status: self.status.clone(),
+            nextcloud: self.nextcloud.clone(),
         }
     }
 
@@ -530,6 +541,28 @@ mod tests {
         assert_eq!(c.monitors[0].apply(&base).privacy.show, PrivacyShow::Used);
         assert_eq!(c.monitors[1].apply(&base).privacy.show, PrivacyShow::Always);
         assert!(toml::from_str::<Config>("privacy = { show = \"never\" }").is_err());
+    }
+
+    #[test]
+    fn nextcloud_entry_and_show() {
+        use spectra_core::model::NextcloudShow;
+        let c = cfg(
+            "entries = [\"nextcloud\"]\nnextcloud = { show = \"always\" }\n[[monitors]]\nmatch = \"DP-1\"\nnextcloud = {}\n[[monitors]]\nmatch = \"DP-2\"\nenable = true",
+        );
+        c.validate().unwrap();
+        let base = c.base();
+        assert_eq!(base.entries, ["nextcloud"]);
+        assert_eq!(base.nextcloud.show, NextcloudShow::Always);
+        assert_eq!(
+            c.monitors[0].apply(&base).nextcloud.show,
+            NextcloudShow::Active
+        );
+        assert_eq!(
+            c.monitors[1].apply(&base).nextcloud.show,
+            NextcloudShow::Always
+        );
+        assert_eq!(Config::default().nextcloud.show, NextcloudShow::Active);
+        assert!(toml::from_str::<Config>("nextcloud = { show = \"idle\" }").is_err());
     }
 
     #[test]
