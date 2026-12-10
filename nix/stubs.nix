@@ -54,6 +54,10 @@ in {
                 type = t.attrsOf t.anything;
                 default = {};
             };
+            systemd.user.targets = lib.mkOption {
+                type = t.attrsOf t.anything;
+                default = {};
+            };
             systemd.user.sessionVariables = lib.mkOption {
                 type = t.attrsOf t.anything;
                 default = {};

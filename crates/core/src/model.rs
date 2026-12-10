@@ -27,6 +27,7 @@ mod theme;
 mod tray;
 mod wallpaper;
 mod weather;
+mod welcome;
 mod widget;
 
 pub use audio::*;
@@ -54,4 +55,5 @@ pub use theme::*;
 pub use tray::*;
 pub use wallpaper::*;
 pub use weather::*;
+pub use welcome::*;
 pub use widget::*;

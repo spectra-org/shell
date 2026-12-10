@@ -1,6 +1,7 @@
 pub mod feature;
 pub use feature::HyprlandFeature;
 
+pub mod binds;
 mod cast;
 pub mod focus;
 pub mod ipc;
@@ -62,7 +63,7 @@ async fn run_at(dir: PathBuf, bus: Bus, rx: Receiver<Event>) -> anyhow::Result<(
     spectra_core::select! {
         r = windows_loop(&dir, &bus, &casts) => r,
         () = cast_loop(&dir, cast_rx, &bus) => unreachable!(),
-        () = dispatch_loop(&dir, rx) => unreachable!(),
+        () = dispatch_loop(&dir, rx, &bus) => unreachable!(),
     }
 }
 
@@ -90,11 +91,21 @@ async fn focus_app(dir: &std::path::Path, req: &spectra_core::model::FocusReques
     }
 }
 
-/// Sends `Event::Dpms` and `Event::FocusApp` to Hyprland. A non-`ok` reply
-/// or a request error is logged and never ends the module. Never returns.
-async fn dispatch_loop(dir: &std::path::Path, mut rx: Receiver<Event>) {
+/// The bound `spectra:*` globals; `None` (logged) when `j/binds` fails.
+async fn read_binds(dir: &std::path::Path) -> Option<spectra_core::model::BoundGlobals> {
+    let r = async { binds::bound_globals(&ipc::request_at(dir, "j/binds").await?) };
+    r.await
+        .inspect_err(|e| eprintln!("spectra-hyprland: binds: {e:#}"))
+        .ok()
+}
+
+/// Sends `Event::Dpms` and `Event::FocusApp` to Hyprland and answers
+/// `Event::BindsQuery` (read-only `j/binds`). A non-`ok` reply or a
+/// request error is logged and never ends the module. Never returns.
+async fn dispatch_loop(dir: &std::path::Path, mut rx: Receiver<Event>, bus: &Bus) {
     loop {
         match rx.recv().await {
+            Ok(Event::BindsQuery) => bus.publish(Event::BoundGlobals(read_binds(dir).await)),
             Ok(Event::FocusApp(req)) => focus_app(dir, &req).await,
             Ok(Event::Dpms(on)) => {
                 let action = if on { "on" } else { "off" };
@@ -333,6 +344,7 @@ mod tests {
                         b"dispatch hl.dsp.dpms({ action = \"off\" })" => b"ok".to_vec(),
                         b"dispatch hl.dsp.dpms({ action = \"on\" })" => b"err".to_vec(),
                         b"j/activeworkspace" => br#"{"id":1,"name":"1"}"#.to_vec(),
+                        b"j/binds" => br#"[{"dispatcher":"HL.Dispatcher(global)","arg":"6","description":"spectra:lock"},{"dispatcher":"HL.Dispatcher(global)","arg":"9","description":""}]"#.to_vec(),
                         b"j/monitors" => {
                             let i = n.fetch_add(1, Ordering::SeqCst) + 1;
                             if i == g.load(Ordering::SeqCst) {
@@ -600,6 +612,32 @@ mod tests {
             Some("dispatch hl.dsp.dpms({ action = \"on\" })")
         );
         assert!(!h.is_finished());
+    }
+
+    #[spectra_core::rt::test]
+    async fn binds_query_is_answered_with_names_only() {
+        let f = fake();
+        let bus = Bus::new();
+        let mut rx = bus.subscribe();
+        let _h = spectra_core::rt::spawn(run_at(
+            f.dir.path().to_path_buf(),
+            bus.clone(),
+            bus.subscribe(),
+        ));
+        let (_ev, _) = f.events.accept().await.unwrap();
+        settle().await;
+        bus.publish(Event::BindsQuery);
+        let got = loop {
+            match next(&mut rx).await {
+                Some(Event::BoundGlobals(b)) => break b,
+                Some(_) => continue,
+                None => panic!("no answer"),
+            }
+        };
+        let b = got.expect("read");
+        assert_eq!(b.names, ["lock"]);
+        assert_eq!(b.opaque, 1);
+        assert!(f.cmds.lock().unwrap().iter().any(|c| c == "j/binds"));
     }
 
     /// A notification click: the sender's window by pid, moved to the

@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "feature"
+tier = "experimental"
+what = "The welcome on the first login: sign-ins, unbound keys, read-only checks, spectra-signed-in.target."
+decisions = [173]
+options = ["programs.spectra.shell.settings.welcome"]
+config = "config.toml [welcome]"
+live = [
+  "nix develop -c cargo test -p spectra-welcome (state, timeout, checks, extras, the globals list)",
+  "nix develop -c tools/gallery/render.sh <out> all Welcome and look at the PNGs",
+  "tools/sandbox: a daemon on a temp socket, `spectra welcome status`, an extra check with a fake command",
+]

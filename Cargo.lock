@@ -1578,6 +1578,7 @@ dependencies = [
  "spectra-vault-core",
  "spectra-wallpaper",
  "spectra-weather",
+ "spectra-welcome",
  "tempfile",
  "toml",
 ]
@@ -2069,6 +2070,20 @@ dependencies = [
  "tempfile",
  "toml",
  "ureq",
+]
+
+[[package]]
+name = "spectra-welcome"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "tempfile",
+ "toml",
+ "zbus",
 ]
 
 [[package]]

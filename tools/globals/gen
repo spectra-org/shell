@@ -1,0 +1,8 @@
+#!/bin/sh
+# Regenerate crates/welcome/src/keys/globals.rs (Spectra's Hyprland globals for
+# the welcome's keys step) from the QML's GlobalShortcut names and the binds in
+# docs/running.md. Needs the apps' QML linked (tools/kit-link). Commit the file.
+set -eu
+cd "$(dirname "$0")/../.."
+SPECTRA_GLOBALS_WRITE=1 nix develop -c cargo test -q -p spectra-welcome globals_match_the_qml_and_the_docs
+echo "updated crates/welcome/src/keys/globals.rs"

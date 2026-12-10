@@ -20721,6 +20721,179 @@ null or integer between 160 and 1200 (both inclusive)
 
 
 
+## programs\.spectra\.shell\.settings\.welcome
+
+
+
+` [welcome] `: the welcome on the first login\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.enable
+
+
+
+On: it shows by itself once, on the first login without
+` $XDG_STATE_HOME/spectra/welcome.json `, after the first unlock and
+never in game or sharing mode\. Off: only ` spectra welcome ` and the
+launcher row open it\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra
+
+
+
+Your own checks in the checks step, e\.g\. Tailscale or the sops age
+key\. They run only while the welcome is open\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.check
+
+
+
+The command, as an argv list (no shell): exit 0 is OK\. Runs with a
+5 s timeout, no input; it should only read\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.fix
+
+
+
+A line to copy that fixes it; shown, never run\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.help
+
+
+
+A help URL (https)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.extra\.\*\.name
+
+
+
+What the row says (` Tailscale is up `)\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.welcome\.signed_in_timeout_min
+
+
+
+Minutes after the login until ` spectra-signed-in.target ` starts
+anyway (with a notification) when neither the vault nor the
+welcome started it; 0: never\.
+
+
+
+*Type:*
+null or integer between 0 and 1440 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 10 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.theming\.enable
 
 
@@ -22074,8 +22247,6 @@ list of (one of “all”, “btop”, “fish”, “hyprland”, “kitty”, 
 
 ## programs\.spectra\.theming\.teams\.withLoader
 
-
-
 As ` signal.withLoader `, for teams-for-linux (` teams.css `: only
 Spectra’s light/dark; Electron reads no settings portal, so this
 is the live route)\. Teams follows it with teams-for-linux’s
@@ -22402,6 +22573,8 @@ true
 
 
 ## programs\.spectra\.vault\.autofill\.trigger
+
+
 
 ` focus `: the vault follows the keyboard focus and shows the bubble at
 a login field\. ` key `: nothing is watched; the field is asked for only

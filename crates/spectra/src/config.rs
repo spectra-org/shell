@@ -40,6 +40,8 @@ pub struct Config {
     pub weather: spectra_weather::Config,
     /// `[clock]`: the big clock, the lock's clock on the desktop.
     pub clock: spectra_clock::Config,
+    /// `[welcome]`: the welcome on the first login.
+    pub welcome: spectra_welcome::Config,
     /// `[calendar]`: the calendar app; calendar.toml wins when it exists.
     pub calendar: spectra_calendar_core::Config,
     /// `[music]`: the music app; music.toml wins when it exists.
@@ -190,6 +192,9 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.clock
+        .validate()
+        .with_context(|| format!("invalid {}", path.display()))?;
+    cfg.welcome
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.calendar

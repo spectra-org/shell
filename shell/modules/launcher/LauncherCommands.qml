@@ -177,6 +177,13 @@ Singleton {
                 clipboard: false
             });
             break;
+        case "welcome":
+            // The daemon bumps state.welcome.open; the stepper opens.
+            Daemon.send({
+                type: "welcome",
+                op: "open"
+            });
+            break;
         case "wallpaper.random":
             Daemon.send({
                 type: "wallpaper_random"

@@ -46,6 +46,7 @@ spectra-launcher = { path = "../launcher" }
 spectra-lock = { path = "../lock" }
 spectra-osd = { path = "../osd" }
 spectra-clock = { path = "../clock" }
+spectra-welcome = { path = "../welcome" }
 spectra-theme = { path = "../theme" }
 spectra-media = { path = "../media" }
 spectra-monitors = { path = "../monitors" }
