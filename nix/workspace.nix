@@ -58,22 +58,22 @@
     lockFile = toml.generate "Cargo.lock" lock;
     # The dependency builds see our own crates as 0.0.0: a release bump rebuilds no third-party crate.
     depsLock = lock // {package = map (p: p // lib.optionalAttrs (lib.elem p.name own) {version = "0.0.0";}) lock.package;};
-    # Temporary until phone v0.1.0 is tagged (TODO.md "New repo: phone"): the path
-    # dependency on the phone checkout beside this one (outside the source) points at
-    # the `phone` input instead. Goes with the switch to the git dependency.
-    phonePath = "/home/jesse/Projects/Private/spectra-org/.worktrees/phone-window/crates/phone-core";
-    phoneUsers = lib.filter (m: lib.hasInfix phonePath (builtins.readFile (root + "/${m}/Cargo.toml"))) members;
-    phonePatch = lib.optionalString (spectraDeps ? phone) (lib.concatMapStrings (m: ''
+    # Temporary until connect v0.1.0 is tagged (TODO.md "New repo: connect"): the path
+    # dependency on the connect checkout beside this one (outside the source) points at
+    # the `connect` input instead. Goes with the switch to the git dependency.
+    connectPath = "/home/jesse/Projects/Private/spectra-org/.worktrees/connect-window/crates/connect-core";
+    connectUsers = lib.filter (m: lib.hasInfix connectPath (builtins.readFile (root + "/${m}/Cargo.toml"))) members;
+    connectPatch = lib.optionalString (spectraDeps ? connect) (lib.concatMapStrings (m: ''
             substituteInPlace ${m}/Cargo.toml \
-                --replace-fail '"${phonePath}"' '"${spectraDeps.phone}/crates/phone-core"'
+                --replace-fail '"${connectPath}"' '"${spectraDeps.connect}/crates/connect-core"'
         '')
-        phoneUsers);
+        connectUsers);
     patchConfig =
         ''
             mkdir -p .cargo
             cp ${patches} .cargo/config.toml
         ''
-        + phonePatch;
+        + connectPatch;
 
     commonArgs = {
         pname = "spectra-workspace";

@@ -27,7 +27,7 @@ import "game"
 import "idle"
 import "layouts"
 import "sharing"
-import "phone"
+import "connect"
 import "polkit"
 import "apps"
 import "welcome"
@@ -463,7 +463,7 @@ Item {
     VaultHost {}
 
     // The phone's launcher rows (170).
-    PhoneLauncherLink {}
+    ConnectLauncherLink {}
 
     // The polkit agent (172): its dialog only while a request is open and
     // the screen is not locked (the module cancels requests while locked).

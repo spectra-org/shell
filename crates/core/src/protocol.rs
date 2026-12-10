@@ -387,11 +387,11 @@ pub enum ClientMsg {
     BluetoothPairReply {
         accept: bool,
     },
-    /// Ask the phone app (170): `device` an id or name (empty: `[phone]
+    /// Ask the connect app (170): `device` an id or name (empty: `[connect]
     /// device`, else the one paired in reach), `arg` the file or link to
     /// share or the command to run.
-    Phone {
-        op: crate::model::PhoneOp,
+    Connect {
+        op: crate::model::ConnectOp,
         #[serde(default)]
         device: String,
         #[serde(default)]
@@ -512,26 +512,26 @@ mod tests {
     }
 
     #[test]
-    fn phone_messages_parse() {
-        use crate::model::PhoneOp;
+    fn connect_messages_parse() {
+        use crate::model::ConnectOp;
         let p = |s: &str| serde_json::from_str::<ClientMsg>(s).unwrap();
         assert_eq!(
-            p(r#"{"type":"phone","op":"ring"}"#),
-            ClientMsg::Phone {
-                op: PhoneOp::Ring,
+            p(r#"{"type":"connect","op":"ring"}"#),
+            ClientMsg::Connect {
+                op: ConnectOp::Ring,
                 device: String::new(),
                 arg: String::new()
             }
         );
         assert_eq!(
-            p(r#"{"type":"phone","op":"run","device":"p1","arg":"silence"}"#),
-            ClientMsg::Phone {
-                op: PhoneOp::Run,
+            p(r#"{"type":"connect","op":"run","device":"p1","arg":"silence"}"#),
+            ClientMsg::Connect {
+                op: ConnectOp::Run,
                 device: "p1".into(),
                 arg: "silence".into()
             }
         );
-        assert!(serde_json::from_str::<ClientMsg>(r#"{"type":"phone","op":"sms"}"#).is_err());
+        assert!(serde_json::from_str::<ClientMsg>(r#"{"type":"connect","op":"sms"}"#).is_err());
     }
 
     #[test]

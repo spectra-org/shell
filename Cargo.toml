@@ -23,7 +23,7 @@ members = [
   "crates/osd",
   "crates/power",
   "crates/radios",
-  "crates/phone-client",
+  "crates/connect-client",
   "crates/rules",
   "crates/share-picker",
   "crates/sharing",

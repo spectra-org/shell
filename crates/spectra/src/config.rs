@@ -57,9 +57,9 @@ pub struct Config {
     /// `[home]`: the Home Assistant app; validated here, the home
     /// service reads it (or home.toml).
     pub home: spectra_home_core::Config,
-    /// `[phone]`: the phone app (170); validated here, the phone service
-    /// and the daemon's phone client read it (or phone.toml).
-    pub phone: spectra_phone_core::Config,
+    /// `[connect]`: the connect app (170); validated here, the connect service
+    /// and the daemon's connect client read it (or connect.toml).
+    pub connect: spectra_connect_core::Config,
     /// `[apps]`: how the shell shows music, calendar and home without an
     /// account.
     pub apps: spectra_core::model::AppsInfo,
@@ -257,7 +257,7 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
     cfg.music
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
-    cfg.phone
+    cfg.connect
         .validate()
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.home
@@ -869,18 +869,18 @@ mod tests {
     }
 
     #[test]
-    fn phone_section_parses() {
+    fn connect_section_parses() {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("c.toml");
         std::fs::write(
             &p,
-            "[phone]\ndevice = \"Pixel 8\"\n[phone.sms]\nmessages = 40\n",
+            "[connect]\ndevice = \"Pixel 8\"\n[connect.sms]\nmessages = 40\n",
         )
         .unwrap();
-        let c = load_from(&p).unwrap().phone;
+        let c = load_from(&p).unwrap().connect;
         assert_eq!(c.default_device(), Some("Pixel 8"));
         assert_eq!(c.sms.messages, 40);
-        std::fs::write(&p, "[phone.sms]\nmessages = 0\n").unwrap();
+        std::fs::write(&p, "[connect.sms]\nmessages = 0\n").unwrap();
         let e = format!("{:#}", load_from(&p).err().unwrap());
         assert!(e.contains("c.toml") && e.contains("1-500"), "{e}");
     }

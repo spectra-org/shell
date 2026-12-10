@@ -1551,6 +1551,8 @@ dependencies = [
  "spectra-calendar-core",
  "spectra-capture",
  "spectra-clock",
+ "spectra-connect-client",
+ "spectra-connect-core",
  "spectra-core",
  "spectra-files-core",
  "spectra-fingerprint",
@@ -1569,8 +1571,6 @@ dependencies = [
  "spectra-music-core",
  "spectra-notifications",
  "spectra-osd",
- "spectra-phone-client",
- "spectra-phone-core",
  "spectra-power",
  "spectra-radios",
  "spectra-rules",
@@ -1690,6 +1690,32 @@ dependencies = [
  "schemars",
  "serde",
  "spectra-core",
+ "toml",
+]
+
+[[package]]
+name = "spectra-connect-client"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-connect-core",
+ "spectra-core",
+ "spectra-servicekit",
+ "tempfile",
+]
+
+[[package]]
+name = "spectra-connect-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-servicekit",
  "toml",
 ]
 
@@ -1914,32 +1940,6 @@ dependencies = [
  "schemars",
  "serde",
  "spectra-core",
- "toml",
-]
-
-[[package]]
-name = "spectra-phone-client"
-version = "0.10.0"
-dependencies = [
- "anyhow",
- "schemars",
- "serde",
- "serde_json",
- "spectra-core",
- "spectra-phone-core",
- "spectra-servicekit",
- "tempfile",
-]
-
-[[package]]
-name = "spectra-phone-core"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "schemars",
- "serde",
- "serde_json",
- "spectra-servicekit",
  "toml",
 ]
 

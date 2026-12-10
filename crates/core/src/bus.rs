@@ -157,11 +157,11 @@ pub enum Event {
     /// The laptop lid closed (true) or opened (logind's LidClosed, from
     /// crates/power); crates/hyprland turns the panel off or locks (166).
     LidChanged(bool),
-    /// The phones changed (`state.phone`, 170), with the state before
+    /// The phones changed (`state.connect`, 170), with the state before
     /// (`None`: the first); triggers compare the two.
-    PhoneChanged {
-        before: Option<Box<crate::model::PhoneInfo>>,
-        now: Box<crate::model::PhoneInfo>,
+    ConnectChanged {
+        before: Option<Box<crate::model::ConnectInfo>>,
+        now: Box<crate::model::ConnectInfo>,
     },
     /// A rule asks a feature to act (127); `cause`: the rules that led here.
     Action {

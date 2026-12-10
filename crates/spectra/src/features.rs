@@ -128,7 +128,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         Box::new(spectra_music_client::MusicFeature),
         Box::new(spectra_home_client::HomeFeature),
         Box::new(spectra_vault_client::VaultFeature),
-        Box::new(spectra_phone_client::PhoneFeature),
+        Box::new(spectra_connect_client::ConnectFeature),
         Box::new(spectra_hyprland::HyprlandFeature(
             spectra_hyprland::Config { lid: cfg.lid },
         )),

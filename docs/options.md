@@ -1170,6 +1170,219 @@ null or one of “float”, “tile”, “rules”
 
 
 
+## programs\.spectra\.connect\.enable
+
+
+
+Whether to enable the connect app: spectra-connect, a client of KDE Connect’s kdeconnectd
+(with or without the shell)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.package
+
+
+
+The spectra-connect package\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.callPackage <spectra>/apps/connect/nix/package.nix { }
+```
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.extraSettings
+
+
+
+Raw TOML merged over ` settings ` into connect\.toml, unchecked by the types:
+for keys a newer Spectra knows and these options do not yet\.
+
+
+
+*Type:*
+TOML value
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ some_new_key = true; }
+```
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings
+
+
+
+Written to ~/\.config/spectra/connect\.toml\. Typed: every key of the file,
+generated from Spectra’s config types (see the options below)\. Unset
+keys keep Spectra’s default and are left out of the file; when
+nothing is set, no file is written\. Secrets: give ` *_file ` a path
+outside the store (sops-nix ` config.sops.secrets.<x>.path `, agenix
+` config.age.secrets.<x>.path `) or use ` *_command `\.
+
+
+
+*Type:*
+submodule
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ device = "Pixel"; }
+```
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.enable
+
+
+
+Use the connect app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.device
+
+
+
+The device a command goes to when none is named: its name or id\.
+Empty: the one paired device in reach\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.sms
+
+
+
+` [sms] `: the conversations\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { messages = 30; } `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.sms\.messages
+
+
+
+How many messages of a conversation are asked of the phone at once
+(more come when you scroll back)\.
+
+
+
+*Type:*
+null or integer between 1 and 500 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.files\.enable
 
 
@@ -2113,8 +2326,6 @@ null or string
 
 ## programs\.spectra\.files\.settings\.keymap\.help\.keymap\.\*\.on
 
-
-
 The keys in yazi’s notation (` g `, ` <C-a> `, ` <S-Enter> `, ` <Space> `); a
 list is a sequence\.
 
@@ -2296,6 +2507,8 @@ null or (list of (submodule))
 
 
 ## programs\.spectra\.files\.settings\.keymap\.input\.append_keymap\.\*\.desc
+
+
 
 Shown in help and in the which popup\.
 
@@ -4373,8 +4586,6 @@ null or boolean
 
 ## programs\.spectra\.files\.settings\.notify\.safe_to_remove
 
-
-
 A drive was ejected or unmounted: safe to remove\.
 
 
@@ -4542,6 +4753,8 @@ null or string
 
 
 ## programs\.spectra\.files\.settings\.open\.append_rules\.\*\.url
+
+
 
 A file name glob (` *.md `, ` * ` for every file)\.
 
@@ -6583,8 +6796,6 @@ null or string
 
 ## programs\.spectra\.home\.settings\.react\.sharing
 
-
-
 What a mode does when it starts (` on `) and ends (` off `); see ` react `\.
 
 
@@ -6735,6 +6946,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.home\.settings\.widget\.enable
+
+
 
 Show the home widget (the room’s lights and facts)\.
 
@@ -8836,8 +9049,6 @@ null or boolean
 
 ## programs\.spectra\.music\.settings\.shuffle_button
 
-
-
 A shuffle button in the playback controls (off by default; S, the
 queue header and the page buttons shuffle anyway)\.
 
@@ -9008,217 +9219,6 @@ null or one of “float”, “tile”, “rules”
 
 *Declared by:*
  - [music: nix/home](https://github.com/spectra-org/music/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.enable
-
-Whether to enable the phone app: spectra-phone, a client of KDE Connect’s kdeconnectd
-(with or without the shell)\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-
-
-*Example:*
-
-```nix
-true
-```
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.package
-
-
-
-The spectra-phone package\.
-
-
-
-*Type:*
-package
-
-
-
-*Default:*
-
-```nix
-pkgs.callPackage <spectra>/apps/phone/nix/package.nix { }
-```
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.extraSettings
-
-
-
-Raw TOML merged over ` settings ` into phone\.toml, unchecked by the types:
-for keys a newer Spectra knows and these options do not yet\.
-
-
-
-*Type:*
-TOML value
-
-
-
-*Default:*
-
-```nix
-{ }
-```
-
-
-
-*Example:*
-
-```nix
-{ some_new_key = true; }
-```
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.settings
-
-
-
-Written to ~/\.config/spectra/phone\.toml\. Typed: every key of the file,
-generated from Spectra’s config types (see the options below)\. Unset
-keys keep Spectra’s default and are left out of the file; when
-nothing is set, no file is written\. Secrets: give ` *_file ` a path
-outside the store (sops-nix ` config.sops.secrets.<x>.path `, agenix
-` config.age.secrets.<x>.path `) or use ` *_command `\.
-
-
-
-*Type:*
-submodule
-
-
-
-*Default:*
-
-```nix
-{ }
-```
-
-
-
-*Example:*
-
-```nix
-{ device = "Pixel"; }
-```
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.settings\.enable
-
-
-
-Use the phone app (on where it is installed unless set)\.
-
-
-
-*Type:*
-null or boolean
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` true `)
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.settings\.device
-
-
-
-The device a command goes to when none is named: its name or id\.
-Empty: the one paired device in reach\.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` "" `)
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.settings\.sms
-
-
-
-` [sms] `: the conversations\.
-
-
-
-*Type:*
-null or (submodule)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { messages = 30; } `)
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
-
-
-
-## programs\.spectra\.phone\.settings\.sms\.messages
-
-
-
-How many messages of a conversation are asked of the phone at once
-(more come when you scroll back)\.
-
-
-
-*Type:*
-null or integer between 1 and 500 (both inclusive)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` 30 `)
-
-*Declared by:*
- - [phone: nix/home](https://github.com/spectra-org/phone/blob/master/nix/home)
 
 
 
@@ -10093,7 +10093,7 @@ null or one of “all”, “round”, “square”
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `, ` phone `, ` status ` (Wi-Fi, Bluetooth and battery in one
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` battery `, ` connect `, ` status ` (Wi-Fi, Bluetooth and battery in one
 pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
@@ -13375,9 +13375,115 @@ null or boolean
 
 
 
+## programs\.spectra\.shell\.settings\.connect
+
+
+
+` [connect] `: the connect app (170); validated here, the connect service
+and the daemon’s connect client read it (or connect\.toml)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { device = ""; enable = false; sms = { messages = 30; }; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.enable
+
+
+
+Use the connect app (on where it is installed unless set)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.device
+
+
+
+The device a command goes to when none is named: its name or id\.
+Empty: the one paired device in reach\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.sms
+
+
+
+` [sms] `: the conversations\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { messages = 30; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.sms\.messages
+
+
+
+How many messages of a conversation are asked of the phone at once
+(more come when you scroll back)\.
+
+
+
+*Type:*
+null or integer between 1 and 500 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.dock
-
-
 
 ` [dock] `: settings for every dock\.
 
@@ -13489,6 +13595,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.fingerprint
+
+
 
 ` [fingerprint] `: the window to add and remove fingers (fprintd)\.
 
@@ -15520,8 +15628,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.firmware
 
-
-
 This option has no description\.
 
 
@@ -15624,6 +15730,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.shutdown
+
+
 
 This option has no description\.
 
@@ -17704,8 +17812,6 @@ string
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.password_command
 
-
-
 A shell command (` sh -c `) that prints the server password\.
 
 
@@ -17810,6 +17916,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.proxy_same
+
+
 
 The proxy takes the server’s password (one secret, not two)\.
 
@@ -19707,114 +19815,6 @@ null or one of “auto”, “vertical”, “horizontal”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "auto" `)
-
-*Declared by:*
- - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
-
-
-
-## programs\.spectra\.shell\.settings\.phone
-
-
-
-` [phone] `: the phone app (170); validated here, the phone service
-and the daemon’s phone client read it (or phone\.toml)\.
-
-
-
-*Type:*
-null or (submodule)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { device = ""; enable = false; sms = { messages = 30; }; } `)
-
-*Declared by:*
- - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
-
-
-
-## programs\.spectra\.shell\.settings\.phone\.enable
-
-
-
-Use the phone app (on where it is installed unless set)\.
-
-
-
-*Type:*
-null or boolean
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` false `)
-
-*Declared by:*
- - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
-
-
-
-## programs\.spectra\.shell\.settings\.phone\.device
-
-
-
-The device a command goes to when none is named: its name or id\.
-Empty: the one paired device in reach\.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` "" `)
-
-*Declared by:*
- - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
-
-
-
-## programs\.spectra\.shell\.settings\.phone\.sms
-
-
-
-` [sms] `: the conversations\.
-
-
-
-*Type:*
-null or (submodule)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` { messages = 30; } `)
-
-*Declared by:*
- - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
-
-
-
-## programs\.spectra\.shell\.settings\.phone\.sms\.messages
-
-
-
-How many messages of a conversation are asked of the phone at once
-(more come when you scroll back)\.
-
-
-
-*Type:*
-null or integer between 1 and 500 (both inclusive)
-
-
-
-*Default:*
-` null ` (unset: Spectra’s default, ` 30 `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)

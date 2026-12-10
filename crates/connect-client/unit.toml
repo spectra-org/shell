@@ -1,0 +1,11 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "client"
+tier = "experimental"
+what = "The daemon's client of the connect service: keeps it running, mirrors state.connect (devices, no SMS), carries out the shell's phone actions, the connect rule kinds."
+decisions = [170]
+options = []
+config = "connect.toml or config.toml [connect] (read as the service reads it)"
+live = [
+  "cargo test -p spectra-connect-client (a fake service socket: mirroring as host, commands and notices, starts, quit hold, the rule kinds)",
+  "inside tools/sandbox: the connect repo's fake kdeconnectd on the private bus, SPECTRA_CONNECT to a build, spectra status shows state.connect; never the user's kdeconnectd or phone",
+]

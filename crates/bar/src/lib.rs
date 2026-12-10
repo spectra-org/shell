@@ -27,7 +27,7 @@ pub struct Config {
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `phone`, `status` (Wi-Fi, Bluetooth and battery in one
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `battery`, `connect`, `status` (Wi-Fi, Bluetooth and battery in one
     /// pill), `wifi`, `bluetooth`; unknown ones are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
@@ -210,7 +210,7 @@ fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
 fn known_entry(e: &str, groups: &HashSet<&str>) -> bool {
     match e {
         "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
-        | "sharing" | "privacy" | "battery" | "phone" | "status" | "wifi" | "bluetooth" => true,
+        | "sharing" | "privacy" | "battery" | "connect" | "status" | "wifi" | "bluetooth" => true,
         other => other
             .strip_prefix("tray:")
             .is_some_and(|n| groups.contains(n)),
@@ -469,9 +469,11 @@ mod tests {
     }
 
     #[test]
-    fn validate_accepts_phone_entry() {
-        cfg("entries = [\"clock\", \"phone\"]").validate().unwrap();
-        assert!(!cfg("").entries.contains(&"phone".to_string()));
+    fn validate_accepts_connect_entry() {
+        cfg("entries = [\"clock\", \"connect\"]")
+            .validate()
+            .unwrap();
+        assert!(!cfg("").entries.contains(&"connect".to_string()));
     }
 
     #[test]
