@@ -121,6 +121,8 @@ Singleton {
 
     // Entries: cards (default) or chips.
     readonly property string widgets: info.widgets === "chips" ? "chips" : "cards"
+    // The battery entry: "devices" (default) or "power".
+    readonly property string batteryLook: info.battery?.look === "power" ? "power" : "devices"
     // A share is on or holding: no entry says more than a glance.
     readonly property bool sharing: Daemon.setting("privacy.lock", Daemon.state?.share_hold === true || (Daemon.state?.modes ?? []).includes("sharing")) === true
 

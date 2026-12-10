@@ -45,7 +45,7 @@ in {
 
                 lock = {
                     at_start = true;
-                    entries = ["clock" "date" "media" "weather" "calendar" "notifications" "battery" "password"];
+                    entries = ["clock" "date" "password" "weather" "battery" "media" "calendar" "notifications"];
                 };
 
                 monitors.media = "DP-2";

@@ -4,9 +4,9 @@ import "../shell/designs/minimal"
 import "../shell/modules/wallpaper"
 
 // The split lock on a laptop screen (168: the drawer smaller below
-// `[look] compact_below`), with every entry the lock can show: clock, date,
-// media, weather, calendar, notifications (full, a count per app),
-// battery (time left) and the password. Fake data only; the player, the
+// `[look] compact_below`), with every entry the lock can show, steady
+// cards first: clock, date and the password; weather, battery (time
+// left), media, calendar, notifications (full, a count per app). Fake data only; the player, the
 // notifications and the batteries stand in for a live session
 // (LockView.fakes). LockLaptop (1536 × 960), LockLaptopSmall (1366 × 768).
 Item {
@@ -16,7 +16,7 @@ Item {
             modes: ["locked"],
             lock: Object.assign({}, Fake.state("filled", "rubik").lock, {
                 default: {
-                    entries: ["clock", "date", "media", "weather", "calendar", "notifications", "battery", "password"],
+                    entries: ["clock", "date", "password", "weather", "battery", "media", "calendar", "notifications"],
                     background: "wallpaper",
                     color: "#1e2030",
                     blur: 32

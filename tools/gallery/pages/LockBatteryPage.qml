@@ -3,18 +3,26 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 
-// The lock's Power card (LD1) as on the laptop's lock (compact density),
-// the board's three states: A one device, B three (the phone charging,
-// the work laptop away), C the laptop low (9 %) and the tablet low; then
-// B at "glance" (no peripherals) and a desktop without UPower. Fake
-// batteries and devices (FakeConnect).
+// The lock's battery entry in one `[lock.battery] look` (LockPower,
+// LockDevices) as on the laptop's lock (compact density), the board's
+// three states: A one device, B three (the phone charging, the work
+// laptop away 2 h) and a mouse, C the laptop low (9 %) and the tablet
+// low; then B at "glance" (no peripherals) and a desktop without UPower.
+// Fake batteries and devices (FakeConnect).
+//   look: "devices" | "power"
 Page {
     id: page
 
+    property string look: "devices"
     readonly property var galleryState: ({
             look: {
                 density: "compact"
-            }
+            },
+            lock: Object.assign({}, Fake.state("filled", "rubik").lock, {
+                battery: {
+                    look: page.look
+                }
+            })
         })
 
     function laptop(level: real, time: int): var {
@@ -118,6 +126,7 @@ Page {
                         privacy: c.modelData.privacy
                         devices: c.modelData.devices
                         connect: c.modelData.connect
+                        now: FakeConnect.now
                     }
                 }
             }

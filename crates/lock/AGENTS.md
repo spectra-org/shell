@@ -24,6 +24,6 @@ Read the root AGENTS.md first; this file adds the rules for lock. Tier: stable.
 ## Live test
 1. `nix develop -c cargo test -p spectra-lock`.
 2. Shell with `SPECTRA_LOCK_PREVIEW=1` on a temp socket/config/state; trigger the preview, check layout and cards, Esc closes.
-3. `nix develop -c tools/gallery/render.sh <out> all Lock,LockCards,LockError,LockFingerprint` (`GALLERY_CELLS=1`: one picture per finger state); motion and message probe `nix develop -c tools/lock-motion-test/run.sh`; the finger's conversation `nix develop -c tools/lock-fingerprint-test/run.sh`.
+3. `nix develop -c tools/gallery/render.sh <out> all Lock,LockCards,LockDevices,LockPower,LockError,LockFingerprint` (`GALLERY_CELLS=1`: one picture per finger state); motion and message probe `nix develop -c tools/lock-motion-test/run.sh`; the finger's conversation `nix develop -c tools/lock-fingerprint-test/run.sh`.
 4. Fingerprint on real hardware: only the user, on their machine (a reader, `services.fprintd.enable`, an enrolled finger): lock, touch, a wrong finger three times (locked-out), wait 30 s (restarts), close the lid.
 Details: docs/running.md (lock).

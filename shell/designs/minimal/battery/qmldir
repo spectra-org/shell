@@ -3,3 +3,8 @@ BatteryEntry BatteryEntry.qml
 BatteryRow BatteryRow.qml
 BatteryTone BatteryTone.qml
 BatteryRing BatteryRing.qml
+BatteryPowerCard BatteryPowerCard.qml
+BatteryDevicesCard BatteryDevicesCard.qml
+BatteryDeviceRow BatteryDeviceRow.qml
+BatteryGlow BatteryGlow.qml
+LockBatteries LockBatteries.qml

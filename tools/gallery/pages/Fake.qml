@@ -1079,7 +1079,7 @@ Singleton {
             lock: {
                 enable: true,
                 default: {
-                    entries: ["clock", "date", "weather", "calendar", "media", "notifications", "battery", "password"],
+                    entries: ["clock", "date", "password", "weather", "battery", "media", "calendar", "notifications"],
                     background: "wallpaper",
                     color: "#1e2030",
                     blur: 32
