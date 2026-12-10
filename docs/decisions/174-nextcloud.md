@@ -34,6 +34,8 @@ Status: accepted (NC1–NC4; SE1 nextcloudcmd, the new `nextcloud` app, NB1, NF1
 - Files today (files repo, 155): WebDAV (`dav`/`davs`) already mounts through GVfs, passwords handed to GVfs' ask; NP1 reuses that with the shared app password.
 - Your setup: four folder pairs, virtual files off, `fs.inotify.max_user_watches = 524288` already set in the dotfiles.
 
+**Built (shell branch `try`):** the bar entry NB1 and its popout (gallery Nextcloud); the popout's **Manage folders** (inferred, after your first try, 2026-12-10) opens the app's window on its Folders page (`spectra-nextcloud app open`: the window shows Folders while signed in; the app has no page argument yet), where the app adds "Add folder…".
+
 **Flaws:**
 - Per-file state is coarser than Nautilus's (above); NF1's green checks claim "unchanged since the last good run", not "matches the server".
 - Progress numbers (NB) and per-file errors come from nextcloudcmd's log lines, an internal format: on a change they degrade to "Syncing…" and a folder error.

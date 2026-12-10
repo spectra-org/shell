@@ -18,7 +18,7 @@ import "../../core"
 //   conflicts: conflict copies over every folder
 //   hideNames: privacy.nextcloud (the sharing preset holds it during a share)
 //   syncNow(), pauseAll(), resumeAll(), signIn(), openInBrowser(),
-//   openConflict(folder)
+//   manageFolders(), openConflict(folder)
 Singleton {
     id: root
 
@@ -95,6 +95,15 @@ Singleton {
     }
     function openInBrowser(): void {
         AppScope.openUrl(account?.url ?? "");
+    }
+    // The app's window on its Folders page: `app open` shows it while
+    // signed in (the app has no page argument).
+    function manageFolders(): void {
+        Quickshell.execDetached({
+            command: AppScope.command("spectra-nextcloud", ["spectra-nextcloud", "app", "open"]),
+            workingDirectory: Quickshell.env("HOME"),
+            environment: SessionEnv.restore
+        });
     }
     // The folder's first conflict copy in Files: `spectra-files open` on a
     // conflict copy opens Files' conflict view (NC) on it.

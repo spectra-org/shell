@@ -8,8 +8,8 @@ import "../blocks"
 
 // The Nextcloud entry's popout (174 NB1): "Nextcloud" over the account
 // (user · server · what happens), one row per folder pair (a conflict row
-// opens the folder of the conflict), then Pause all / Resume all, Sync now
-// and Open in browser. Sign-in needed: a banner and "Sign in" (the app's
+// opens the folder of the conflict), then Pause all / Resume all, Sync now,
+// Manage folders (the app's Folders page) and Open in browser. Sign-in needed: a banner and "Sign in" (the app's
 // window; the browser opens only from there, on the user's press). During
 // a share (privacy.nextcloud) no folder names, user or server: "3 folders".
 //   popouts: the bar's BarPopoutState (closed after an action)
@@ -190,6 +190,17 @@ Column {
             icon: "sync"
             text: "Sync now"
             onClicked: Nextcloud.syncNow()
+        }
+        Button {
+            visible: !root.signin
+            kind: "tonal"
+            size: "sm"
+            icon: "folder_managed"
+            text: "Manage folders"
+            onClicked: {
+                Nextcloud.manageFolders();
+                root.done();
+            }
         }
         Button {
             visible: !root.signin && (root.account?.url ?? "") !== ""
