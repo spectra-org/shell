@@ -19,10 +19,12 @@ import "../../modules/compat"
 import "../../modules/dock"
 import "../../modules/music"
 import "../../modules/home"
+import "../../modules/polkit"
 import "music"
 import "notifications"
 import "game"
 import "sharing"
+import "polkit"
 
 Item {
     // Lockscreen (038): a session lock, or overlay windows in preview (below).
@@ -480,4 +482,16 @@ Item {
 
     // The vault (105): privacy and lock hooks, the SSH agent's question.
     VaultHost {}
+
+    // The polkit agent (172): its dialog only while a request is open and
+    // the screen is not locked (the module cancels requests while locked).
+    Binding {
+        target: Polkit
+        property: "locked"
+        value: Lock.locked
+    }
+    LazyLoader {
+        active: Polkit.open
+        PolkitWindow {}
+    }
 }

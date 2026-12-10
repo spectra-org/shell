@@ -30,3 +30,4 @@ FakeGameStrip FakeGameStrip.qml
 SceneGamePanel SceneGamePanel.qml
 singleton FakeServices FakeServices.qml
 singleton FakeModes FakeModes.qml
+FakeAuthFlow FakeAuthFlow.qml
