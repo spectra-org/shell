@@ -1,5 +1,6 @@
 # Links into other Spectra repos (145): <path> <repo> <path in that repo>.
 # tools/kit-link makes them from checkouts side by side; the packages copy the files in.
+shell/core/Fonts.qml kit qml/core/Fonts.qml
 shell/core/Paths.qml kit qml/core/Paths.qml
 shell/core/ServiceLink.qml kit qml/core/ServiceLink.qml
 shell/core/SessionEnv.qml kit qml/core/SessionEnv.qml

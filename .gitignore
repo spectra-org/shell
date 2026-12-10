@@ -7,6 +7,7 @@
 # tools/workspace and the dry run: [patch] to checkouts side by side
 /.cargo/config.toml
 /shell/assets/fonts
+/shell/core/Fonts.qml
 /shell/core/Paths.qml
 /shell/core/ServiceLink.qml
 /shell/core/SessionEnv.qml
