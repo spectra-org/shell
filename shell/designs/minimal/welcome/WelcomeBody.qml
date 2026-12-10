@@ -6,7 +6,7 @@ import ".."
 import "../blocks"
 
 // What a step shows under its text: a status line (signed in, an account,
-// the room, a finger), the keys, the checks or the summary. Read-only.
+// the room, a finger), the checks or the summary. Read-only.
 Loader {
     id: root
 
@@ -21,12 +21,8 @@ Loader {
     }
 
     width: parent?.width ?? 0
-    sourceComponent: step === "keys" ? keys : step === "checks" ? checks : step === "done" ? done : step === "hello" ? hello : status
+    sourceComponent: step === "checks" ? checks : step === "done" ? done : step === "hello" ? hello : status
 
-    Component {
-        id: keys
-        WelcomeKeys {}
-    }
     Component {
         id: checks
         WelcomeChecks {}

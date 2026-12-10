@@ -1,12 +1,10 @@
 //! The welcome on the first login (173): the daemon keeps welcome.json,
-//! decides when it is due, reads the binds (through the hyprland feature),
-//! runs the read-only checks and starts `spectra-signed-in.target`; the
+//! decides when it is due, runs the read-only checks and starts `spectra-signed-in.target`; the
 //! shell draws the steps and opens the apps' own sign-ins.
 
 pub mod checks;
 pub mod config;
 pub mod feature;
-pub mod keys;
 pub mod store;
 pub mod units;
 
@@ -82,8 +80,7 @@ impl Loop {
         self.info.enable && !self.info.done && !self.dismissed && !blocked(&self.modes)
     }
 
-    fn run_checks(&mut self, bus: &Bus) {
-        bus.publish(Event::BindsQuery);
+    fn run_checks(&mut self) {
         self.info.checks = checks::pending(&self.s.cx, &self.s.cfg.extra);
         self.info.checking = true;
         let (d, cx, ex, lim) = (
@@ -98,10 +95,10 @@ impl Loop {
         });
     }
 
-    async fn op(&mut self, bus: &Bus, op: WelcomeOp, skipped: Vec<String>) {
+    async fn op(&mut self, op: WelcomeOp, skipped: Vec<String>) {
         match op {
             WelcomeOp::Open => self.info.open = self.info.open.wrapping_add(1),
-            WelcomeOp::Shown | WelcomeOp::Check => self.run_checks(bus),
+            WelcomeOp::Shown | WelcomeOp::Check => self.run_checks(),
             WelcomeOp::Close => self.dismissed = true,
             WelcomeOp::Done | WelcomeOp::Skip => {
                 let skipped: Vec<String> = skipped.into_iter().take(32).collect();
@@ -181,9 +178,8 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
             let before = l.info.clone();
             spectra_core::select! {
                 ev = rx.recv() => match ev {
-                    Ok(Event::Client(ClientMsg::Welcome { op, skipped })) => l.op(&bus, op, skipped).await,
+                    Ok(Event::Client(ClientMsg::Welcome { op, skipped })) => l.op(op, skipped).await,
                     Ok(Event::ModesChanged(m)) => l.modes = m,
-                    Ok(Event::BoundGlobals(b)) => l.info.keys = keys::step(b.as_ref()),
                     Ok(Event::Slice(sl)) if sl.key() == "polkit" => {
                         l.s.cx.polkit = sl.json().get("enable").and_then(|v| v.as_bool());
                     }

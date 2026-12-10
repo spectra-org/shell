@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use spectra_core::bus::{Bus, Event};
-use spectra_core::model::{BoundGlobals, CheckStatus, Mode, WelcomeInfo, WelcomeOp};
+use spectra_core::model::{CheckStatus, Mode, WelcomeInfo, WelcomeOp};
 use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::sync::broadcast::Receiver;
 use spectra_core::rt::time::{advance, timeout};
@@ -183,21 +183,18 @@ async fn off_is_never_due_but_opens() {
 }
 
 #[spectra_core::rt::test]
-async fn shown_asks_for_binds_and_runs_the_checks() {
+async fn shown_runs_the_checks() {
     let mut t = start(true, false);
     t.info().await;
     t.op(WelcomeOp::Shown, &[]);
-    let mut asked = false;
     let i = loop {
         let e = t.rx.recv().await.unwrap();
-        asked |= e == Event::BindsQuery;
         if let Some(i) = e.part::<WelcomeInfo>()
             && !i.checking
         {
             break i.clone();
         }
     };
-    assert!(asked);
     let ids: Vec<_> = i.checks.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(
         ids,
@@ -214,13 +211,6 @@ async fn shown_asks_for_binds_and_runs_the_checks() {
         i.checks.iter().all(|c| c.status == CheckStatus::Ok),
         "{i:?}"
     );
-    t.bus.publish(Event::BoundGlobals(Some(BoundGlobals {
-        names: vec!["lock".into()],
-        opaque: 0,
-    })));
-    let k = t.info().await.keys;
-    assert!(k.read && k.bound == 1);
-    assert!(k.unbound.iter().all(|u| u.name != "lock"));
 }
 
 #[spectra_core::rt::test]

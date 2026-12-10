@@ -6,6 +6,5 @@ WelcomeCard WelcomeCard.qml
 WelcomeBody WelcomeBody.qml
 WelcomeRow WelcomeRow.qml
 WelcomeCode WelcomeCode.qml
-WelcomeKeys WelcomeKeys.qml
 WelcomeChecks WelcomeChecks.qml
 WelcomeDone WelcomeDone.qml

@@ -180,9 +180,9 @@ fn spectra_rows(f: Features) -> Vec<Own> {
     out.push(own(
         "welcome",
         "Welcome",
-        "Sign-ins, keys and checks of the first login",
+        "Sign-ins and checks of the first login",
         "waving_hand",
-        &["onboarding", "setup", "start", "sign in", "keys", "checks"],
+        &["onboarding", "setup", "start", "sign in", "checks"],
     ));
     out
 }

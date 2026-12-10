@@ -10,41 +10,16 @@ import "../shell/designs/minimal/welcome"
 import "../shell/designs/minimal/apps"
 
 // The welcome on the first login (173, WL1): the stepper over a monitor,
-// one picture per step. The daemon's state.welcome (keys, checks), the
+// one picture per step. The daemon's state.welcome (checks), the
 // fingerprint part and the apps' services (no music account, the
 // calendar's account from config, home without a room) are fake input;
 // WelcomeFacts and the module derive the steps. "vault-open": the vault's
 // own window is open over it (no scrim). Render with GALLERY_CELLS=1.
 //   (states) hello, vault, vault-open, music, calendar, room, fingerprint,
-//            keys, checks, done
+//            checks, done
 Page {
     id: page
 
-    readonly property var keys: ({
-            read: true,
-            bound: 14,
-            opaque: 2,
-            unbound: [
-                {
-                    name: "passwords",
-                    label: "Toggle the Passwords app",
-                    key: null,
-                    line: "hl.bind(\"<key>\", hl.dsp.global(\"spectra:passwords\"), { description = \"spectra:passwords\" })"
-                },
-                {
-                    name: "volume_up",
-                    label: "Raise the output volume by [bar.audio] step",
-                    key: "XF86AudioRaiseVolume",
-                    line: "hl.bind(\"XF86AudioRaiseVolume\", hl.dsp.global(\"spectra:volume_up\"), { description = \"spectra:volume_up\", locked = true, repeating = true })"
-                },
-                {
-                    name: "music",
-                    label: "Toggle the music library",
-                    key: "SUPER + M",
-                    line: "hl.bind(\"SUPER + M\", hl.dsp.global(\"spectra:music\"), { description = \"spectra:music\" })"
-                }
-            ]
-        })
     function check(id: string, label: string, status: string, detail: string, fix: var): var {
         return {
             id: id,
@@ -63,7 +38,6 @@ Page {
                 due: false,
                 open: 0,
                 skipped: [],
-                keys: page.keys,
                 checks: page.checks,
                 checking: false,
                 signed_in: false
@@ -91,7 +65,6 @@ Page {
             "calendar": page.state,
             "room": page.state,
             "fingerprint": page.state,
-            "keys": page.state,
             "checks": page.state,
             "done": page.state
         })
@@ -135,7 +108,7 @@ Page {
             const v = Cells.variant;
             Welcome.goTo(v === "vault-open" ? "vault" : v);
             if (v === "done")
-                Welcome.skipped = ["music", "keys"];
+                Welcome.skipped = ["music", "fingerprint"];
             Welcome.appOpen = v === "vault-open";
         });
     }

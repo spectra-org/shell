@@ -12,7 +12,7 @@ use super::{connect, next_state, send};
 pub enum WelcomeCmd {
     /// Open the welcome (the default).
     Open,
-    /// Print `state.welcome` as JSON (done, the keys, the last checks).
+    /// Print `state.welcome` as JSON (done, the last checks).
     Status,
     /// Forget that it was finished: it shows again on the next login.
     Reset,

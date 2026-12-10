@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The welcome's daemon side, live (173): inside tools/sandbox a real daemon
-# on the temp socket with a fake Hyprland (socat; `j/binds` answers one Lua
-# bind with a description and one without), notifications on the sandbox's
+# on the temp socket with a fake Hyprland (socat, empty answers),
+# notifications on the sandbox's
 # private bus and [[welcome.extra]] fake commands. It asks the welcome to
-# show (`shown`), then prints state.welcome's keys and checks and fails when
+# show (`shown`), then prints state.welcome's checks and fails when
 # they are not as expected. systemctl has no user manager here: the
 # signed-in target is only logged.
 #   nix develop -c tools/welcome-test/run.sh   (needs target/debug/spectra or SPECTRA_BIN)
@@ -24,11 +24,8 @@ mkdir -p "$hypr"
 cat >"$rt/hypr.sh" <<'SH'
 #!/bin/sh
 # One request per connection, no newline: read what came, answer it.
-c=$(dd bs=256 count=1 2>/dev/null)
-case $c in
-j/binds) echo '[{"modmask":64,"key":"N","dispatcher":"HL.Dispatcher(global)","arg":"6","description":"spectra:history"},{"modmask":64,"key":"L","dispatcher":"HL.Dispatcher(global)","arg":"9","description":""}]' ;;
-*) echo '[]' ;;
-esac
+dd bs=256 count=1 >/dev/null 2>&1
+echo '[]'
 SH
 chmod +x "$rt/hypr.sh"
 socat UNIX-LISTEN:"$hypr/.socket.sock",fork EXEC:"$rt/hypr.sh" 2>/dev/null &
@@ -72,7 +69,6 @@ out=$( (
     sleep 8
 ) | socat - UNIX-CONNECT:"$SPECTRA_SOCKET" | grep '"type":"state"' | tail -1)
 w=$(printf '%s' "$out" | jq -c '.welcome')
-echo "keys:   $(printf '%s' "$w" | jq -c '{read: .keys.read, bound: .keys.bound, opaque: .keys.opaque, unbound: (.keys.unbound | length)}')"
 printf '%s' "$w" | jq -r '.checks[] | "check:  \(.id) \(.status) \(.detail)"'
 echo "status: $("$bin" welcome status | jq -c '{done, due, checking}')"
 
@@ -83,8 +79,7 @@ expect() {
         fail=1
     }
 }
-expect '.keys.read and .keys.bound == 1 and .keys.opaque == 1'
-expect '[.keys.unbound[].name] | index("history") == null'
+expect 'has("keys") | not'
 expect '.checking == false'
 expect '.checks[] | select(.id == "notifications") | .status == "ok"'
 expect '.checks[] | select(.id == "extra:0") | .status == "ok"'

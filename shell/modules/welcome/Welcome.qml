@@ -17,7 +17,7 @@ import "steps.js" as Steps
 //   open, screenName, appOpen (an app's own window is open over it: no
 //               scrim, the stepper goes behind the windows)
 //   show(), close() (Esc), next(), back(), skip(), skipAll(), finish(),
-//   act() (the step's button), copy(text), copyAllKeys(), recheck()
+//   act() (the step's button), copy(text), recheck()
 Singleton {
     id: root
 
@@ -27,12 +27,6 @@ Singleton {
             due: false,
             open: 0,
             skipped: [],
-            keys: {
-                read: false,
-                bound: 0,
-                unbound: [],
-                opaque: 0
-            },
             checks: [],
             checking: false,
             signed_in: false
@@ -179,9 +173,6 @@ Singleton {
     }
     function copy(text: string): void {
         Quickshell.clipboardText = text;
-    }
-    function copyAllKeys(): void {
-        copy((info.keys?.unbound ?? []).map(k => k.line).join("\n"));
     }
 
     // Shows itself a moment after it is due: the lock at start, a game or

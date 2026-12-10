@@ -19,7 +19,7 @@ function list(f) {
         s.push("room");
     if (f.fingerprint)
         s.push("fingerprint");
-    s.push("keys", "checks", "done");
+    s.push("checks", "done");
     return s;
 }
 
@@ -36,7 +36,7 @@ const WORDS = {
     hello: {
         icon: "waving_hand",
         title: "Welcome to Spectra",
-        sub: "A few things your config can't hold: your sign-ins, a finger, your keys. Every step can be skipped, and nothing here changes your config.",
+        sub: "A few things your config can't hold: your sign-ins, a finger. Every step can be skipped, and nothing here changes your config.",
         action: ""
     },
     vault: {
@@ -80,12 +80,6 @@ const WORDS = {
         title: "Fingerprint",
         sub: "Add a finger to unlock the screen with it.",
         action: "Add a finger"
-    },
-    keys: {
-        icon: "keyboard",
-        title: "Keys",
-        sub: "",
-        action: ""
     },
     checks: {
         icon: "checklist",

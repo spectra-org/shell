@@ -1,34 +1,7 @@
 //! The welcome on the first login (173): the daemon keeps whether it was
-//! finished, reads the binds and runs the checks; the shell draws the steps.
+//! finished and runs the checks; the shell draws the steps.
 
 use serde::{Deserialize, Serialize};
-
-/// One of Spectra's globals that Hyprland seems not to bind.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub struct WelcomeKey {
-    /// Without `spectra:` (`history`).
-    pub name: String,
-    pub label: String,
-    /// The key docs/running.md suggests (`SUPER + N`); `None`: pick one.
-    pub key: Option<String>,
-    /// The `hl.bind` line to copy (with a `<key>` placeholder when `key`
-    /// is `None`).
-    pub line: String,
-}
-
-/// What the binds say: Hyprland's `j/binds`, by name only.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
-pub struct WelcomeKeys {
-    /// `j/binds` answered.
-    pub read: bool,
-    /// How many of Spectra's globals are bound.
-    pub bound: u32,
-    /// The unbound ones, in the list's order.
-    pub unbound: Vec<WelcomeKey>,
-    /// Lua global binds without a `description`: their target can't be
-    /// read, so a global listed as unbound may still be bound.
-    pub opaque: u32,
-}
 
 /// A check's outcome.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -71,9 +44,8 @@ pub struct WelcomeInfo {
     pub due: bool,
     /// Bumped when `spectra welcome` or the launcher row asks to open it.
     pub open: u32,
-    /// The steps finished or skipped last time (`vault`, `keys` …).
+    /// The steps finished or skipped last time (`vault`, `music` …).
     pub skipped: Vec<String>,
-    pub keys: WelcomeKeys,
     pub checks: Vec<WelcomeCheck>,
     /// Checks are running.
     pub checking: bool,
@@ -89,7 +61,6 @@ impl Default for WelcomeInfo {
             due: false,
             open: 0,
             skipped: Vec::new(),
-            keys: WelcomeKeys::default(),
             checks: Vec::new(),
             checking: false,
             signed_in: false,
@@ -105,7 +76,7 @@ crate::part!(WelcomeInfo = "welcome");
 pub enum WelcomeOp {
     /// Open it (the CLI, the launcher row).
     Open,
-    /// The shell shows it: read the binds and run the checks.
+    /// The shell shows it: run the checks.
     Shown,
     /// Run the checks again.
     Check,
@@ -117,13 +88,4 @@ pub enum WelcomeOp {
     Skip,
     /// Forget welcome.json (the CLI): it shows again on the next login.
     Reset,
-}
-
-/// Spectra's globals Hyprland binds, read from `j/binds` by the hyprland
-/// feature; names without `spectra:`, never anything else of a bind.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct BoundGlobals {
-    pub names: Vec<String>,
-    /// Lua global binds without a description (their target is opaque).
-    pub opaque: u32,
 }
