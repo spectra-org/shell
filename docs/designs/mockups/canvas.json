@@ -977,6 +977,14 @@
       "h": 11200,
       "page": "nextcloud",
       "title": "Nextcloud (174): NB1-NB3 bar entry and popout, NF1-NF3 Files emblems and the menu (submenu or flat), what the menu opens (share, versions, activity), NA1 signing in once, NA2 an app's choice, NP1 the account under Places, NC a conflict; recommended NB1 + NF1 with the submenu"
+    },
+    "AudioPill.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2400,
+      "page": "audiopill",
+      "title": "Audio in the status pill (175): AU1 the output glyph alone (picked), AU2 level line, AU3 level arc, AU4 glyph filled to the volume; the clock after the pill and PL-tight slots (not decided)"
     }
   },
   "createdOnFiles": {
@@ -1188,7 +1196,8 @@
     "Welcome.dc.html",
     "Connect.dc.html",
     "Nextcloud.dc.html",
-    "LockDevices.dc.html"
+    "LockDevices.dc.html",
+    "AudioPill.dc.html"
   ],
   "pages": [
     {
@@ -1430,6 +1439,10 @@
     {
       "id": "lockdevices",
       "name": "Lock devices"
+    },
+    {
+      "id": "audiopill",
+      "name": "Audio pill"
     }
   ],
   "title": "spectra look options"

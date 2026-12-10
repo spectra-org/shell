@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio in the status pill</title>
+<style>
+:root{--base:#24273a;--mantle:#1e2030;--surface0:#363a4f;--text:#cad3f5;--sub:#a5adcb;--mauve:#c6a0f6;--green:#a6da95;--peach:#f5a97f}
+body{margin:0;background:var(--base);color:var(--text);font:14px/1.45 Rubik,system-ui,sans-serif;padding:24px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 8px;color:var(--mauve)}
+p.lead{color:var(--sub);margin:0 0 16px;max-width:900px}
+.board{background:var(--mantle);border-radius:12px;padding:16px;display:inline-block;margin:0 16px 16px 0;vertical-align:top}
+table{border-collapse:collapse}th,td{padding:4px 8px;text-align:center;vertical-align:top}
+th{font-weight:500;color:var(--sub);font-size:12px}
+td.name{text-align:left;width:250px;font-size:13px}td.name b{color:var(--mauve)}
+img{display:block;image-rendering:auto}
+.rec{color:var(--green)}.note{color:var(--sub);font-size:12px}
+.pair{display:inline-flex;gap:16px;align-items:flex-start}.pair figure{margin:0}.pair figcaption{font-size:12px;color:var(--sub);margin-top:6px;max-width:140px}
+</style></head><body>
+<h1>Audio in the status pill: AU1–AU4 (picked: AU1, you 2026-12-10)</h1>
+<p class="lead">Real gallery renders at 1×, compact density (laptop), vertical bar. Pill: Wi-Fi, Bluetooth, battery, audio, Nextcloud (syncing), Connect. Columns: muted, 0 %, 40 %, 100 %.</p>
+<h2>Style: filled</h2><div class="board"><table><tr><th></th><th>muted</th><th>0 %</th><th>40 %</th><th>100 %</th></tr>
+<tr><td class="name"><b>Now</b> (2ed0a06): volume_mute / down / up step glyph. Thin, shrinks at low volume.</td>
+<td><img src="assets/audio-pill/filled-step-muted.png" alt="step muted"></td>
+<td><img src="assets/audio-pill/filled-step-0.png" alt="step 0"></td>
+<td><img src="assets/audio-pill/filled-step-40.png" alt="step 40"></td>
+<td><img src="assets/audio-pill/filled-step-100.png" alt="step 100"></td>
+</tr>
+<tr><td class="name"><b>AU1</b> device glyph (speaker, headphones, TV), plain. No level: volume shows in the OSD and popout. Same as Caelestia&#39;s status audio.</td>
+<td><img src="assets/audio-pill/filled-au1-muted.png" alt="au1 muted"></td>
+<td><img src="assets/audio-pill/filled-au1-0.png" alt="au1 0"></td>
+<td><img src="assets/audio-pill/filled-au1-40.png" alt="au1 40"></td>
+<td><img src="assets/audio-pill/filled-au1-100.png" alt="au1 100"></td>
+</tr>
+<tr><td class="name"><b>AU2</b> device glyph over a 2 px level line (16 px wide), inside the 24 px slot.</td>
+<td><img src="assets/audio-pill/filled-au2-muted.png" alt="au2 muted"></td>
+<td><img src="assets/audio-pill/filled-au2-0.png" alt="au2 0"></td>
+<td><img src="assets/audio-pill/filled-au2-40.png" alt="au2 40"></td>
+<td><img src="assets/audio-pill/filled-au2-100.png" alt="au2 100"></td>
+</tr>
+<tr><td class="name"><b>AU3</b> device glyph (16 px) in a 2 px level arc the size of Nextcloud&#39;s sync arc (22 px).</td>
+<td><img src="assets/audio-pill/filled-au3-muted.png" alt="au3 muted"></td>
+<td><img src="assets/audio-pill/filled-au3-0.png" alt="au3 0"></td>
+<td><img src="assets/audio-pill/filled-au3-40.png" alt="au3 40"></td>
+<td><img src="assets/audio-pill/filled-au3-100.png" alt="au3 100"></td>
+</tr>
+<tr><td class="name"><b>AU4</b> the glyph is the meter: dim speaker, filled bottom-up to the volume. No extra space.</td>
+<td><img src="assets/audio-pill/filled-au4-muted.png" alt="au4 muted"></td>
+<td><img src="assets/audio-pill/filled-au4-0.png" alt="au4 0"></td>
+<td><img src="assets/audio-pill/filled-au4-40.png" alt="au4 40"></td>
+<td><img src="assets/audio-pill/filled-au4-100.png" alt="au4 100"></td>
+</tr>
+</table></div>
+<h2>Style: outlined</h2><div class="board"><table><tr><th></th><th>muted</th><th>0 %</th><th>40 %</th><th>100 %</th></tr>
+<tr><td class="name"><b>Now</b> (2ed0a06): volume_mute / down / up step glyph. Thin, shrinks at low volume.</td>
+<td><img src="assets/audio-pill/outlined-step-muted.png" alt="step muted"></td>
+<td><img src="assets/audio-pill/outlined-step-0.png" alt="step 0"></td>
+<td><img src="assets/audio-pill/outlined-step-40.png" alt="step 40"></td>
+<td><img src="assets/audio-pill/outlined-step-100.png" alt="step 100"></td>
+</tr>
+<tr><td class="name"><b>AU1</b> device glyph (speaker, headphones, TV), plain. No level: volume shows in the OSD and popout. Same as Caelestia&#39;s status audio.</td>
+<td><img src="assets/audio-pill/outlined-au1-muted.png" alt="au1 muted"></td>
+<td><img src="assets/audio-pill/outlined-au1-0.png" alt="au1 0"></td>
+<td><img src="assets/audio-pill/outlined-au1-40.png" alt="au1 40"></td>
+<td><img src="assets/audio-pill/outlined-au1-100.png" alt="au1 100"></td>
+</tr>
+<tr><td class="name"><b>AU2</b> device glyph over a 2 px level line (16 px wide), inside the 24 px slot.</td>
+<td><img src="assets/audio-pill/outlined-au2-muted.png" alt="au2 muted"></td>
+<td><img src="assets/audio-pill/outlined-au2-0.png" alt="au2 0"></td>
+<td><img src="assets/audio-pill/outlined-au2-40.png" alt="au2 40"></td>
+<td><img src="assets/audio-pill/outlined-au2-100.png" alt="au2 100"></td>
+</tr>
+<tr><td class="name"><b>AU3</b> device glyph (16 px) in a 2 px level arc the size of Nextcloud&#39;s sync arc (22 px).</td>
+<td><img src="assets/audio-pill/outlined-au3-muted.png" alt="au3 muted"></td>
+<td><img src="assets/audio-pill/outlined-au3-0.png" alt="au3 0"></td>
+<td><img src="assets/audio-pill/outlined-au3-40.png" alt="au3 40"></td>
+<td><img src="assets/audio-pill/outlined-au3-100.png" alt="au3 100"></td>
+</tr>
+<tr><td class="name"><b>AU4</b> the glyph is the meter: dim speaker, filled bottom-up to the volume. No extra space.</td>
+<td><img src="assets/audio-pill/outlined-au4-muted.png" alt="au4 muted"></td>
+<td><img src="assets/audio-pill/outlined-au4-0.png" alt="au4 0"></td>
+<td><img src="assets/audio-pill/outlined-au4-40.png" alt="au4 40"></td>
+<td><img src="assets/audio-pill/outlined-au4-100.png" alt="au4 100"></td>
+</tr>
+</table></div>
+<h2>Bar end: clock above the pill vs clock last</h2>
+<p class="lead">Entries <code>… "tray" "clock" "status" "audio" "nextcloud" "connect"</code> vs <code>… "tray" "status" "audio" "nextcloud" "connect" "clock"</code>. Audio drawn as AU4 at 54 %. With clock last the grouping still works: one pill from status to connect, the clock after it.</p>
+<div class="board pair">
+<figure><img src="assets/audio-pill/filled-order-today.png"><figcaption>filled, today</figcaption></figure>
+<figure><img src="assets/audio-pill/filled-order-clock-last.png"><figcaption>filled, clock last</figcaption></figure>
+<figure><img src="assets/audio-pill/outlined-order-today.png"><figcaption>outlined, today</figcaption></figure>
+<figure><img src="assets/audio-pill/outlined-order-clock-last.png"><figcaption>outlined, clock last</figcaption></figure>
+</div>
+<h2>PL-tight: smaller glyph slots</h2>
+<p class="lead">The pill&#39;s padding is not bigger than Caelestia&#39;s (its status icons: ~20 px glyph, ~6 px apart, ~10 px end padding; ours: 24 px slot, 4 px gap, 4 px padding). It is tall because it holds six glyphs. PL-tight takes each slot from 24 to 20 px (the glyph size) in compact density, gap and padding stay 4 px: the six-glyph pill goes from 172 to 148 px (−24 px), width unchanged (28 px). Nextcloud&#39;s arc shrinks with it (18 px).</p>
+<div class="board pair">
+<figure><img src="assets/audio-pill/tight-filled-step-40.png"><figcaption>PL-tight, now, 40 %</figcaption></figure>
+<figure><img src="assets/audio-pill/tight-filled-au1-40.png"><figcaption>PL-tight, au1, 40 %</figcaption></figure>
+<figure><img src="assets/audio-pill/tight-filled-au2-40.png"><figcaption>PL-tight, au2, 40 %</figcaption></figure>
+<figure><img src="assets/audio-pill/tight-filled-au3-40.png"><figcaption>PL-tight, au3, 40 %</figcaption></figure>
+<figure><img src="assets/audio-pill/tight-filled-au4-40.png"><figcaption>PL-tight, au4, 40 %</figcaption></figure>
+
+</div>
+<div class="board pair">
+<figure><img src="assets/audio-pill/filled-order-clock-last.png"><figcaption>filled, clock last, slots 24</figcaption></figure>
+<figure><img src="assets/audio-pill/tight-filled-order-clock-last.png"><figcaption>filled, clock last, PL-tight</figcaption></figure>
+<figure><img src="assets/audio-pill/outlined-order-clock-last.png"><figcaption>outlined, clock last, slots 24</figcaption></figure>
+<figure><img src="assets/audio-pill/tight-outlined-order-clock-last.png"><figcaption>outlined, clock last, PL-tight</figcaption></figure>
+</div>
+<h2>Recommendation</h2>
+<p class="lead"><span class="rec">AU1 + clock last.</span> AU1 is the glyph the eye already reads as "audio output", the same weight as its neighbours, and how Caelestia does it; the level lives in the OSD and popout. AU4 is the runner-up if the level must stay visible: no extra space, but at 0–20 % it is faint. AU2 and AU3 add a second mark to a pill that already reads as busy, and AU3&#39;s arc sits right above Nextcloud&#39;s arc. PL-tight is optional: it saves 24 px, not the six glyphs.</p>
+</body></html>
