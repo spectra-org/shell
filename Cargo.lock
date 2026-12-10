@@ -1712,7 +1712,7 @@ dependencies = [
 [[package]]
 name = "spectra-connect-core"
 version = "0.1.0"
-source = "git+file:///home/jesse/Projects/Private/spectra-org/connect?branch=window#772b275db23579bb93a56e31453989c7722ee9b1"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/connect?branch=window#bf2a3aa98a9b338ec949296ddbb6868c43dd3064"
 dependencies = [
  "anyhow",
  "schemars",
