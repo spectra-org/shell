@@ -5,8 +5,9 @@
 // `status` in it and at least two entries is one group; hidden entries
 // neither join nor break a run.
 //   entries: the bar's entry names; shown: per entry, whether it takes space
-// Returns {per: [{grouped, joined}] by entry index (joined: after another
-// of its group), groups: [{from, to}] by entry index}.
+// Returns {per: [{grouped, joined, first, last}] by entry index (joined:
+// after another of its group; first/last: the pill pads before/after it),
+// groups: [{from, to}] by entry index}.
 
 const GROUPABLE = ["status", "wifi", "bluetooth", "battery", "audio", "nextcloud", "connect"];
 
@@ -23,7 +24,9 @@ function groups(entries, shown) {
             run.forEach((i, k) => {
                 per[i] = {
                     grouped: true,
-                    joined: k > 0
+                    joined: k > 0,
+                    first: k === 0,
+                    last: k === run.length - 1
                 };
             });
         }

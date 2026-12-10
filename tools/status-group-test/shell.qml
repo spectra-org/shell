@@ -25,24 +25,17 @@ ShellRoot {
                 to: 6
             }
         ]);
+        eq("laptop: first and last", G.groups(laptop, all(laptop)).per.slice(3).map(p => [p.first, p.last]), [[true, false], [false, false], [false, false], [false, true]]);
         eq("laptop: joined after the first", G.groups(laptop, all(laptop)).per.slice(3).map(p => p.joined), [false, true, true, true]);
         const desk = ["clock", "audio", "nextcloud", "connect"];
         eq("no status: no group", G.groups(desk, all(desk)).groups, []);
         eq("status alone: no group", G.groups(["clock", "status"], [true, true]).groups, []);
-        eq("hidden nextcloud keeps the run", G.groups(laptop, [true, true, true, true, true, false, true]).groups, [
-            {
-                from: 3,
-                to: 6
-            }
-        ]);
+        eq("hidden nextcloud keeps the run", G.groups(laptop, [true, true, true, true, true, false, true]).groups.map(g => [g.from, g.to]), [[3, 6]]);
         eq("hidden status: no group", G.groups(laptop, [true, true, true, false, true, true, true]).groups, []);
         const split = ["status", "audio", "clock", "connect"];
-        eq("another entry breaks the run", G.groups(split, all(split)).groups, [
-            {
-                from: 0,
-                to: 1
-            }
-        ]);
+        eq("another entry breaks the run", G.groups(split, all(split)).groups.map(g => [g.from, g.to]), [[0, 1]]);
+        const before = ["audio", "status"];
+        eq("status after audio: one group", G.groups(before, all(before)).groups.map(g => [g.from, g.to]), [[0, 1]]);
         console.log(fails === 0 ? "STATUSGROUP OK " + n : "STATUSGROUP FAILED " + fails + " of " + n);
         Qt.quit();
     }

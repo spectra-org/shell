@@ -4,9 +4,9 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
 
-// The end of a laptop's bar as whole entries draw it: clock, the status
-// pill, audio, nextcloud (syncing) and connect (CE2, one phone in reach),
-// one picture per state of the connect entry. Fake radios, power, sync and
+// The end of a laptop's bar as whole entries draw it: clock, then the
+// status group (one pill: Wi-Fi, Bluetooth, battery, audio, nextcloud
+// syncing, connect), one picture per state of the connect entry. Fake radios, power, sync and
 // devices; no services.
 //   (states) one, three, low, ask, away
 Page {

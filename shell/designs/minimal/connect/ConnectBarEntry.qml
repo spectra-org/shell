@@ -6,23 +6,25 @@ import ".."
 import "../blocks"
 
 // The bar's one "connect" entry (175). CE2 (`[connect.bar] look =
-// "devices"`): the devices glyph with the count in reach under it ("–" for
-// none). CE1 (`"main"`): the first device's glyph in its tone, a count
-// badge when two or more are in reach. Both: a yellow dot while a device
-// asks to pair, else a primary one for unread messages; CE2 also a peach
-// dot when a device in reach is low. Strangers in reach with nothing
+// "devices"`): the devices glyph, dim with none in reach. CE1 (`"main"`):
+// the first device's glyph in its tone, a count badge when two or more are
+// in reach. Both: a yellow dot while a
+// device asks to pair, else a primary one for unread messages; CE2 also a
+// peach dot when a device in reach is low. Strangers in reach with nothing
 // paired: the outlined glyph (the menu offers Pair). Hover opens the menu,
 // a click pins it; the launcher's device rows pin it too. Empty (no layout
 // space) while the connect app is off or nothing is paired, asking or in reach.
 //   info:    ConnectInfo (default: live)
 //   popouts: the bar's BarPopoutState (null: no popout, e.g. the gallery)
 //   ground:  the colour behind it (the dots' and the badge's rim)
+//   box:     the glyph's square (a slot of the status pill when grouped)
 Item {
     id: root
 
     property var info: Connect.info
     property var popouts: null
     property color ground: Look.surfaceColor(Look.barLevel)
+    property real box: Look.barPillWidth
 
     readonly property bool main: info?.look === "main"
     readonly property int reach: P.inReach(info).length
@@ -32,11 +34,7 @@ Item {
     readonly property string dot: P.dot(info)
     readonly property bool lowDot: !main && P.anyLow(info)
 
-    // CE2 as the mockup: the glyph and the count 2 px under it, the slot's
-    // padding above and below.
-    readonly property real pad: (Look.barPillWidth - Look.barIconSize) / 2
-
-    implicitHeight: main ? Look.barPillWidth : pad + Look.barIconSize + Look.space.xs / 2 + count.height + pad
+    implicitHeight: box
 
     function centre(): real {
         return root.mapToItem(null, 0, root.height / 2).y;
@@ -79,9 +77,9 @@ Item {
     Item {
         id: glyphBox
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.main ? (root.height - height) / 2 : root.pad
-        width: Look.barPillWidth
-        height: root.main ? Look.barPillWidth : Look.barIconSize
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.box
+        height: root.box
 
         Icon {
             anchors.centerIn: parent
@@ -93,7 +91,7 @@ Item {
 
         Dot {
             visible: root.dot !== ""
-            y: root.main ? Look.space.xs / 2 : -Look.space.xs
+            y: Look.space.xs / 2
             color: ConnectLook.dotColor(root.dot)
         }
         Dot {
@@ -125,23 +123,8 @@ Item {
         }
     }
 
-    // CE2's count: one line of the label size, no leading.
-    Label {
-        id: count
-        visible: !root.main
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: glyphBox.bottom
-        anchors.topMargin: Look.space.xs / 2
-        height: font.pixelSize
-        verticalAlignment: Text.AlignVCenter
-        role: "label"
-        tabular: true
-        color: root.reach > 0 ? Theme.onSurface : Theme.outline
-        text: root.reach > 0 ? root.reach : "–"
-    }
-
     component Dot: Rectangle {
-        x: glyphBox.width - width - (root.main ? Look.space.xs / 2 : Look.space.xs)
+        x: glyphBox.width - width - Look.space.xs / 2
         width: Look.sharingDot
         height: Look.sharingDot
         radius: Look.radiusFull

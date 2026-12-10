@@ -5,9 +5,9 @@ import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/connect"
 
 // The bar's connect entry, CE2 (`[connect.bar] look = "devices"`, 175): the
-// devices glyph with the count in reach under it; a yellow dot for a
-// pairing request, else a primary one for unread; a peach dot when one is
-// low; "–" with none in reach; the outlined glyph with only strangers.
+// devices glyph; a yellow dot for a pairing request, else a primary one for
+// unread; a peach dot when one is low; dim with none in reach; the outlined
+// glyph with only strangers.
 // Fake devices (FakeConnect), no service. ConnectBarMain: the same as CE1.
 Page {
     id: page

@@ -15,6 +15,7 @@ import "glyphs.js" as G
 // The `wifi` and `bluetooth` entries are one slot of it on their own.
 //   icons:    which glyphs, in order ("wifi", "bluetooth", "battery")
 //   pill:     draw the pill (false: the lone `wifi` / `bluetooth` entries)
+//   grouped:  in the bar's status group, whose pill pads it (no own padding)
 //   popouts:  the bar's BarPopoutState (null: none, e.g. the gallery)
 //   net, bt, airplane, power: shown instead of the live ones (gallery)
 Item {
@@ -22,6 +23,7 @@ Item {
 
     property var icons: ["wifi", "bluetooth", "battery"]
     property bool pill: true
+    property bool grouped: false
     property var popouts: null
     property var net: Wifi.view
     property var bt: Bt.view
@@ -41,7 +43,7 @@ Item {
         id: body
         visible: !root.empty
         anchors.horizontalCenter: parent.horizontalCenter
-        padding: Look.barWsGap
+        padding: root.grouped ? 0 : Look.barWsGap
         spacing: Look.barWsGap
         color: root.pill ? Look.surfaceColor("high") : "transparent"
 

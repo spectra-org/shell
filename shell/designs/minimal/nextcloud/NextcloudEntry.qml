@@ -12,11 +12,13 @@ import "../blocks"
 // (NextcloudCard), a click pins it.
 //   show:    [bar.nextcloud] show
 //   popouts: the bar's BarPopoutState (null: no popout, e.g. the gallery)
+//   plain:   inside the status pill (NextcloudGlyph's plain)
 Item {
     id: root
 
     property string show: "active"
     property var popouts: null
+    property bool plain: false
 
     readonly property string kind: Nextcloud.kind
     readonly property bool empty: kind === "" || (kind === "idle" && show !== "always")
@@ -55,6 +57,7 @@ Item {
     NextcloudGlyph {
         id: glyph
         anchors.horizontalCenter: parent.horizontalCenter
+        plain: root.plain
         kind: root.kind === "" ? "idle" : root.kind
         conflicts: Nextcloud.conflicts
     }

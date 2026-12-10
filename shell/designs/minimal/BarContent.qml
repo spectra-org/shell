@@ -144,12 +144,16 @@ Surface {
                 required property int index
                 readonly property var place: body.grouping.per[index] ?? ({
                         grouped: false,
-                        joined: false
+                        joined: false,
+                        first: false,
+                        last: false
                     })
 
                 Layout.fillWidth: true
                 // In a group the entries sit as close as the pill's glyphs.
-                Layout.topMargin: place.joined ? Look.barWsGap - Look.barGap : 0
+                Layout.topMargin: place.joined ? Look.barWsGap - Look.barGap : place.first ? Look.barWsGap : 0
+                // The pill's padding after its last glyph.
+                Layout.bottomMargin: place.last ? Look.barWsGap : 0
                 Layout.fillHeight: modelData === "spacer"
                 // Hidden entries (an empty tray, no modes) take no layout space.
                 visible: !(item?.empty ?? false)
@@ -223,6 +227,7 @@ Surface {
                         volume: body.volume
                         muted: body.muted
                         outputs: body.audioOutputs
+                        plain: slot.place.grouped
                     }
                 }
                 Component {
@@ -263,6 +268,7 @@ Surface {
                     StatusEntry {
                         icons: slot.modelData === "status" ? (body.cfg.status?.icons ?? ["wifi", "bluetooth", "battery"]) : [slot.modelData]
                         pill: slot.modelData === "status" && !slot.place.grouped
+                        grouped: slot.place.grouped
                         popouts: body.popouts
                         net: body.statusFake?.net ?? Wifi.view
                         bt: body.statusFake?.bt ?? Bt.view
@@ -291,6 +297,7 @@ Surface {
                     ConnectBarEntry {
                         popouts: body.popouts
                         ground: slot.place.grouped ? Look.surfaceColor("high") : Look.surfaceColor(body.level)
+                        box: slot.place.grouped ? Look.barWsSlot : Look.barPillWidth
                     }
                 }
                 Component {
@@ -304,6 +311,7 @@ Surface {
                     NextcloudEntry {
                         show: body.cfg.nextcloud?.show ?? "active"
                         popouts: body.popouts
+                        plain: slot.place.grouped
                     }
                 }
             }

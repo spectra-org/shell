@@ -10,23 +10,26 @@ import "../blocks"
 //   kind:      Nextcloud.kind
 //   conflicts: the conflict count (the badge)
 //   turning:   the arc turns (off in the gallery: a still frame)
+//   plain:     a glyph of the status pill: no circle, a slot's size, the
+//              arc inside it
 Item {
     id: root
 
     property string kind: "idle"
     property int conflicts: 0
     property bool turning: true
+    property bool plain: false
 
     readonly property bool syncing: kind === "syncing"
     readonly property color tint: kind === "idle" ? Theme.onSurfaceVariant : NextcloudWords.tone(kind)
 
-    implicitWidth: Look.barPillWidth
-    implicitHeight: Look.barPillWidth
+    implicitWidth: plain ? Look.barWsSlot : Look.barPillWidth
+    implicitHeight: implicitWidth
 
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        visible: root.syncing
+        visible: root.syncing && !root.plain
         color: Theme.primaryContainer
     }
     Ring {
@@ -52,14 +55,14 @@ Item {
         name: NextcloudWords.glyph(root.kind)
         size: Look.barIconSize
         filled: root.kind !== "idle"
-        color: root.syncing ? Theme.onPrimaryContainer : root.tint
+        color: root.syncing ? (root.plain ? Theme.primary : Theme.onPrimaryContainer) : root.tint
     }
     NextcloudBadge {
         visible: root.kind === "conflict" || root.kind === "signin" || root.kind === "paused"
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.rightMargin: -Look.space.xs / 2
-        anchors.topMargin: -Look.space.xs / 2
+        anchors.rightMargin: root.plain ? 0 : -Look.space.xs / 2
+        anchors.topMargin: root.plain ? 0 : -Look.space.xs / 2
         tone: root.tint
         text: root.kind === "conflict" ? String(root.conflicts) : "!"
         glyph: root.kind === "paused" ? "pause" : ""

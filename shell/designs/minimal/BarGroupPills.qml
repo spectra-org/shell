@@ -19,9 +19,9 @@ Item {
             readonly property Item last: root.slots?.itemAt(modelData.to) ?? null
             visible: first !== null && last !== null
             x: (parent.width - width) / 2
-            y: first?.y ?? 0
+            y: (first?.y ?? 0) - Look.barWsGap
             width: Look.barPillWidth
-            height: (last?.y ?? 0) + (last?.height ?? 0) - y
+            height: (last?.y ?? 0) + (last?.height ?? 0) + Look.barWsGap - y
             radius: Look.radiusFull
             color: Look.surfaceColor("high")
         }
