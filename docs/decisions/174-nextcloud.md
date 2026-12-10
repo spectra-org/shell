@@ -1,5 +1,5 @@
 # 174 Nextcloud: one shared account, folder sync, Files emblems and menu, the account in Places
-Status: proposed (NC1–NC4 picked by you; engine, placement and looks to pick) · Source: you (2026-12-10, below) + inferred (marked)
+Status: accepted (NC1–NC4; SE1 nextcloudcmd, the new `nextcloud` app, NB1, NF1 with the submenu, NA1, NA2, NP1, NC: you, 2026-12-10: "i like your decisions (recommended ones)") · Source: you (2026-12-10, below) + inferred (marked)
 
 **Picked (you, 2026-12-10):** NC1 one shared Nextcloud account the apps use; NC2 folder sync, replacing the Nextcloud desktop client; NC3 Files emblems and a menu like Nautilus's Nextcloud extension (share link, open in browser, versions, activity); NC4 the account under Places without syncing (WebDAV).
 - On NC1: "make sure that its properly integrating into each app but dont have it only possible that way so people can keep using the calendar app for example without the rest of nextcloud thing".
@@ -44,6 +44,7 @@ Status: proposed (NC1–NC4 picked by you; engine, placement and looks to pick) 
 - Keep both (NC) depends on the client not uploading conflict files by default (inferred, to verify).
 
 **Open:**
+- **Picked** (you, 2026-12-10: "i like your decisions (recommended ones)"): SE1, the `nextcloud` app repo, NB1, NF1 with the "Nextcloud ▸" submenu (`emblems = "problems"` gives NF3), NA1, NA2, NP1 with runtime "Sync this folder…" as state (default `~/Nextcloud/<name>`), NC.
 - First run on your existing folders: nextcloudcmd computes the same journal name, so it likely reuses the GUI client's `.sync_*.db` (no full re-download); to prove on a throwaway server before your folders. Without it, unchanged files are matched by size and mtime.
 - Whether a runtime "Sync this folder…" is wanted at all (declarative only?), and its default local path.
 - Menu keys in Files (yazi's map has few free letters); Share options' depth (link, password, expiry, people) vs. "More in the browser".
