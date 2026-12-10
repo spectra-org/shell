@@ -1,5 +1,7 @@
 # 172 Polkit agent: Spectra's own authentication dialog
-Status: proposed (looks to pick: PA1–PA3, FO1–FO3) · Source: inferred (from 171's open point: enrolling a finger needs polkit, and polkit-gnome's GTK dialog is what asks today)
+Status: accepted (you: PA1; FO1 inferred) · Source: you (2026-12-10: "3 great lovely", then "PA1 is fine do that") + inferred (from 171's open point: enrolling a finger needs polkit, and polkit-gnome's GTK dialog is what asks today)
+
+**Picked (you, 2026-12-10: "PA1 is fine do that"):** **PA1** (the centred sheet over a scrim on the focused monitor, VK1's shape). Inferred: **FO1** (finger first, the NixOS default; no PAM change), no Quickshell details patch for now (the dialog shows polkit's message and the action id; the patch stays Open).
 
 **Decision:** the shell's qs registers as the session's polkit agent (`Quickshell.Services.Polkit`) and shows each request on an Overlay layer-shell surface with exclusive keyboard, in the minimal design; polkit-gnome goes. Look picked from PA1 (a centred sheet over a scrim, the vault's VK1), PA2 (a card out of the bar) or PA3 (the lock's look on every monitor); finger and password order from FO1 (finger first, NixOS's stack), FO2 (password first, Enter alone hands over to the finger) or FO3 (password only). Mockup `docs/designs/mockups/Polkit.dc.html`. **Recommended: PA1 + FO1.**
 
