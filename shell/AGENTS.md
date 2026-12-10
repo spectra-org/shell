@@ -19,6 +19,7 @@ Read the root AGENTS.md first; this file adds the rules for the shell. Tier: sta
 - `Daemon` re-sends `hello` after every config reload: report shell-side state again there.
 - Light schemes exist: guard with `Theme.dark`; text on non-role colours uses `Look.onColour`.
 - `shell/assets/fonts` is a git-ignored link from the dev shell; never commit it.
+- Apps without an account (173): ask `core/AppAccounts` (bound from each app's own link), never `state.music`/`state.calendar`: the daemon's part has no accounts until the service answers, so it reads as "no account" at every start.
 - The music, calendar, home and vault folders here are links into `apps/`, the kit parts links into [`kit: qml`](https://github.com/spectra-org/kit/blob/master/qml); edit them there.
 
 ## Live test

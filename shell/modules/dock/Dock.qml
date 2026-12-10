@@ -46,7 +46,7 @@ Singleton {
     // to show: a section with nothing folds away).
     function shownOn(group: string, screenName: string): bool {
         if (group === "calendar")
-            return Calendar.widgetOn(screenName);
+            return Calendar.widgetOn(screenName) && !AppAccounts.noAccount("calendar");
         if (group === "weather")
             return Weather.widgetOn(screenName);
         if (group === "home")

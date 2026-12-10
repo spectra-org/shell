@@ -1,3 +1,4 @@
+singleton AppAccounts AppAccounts.qml
 singleton AppIcons AppIcons.qml
 singleton Daemon Daemon.qml
 singleton Paths Paths.qml

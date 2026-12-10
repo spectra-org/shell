@@ -7,6 +7,7 @@ import "../../modules/audio"
 import "../../modules/privacy"
 import "../../modules/sharing"
 import "blocks"
+import "apps"
 import "home"
 import "privacy"
 import "sharing"
@@ -123,7 +124,7 @@ Surface {
                     if (modelData === "weather")
                         return weather;
                     if (modelData === "home")
-                        return home;
+                        return AppAccounts.connects("home") ? homeConnect : home;
                     if (modelData === "privacy")
                         return privacy;
                     if (modelData === "sharing")
@@ -212,6 +213,12 @@ Surface {
                     id: home
                     HomeBarEntry {
                         popouts: body.popouts
+                    }
+                }
+                Component {
+                    id: homeConnect
+                    AppConnectEntry {
+                        app: "home"
                     }
                 }
             }
