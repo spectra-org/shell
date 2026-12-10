@@ -889,6 +889,14 @@
       "h": 12900,
       "page": "phone",
       "title": "Phone (170), a Spectra app over KDE Connect: bar entry PB1-PB3 (PB2 recommended), popout PP1-PP3 (PP1), lock card PL1-PL3 (PL1), messages window PS1-PS3 (PS1), send to phone PF1-PF4 (PF1 + PF3), phone notifications PN1-PN3 (PN3, needs inline-reply); picked: pending"
+    },
+    "Connect.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 12600,
+      "page": "connect",
+      "title": "Connect (175), round 2: CE1 first device + count, CE2 devices glyph + count (recommended); menu CM1 expand, CM2 action strip (recommended), CM3 compact; window CW1 sidebar + tabs (recommended), CW2 card grid; pairing, away, the lock, notifications; round 1 CB/CO/AW/CP not picked"
     }
   },
   "createdOnFiles": {
@@ -1080,7 +1088,8 @@
     "CalendarRedesign2AppDay.dc.html",
     "CalendarAgendaRows.dc.html",
     "BigClock.dc.html",
-    "Phone.dc.html"
+    "Phone.dc.html",
+    "Connect.dc.html"
   ],
   "pages": [
     {
@@ -1294,6 +1303,10 @@
     {
       "id": "phone",
       "name": "Phone"
+    },
+    {
+      "id": "connect",
+      "name": "Connect"
     }
   ],
   "title": "spectra look options"
