@@ -199,6 +199,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 177 | [Radios: glyphs never vanish, one shared airplane block (RA2)](177-radios-ra2.md) | accepted (RA2, you, 2026-12-11); amends 166 AP1; built on try |
 | 178 | [Settings window: grouped rail with search, embedded accounts (SE2 + AE)](178-settings.md) | accepted (you, 2026-12-11); replaces 171's fingerprint window; not built |
 | 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | accepted (you, 2026-12-12); not built |
+| 180 | [Nextcloud: skip subfolders from the app (choose what to sync), not in config](180-nextcloud-skip-folders.md) | proposed (recommended CF1 + SR1 + FM1 + NS1; mockup NextcloudSkip; whether nextcloudcmd keeps a skipped folder's local copy unverified) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

@@ -978,6 +978,14 @@
       "page": "nextcloud",
       "title": "Nextcloud (174): NB1-NB3 bar entry and popout, NF1-NF3 Files emblems and the menu (submenu or flat), what the menu opens (share, versions, activity), NA1 signing in once, NA2 an app's choice, NP1 the account under Places, NC a conflict; recommended NB1 + NF1 with the submenu"
     },
+    "NextcloudSkip.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 8700,
+      "page": "ncskip",
+      "title": "Nextcloud skip folders (180): CF1-CF3 choose folders (sheet tree, inline tree, switches), the un-skip confirmation, SR1-SR2 skipped folders in the row, FM1-FM2 Files menu, NS1-NS2 a skipped folder's copy; recommended CF1 + SR1 + FM1 + NS1"
+    },
     "AudioPill.dc.html": {
       "x": 0,
       "y": 0,
@@ -1229,6 +1237,7 @@
     "WelcomeV2.dc.html",
     "Connect.dc.html",
     "Nextcloud.dc.html",
+    "NextcloudSkip.dc.html",
     "LockDevices.dc.html",
     "AudioPill.dc.html",
     "Radios.dc.html",
@@ -1471,6 +1480,10 @@
     {
       "id": "nextcloud",
       "name": "Nextcloud"
+    },
+    {
+      "id": "ncskip",
+      "name": "Nextcloud skip folders"
     },
     {
       "id": "lockdevices",

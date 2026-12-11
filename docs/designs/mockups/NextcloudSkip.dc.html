@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nextcloud skip folders: CF choose folders, SR skipped in the row, FM in Files</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. Decision 180.
+     Real (logical) scale: the Nextcloud window 900 x 560 (NextcloudLook.floatSize), the Files window 1200 x 640
+     (FM1 with MS1's header, as Nextcloud.dc.html). CSS copied from Nextcloud.dc.html (174) so both boards match.
+     Fake data only: alice on cloud.example.org, the pair ~/Pictures <-> /Photos, made-up folders and sizes.
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, icon sm 16 / md 20 / lg 24, radiusSmall 12,
+     radiusNormal 17, radiusLarge 25, type caption 11 / label 12 / body 13 / title 15 / headline 17,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, tertiary #c6a0f6, tertiaryContainer #554b72,
+   yellow #eed49f, error #ed8796, errorContainer #604456, green #a6da95, peach #f5a97f. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--ter:#c6a0f6;--terc:#554b72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;
+  --sans:Rubik,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:var(--sans);color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle;font-size:20px;flex:none}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px var(--mono);color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px var(--sans);color:var(--yel)}
+.decide>span{font:400 15px/1.6 var(--sans);color:var(--tx)}
+.decide>span b{font-weight:500}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px var(--sans);color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px var(--sans);color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus b{color:var(--grn)} .notes .flaw b{color:var(--red)} .notes .cfg b{color:var(--pri)}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:13px;line-height:1.45;color:var(--tx3);max-width:760px}
+.cap b{color:var(--tx2);font-weight:500}
+
+/* ---------- bar scene ---------- */
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;align-items:flex-start;background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%);flex:none}
+.bar{width:48px;align-self:stretch;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;flex:none}
+.bar .ws{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:500 13px var(--sans);color:var(--tx3)}
+.bar .ws.on{background:var(--pri);color:var(--crust)}
+.bar .ic{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;position:relative}
+.bar .ic .ms{font-size:20px;color:var(--tx2)}
+.bar .ic.act{background:var(--pric)} .bar .ic.act .ms{color:var(--pri)}
+.bar .ic .bd{position:absolute;right:-2px;top:-2px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;font:500 9px/14px var(--sans);text-align:center;color:var(--crust)}
+.bar .ic .rg{position:absolute;inset:1px;border-radius:50%;border:2px solid transparent;border-top-color:var(--pri);border-right-color:var(--pri)}
+.bar .cnt{font:500 10px/1.1 var(--sans);color:var(--pri);text-align:center;margin-top:-6px}
+.bar .clk{font:500 13px/1.2 var(--sans);color:var(--tx);text-align:center;font-variant-numeric:tabular-nums}
+.bar .sp{flex:1}
+.bar .new{outline:2px dashed var(--yel);outline-offset:3px;border-radius:99px}
+.pop{background:var(--cont);border-radius:0 25px 25px 0;padding:16px;width:320px;display:flex;flex-direction:column;gap:12px;margin-top:180px;box-shadow:8px 8px 30px rgba(0,0,0,.25)}
+.pop h3{margin:0;font:500 15px var(--sans);display:flex;align-items:center;gap:8px}
+.pop h3 .ms{color:var(--pri)}
+.pop .sub{font:400 12px var(--sans);color:var(--tx3);margin-top:-8px}
+.prog{height:4px;border-radius:2px;background:var(--hi);overflow:hidden}.prog>i{display:block;height:100%;background:var(--pri);border-radius:2px}
+.frow{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:12px}
+.frow.hov{background:var(--hi)}
+.frow .ms{font-size:20px}
+.frow .t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.frow .t b{font:500 13px var(--sans)} .frow .t span{font:400 11px var(--sans);color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .end{font:400 11px var(--sans);color:var(--tx3);white-space:nowrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:32px;border-radius:1000px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font:500 12px var(--sans);background:var(--hi);color:var(--tx);white-space:nowrap}
+.btn .ms{font-size:16px;color:var(--tx2)}
+.btn.p{background:var(--pri);color:var(--crust)} .btn.p .ms{color:var(--crust)}
+.btn.lg{height:40px;padding:0 16px;font-size:13px}
+.btn.y{background:var(--yel);color:var(--crust)} .btn.y .ms{color:var(--crust)}
+.banner{flex:none;display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;font:400 12px/1.45 var(--sans)}
+.banner .ms{font-size:18px}
+.banner>div{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.banner.bn-y{background:rgba(238,212,159,.12);color:var(--yel)} .banner.bn-r{background:var(--errc);color:var(--red)} .banner.bn-b{background:var(--pric);color:var(--tx)}
+.banner b{font-weight:500;color:var(--tx)}
+.states{display:flex;gap:16px}
+.stt{display:flex;flex-direction:column;align-items:center;gap:8px}
+.stt .strip{width:48px;height:56px;background:var(--cont);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.stt .lb{font:400 11px var(--sans);color:var(--tx3);text-align:center;width:84px}
+.act-list{display:flex;flex-direction:column;gap:2px}
+.al{display:flex;gap:8px;align-items:center;font:400 12px var(--sans);color:var(--tx2);height:28px}
+.al .ms{font-size:16px} .al b{color:var(--tx);font-weight:400;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Files window (FM1 + MS1) ---------- */
+.app{position:relative;background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--hi2),0 16px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;flex:none}
+.c-head{display:flex;align-items:center;gap:4px;height:48px;padding:0 16px;flex:none;white-space:nowrap}
+.cr{display:inline-flex;align-items:center;height:32px;padding:0 2px;color:var(--tx2);font:400 15px var(--sans)}
+.cr.last{color:var(--tx);font-weight:500}
+.lead{font-size:20px;color:var(--pri);margin-right:8px}
+.spx{flex:1}
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:1000px;color:var(--tx2);flex:none}
+.hchip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:400 12px var(--sans);background:#414560;color:var(--tx)}
+.hchip .ms{font-size:16px;color:#b7bdf8}
+.hchip.g .ms{color:var(--grn)}
+.c-body{flex:1;display:flex;gap:12px;padding:0 16px;min-height:0}
+.col{min-width:0;background:var(--surf);border-radius:17px;padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.col.side{flex:none;width:232px}
+.col.c{flex:4 0 0}.col.v{flex:3 0 0}.col.p{flex:1.4 0 0}
+.r{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:1000px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap;position:relative;flex:none}
+.r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.r .lm{font:400 11px var(--sans);color:var(--tx3);font-variant-numeric:tabular-nums;width:64px;text-align:right}
+.r.dir .nm{font-weight:500}
+.r.cur{background:var(--pric)}
+.r.cur .lm{color:var(--tx2)}
+.r .fi{position:relative;width:20px;height:20px;flex:none}
+.r .fi>.ms{font-size:20px}
+.fi .em{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--surf)}
+.r.cur .fi .em{box-shadow:0 0 0 2px var(--pric)}
+.fi .em .ms{font-size:11px;color:var(--crust);font-variation-settings:'FILL' 1,'wght' 700,'GRAD' 0,'opsz' 20}
+.r .tl{display:flex;gap:4px;align-items:center;width:44px;justify-content:flex-end}
+.r .tl .ms{font-size:16px}
+.r .tw{font:400 11px var(--sans);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.r .tw .ms{font-size:14px}
+.sec{font:500 11px var(--sans);color:var(--tx3);padding:10px 10px 4px;flex:none;display:flex;align-items:center;gap:6px}
+.capb{width:48px;height:4px;border-radius:2px;background:var(--hi2);overflow:hidden;flex:none}.capb>i{display:block;height:100%;background:var(--pri)}
+.c-status{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;flex:none;font:400 12px var(--sans);color:var(--tx2);white-space:nowrap}
+.mode{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:1000px;font:500 11px var(--sans);letter-spacing:.06em;background:var(--pri);color:var(--crust)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px var(--sans)}
+.pill .ms{font-size:14px}
+.perm{font:400 12px var(--mono);color:var(--tx2)}
+.pvbox{flex:none;aspect-ratio:3/2;border-radius:12px;background:linear-gradient(180deg,#363a4f,#2a2d42);display:flex;align-items:center;justify-content:center}
+.pvbox .ms{font-size:64px;color:var(--grn)}
+.meta{display:flex;flex-direction:column;gap:4px;padding:12px 4px 4px;font:400 12px var(--sans);color:var(--tx2)}
+.meta>div{display:flex;gap:8px}.meta b{width:96px;font-weight:400;color:var(--tx3);flex:none}
+.meta .em2{display:inline-flex;gap:4px;align-items:center}
+.meta .em2 .ms{font-size:14px}
+.menu{position:absolute;background:var(--hi);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:6px;display:flex;flex-direction:column;z-index:3;min-width:244px}
+.mi{display:flex;align-items:center;gap:12px;height:32px;padding:0 10px;border-radius:8px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap}
+.mi .ms{font-size:18px;color:var(--tx2)}
+.mi .k{margin-left:auto;font:400 11px var(--sans);color:var(--tx3);padding-left:16px}
+.mi.hov{background:var(--hi2)}
+.mi .chev{margin-left:auto;font-size:18px}
+.mi.dim{color:var(--tx3)}
+.msep{height:1px;background:var(--hi2);margin:4px 6px}
+.mhead{font:500 11px var(--sans);color:var(--tx3);padding:6px 10px 2px;display:flex;align-items:center;gap:6px}
+.ov{position:absolute;background:var(--cont);border-radius:17px;box-shadow:0 0 0 2px var(--hi2),0 12px 40px rgba(0,0,0,.45);padding:16px;display:flex;flex-direction:column;gap:12px;z-index:4}
+.ov h3{margin:0;font:500 15px var(--sans);display:flex;align-items:center;gap:8px}
+.ov h3 .ms{color:var(--pri)}
+.ov .sub{font:400 12px var(--sans);color:var(--tx3);margin-top:-6px}
+.scrimw{position:absolute;inset:0;background:rgba(24,25,38,.55);z-index:3}
+.toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:var(--hi);border-radius:1000px;padding:0 16px;height:40px;display:flex;align-items:center;gap:8px;font:400 13px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:4}
+.toast .ms{color:var(--grn);font-size:18px}
+.vrow{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;font:400 13px var(--sans)}
+.vrow.cur{background:var(--pric)}
+.vrow .w{color:var(--tx3);font-size:12px;width:90px}
+.vrow .s{color:var(--tx3);font-size:12px;width:60px;text-align:right}
+.vrow .nm{flex:1}
+.av{width:24px;height:24px;border-radius:50%;background:var(--ter);color:var(--crust);display:flex;align-items:center;justify-content:center;font:500 11px var(--sans);flex:none}
+.av.a{background:var(--pri)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font:400 13px var(--sans);color:var(--tx2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- conflict ---------- */
+.cmp{display:flex;gap:12px}
+.cc{flex:1;background:var(--surf);border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 2px transparent}
+.cc.sel{box-shadow:inset 0 0 0 2px var(--pri)}
+.cc .hd{display:flex;align-items:center;gap:8px;font:500 13px var(--sans)}
+.cc .hd .ms{font-size:18px;color:var(--pri)}
+.cc .doc{height:150px;border-radius:12px;background:var(--cont);padding:10px 12px;font:400 11px/1.6 var(--mono);color:var(--tx2);overflow:hidden}
+.cc .doc i{font-style:normal;background:rgba(166,218,149,.18);color:var(--grn)}
+.cc .doc u{text-decoration:none;background:rgba(237,135,150,.18);color:var(--red)}
+.cc .m{font:400 12px var(--sans);color:var(--tx3);display:flex;flex-direction:column;gap:2px}
+.cc .m b{color:var(--tx2);font-weight:400}
+
+/* ---------- accounts window (the kit's AccountsPage) ---------- */
+.acc{width:900px;height:560px;display:flex;flex-direction:row}
+.acc .side2{width:260px;background:var(--surf);margin:12px 0 12px 12px;border-radius:17px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.acc .main{flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.acc .main h2{margin:0;font:500 17px var(--sans)}
+.acc .main p{margin:0;font:400 13px/1.55 var(--sans);color:var(--tx2)}
+.arow{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;border-radius:12px}
+.arow.cur{background:var(--pric)}
+.arow .t{display:flex;flex-direction:column;flex:1;min-width:0}
+.arow .t b{font:500 13px var(--sans)} .arow .t span{font:400 11px var(--sans);color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .lg{width:32px;height:32px;border-radius:12px;background:var(--hi);display:flex;align-items:center;justify-content:center}
+.arow .lg .ms{font-size:18px;color:var(--pri)}
+.steps{display:flex;gap:8px;align-items:center;font:500 12px var(--sans);color:var(--tx3)}
+.steps .on{color:var(--pri)} .steps .done{color:var(--grn)}
+.fld{height:48px;border-radius:1000px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;font:400 15px var(--sans)}
+.fld.foc{box-shadow:inset 0 0 0 2px var(--pri)}
+.fld .ms{color:var(--tx2)}
+.fld .ph{color:var(--tx3)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);margin-left:-10px}
+.choice{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:17px;background:var(--surf);box-shadow:inset 0 0 0 2px transparent}
+.choice.sel{box-shadow:inset 0 0 0 2px var(--pri)}
+.choice .ra{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tx3);flex:none;margin-top:2px}
+.choice.sel .ra{box-shadow:inset 0 0 0 5px var(--pri)}
+.choice .t{display:flex;flex-direction:column;gap:3px}
+.choice .t b{font:500 13px var(--sans)} .choice .t span{font:400 12px/1.5 var(--sans);color:var(--tx2)}
+.chk{display:flex;gap:10px;align-items:center;font:400 13px var(--sans);color:var(--tx)}
+.chk i{width:18px;height:18px;border-radius:5px;background:var(--pri);display:flex;align-items:center;justify-content:center}
+.chk i .ms{font-size:14px;color:var(--crust)}
+.wait{display:flex;align-items:center;gap:14px;padding:16px;border-radius:17px;background:var(--surf)}
+.spin{width:32px;height:32px;border-radius:50%;border:3px solid var(--hi2);border-top-color:var(--pri);flex:none}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font:400 13px var(--sans);background:var(--surf);border-radius:17px;padding:14px 16px}
+.facts dt{color:var(--tx3)} .facts dd{margin:0}
+.uses{display:flex;gap:6px;flex-wrap:wrap}
+.uses>span{display:inline-flex;gap:4px;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:var(--hi);font:500 11px var(--sans)}
+.uses span .ms{font-size:14px;color:var(--pri)}
+
+table.keys{border-collapse:collapse;font-size:15px;line-height:1.5;max-width:2400px}
+table.keys th,table.keys td{border-bottom:1px solid var(--hi2);padding:10px 18px;text-align:left;vertical-align:top}
+table.keys th{color:var(--yel);font-weight:500}
+table.keys td:first-child{white-space:nowrap}
+table.keys td{color:var(--tx2)}
+table.keys td b{color:var(--tx);font-weight:500}
+pre.cfg{margin:0;background:var(--cont);border-radius:17px;padding:16px 20px;font:400 13px/1.6 var(--mono);color:var(--tx2);max-width:1200px;white-space:pre}
+pre.cfg i{color:var(--tx3);font-style:normal} pre.cfg b{color:var(--pri);font-weight:400}
+
+/* ---------- this board: the Nextcloud window (Folders page) ---------- */
+.ncw{width:900px;height:560px;background:var(--surf)}
+.seg{display:inline-flex;margin:12px 12px 12px;background:var(--hi);border-radius:1000px;padding:2px;gap:2px;flex:none;align-self:flex-start}
+.seg>span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 14px;border-radius:1000px;font:500 12px var(--sans);color:var(--tx2)}
+.seg>span .ms{font-size:16px}
+.seg>span.on{background:var(--pri);color:var(--crust)} .seg>span.on .ms{color:var(--crust)}
+.pg{position:relative;flex:1;margin:0 12px 12px;background:var(--hi);border-radius:17px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.pgh{display:flex;align-items:center;gap:8px;height:48px;flex:none}
+.pgh .t{flex:1;display:flex;flex-direction:column;gap:1px}
+.pgh .t b{font:500 15px var(--sans)} .pgh .t span{font:400 12px var(--sans);color:var(--tx2)}
+.pgh .btn{background:var(--hi2)}
+.fr{display:flex;gap:12px;padding:8px 12px;border-radius:12px;background:var(--cont);flex:none}
+.fr.sel{box-shadow:inset 0 0 0 2px var(--pri)}
+.fr>.ms{font-size:24px;margin-top:12px}
+.fr .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.fr .bd b{font:500 13px var(--sans)} .fr .bd .s{font:400 12px var(--sans);color:var(--tx2)} .fr .bd .l{font:400 12px var(--sans);color:var(--tx3)}
+.fr .end{display:flex;gap:4px;align-items:center;height:48px}
+.fr .end .ib{width:32px;height:32px}
+.lnk{display:inline-flex;align-items:center;gap:4px;font:500 12px var(--sans);color:var(--pri)}
+.lnk .ms{font-size:16px}
+.skl{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border-radius:8px;font:400 12px var(--sans);color:var(--tx2)}
+.skl .ms{font-size:16px}
+.skl .nm2{flex:1;color:var(--tx)}
+.skl .btn{height:28px;background:var(--hi)}
+.foot{font:400 11px var(--sans);color:var(--tx3);margin-top:auto;flex:none}
+/* tree */
+.tn{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border-radius:8px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap}
+.tn.hov{background:var(--hi2)}
+.tn .ex{width:16px;font-size:16px;color:var(--tx3)}
+.tn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tn .sz{font:400 11px var(--sans);color:var(--tx3);width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.tn .why{font:400 11px var(--sans);color:var(--tx3);display:inline-flex;align-items:center;gap:3px}
+.tn .why .ms{font-size:13px}
+.tn.off .nm{color:var(--tx3)}
+.tn.chg{background:rgba(238,212,159,.10)}
+.cb{width:18px;height:18px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px var(--tx3)}
+.cb .ms{font-size:14px;color:var(--crust);font-variation-settings:'FILL' 1,'wght' 700,'GRAD' 0,'opsz' 20}
+.cb.on,.cb.mix{background:var(--pri);box-shadow:none}
+.cb.lock{background:var(--hi2);box-shadow:none} .cb.lock .ms{color:var(--tx2)}
+.sw{width:36px;height:20px;border-radius:99px;background:var(--hi2);position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--tx3)}
+.sw.on{background:var(--pri)} .sw.on::after{left:19px;background:var(--crust)}
+.sw.lock{opacity:.5}
+.sheet{position:absolute;left:24px;right:24px;top:24px;bottom:24px;background:var(--cont);border-radius:25px;box-shadow:0 0 0 2px var(--hi2),0 16px 48px rgba(0,0,0,.5);padding:16px;display:flex;flex-direction:column;gap:8px;z-index:4}
+.sheet h3{margin:0;font:500 15px var(--sans);display:flex;align-items:center;gap:8px}
+.sheet h3 .ms{color:var(--pri)}
+.sheet .sub{font:400 12px var(--sans);color:var(--tx3);margin-top:-4px}
+.sheet .tree{flex:1;background:var(--surf);border-radius:17px;padding:6px;overflow:hidden;display:flex;flex-direction:column}
+.sheet .bar2{display:flex;align-items:center;gap:8px;flex:none}
+.sheet .bar2 .sum{flex:1;font:400 12px var(--sans);color:var(--tx2)}
+.sheet .bar2 .sum b{color:var(--yel);font-weight:500}
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:420px;background:var(--cont);border-radius:25px;box-shadow:0 0 0 2px var(--hi2),0 16px 48px rgba(0,0,0,.5);padding:20px;display:flex;flex-direction:column;gap:12px;z-index:6}
+.dlg h3{margin:0;font:500 17px var(--sans)}
+.dlg p{margin:0;font:400 13px/1.5 var(--sans);color:var(--tx2)}
+.dlg p b{color:var(--tx);font-weight:500}
+.dlg .btns{justify-content:flex-end}
+.dlg .choice{padding:10px 12px}
+.scr{position:absolute;inset:0;background:rgba(24,25,38,.6);z-index:5}
+/* Files: a skipped folder */
+.r.skip .nm{color:var(--tx3)}
+.r.dimr{opacity:.45}
+.r .ns{font:400 11px var(--sans);color:var(--tx3);display:inline-flex;align-items:center;gap:3px}
+.r .ns .ms{font-size:14px}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Nextcloud (180): skip subfolders from the app, not in config</h1>
+    <p><b>Asked (you, 2026-12-12):</b> "our nextcloud sync is missing subfolder exclusions like the orig one had, i for example would like to never sync a specific folder in the pictures one"; "i dont want that in my dotfiles though, i would like it imperative".</p>
+    <p><b>Proposed (inferred):</b> the service gets <code>skip_folder</code> / <code>unskip_folder</code> (a pair and a path inside it), kept in the app's <code>state.json</code> next to the skipped files; config <code>skip</code> stays and is merged in, shown <b>locked</b> ("Set in nextcloud.toml"), never un-skippable from here. Both go into the pair's <code>--unsyncedfolders</code> list. Un-skipping downloads the folder again (a confirmation with its size); skipping keeps the local copy, with "move it to the trash" offered. CLI: <code>spectra-nextcloud skip|unskip &lt;folder&gt; &lt;path&gt;</code>.</p>
+    <p><b>Scene:</b> the pair <code>~/Pictures ↔ /Photos</code>; on the server <code>2025</code> (Trips, Family), <code>2026</code> (January, February), <code>Raw</code> (skipped in config), <code>Screenshots</code>, <code>Wallpapers</code> (skipped here earlier).</p>
+  </div>
+
+  <div class="decide">
+    <b>Pick one per question</b>
+    <span><b>Choose folders (CF):</b> CF1 a "Choose folders" sheet with a checkbox tree over the Folders page · CF2 the tree inline under the folder row · CF3 first-level switches, "Show subfolders" for deeper ones.</span>
+    <span><b>Skipped in the row (SR):</b> SR1 one line "2 folders not synced" that opens the chooser · SR2 the list, like the skipped files, each with Sync again.</span>
+    <span><b>In Files (FM):</b> FM1 "Don't sync this folder" in the Nextcloud ▸ submenu · FM2 at the menu's top level; a skipped folder's local copy: a "not synced" badge or a dimmed row.</span>
+    <span><b>Recommendation:</b> <b>CF1 + SR1 + FM1 with the badge</b>. CF1 is the official client's "Choose what to sync" you know, changes are applied together with one size summary, and it reuses the add-folder picker's browsing. SR1 keeps the row short. FM1 keeps Files' top level as it is (174 put every Nextcloud item in the submenu). The badge keeps the kept copy readable (it is still your files).</span>
+    <span><b>Biggest unknown:</b> whether nextcloudcmd deletes a newly skipped folder's local copy (the GUI client does); if so, "keep" means moving it out of the pair first. To check in vm-sync before building.</span>
+  </div>
+
+  <div class="q" id="cf"><h2>CF · Choose folders <span>the Nextcloud window's Folders page, 900 × 560, the pair ~/Pictures ↔ /Photos</span></h2></div>
+  <div class="q" id="sr"><h2>SR · Skipped folders in the folder row <span>how the pair shows them afterwards</span></h2></div>
+  <div class="q" id="fm"><h2>FM · In Files <span>1200 × 640, inside ~/Pictures; right-click a subfolder</span></h2></div>
+  <div class="q" id="how"><h2>How it works <span>inferred; messages, state, CLI</span></h2></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const add = (id, html) => $(id).insertAdjacentHTML("beforeend", html);
+const ms = (n, st="", o=false) => `<span class="ms${o?" o":""}"${st?` style="${st}"`:""}>${n}</span>`;
+function variant(tag, title, rec, notes, body){
+  return `<div class="var"><div class="vt"><span class="tag">${tag}</span>${title}${rec?`<span class="rec">${rec===true?"recommended":rec}</span>`:""}</div>
+    <div class="notes">${notes.map(n=>`<div${n[0]?` class="${n[0]}"`:""}>${n[1]}</div>`).join("")}</div>${body}</div>`;
+}
+const fig = (inner, cap) => `<div class="fig">${inner}<div class="cap">${cap}</div></div>`;
+
+/* ---------- the Nextcloud window ---------- */
+const DOCS = {n:"Documents",p:"~/Documents ↔ /Documents",s:"Synced 2 min ago"};
+const PICS = {n:"Pictures",p:"~/Pictures ↔ /Photos",s:"Synced 5 min ago"};
+const VIDS = {n:"Videos",p:"~/Videos ↔ /Videos",s:"Paused"};
+function frow(f, opts={}){
+  const g = f===VIDS ? ms("pause_circle","color:var(--tx3)") : ms("cloud_done","color:var(--grn)");
+  return `<div class="fr${opts.sel?" sel":""}">${ms("folder","color:var(--pri)")}<div class="bd"><b>${f.n}</b><span class="l">${f.p}</span><span class="s">${f.s}</span>${opts.under||""}</div>
+    <div class="end">${g}<span style="width:8px"></span><span class="ib">${ms(f===VIDS?"play_arrow":"pause")}</span><span class="ib">${ms("sync")}</span><span class="ib" style="opacity:.35">${ms("remove_circle_outline")}</span></div></div>${opts.after||""}`;
+}
+function ncWin(rows, extra=""){
+  return `<div class="app ncw"><div class="seg"><span class="on">${ms("folder")}Folders</span><span>${ms("account_circle")}Account</span></div>
+    <div class="pg"><div class="pgh"><div class="t"><b>Folders</b><span>alice on cloud.example.org · 3 folders, all synced</span></div>
+      <span class="btn">${ms("add")}Add folder…</span><span class="btn">${ms("pause")}Pause all</span><span class="btn">${ms("sync")}Sync now</span></div>
+      ${rows}<div class="foot">Folders from nextcloud.toml can't be removed here; folders added here say "added here".</div>${extra}</div></div>`;
+}
+/* the server tree; st: on | off | cfg | mix; chg: changed, not applied */
+const lockWhy = `<span class="why">${ms("lock")}Set in nextcloud.toml</span>`;
+function tn(name, size, st, depth, opts={}){
+  const box = st==="cfg" ? `<span class="cb lock">${ms("lock")}</span>` : st==="on" ? `<span class="cb on">${ms("check")}</span>` : st==="mix" ? `<span class="cb mix">${ms("remove")}</span>` : `<span class="cb"></span>`;
+  const ex = opts.kids===undefined ? `<span class="ex"></span>` : ms(opts.kids?"expand_more":"chevron_right","width:16px;font-size:16px;color:var(--tx3)");
+  return `<div class="tn${st==="off"||st==="cfg"?" off":""}${opts.hov?" hov":""}${opts.chg?" chg":""}" style="padding-left:${8+depth*24}px">${ex}${box}${ms("folder",`font-size:18px;color:${st==="off"||st==="cfg"?"var(--tx3)":"var(--pri)"}`)}<span class="nm">${name}</span>${st==="cfg"?lockWhy:""}${opts.note?`<span class="why">${opts.note}</span>`:""}<span class="sz">${size}</span></div>`;
+}
+const TREE = (chg) => [
+  tn("Photos","276 GB","mix",0,{kids:true}),
+  tn("2025","38.1 GB",chg?"mix":"on",1,{kids:true}),
+  tn("Trips","21.4 GB","on",2),
+  tn("Family","16.7 GB",chg?"off":"on",2,{chg,hov:chg}),
+  tn("2026","12.9 GB","on",1,{kids:false}),
+  tn("Raw","212 GB","cfg",1,{kids:false}),
+  tn("Screenshots","1.3 GB","on",1),
+  tn("Wallpapers","4.2 GB","off",1,{note:"not synced since Dec 3"}),
+].join("");
+
+const cf1Sheet = `<div class="sheet"><h3>${ms("checklist")}Choose what to sync · Pictures</h3><div class="sub">/Photos on cloud.example.org → ~/Pictures. Unticked folders stay on the server only.</div>
+  <div class="tree">${TREE(true)}</div>
+  <div class="bar2"><span class="sum"><b>1 change:</b> stop syncing 2025/Family (16.7 GB; the copy here stays)</span><span class="btn">Cancel</span><span class="btn p">${ms("check")}Apply</span></div></div>`;
+const unskipDlg = `<div class="scr"></div><div class="dlg"><h3>Sync Wallpapers again?</h3><p>This <b>downloads 4.2 GB</b> (318 files) from /Photos/Wallpapers into ~/Pictures/Wallpapers on the next run. 61 GB free here.</p><p style="font-size:12px;color:var(--tx3)">A copy kept here when you skipped it is matched by name, size and date; files that differ become conflicts (inferred).</p><div class="btns"><span class="btn">Cancel</span><span class="btn p">${ms("cloud_download")}Download 4.2 GB</span></div></div>`;
+const lockTip = `<div class="menu" style="display:block;z-index:7;left:420px;top:330px;min-width:0;padding:10px 12px;font:400 12px/1.5 var(--sans);color:var(--tx2);max-width:300px">${ms("lock","font-size:16px;color:var(--tx2)")} <b style="color:var(--tx);font-weight:500">Raw is skipped in nextcloud.toml.</b><br>Remove it from <code>skip</code> in your config to sync it; it can't be changed here.</div>`;
+
+add("cf", variant("CF1","A \"Choose what to sync\" sheet with a checkbox tree", true, [
+  ["plus","<b>What:</b> the folder row's menu (or SR1's line) opens a sheet over the Folders page: the pair's server tree, lazily expanded through <code>subfolders</code> (the add-folder picker already browses that way), sizes beside each folder; ticks change nothing until <b>Apply</b>, which sums what stops and what downloads."],
+  ["plus","<b>Like the official client</b> (its \"Choose what to sync\" dialog): you know it. A parent with some children unticked shows a dash. Config skips show a lock and \"Set in nextcloud.toml\"; their box can't be changed (tooltip below)."],
+  ["flaw","<b>Flaw:</b> one more surface (a sheet) and a tree to walk for one folder deep down; sizes need one PROPFIND per level (inferred: <code>oc:size</code> on folders), so a slow server shows \"…\" first."],
+], `<div class="row">${fig(ncWin(frow(DOCS)+frow(PICS,{sel:true})+frow(VIDS), cf1Sheet),"<b>CF1</b>: unticking 2025/Family (highlighted, not applied yet); Raw locked by config; Wallpapers skipped here earlier.")}
+  ${fig(ncWin(frow(DOCS)+frow(PICS,{sel:true})+frow(VIDS), cf1Sheet.replace(TREE(true),TREE(false)).replace(/<span class="sum">.*?<\/span><span class="btn">Cancel/,'<span class="sum">No changes</span><span class="btn">Cancel')+lockTip),"<b>CF1, a config skip:</b> hovering Raw's lock says why it can't be ticked.")}</div>
+  <div class="row">${fig(ncWin(frow(DOCS)+frow(PICS,{sel:true})+frow(VIDS), cf1Sheet.replace(TREE(true),TREE(false))+unskipDlg),"<b>Un-skip confirmation</b> (every CF): ticking Wallpapers asks before it downloads; the size and file count from the server.")}</div>`));
+
+const inlineTree = `<div style="margin:6px 0 2px;background:var(--surf);border-radius:12px;padding:4px">${[
+  tn("2025","38.1 GB","on",0,{kids:false}),
+  tn("2026","12.9 GB","on",0,{kids:false}),
+  tn("Raw","212 GB","cfg",0,{kids:false}),
+  tn("Screenshots","1.3 GB","on",0),
+  tn("Wallpapers","4.2 GB","off",0,{hov:true}),
+].join("")}</div><span class="lnk" style="margin-top:2px">${ms("expand_less")}Hide folders</span>`;
+add("cf", variant("CF2","The tree inline, under the folder row", false, [
+  ["plus","<b>What:</b> \"Choose folders\" on the row unfolds the pair's tree inside the row; a tick applies at once (a skip right away, an un-skip after the size confirmation)."],
+  ["","<b>Feels lighter:</b> no sheet; the other pairs stay in sight."],
+  ["flaw","<b>Flaw:</b> the page scrolls a lot with deep trees (2 levels already fill 560 px); each tick is a separate change (no single \"this stops 20 GB\" sum); easy to untick by mistake while scrolling."],
+], fig(ncWin(frow(DOCS)+frow(PICS,{sel:true,under:inlineTree})),"<b>CF2</b>: the Pictures row unfolded; Videos is below, scrolled out.")));
+
+function swRow(name, size, st, opts={}){
+  return `<div class="tn${st!=="on"?" off":""}${opts.hov?" hov":""}" style="height:40px">${ms("folder",`font-size:18px;color:${st==="on"?"var(--pri)":"var(--tx3)"}`)}<span class="nm">${name}${opts.sub?`<span style="color:var(--tx3);font-size:11px"> · ${opts.sub}</span>`:""}</span>${st==="cfg"?lockWhy:""}<span class="sz">${size}</span><span class="sw ${st==="on"?"on":st==="cfg"?"lock":""}"></span></div>`;
+}
+const cf3Sheet = `<div class="sheet"><h3>${ms("tune")}Folders in Pictures</h3><div class="sub">Switch off what stays on the server only.</div>
+  <div class="tree">${swRow("2025","38.1 GB","on",{sub:"1 of 2 inside off"})}${swRow("2026","12.9 GB","on")}${swRow("Raw","212 GB","cfg")}${swRow("Screenshots","1.3 GB","on")}${swRow("Wallpapers","4.2 GB","off",{hov:true})}
+  <div style="flex:1"></div><span class="lnk" style="padding:8px">${ms("account_tree")}Show subfolders…</span></div>
+  <div class="bar2"><span class="sum">Changes apply at once</span><span class="btn p">Done</span></div></div>`;
+add("cf", variant("CF3","First-level switches, \"Show subfolders\" for deeper ones", false, [
+  ["plus","<b>What:</b> the common case (one folder in Pictures, as you said) in one flat list of switches; deeper folders through \"Show subfolders…\" (CF1's tree)."],
+  ["","<b>Quickest</b> for first-level folders; no tree to read."],
+  ["flaw","<b>Flaw:</b> two UIs for one thing (switches and the tree); a deeper skip shows only as \"1 of 2 inside off\"; switches apply at once, like CF2."],
+], fig(ncWin(frow(DOCS)+frow(PICS,{sel:true})+frow(VIDS), cf3Sheet),"<b>CF3</b>: Raw's switch locked by config; 2025 has a skipped folder inside.")));
+
+/* ---------- SR ---------- */
+const sr1 = `<span class="lnk" style="margin-top:4px">${ms("cloud_off")}2 folders not synced · Raw (config), Wallpapers${ms("chevron_right")}</span>`;
+const sr2 = `<div style="margin-top:4px;display:flex;flex-direction:column">
+  <div class="skl">${ms("lock","color:var(--tx3)")}<span class="nm2">Not synced: Raw</span><span style="color:var(--tx3)">Set in nextcloud.toml</span></div>
+  <div class="skl">${ms("cloud_off","color:var(--tx3)")}<span class="nm2">Not synced: Wallpapers</span><span style="color:var(--tx3)">4.2 GB</span><span class="btn">${ms("cloud_download")}Sync again</span></div>
+  <div class="skl">${ms("block","color:var(--tx3)")}<span class="nm2">Skipped here: Screenshots/broken.png</span><span class="btn">${ms("undo")}Un-skip</span></div>
+  <span class="lnk" style="padding:4px 8px">${ms("checklist")}Choose folders…</span></div>`;
+add("sr", variant("SR1","One line under the status, opens the chooser", true, [
+  ["plus","<b>What:</b> a line \"2 folders not synced · Raw (config), Wallpapers ›\" (names cut after two, \"+3\" after); a press opens the chooser (CF1's sheet). With none skipped the row has a \"Choose folders…\" item in its ⋯ (or the line \"All folders synced ›\", to decide)."],
+  ["plus","<b>Short rows:</b> the Folders page stays a list of pairs."],
+  ["flaw","<b>Flaw:</b> un-skipping takes two steps (open, untick, Apply)."],
+], fig(ncWin(frow(DOCS)+frow(PICS,{sel:true,under:sr1})+frow(VIDS)),"<b>SR1</b> on the Pictures row.")));
+add("sr", variant("SR2","The list, like the skipped files, each with Sync again", false, [
+  ["plus","<b>What:</b> every skipped folder as a row under the pair, as 174's \"Skipped here\" files today: config ones with the lock and no button, app ones with <b>Sync again</b> (the size confirmation), then \"Choose folders…\"."],
+  ["","<b>One place</b> for skipped files and folders; un-skip in one press."],
+  ["flaw","<b>Flaw:</b> rows grow with every skip (you may skip many in Pictures); skipped files (the server can't deliver them) and folders you chose look alike though they mean different things."],
+], fig(ncWin(frow(DOCS)+frow(PICS,{sel:true,under:sr2})),"<b>SR2</b>: config skip, app skip, a skipped file (174)."))); 
+
+/* ---------- FM: Files ---------- */
+const PROWS = [
+  {n:"2025",d:1,lm:"Nov 30",s:"ok"},{n:"2026",d:1,lm:"Today",s:"ok"},
+  {n:"Screenshots",d:1,lm:"Today",s:"ok"},{n:"Wallpapers",d:1,lm:"Dec 3",s:"skip"},
+  {n:"cat.jpg",lm:"Today",s:"ok",g:"image"},{n:"desk.png",lm:"Yesterday",s:"ok",g:"image"},{n:"scan-001.pdf",lm:"Dec 9",s:"ok",g:"picture_as_pdf"}];
+function prow(r,i,mode,cur){
+  const skip = r.s==="skip";
+  const em = skip ? (mode==="badge" ? `<span class="em" style="background:var(--hi2)">${ms("cloud_off","color:var(--tx2)")}</span>` : "") : `<span class="em" style="background:var(--grn)">${ms("check")}</span>`;
+  const ic = `<span class="fi">${ms(r.d?"folder":r.g,`color:${r.d?(skip&&mode==="badge"?"var(--tx3)":"var(--pri)"):"var(--ter)"}`)}${em}</span>`;
+  const tail = skip && mode==="badge" ? `<span class="ns">${ms("cloud_off")}not synced</span>` : "";
+  const cls = `r${r.d?" dir":""}${cur===i?" cur":""}${skip?(mode==="badge"?" skip":" dimr"):""}`;
+  return `<div class="${cls}">${ic}<span class="nm">${r.n}</span>${tail}<span class="lm">${r.lm}</span></div>`;
+}
+function picWin(opts={}){
+  const mode = opts.mode||"badge", cur = opts.cur??1;
+  const r = PROWS[cur], skip = r.s==="skip";
+  const st = skip ? (r.n==="Raw"?"Not synced · set in nextcloud.toml":"Not synced · skipped here Dec 3; the copy here is yours") : "Synced";
+  return `<div class="app" style="width:1200px;height:640px">
+    <div class="c-head"><span class="ib">${ms("arrow_back")}</span><span class="ib">${ms("arrow_forward")}</span><span class="ib">${ms("arrow_upward")}</span><span class="ib">${ms("bookmarks")}</span>
+      <span class="lead ms" style="margin-left:8px">home</span><span class="cr">~</span><span class="cr">/</span><span class="cr last">Pictures</span><span class="spx"></span><span class="hchip">${ms("cloud")}Nextcloud · /Photos</span><span style="width:8px"></span><span class="ib">${ms("search")}</span><span class="ib">${ms("add")}</span><span class="ib">${ms("visibility")}</span><span class="ib">${ms("more_horiz")}</span></div>
+    <div class="c-body">
+      <div class="col p"><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Desktop</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Documents</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Downloads</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Music</span></div><div class="r dir" style="background:var(--hi)">${ms("folder","color:var(--pri)")}<span class="nm">Pictures</span></div><div class="r">${ms("folder","color:var(--pri)")}<span class="nm">Videos</span></div></div>
+      <div class="col c">${PROWS.map((r,i)=>prow(r,i,mode,cur)).join("")}</div>
+      <div class="col v"><div class="pvbox">${ms("folder",`color:${skip?"var(--tx3)":"var(--pri)"}`)}</div>
+        <div class="meta"><div><b>Items</b>${r.n==="Wallpapers"?"318 files, 4.2 GB":"1,204 files"}</div><div><b>Modified</b>${r.lm}</div><div><b>Nextcloud</b><span class="em2">${ms(skip?"cloud_off":"cloud_done",`color:${skip?"var(--tx3)":"var(--grn)"}`)}${st}</span></div><div><b>On the server</b>/Photos/${r.n}</div></div></div>
+    </div>
+    <div class="c-status"><span class="mode">NORMAL</span><span class="perm">drwxr-xr-x alice users</span><span class="spx"></span><span>${cur+1}/7</span></div>
+    ${opts.extra||""}
+  </div>`;
+}
+const base = `<div class="mi">${ms("open_in_new")}Open<span class="k">l</span></div><div class="mi">${ms("content_copy")}Copy<span class="k">y</span></div><div class="mi">${ms("content_cut")}Cut<span class="k">x</span></div><div class="mi">${ms("edit")}Rename<span class="k">r</span></div><div class="mi">${ms("delete")}Trash<span class="k">d</span></div>`;
+const chev = `<span class="ms chev">chevron_right</span>`;
+const fm1 = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">${base}<div class="msep"></div><div class="mi hov">${ms("cloud")}Nextcloud${chev}</div></div>
+  <div class="menu" style="left:${x+250}px;top:${y+170}px"><div class="mi hov">${ms("cloud_off")}Don't sync this folder…</div><div class="msep"></div><div class="mi">${ms("link")}Copy share link</div><div class="mi">${ms("group_add")}Share options…</div><div class="mi">${ms("tag")}Copy internal link</div><div class="mi">${ms("open_in_new")}Open in browser</div><div class="mi">${ms("timeline")}Activity…</div><div class="mi">${ms("sync")}Sync now</div></div>`;
+const fm2 = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">${base}<div class="msep"></div><div class="mi hov">${ms("cloud_off")}Don't sync this folder…</div><div class="mi">${ms("cloud")}Nextcloud${chev}</div></div>`;
+const fmSkipped = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">${base}<div class="msep"></div><div class="mi hov">${ms("cloud")}Nextcloud${chev}</div></div>
+  <div class="menu" style="left:${x+250}px;top:${y+170}px"><div class="mi hov">${ms("cloud_download")}Sync this folder again…</div><div class="mi">${ms("checklist")}Choose folders…</div><div class="msep"></div><div class="mi">${ms("open_in_new")}Open in browser</div></div>`;
+const skipDlg = `<div class="scr"></div><div class="dlg" style="width:460px"><h3>Stop syncing Screenshots?</h3><p>/Photos/Screenshots stays on the server; changes there no longer come here, and changes here no longer go up.</p>
+  <div class="choice sel"><span class="ra"></span><span class="t"><b>Keep the copy here</b><span>1.3 GB stays in ~/Pictures/Screenshots as your own files.</span></span></div>
+  <div class="choice"><span class="ra"></span><span class="t"><b>Move the copy here to the trash</b><span>Frees 1.3 GB; restore it from the trash, or sync the folder again.</span></span></div>
+  <div class="btns"><span class="btn">Cancel</span><span class="btn p">${ms("cloud_off")}Don't sync</span></div></div>`;
+
+add("fm", variant("FM1","\"Don't sync this folder…\" first in the Nextcloud ▸ submenu", true, [
+  ["plus","<b>What:</b> on a folder inside a synced pair (not the pair's own root: that has Pause sync), the submenu leads with \"Don't sync this folder…\", then 174's items. A Files command <code>nc_skip_folder</code>, no default key."],
+  ["plus","<b>Fits 174:</b> every Nextcloud item stays in one place; the top level stays Files' own."],
+  ["flaw","<b>Flaw:</b> two levels deep for something you do rarely (fine) but also hard to find the first time."],
+], `<div class="row">${fig(picWin({cur:2,extra:fm1(520,130)}),"<b>FM1</b> on Screenshots.")}${fig(picWin({cur:2,extra:skipDlg}),"<b>The confirmation</b> (FM1 and FM2): keep (default) or trash the copy here.")}</div>`));
+add("fm", variant("FM2","At the menu's top level", false, [
+  ["plus","<b>What:</b> \"Don't sync this folder…\" right under Trash, above Nextcloud ▸."],
+  ["","<b>Found at once;</b> one press less."],
+  ["flaw","<b>Flaw:</b> breaks 174's \"all Nextcloud items in the submenu\"; the top level grows on every synced folder, where you mostly open, copy and rename."],
+], fig(picWin({cur:2,extra:fm2(520,130)}),"<b>FM2</b> on Screenshots.")));
+add("fm", variant("NS1 / NS2","A skipped folder's copy here: badge or dimmed", "NS1 recommended", [
+  ["plus","<b>NS1 badge:</b> a grey cloud-off badge on the icon (as NF1's badges) and \"not synced\" after the name; the folder icon grey. Its submenu offers \"Sync this folder again…\" (the size confirmation) and \"Choose folders…\" (opens the app's chooser)."],
+  ["","<b>NS2 dimmed:</b> the whole row at 45 %, no badge."],
+  ["flaw","<b>Flaw:</b> NS2 reads as hidden or unavailable, though the files there are real and yours; NS1 adds a word to the row. A skipped folder with no copy here (Raw) is simply absent, as on the official client."],
+], `<div class="row">${fig(picWin({cur:3,extra:fmSkipped(520,160)}),"<b>NS1</b>: Wallpapers skipped with its copy kept; its menu.")}${fig(picWin({cur:3,mode:"dim"}),"<b>NS2</b>: dimmed rows.")}</div>`));
+
+/* ---------- how ---------- */
+add("how", `<table class="keys"><tr><th>Piece</th><th>Proposed (inferred unless marked)</th></tr>
+<tr><td><code>skip_folder</code>, <code>unskip_folder</code></td><td><code>folder</code> (the pair's id), <code>path</code> (relative to the pair's remote: <code>Wallpapers</code>, <code>2025/Family</code>) → <code>done</code>; <code>unskip_folder</code> on a config skip answers <code>in_config</code>. <code>skip_folder</code> takes <code>trash: true</code> for the trash choice.</td></tr>
+<tr><td>state</td><td><code>state.json</code>: <code>skipped_folders</code> per pair, next to <code>skipped</code> (files). The folder's state gains <code>skipped_folders: [{path, source: "config"|"app", since}]</code>.</td></tr>
+<tr><td>engine</td><td>config <code>skip</code> + app skips + skipped files → one <code>--unsyncedfolders</code> file per pair (as today). <b>To verify:</b> what nextcloudcmd does with the local copy of a newly listed folder (the GUI client removes it).</td></tr>
+<tr><td><code>subfolders</code></td><td>gains <code>sizes</code> (PROPFIND <code>oc:size</code>, folder totals on Nextcloud); the chooser and confirmations use them.</td></tr>
+<tr><td>CLI</td><td><code>spectra-nextcloud skip Pictures Wallpapers</code>, <code>unskip Pictures Wallpapers</code> (today's file skip, extended to folders); <code>status</code> prints "not synced: Raw (config), Wallpapers".</td></tr>
+<tr><td>Privacy</td><td>folder names stay in the app and Files (<code>crates/nextcloud-client</code> sends the daemon none).</td></tr></table>`);
+</script>
+</body>
+</html>
