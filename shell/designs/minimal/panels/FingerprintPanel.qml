@@ -41,7 +41,7 @@ Item {
         return view === "busy" ? "Waiting…" : "Touch the reader…";
     }
     readonly property string mainIcon: view === "pick" ? "fingerprint" : view === "permission" || ended ? "refresh" : ""
-    readonly property bool mainEnabled: view === "pick" ? selected >= 0 : view === "permission" || ended || error === "duplicate"
+    readonly property bool mainEnabled: view === "pick" ? selected >= 0 && Names.free(Fingerprint.added, selected) : view === "permission" || ended || error === "duplicate"
     function main(): void {
         if (view === "pick")
             Fingerprint.add(Names.FINGERS[selected]);
