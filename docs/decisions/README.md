@@ -198,7 +198,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 176 | [Lock: the devices and battery entry, LD3 Devices card (default) and LD1 Power card](176-lock-power.md) | accepted (LD1, then LD3 as default, you, 2026-12-10); supersedes 175's lock rows (PL2); built on try |
 | 177 | [Radios: glyphs never vanish, one shared airplane block (RA2)](177-radios-ra2.md) | accepted (RA2, you, 2026-12-11); amends 166 AP1; built on try |
 | 178 | [Settings window: grouped rail with search, embedded accounts (SE2 + AE)](178-settings.md) | accepted (you, 2026-12-11); replaces 171's fingerprint window; not built |
-| 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | proposed (you, 2026-12-12) |
+| 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | accepted (you, 2026-12-12); not built |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

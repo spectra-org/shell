@@ -1,5 +1,5 @@
 # 179 The apps on another desktop: Files with what runs there, the desktop's colours
-Status: proposed, looks picked · Source: you (2026-12-11/12: a friend on KDE Plasma with Nix and home-manager and the official Nextcloud client; "id like the files app to at least show the status and actions like nautilus just does without me having to set that up or dolphin", "optionally … use my custom ui built connect and sync things instead of the official ones, but it should be entirely optional"; "all of the apps that are extra could if possible also follow the colors of the according desktop") + inferred (marked)
+Status: accepted (you, 2026-12-12: "go"), not built · Source: you (2026-12-11/12: a friend on KDE Plasma with Nix and home-manager and the official Nextcloud client; "id like the files app to at least show the status and actions like nautilus just does without me having to set that up or dolphin", "optionally … use my custom ui built connect and sync things instead of the official ones, but it should be entirely optional"; "all of the apps that are extra could if possible also follow the colors of the according desktop") + inferred (marked)
 
 **Decision:**
 - **Files talks to the sync and phone backends the desktop already runs. Spectra's own apps are optional and take over when they are running.** Files picks one provider per feature at runtime:
@@ -24,5 +24,7 @@ Status: proposed, looks picked · Source: you (2026-12-11/12: a friend on KDE Pl
 - The connect library crate is a new dependency edge (files → connect).
 
 **Picked (you, 2026-12-12, DesktopApps.dc.html):** OM1 (the client's items verbatim in "Nextcloud ▸"); HC3 (no chip, badges only: "if i see the icon i dont need extra synced additional to the green icon"); OP2 (no NEXTCLOUD section with the official client, only badges on the normal places); DC as drawn ("designs look fine": DC1 on KDE, DC3 elsewhere, inferred).
+
+**Also (you, 2026-12-12: "yes"):** with Spectra's own service too, Files' header chip shows only problems (conflicts, a failed folder), never "Synced": the badges say that (174 NF1's chip changes).
 
 **Open:** whether Places' NEXTCLOUD section has an official-client form (that client has no account API on the socket: likely only the synced folders from `REGISTER_PATH`); GNOME's GTK theme colours beyond the accent; whether the shell's own windows also follow the desktop (no: the shell is the desktop).
