@@ -1,4 +1,4 @@
-//! `spectra fingerprint` (171): opens the shell's fingerprint window (at a
+//! `spectra fingerprint` (171, 178): opens Settings › Fingerprints (at a
 //! finger's scan with `enroll <finger>`); `list` prints the fingers.
 
 use std::path::Path;
@@ -13,7 +13,7 @@ use super::{connect, next_state, send};
 
 #[derive(Subcommand)]
 pub enum FingerprintCmd {
-    /// Open the window at the scan of this finger.
+    /// Open Settings › Fingerprints at the scan of this finger.
     Enroll {
         /// fprintd's name, e.g. right-index-finger (none: the list).
         #[arg(value_parser = clap::builder::PossibleValuesParser::new(spectra_fprintd::FINGERS))]
@@ -42,7 +42,7 @@ async fn list(path: &Path) -> anyhow::Result<()> {
     let (mut lines, mut w) = connect(path).await?;
     let first: Value = serde_json::from_str(&next_state(&mut lines).await?)?;
     if first["fingerprint"]["enable"] != true {
-        anyhow::bail!("the fingerprint window is off ([fingerprint] enable)");
+        anyhow::bail!("Fingerprints are off ([fingerprint] enable)");
     }
     let rev = first["fingerprint"]["rev"].as_u64().unwrap_or(0);
     let msg = json!({"type": "fingerprint", "op": "refresh"});

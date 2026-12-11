@@ -1,4 +1,4 @@
-//! The fingerprint window (171, FE1 + FH1): enrolling and removing fingers
+//! Fingerprints (171 FE1 + FH1, Settings › Fingerprints): enrolling and removing fingers
 //! over fprintd. The daemon talks to fprintd; the shell draws this part.
 
 use serde::{Deserialize, Serialize};
@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum EnrollReader {
-    /// Not asked yet (the window asks when it opens).
+    /// Not asked yet (the page asks when it shows).
     #[default]
     Unknown,
     /// No fprintd on the system bus.
@@ -18,7 +18,7 @@ pub enum EnrollReader {
     Ready,
 }
 
-/// Why the window can't go on.
+/// Why the page can't go on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum EnrollError {
@@ -67,9 +67,9 @@ pub struct EnrollProgress {
 /// `state.fingerprint`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct FingerprintEnroll {
-    /// `[fingerprint] enable`: the window, its launcher row and shortcut.
+    /// `[fingerprint] enable`: the Settings page and its shortcut.
     pub enable: bool,
-    /// Bumped when `spectra fingerprint` asks the shell to open the window.
+    /// Bumped when `spectra fingerprint` asks the shell to open the page.
     pub open: u32,
     /// The finger `spectra fingerprint enroll <finger>` opens at.
     pub open_finger: Option<String>,
@@ -93,9 +93,9 @@ crate::part!(FingerprintEnroll = "fingerprint");
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FingerprintOp {
-    /// Open the window (the CLI); `finger`: at its scan.
+    /// Open the page (the CLI); `finger`: at its scan.
     Open,
-    /// Ask fprintd for the reader and the fingers (the window opened).
+    /// Ask fprintd for the reader and the fingers (the page shows).
     Refresh,
     /// Claim the reader and enroll `finger`.
     Enroll,
@@ -105,6 +105,6 @@ pub enum FingerprintOp {
     Delete,
     /// Remove every finger.
     DeleteAll,
-    /// The window closed: stop, release, forget the error.
+    /// The page went: stop, release, forget the error.
     Close,
 }

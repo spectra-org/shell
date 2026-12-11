@@ -10,7 +10,8 @@ import "../panels"
 // The settings window's content (178): WV1's frame filling the window, the
 // grouped rail with its search, the page's header and band. Wi-Fi and
 // Bluetooth are the shared panels with their radio's switch in the header;
-// the rest placeholders until their steps are built. A page drives the action row (hasMain,
+// Fingerprints its own page on FingerprintPanel; the rest placeholders
+// until their steps are built. A page drives the action row (hasMain,
 // mainText, …, extraText, …) like the welcome's panels.
 FocusScope {
     id: root
@@ -43,6 +44,8 @@ FocusScope {
                 return wifi;
             case "bluetooth":
                 return bluetooth;
+            case "fingerprints":
+                return fingerprints;
             default:
                 return placeholder;
             }
@@ -83,6 +86,12 @@ FocusScope {
     Component {
         id: bluetooth
         BluetoothPanel {
+            active: root.shown
+        }
+    }
+    Component {
+        id: fingerprints
+        SettingsFingerprints {
             active: root.shown
         }
     }

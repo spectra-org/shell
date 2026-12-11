@@ -1,4 +1,4 @@
-//! The window's session with fprintd: the shell's `fingerprint` messages
+//! The page's session with fprintd: the shell's `fingerprint` messages
 //! in, `state.fingerprint` out. One reader, one claim at a time; the claim
 //! is held only while enrolling or deleting.
 
@@ -22,7 +22,7 @@ use reader::{CALL_WAIT, Reader, within};
 use status::Step;
 
 /// Runs until the bus closes. `connect` opens the system bus (a private
-/// one in tests); it is called at the window's first message.
+/// one in tests); it is called at the page's first message.
 pub async fn run<C, F>(
     bus: Bus,
     mut rx: broadcast::Receiver<Event>,
@@ -229,7 +229,7 @@ impl Session {
         }
     }
 
-    /// A failed call: the error the window shows; a vanished fprintd or
+    /// A failed call: the error the page shows; a vanished fprintd or
     /// reader is asked for anew at the next message.
     fn failed(&mut self, e: &zbus::Error) {
         let f = spectra_fprintd::failure(e);

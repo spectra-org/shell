@@ -61,7 +61,6 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
                 notifications: cfg.notifications.enable,
                 screenshot: capture.screenshot_on(),
                 record: capture.record_on(),
-                fingerprint: cfg.fingerprint.enable,
             },
             probe: Some(Box::pin(power_avail())),
             runner: Arc::new(SpawnRunner),

@@ -1,4 +1,4 @@
-//! The fingerprint window as a daemon feature.
+//! Fingerprints (Settings › Fingerprints) as a daemon feature.
 
 use spectra_core::feature::{Ctx, Feature, Task};
 use spectra_core::model::FingerprintEnroll;

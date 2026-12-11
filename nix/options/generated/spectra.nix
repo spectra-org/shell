@@ -173,7 +173,7 @@ let
     session_grace_s = o.opt { type = (t.ints.between 0 86400); description = "Seconds a game session outlives the game leaving the screen;\n0 ends it at once. 0-86400."; rust = 300; };
   }; };
   d.Config10 = t.submodule { options = {
-    enable = o.opt { type = t.bool; description = "The fingerprint window, its launcher row (\"Fingerprints\"), the\nglobal `spectra:fingerprints` and `spectra fingerprint`. fprintd is\nasked only when the window opens."; rust = true; };
+    enable = o.opt { type = t.bool; description = "Settings › Fingerprints (its rail row), the global\n`spectra:fingerprints` and `spectra fingerprint`. fprintd is\nasked only while the page shows."; rust = true; };
   }; };
   d.Config11 = t.submodule { options = {
     battery = o.opt { type = d.Battery; description = "`[idle.battery]`: the stages while on battery (needs `[power]`)."; };

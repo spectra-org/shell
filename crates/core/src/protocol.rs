@@ -335,7 +335,7 @@ pub enum ClientMsg {
         value: Option<u8>,
         step: Option<i32>,
     },
-    /// The fingerprint window (171): `finger` is one of fprintd's ten
+    /// Settings › Fingerprints (171, 178): `finger` is one of fprintd's ten
     /// names (`enroll`, `delete`, `open`).
     Fingerprint {
         op: FingerprintOp,

@@ -1,14 +1,16 @@
 import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
-import "../shell/designs/minimal/fingerprint"
+import "../shell/modules/settings"
+import "../shell/designs/minimal/panels"
+import "../shell/designs/minimal/settings"
 
-// The fingerprint window (171, FE1 + FH1), one picture per state of
+// Settings › Fingerprints (171 FE1 + FH1, 178), one picture per state of
 // state.fingerprint (the daemon's; fprintd is never asked here): the
-// list, its menu and remove confirm, no fingers; the scan at its start, a
+// list, its remove confirm, no fingers, the picker; the scan at its start, a
 // passed stage, a retry hint, done; and the pages when it can't enroll.
-// The menu and the confirm are the window's own (set on the view).
-//   (states) list, menu, remove, empty, start, stage, hint, done,
+// The picker and the confirm are the page's own (set on it).
+//   (states) list, pick, remove, empty, start, stage, hint, done,
 //   duplicate, failed, no-reader, no-fprintd, permission, busy, full
 Page {
     margin: 0
@@ -53,7 +55,7 @@ Page {
     }
     readonly property var galleryStates: ({
             "list": st({}),
-            "menu": st({}),
+            "pick": st({}),
             "remove": st({}),
             "empty": st({
                 fingers: []
@@ -101,17 +103,29 @@ Page {
             })
         })
 
+    Component.onCompleted: Qt.callLater(() => {
+        Settings.show("fingerprints");
+        Qt.callLater(() => {
+            const p = view.pageItem;
+            if (Cells.variant === "pick")
+                p.adding = true;
+            if (Cells.variant === "remove")
+                p.confirming = "right-thumb";
+        });
+    })
+    Component.onDestruction: Settings.close()
+
+    SettingsFacts {}
+
     Rectangle {
-        width: FingerprintLook.window.width
-        height: FingerprintLook.window.height
+        width: PanelLook.window.width
+        height: PanelLook.window.height
         color: Look.surfaceColor("normal")
         Component.onCompleted: Cells.add(Cells.variant, this)
 
-        FingerprintView {
+        SettingsView {
             id: view
             anchors.fill: parent
-            menuOpen: Cells.variant === "menu"
-            confirming: Cells.variant === "remove" ? "right-thumb" : ""
         }
     }
 }

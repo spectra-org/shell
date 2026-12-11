@@ -182,13 +182,6 @@ Singleton {
                 clipboard: false
             });
             break;
-        case "fingerprints":
-            // The daemon bumps state.fingerprint.open; the window opens.
-            Daemon.send({
-                type: "fingerprint",
-                op: "open"
-            });
-            break;
         case "welcome":
             // The daemon bumps state.welcome.open; the stepper opens.
             Daemon.send({

@@ -6,11 +6,12 @@ import QtQuick
 import "../../core"
 import "names.js" as Names
 
-// The fingerprint window's data (171, FE1 + FH1). Data only. The daemon
-// talks to fprintd (state.fingerprint); this opens and closes the window,
-// asks for the reader when it opens, and sends what the window asks.
-// Opened by spectra:fingerprints, the launcher row and `spectra
-// fingerprint` (both through the daemon's `open`).
+// Fingerprints' data (171 FE1 + FH1, a Settings page since 178). Data
+// only. The daemon talks to fprintd (state.fingerprint); this opens
+// Settings › Fingerprints, asks for the reader while the page shows
+// (`open`, bound by the page) and sends what the page asks. Opened by
+// spectra:fingerprints and `spectra fingerprint [enroll <finger>]`
+// (through the daemon's `open`).
 Singleton {
     id: root
 
@@ -38,7 +39,7 @@ Singleton {
     // fprintd's names of the enrolled fingers.
     readonly property var added: fingers.map(f => f.finger)
 
-    // Which page the window shows, from the state: "none" (no fprintd or
+    // Which view the page shows, from the state: "none" (no fprintd or
     // no reader), "busy", "permission", "scan" or "list".
     readonly property string page: {
         if (reader === "no-fprintd" || reader === "none")
@@ -50,8 +51,12 @@ Singleton {
         return enroll !== null ? "scan" : "list";
     }
 
+    // Settings opens or closes at its Fingerprints page (the design
+    // connects it: a module never imports another).
+    signal pageAsked(bool show)
+    // Settings › Fingerprints shows (set by the page).
     property bool open: false
-    // A panel shows the fingers outside the window (the welcome).
+    // A FingerprintPanel shows (the welcome's step, the page's picker).
     property bool panel: false
     // The finger the last enroll asked for (Try again, the busy retry).
     property string lastFinger: ""
@@ -59,25 +64,25 @@ Singleton {
     function show(finger: var): void {
         if (!enable)
             return;
-        open = true;
-        Daemon.send({
-            type: "fingerprint",
-            op: "refresh"
-        });
+        pageAsked(true);
         if (finger)
             add(finger);
     }
-    function close(): void {
-        if (!open)
-            return;
-        open = false;
-        send("close");
-    }
     function toggle(): void {
         if (open)
-            close();
+            pageAsked(false);
         else
             show(null);
+    }
+    // Shown: ask for the reader; left: the daemon drops an enroll or error.
+    onOpenChanged: {
+        if (open)
+            Daemon.send({
+                type: "fingerprint",
+                op: "refresh"
+            });
+        else
+            send("close");
     }
 
     function add(finger: string): void {
@@ -115,8 +120,8 @@ Singleton {
         Daemon.send(m);
     }
 
-    // `spectra fingerprint` and the launcher row bump `open`: a change
-    // within one connection opens the window (the first live state is
+    // `spectra fingerprint` bumps `open`: a change
+    // within one connection opens the page (the first live state is
     // only the count so far).
     property int seenOpen: -1
     Connections {
@@ -133,7 +138,7 @@ Singleton {
         function onLiveChanged() {
             root.seenOpen = Daemon.live ? (Daemon.state?.fingerprint?.open ?? -1) : -1;
         }
-        // A daemon that comes (back) while the window is open: ask again.
+        // A daemon that comes (back) while the page shows: ask again.
         function onHello() {
             root.seenOpen = -1;
             if (root.open)
@@ -161,7 +166,7 @@ Singleton {
     GlobalShortcut {
         appid: "spectra"
         name: "fingerprints"
-        description: "Open or close the fingerprint window (add and remove fingers)"
+        description: "Open or close Settings › Fingerprints (add and remove fingers)"
         onPressed: root.toggle()
     }
 }

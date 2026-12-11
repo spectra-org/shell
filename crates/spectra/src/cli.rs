@@ -112,8 +112,8 @@ enum Cmd {
         #[command(subcommand)]
         cmd: brightness::BrightnessCmd,
     },
-    /// The fingerprint window (171): without a subcommand it opens; enroll
-    /// opens at a finger's scan; list prints the fingers.
+    /// Settings › Fingerprints (171, 178): without a subcommand it opens;
+    /// enroll starts a finger's scan there; list prints the fingers.
     Fingerprint {
         #[command(subcommand)]
         cmd: Option<fingerprint::FingerprintCmd>,

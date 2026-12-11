@@ -18,8 +18,6 @@ import "../../modules/capture"
 import "../../modules/compat"
 import "../../modules/dock"
 import "../../modules/music"
-import "../../modules/fingerprint"
-import "fingerprint"
 import "../../modules/polkit"
 import "music"
 import "notifications"
@@ -374,13 +372,6 @@ Item {
 
     // Home (088): its widget, overview and window.
     HomeHost {}
-
-    // Fingerprints (171): the window to add and remove fingers, made while
-    // open. Referencing Fingerprint here makes its shortcut work from load.
-    LazyLoader {
-        active: Fingerprint.enable && Fingerprint.open
-        FingerprintWindow {}
-    }
 
     // Music (072): the library where `[music] place` puts it: float, drawer
     // or dock on the screen spectra:music opened it on, or a desktop widget
