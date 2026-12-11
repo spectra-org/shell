@@ -1,0 +1,26 @@
+# 179 The apps on another desktop: Files with what runs there, the desktop's colours
+Status: proposed · Source: you (2026-12-11/12: a friend on KDE Plasma with Nix and home-manager and the official Nextcloud client; "id like the files app to at least show the status and actions like nautilus just does without me having to set that up or dolphin", "optionally … use my custom ui built connect and sync things instead of the official ones, but it should be entirely optional"; "all of the apps that are extra could if possible also follow the colors of the according desktop") + inferred (marked)
+
+**Decision:**
+- **Files talks to the sync and phone backends the desktop already runs. Spectra's own apps are optional and take over when they are running.** Files picks one provider per feature at runtime:
+  - **Sync:** Spectra's nextcloud service if it answers on its socket (everything built in 174). Otherwise the official Nextcloud desktop client's socket API (`$XDG_RUNTIME_DIR/<client name>/socket`, the one Dolphin's and Nautilus' plugins use). Through it Files gets the badges (`RETRIEVE_FILE_STATUS` / `RETRIEVE_FOLDER_STATUS`: OK, SYNC, NEW, ERROR, IGNORE and the `+SWM` shared flag, pushed `STATUS` updates, the roots from `REGISTER_PATH`), a header chip with the folder's status, and the client's own menu (`GET_MENU_ITEMS` → share, copy and open link, activity, versions, resolve conflict, make available locally) as Files' "Nextcloud ▸". Actions open the client's own dialogs.
+  - **Phones:** the spectra-connect service if it answers. Otherwise kdeconnectd on the session bus directly: phones in Places, Send to phone, the phone's storage. This goes through a library crate in the connect repo (its kdeconnectd adapter, like `nextcloud-core`), never a second copy (inferred).
+  - Neither present: nothing shows, as now.
+- **Every app follows the desktop's colours when there is no Spectra theme** (kit `Theme`, so Files, nextcloud, connect, music, calendar, home and vault get it at once). The order is:
+  1. Spectra's theme.json.
+  2. The desktop's colours: on KDE, the whole colour scheme (Qt's palette from the Plasma platform theme, live; roles mapped onto the kit's colour roles). Elsewhere, the portal's `org.freedesktop.appearance` `color-scheme` and `accent-color` (GNOME and KDE), applied to the built-in scheme's dark or light variant. (inferred)
+  3. The built-in Catppuccin Macchiato.
+  - Per app `[theme] source = "auto" | "spectra" | "desktop" | "builtin"`, default `auto` (inferred).
+- **Install:** each app keeps its own flake input and home-manager module. Files' docs get a "Files on another desktop" page (Plasma: `programs.spectra.files.enable`, nothing else needed; Spectra's nextcloud or connect as optional extras). Files' flake gets a check that its module evaluates and the service starts without the shell (inferred).
+
+**Why:** a new user keeps the sync client and phone app their desktop set up, and Files still shows status and actions the way Dolphin and Nautilus do. Spectra's nicer UIs become an opt-in, not a requirement.
+
+**Flaws:**
+- The client's socket API is not a published, stable API. Its own plugins have used it for years and it has a version handshake (`VERSION:`). A client change could break Files quietly; a fake client in the tests pins what Files expects.
+- In the default mode the menu wording and dialogs are the official client's (its look, not ours). Files' conflict overlay, Share box and Versions work only with Spectra's service.
+- Branded clients put their socket under another folder name: a setting (`[nextcloud] client = "Nextcloud"`).
+- Spectra's service and the official client on the same folders fight over the journal. Spectra's service already warns (`other_client`); Files shows only one provider.
+- KDE's scheme has fewer roles than the kit's (no tonal surfaces): the derived surfaces may look flatter than Spectra's own schemes.
+- The connect library crate is a new dependency edge (files → connect).
+
+**Open:** mockups for the default mode (the official client's menu in Files' style, the header chip, a place for "Open the Nextcloud client"); whether Places' NEXTCLOUD section has an official-client form (that client has no account API on the socket: likely only the synced folders from `REGISTER_PATH`); GNOME's GTK theme colours beyond the accent; whether the shell's own windows also follow the desktop (no: the shell is the desktop).
