@@ -5,7 +5,8 @@ import "../blocks"
 
 // One glyph of the status pill (or a `wifi` / `bluetooth` entry on its
 // own): a slot that opens its popout on hover and pins it on a click;
-// ringed while its popout is open. The connecting glyph pulses.
+// no ring or layer of its own while open, like the other bar entries. The
+// connecting glyph pulses.
 //   kind:    the popout ("wifi" | "bluetooth")
 //   glyph, tone ("status" | "limited" | "idle" | "quiet"), pulse
 //   popouts: the bar's BarPopoutState (null: none, e.g. the gallery)
@@ -19,7 +20,6 @@ Item {
     property bool pulse: false
     property var popouts: null
     property string label: ""
-    readonly property bool open: popouts !== null && popouts.shown && popouts.key === kind
 
     implicitWidth: Look.barWsSlot
     implicitHeight: Look.barWsSlot
@@ -57,15 +57,6 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
         onClicked: root.pin()
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: Look.radiusFull
-        color: Qt.alpha(Theme.onSurface, Look.stateLayer.hover)
-        border.width: Look.stroke.ring
-        border.color: Theme.primary
-        visible: root.open
     }
 
     Icon {
