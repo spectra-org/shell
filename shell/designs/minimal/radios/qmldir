@@ -10,3 +10,4 @@ SectionLabel SectionLabel.qml
 StatusEntry StatusEntry.qml
 Sweep Sweep.qml
 WifiCard WifiCard.qml
+WifiCurrent WifiCurrent.qml

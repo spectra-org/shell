@@ -24,6 +24,10 @@ Item {
     // Show the typed password (gallery: the wrong-password board).
     property bool reveal: false
     property string typed: ""
+    // false: the host draws Connect (the welcome's action row); the line
+    // under the field then always keeps its place: `note`, or the error.
+    property bool buttons: true
+    property string note: ""
     signal picked
     signal connect(string psk)
     signal forget
@@ -35,6 +39,10 @@ Item {
 
     function focusField(): void {
         field.forceActiveFocus();
+    }
+    function submit(): void {
+        if (!asks || field.text !== "")
+            connect(asks ? field.text : "");
     }
 
     // The closed row.
@@ -164,11 +172,13 @@ Item {
                 }
             }
             RowLayout {
-                visible: root.wrong
+                visible: root.wrong || !root.buttons
+                Layout.preferredHeight: Look.icon.md
                 Layout.fillWidth: true
                 Layout.leftMargin: Look.space.xs
                 spacing: Look.space.sm
                 Icon {
+                    visible: root.wrong
                     name: "error"
                     size: Look.icon.sm
                     filled: true
@@ -177,12 +187,14 @@ Item {
                 Label {
                     Layout.fillWidth: true
                     role: "label"
-                    color: Theme.error
-                    text: "Wrong password. Try again."
+                    elide: Text.ElideRight
+                    color: root.wrong ? Theme.error : Theme.onSurfaceVariant
+                    text: root.wrong ? "Wrong password. Try again." : root.note
                 }
             }
 
             RowLayout {
+                visible: root.buttons
                 Layout.fillWidth: true
                 spacing: Look.space.sm
 

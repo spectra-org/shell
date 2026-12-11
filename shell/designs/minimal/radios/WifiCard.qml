@@ -8,7 +8,6 @@ import "../../../modules/bluetooth"
 import "../../../modules/network"
 import "../../../modules/radios"
 import "../blocks"
-import "glyphs.js" as G
 
 // The Wi-Fi popout (166 NW3, 177 RA2), inside BarPopout: the airplane block, the
 // Wi-Fi switch, the current network (connected, connecting with a sweep,
@@ -35,8 +34,6 @@ ColumnLayout {
     property bool reveal: false
 
     readonly property real naturalWidth: Look.barPopoutMaxWidth - 2 * Look.padding
-    readonly property var cur: net.current
-    readonly property bool limited: cur !== null && !cur.connecting && (net.connectivity === "limited" || net.connectivity === "portal")
     readonly property int maxRows: 8
 
     spacing: Look.space.xs
@@ -74,96 +71,11 @@ ColumnLayout {
         text: root.airplane ? "Off by airplane mode. Turn it on here for the plane's network; airplane mode stays on." : "Wi-Fi is off"
     }
 
-    // The current network (or wired, or none).
-    Rectangle {
+    WifiCurrent {
         visible: root.net.enabled
         Layout.fillWidth: true
-        implicitHeight: current.implicitHeight + 2 * Look.space.sm
-        radius: Look.radiusSmall
-        color: Theme.surfaceContainerHigh
-
-        ColumnLayout {
-            id: current
-            x: Look.space.sm
-            y: Look.space.sm
-            width: parent.width - 2 * Look.space.sm
-            spacing: Look.space.sm
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Look.space.md
-
-                Icon {
-                    id: curIcon
-                    name: root.cur ? (root.cur.connecting ? G.BARS[3] : G.wifiBars(root.cur.signal)) : root.net.wired ? "lan" : G.BARS[0]
-                    size: Look.icon.md
-                    filled: true
-                    color: root.cur ? (root.limited ? Theme.yellow : Theme.primary) : root.net.wired ? Theme.primary : Theme.outline
-
-                    SequentialAnimation on opacity {
-                        running: root.cur?.connecting ?? false
-                        loops: Animation.Infinite
-                        onRunningChanged: if (!running)
-                            curIcon.opacity = 1
-                        NumberAnimation {
-                            to: 0.35
-                            duration: 600
-                        }
-                        NumberAnimation {
-                            to: 1
-                            duration: 600
-                        }
-                    }
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
-                    Label {
-                        Layout.fillWidth: true
-                        role: "bodyStrong"
-                        elide: Text.ElideRight
-                        color: root.cur || root.net.wired ? Theme.onSurface : Theme.onSurfaceVariant
-                        text: root.cur ? root.cur.name : root.net.wired ? "Wired" : "Not connected"
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        role: "caption"
-                        elide: Text.ElideRight
-                        color: root.limited ? Theme.yellow : Theme.onSurfaceVariant
-                        text: {
-                            if (root.cur)
-                                return root.cur.connecting ? "Connecting…" : root.limited ? "Limited · the network wants a sign-in" : "Connected · " + Math.round(root.cur.signal * 100) + " %";
-                            if (root.net.wired) {
-                                const s = root.net.wired.speed;
-                                return "Connected" + (s > 0 ? " · " + (s >= 1000 ? s / 1000 + " Gb/s" : s + " Mb/s") : "") + " · Wi-Fi stays on as fallback";
-                            }
-                            return "Pick a network below";
-                        }
-                    }
-                }
-                IconButton {
-                    visible: root.cur !== null
-                    kind: "tonal"
-                    size: "sm"
-                    icon: root.cur?.connecting ? "close" : "link_off"
-                    accessibleName: root.cur?.connecting ? "Cancel" : "Disconnect"
-                    onClicked: Wifi.disconnect(root.cur.name)
-                }
-            }
-            Sweep {
-                visible: root.cur?.connecting ?? false
-                Layout.fillWidth: true
-            }
-            Button {
-                visible: root.limited
-                Layout.fillWidth: true
-                kind: "tonal"
-                size: "sm"
-                icon: "open_in_new"
-                text: "Open the sign-in page"
-                onClicked: Wifi.openPortal(root.cfg?.portal_url ?? "http://neverssl.com")
-            }
-        }
+        net: root.net
+        cfg: root.cfg
     }
 
     SectionLabel {

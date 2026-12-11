@@ -36,7 +36,10 @@ Singleton {
     // The last failed connection: {name, wrongPassword}; cleared on a new try.
     property var failed: null
 
-    readonly property var view: ({
+    // The gallery's fake Wi-Fi (the shape of `view`); null: the live one.
+    property var fake: null
+    readonly property var view: fake ?? live
+    readonly property var live: ({
             present: root.present,
             enabled: Networking.wifiEnabled && !(Daemon.state?.radios?.wifi?.soft ?? false),
             hardware: Networking.wifiHardwareEnabled,
@@ -113,7 +116,7 @@ Singleton {
 
     // NetworkManager scans while the popout is open.
     function scan(on: bool): void {
-        if (wifiDevice)
+        if (wifiDevice && fake === null)
             wifiDevice.scannerEnabled = on;
     }
 
