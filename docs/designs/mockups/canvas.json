@@ -1009,6 +1009,14 @@
       "h": 4000,
       "page": "settings",
       "title": "Settings window (178): SE1 flat rail with search, SE2 grouped rail (picked, with SE1 search), SE3 status rail; AL linked vs AE embedded accounts (AE picked); config-owned rows; entry points"
+    },
+    "LockDevices.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2320,
+      "h": 4400,
+      "page": "lockdevices",
+      "title": "Lock devices and battery (176): LD1 one Power card, the laptop as hero and devices as rings (picked); LD2 a line under the date; LD3 a Devices card; LD4 only what matters"
     }
   },
   "createdOnFiles": {
@@ -1028,14 +1036,6 @@
       "w": 240,
       "x": 0,
       "y": -300
-    },
-    "LockDevices.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 2320,
-      "h": 4400,
-      "page": "lockdevices",
-      "title": "Lock devices and battery (176): LD1 one Power card, the laptop as hero and devices as rings (picked); LD2 a line under the date; LD3 a Devices card; LD4 only what matters"
     },
     "head2": {
       "kind": "title1",
