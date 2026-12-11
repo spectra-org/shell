@@ -11,8 +11,8 @@ import "../sharepicker"
 
 // The connect menu (CM2, 175), inside the bar's popout: a card per device
 // asking to pair (its key, Accept/Reject); the paired devices as rows in
-// the `[connect] devices` order (in reach first, away ones dimmed at the
-// end, `[connect.menu] away`), at most `max_rows` ("n more in Connect");
+// the daemon's order (in reach first, away ones dimmed at the end,
+// `[connect.menu] away`), at most `max_rows` ("n more in Connect");
 // one action strip for the selected row; Open Connect and Pair a new
 // device… at the bottom. With nothing paired, the devices in reach with
 // Pair. Pinned it takes the keyboard: ↑/↓ or j/k move, Enter opens the window on
@@ -81,8 +81,8 @@ ColumnLayout {
         }
     }
 
-    // Row `i` gets the strip, and the menu opens on it next time unless a
-    // configured device is in reach.
+    // Row `i` gets the strip, and the menu opens on it next time unless the
+    // main device is in reach.
     function choose(i: int): void {
         const d = root.rows[i];
         if (!d)

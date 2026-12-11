@@ -1365,10 +1365,13 @@ null or one of “devices”, “main”
 
 
 
-The order of the paired devices in Spectra’s menu, the window and the
-lock: names (any case) or ids, ` "*" ` the rest by name; a paired device
-none of them names is left out\. A command without a device goes to the
-first one in reach in this order\.
+Optional: a fixed order of the paired devices in Spectra’s menu, the
+window and the lock, instead of the runtime one (the main device picked
+in the window or with ` spectra-connect main `, then the most recently in
+reach, then by name)\. Names (any case) or ids, ` "*" ` the rest by name;
+a paired device none of them names is left out\. While it names a
+device, no main device can be picked\. A command without a device goes
+to the first one in reach in the order\.
 
 
 
@@ -14259,10 +14262,13 @@ null or one of “devices”, “main”
 
 
 
-The order of the paired devices in Spectra’s menu, the window and the
-lock: names (any case) or ids, ` "*" ` the rest by name; a paired device
-none of them names is left out\. A command without a device goes to the
-first one in reach in this order\.
+Optional: a fixed order of the paired devices in Spectra’s menu, the
+window and the lock, instead of the runtime one (the main device picked
+in the window or with ` spectra-connect main `, then the most recently in
+reach, then by name)\. Names (any case) or ids, ` "*" ` the rest by name;
+a paired device none of them names is left out\. While it names a
+device, no main device can be picked\. A command without a device goes
+to the first one in reach in the order\.
 
 
 

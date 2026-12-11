@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796878800,
-        "narHash": "sha256-W4buPSn29+BoCEgQ7VxPnv8P6dtSkgca8g+HysQFcdk=",
+        "lastModified": 1796965200,
+        "narHash": "sha256-JGilO4Mkn8JHiQX+7tAnT6MXOhlVt527DlPw+gq2uRk=",
         "ref": "window",
-        "rev": "bf2a3aa98a9b338ec949296ddbb6868c43dd3064",
-        "revCount": 24,
+        "rev": "f5f6994c842ae88298d231bf55a4473ffec826c8",
+        "revCount": 25,
         "type": "git",
         "url": "file:///home/jesse/Projects/Private/spectra-org/connect"
       },

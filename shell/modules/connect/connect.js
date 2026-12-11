@@ -2,8 +2,8 @@
 
 // The devices' state as the shell reads it (state.connect, 170, 175): pure
 // functions, shared by the bar entry, the menu, the lock and the launcher.
-// The daemon sends the devices in the `[connect] devices` order (listed
-// paired ones first).
+// The daemon sends the devices in the order (listed paired ones first:
+// the main device, then the most recently in reach; or `[connect] devices`).
 
 // The listed paired devices, in the order.
 function listed(info) {
@@ -57,8 +57,8 @@ function menuRows(info) {
     };
 }
 
-// The row the menu opens on: the first device in reach that `[connect]
-// devices` names (not by "*"), else `last` (the id chosen in the menu
+// The row the menu opens on: the main device (`named`; or one `[connect]
+// devices` names) in reach, else `last` (the id chosen in the menu
 // before), else the first row. Never by name alone.
 function openOn(rows, last) {
     const named = rows.findIndex(d => d.named && d.reachable);

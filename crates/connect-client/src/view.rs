@@ -44,11 +44,17 @@ impl View {
     fn info(&self, state: Option<&ConnectState>) -> ConnectInfo {
         let all = state.map(|s| s.devices.as_slice()).unwrap_or_default();
         let listed = order::paired(all, &self.config.devices);
-        let only_named: Vec<String> = (self.config.devices.iter())
-            .filter(|e| e.trim() != "*")
-            .cloned()
-            .collect();
-        let named = order::paired(all, &only_named);
+        // The devices the menu opens on: those `[connect] devices` names, else
+        // the main device picked at runtime.
+        let named: Vec<&Device> = if order::configured(&self.config.devices) {
+            let only: Vec<String> = (self.config.devices.iter())
+                .filter(|e| e.trim() != "*")
+                .cloned()
+                .collect();
+            order::paired(all, &only)
+        } else {
+            all.iter().filter(|d| d.main).collect()
+        };
         let mut rest: Vec<&Device> = all
             .iter()
             .filter(|d| !listed.iter().any(|l| l.id == d.id))
@@ -147,9 +153,10 @@ mod tests {
     }
 
     #[test]
-    fn keeps_the_configured_order_and_marks_the_named_devices() {
-        let state = ConnectState {
+    fn keeps_the_order_and_marks_the_main_or_configured_devices() {
+        let mut state = ConnectState {
             available: true,
+            order_set: false,
             devices: vec![
                 dev("a", "Alpha tab", true),
                 dev("w", "Work laptop", true),
@@ -167,7 +174,14 @@ mod tests {
         let i = View::new(true, Config::default()).info(Some(&state));
         assert!(
             i.devices.iter().all(|d| d.listed && !d.named),
-            "\"*\" names none"
+            "no main device, \"*\" names none"
         );
+
+        // At runtime: the main device first (also away) and named, then
+        // those in reach by name.
+        state.devices[2].main = true;
+        let i = View::new(true, Config::default()).info(Some(&state));
+        let got: Vec<(&str, bool)> = i.devices.iter().map(|d| (d.id.as_str(), d.named)).collect();
+        assert_eq!(got, [("p", true), ("a", false), ("w", false)]);
     }
 }

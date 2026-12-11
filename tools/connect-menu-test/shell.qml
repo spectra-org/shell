@@ -42,8 +42,9 @@ ShellRoot {
         };
     }
 
-    // As the daemon sends them for `devices = ["Pixel 8", "Work laptop", "*"]`:
-    // the named ones first in that order, then the rest by name.
+    // As the daemon sends them: `named` marks the main device (or one
+    // `[connect] devices` names), first in the order.
+
     function info(ds) {
         return {
             enable: true,
@@ -101,27 +102,27 @@ ShellRoot {
         const alpha = reach => dev("a", "Alpha tab", reach, false);
 
         // P.openOn on the rows (in reach first, as menuRows puts them).
-        eq("openOn: first named in reach", P.openOn([alpha(true), work(true, true), pixel(false, true)], ""), 1);
-        eq("openOn: named beats the last chosen", P.openOn([alpha(true), work(true, true)], "a"), 1);
-        eq("openOn: no named in reach, the last chosen", P.openOn([alpha(true), dev("b", "Beta", true, false), pixel(false, true)], "b"), 1);
+        eq("openOn: the main device in reach", P.openOn([alpha(true), work(true, true), pixel(false, true)], ""), 1);
+        eq("openOn: main beats the last chosen", P.openOn([alpha(true), work(true, true)], "a"), 1);
+        eq("openOn: main away, the last chosen", P.openOn([alpha(true), dev("b", "Beta", true, false), pixel(false, true)], "b"), 1);
         eq("openOn: the last chosen gone, the first", P.openOn([alpha(true), pixel(false, true)], "gone"), 0);
         eq("openOn: nothing, the first", P.openOn([alpha(true), dev("b", "Beta", true, false)], ""), 0);
 
-        // The real menu: the configured device in reach, never the alphabetic first.
+        // The real menu: the main device in reach, never the alphabetic first.
         Connect.chosen = "";
         let m = menu.createObject(null, {
             info: info([pixel(false, true), work(true, true), alpha(true)])
         });
-        eq("opens on the first configured in reach", m.device?.id, "w");
+        eq("opens on the main device in reach", m.device?.id, "w");
         eq("its row lit", rows(m).map(r => r.chosen), [true, false, false]);
         m.destroy();
 
-        // Nothing configured ("*"): the first row, until one is chosen.
+        // No main device: the first row, until one is chosen.
         const star = () => info([alpha(true), dev("b", "Beta", true, false), dev("c", "Gamma", true, false)]);
         m = menu.createObject(null, {
             info: star()
         });
-        eq("nothing configured: the first row", m.device?.id, "a");
+        eq("no main device: the first row", m.device?.id, "a");
         const r = rows(m);
         eq("three rows", r.length, 3);
         r[2].clicked();
@@ -145,11 +146,11 @@ ShellRoot {
         eq("a new opening of the same menu starts from openOn", m.device?.id, "b");
         m.destroy();
 
-        // A configured device in reach wins over the one chosen before.
+        // A main device in reach wins over the one chosen before.
         m = menu.createObject(null, {
             info: info([pixel(true, true), alpha(true), dev("b", "Beta", true, false)])
         });
-        eq("configured in reach beats the last chosen", m.device?.id, "p");
+        eq("main in reach beats the last chosen", m.device?.id, "p");
         m.destroy();
 
         console.log(fails === 0 ? "CONNECTMENU OK " + n : "CONNECTMENU FAILED " + fails + " of " + n);

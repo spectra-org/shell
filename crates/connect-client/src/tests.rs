@@ -56,6 +56,7 @@ async fn until<T>(rx: &mut Receiver<Event>, f: impl Fn(&Event) -> Option<T>) -> 
 fn phone(reachable: bool, charge: u8) -> ConnectState {
     ConnectState {
         available: true,
+        order_set: false,
         devices: vec![Device {
             id: "p1".into(),
             name: "Pixel 8".into(),

@@ -5,8 +5,7 @@ import QtQuick
 // Made-up devices as state.connect (170, 175), the mockup's
 // (Connect.dc.html): Pixel 8 (phone, 5G, two commands), Galaxy Tab
 // (tablet), Work laptop (laptop, charging), Living room TV (tv, away, no
-// battery). The Pixel is named by `[connect] devices`, the rest come by
-// "*". Gallery only.
+// battery). The Pixel is the main device. Gallery only.
 QtObject {
     // The fixed "now" the pages pass, so "last seen 12 min ago" stays.
     readonly property real now: 2000000000000

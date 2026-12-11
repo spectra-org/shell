@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The connect menu (175) picks its device as the owner asked: it opens on the
-# first configured device in reach, else the one chosen before, else the
+# main device in reach, else the one chosen before, else the
 # first row; only a click or a key selects, hover never. The real
 # ConnectPopoutContent in qs, off-screen and isolated (no Wayland, session
 # bus or daemon). nix develop -c tools/connect-menu-test/run.sh [shell dir]

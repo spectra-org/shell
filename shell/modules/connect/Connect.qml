@@ -25,7 +25,7 @@ Singleton {
     readonly property bool enabled: info.enable === true
 
     // The device last chosen in the menu (an id), for this session: the
-    // menu opens on it when no configured device is in reach.
+    // menu opens on it while the main device is not in reach.
     property string chosen: ""
 
     // The launcher's device row asks the bar on `monitor` to open the menu.
