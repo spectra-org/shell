@@ -9,7 +9,8 @@ import "../shell/designs/minimal/nextcloud"
 // folders to match, FakeServices): the entry with show "active" (empty
 // when idle), with "always" (NB2's quiet cloud), and the popout open beside
 // a bar. "sharing": syncing during a share (no names: "4 folders").
-//   (states) syncing, conflict, error (a file the server can't deliver,
+//   (states) syncing, syncing held (the desktop client holds the journal:
+//   a warning), conflict, error (a file the server can't deliver,
 //   with conflicts), error client (the desktop client holds the journal), signin, paused, idle, sharing, no account
 Page {
     id: page
@@ -17,6 +18,11 @@ Page {
     readonly property var galleryStates: ({
             "syncing": {
                 nextcloud: FakeServices.nextcloudPart("syncing")
+            },
+            "syncing held": {
+                nextcloud: Object.assign(FakeServices.nextcloudPart("syncing"), {
+                    held: true
+                })
             },
             "conflict": {
                 nextcloud: FakeServices.nextcloudPart("conflict")

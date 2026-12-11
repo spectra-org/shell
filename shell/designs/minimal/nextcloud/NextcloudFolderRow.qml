@@ -28,6 +28,9 @@ ListRow {
     readonly property bool counted: st === "syncing" && progress !== null && (progress.files_total ?? 0) > 0
     readonly property string pair: (folder.local ?? "") + " ↔ " + (folder.remote ?? "")
     readonly property string line: {
+        // Held up by something the user can fix: a warning, not a failure.
+        if (st === "syncing" && warned)
+            return folder.warning.reason;
         if (st === "syncing")
             return counted ? progress.files_done + " of " + progress.files_total + " files" : progress !== null && progress.files_done > 0 ? NextcloudWords.plural(progress.files_done, "file", "files") + " so far" : "Syncing…";
         if (st === "conflict")
@@ -42,6 +45,7 @@ ListRow {
     }
 
     readonly property bool failed: st === "error"
+    readonly property bool warned: st === "syncing" && (folder.warning?.reason ?? "") !== ""
 
     signal opened
     // A failed row's Open: the window's Folders page.
@@ -82,11 +86,11 @@ ListRow {
         Label {
             width: parent.width
             role: "bodySmall"
-            color: root.failed ? Theme.error : Theme.onSurfaceVariant
+            color: root.failed ? Theme.error : root.warned ? Theme.yellow : Theme.onSurfaceVariant
             elide: Text.ElideRight
             // A reason is a sentence: two lines in the narrow popout.
-            wrapMode: root.failed ? Text.Wrap : Text.NoWrap
-            maximumLineCount: root.failed ? 2 : 1
+            wrapMode: root.failed || root.warned ? Text.Wrap : Text.NoWrap
+            maximumLineCount: root.failed || root.warned ? 2 : 1
             text: root.line
         }
         Row {

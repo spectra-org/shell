@@ -115,12 +115,17 @@ Singleton {
                 errors: []
             }, extra ?? {});
         const pick = (want, other) => kind === want ? want : other;
-        const folders = kind === "signin" ? [] : [folder(0, "Thesis", "Thesis", pick("error", "idle"), kind === "error" ? root.nextcloudError(part.error_kind ?? "server_file_broken") : {}), folder(1, "Music/demos", "Band", pick("syncing", "idle"), kind === "syncing" ? {
+        const folders = kind === "signin" ? [] : [folder(0, "Thesis", "Thesis", pick("error", "idle"), kind === "error" ? root.nextcloudError(part.error_kind ?? "server_file_broken") : {}), folder(1, "Music/demos", "Band", pick("syncing", "idle"), kind === "syncing" ? Object.assign({
                 progress: {
                     files_done: 12,
                     files_total: 40
                 }
-            } : {}), folder(2, "Pictures", "Photos", pick("conflict", "idle"), kind === "conflict" ? {
+            }, part.held ? {
+                warning: {
+                    kind: "other_client",
+                    reason: "Another sync client is using this folder. Quit the Nextcloud desktop client"
+                }
+            } : {}) : {}), folder(2, "Pictures", "Photos", pick("conflict", "idle"), kind === "conflict" ? {
                 conflicts: ["IMG_2041 (conflicted copy 2026-12-10 101512).jpg", "trip/IMG_2042 (conflicted copy 2026-12-10 101512).jpg"]
             } : {}), folder(3, "Documents/tax", "Tax", "paused", {
                 paused: true
