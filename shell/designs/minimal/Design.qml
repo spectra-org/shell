@@ -31,6 +31,8 @@ import "connect"
 import "polkit"
 import "apps"
 import "welcome"
+import "../../modules/settings"
+import "settings"
 
 Item {
     // Lockscreen (038): a session lock, or overlay windows in preview (below).
@@ -479,4 +481,12 @@ Item {
 
     AppAccountsHost {}
     WelcomeHost {}
+
+    // Settings (178): made while open; referencing Settings here makes its
+    // shortcut and `spectra settings` work from load.
+    SettingsFacts {}
+    LazyLoader {
+        active: Settings.open
+        SettingsWindow {}
+    }
 }

@@ -208,6 +208,18 @@ Singleton {
             // Hyprland's own exit (0.57 Lua: hl.dsp.exit(); the old config: exit).
             Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
             break;
+        case "settings":
+        case "settings.wifi":
+        case "settings.bluetooth":
+        case "settings.devices":
+        case "settings.accounts":
+        case "settings.about":
+            // The daemon bumps state.settings.open; the window opens there.
+            Daemon.send({
+                type: "settings",
+                page: id === "settings" ? null : id.slice(9)
+            });
+            break;
         default:
             console.warn("launcher: no command " + id);
         }
