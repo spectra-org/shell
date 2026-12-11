@@ -7,7 +7,7 @@ use std::time::Duration;
 use spectra_capture::CaptureFeature;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::feature::{Ctx, Dirs, Feature, Task};
-use spectra_core::model::{AppsInfo, CompatInfo, DockInfo, PolkitInfo};
+use spectra_core::model::{AppsInfo, CompatInfo, DockInfo, PolkitInfo, SettingsOpen};
 use spectra_launcher::commands::power::PowerAvail;
 use spectra_launcher::commands::{Features, runner::SpawnRunner};
 
@@ -183,7 +183,7 @@ pub fn registry(features: &[Box<dyn Feature>]) -> spectra_core::reactions::Regis
 }
 
 /// The daemon's own part: the core config keys as state, and the state
-/// cache for the shell's next start.
+/// cache for the shell's next start, and the settings window's opener.
 struct CoreFeature {
     dock: DockInfo,
     compat: CompatInfo,
@@ -197,7 +197,7 @@ impl Feature for CoreFeature {
         "core"
     }
 
-    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo, AppsInfo);
+    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo, AppsInfo, SettingsOpen);
 
     fn reactions(&self) -> spectra_core::reactions::Registry {
         spectra_core::reactions::Registry::new().setting(
@@ -222,7 +222,8 @@ impl Feature for CoreFeature {
             std::future::pending().await
         };
         let cache = state_cache::run(ctx.bus.clone(), ctx.dirs.state(state_cache::FILE)?);
-        Ok(vec![Box::pin(publish), Box::pin(cache)])
+        let settings = crate::settings::run(ctx.bus.clone());
+        Ok(vec![Box::pin(publish), Box::pin(cache), Box::pin(settings)])
     }
 }
 

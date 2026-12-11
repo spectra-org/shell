@@ -152,6 +152,11 @@ enum Cmd {
         #[command(subcommand)]
         cmd: rules::RulesCmd,
     },
+    /// Open the settings window (178), at a page if named.
+    Settings {
+        #[arg(value_parser = clap::builder::PossibleValuesParser::new(spectra_core::model::SETTINGS_PAGES))]
+        page: Option<String>,
+    },
     /// The welcome (173): without a subcommand, open it.
     Welcome {
         #[command(subcommand)]
@@ -232,6 +237,9 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         } => rules::explain(&path, name, json).await,
         Cmd::Rules { .. } => unreachable!("handled before the socket"),
         Cmd::Privacy { cmd, json } => privacy::run(&path, cmd, json).await,
+        Cmd::Settings { page } => {
+            send(&path, serde_json::json!({"type": "settings", "page": page})).await
+        }
         Cmd::Welcome { cmd } => welcome::run(&path, cmd).await,
         Cmd::AfterUnlock { .. } => unreachable!("handled before the socket"),
         Cmd::Daemon => daemon::run(path, daemon::signal_shutdown()?).await,

@@ -6,6 +6,7 @@ pub mod features;
 pub mod legacy;
 pub mod schema;
 pub mod server;
+pub mod settings;
 pub mod shell;
 pub mod startup;
 pub mod state_cache;
