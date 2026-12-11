@@ -985,6 +985,14 @@
       "h": 2400,
       "page": "audiopill",
       "title": "Audio in the status pill (175): AU1 the output glyph alone (picked), AU2 level line, AU3 level arc, AU4 glyph filled to the volume; the clock after the pill and PL-tight slots (not decided)"
+    },
+    "Radios.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2200,
+      "h": 3200,
+      "page": "radios",
+      "title": "Radios in the status pill (177): RA1 one Connections popout, RA2 separate popouts with one shared airplane block and glyphs that never vanish (picked), RA3 a plane slot while on, RA4 Caelestia's quick toggles"
     }
   },
   "createdOnFiles": {
@@ -1197,7 +1205,8 @@
     "Connect.dc.html",
     "Nextcloud.dc.html",
     "LockDevices.dc.html",
-    "AudioPill.dc.html"
+    "AudioPill.dc.html",
+    "Radios.dc.html"
   ],
   "pages": [
     {
@@ -1443,6 +1452,10 @@
     {
       "id": "audiopill",
       "name": "Audio pill"
+    },
+    {
+      "id": "radios",
+      "name": "Radios"
     }
   ],
   "title": "spectra look options"

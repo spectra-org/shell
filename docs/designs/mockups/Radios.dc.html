@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Radios: Wi-Fi, Bluetooth and airplane mode in the status pill, now and RA1 to RA4</title>
+<!-- Static HTML: open it in any browser. Follows up 166 (NW3, BT1, AP1).
+     Real (logical) scale: the laptop panel 1536 x 960 (1920 x 1200 at 1.25), the left bar 48 wide (filled),
+     the status pill control.sm 32 wide with 28 px slots, popouts BarPopout: surfaceContainer, padding 16, 320 wide.
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, radiusSmall 12, radiusNormal 17, space xs 4 / sm 8 / md 12 / lg 16,
+     type caption 11 / label 12 / body 13 / title 15. Catppuccin Macchiato. Fake names only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2200px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>h2 .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2080px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)} .cfg b{color:var(--pri)}
+ol.flaws{margin:0;padding-left:22px;font-size:15px;line-height:1.6;color:var(--tx2);max-width:1900px}
+ol.flaws b{color:var(--tx);font-weight:500}
+ol.flaws code{font-size:13px}
+.states{display:flex;gap:28px;align-items:flex-start}
+.st{display:flex;flex-direction:column;gap:10px;width:404px}
+.st .sh{font:500 15px Rubik;color:var(--tx)}
+.st .sh span{font:400 13px Rubik;color:var(--tx2);margin-left:6px}
+.cap2{font:400 13px/1.5 Rubik;color:var(--tx3)}
+.cap2 b{color:var(--tx2);font-weight:500}
+
+/* bar + popout frame */
+.frame{position:relative;background:#1b1a2b;border-radius:4px;padding:24px 24px 40px 0;display:flex;align-items:flex-start;width:404px;min-height:300px}
+.frame .stub{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont)}
+.frame .pillat{position:absolute;left:8px}
+.pill{width:32px;border-radius:1000px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px}
+.slot{width:28px;height:28px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:1000px}
+.slot.ring{background:var(--hov);box-shadow:0 0 0 2px var(--pri) inset}
+.slot.dev{height:22px}
+.bclk{font:500 15px/1.15 Rubik;text-align:center;color:var(--tx);margin-top:12px}
+.pointer{position:absolute;left:44px;width:0;height:0;border:5px solid transparent;border-left-color:var(--yel)}
+.pop{position:relative;margin-left:48px;width:320px;background:var(--cont);border-radius:0 17px 17px 0;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pop::before,.pop::after{content:"";position:absolute;left:0;width:17px;height:17px}
+.pop::before{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--cont) 17.5px)}
+.pop::after{bottom:-17px;background:radial-gradient(circle at 100% 100%,transparent 17px,var(--cont) 17.5px)}
+.pop.small{padding:16px}
+.ghost{margin-left:48px;width:320px;border:2px dashed var(--red);border-radius:0 17px 17px 0;padding:24px 16px;font:400 13px/1.5 Rubik;color:var(--red);text-align:center}
+.hdr{display:flex;align-items:center;gap:12px;min-height:32px;padding:0 4px}
+.ht{flex:1;font:500 15px Rubik;color:var(--tx)}
+.hq{flex:1;display:flex;flex-direction:column;gap:1px}
+.hq b{font:400 13px Rubik;color:var(--tx)}
+.hq span{font:400 11px Rubik;color:var(--tx2)}
+.hq span.on{color:var(--pri)}
+.lbl{display:flex;align-items:center;gap:8px;height:32px;padding:4px 4px 0;font:500 12px Rubik;color:var(--tx2)}
+.lbl .sp{flex:1}
+.row{display:flex;align-items:center;gap:12px;height:32px;border-radius:12px;padding:0 8px;font:400 13px Rubik;color:var(--tx)}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b{font-weight:500}
+.cap{font:400 11px Rubik;color:var(--tx2)}
+.card{background:var(--hi);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.card .row{padding:0;height:auto;min-height:32px}
+.two{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.two .b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{width:40px;height:24px;border-radius:1000px;background:var(--hi2);position:relative;flex:none}
+.sw i{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:99px;background:var(--tx3)}
+.sw.on{background:var(--pri)} .sw.on i{left:20px;background:var(--crust)}
+.ibtn{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none}
+.ibtn.t{background:var(--hi2)}
+.line{height:1px;background:var(--hi2);margin:6px 4px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;text-align:center;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.batt{display:inline-flex;align-items:center;gap:2px;font:500 11px Rubik;color:var(--tx2)}
+.apcard{background:var(--hi);border-radius:12px;padding:4px 4px 4px 0}
+.apcard.on{background:var(--pric)}
+.chips{display:flex;gap:6px;padding:2px 4px 6px 40px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font:500 11px Rubik;background:var(--hi2);color:var(--tx2)}
+.qt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{height:48px;border-radius:12px;background:var(--hi);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 11px Rubik;color:var(--tx2)}
+.tile.on{background:var(--pri);color:var(--crust)}
+.tile.on .ms{color:var(--crust)!important}
+.sec{display:flex;align-items:center;gap:8px;height:28px;padding:0 4px;font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em}
+.callout{font:500 13px/1.45 Rubik;color:var(--yel);background:rgba(24,25,38,.92);border:1px solid var(--yel);border-radius:12px;padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const sw=on=>`<span class="sw ${on?"on":""}"><i></i></span>`;
+const ibtn=(n,c="var(--tx2)",t=false)=>`<span class="ibtn ${t?"t":""}">${ic(n,20,c)}</span>`;
+const SIG=["signal_wifi_0_bar","network_wifi_1_bar","network_wifi_2_bar","network_wifi_3_bar","signal_wifi_4_bar"];
+const PRI="var(--pri)",IDLE="var(--tx2)",DIM="var(--tx3)";
+
+/* ---------- the pill ---------- */
+// slots: [{g, c, ring, dev}]; open: index of the slot whose popout is open (pointer)
+function pill(slots){
+  return `<div class="pill">${slots.map(s=>`<div class="slot ${s.ring?"ring":""} ${s.dev?"dev":""}" style="${s.dim?"opacity:.8":""}">${ic(s.g,s.dev?16:20,s.c)}</div>`).join("")}</div>`;
+}
+const W={g:SIG[4],c:PRI},WOFF={g:"signal_wifi_off",c:DIM,dim:1},PLANE={g:"flight",c:PRI},
+  BTC={g:"bluetooth_connected",c:PRI},BTOFF={g:"bluetooth_disabled",c:DIM,dim:1},BAT={g:"battery_5_bar",c:IDLE},
+  HP={g:"headphones",c:PRI,dev:1};
+const r=s=>Object.assign({},s,{ring:1});
+// A popout beside a bar stub; `at` is the y of the slot it opens from.
+function frame(slots,inner,{at=0,ghost=""}={}){
+  const pointerY=24+4+at*32+9;
+  return `<div class="frame"><div class="stub"><div class="pillat" style="top:24px">${pill(slots)}</div></div>
+    <span class="pointer" style="top:${pointerY}px"></span>
+    ${ghost?`<div class="ghost">${ghost}</div>`:`<div class="pop">${inner}</div>`}</div>`;
+}
+
+/* ---------- popout parts ---------- */
+const NETS=[["Pixel 8a hotspot",3,1,1],["Café Guest",2,0,0],["Neighbour-5G",3,1,0],["Office-WLAN",1,1,1]];
+const netRows=(n=4)=>NETS.slice(0,n).map(([nm,s,lock,saved])=>`<div class="row">${ic(SIG[s],20,IDLE)}<span class="nm">${nm}</span>${saved?`<span class="cap">Saved</span>`:""}${lock?ic("lock",16,DIM):`<span style="width:16px"></span>`}</div>`).join("");
+const curNet=`<div class="card"><div class="row">${ic(SIG[4],20,PRI)}<div class="two"><span class="b">Home-5G</span><span class="cap">Connected · 92 %</span></div>${ibtn("link_off","var(--tx)",true)}</div></div>`;
+const netsLbl=`<div class="lbl"><span>Networks</span><span class="sp"></span>${ic("refresh",16,IDLE)}</div>`;
+const batt=(p,g="battery_5_bar")=>`<span class="batt">${ic(g,16,IDLE)}${p} %</span>`;
+const dev=(icon,name,on,b,act)=>`<div class="row">${ic(icon,20,on?PRI:IDLE)}<span class="nm ${on?"b":""}">${name}</span>${b||""}${act||""}</div>`;
+const paired=`<div class="lbl"><span>Paired</span></div>`+dev("headphones","WH-1000 Headphones",1,batt(72),ibtn("link_off","var(--tx)",true))+dev("mouse","MX Anywhere Mouse",1,batt(40,"battery_3_bar"),ibtn("link_off","var(--tx)",true))+dev("smartphone","Pixel 8a",0,"",ibtn("link",IDLE));
+const pairNew=`<div class="lbl"><span>Pair new</span><span class="sp"></span><span class="cap">Searching…</span>${ic("bluetooth_searching",16,PRI)}</div>`+dev("keyboard","K380 Keyboard",0,"",`<span class="cap" style="color:var(--pri);font-size:12px;font-weight:500">Pair</span>`);
+const hdr=(t,on,icon="")=>`<div class="hdr">${icon?ic(icon,20,on?PRI:IDLE):""}<span class="ht">${t}</span>${sw(on)}</div>`;
+const hdrq=(icon,t,sub,on,subOn=false)=>`<div class="hdr">${ic(icon,20,on?PRI:IDLE)}<div class="hq"><b>${t}</b><span class="${subOn?"on":""}">${sub}</span></div>${sw(on)}</div>`;
+const empty=(icon,c,txt)=>`<div class="empty">${ic(icon,24,c)}${txt}</div>`;
+const line=`<div class="line"></div>`;
+
+/* today's airplane row (AirplaneRow: glyph, "Airplane mode", switch; a hairline) */
+const apNow=on=>`<div class="hdr">${ic("flight",20,on?PRI:IDLE)}<span class="ht" style="font:400 13px Rubik">Airplane mode</span>${sw(on)}</div>${line}`;
+/* the shared airplane block (RA2, RA3): says what it turns off */
+const apShared=on=>`<div class="apcard ${on?"on":""}">${hdrq("flight","Airplane mode",on?"On · Wi-Fi and Bluetooth are off":"Turns Wi-Fi and Bluetooth off",on,on)}</div>`;
+
+/* ---------- the states per variant ---------- */
+const S=[["normal","Wi-Fi on, a headset connected"],["air","from the normal state"],["btoff","by its own switch"]];
+const V={};
+
+V.now={
+  normal:[frame([r(W),BTC,BAT],apNow(false)+hdr("Wi-Fi",true)+curNet+netsLbl+netRows(4),{at:0}),
+    `<b>Wi-Fi popout</b> (hovered: the ring). The Bluetooth popout starts with the same airplane row.`],
+  air:[frame([r(PLANE),BAT],apNow(true)+hdr("Wi-Fi",false)+empty("flight",PRI,"Airplane mode: Wi-Fi and Bluetooth are off. Turn Wi-Fi back on here for the plane's network; airplane mode stays on."),{at:0}),
+    `<b>Bluetooth's glyph is gone</b>; the Wi-Fi glyph became the plane and keeps the ring. Bluetooth is named only in the Wi-Fi note; its popout can't be opened.`],
+  btoff:[frame([W,BAT],"",{at:1,ghost:"No Bluetooth glyph: its popout, the only switch that turns Bluetooth back on, can't be opened (only <code>bluetoothctl power on</code> or airplane mode off and on)."}),
+    `<b>Bluetooth off by its switch: the glyph goes</b> (<code>glyphs.js</code> <code>bluetooth()</code> returns null when off) and nothing in the bar brings it back.`]
+};
+
+/* RA1: one Connections popout */
+const ra1Wifi=(on,air)=>hdrq("wifi","Wi-Fi",on?"Home-5G · 92 %":air?"Off · airplane mode":"Off",on)+(on?netRows(3).replace(/<div class="row">/,`<div class="row" style="background:var(--hi)">`).replace("Pixel 8a hotspot","Home-5G").replace(SIG[3],SIG[4])+`<div class="row">${ic("expand_more",20,IDLE)}<span class="nm" style="color:var(--tx2)">4 more networks</span></div>`:"");
+const ra1Bt=(on,air)=>hdrq("bluetooth","Bluetooth",on?"2 devices connected":air?"Off · airplane mode":"Off",on)+(on?dev("headphones","WH-1000 Headphones",1,batt(72),"")+dev("mouse","MX Anywhere Mouse",1,batt(40,"battery_3_bar"),"")+`<div class="row">${ic("add",20,IDLE)}<span class="nm" style="color:var(--tx2)">Pair a new device</span></div>`:"");
+V.RA1={
+  normal:[frame([W,BTC,BAT],apShared(false)+line+ra1Wifi(true)+line+ra1Bt(true),{at:1}),
+    `<b>One "Connections" popout</b> from either glyph (here from Bluetooth, no ring). Each section: its switch, then a short list; "4 more networks" and "Pair a new device" open the full list in place (Back arrow).`],
+  air:[frame([PLANE,BAT],apShared(true)+line+ra1Wifi(false,true)+line+ra1Bt(false,true),{at:0}),
+    `<b>Both glyphs fold into one plane</b> (they open the same popout, so nothing is lost). Each radio's own switch turns it back on for the flight; airplane mode stays on.`],
+  btoff:[frame([W,BTOFF,BAT],apShared(false)+line+ra1Wifi(true)+line+ra1Bt(false),{at:0}),
+    `<b>Bluetooth off: its glyph stays, dimmed</b> (bluetooth_disabled). Its section is one line with its switch.`]
+};
+
+/* RA2: separate popouts, one shared airplane block, glyphs never vanish */
+V.RA2={
+  normal:[frame([W,BTC,BAT],apShared(false)+hdr("Bluetooth",true)+paired+pairNew,{at:1}),
+    `<b>The Bluetooth popout</b>; the Wi-Fi one starts with the same block. Both say what airplane mode turns off.`],
+  air:[frame([WOFF,BTOFF,BAT],apShared(true)+hdr("Bluetooth",false)+empty("bluetooth_disabled",DIM,"Off by airplane mode. Turn it on here for a headset on the plane; airplane mode stays on."),{at:1}),
+    `<b>Airplane on: both glyphs stay, dimmed</b> (signal_wifi_off, bluetooth_disabled); no plane in the bar. The block is identical in both popouts (here Bluetooth's).`],
+  btoff:[frame([W,BTOFF,BAT],apShared(false)+hdr("Bluetooth",false)+empty("bluetooth_disabled",DIM,"Bluetooth is off"),{at:1}),
+    `<b>Bluetooth off: dimmed glyph, still hoverable</b>, so its switch is always one hover away.`]
+};
+
+/* RA3: a plane slot in the pill while on */
+const apPop=`<div class="hdr">${ic("flight",20,PRI)}<span class="ht">Airplane mode</span>${sw(true)}</div><div class="cap" style="padding:0 4px 4px;font-size:12px">Wi-Fi and Bluetooth are off. Turn one back on for the plane; airplane mode stays on.</div>${line}${hdr("Wi-Fi",false,"signal_wifi_off")}${hdr("Bluetooth",false,"bluetooth_disabled")}`;
+V.RA3={
+  normal:[frame([W,BTC,BAT],apShared(false)+hdr("Wi-Fi",true)+curNet+netsLbl+netRows(4),{at:0}),
+    `<b>No plane while it's off.</b> The Wi-Fi popout with RA2's shared block; no ring on the open slot.`],
+  air:[frame([PLANE,WOFF,BTOFF,BAT],apPop,{at:0}),
+    `<b>A plane slot appears on top of the pill</b> (primary) and opens a small popout: the airplane switch and both radios' switches. Wi-Fi and Bluetooth stay below it, dimmed, each with its own popout.`],
+  btoff:[frame([W,BTOFF,BAT],apShared(false)+hdr("Bluetooth",false)+empty("bluetooth_disabled",DIM,"Bluetooth is off"),{at:1}),
+    `<b>Bluetooth off: dimmed glyph stays</b> as in RA2.`]
+};
+
+/* RA4: Caelestia-like quick toggles on top of both popouts; device glyphs in the pill */
+const tiles=(w,b,a)=>`<div class="qt"><div class="tile ${w?"on":""}">${ic(w?"wifi":"wifi_off",20,w?"var(--crust)":IDLE)}Wi-Fi</div><div class="tile ${b?"on":""}">${ic(b?"bluetooth":"bluetooth_disabled",20,b?"var(--crust)":IDLE)}Bluetooth</div><div class="tile ${a?"on":""}">${ic("flight",20,a?"var(--crust)":IDLE)}Airplane</div></div>`;
+V.RA4={
+  normal:[frame([W,BTC,HP,BAT],tiles(1,1,0)+`<div class="sec" style="margin-top:6px">Bluetooth</div>`+paired+pairNew,{at:1}),
+    `<b>Three quick toggles on top of both popouts</b> (Caelestia's utilities toggles): either popout flips either radio. Caelestia's pill also shows a glyph per connected device (the headset) under Bluetooth.`],
+  air:[frame([WOFF,BTOFF,BAT],tiles(0,0,1)+`<div class="cap" style="padding:6px 4px 2px;font-size:12px;color:var(--pri)">Airplane mode: Wi-Fi and Bluetooth are off. Tap one to turn it back on; airplane mode stays on.</div>`+empty("bluetooth_disabled",DIM,"Bluetooth is off"),{at:1}),
+    `<b>Airplane on: both glyphs stay, off-glyphs</b> (Caelestia: <code>wifi_off</code> / <code>bluetooth_disabled</code>, never hidden), device glyphs go. The lit "Airplane" tile and one line say what's off.`],
+  btoff:[frame([W,BTOFF,BAT],tiles(1,0,0)+`<div class="sec" style="margin-top:6px">Bluetooth</div>`+empty("bluetooth_disabled",DIM,"Bluetooth is off"),{at:1}),
+    `<b>Bluetooth off: off-glyph, still there.</b> No hover ring on any slot (Caelestia's status icons have none either: the popout's joint marks where it came from).`]
+};
+
+function states(v){
+  return `<div class="states">${S.map(([k,t])=>`<div class="st"><div class="sh">${k==="normal"?"Normal":k==="air"?"Airplane on":"Bluetooth off, Wi-Fi on"}<span>${t}</span></div>${V[v][k][0]}<div class="cap2">${V[v][k][1]}</div></div>`).join("")}</div>`;
+}
+const notes=(a)=>`<div class="notes">${a.map(x=>`<div>${x}</div>`).join("")}</div>`;
+
+document.getElementById("board").innerHTML=`
+<div class="intro">
+  <h1>Radios · Wi-Fi, Bluetooth and airplane mode in the status pill</h1>
+  <p>You (2026-12-11): <b>"bluetooh+wifi bar entries … both have airplane mode, airplane has the circle too, and bluetooth is gone when i activate it and no mention of bluetooth on the airplane thing, only wifi, maybe unify both things into one or figure out a different solution."</b></p>
+  <p>Built today (166 NW3 + BT1 + AP1, branch <code>try</code>): the bar's <code>status</code> pill holds Wi-Fi, Bluetooth and the battery, each its own popout (<code>StatusEntry.qml</code>, <code>RadioSlot.qml</code>, <code>glyphs.js</code>). Airplane mode is rfkill's "block every radio" (<code>spectra airplane</code>, <code>Radios.setAirplane</code>); both popouts start with the same <code>AirplaneRow</code> (glyph, "Airplane mode", switch). Real scale: the 48 px bar stub, the 32 px pill, 320 px popouts. The yellow arrow marks the slot the popout opened from.</p>
+</div>
+
+<div class="decide"><b>Pick</b>
+  <span><b>RA1</b> one Connections popout · <b>RA2</b> separate popouts, one shared airplane block, glyphs never vanish (<b>recommended</b>) · <b>RA3</b> a plane slot in the pill while on · <b>RA4</b> Caelestia's quick toggles on top of both popouts. All four drop the hover ring (the "circle") for the battery's look: no ring, no tint.</span>
+</div>
+
+<div class="q"><h2>Now <span>what <code>try</code> draws, in the three states</span></h2>
+<ol class="flaws">
+  <li><b>Bluetooth vanishes while off.</b> <code>glyphs.js bluetooth()</code> returns null when the adapter is off and <code>StatusEntry</code> passes null in airplane mode, so the slot is dropped. Off by its own switch, Bluetooth can't be turned back on from the bar at all: its popout holds the only switch.</li>
+  <li><b>Airplane mode takes over the Wi-Fi slot.</b> <code>glyphs.js wifi()</code> shows <code>flight</code> in the Wi-Fi slot (tone "status": primary, like a live connection); its popout is the Wi-Fi one, so Bluetooth is only named in its note.</li>
+  <li><b>The airplane row doesn't say what it does.</b> "Airplane mode" + switch, nothing about Wi-Fi or Bluetooth until it's on.</li>
+  <li><b>The circle.</b> <code>RadioSlot</code> draws a filled ring (hover tint + 2 px primary border) while its popout is open; the battery slot beside it draws none, so the pill mixes two hover looks.</li>
+  <li><b>Two switches, one state.</b> The same airplane row sits in two popouts; only one of them is reachable while it's on.</li>
+</ol>
+${states("now")}
+</div>
+
+<div class="q"><h2>RA1 · One "Connections" popout <span>either glyph opens it; airplane on top, then a Wi-Fi and a Bluetooth section</span></h2>
+${states("RA1")}
+${notes([`<span class="plus"><b>+ What you asked first ("unify"):</b> one place, one airplane switch that visibly covers both sections; nothing in the bar ever points to the wrong popout.</span>`,
+`<span class="flaw"><b>− A long popout:</b> short lists (3 networks, the paired devices) and "more" pages in place, so a full network list or pairing is one click deeper than today. NetworkManager scans and BlueZ discovers whenever it opens (power).</span>`,
+`<span class="cfg"><b>Undoes 166's "Wi-Fi and Bluetooth separate"</b> (your pick, 2026-12-08). Two glyphs open the same thing: fold them to one "connections" slot later if you like it.</span>`])}
+</div>
+
+<div class="q"><h2>RA2 · Separate popouts, one shared airplane state <span class="rec">recommended</span><span>both glyphs stay, dimmed; no plane in the bar</span></h2>
+${states("RA2")}
+${notes([`<span class="plus"><b>+ Smallest change that fixes all five:</b> glyphs never vanish (off = dimmed off-glyph), the airplane block is identical in both popouts and says "Turns Wi-Fi and Bluetooth off", the Wi-Fi slot stays Wi-Fi.</span>`,
+`<span class="flaw"><b>− In the bar, airplane mode looks like both radios off by hand.</b> The popout says which (the tinted block). Fine on a laptop you know; RA3 adds the plane if you want it at a glance.</span>`,
+`<span class="cfg"><b>Keeps NW3 + BT1 as picked.</b> Change: <code>glyphs.js</code> (no null, no plane), <code>AirplaneRow</code> (subtitle, tinted when on), <code>RadioSlot</code> (no ring).</span>`])}
+</div>
+
+<div class="q"><h2>RA3 · Airplane as its own glyph, only while on <span>RA2's popouts plus a plane slot on top of the pill</span></h2>
+${states("RA3")}
+${notes([`<span class="plus"><b>+ Visible at a glance</b> without stealing a slot: the plane is extra, Wi-Fi and Bluetooth keep theirs. Its small popout is the one place to undo it.</span>`,
+`<span class="flaw"><b>− The pill grows by a slot</b> while flying (the clock below moves 32 px), and three popouts now hold an airplane switch.</span>`,
+`<span class="cfg"><b>Could be an option over RA2:</b> <code>[bar.status] airplane_glyph = true</code>.</span>`])}
+</div>
+
+<div class="q"><h2>RA4 · Caelestia's quick toggles <span>three toggle tiles on top of both popouts; glyphs never hidden; connected devices under Bluetooth</span></h2>
+${states("RA4")}
+${notes([`<span class="plus"><b>+ Like Caelestia:</b> its status icons never hide (off-glyphs), its utilities card has Wi-Fi / Bluetooth tiles, and its Bluetooth status lists a glyph per connected device. Either popout switches either radio.</span>`,
+`<span class="flaw"><b>− Caelestia has no airplane mode;</b> the third tile is ours. Tiles repeat the popout's own switch (Wi-Fi tile in the Wi-Fi popout). Device glyphs make the pill grow per headset.</span>`,
+`<span class="cfg"><b>Device glyphs</b> could go into RA2 as an option (<code>[bar.status] devices = true</code>), independent of the tiles.</span>`])}
+</div>
+
+<div class="q"><h2>Recommendation</h2>
+<p><b>RA2</b>: it keeps your 166 picks (separate popouts, BT1, AP1) and fixes every complaint: no circle, Bluetooth never disappears, one airplane state that names both radios. If the plane is missed in the bar after living with it, add RA3's slot as an option. Take RA1 only if you want one popout for good (then the two glyphs should become one).</p>
+</div>`;
+</script>
+</body>
+</html>

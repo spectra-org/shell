@@ -182,7 +182,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 161 | [Calendar: redesign of the widget, the docked calendar and the window](161-calendar-redesign.md) | done (calendar v0.4.0; CA1, WW2, WM1, WA2, AM1, AA1, AD1; Year dropped (parked)) |
 | 162 | [Calendar: the agenda's rows (widget and dock)](162-calendar-agenda-rows.md) | done (AR1, the v0.3.3 pills; calendar v0.4.1) |
 | 163 | [Big clock: the lock's clock on an unoccupied monitor](163-big-clock.md) | done (you: BC3 + BH1 with follow, busy); shell v0.10.0; changed 2026-12-09: still by default, at the lock's clock place, never moves with the dock |
-| 166 | [Laptops: battery, power profiles, idle, radios, lid, backlight, gestures, docking, density](166-laptop.md) | accepted, rounds 1–3 and the leftovers built (laptop, laptop-rest), live test pending; picked BB1, PP1, BW1, ID1, NW3, BT1, AP1, BO1 + KB, DS2 (experiment), critical: warn + reactions, DK2, TP1 + NA1 + GS2 to try |
+| 166 | [Laptops: battery, power profiles, idle, radios, lid, backlight, gestures, docking, density](166-laptop.md) | accepted, rounds 1–3 and the leftovers built (laptop, laptop-rest), live test pending; picked BB1, PP1, BW1, ID1, NW3, BT1, AP1, BO1 + KB, DS2 (experiment), critical: warn + reactions, DK2, TP1 + NA1 + GS2 to try; AP1 amended by 177 (RA2) |
 | 167 | [Docks retract instead of taking a column of the screen](167-dock-retract.md) | accepted, built on dock-retract, live test pending (DH1, spectra:dock bind (SUPER + W; the hm module: SUPER + ALT + W), stays open reserving its column) |
 | 164 | [Files: an editable path bar, and pasting into every input](164-files-path-bar.md) | accepted (you: "go build what you said"); built on files `path-bar`, live test pending |
 | 165 | [Files: archives, "Extract here" as yazi](165-files-archives.md) | accepted (built on files `archives`, live test pending) |
@@ -196,6 +196,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 175 | [Connect: the phone app renamed, one bar entry, a menu and a window](175-connect.md) | accepted (you: the name "connect", one entry + "a more proper menu + window"; round 1's per-device entries not picked); supersedes 170's names, PP1, PS1, PL2's one row; looks: CE2, CM2, CW1; built on connect-menu (CE1 kept as look = "main"), not merged |
 | 174 | [Nextcloud: one shared account, folder sync (nextcloudcmd), Files emblems and menu, the account in Places](174-nextcloud.md) | accepted (SE1 nextcloudcmd, NB1, NF1 + submenu, NA1, NA2, NP1, NC; never opens a browser by itself) |
 | 176 | [Lock: the devices and battery entry, LD3 Devices card (default) and LD1 Power card](176-lock-power.md) | accepted (LD1, then LD3 as default, you, 2026-12-10); supersedes 175's lock rows (PL2); built on try |
+| 177 | [Radios: glyphs never vanish, one shared airplane block (RA2)](177-radios-ra2.md) | accepted (RA2, you, 2026-12-11); amends 166 AP1; built on try |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
