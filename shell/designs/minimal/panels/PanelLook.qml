@@ -10,6 +10,8 @@ import ".."
 Singleton {
     // The card, and the room it keeps to the screen's edges when shrunk.
     readonly property size card: Qt.size(960, 600)
+    // The settings window, where the frame is the whole window.
+    readonly property size window: Qt.size(1040, 680)
     readonly property int edge: Look.space.xxl
     // The rail on the left, its rows.
     readonly property int rail: 248
