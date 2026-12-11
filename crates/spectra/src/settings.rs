@@ -12,6 +12,8 @@ pub fn run(bus: Bus) -> impl Future<Output = anyhow::Result<()>> {
     let mut rx = bus.subscribe();
     async move {
         let mut s = SettingsOpen::default();
+        // In the first state, so the shell knows the count before an ask.
+        bus.publish(Event::slice(s.clone()));
         loop {
             match rx.recv().await {
                 Ok(Event::Client(ClientMsg::Settings { page })) => {
@@ -38,6 +40,12 @@ mod tests {
         bus.publish(Event::Client(ClientMsg::Settings {
             page: Some("about".into()),
         }));
+        let first = loop {
+            if let Event::Slice(sl) = rx.recv().await.unwrap() {
+                break sl;
+            }
+        };
+        assert_eq!(first.get::<SettingsOpen>(), Some(&SettingsOpen::default()));
         let got = loop {
             if let Event::Slice(sl) = rx.recv().await.unwrap() {
                 break sl;
