@@ -404,18 +404,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796965200,
-        "narHash": "sha256-Y9v40IUaHbCBHuE7lyAP4lyyLYIrc7kBju/mH7Zx6r8=",
+        "lastModified": 1796706000,
+        "narHash": "sha256-KlwMda+BcTn3kRaPfd/JJ2vV+tZj4CdMYMtPEi8LuFw=",
         "ref": "master",
-        "rev": "8ae2903fdc323f8f17061db7711e6277a144c641",
-        "revCount": 8,
+        "rev": "94ce74a208490c18044ca8a397e47dd208449731",
+        "revCount": 10,
         "type": "git",
         "url": "https://github.com/spectra-org/theming"
       },
       "original": {
-        "ref": "master",
         "type": "git",
-        "url": "https://github.com/spectra-org/theming"
+        "url": "https://github.com/spectra-org/theming",
+        "ref": "master"
       }
     },
     "treefmt-nix": {
