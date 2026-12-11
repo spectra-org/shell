@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop apps: OM the official client's menu, HC status chip, OP Places, DC desktop colours</title>
+<!-- Static HTML (no canvas runtime needed): open it in any browser. Decision 179.
+     Files on another desktop (KDE Plasma) with the OFFICIAL Nextcloud desktop client, through its socket API
+     (the one Dolphin's and Nautilus' plugins use). Real (logical) scale: the Files window 1200 x 640 (FM1 + MS1's header),
+     cropped windows 1200 x 300 for the status board. Fake data only (alice, bob, made-up files).
+     Sizes from Look.qml only: control sm 32 / md 40, icon sm 16 / md 20, radiusSmall 12, radiusNormal 17,
+     type caption 11 / label 12 / body 13 / title 15. Boards 1-3 in Catppuccin Macchiato; board 4 the desktop's colours. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+/* Theme roles (Catppuccin Macchiato, 047): crust #181926, surfaceContainer #1e2030, surface #24273a,
+   surfaceContainerHigh #363a4f, surfaceContainerHighest #494d64, onSurface #cad3f5, onSurfaceVariant #a5adcb,
+   outline #6e738d, primary #8aadf4, primaryContainer #424f72, tertiary #c6a0f6, tertiaryContainer #554b72,
+   yellow #eed49f, error #ed8796, errorContainer #604456, green #a6da95, peach #f5a97f. */
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--ter:#c6a0f6;--terc:#554b72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;
+  --sans:Rubik,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:var(--sans);color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle;font-size:20px;flex:none}
+.ms.o{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+code{font:400 13px var(--mono);color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:2680px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:48px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:6px;max-width:1900px}
+.decide>b{font:500 17px var(--sans);color:var(--yel)}
+.decide>span{font:400 15px/1.6 var(--sans);color:var(--tx)}
+.decide>span b{font-weight:500}
+.q{display:flex;flex-direction:column;gap:22px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.var{display:flex;flex-direction:column;gap:14px}
+.vt{font:500 22px var(--sans);color:var(--tx)}
+.vt .tag{color:var(--yel);margin-right:10px}
+.vt .rec{font:500 13px var(--sans);color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2560px}
+.notes b{color:var(--tx);font-weight:500}
+.notes .plus b{color:var(--grn)} .notes .flaw b{color:var(--red)} .notes .cfg b{color:var(--pri)}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:13px;line-height:1.45;color:var(--tx3);max-width:760px}
+.cap b{color:var(--tx2);font-weight:500}
+/* ---------- Files window (FM1 + MS1) ---------- */
+.app{position:relative;background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--hi2),0 16px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;flex:none}
+.c-head{display:flex;align-items:center;gap:4px;height:48px;padding:0 16px;flex:none;white-space:nowrap}
+.cr{display:inline-flex;align-items:center;height:32px;padding:0 2px;color:var(--tx2);font:400 15px var(--sans)}
+.cr.last{color:var(--tx);font-weight:500}
+.lead{font-size:20px;color:var(--pri);margin-right:8px}
+.spx{flex:1}
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:1000px;color:var(--tx2);flex:none}
+.hchip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:1000px;font:400 12px var(--sans);background:#414560;color:var(--tx)}
+.hchip .ms{font-size:16px;color:#b7bdf8}
+.hchip.g .ms{color:var(--grn)}
+.c-body{flex:1;display:flex;gap:12px;padding:0 16px;min-height:0}
+.col{min-width:0;background:var(--surf);border-radius:17px;padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.col.side{flex:none;width:232px}
+.col.c{flex:4 0 0}.col.v{flex:3 0 0}.col.p{flex:1.4 0 0}
+.r{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:1000px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap;position:relative;flex:none}
+.r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.r .lm{font:400 11px var(--sans);color:var(--tx3);font-variant-numeric:tabular-nums;width:64px;text-align:right}
+.r.dir .nm{font-weight:500}
+.r.cur{background:var(--pric)}
+.r.cur .lm{color:var(--tx2)}
+.r .fi{position:relative;width:20px;height:20px;flex:none}
+.r .fi>.ms{font-size:20px}
+.fi .em{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--surf)}
+.r.cur .fi .em{box-shadow:0 0 0 2px var(--pric)}
+.fi .em .ms{font-size:11px;color:var(--crust);font-variation-settings:'FILL' 1,'wght' 700,'GRAD' 0,'opsz' 20}
+.r .tl{display:flex;gap:4px;align-items:center;width:44px;justify-content:flex-end}
+.r .tl .ms{font-size:16px}
+.r .tw{font:400 11px var(--sans);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.r .tw .ms{font-size:14px}
+.sec{font:500 11px var(--sans);color:var(--tx3);padding:10px 10px 4px;flex:none;display:flex;align-items:center;gap:6px}
+.capb{width:48px;height:4px;border-radius:2px;background:var(--hi2);overflow:hidden;flex:none}.capb>i{display:block;height:100%;background:var(--pri)}
+.c-status{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;flex:none;font:400 12px var(--sans);color:var(--tx2);white-space:nowrap}
+.mode{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:1000px;font:500 11px var(--sans);letter-spacing:.06em;background:var(--pri);color:var(--crust)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:1000px;background:var(--hi);color:var(--tx);font:500 11px var(--sans)}
+.pill .ms{font-size:14px}
+.perm{font:400 12px var(--mono);color:var(--tx2)}
+.pvbox{flex:none;aspect-ratio:3/2;border-radius:12px;background:linear-gradient(180deg,#363a4f,#2a2d42);display:flex;align-items:center;justify-content:center}
+.pvbox .ms{font-size:64px;color:var(--grn)}
+.meta{display:flex;flex-direction:column;gap:4px;padding:12px 4px 4px;font:400 12px var(--sans);color:var(--tx2)}
+.meta>div{display:flex;gap:8px}.meta b{width:96px;font-weight:400;color:var(--tx3);flex:none}
+.meta .em2{display:inline-flex;gap:4px;align-items:center}
+.meta .em2 .ms{font-size:14px}
+.menu{position:absolute;background:var(--hi);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:6px;display:flex;flex-direction:column;z-index:3;min-width:244px}
+.mi{display:flex;align-items:center;gap:12px;height:32px;padding:0 10px;border-radius:8px;font:400 13px var(--sans);color:var(--tx);white-space:nowrap}
+.mi .ms{font-size:18px;color:var(--tx2)}
+.mi .k{margin-left:auto;font:400 11px var(--sans);color:var(--tx3);padding-left:16px}
+.mi.hov{background:var(--hi2)}
+.mi .chev{margin-left:auto;font-size:18px}
+.mi.dim{color:var(--tx3)}
+.msep{height:1px;background:var(--hi2);margin:4px 6px}
+.mhead{font:500 11px var(--sans);color:var(--tx3);padding:6px 10px 2px;display:flex;align-items:center;gap:6px}
+.ov{position:absolute;background:var(--cont);border-radius:17px;box-shadow:0 0 0 2px var(--hi2),0 12px 40px rgba(0,0,0,.45);padding:16px;display:flex;flex-direction:column;gap:12px;z-index:4}
+.ov h3{margin:0;font:500 15px var(--sans);display:flex;align-items:center;gap:8px}
+.ov h3 .ms{color:var(--pri)}
+.ov .sub{font:400 12px var(--sans);color:var(--tx3);margin-top:-6px}
+.scrimw{position:absolute;inset:0;background:rgba(24,25,38,.55);z-index:3}
+.toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:var(--hi);border-radius:1000px;padding:0 16px;height:40px;display:flex;align-items:center;gap:8px;font:400 13px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:4}
+.toast .ms{color:var(--grn);font-size:18px}
+.vrow{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;font:400 13px var(--sans)}
+.vrow.cur{background:var(--pric)}
+.vrow .w{color:var(--tx3);font-size:12px;width:90px}
+.vrow .s{color:var(--tx3);font-size:12px;width:60px;text-align:right}
+.vrow .nm{flex:1}
+.av{width:24px;height:24px;border-radius:50%;background:var(--ter);color:var(--crust);display:flex;align-items:center;justify-content:center;font:500 11px var(--sans);flex:none}
+.av.a{background:var(--pri)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font:400 13px var(--sans);color:var(--tx2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- this board ---------- */
+:root{--chip:#414560;--chipi:#b7bdf8}
+.hchip{background:var(--chip)} .hchip .ms{color:var(--chipi)}
+.hchip.y .ms{color:var(--pri)} .hchip.r .ms{color:var(--red)} .hchip .ms.tr{font-size:14px;color:var(--tx3);margin-left:2px}
+.pvbox{background:linear-gradient(180deg,var(--hi),var(--cont))}
+.mi .ex{margin-left:auto;font-size:14px;color:var(--tx3);padding-left:16px}
+.mi.txt{padding-left:12px}
+.mhead.cl{padding-top:8px}
+.r .pth{font:400 11px var(--sans);color:var(--tx3);white-space:nowrap}
+.r.cl .nm{color:var(--pri)}
+.r .stt2{display:inline-flex;align-items:center;gap:4px;font:400 11px var(--sans);white-space:nowrap}
+.r .stt2 .ms{font-size:14px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--cont);border-radius:12px;padding:8px 12px}
+.side{width:420px;display:flex;flex-direction:column;gap:12px;flex:none}
+.side .box{background:var(--cont);border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:10px;font:400 13px/1.5 var(--sans);color:var(--tx2)}
+.side .box b{color:var(--tx);font-weight:500}
+.side .menu{position:static;min-width:0}
+.lost{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;line-height:1.4;background:var(--errc);color:var(--red);font:500 11px var(--sans)}
+.lost .ms{font-size:14px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px rgba(128,128,128,.5)}
+table.keys{align-self:flex-start}
+table.keys td code{font-size:12px}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="intro">
+    <h1>Files on another desktop (179): the official Nextcloud client, and the desktop's colours</h1>
+    <p><b>The case (you, 2026-12-11/12):</b> a friend on KDE Plasma keeps the <b>official Nextcloud desktop client</b> and kdeconnect. Files shows status and actions the way Dolphin and Nautilus do, through the client's socket (<code>$XDG_RUNTIME_DIR/Nextcloud/socket</code>): statuses <code>OK SYNC NEW ERROR IGNORE</code> (+<code>SWM</code> shared), the roots from <code>REGISTER_PATH</code>, and <code>GET_MENU_ITEMS</code>, the client's own menu items in its own words (<code>MENU_ITEM:&lt;command&gt;:&lt;flags&gt;:&lt;text&gt;</code>). Their actions open the client's own Qt dialogs. Spectra's nextcloud service stays optional and, when it runs, gives the full 174 UI.</p>
+    <p><b>Fake data:</b> the client syncs <code>~/Nextcloud</code> and <code>~/Documents</code>; the window is in <code>~/Documents</code>, as in the Nextcloud (174) board.</p>
+  </div>
+  <div class="decide"><b>To decide</b>
+    <span><b>OM · the menu:</b> OM1 the client's items verbatim in Files' "Nextcloud ▸" · OM2 Files' own words and icons for the commands it knows, the rest appended · OM3 the client's items flat in the main menu.</span>
+    <span><b>HC · status:</b> HC1 the chip as today ("Nextcloud · Synced") · HC2 the chip names the client and opens it · HC3 no chip, badges only.</span>
+    <span><b>OP · Places:</b> OP1 a NEXTCLOUD section (the roots + "Open Nextcloud client") · OP2 no section, badges on the normal places · OP3 OP1 with the client's state on its row.</span>
+    <span><b>DC · colours without a Spectra theme:</b> DC0 built-in Macchiato (today) · DC1 KDE's full scheme (Breeze Dark) · DC2 the same with Breeze Light · DC3 the built-in scheme + the desktop's accent.</span>
+    <span><b>Recommendation (inferred):</b> <b>OM2 + HC2 + OP1 + DC1</b> (DC3 where only the portal's accent is known, as 179 says). OM2 keeps one look and stays language-proof (it maps the command ids, not the texts); HC2 says honestly that the clicks open another app.</span>
+  </div>
+  <div class="q" id="om"><h2>OM · "Nextcloud ▸" with the official client <span>right-click on report-2026.odt in a synced folder; 1200 × 640</span></h2></div>
+  <div class="q" id="hc"><h2>HC · Status from the client <span>the header chip and the badges; cropped windows 1200 × 300</span></h2></div>
+  <div class="q" id="op"><h2>OP · Places <span>Places as a folder (155, PL3); the roots from REGISTER_PATH</span></h2></div>
+  <div class="q" id="dc"><h2>DC · Desktop colours <span>the same window four times; kit Theme roles filled from Spectra's theme.json, else the desktop, else the built-in scheme</span></h2></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const add = (id, html) => $(id).insertAdjacentHTML("beforeend", html);
+const ms = (n, st="", o=false) => `<span class="ms${o?" o":""}"${st?` style="${st}"`:""}>${n}</span>`;
+function variant(tag, title, rec, notes, body){
+  return `<div class="var"><div class="vt"><span class="tag">${tag}</span>${title}${rec?`<span class="rec">${rec===true?"recommended":rec}</span>`:""}</div>
+    <div class="notes">${notes.map(n=>`<div${n[0]?` class="${n[0]}"`:""}>${n[1]}</div>`).join("")}</div>${body}</div>`;
+}
+const fig = (inner, cap) => `<div class="fig">${inner}<div class="cap">${cap}</div></div>`;
+
+/* ---------- the client's statuses ---------- */
+const ST = {
+  OK:     {g:"check",   c:"var(--grn)", n:"Synced", k:"OK"},
+  SYNC:   {g:"sync",    c:"var(--pri)", n:"Syncing", k:"SYNC"},
+  NEW:    {g:"schedule",c:"var(--tx2)", n:"New, not uploaded yet", k:"NEW"},
+  ERROR:  {g:"close",   c:"var(--red)", n:"Error (also a conflict)", k:"ERROR"},
+  IGNORE: {g:"remove",  c:"var(--tx3)", n:"Ignored", k:"IGNORE"},
+  SWM:    {g:"share",   c:"var(--ter)", n:"Shared", k:"+SWM"},
+};
+const em = s => `<span class="em" style="background:${ST[s].c}">${ms(ST[s].g)}</span>`;
+const fi = (g, c, s) => `<span class="fi">${ms(g,`color:${c}`)}${s?em(s):""}</span>`;
+// s: the status; sh: +SWM (shared shows when the file is OK)
+const ROWS = [
+  {n:"Invoices", d:1, s:"OK", lm:"14 items"},
+  {n:"Notes", d:1, s:"SYNC", lm:"6 items"},
+  {n:"Shared with Bob", d:1, s:"OK", sh:1, lm:"3 items"},
+  {n:"budget.ods", s:"OK", lm:"24 KB", g:"table_chart", gc:"var(--grn)"},
+  {n:"budget (conflicted copy 2026-12-10 101512).ods", s:"ERROR", lm:"23 KB", g:"table_chart", gc:"var(--grn)"},
+  {n:"draft.md", s:"NEW", lm:"3 KB", g:"description", gc:"var(--tx2)"},
+  {n:"report-2026.odt", s:"OK", sh:1, lm:"88 KB", g:"article", gc:"var(--pri)"},
+  {n:".~lock.report-2026.odt#", s:"IGNORE", lm:"92 B", g:"lock", gc:"var(--tx3)"},
+  {n:"thesis.pdf", s:"OK", lm:"4.1 MB", g:"picture_as_pdf", gc:"var(--red)"},
+  {n:"todo.txt", s:"OK", lm:"1 KB", g:"description", gc:"var(--tx2)"},
+];
+const badgeOf = r => r.sh && r.s==="OK" ? "SWM" : r.s;
+const HOME = [["Desktop"],["Documents",1,"OK"],["Downloads"],["Music"],["Nextcloud",0,"SYNC"],["Pictures"],["Videos"]];
+
+const CHIP = {
+  HC1:{OK:["cloud_done","Nextcloud · Synced",""],SYNC:["cloud_sync","Nextcloud · Syncing 3 files","y"],ERROR:["cloud_off","Nextcloud · 1 error","r"]},
+  HC2:{OK:["cloud_done","Nextcloud client · Synced",""],SYNC:["cloud_sync","Nextcloud client · Syncing 3 files","y"],ERROR:["cloud_off","Nextcloud client · 1 error","r"]},
+};
+const chip = (hc, s) => { if(!CHIP[hc]) return ""; const [g,t,c]=CHIP[hc][s]; return `<span class="hchip ${c}">${ms(g)}${t}${hc==="HC2"?ms("open_in_new","","").replace('class="ms"','class="ms tr"'):""}</span>`; };
+
+function header(crumbs, chipHtml){
+  return `<div class="c-head"><span class="ib">${ms("arrow_back")}</span><span class="ib">${ms("arrow_forward")}</span><span class="ib">${ms("arrow_upward")}</span><span class="ib">${ms("bookmarks")}</span>
+    <span class="lead ms" style="margin-left:8px">${crumbs.icon||"home"}</span>${crumbs.parts.map((p,i)=>`<span class="cr${i===crumbs.parts.length-1?" last":""}">${p}</span>`).join("")}<span class="spx"></span>${chipHtml}<span style="width:8px"></span><span class="ib">${ms("search")}</span><span class="ib">${ms("add")}</span><span class="ib">${ms("visibility")}</span><span class="ib">${ms("more_horiz")}</span></div>`;
+}
+// The Files window in ~/Documents. opts: chip (html), extra (overlays), h, cur, style (role overrides), meta
+function filesWin(opts={}){
+  const cur = opts.cur ?? 6, h = opts.h ?? 640;
+  const rows = ROWS.map((r,i)=>`<div class="r${r.d?" dir":""}${cur===i?" cur":""}">${fi(r.d?"folder":r.g, r.d?"var(--pri)":r.gc, opts.nobadge?null:badgeOf(r))}<span class="nm">${r.n}</span><span class="lm">${r.lm}</span></div>`).join("");
+  const par = HOME.map(([n,on,s])=>`<div class="r${on?" dir":""}"${on?' style="background:var(--hi)"':""}>${fi("folder","var(--pri)",opts.nobadge?null:s)}<span class="nm">${n}</span></div>`).join("");
+  const r = ROWS[cur];
+  const st = r.sh && r.s==="OK" ? "Synced · shared" : ST[r.s].n;
+  return `<div class="app" style="width:1200px;height:${h}px;${opts.style||""}">
+    ${header({parts:["~","/","Documents"]}, opts.chip ?? chip("HC1","OK"))}
+    <div class="c-body">
+      <div class="col p">${par}</div>
+      <div class="col c">${rows}</div>
+      <div class="col v"><div class="pvbox">${ms(r.d?"folder":r.g,`color:${r.d?"var(--pri)":r.gc}`)}</div>
+        <div class="meta"><div><b>Size</b>${r.lm}</div><div><b>Modified</b>Today 09:40</div><div><b>Nextcloud</b><span class="em2">${ms(ST[badgeOf(r)].g,`color:${ST[badgeOf(r)].c}`)}${st}</span></div><div><b>From</b>the Nextcloud desktop client</div></div></div>
+    </div>
+    <div class="c-status"><span class="mode">NORMAL</span><span class="perm">-rw-r--r-- alice users</span><span class="spx"></span><span>${cur+1}/10</span></div>
+    ${opts.extra||""}
+  </div>`;
+}
+
+/* ---------- OM: the menus ---------- */
+const MAIN = [["open_in_new","Open","l"],["apps","Open with…","O"],["content_copy","Copy","y"],["content_cut","Cut","x"],["edit","Rename","r"],["delete","Trash","d"]];
+const mainItems = () => MAIN.map(([g,t,k])=>`<div class="mi">${ms(g)}${t}<span class="k">${k}</span></div>`).join("");
+const ncRow = `<div class="mi hov">${ms("cloud")}Nextcloud${ms("chevron_right").replace('class="ms"','class="ms chev"')}</div>`;
+const SUBTOP = 6 + 6*32 + 9 - 6;   // the Nextcloud row's top in the main menu
+// The client's items as GET_MENU_ITEMS gives them for this file (text only: the socket sends no icons).
+const CLIENT = ["Share options","Activity","Copy internal link","Open in browser","Lock file","Edit","Make always available locally","Free up local space"];
+const txtItems = (list, hov=0) => list.map((t,i)=>`<div class="mi txt${i===hov?" hov":""}">${t}</div>`).join("");
+const om1 = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">${mainItems()}<div class="msep"></div>${ncRow}</div>
+  <div class="menu" style="left:${x+250}px;top:${y+SUBTOP}px">${txtItems(CLIENT)}</div>`;
+// OM2: the commands Files knows (mapped by the command id, never the text) in Files' words; the rest below.
+const KNOWN = [["group_add","Share…","SHARE"],["tag","Copy internal link","COPY_PRIVATE_LINK"],["open_in_new","Open in the browser","OPEN_PRIVATE_LINK"],["timeline","Activity","ACTIVITY"],["offline_pin","Keep on this computer","MAKE_AVAILABLE_LOCALLY"],["cloud_upload","Free up space","MAKE_ONLINE_ONLY"]];
+const om2 = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">${mainItems()}<div class="msep"></div>${ncRow}</div>
+  <div class="menu" style="left:${x+250}px;top:${y+SUBTOP}px">
+    ${KNOWN.map(([g,t],i)=>`<div class="mi${i===0?" hov":""}">${ms(g)}${t}${i<2||i===3?ms("launch").replace('class="ms"','class="ms ex"'):""}</div>`).join("")}
+    <div class="msep"></div><div class="mhead">${ms("extension","font-size:14px")}FROM THE CLIENT</div>
+    ${["Lock file","Edit"].map(t=>`<div class="mi">${ms("more_horiz","color:var(--tx3)")}${t}</div>`).join("")}
+  </div>`;
+const om3 = (x,y) => `<div class="menu" style="left:${x}px;top:${y}px">${mainItems()}
+  <div class="mhead cl">${ms("cloud","font-size:14px")}NEXTCLOUD</div>${txtItems(CLIENT)}</div>`;
+// Fixed ids are an assumption to check against the client's source (inferred).
+const lostNote = `<span class="lost">${ms("open_in_new")}opens the client's own window: not Files' share box or conflict overlay</span>`;
+
+add("om", variant("OM1","The client's items verbatim in Files' \"Nextcloud ▸\"", false, [
+  ["plus","<b>Exactly the client's menu</b>, in the user's language (the client translates); new items in a client update show up by themselves."],
+  ["flaw","<b>Two voices in one menu:</b> no icons (the socket sends none), the client's words (\"Share options\", \"Make always available locally\") next to Files' short ones; no keys."],
+  ["flaw","<b>Every action opens the client's window</b> (its share dialog, its activity, its conflict dialog). Same for OM2 and OM3."],
+], `<div class="row">${fig(filesWin({extra:om1(520,110)}),"<b>OM1:</b> Nextcloud ▸ with the eight items the client sent for report-2026.odt (VFS on, so the last two appear). On the conflicted copy the client adds <b>Resolve conflict…</b>.")}
+  <div class="side"><div class="box">${lostNote}<span><b>Loses Files' own UI in all three variants:</b> Share options, Activity and Resolve conflict… open the client's Qt dialogs (its look, its wording). Files' share box (FilesNcBox), the Versions list and the conflict overlay (FilesConflictBox) need Spectra's nextcloud service.</span></div>
+  <div class="box"><b>With Spectra's nextcloud service (174), for comparison</b>
+    <div class="menu">${[["link","Copy share link"],["group_add","Share options…"],["tag","Copy internal link"],["open_in_new","Open in browser"],["history","Versions…"],["timeline","Activity…"],["sync","Sync now"]].map(([g,t],i)=>`<div class="mi${i===0?" hov":""}">${ms(g)}${t}</div>`).join("")}</div>
+    <span><b>Only with the service:</b> Copy share link in one step, Versions, Sync now, Files' share box and conflict overlay (keep mine / theirs / both).</span>
+    <span><b>Only with the client:</b> Lock file, Edit (in the browser's editor), Make always available locally / Free up local space (its virtual files).</span>
+    <span>Files shows one provider: the service if it answers, else the client.</span></div></div></div>`));
+
+add("om", variant("OM2","Files' own words and icons for the commands it knows; the client's other items below a divider", true, [
+  ["plus","<b>One look:</b> Files maps the command id of each <code>MENU_ITEM</code> (stable, not translated) to its own label and icon; a ↗ marks the items that open the client's window."],
+  ["plus","<b>Nothing is lost:</b> commands Files does not know (Lock file, Edit, any new one) come below \"FROM THE CLIENT\" with the client's text, so an update never hides an action."],
+  ["flaw","<b>A table to keep:</b> the command ids are not a published API (179's first flaw); a renamed id drops the item into the lower group (still there, just in the client's words). The fake client in the tests pins the ids."],
+  ["flaw","<b>Our wording can drift</b> from what the client's dialog then says (\"Share…\" opens a window titled \"Share options\")."],
+  ["cfg","<b>Keys:</b> known commands become Files commands (<code>nc_share</code>, <code>nc_link</code>, …) as in 174, so the keymap and the help list them."],
+], `<div class="row">${fig(filesWin({extra:om2(520,110)}),"<b>OM2:</b> six known commands with Files' icons, two from the client below.")}</div>`));
+
+add("om", variant("OM3","The client's items flat in the main menu, under a NEXTCLOUD heading", false, [
+  ["plus","<b>One click less</b>; nothing hidden behind a submenu."],
+  ["flaw","<b>A long menu:</b> 6 file actions + 8 client items, more with a conflict or VFS; on a small window it scrolls."],
+  ["flaw","<b>Text only</b> under icon rows (as OM1); and the submenu form of 174 changes shape when the provider switches."],
+], `<div class="row">${fig(filesWin({extra:om3(520,40)}),"<b>OM3:</b> the client's items flat after Files' own.")}</div>`));
+
+/* ---------- HC: status ---------- */
+const legend = `<div class="legend">${Object.entries(ST).map(([k,v])=>`<span><span class="em" style="position:static;display:inline-flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;background:${v.c}">${ms(v.g,"font-size:12px;color:var(--crust);font-variation-settings:'FILL' 1,'wght' 700")}</span><code>${v.k}</code> ${v.n}</span>`).join("")}</div>`;
+add("hc", `<div class="fig">${legend}<div class="cap" style="max-width:1400px"><b>The badges are the client's statuses, unchanged</b> (the same glyphs as 174's NF1): <code>RETRIEVE_FILE_STATUS</code> per listed file, <code>RETRIEVE_FOLDER_STATUS</code> per folder (the client already folds a folder's worst state in), pushed <code>STATUS:</code> lines while the folder is open. The client has no CONFLICT status: a conflicted copy is <code>ERROR</code>; Files could still spot "(conflicted copy" in the name (inferred). No "pending" from the server side either: the client reports what it knows.</div></div>`);
+const strip = hc => `<div class="chips">${["OK","SYNC","ERROR"].map(s=>chip(hc,s)).join("")}</div>`;
+add("hc", variant("HC1","The chip as today: \"Nextcloud · Synced\"", false, [
+  ["plus","<b>Same as with Spectra's service</b>: the user sees one Files, whichever backend runs."],
+  ["flaw","<b>Hides who is in charge:</b> a click on the chip or a menu item opens the client's window, which the chip did not hint at."],
+  ["","<b>Text:</b> from the root's folder status (<code>OK</code> Synced, <code>SYNC</code> Syncing + the count of <code>SYNC</code> files listed, <code>ERROR</code> n errors)."],
+], `<div class="row">${fig(filesWin({h:300,chip:chip("HC1","SYNC"),cur:1}),"<b>HC1</b> while Notes syncs.")}${fig(strip("HC1"),"<b>HC1 states:</b> synced, syncing, error.")}</div>`));
+add("hc", variant("HC2","The chip names the client: \"Nextcloud client · Syncing\"; a click opens it", true, [
+  ["plus","<b>Honest:</b> says the state comes from the client, and the ↗ says a click opens it (its main window, where the errors are explained)."],
+  ["flaw","<b>Longer</b> (about 40 px more); on a narrow window it drops to the glyph first, as the chip does today."],
+  ["","<b>Text:</b> as HC1; the error text is the count only (the socket gives no reason; the reason is in the client's window)."],
+], `<div class="row">${fig(filesWin({h:300,chip:chip("HC2","SYNC"),cur:1}),"<b>HC2</b> while Notes syncs.")}${fig(strip("HC2"),"<b>HC2 states.</b>")}</div>`));
+add("hc", variant("HC3","No chip, badges only (Dolphin's and Nautilus' way)", false, [
+  ["plus","<b>Quiet and exactly like the other file managers</b>; the header keeps its room."],
+  ["flaw","<b>No folder-level answer</b> at a glance (\"is all of this up?\"): the parent column's badge on Documents is the only hint; no place to click to the client."],
+], `<div class="row">${fig(filesWin({h:300,chip:"",cur:1}),"<b>HC3:</b> only the badges; Documents' badge in the parent column is the folder's state.")}</div>`));
+
+/* ---------- OP: Places ---------- */
+const sec = t => `<div class="sec">${t}</div>`;
+const prow = (g, n, path, o={}) => `<div class="r${o.cur?" cur":""}${o.cl?" cl":""}">${o.g2?o.g2:fi(g, o.c||"var(--pri)", o.s)}<span class="nm">${n}</span>${o.end||`<span class="pth">${path}</span>`}</div>`;
+const PLACES = (badges) => [prow("home","Home","~"),prow("desktop_windows","Desktop","~/Desktop"),prow("description","Documents","~/Documents",{s:badges?"OK":null}),prow("download","Downloads","~/Downloads"),prow("music_note","Music","~/Music"),prow("image","Pictures","~/Pictures"),prow("movie","Videos","~/Videos"),prow("delete","Trash","3 items",{c:"var(--tx2)"})];
+const DEVICES = [sec("DEVICES"),prow("smartphone","Pixel 8","kdeconnect",{c:"var(--tx2)"}),prow("usb","USB stick","14 GB free",{c:"var(--tx2)"})].join("");
+const clientEnd = s => ({
+  none:`<span class="pth">nextcloud</span>`,
+  SYNC:`<span class="stt2" style="color:var(--pri)">${ms("sync")}Syncing 3</span>`,
+}[s]);
+function placesWin(kind, opts={}){
+  const P = PLACES(kind==="OP2").join("");
+  const nc = kind==="OP2" ? "" : [sec("NEXTCLOUD"),
+    prow("cloud","Nextcloud","~/Nextcloud",{s:"SYNC",cur:opts.cur==="nc"}),
+    prow("description","Documents","~/Documents",{s:"OK"}),
+    prow("open_in_new","Open Nextcloud client","",{cl:1,c:"var(--pri)",g2:ms(kind==="OP3"?"cloud_sync":"open_in_new","color:var(--pri)"),end:clientEnd(kind==="OP3"?"SYNC":"none"),cur:opts.cur==="client"})].join("");
+  const rows = sec("PLACES") + (kind==="OP2" ? P.replace('<div class="r">'+fi("home","var(--pri)"), '<div class="r cur">'+fi("home","var(--pri)")) : P) + nc + DEVICES;
+  const prev = opts.prev || "";
+  return `<div class="app" style="width:1200px;height:640px">
+    ${header({icon:"bookmarks",parts:["Places"]}, "")}
+    <div class="c-body">
+      <div class="col p"><div class="r dir" style="background:var(--hi)">${ms("bookmarks","color:var(--pri)")}<span class="nm">Places</span></div><div class="r">${ms("computer","color:var(--pri)")}<span class="nm">/</span></div></div>
+      <div class="col c">${rows}</div>
+      <div class="col v">${prev}</div>
+    </div>
+    <div class="c-status"><span class="mode">NORMAL</span><span class="spx"></span><span>Places</span></div></div>`;
+}
+const ncPrev = ["Documents:OK","Photos:SYNC","Talk:OK","Templates:OK"].map(x=>{const [n,s]=x.split(":");return `<div class="r dir">${fi("folder","var(--pri)",s)}<span class="nm">${n}</span></div>`;}).join("")
+  + `<div class="r">${fi("description","var(--tx2)","OK")}<span class="nm">Readme.md</span></div>`;
+const homePrev = HOME.map(([n,_,s])=>`<div class="r dir">${fi("folder","var(--pri)",s)}<span class="nm">${n}</span></div>`).join("");
+const clientPrev = `<div class="meta" style="padding:8px"><div><b>Client</b>Nextcloud desktop client</div><div><b>Socket</b>$XDG_RUNTIME_DIR/Nextcloud/socket</div><div><b>Folders</b>~/Nextcloud (syncing) · ~/Documents (synced)</div><div><b>Enter</b>opens its window</div></div>`;
+add("op", variant("OP1","A NEXTCLOUD section: the roots from REGISTER_PATH, then \"Open Nextcloud client\"", true, [
+  ["plus","<b>Same place as 174's NP1</b> (the section exists already); with the client it lists only what the socket knows: the synced roots, each with its folder status."],
+  ["plus","<b>One way into the client</b> without a tray icon hunt: Enter on the last row runs <code>nextcloud</code> (a running client shows its window; inferred)."],
+  ["flaw","<b>No account and no server browsing</b> (the client's socket has no account API): unlike NP1, no \"whole account over WebDAV\" row."],
+  ["flaw","<b>Documents twice</b> (under Places and Nextcloud) when a root is a normal place."],
+], `<div class="row">${fig(placesWin("OP1",{cur:"nc",prev:ncPrev}),"<b>OP1</b>, the cursor on ~/Nextcloud; the preview shows its folders with their badges.")}</div>`));
+add("op", variant("OP2","No section: the synced folders only as badges on their normal places", false, [
+  ["plus","<b>Nothing new in Places</b>; Documents just carries its badge."],
+  ["flaw","<b>~/Nextcloud is not a normal place:</b> it shows only inside Home (the preview); the client's default root gets no row at all."],
+  ["flaw","<b>No way to the client</b> from Files except HC2's chip."],
+], `<div class="row">${fig(placesWin("OP2",{prev:homePrev}),"<b>OP2</b>, the cursor on Home: Nextcloud appears only in its preview.")}</div>`));
+add("op", variant("OP3","OP1, and the client's row shows its state", false, [
+  ["plus","<b>The state where the client lives:</b> \"Syncing 3\", \"1 error\", \"Not running\" (no socket: Enter starts it)."],
+  ["flaw","<b>Says what the roots' badges and the chip already say</b>; the client has no global state on the socket, so Files folds the roots' folder statuses itself (inferred)."],
+], `<div class="row">${fig(placesWin("OP3",{cur:"client",prev:clientPrev}),"<b>OP3</b>, the cursor on the client row: its facts in the preview.")}</div>`));
+
+/* ---------- DC: desktop colours ---------- */
+const SCHEME = {
+  DC0:{},
+  DC1:{cont:"#202326",surf:"#141618",hi:"#292c30",hi2:"#3e4145",tx:"#fcfcfc",tx2:"#ced2d6",tx3:"#a1a9b1",pri:"#3daee9",pric:"#204457",crust:"#fcfcfc",ter:"#9b59b6",yel:"#f67400",red:"#da4453",errc:"#462227",grn:"#27ae60",chip:"#3e4145",chipi:"#3daee9"},
+  DC2:{cont:"#eff0f1",surf:"#ffffff",hi:"#fcfcfc",hi2:"#e3e5e7",tx:"#232629",tx2:"#535a62",tx3:"#707d8a",pri:"#3daee9",pric:"#cfebfa",crust:"#ffffff",ter:"#9b59b6",yel:"#f67400",red:"#da4453",errc:"#f9e3e5",grn:"#27ae60",chip:"#e3e5e7",chipi:"#3daee9"},
+  DC3:{pri:"#3daee9",pric:"#2c4f6e",chipi:"#3daee9"},
+};
+const vars = k => Object.entries(SCHEME[k]).map(([r,v])=>`--${r}:${v}`).join(";");
+const dcWin = k => filesWin({style:vars(k), chip:chip("HC2","OK"), extra:om2(520,110)});
+add("dc", variant("DC0 · DC1","Built-in Catppuccin Macchiato (today) · KDE's whole colour scheme (Breeze Dark)", "DC1 recommended on KDE", [
+  ["","<b>DC0:</b> every role from the kit's built-in scheme; what an app shows today without theme.json, on any desktop."],
+  ["plus","<b>DC1:</b> Files looks like Dolphin next to it. Window → surfaceContainer, View → surface, Button → surfaceContainerHigh, Text / Inactive text → onSurface / outline, Selection → primary, Negative / Neutral / Positive / Visited → error / yellow / green / tertiary; live from Qt's palette (the Plasma platform theme)."],
+  ["flaw","<b>DC1 derives what KDE lacks</b> by mixing: surfaceContainerHighest (Button 10 % toward Text), onSurfaceVariant (Text and Inactive half and half), primaryContainer (Selection 30 % over View), errorContainer. Flatter than Spectra's tonal surfaces (179's flaw)."],
+], `<div class="row">${fig(dcWin("DC0"),"<b>DC0</b>, built-in Macchiato.")}${fig(dcWin("DC1"),"<b>DC1</b>, Breeze Dark: window <code>#202326</code>, view <code>#141618</code>, button <code>#292c30</code>, text <code>#fcfcfc</code>, selection <code>#3daee9</code>.")}</div>`));
+add("dc", variant("DC2 · DC3","The same with Breeze Light · the built-in scheme + only the desktop's accent", "DC3 where only the portal is known", [
+  ["plus","<b>DC2:</b> a light KDE scheme maps the same way (window <code>#eff0f1</code>, view <code>#ffffff</code>, text <code>#232629</code>); the light side of the kit gets used for the first time."],
+  ["flaw","<b>DC2:</b> the designs were tuned dark: shadows, the yellow (KDE's Neutral orange) and the chip need checks on light; a scheme with low contrast (a user's own) is shown as it is."],
+  ["","<b>DC3:</b> every role from the built-in Macchiato (or Latte when the portal's <code>color-scheme</code> says light), primary and primaryContainer from the portal's <code>accent-color</code>; GNOME and KDE both give it."],
+  ["flaw","<b>DC3</b> still looks like Spectra, not like the desktop, apart from the accent."],
+], `<div class="row">${fig(dcWin("DC2"),"<b>DC2</b>, Breeze Light.")}${fig(dcWin("DC3"),"<b>DC3</b>, Macchiato + the accent <code>#3daee9</code>.")}</div>`));
+const T = [["surfaceContainer (window)","Window.Background","#202326","#eff0f1"],["surface (columns)","View.Background","#141618","#ffffff"],["surfaceContainerHigh (menus, hover)","Button.Background","#292c30","#fcfcfc"],["surfaceContainerHighest","derived: Button 10 % toward Text","#3e4145","#e3e5e7"],["onSurface","View.Foreground","#fcfcfc","#232629"],["onSurfaceVariant","derived: Text / Inactive half and half","#ced2d6","#535a62"],["outline","View.ForegroundInactive","#a1a9b1","#707d8a"],["primary","Selection.Background","#3daee9","#3daee9"],["primaryContainer","derived: Selection 30 % over View","#204457","#cfebfa"],["onPrimary","Selection.Foreground","#fcfcfc","#ffffff"],["error / yellow / green","ForegroundNegative / Neutral / Positive","#da4453 #f67400 #27ae60","same"],["tertiary","ForegroundVisited","#9b59b6","#9b59b6"]];
+const sw = v => v.split(" ").map(c=>c.startsWith("#")?`<span class="sw" style="background:${c}"></span><code>${c}</code> `:c).join("");
+add("dc", `<table class="keys"><tr><th>Kit role</th><th>KDE colour role (DC1, DC2)</th><th>Breeze Dark</th><th>Breeze Light</th></tr>${T.map(([a,b,c,d])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${sw(c)}</td><td>${sw(d)}</td></tr>`).join("")}</table>
+<div class="cap" style="max-width:1400px">Order (179): Spectra's theme.json, else the desktop (KDE: the whole scheme; elsewhere: the portal's scheme + accent, i.e. DC3), else DC0. Per app <code>[theme] source = "auto" | "spectra" | "desktop" | "builtin"</code>.</div>`);
+</script>
+</body>
+</html>

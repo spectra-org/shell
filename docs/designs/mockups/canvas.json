@@ -1017,6 +1017,14 @@
       "h": 4400,
       "page": "lockdevices",
       "title": "Lock devices and battery (176): LD1 one Power card, the laptop as hero and devices as rings (picked); LD2 a line under the date; LD3 a Devices card; LD4 only what matters"
+    },
+    "DesktopApps.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2680,
+      "h": 9140,
+      "page": "desktopapps",
+      "title": "Files on another desktop (179): the official Nextcloud client menu OM1 verbatim, OM2 Files' words + the rest appended (recommended), OM3 flat; status HC1 chip as today, HC2 names the client (recommended), HC3 badges only; Places OP1 NEXTCLOUD section (recommended), OP2 badges only, OP3 with the client's state; desktop colours DC0 Macchiato, DC1 Breeze Dark scheme (recommended on KDE), DC2 Breeze Light, DC3 accent only"
     }
   },
   "createdOnFiles": {
@@ -1224,7 +1232,8 @@
     "LockDevices.dc.html",
     "AudioPill.dc.html",
     "Radios.dc.html",
-    "Settings.dc.html"
+    "Settings.dc.html",
+    "DesktopApps.dc.html"
   ],
   "pages": [
     {
@@ -1478,6 +1487,10 @@
     {
       "id": "settings",
       "name": "Settings"
+    },
+    {
+      "id": "desktopapps",
+      "name": "Desktop apps"
     }
   ],
   "title": "spectra look options"

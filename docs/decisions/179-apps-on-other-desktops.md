@@ -23,4 +23,4 @@ Status: proposed · Source: you (2026-12-11/12: a friend on KDE Plasma with Nix 
 - KDE's scheme has fewer roles than the kit's (no tonal surfaces): the derived surfaces may look flatter than Spectra's own schemes.
 - The connect library crate is a new dependency edge (files → connect).
 
-**Open:** mockups for the default mode (the official client's menu in Files' style, the header chip, a place for "Open the Nextcloud client"); whether Places' NEXTCLOUD section has an official-client form (that client has no account API on the socket: likely only the synced folders from `REGISTER_PATH`); GNOME's GTK theme colours beyond the accent; whether the shell's own windows also follow the desktop (no: the shell is the desktop).
+**Open:** Mockups: DesktopApps.dc.html (OM, HC, OP, DC), not picked yet; whether Places' NEXTCLOUD section has an official-client form (that client has no account API on the socket: likely only the synced folders from `REGISTER_PATH`); GNOME's GTK theme colours beyond the accent; whether the shell's own windows also follow the desktop (no: the shell is the desktop).
