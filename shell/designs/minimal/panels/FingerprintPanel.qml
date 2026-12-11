@@ -20,6 +20,8 @@ Item {
     id: root
 
     property bool active: true
+    // As tall as the frame's band: the print centres in it.
+    readonly property bool fill: true
     // Right index first: the one most readers are placed for.
     property int selected: Names.firstFree(Fingerprint.added, 6, 1)
 

@@ -13,7 +13,8 @@ import "../blocks"
 //   page: the page's Component; pageItem: (read) the loaded page
 //   the action row: backEnabled, extraText, extraIcon, skipShown, mainText,
 //   mainIcon, mainEnabled, hint; back(), extra(), skip(), main()
-// A page fills at least the band's height (`band`), so it can centre.
+// A page with `fill: true` is made at least as tall as the band, so it can
+// centre in it; others keep their own height.
 Surface {
     id: root
 
@@ -123,7 +124,7 @@ Surface {
                 id: pageLoader
                 x: Look.space.xxl
                 width: flick.width - 2 * Look.space.xxl
-                height: Math.max(item?.implicitHeight ?? 0, flick.height - Look.space.lg)
+                height: (item?.fill ?? false) ? Math.max(item.implicitHeight, flick.height - Look.space.lg) : (item?.implicitHeight ?? 0)
                 sourceComponent: root.page
                 onSourceComponentChanged: flick.contentY = 0
             }

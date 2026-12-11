@@ -132,8 +132,4 @@ ColumnLayout {
             onCancel: root.opened = ""
         }
     }
-    // The frame makes the page at least as tall as its band: rows stay packed.
-    Item {
-        Layout.fillHeight: true
-    }
 }
