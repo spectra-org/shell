@@ -21,7 +21,8 @@ Read the root AGENTS.md first; this file adds the rules for the shell. Tier: sta
 - Light schemes exist: guard with `Theme.dark`; text on non-role colours uses `Look.onColour`.
 - `shell/assets/fonts` is a git-ignored link from the dev shell; never commit it.
 - Apps without an account (173): ask `core/AppAccounts` (bound from each app's own link), never `state.music`/`state.calendar`: the daemon's part has no accounts until the service answers, so it reads as "no account" at every start.
-- The welcome (173): the module never imports another module; the design binds the facts in (`welcome/WelcomeFacts.qml`). Its window is the Top layer only while no app window is open over it (`appOpen`): the apps' sign-ins must end up above it.
+- The welcome (173): the module never imports another module; the design binds the facts in (`welcome/WelcomeFacts.qml`). Its window is an Overlay layer with the keyboard, unmapped (kept, not destroyed) while a step's window or another polkit agent's prompt is open (`appOpen`, `promptOut`): those must end up above it. Of two Overlay layers the one mapped later is on top, so it is never mapped again while Spectra's polkit sheet is up (`prompt`).
+- Panels (`designs/minimal/panels`): pages of a fixed frame (the welcome, later settings): a page draws itself and may own the main button (`hasMain`, `mainText`, `main()`, `back()`); it scans or claims hardware only while `active`.
 - The music, calendar, home and vault folders here are links into `apps/`, the kit parts links into [`kit: qml`](https://github.com/spectra-org/kit/blob/master/qml); edit them there.
 
 ## Live test

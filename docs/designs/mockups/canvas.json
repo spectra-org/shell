@@ -993,6 +993,14 @@
       "h": 3200,
       "page": "radios",
       "title": "Radios in the status pill (177): RA1 one Connections popout, RA2 separate popouts with one shared airplane block and glyphs that never vanish (picked), RA3 a plane slot while on, RA4 Caelestia's quick toggles"
+    },
+    "WelcomeV2.dc.html": {
+      "x": 0,
+      "y": 7600,
+      "w": 3240,
+      "h": 7600,
+      "page": "welcome",
+      "title": "Welcome V2 (173): WV1 fixed 960 x 600 card with a step rail (recommended, picked), WV2 fixed 720 x 640 card with a top progress; the Wi-Fi step and the fingerprint step inside the welcome; Wi-Fi before the vault; the six stabilising rules"
     }
   },
   "createdOnFiles": {
@@ -1202,6 +1210,7 @@
     "Phone.dc.html",
     "Polkit.dc.html",
     "Welcome.dc.html",
+    "WelcomeV2.dc.html",
     "Connect.dc.html",
     "Nextcloud.dc.html",
     "LockDevices.dc.html",

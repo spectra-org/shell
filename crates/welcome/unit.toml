@@ -9,4 +9,5 @@ live = [
   "nix develop -c cargo test -p spectra-welcome (state, timeout, checks, extras)",
   "nix develop -c tools/gallery/render.sh <out> all Welcome and look at the PNGs",
   "nix develop -c tools/welcome-test/run.sh (tools/sandbox: a daemon, the checks, fake extra commands)",
+  "nix develop -c tools/welcome-ui-test/run.sh (off-screen: the steps fixed at open, the frame's places)",
 ]

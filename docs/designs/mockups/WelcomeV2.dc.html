@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome V2: a fixed frame (WV1, WV2), the Wi-Fi step and the fingerprint step inside the welcome</title>
+<!-- Static HTML: open it in any browser. Follows up 173 (WL1) and 171 (FE1 + FH1).
+     Real (logical) scale: the laptop panel 1536 x 960, the left bar 48 wide (filled), compact density.
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, radiusSmall 12, radiusNormal 17, radiusLarge 25,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24 / xxl 32, type caption 11 / label 12 / body 13 / title 15 / headline 17 / headlineLarge 24;
+     FingerprintLook: print 160 wide (x1.2 high), 12 stages without num-enroll-stages. Catppuccin Macchiato. Fake data only. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--onpric:#cad3f5;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:3240px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>h2 .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2900px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)} .cfg b{color:var(--pri)}
+ol.flaws,ul.flaws{margin:0;padding-left:22px;font-size:15px;line-height:1.6;color:var(--tx2);max-width:1900px}
+ol.flaws b,ul.flaws b{color:var(--tx);font-weight:500}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;gap:8px}
+.fig .t{font:500 15px Rubik;color:var(--tx)}
+.fig .t span{font:400 13px Rubik;color:var(--tx2);margin-left:6px}
+.cap{font:400 13px/1.5 Rubik;color:var(--tx3);max-width:960px}
+.cap b{color:var(--tx2);font-weight:500}
+
+/* the screen */
+.screen{position:relative;overflow:hidden;width:1536px;height:960px;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.wp{position:absolute;inset:-60px;background:radial-gradient(40% 55% at 18% 30%,rgba(198,160,246,.75),transparent 60%),radial-gradient(45% 50% at 82% 70%,rgba(139,213,202,.65),transparent 60%),radial-gradient(30% 40% at 60% 20%,rgba(245,169,127,.5),transparent 60%),linear-gradient(160deg,#363a4f,#1e2030 55%,#181926);filter:blur(28px)}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;z-index:2}
+.bar .ws{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:500 13px Rubik;color:var(--tx3)}
+.bar .ws.on{background:var(--pri);color:var(--crust)}
+.bar .clk{font:500 13px/1.2 Rubik;color:var(--tx);text-align:center}
+.bar .sp{flex:1}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.72);backdrop-filter:blur(18px);z-index:3}
+.place{position:absolute;z-index:4}
+.ghostc{position:absolute;border:2px dashed;border-radius:25px;z-index:5}
+.mark{position:absolute;z-index:6;font:500 12px Rubik;padding:3px 8px;border-radius:8px;background:rgba(24,25,38,.9)}
+.callout{position:absolute;font:500 13px/1.45 Rubik;color:var(--yel);background:rgba(24,25,38,.92);border:1px solid var(--yel);border-radius:12px;padding:8px 12px;max-width:300px;z-index:7}
+
+/* blocks */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:99px;font:500 13px Rubik;background:var(--hi);color:var(--tx);white-space:nowrap}
+.btn.pri{background:var(--pri);color:var(--crust)}
+.btn.txt{background:none;color:var(--pri);padding:0 12px}
+.btn.dis{opacity:.38}
+.btn.sm{height:32px;padding:0 14px;font-size:12px}
+.btn.fixed{width:184px}
+.btn .ms{font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font:500 11px Rubik;background:var(--hi);color:var(--tx2);flex:none}
+.chip.ok{background:rgba(166,218,149,.16);color:var(--grn)}
+.chip.warn{background:rgba(238,212,159,.16);color:var(--yel)}
+.chip.err{background:var(--errc);color:var(--red)}
+.chip.w{width:84px;justify-content:center}
+.lab{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em}
+
+/* the card */
+.card{background:var(--cont);border-radius:25px;box-shadow:0 0 0 1px var(--hi),0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex}
+.pane{display:flex;flex-direction:column;flex:1;min-width:0}
+.head{display:flex;gap:16px;align-items:flex-start;padding:28px 32px 0;height:120px;flex:none}
+.head .g{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.head .tt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.head h3{margin:0;font:500 24px/1.2 Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:39px}
+.body{flex:1;min-height:0;overflow:hidden;padding:4px 32px 16px;position:relative;display:flex;flex-direction:column;gap:8px}
+.body.scroll::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(transparent,var(--cont))}
+.sbar{position:absolute;right:10px;top:8px;width:4px;border-radius:99px;background:var(--hi2)}
+.acts{height:72px;flex:none;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 24px}
+.acts .sp{flex:1}
+.acts .hint{font:400 12px Rubik;color:var(--tx3)}
+.inv{visibility:hidden}
+
+/* WV1 rail */
+.rail{width:248px;flex:none;background:var(--surf);display:flex;flex-direction:column;padding:20px 12px 16px}
+.rail .rh{font:500 15px Rubik;padding:4px 12px 14px;display:flex;align-items:center;gap:8px}
+.st{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:12px;font:400 13px Rubik;color:var(--tx2);flex:none}
+.st .ms{font-size:18px;color:var(--tx3)}
+.st.on{background:var(--pric);color:var(--tx);font-weight:500} .st.on .ms{color:var(--pri)}
+.st.done .ms{color:var(--grn)}
+.st.skip{color:var(--tx3)}
+.st.auto{color:var(--tx3)} .st.auto small{color:var(--tx3)}
+.st small{margin-left:auto;font:400 11px Rubik;color:var(--tx3)}
+.rail .sp{flex:1}
+.rail .rf{display:flex;flex-direction:column;gap:8px;padding:0 4px}
+.rail .rf span{font:400 11px/1.45 Rubik;color:var(--tx3);padding:0 8px}
+
+/* WV2 top progress */
+.top{height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 24px 0 32px;border-bottom:1px solid var(--hi)}
+.segs{display:flex;gap:4px;flex:1}
+.segs i{height:4px;flex:1;border-radius:99px;background:var(--hi2)}
+.segs i.d{background:var(--pric)} .segs i.on{background:var(--pri)} .segs i.k{background:var(--hi)}
+.top .n{font:500 12px Rubik;color:var(--tx2);white-space:nowrap;width:150px}
+
+/* step content */
+.it{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font:400 13px Rubik;flex:none}
+.it.sel{background:var(--hi)}
+.it .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .c{font:400 11px Rubik;color:var(--tx3)}
+.open{background:var(--hi);border-radius:12px;padding:6px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:none}
+.open .it{padding:0;height:40px}
+.field{height:48px;border-radius:12px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--hi2);display:flex;align-items:center;padding:0 6px 0 14px;gap:10px;font:400 15px Rubik;color:var(--tx)}
+.field.f{box-shadow:inset 0 0 0 2px var(--pri)}
+.field.err{box-shadow:inset 0 0 0 2px var(--red)}
+.field .v{flex:1;letter-spacing:3px}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:middle;margin-left:2px}
+.eline{height:18px;font:400 12px Rubik;display:flex;align-items:center;gap:6px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
+.hero .h{font:500 17px Rubik}
+.hero .n{font:500 13px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.hero .hl{height:40px;display:flex;align-items:center;gap:6px;font:400 13px/1.45 Rubik;max-width:380px;text-align:center}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hand{display:flex;flex-direction:column;gap:4px}
+.fg{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;background:var(--surf);font:400 13px Rubik}
+.fg.sel{background:var(--pric);box-shadow:inset 0 0 0 2px var(--pri);font-weight:500}
+.fg.dis{opacity:.45}
+.fg .c{margin-left:auto;font:400 11px Rubik;color:var(--tx3)}
+.ck{display:flex;align-items:center;gap:12px;height:48px;flex:none}
+.ck .g{width:40px;height:40px;border-radius:99px;background:var(--hi);display:flex;align-items:center;justify-content:center;flex:none}
+.ck .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ck .tx b{font:500 13px Rubik} .ck .tx span{font:400 12px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fix{margin:0 0 4px 52px;display:flex;align-items:center;gap:8px;height:32px;flex:none}
+.fix code{flex:1;height:32px;display:flex;align-items:center;padding:0 10px;border-radius:8px;background:var(--crust);color:var(--tx2);font-size:12px}
+.wait{position:absolute;z-index:4;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 18px;border-radius:99px;background:var(--hi);box-shadow:0 10px 30px rgba(0,0,0,.45);font:400 13px Rubik}
+table.va{border-collapse:collapse;font-size:14px;max-width:2200px}
+table.va th,table.va td{text-align:left;padding:9px 16px;border-bottom:1px solid var(--hi);vertical-align:top;line-height:1.5;color:var(--tx2)}
+table.va th{color:var(--tx);font-weight:500}
+table.va td:first-child{color:var(--yel);font-weight:500;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",T2="var(--tx2)",T3="var(--tx3)",GRN="var(--grn)",PCH="var(--pch)",RED="var(--red)";
+const SIG=["signal_wifi_0_bar","network_wifi_1_bar","network_wifi_2_bar","network_wifi_3_bar","signal_wifi_4_bar"];
+
+/* ---------- the steps (fake: a laptop with the vault, Nextcloud, the three apps, a reader) ---------- */
+const STEPS=[["hello","waving_hand","Welcome"],["wifi","wifi","Wi-Fi"],["vault","key","Passwords"],["nextcloud","cloud","Nextcloud"],
+  ["music","music_note","Music"],["calendar","calendar_month","Calendar"],["home","home","Home"],["room","meeting_room","This computer's room"],
+  ["fingerprint","fingerprint","Fingerprint"],["checks","checklist","Checks"],["done","check_circle","All set"]];
+const HEAD={
+  wifi:["wifi","Connect to Wi-Fi","The sign-ins after this need the network. Skipped by itself on Ethernet or when already connected."],
+  fingerprint:["fingerprint","Add a fingerprint","Unlock the screen and the vault with a finger. Pick one, then touch the reader until the print fills."],
+  checks:["checklist","Checks","Nothing here changes your system. The fix lines are for your config."],
+  vault:["key","Start with your passwords","Sign in to your Bitwarden or Vaultwarden account. The other sign-ins can then be filled from it."],
+  hello:["waving_hand","Welcome to Spectra","A few things your config can't hold: your sign-ins, a finger. Every step can be skipped, and nothing here changes your config."]};
+// marks: {id: "done"|"skip"|"auto"} for steps before the current one
+function railRows(cur,marks={}){
+  return STEPS.map(([id,g,t])=>{
+    const m=marks[id], on=id===cur;
+    const cls=on?"on":m==="done"?"done":m==="skip"?"skip":m==="auto"?"auto":"";
+    const glyph=on?g:m==="done"?"check_circle":m==="skip"?"remove":m==="auto"?"check_circle":g;
+    const small=m==="skip"?"<small>skipped</small>":m==="auto"?"<small>Ethernet</small>":"";
+    return `<div class="st ${cls}">${ic(glyph,18,on?PRI:m==="done"||m==="auto"?GRN:T3,on||m?1:0)}${t}${small}</div>`;}).join("");
+}
+function segs(cur,marks={}){
+  const i=STEPS.findIndex(s=>s[0]===cur);
+  return `<div class="segs">${STEPS.map(([id],k)=>`<i class="${k===i?"on":k<i?(marks[id]==="skip"?"k":"d"):""}"></i>`).join("")}</div>`;
+}
+function head(id){const [g,t,s]=HEAD[id];return `<div class="head"><div class="g">${ic(g,24,PRI)}</div><div class="tt"><h3>${t}</h3><p>${s}</p></div></div>`;}
+// the action row: Back always there (disabled on the first step), Skip in a fixed slot, the main button 184 wide
+function acts({back=true,skip=true,main="Continue",mainDis=false,mainIcon="",extra="",hint=""}={}){
+  return `<div class="acts"><span class="btn ${back?"":"dis"}">Back</span>${hint?`<span class="hint">${hint}</span>`:""}<span class="sp"></span>${extra}<span class="btn txt ${skip?"":"inv"}">Skip</span><span class="btn pri fixed ${mainDis?"dis":""}">${mainIcon?ic(mainIcon,18,"var(--crust)"):""}${main}</span></div>`;
+}
+const MARKS={hello:"done",wifi:"done",vault:"done",nextcloud:"done",music:"skip",calendar:"done",home:"done",room:"done"};
+function wv1(cur,body,a,{scroll=false,marks=MARKS,sb=null}={}){
+  return `<div class="card" style="width:960px;height:600px">
+    <div class="rail"><div class="rh">${ic("waving_hand",20,PRI)}Welcome</div>${railRows(cur,marks)}<div class="sp"></div>
+      <div class="rf"><span class="btn sm" style="align-self:flex-start">Skip all</span><span>Esc closes; the launcher's "Welcome" brings it back.</span></div></div>
+    <div class="pane">${head(cur)}<div class="body ${scroll?"scroll":""}">${body}${sb?`<i class="sbar" style="top:${sb[0]}px;height:${sb[1]}px"></i>`:""}</div>${acts(a)}</div></div>`;
+}
+function wv2(cur,body,a,{scroll=false,marks=MARKS,sb=null}={}){
+  const i=STEPS.findIndex(s=>s[0]===cur);
+  return `<div class="card" style="width:720px;height:640px"><div class="pane">
+    <div class="top">${segs(cur,marks)}<span class="n">${i+1} of ${STEPS.length} · ${STEPS[i][2]}</span><span class="btn sm">Skip all</span></div>
+    ${head(cur)}<div class="body ${scroll?"scroll":""}">${body}${sb?`<i class="sbar" style="top:${sb[0]}px;height:${sb[1]}px"></i>`:""}</div>${acts(a)}</div></div>`;
+}
+
+/* ---------- Wi-Fi step ---------- */
+const NETS=[["Home-5G",4,1],["Pixel 8a hotspot",3,1],["Café Guest",2,0],["Neighbour-5G",3,1],["Office-WLAN",1,1],["FRITZ!Box 7590 KL",1,1],["DIRECT-42-HP Laser",1,1],["Vodafone Homespot",0,0]];
+const netIt=([n,s,l],sel=false,extra="")=>`<div class="it ${sel?"sel":""}">${ic(SIG[s],20,T2)}<span class="nm">${n}</span>${extra}${l?ic("lock",16,T3):`<span style="width:16px"></span>`}</div>`;
+const netsLbl=(scan)=>`<div style="display:flex;align-items:center;gap:8px;height:28px;flex:none"><span class="lab">Networks nearby</span><span style="flex:1"></span>${scan?`<span style="font:400 11px Rubik;color:var(--tx3)">Scanning…</span>`:""}${ic("refresh",16,scan?PRI:T2)}</div>`;
+function wifiList(){return netsLbl(true)+NETS.map(n=>netIt(n)).join("");}
+function wifiPw({err=false,shown=false,typed=true}={}){
+  return netsLbl(false)+`<div class="open">${netIt(NETS[0],false,`<span class="c">WPA2</span>`).replace('class="it ','class="it ')}
+    <div class="field ${err?"err":"f"}">${typed?(shown?`<span class="v" style="letter-spacing:.5px">sunflower41<span class="caret"></span></span>`:`<span class="v">••••••••••<span class="caret"></span></span>`):`<span class="v" style="letter-spacing:0;color:var(--tx3)">Password</span>`}${ic(shown?"visibility_off":"visibility",20,T2)}</div>
+    <div class="eline" style="color:${err?RED:T3}">${err?ic("error",16,RED)+"Wrong password. Try again.":"Goes straight to NetworkManager; Spectra keeps none of it."}</div></div>`+NETS.slice(1,6).map(n=>netIt(n)).join("");
+}
+function wifiDone(){
+  return `<div class="open" style="padding:12px">${`<div class="it" style="padding:0">${ic(SIG[4],24,PRI)}<div style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font:500 15px Rubik">Home-5G</b><span style="font:400 12px Rubik;color:var(--grn)">Connected · 92 %</span></div><span class="chip ok">${ic("check",14,GRN)}Connected</span></div>`}</div>`+
+    `<div class="lab" style="margin-top:8px">Other networks</div>`+`<div style="opacity:.6;display:flex;flex-direction:column;gap:8px">${NETS.slice(1,5).map(n=>netIt(n)).join("")}</div>`;
+}
+
+/* ---------- Fingerprint step (FE1's print, FH1's ten) ---------- */
+function print(n,lit,on,off,w=160){
+  let p="";const h=Math.round(w*1.2);
+  for(let i=0;i<n;i++){const t=n===1?0:i/(n-1),rx=5+t*37,ry=rx*1.32,a0=(128+(i%3)*9-t*14)*Math.PI/180,sw=(292-(i%2)*22-t*10)*Math.PI/180;
+    let d="";for(let k=0;k<=48;k++){const a=a0+sw*k/48,x=50+rx*Math.cos(a),y=66+ry*Math.sin(a);d+=(k?"L":"M")+x.toFixed(2)+" "+y.toFixed(2);}
+    p+=`<path d="${d}" stroke="${i<lit?on:off}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;}
+  return `<svg width="${w}" height="${h}" viewBox="0 0 100 120"><defs><clipPath id="c${n}${lit}${w}"><ellipse cx="50" cy="62" rx="45" ry="57"/></clipPath></defs><g clip-path="url(#c${n}${lit}${w})">${p}</g></svg>`;
+}
+const FL=["Thumb","Index","Middle","Ring","Little"];
+function picker(sel="R1",added=[]){
+  const hand=(h,name)=>`<div class="hand"><div class="lab" style="margin:0 0 4px 4px">${name}</div>${FL.map((f,i)=>{const id=h+i,a=added.includes(id);
+    return `<div class="fg ${sel===id?"sel":""} ${a?"dis":""}">${ic(sel===id?"radio_button_checked":"radio_button_unchecked",18,sel===id?PRI:T3)}${f}${a?`<span class="c">added</span>`:""}</div>`;}).join("")}</div>`;
+  return `<div class="hands">${hand("L","Left hand")}${hand("R","Right hand")}</div>`;
+}
+function scan(st){
+  const S={scan:[12,5,PRI,"var(--hi2)","Right index","5 of 12",ic("check_circle",16,GRN)+`<span style="color:var(--grn)">Lift, then touch again with a slightly different part.</span>`],
+    retry:[12,5,PCH,"var(--hi2)","Right index","5 of 12",ic("info",16,PCH)+`<span style="color:var(--pch)">Not centred. Put the middle of your finger on the reader.</span>`],
+    done:[12,12,GRN,"var(--hi2)","Right index added","12 of 12",`<span style="color:var(--tx2)">You can unlock the lock and the vault with it.</span>`],
+    fail:[12,7,PRI,"var(--errc)","Right index","7 of 12",ic("error",16,RED)+`<span style="color:var(--red)">The reader stopped. Try again, or skip and add a finger later from "Fingerprints".</span>`],
+    wait:[12,0,PRI,"var(--hi2)","Right index","0 of 12",`<span style="color:var(--tx2)">Touch the reader.</span>`]}[st];
+  return `<div class="hero">${print(S[0],S[1],S[2],S[3])}<div class="h">${S[4]}</div><div class="n">${S[5]}</div><div class="hl">${S[6]}</div></div>`;
+}
+
+/* ---------- Checks: fixed-height rows, pending rows are placeholders ---------- */
+const CK=[["notifications","Notifications","Spectra owns org.freedesktop.Notifications","ok"],["admin_panel_settings","Polkit agent","Another agent is running: hyprpolkitagent","fail","systemctl --user disable --now hyprpolkitagent"],
+  ["key","Secret Service","gnome-keyring-daemon","ok"],["lock_open","Default keyring","Locked","warn"],["folder_open","Portal","xdg-desktop-portal","pending"],["screen_share","Hyprland portal","xdg-desktop-portal-hyprland","pending"],["play_circle","Session","spectra.service in graphical-session.target","pending"]];
+function checks(){
+  return CK.map(([g,t,s,st,fix])=>{const chip=st==="ok"?`<span class="chip ok w">${ic("check",14,GRN)}OK</span>`:st==="fail"?`<span class="chip err w">${ic("warning",14,RED)}Problem</span>`:st==="warn"?`<span class="chip warn w">${ic("warning",14,"var(--yel)")}Note</span>`:`<span class="chip w">Checking…</span>`;
+    return `<div class="ck"><div class="g">${ic(g,20,st==="ok"?PRI:st==="fail"?RED:st==="warn"?"var(--yel)":T3)}</div><div class="tx"><b>${t}</b><span>${s}</span></div>${chip}</div>${fix?`<div class="fix"><code>${fix}</code>${ic("content_copy",18,T2)}</div>`:""}`;}).join("");
+}
+
+/* ---------- screens ---------- */
+function bar(){return `<div class="bar"><div class="ws on">1</div><div class="ws">2</div><div class="ws">3</div><div class="sp"></div><div style="width:32px;border-radius:99px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px">${ic(SIG[4],20,PRI)}${ic("bluetooth",20,T2)}${ic("battery_5_bar",20,T2)}</div><div class="clk">13<br>40</div></div>`;}
+function screen(card,w,h,extra=""){
+  const x=48+Math.round((1488-w)/2),y=Math.round((960-h)/2);
+  return `<div class="screen"><div class="wp"></div>${bar()}<div class="scrim"></div><div class="place" style="left:${x}px;top:${y}px">${card}</div>${extra}</div>`;
+}
+// today's WL1: a centred column (dots, card, hint) whose card is as tall as its step
+function wl1Card(id,body,{w=560}={}){
+  const [g,t,s]=HEAD[id];
+  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;gap:8px;justify-content:center">${STEPS.slice(0,10).map((x,k)=>`<i style="width:${k===(id==="hello"?0:id==="vault"?2:9)?24:8}px;height:8px;border-radius:99px;background:${k<=(id==="hello"?0:id==="vault"?2:9)?"var(--pri)":"var(--hi2)"}"></i>`).join("")}</div>
+    <div style="background:var(--cont);border-radius:25px;padding:32px;display:flex;flex-direction:column;gap:16px;box-shadow:0 0 0 1px var(--hi),0 18px 50px rgba(0,0,0,.45)">
+      <div style="width:80px;height:80px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center">${ic(g,32,"var(--tx)")}</div>
+      <div style="font:500 24px Rubik">${t}</div><div style="font:400 13px/1.5 Rubik;color:var(--tx2)">${s}</div>${body}
+      <div style="display:flex;gap:8px"><span class="btn ${id==="hello"?"inv":""}">Back</span><span style="flex:1"></span>${id==="hello"?"":`<span class="btn">Skip</span>`}<span class="btn pri">${id==="vault"?ic("open_in_new",18,"var(--crust)")+"Sign in to the vault":id==="hello"?"Start":"Continue"}</span></div></div>
+    <div style="display:flex;align-items:center;font:400 12px Rubik;color:var(--tx2)">Step ${id==="hello"?1:id==="vault"?3:10} of 11 · Esc closes, the launcher's "Welcome" brings it back<span style="flex:1"></span><span class="btn sm">Skip all</span></div></div>`;
+}
+const rowNow=(g,t,s,tone)=>`<div class="ck"><div class="g">${ic(g,20,tone)}</div><div class="tx"><b>${t}</b><span>${s}</span></div></div>`;
+
+const nowHello=screen(wl1Card("hello",rowNow("palette","Design minimal · style filled","programs.spectra.shell.settings.look",T2)+rowNow("contrast","Theme catppuccin (dark)","programs.spectra.shell.settings.theme",T2)),560,470)
+  .replace('top:245px','top:225px');
+function nowOverlay(){
+  // card outlines of three steps, centred the way WL1 centres its column
+  const w=560,x=48+(1488-w)/2;
+  const H=[["hello","var(--grn)",478],["vault","var(--pch)",420],["checks · all pending","var(--yel)",642],["checks · 3 fixes shown","var(--red)",818]];
+  return H.map(([n,c,h],k)=>{const y=(960-h)/2;return `<div class="ghostc" style="left:${x-6*k}px;top:${y}px;width:${w+12*k}px;height:${h}px;border-color:${c}"></div><div class="mark" style="left:${x+w+16+6*k}px;top:${y+8+k*22}px;color:${c}">${n}: ${h} px, dots at y ${Math.round(y-32)}</div>`;}).join("");
+}
+
+document.getElementById("board").innerHTML=`
+<div class="intro">
+  <h1>Welcome V2 · a fixed frame, Wi-Fi and the fingerprint inside it</h1>
+  <p>You (2026-12-11): <b>"also pls have wifi be part of welcome, and the fingerprint ui should be embeded in welcome, also welcome itself could use some layout stabilization."</b></p>
+  <p>Built today (173 WL1, branch <code>try</code>): a full-screen layer with a blurred scrim; one centred column of progress dots, the card (<code>WelcomeCard</code>: glyph, title, text, <code>WelcomeBody</code>, Back / Skip / main button) and a hint line with Skip all. Steps whose button opens another window unmap the layer and show a waiting pill at the bottom; the fingerprint step opens the separate Fingerprints window (520 × 640). Real scale: the laptop panel 1536 × 960, compact; fake data only.</p>
+</div>
+
+<div class="decide"><b>Pick</b>
+  <span><b>WV1</b> a fixed 960 × 600 card with a step rail on the left (<b>recommended</b>) · <b>WV2</b> a fixed 720 × 640 card with a segmented progress bar on top. Both: fixed header, scrolling content, fixed action row; the <b>Wi-Fi step</b> and the <b>fingerprint step</b> drawn inside. Also: the Wi-Fi step <b>before</b> the vault (not after it, see the note), and the stabilising rules at the end (apply to either frame).</span>
+</div>
+
+<div class="q"><h2>Now · what makes WL1 jump <span>found in <code>WelcomeView.qml</code>, <code>WelcomeCard.qml</code>, <code>WelcomeChecks.qml</code>, <code>modules/welcome/Welcome.qml</code></span></h2>
+<ol class="flaws">
+  <li><b>The card is as tall as its step, and the whole column is centred</b> (<code>Column { anchors.centerIn: parent }</code>, <code>implicitHeight: column.implicitHeight + …</code>): every step moves the dots, the card's top, its buttons and the hint line up or down. Hello ≈ 478 px, the vault ≈ 420, the checks up to ≈ 820 (7 rows, then it scrolls).</li>
+  <li><b>It grows inside a step, too:</b> the checks start "…" and each failing row adds a fix line (32 px) and maybe a help line as results come in; the Nextcloud line goes from one line to two ("Finish it on the page…"); a long title wraps.</li>
+  <li><b>The buttons move sideways:</b> Back / Skip / main sit in a right-anchored <code>Row</code>, so Skip shifts with the main button's label ("Start", "Continue", "Sign in to the vault", "Add a finger"); Skip vanishes on hello and done.</li>
+  <li><b>The steps list changes while it's open:</b> <code>steps</code> is a binding. The reader answers after <code>fingerprint refresh</code> at open, so a dot appears mid-walk; picking the room sets <code>room.needed</code> false, the room step leaves the list, <code>index</code> becomes <code>Math.max(0, indexOf(current))</code> = 0, the dots jump to the start, "Step 1 of …", and Continue goes to <code>steps[1]</code> (a bug, not only a look).</li>
+  <li><b>Steps that leave the welcome:</b> the layer unmaps for the window (the pill at the bottom) and the card is built anew when it maps again (<code>LazyLoader</code>), so a scrolled checks list or a half-done step starts over; the fingerprint step is a whole other window.</li>
+</ol>
+<div class="row">
+  <div class="fig"><div class="t">Now · WL1, hello <span>real scale</span></div>${nowHello}</div>
+  <div class="fig"><div class="t">Now · the card's outline per step <span>same centre, four heights: everything above and below it moves</span></div>${screen("",0,0,nowOverlay())}</div>
+</div>
+</div>
+
+<div class="q"><h2>WV1 · Fixed card with a step rail <span class="rec">recommended</span><span>960 × 600, centred once; rail 248, header 120, action row 72, the content scrolls between</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">WV1 · Wi-Fi, a secured network opened <span>full screen, real scale</span></div>${screen(wv1("wifi",wifiPw(),{main:"Connect",mainIcon:"wifi"},{marks:{hello:"done"},scroll:true,sb:[8,190]}),960,600)}
+    <div class="cap"><b>The rail</b> lists every step from the start (none appears or vanishes later); done steps get a green tick, skipped ones a dash, the current one the tint. Skip all and the Esc hint live at the rail's foot, never move.</div></div>
+  <div class="fig"><div class="t">WV1 · fingerprint, touching the reader <span>full screen, real scale</span></div>${screen(wv1("fingerprint",scan("scan"),{main:"Touch the reader…",mainDis:true,skip:true}),960,600)}
+    <div class="cap"><b>The print sits where the list was;</b> the card keeps its size. The main button is disabled while scanning ("Touch the reader…"); Back cancels the enroll (EnrollStop, Release).</div></div>
+</div>
+<div class="row">
+  <div class="fig"><div class="t">Wi-Fi · the list <span>scanning, nothing connected</span></div>${wv1("wifi",wifiList(),{main:"Skip for now",skip:false},{marks:{hello:"done"},scroll:true,sb:[8,170]})}<div class="cap"><b>Open networks</b> connect on click; a secured one opens its row (above). Nothing picked: the main button reads "Skip for now", Skip's slot stays empty (same place).</div></div>
+  <div class="fig"><div class="t">Wi-Fi · wrong password <span>shown, the field red</span></div>${wv1("wifi",wifiPw({err:true,shown:true}),{main:"Connect",mainIcon:"wifi"},{marks:{hello:"done"},scroll:true,sb:[8,190]})}<div class="cap"><b>The error line has its own 18 px slot</b> under the field, empty or not, so the list below never moves.</div></div>
+  <div class="fig"><div class="t">Wi-Fi · connected</div>${wv1("wifi",wifiDone(),{main:"Continue"},{marks:{hello:"done"}})}<div class="cap"><b>Connected:</b> a tick in the rail, "Continue". Wired or already on Wi-Fi when the welcome opens: the step is passed by itself and the rail says why ("Ethernet", next row).</div></div>
+</div>
+<div class="row">
+  <div class="fig"><div class="t">Fingerprint · pick a finger <span>FH1's ten, as two hands</span></div>${wv1("fingerprint",picker("R1",["L1"]),{main:"Start",mainIcon:"fingerprint"},{marks:Object.assign({},MARKS,{wifi:"auto"})})}<div class="cap"><b>FH1's menu of ten</b> as two columns (an added finger is disabled). Start claims the reader and enrolls; a polkit prompt may come first (see the notes).</div></div>
+  <div class="fig"><div class="t">Fingerprint · retry hint <span>peach for 1.5 s</span></div>${wv1("fingerprint",scan("retry"),{main:"Touch the reader…",mainDis:true})}<div class="cap"><b>FE1's hint line</b>: two fixed lines (40 px), so a longer hint never pushes anything.</div></div>
+  <div class="fig"><div class="t">Fingerprint · done</div>${wv1("fingerprint",scan("done"),{main:"Continue",extra:`<span class="btn">Add another</span>`})}<div class="cap"><b>Done:</b> all ridges green; "Add another" goes back to the picker, Continue to the checks.</div></div>
+</div>
+<div class="row">
+  <div class="fig"><div class="t">Fingerprint · failed</div>${wv1("fingerprint",scan("fail"),{main:"Try again",mainIcon:"refresh"})}<div class="cap"><b>An end</b> (failed, disconnected): the lit ridges stay, the unlit ones turn errorContainer, the main button becomes Try again. "Duplicate" reads "Try another finger" and goes to the picker.</div></div>
+  <div class="fig"><div class="t">Checks · results coming in <span>fixed rows, the list scrolls</span></div>${wv1("checks",checks(),{main:"Continue",extra:`<span class="btn">${ic("refresh",18,"var(--tx)")}Check again</span>`},{scroll:true,sb:[8,230],marks:Object.assign({},MARKS,{fingerprint:"done"})})}<div class="cap"><b>Every check has its row from the start</b> ("Checking…" chip, fixed 84 px wide); a fix line adds 32 px inside the scrolling area only. Check again sits in the action row.</div></div>
+</div>
+${notesWV1()}
+</div>
+
+<div class="q"><h2>WV2 · Fixed card with a top progress <span>720 × 640, centred once; progress row 64, header 120, action row 72</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">WV2 · Wi-Fi, a secured network opened <span>full screen, real scale</span></div>${screen(wv2("wifi",wifiPw(),{main:"Connect",mainIcon:"wifi"},{marks:{hello:"done"},scroll:true,sb:[8,230]}),720,640)}
+    <div class="cap"><b>Segments, not dots:</b> eleven equal segments that never change width; "2 of 11 · Wi-Fi" in a fixed 150 px box; Skip all at the right end of the same row.</div></div>
+  <div class="fig"><div class="t">WV2 · fingerprint, touching the reader <span>full screen, real scale</span></div>${screen(wv2("fingerprint",scan("scan"),{main:"Touch the reader…",mainDis:true}),720,640)}
+    <div class="cap"><b>Closer to today's WL1</b> (one card, progress on top), just fixed. Narrower, so the hands picker is tighter and the Wi-Fi list shows fewer rows.</div></div>
+</div>
+<div class="row">
+  <div class="fig"><div class="t">Wi-Fi · the list</div>${wv2("wifi",wifiList(),{main:"Skip for now",skip:false},{marks:{hello:"done"},scroll:true,sb:[8,190]})}</div>
+  <div class="fig"><div class="t">Fingerprint · pick a finger</div>${wv2("fingerprint",picker("R1",["L1"]),{main:"Start",mainIcon:"fingerprint"},{marks:Object.assign({},MARKS)})}</div>
+  <div class="fig"><div class="t">Fingerprint · done</div>${wv2("fingerprint",scan("done"),{main:"Continue",extra:`<span class="btn">Add another</span>`})}</div>
+  <div class="fig"><div class="t">Checks · results coming in</div>${wv2("checks",checks(),{main:"Continue",extra:`<span class="btn">${ic("refresh",18,"var(--tx)")}Check again</span>`},{scroll:true,sb:[8,210],marks:Object.assign({},MARKS,{fingerprint:"done"})})}</div>
+</div>
+${notesWV2()}
+</div>
+
+<div class="q"><h2>The steps' order <span>Wi-Fi before the vault, not after it</span></h2>
+<p>The brief said Wi-Fi right after the vault; drawn <b>before</b> it instead: signing in to Bitwarden/Vaultwarden needs the network, so on a fresh laptop without Ethernet the vault step would fail first. Order: <b>hello → Wi-Fi → vault → Nextcloud → music, calendar, home → room → fingerprint → checks → done</b>. Wi-Fi is passed by itself (rail: "Ethernet" or "Connected") when the welcome opens wired or already connected; a Wi-Fi password stays NetworkManager's (166), as in the popout. The Wi-Fi password field can't be filled from the vault (the vault isn't signed in yet): that's the one sign-in you type.</p>
+</div>
+
+<div class="q"><h2>What stabilises the layout <span>both frames</span></h2>
+<table class="va">
+<tr><th>Rule</th><th>What it fixes</th><th>How (inferred)</th></tr>
+<tr><td>Fixed card size</td><td>flaw 1: the card's top and buttons per step</td><td>WV1 960 × 600, WV2 720 × 640 (fit 1536 × 960 with the bar and ≥ 140 px air; on 1366 × 768 shrink to the screen minus 2 × space.xxl, never grow with content); centred once.</td></tr>
+<tr><td>Three fixed bands</td><td>flaw 2</td><td>header 120 (title one line, elided; text two lines, clamped), action row 72, content between in a <code>StyledFlickable</code> (the shell's scroll rule) with its own scrollbar; content never resizes the card.</td></tr>
+<tr><td>Fixed button slots</td><td>flaw 3</td><td>Back always drawn (disabled on hello), Skip in its slot (invisible, not removed, where it doesn't apply), the main button a fixed 184 wide whatever its label; a step's extra button (Add another, Check again) goes left of Skip.</td></tr>
+<tr><td>The steps fixed at open</td><td>flaw 4 (incl. the index bug)</td><td>the list is taken once when the welcome opens (after the reader's refresh answers, max 1 s); a step that stops applying stays, marked done ("Room set"), and one found later is appended before checks, never inserted. <code>index</code> from that list, never <code>Math.max(0, -1)</code>.</td></tr>
+<tr><td>Rows with fixed heights</td><td>flaw 2 in the checks and lists</td><td>every check present from the start with a "Checking…" chip of fixed width; status lines with a reserved second line; FE1's hint already has two fixed lines; the Wi-Fi error line its own 18 px.</td></tr>
+<tr><td>Fewer trips out</td><td>flaw 5</td><td>Wi-Fi and the fingerprint inside the card (no window, no pill); for the rest the card stays alive while unmapped (visible false, not a LazyLoader), so it comes back as it was.</td></tr>
+</table>
+</div>
+
+<div class="q"><h2>Recommendation</h2>
+<p><b>WV1</b>: the rail shows what's left and what was skipped without counting dots, and the wider card fits the Wi-Fi list and FH1's two hands without scrolling much; it's close to WL2, which the first round recommended, but keeps WL1's full-screen layer, scrim and Overlay focus you picked. <b>WV2</b> if you want to stay closest to today's WL1. Either way take the six rules above; the step-list fix (flaw 4) is a bug fix and worth doing first on its own.</p>
+</div>`;
+
+function notesWV1(){return `<div class="notes"><div class="plus"><b>+ Nothing moves between steps:</b> card, rail, header and buttons have fixed places; only the content band changes. The rail answers "how far" and "what did I skip" at a glance, which the dots never did.</div>
+<div class="flaw"><b>− Wider (960):</b> on a 1366 × 768 screen it fills most of the width; the rail costs 248 px of content. Eleven rail rows of 34 fit 600; a 13th step (phone, later) would need the rail to scroll or rows of 28.</div>
+<div class="cfg"><b>Fingerprint inside, how:</b> the step embeds <code>FingerprintScan</code> and <code>FingerprintPrint</code> as they are, plus a two-column version of <code>FingerprintMenu</code>'s list; <code>Fingerprint</code> (the module) drives it as in the window. <b>Polkit:</b> enroll may ask polkit first; the welcome is an Overlay layer with exclusive keyboard, so Spectra's own agent must draw above it (or the step says "Approve in the prompt" and drops exclusivity while the prompt is up). Unverified.</div></div>`;}
+function notesWV2(){return `<div class="notes"><div class="plus"><b>+ Closest to WL1</b> (your pick): one card, progress on top, the same buttons; only fixed. Narrower, more scrim around it.</div>
+<div class="flaw"><b>− The progress says less:</b> eleven segments show how far, not what was skipped (a darker segment for skipped is subtle). 720 wide fits the hands picker tight and five or six networks before scrolling.</div>
+<div class="cfg"><b>Same pieces as WV1:</b> the header, content band, action row and both new steps are shared blocks; only the rail vs. the segment row differ, so switching later is cheap (could even be <code>[welcome] look = "rail" | "top"</code>).</div></div>`;}
+</script>
+</body>
+</html>

@@ -17,5 +17,7 @@ Read the root AGENTS.md first; this file adds the rules for welcome. Tier: exper
 1. `nix develop -c cargo test -p spectra-welcome -p spectra-hyprland`.
 2. `nix develop -c tools/gallery/render.sh <out> all Welcome` and look at the PNGs.
 3. `nix develop -c tools/welcome-test/run.sh` (in tools/sandbox: a daemon with `[[welcome.extra]]` fake commands; `shown`, then the checks are checked).
-4. Live (by you): a fresh `welcome.json`-less login, the vault step, Skip all, `systemctl --user is-active spectra-signed-in.target`.
+   `nix develop -c tools/welcome-ui-test/run.sh` (off-screen: the steps fixed at open, the frame's places on every step).
+   Layers (when the welcome's or the polkit sheet's layer changes): `nix shell nixpkgs#labwc nixpkgs#wlr-randr nixpkgs#wtype -c nix develop -c tools/welcome-test/layers.sh` (a nested Hyprland in a headless labwc, in tools/sandbox).
+4. Live (by you): a fresh `welcome.json`-less login, the Wi-Fi step on Wi-Fi only, the vault step, adding a finger (polkit asks), Skip all, `systemctl --user is-active spectra-signed-in.target`.
 Details: docs/running.md (welcome).
