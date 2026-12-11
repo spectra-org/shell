@@ -18,7 +18,9 @@ Singleton {
     id: root
 
     readonly property var adapter: Bluetooth.defaultAdapter
-    readonly property bool present: adapter !== null
+    // A ThinkPad's rfkill powers the USB chip off, so the adapter leaves
+    // BlueZ while blocked: rfkill still knowing the radio keeps it present.
+    readonly property bool present: adapter !== null || (Daemon.state?.radios?.bluetooth?.present ?? false)
     // rfkill's block and the pairing, from the daemon (state.radios).
     readonly property bool blocked: Daemon.state?.radios?.bluetooth?.soft ?? false
     readonly property var pairing: Daemon.state?.radios?.pairing ?? null
@@ -63,7 +65,7 @@ Singleton {
 
     // On: also lifts rfkill's block; BlueZ takes Powered once it is lifted.
     function setEnabled(on: bool): void {
-        if (!adapter)
+        if (!adapter && !(on && root.blocked))
             return;
         if (on && root.blocked) {
             _wantOn = true;
@@ -76,7 +78,8 @@ Singleton {
             return;
         }
         _wantOn = false;
-        adapter.enabled = on;
+        if (adapter)
+            adapter.enabled = on;
     }
 
     Timer {
