@@ -1,0 +1,152 @@
+import QtQuick
+import "../../../core"
+import ".."
+import "../blocks"
+
+// A fixed card for pages walked one at a time (173 WV1; the welcome, later
+// the settings window): the rail on the left, then three bands: the header
+// (glyph, title on one line, text clamped to two), the page in a scrolling
+// band, the action row (PanelActions). Its size is PanelLook.card, shrunk
+// to fit `parent` and never grown by the page, so nothing moves between
+// pages; the host centres it once.
+//   icon, title, text: the header; rail: the rail (a PanelRail)
+//   page: the page's Component; pageItem: (read) the loaded page
+//   the action row: backEnabled, extraText, extraIcon, skipShown, mainText,
+//   mainIcon, mainEnabled, hint; back(), extra(), skip(), main()
+// A page fills at least the band's height (`band`), so it can centre.
+Surface {
+    id: root
+
+    property string icon: ""
+    property string title: ""
+    property string text: ""
+    property Component rail: null
+    property Component page: null
+    readonly property alias pageItem: pageLoader.item
+    readonly property real band: flick.height
+
+    property alias backEnabled: actionRow.backEnabled
+    property alias extraText: actionRow.extraText
+    property alias extraIcon: actionRow.extraIcon
+    property alias skipShown: actionRow.skipShown
+    property alias mainText: actionRow.mainText
+    property alias mainIcon: actionRow.mainIcon
+    property alias mainEnabled: actionRow.mainEnabled
+    property alias hint: actionRow.hint
+    signal back
+    signal extra
+    signal skip
+    signal main
+
+    width: Math.min(PanelLook.card.width, (parent?.width ?? PanelLook.card.width) - 2 * PanelLook.edge)
+    height: Math.min(PanelLook.card.height, (parent?.height ?? PanelLook.card.height) - 2 * PanelLook.edge)
+    radius: Look.radiusLarge
+    level: "normal"
+    floating: true
+
+    Loader {
+        id: railLoader
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.margins: Look.surfaceBorder
+        width: PanelLook.rail
+        sourceComponent: root.rail
+        onLoaded: item.radius = Qt.binding(() => root.radius - Look.surfaceBorder)
+    }
+
+    Item {
+        id: pane
+        anchors.left: railLoader.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+
+        Item {
+            id: header
+            width: parent.width
+            height: PanelLook.header
+
+            Rectangle {
+                id: glyph
+                x: Look.space.xxl
+                y: Look.space.xl
+                width: Look.control.lg
+                height: width
+                radius: width / 2
+                color: Theme.primaryContainer
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: root.icon
+                    size: Look.icon.lg
+                    color: Theme.onPrimaryContainer
+                }
+            }
+            Column {
+                anchors.left: glyph.right
+                anchors.leftMargin: Look.space.lg
+                anchors.right: parent.right
+                anchors.rightMargin: Look.space.xxl
+                y: Look.space.xl
+                spacing: Look.space.xs
+
+                Label {
+                    width: parent.width
+                    role: "headlineLarge"
+                    elide: Text.ElideRight
+                    text: root.title
+                }
+                Label {
+                    width: parent.width
+                    role: "body"
+                    color: Theme.onSurfaceVariant
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    text: root.text
+                }
+            }
+        }
+
+        StyledFlickable {
+            id: flick
+            anchors.top: header.bottom
+            anchors.bottom: actionRow.top
+            width: parent.width
+            clip: true
+            contentWidth: width
+            contentHeight: pageLoader.height + Look.space.lg
+            boundsBehavior: Flickable.StopAtBounds
+
+            Loader {
+                id: pageLoader
+                x: Look.space.xxl
+                width: flick.width - 2 * Look.space.xxl
+                height: Math.max(item?.implicitHeight ?? 0, flick.height - Look.space.lg)
+                sourceComponent: root.page
+                onSourceComponentChanged: flick.contentY = 0
+            }
+        }
+        // Only while the page is longer than the band.
+        Rectangle {
+            visible: flick.contentHeight > flick.height
+            x: parent.width - Look.space.md
+            y: flick.y + flick.visibleArea.yPosition * flick.height
+            width: PanelLook.scrollBar
+            height: flick.visibleArea.heightRatio * flick.height
+            radius: width / 2
+            color: Theme.outlineVariant
+        }
+
+        PanelActions {
+            id: actionRow
+            anchors.bottom: parent.bottom
+            width: parent.width
+            onBack: root.back()
+            onExtra: root.extra()
+            onSkip: root.skip()
+            onMain: root.main()
+        }
+    }
+}

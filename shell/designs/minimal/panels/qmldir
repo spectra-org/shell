@@ -1,0 +1,7 @@
+singleton PanelLook 1.0 PanelLook.qml
+PanelFrame 1.0 PanelFrame.qml
+PanelRail 1.0 PanelRail.qml
+PanelActions 1.0 PanelActions.qml
+WifiPanel 1.0 WifiPanel.qml
+FingerprintPanel 1.0 FingerprintPanel.qml
+FingerPicker 1.0 FingerPicker.qml
