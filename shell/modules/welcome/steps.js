@@ -23,6 +23,17 @@ function list(f) {
     return s;
 }
 
+// The steps taken at open with the ones found since appended before the
+// checks (never inserted); one that stops applying stays.
+function merge(taken, now) {
+    const extra = now.filter(s => !taken.includes(s));
+    if (extra.length === 0)
+        return taken;
+    const at = taken.indexOf("checks");
+    const cut = at < 0 ? taken.length : at;
+    return [...taken.slice(0, cut), ...extra.filter(s => s !== "checks" && s !== "done"), ...taken.slice(cut)];
+}
+
 function isApp(id) {
     return APPS.includes(id);
 }

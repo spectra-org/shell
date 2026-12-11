@@ -13,7 +13,8 @@ import "steps.js" as Steps
 // Facts of other modules (the vault, the apps, the room) are bound in by
 // the design (WelcomeHost); actions on them go out as actionAsked(step).
 //   info:       state.welcome
-//   steps, current, index, skipped
+//   available (what applies now), steps (taken at open, only grow),
+//   current, index, skipped, passed, mark(id)
 //   open, screenName, appOpen (a step's own window is out: the welcome
 //               steps aside until that step is done or the window closes)
 //   piece:      the shell's own window of the step is open (bound in)
@@ -47,15 +48,23 @@ Singleton {
     readonly property var fingerprint: Daemon.state?.fingerprint ?? null
     readonly property bool fingerReader: fingerprint?.enable === true && fingerprint?.reader === "ready"
 
-    readonly property var steps: Steps.list({
+    // What applies now; `steps` is taken from it once at open (after the
+    // reader answers, 1 s at most), so nothing moves while it is open.
+    readonly property var available: Steps.list({
         vault: vault !== null,
         nextcloud: nextcloud !== null,
         apps: apps,
         room: room?.needed === true,
         fingerprint: fingerReader
     })
+    property var steps: []
     property string current: "hello"
-    readonly property int index: Math.max(0, steps.indexOf(current))
+    // `current` is always one of `steps`: they only grow while open.
+    readonly property int index: steps.indexOf(current)
+    // Left with Continue (not skipped): a step without a goal counts as done.
+    property var passed: []
+    // Waiting for the reader before the steps are taken.
+    property bool opening: false
     property var skipped: []
     property bool open: false
     property string screenName: ""
@@ -120,23 +129,60 @@ Singleton {
             comeBack();
             return;
         }
+        if (opening)
+            return;
         screenName = Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? "";
-        current = steps[0];
-        skipped = [];
-        appOpen = false;
-        open = true;
-        send("shown");
-        if (fingerprint?.enable === true && fingerprint.reader === "unknown")
+        opening = true;
+        if (fingerprint?.enable === true && fingerprint.reader === "unknown") {
             Daemon.send({
                 type: "fingerprint",
                 op: "refresh"
             });
+            readerWait.restart();
+        } else
+            begin();
+    }
+    function begin(): void {
+        readerWait.stop();
+        if (!opening)
+            return;
+        opening = false;
+        steps = available.slice();
+        current = steps[0];
+        skipped = [];
+        passed = [];
+        appOpen = false;
+        open = true;
+        send("shown");
+    }
+    readonly property string readerNow: fingerprint?.reader ?? "unknown"
+    onReaderNowChanged: if (opening && readerNow !== "unknown")
+        begin()
+    Timer {
+        id: readerWait
+        interval: 1000
+        onTriggered: root.begin()
+    }
+    onAvailableChanged: if (open)
+        steps = Steps.merge(steps, available)
+
+    // How the rail marks a step: "current", "done" (its goal reached, passed
+    // without one, or it stopped applying), "skip" or "".
+    function mark(id: string): string {
+        if (id === current)
+            return "current";
+        if (stepDone(id) || !available.includes(id) || (passed.includes(id) && Steps.words(id).action === ""))
+            return "done";
+        if (skipped.includes(id))
+            return "skip";
+        return "";
     }
     // Esc: not finished; it shows again on the next login.
     function close(): void {
         if (!open)
             return;
         open = false;
+        opening = false;
         appOpen = false;
         send("close");
     }
@@ -146,6 +192,8 @@ Singleton {
         appOpen = false;
     }
     function next(): void {
+        if (!passed.includes(current))
+            passed = [...passed, current];
         goTo(steps[Math.min(index + 1, steps.length - 1)]);
     }
     function back(): void {
@@ -154,7 +202,7 @@ Singleton {
     function skip(): void {
         if (!skipped.includes(current) && !stepDone(current))
             skipped = [...skipped, current];
-        next();
+        goTo(steps[Math.min(index + 1, steps.length - 1)]);
     }
     // What is left: the skipped steps and every step after this one.
     function left(): var {
