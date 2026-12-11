@@ -1,5 +1,5 @@
 # 180 Nextcloud: skip subfolders from the app (choose what to sync), not in config
-Status: proposed · Source: you (2026-12-12, below) + inferred (marked)
+Status: proposed, looks picked (you, 2026-12-12: CF1, SR1, FM1, NS1) · Source: you (2026-12-12, below) + inferred (marked)
 
 **Asked (you, 2026-12-12):** "our nextcloud sync is missing subfolder exclusions like the orig one had, i for example would like to never sync a specific folder in the pictures one"; "i dont want that in my dotfiles though, i would like it imperative"; "yes mockups first".
 
@@ -13,7 +13,7 @@ Status: proposed · Source: you (2026-12-12, below) + inferred (marked)
 **Why:** the official client has "Choose what to sync" and you used it; keeping the choice in state matches 174's "Sync this folder…" (runtime additions in state, config as the declarative base). One selective-sync list per pair already exists, so this is mostly UI and two messages.
 
 **Flaws:**
-- **Keeping the local copy may not be possible in place (inferred, unverified):** the GUI client deletes a deselected folder's unchanged local files on the next run (its libsync discovery removes items under the selective-sync blacklist that the journal knows). If nextcloudcmd does the same, "keep" means the service moves the folder out of the pair before the run (e.g. `~/Pictures/Raw` → `~/Pictures (not synced)/Raw`?), which is surprising; to check in vm-sync before building.
+- **The local copy goes (checked, nextcloud-client 35 `src/libsync/discovery.cpp` `processBlacklisted`):** a newly skipped folder's files that the journal knows and that are unchanged (same mtime and size; folders always) are REMOVED locally on the next run; only files changed or created here since stay, ignored. This already holds for config `skip` today. So "keep" cannot be a plain skip: the service would have to move the folder aside before the run, and moving it back later re-deletes it while the journal still holds its records (inferred). Proving a real keep needs one vm-sync run before building.
 - Un-skipping a folder whose copy was kept: nextcloudcmd has no journal entries for it, so files are matched by size and date and any that differ become conflict copies (inferred).
 - Two lists of skips (config and state) for one pair; a config skip can't be overridden from the UI (by design, but a locked row can confuse).
 - A folder renamed or moved on the server drops out of the skip list silently (paths, not file ids) and syncs again.
@@ -21,8 +21,8 @@ Status: proposed · Source: you (2026-12-12, below) + inferred (marked)
 - The CLI's `skip`/`unskip` now mean file or folder by what the server has: a name that is both (impossible on one server) aside, a typo silently skips nothing (answer `not_found`).
 
 **Open:**
-- CF1 / CF2 / CF3, SR1 / SR2, FM1 / FM2, badge vs dimmed.
-- Keep vs trash: keep as default with the trash choice in the confirmation (as proposed), or trash as default, or ask every time? Depends on the engine check above.
+- (picked: CF1, SR1, FM1, NS1)
+- Keep vs trash: since nextcloudcmd removes the copy (above), the honest default is "removed from this computer (to the trash first: the service moves it there before the run)", with "keep a copy" only if vm-sync proves a way (recommended, inferred).
 - Skipping a folder that has unsynced local changes: block, warn ("3 files only here"), or upload first?
 - Local-only folders (never on the server): out of scope (that's `exclude`), or the same "Don't sync this folder"?
 - Whether "Sync this folder…" from Places (NP1) should open the chooser right after adding a pair.
