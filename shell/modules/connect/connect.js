@@ -57,6 +57,17 @@ function menuRows(info) {
     };
 }
 
+// The row the menu opens on: the first device in reach that `[connect]
+// devices` names (not by "*"), else `last` (the id chosen in the menu
+// before), else the first row. Never by name alone.
+function openOn(rows, last) {
+    const named = rows.findIndex(d => d.named && d.reachable);
+    if (named >= 0)
+        return named;
+    const before = last ? rows.findIndex(d => d.id === last) : -1;
+    return before >= 0 ? before : 0;
+}
+
 // The lock's devices (LD1): every listed one with a battery, in reach
 // (its charge) or away (it had one: last_charge), in the order, at most
 // `max_rows`.

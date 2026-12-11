@@ -44,6 +44,11 @@ impl View {
     fn info(&self, state: Option<&ConnectState>) -> ConnectInfo {
         let all = state.map(|s| s.devices.as_slice()).unwrap_or_default();
         let listed = order::paired(all, &self.config.devices);
+        let only_named: Vec<String> = (self.config.devices.iter())
+            .filter(|e| e.trim() != "*")
+            .cloned()
+            .collect();
+        let named = order::paired(all, &only_named);
         let mut rest: Vec<&Device> = all
             .iter()
             .filter(|d| !listed.iter().any(|l| l.id == d.id))
@@ -51,8 +56,8 @@ impl View {
         rest.sort_by_key(|d| d.name.to_lowercase());
         let devices = listed
             .iter()
-            .map(|d| device(d, true))
-            .chain(rest.iter().map(|d| device(d, false)))
+            .map(|d| device(d, true, named.iter().any(|n| n.id == d.id)))
+            .chain(rest.iter().map(|d| device(d, false, false)))
             .collect();
         ConnectInfo {
             enable: self.enable,
@@ -83,7 +88,7 @@ fn can(c: &Can) -> ConnectCan {
     }
 }
 
-fn device(d: &Device, listed: bool) -> ConnectDevice {
+fn device(d: &Device, listed: bool, named: bool) -> ConnectDevice {
     ConnectDevice {
         id: d.id.clone(),
         name: d.name.clone(),
@@ -91,6 +96,7 @@ fn device(d: &Device, listed: bool) -> ConnectDevice {
         reachable: d.reachable,
         paired: d.paired,
         listed,
+        named,
         pairing: match d.pairing {
             Pairing::None => "none",
             Pairing::Requested => "requested",
@@ -123,5 +129,45 @@ fn device(d: &Device, listed: bool) -> ConnectDevice {
         has: can(&d.has),
         unread: d.unread,
         key: d.key.clone(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dev(id: &str, name: &str, reachable: bool) -> Device {
+        Device {
+            id: id.into(),
+            name: name.into(),
+            reachable,
+            paired: true,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn keeps_the_configured_order_and_marks_the_named_devices() {
+        let state = ConnectState {
+            available: true,
+            devices: vec![
+                dev("a", "Alpha tab", true),
+                dev("w", "Work laptop", true),
+                dev("p", "Pixel 8", false),
+            ],
+        };
+        let config = Config {
+            devices: vec!["pixel 8".into(), "w".into(), "*".into()],
+            ..Default::default()
+        };
+        let i = View::new(true, config).info(Some(&state));
+        let got: Vec<(&str, bool)> = i.devices.iter().map(|d| (d.id.as_str(), d.named)).collect();
+        assert_eq!(got, [("p", true), ("w", true), ("a", false)]);
+
+        let i = View::new(true, Config::default()).info(Some(&state));
+        assert!(
+            i.devices.iter().all(|d| d.listed && !d.named),
+            "\"*\" names none"
+        );
     }
 }

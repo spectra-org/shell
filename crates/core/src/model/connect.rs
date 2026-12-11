@@ -31,6 +31,10 @@ pub struct ConnectDevice {
     pub paired: bool,
     /// Paired and named by `[connect] devices`: shown in the menu and the lock.
     pub listed: bool,
+    /// Named by a `[connect] devices` entry other than `"*"`: the menu opens
+    /// on the first of these in reach.
+    #[serde(default)]
+    pub named: bool,
     /// `none`, `requested` (we asked) or `incoming` (the device asks).
     pub pairing: String,
     /// While away: when it was last in reach (unix ms; 0 unknown).

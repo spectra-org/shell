@@ -15,13 +15,15 @@ import "../sharepicker"
 // end, `[connect.menu] away`), at most `max_rows` ("n more in Connect");
 // one action strip for the selected row; Open Connect and Pair a new
 // device… at the bottom. With nothing paired, the devices in reach with
-// Pair. Pinned it takes the keyboard: ↑/↓ move, Enter opens the window on
+// Pair. Pinned it takes the keyboard: ↑/↓ or j/k move, Enter opens the window on
 // the row, p f s m r act on it, o opens Connect, n pairs (Esc: the popout).
+// It opens on P.openOn; a click, a key or an accessibility press selects
+// (a click on the selected row opens the window on it), hover only lights.
 //   info:       ConnectInfo (default: live)
 //   controller: the bar's BarPopoutState (closed after an action that
 //               opens something else; null in the gallery)
 //   pinned:     it has the keyboard (shows the key hints)
-//   selected:   the row the strip is for
+//   selected:   a fixed row for the strip (the gallery; -1: P.openOn)
 //   now:        the time "last seen" counts from (default: the clock)
 ColumnLayout {
     id: root
@@ -29,14 +31,22 @@ ColumnLayout {
     property var info: Connect.info
     property var controller: null
     property bool pinned: false
-    property int selected: 0
+    property int selected: -1
+    // The row chosen since this opening (an id; "" none yet).
+    property string picked: ""
     property real now: clock.now
 
     readonly property var menu: P.menuRows(info)
     readonly property var rows: menu.rows
     readonly property var askers: P.askers(info)
     readonly property var strangers: P.strangers(info)
-    readonly property var device: rows[Math.max(0, Math.min(selected, rows.length - 1))] ?? null
+    readonly property int current: {
+        if (selected >= 0)
+            return Math.min(selected, rows.length - 1);
+        const i = picked !== "" ? rows.findIndex(d => d.id === picked) : -1;
+        return i >= 0 ? i : P.openOn(rows, Connect.chosen);
+    }
+    readonly property var device: rows[Math.max(0, current)] ?? null
     readonly property var actions: P.actions(device)
     readonly property int reach: P.inReach(info).length
 
@@ -61,6 +71,25 @@ ColumnLayout {
             repeat: true
             onTriggered: clock.now = Date.now()
         }
+    }
+
+    // Each opening starts again from P.openOn.
+    Connections {
+        target: root.controller
+        function onSerialChanged(): void {
+            root.picked = "";
+        }
+    }
+
+    // Row `i` gets the strip, and the menu opens on it next time unless a
+    // configured device is in reach.
+    function choose(i: int): void {
+        const d = root.rows[i];
+        if (!d)
+            return;
+        root.selected = -1;
+        root.picked = d.id;
+        Connect.chosen = d.id;
     }
 
     function away(): void {
@@ -93,13 +122,18 @@ ColumnLayout {
         }
     }
 
-    Keys.onPressed: e => {
+    Keys.onPressed: e => root.press(e)
+
+    // A key while pinned: ↑/↓ or j/k move the selection, Enter opens the
+    // window on it, the letters act; `e.accepted` when it was ours.
+    function press(e: var): void {
         if (!root.pinned)
             return;
         const n = root.rows.length;
-        if (e.key === Qt.Key_Down || e.key === Qt.Key_Up) {
+        const down = e.key === Qt.Key_Down || e.text === "j";
+        if (down || e.key === Qt.Key_Up || e.text === "k") {
             if (n > 0)
-                root.selected = (root.selected + (e.key === Qt.Key_Down ? 1 : n - 1)) % n;
+                root.choose((Math.max(0, root.current) + (down ? 1 : n - 1)) % n);
         } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
             root.window(root.device?.id ?? "", "");
         } else if (e.text === "o") {
@@ -158,13 +192,14 @@ ColumnLayout {
                 required property int index
                 Layout.fillWidth: true
                 device: modelData
-                chosen: index === root.selected
+                chosen: index === root.current
                 now: root.now
-                onHoveredChanged: {
-                    if (hovered)
-                        root.selected = index;
+                onClicked: {
+                    if (index === root.current)
+                        root.window(modelData.id, "");
+                    else
+                        root.choose(index);
                 }
-                onClicked: root.window(modelData.id, "")
             }
         }
         ConnectMenuRow {
@@ -273,7 +308,7 @@ ColumnLayout {
         spacing: Look.space.md
 
         KeyHint {
-            key: "↑ ↓"
+            key: "↑ ↓ j k"
             text: "move"
         }
         KeyHint {

@@ -18,6 +18,7 @@
             "stream-test"
             "game-test"
             "drift-test"
+            "connect-menu-test"
         ];
         src =
             pkgs.callPackage ../linked.nix {

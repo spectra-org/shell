@@ -67,7 +67,7 @@ Page {
                                 info: FakeConnect.info(c.modelData)
                                 now: FakeConnect.now
                                 pinned: page.pinned
-                                selected: page.selected[c.modelData] ?? 0
+                                selected: page.selected[c.modelData] ?? -1
                             }
                         }
                     }

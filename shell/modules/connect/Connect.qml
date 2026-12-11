@@ -24,6 +24,10 @@ Singleton {
     readonly property var info: Daemon.state?.connect ?? defaultInfo
     readonly property bool enabled: info.enable === true
 
+    // The device last chosen in the menu (an id), for this session: the
+    // menu opens on it when no configured device is in reach.
+    property string chosen: ""
+
     // The launcher's device row asks the bar on `monitor` to open the menu.
     signal popoutRequested(string monitor)
 

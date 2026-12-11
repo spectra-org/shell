@@ -5,7 +5,8 @@ import QtQuick
 // Made-up devices as state.connect (170, 175), the mockup's
 // (Connect.dc.html): Pixel 8 (phone, 5G, two commands), Galaxy Tab
 // (tablet), Work laptop (laptop, charging), Living room TV (tv, away, no
-// battery). Gallery only.
+// battery). The Pixel is named by `[connect] devices`, the rest come by
+// "*". Gallery only.
 QtObject {
     // The fixed "now" the pages pass, so "last seen 12 min ago" stays.
     readonly property real now: 2000000000000
@@ -31,6 +32,7 @@ QtObject {
             reachable: reach,
             paired: true,
             listed: o.listed !== false,
+            named: o.named === true,
             pairing: "none",
             last_seen_ms: reach ? 0 : now - (o.ago ?? 12) * 60000,
             battery: reach && o.charge !== null ? {
@@ -65,7 +67,8 @@ QtObject {
             name: "Pixel 8",
             kind: "phone",
             charge: 72,
-            net: "5G"
+            net: "5G",
+            named: true
         }, o ?? {}));
     }
     function tab(o: var): var {
