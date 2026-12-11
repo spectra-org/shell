@@ -46,7 +46,7 @@
     # dependency, or Cargo.toml's [patch], on file:///…/spectra-org/<repo>) is
     # patched from its input the same way.
     localRoot = "file:///home/jesse/Projects/Private/spectra-org";
-    local = lib.genAttrs ["nextcloud" "connect"] (r: "${localRoot}/${r}");
+    local = lib.genAttrs [] (r: "${localRoot}/${r}"); # e.g. ["connect"] while one is pinned to its checkout
     urlOf = repo: local.${repo} or "${org}/${repo}";
     locked = map (p: p.name) (lib.importTOML ../Cargo.lock).package;
     patches = toml.generate "cargo-config.toml" {

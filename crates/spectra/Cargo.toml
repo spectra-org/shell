@@ -27,25 +27,22 @@ spectra-audio = { path = "../audio" }
 spectra-bar = { path = "../bar" }
 spectra-brightness = { path = "../brightness" }
 spectra-calendar-client = { path = "../calendar-client" }
-spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", tag = "v0.4.1" }
+spectra-calendar-core = { git = "https://github.com/spectra-org/calendar", branch = "master" }
 spectra-music-client = { path = "../music-client" }
-spectra-music-core = { git = "https://github.com/spectra-org/music", tag = "v0.4.3" }
+spectra-music-core = { git = "https://github.com/spectra-org/music", branch = "master" }
 spectra-nextcloud-client = { path = "../nextcloud-client" }
 spectra-home-client = { path = "../home-client" }
-spectra-home-core = { git = "https://github.com/spectra-org/home", tag = "v0.3.3" }
+spectra-home-core = { git = "https://github.com/spectra-org/home", branch = "master" }
 spectra-vault-client = { path = "../vault-client" }
-spectra-vault-core = { git = "https://github.com/spectra-org/vault", tag = "v0.4.5" }
-spectra-theming-core = { git = "https://github.com/spectra-org/theming", tag = "v0.5.5" }
-spectra-files-core = { git = "https://github.com/spectra-org/files", tag = "v0.2.0" }
+spectra-vault-core = { git = "https://github.com/spectra-org/vault", branch = "master" }
+spectra-theming-core = { git = "https://github.com/spectra-org/theming", branch = "master" }
+spectra-files-core = { git = "https://github.com/spectra-org/files", branch = "master" }
 spectra-connect-client = { path = "../connect-client" }
-# Unreleased (170): the local connect repo's `window` branch (Nix takes the flake's
-# `connect` input, nix/workspace.nix) until connect v0.1.0;
-# then `git = "https://github.com/spectra-org/connect", tag = "v0.1.0"`.
-spectra-connect-core = { git = "file:///home/jesse/Projects/Private/spectra-org/connect", branch = "window" }
-# Unreleased (174): the local nextcloud repo's `try` branch (its config for
-# `spectra config check --file nextcloud`), as crates/nextcloud-client.
-spectra-nextcloud-core = { git = "file:///home/jesse/Projects/Private/spectra-org/nextcloud", branch = "try" }
-spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+# Not tagged yet: its master branch.
+spectra-connect-core = { git = "https://github.com/spectra-org/connect", branch = "master" }
+# Not tagged yet: its master branch (its config for `spectra config check --file nextcloud`).
+spectra-nextcloud-core = { git = "https://github.com/spectra-org/nextcloud", branch = "master" }
+spectra-secret = { git = "https://github.com/spectra-org/kit", branch = "master" }
 spectra-capture = { path = "../capture" }
 spectra-core = { path = "../core" }
 spectra-gaming = { path = "../gaming" }
@@ -78,4 +75,4 @@ toml = "1.1.8"
 
 [dev-dependencies]
 tempfile = "3.27.0"
-spectra-lint = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-lint = { git = "https://github.com/spectra-org/kit", branch = "master" }

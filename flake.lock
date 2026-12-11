@@ -25,18 +25,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796879160,
-        "narHash": "sha256-6TWA/SGpz8eMlRG9vXwOzQ7oSS7CUREW/UtP3f2r5LQ=",
-        "ref": "try",
-        "rev": "b0f8048764a803664f84cd38b9e4ff106b1d137a",
-        "revCount": 26,
+        "lastModified": 1796965200,
+        "narHash": "sha256-M2/t4rJY3dld36P7Hg8zoiUX1h8U/Y7qsAOjrBEx4yc=",
+        "ref": "master",
+        "rev": "b63d7f36edba7279dca2a4c2d9c73c73082037db",
+        "revCount": 28,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/calendar"
+        "url": "https://github.com/spectra-org/calendar"
       },
       "original": {
-        "ref": "try",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/calendar"
+        "url": "https://github.com/spectra-org/calendar"
       }
     },
     "connect": {
@@ -65,17 +65,17 @@
       },
       "locked": {
         "lastModified": 1796965200,
-        "narHash": "sha256-JGilO4Mkn8JHiQX+7tAnT6MXOhlVt527DlPw+gq2uRk=",
-        "ref": "window",
-        "rev": "f5f6994c842ae88298d231bf55a4473ffec826c8",
-        "revCount": 25,
+        "narHash": "sha256-TlKNp+FDck1mpx8AJWEVIp8ai14NytWPB/V4lnBdHQ0=",
+        "ref": "master",
+        "rev": "debc49f1392d0f3bdafccf503443ba3ccd5e4aa1",
+        "revCount": 27,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/connect"
+        "url": "https://github.com/spectra-org/connect"
       },
       "original": {
-        "ref": "window",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/connect"
+        "url": "https://github.com/spectra-org/connect"
       }
     },
     "crane": {
@@ -121,18 +121,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796879220,
-        "narHash": "sha256-PDDtsjjLdXuRJ8pLimuHT3J4Up2g1F0SzwQMIsH4KEQ=",
-        "ref": "try",
-        "rev": "92e70e4a561097dc9e35f372f436f0b9441a3e6d",
-        "revCount": 38,
+        "lastModified": 1796965440,
+        "narHash": "sha256-cb0ef6K4nFTh+fPW/NYh2B4Ly37P0e+/q9PtrMqBpqc=",
+        "ref": "master",
+        "rev": "87d967d500865c1d63395838ccb1103c711b9ab8",
+        "revCount": 43,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/files"
+        "url": "https://github.com/spectra-org/files"
       },
       "original": {
-        "ref": "try",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/files"
+        "url": "https://github.com/spectra-org/files"
       }
     },
     "flake-parts": {
@@ -201,18 +201,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796878800,
-        "narHash": "sha256-gsihDDuD51f4VFzbCypFFhO4VKYvT1BMmkpl8sIhQyQ=",
-        "ref": "try",
-        "rev": "02cc6a10d4270b3dfb235b7482ebf21ca22d858a",
-        "revCount": 11,
+        "lastModified": 1796965200,
+        "narHash": "sha256-8vGorfYPxM6fYkd69cNNM3/qBGENknAuvNn7rf+jwVg=",
+        "ref": "master",
+        "rev": "8119a8357fe7e4d1c215ad071ce1f17f8f14ca10",
+        "revCount": 13,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/home"
+        "url": "https://github.com/spectra-org/home"
       },
       "original": {
-        "ref": "try",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/home"
+        "url": "https://github.com/spectra-org/home"
       }
     },
     "import-tree": {
@@ -252,18 +252,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796878980,
-        "narHash": "sha256-4Vp8FxY8WmxY/Y1HH2glIQrNRJmEHglnpigkJ7Xp/CQ=",
-        "ref": "try",
-        "rev": "19813b0d1e46e113aab1c7656672f92f11f3e672",
-        "revCount": 28,
+        "lastModified": 1796965200,
+        "narHash": "sha256-bheStsMOKl551loHMK7EVXiVnB4xNiFbk/+T39aAMBQ=",
+        "ref": "master",
+        "rev": "fc668defa8f3a6d8379f05f49e922592f20d96dd",
+        "revCount": 30,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/kit"
+        "url": "https://github.com/spectra-org/kit"
       },
       "original": {
-        "ref": "try",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/kit"
+        "url": "https://github.com/spectra-org/kit"
       }
     },
     "music": {
@@ -291,18 +291,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796878860,
-        "narHash": "sha256-fTYHgDAr5o/lqvekaGejJIH7OJND7yfLzfnA4rCyI4o=",
-        "ref": "try",
-        "rev": "b1ed1dd1928bee37d5ed42b1cf50272ecabe13c2",
-        "revCount": 11,
+        "lastModified": 1796965200,
+        "narHash": "sha256-WlhgsjVqYRwdFOBSLgRFDTidmkRgO6Ov3lnI20+8FQs=",
+        "ref": "master",
+        "rev": "26740c8da8a683e01c74365bef88857f03f45af2",
+        "revCount": 13,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/music"
+        "url": "https://github.com/spectra-org/music"
       },
       "original": {
-        "ref": "try",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/music"
+        "url": "https://github.com/spectra-org/music"
       }
     },
     "nextcloud": {
@@ -330,18 +330,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796965380,
-        "narHash": "sha256-HLMhARE05K/5VPXmtVaa0zw9rQZcI5a9MbFISDNsT+0=",
-        "ref": "try",
-        "rev": "3d26b200ff8b7342e9a7f32c26303ec38008380e",
-        "revCount": 24,
+        "lastModified": 1796965500,
+        "narHash": "sha256-uJT6ZZuO3YXx73wEuiWz1htb/kLZFcPJu9qdojjk/w0=",
+        "ref": "master",
+        "rev": "a011dc38a550013f9c9e3e30c64d62388bcf0ed8",
+        "revCount": 26,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/nextcloud"
+        "url": "https://github.com/spectra-org/nextcloud"
       },
       "original": {
-        "ref": "try",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/nextcloud"
+        "url": "https://github.com/spectra-org/nextcloud"
       }
     },
     "nixpkgs": {
@@ -404,16 +404,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796473939,
-        "narHash": "sha256-+uvq2iJUHeSJrJvwTcB+HiZFfpu05zqj8v9f9nH9Bkw=",
-        "ref": "refs/tags/v0.5.5",
-        "rev": "c7de67bf0c1438481a42425273ad7f1d6aa9d61f",
-        "revCount": 7,
+        "lastModified": 1796965200,
+        "narHash": "sha256-Y9v40IUaHbCBHuE7lyAP4lyyLYIrc7kBju/mH7Zx6r8=",
+        "ref": "master",
+        "rev": "8ae2903fdc323f8f17061db7711e6277a144c641",
+        "revCount": 8,
         "type": "git",
         "url": "https://github.com/spectra-org/theming"
       },
       "original": {
-        "ref": "refs/tags/v0.5.5",
+        "ref": "master",
         "type": "git",
         "url": "https://github.com/spectra-org/theming"
       }
@@ -463,18 +463,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796878920,
-        "narHash": "sha256-XI+tnZVf+aUolhA9v8UDY48x3xrO9jmds90COqIfRh8=",
-        "ref": "try",
-        "rev": "024c15a4a936661e35449f50199f9615b3590a7f",
-        "revCount": 22,
+        "lastModified": 1796965200,
+        "narHash": "sha256-u9U/2FC4/k93f7LTOjtn7iekF7J/9KhNJgTw6bcx+v0=",
+        "ref": "master",
+        "rev": "4c577e973983d0a1360dd8e2efc062d2d7c8643e",
+        "revCount": 24,
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/vault"
+        "url": "https://github.com/spectra-org/vault"
       },
       "original": {
-        "ref": "try",
+        "ref": "master",
         "type": "git",
-        "url": "file:///home/jesse/Projects/Private/spectra-org/vault"
+        "url": "https://github.com/spectra-org/vault"
       }
     }
   },

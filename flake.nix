@@ -22,12 +22,9 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
         # The other Spectra repos, at their tags (tools/workspace overrides them).
-        # Unreleased, temporary (the try integration): kit, music, calendar, home,
-        # vault, files, nextcloud and connect are their local checkouts' branches
-        # `try` (connect: `window`) until they are tagged; then their tags, as in
-        # Cargo.toml.
+        # Between releases: their master branches, as in Cargo.toml.
         kit = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/kit?ref=try";
+            url = "git+https://github.com/spectra-org/kit?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -38,7 +35,7 @@
             };
         };
         music = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/music?ref=try";
+            url = "git+https://github.com/spectra-org/music?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -50,7 +47,7 @@
             };
         };
         calendar = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/calendar?ref=try";
+            url = "git+https://github.com/spectra-org/calendar?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -62,7 +59,7 @@
             };
         };
         home = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/home?ref=try";
+            url = "git+https://github.com/spectra-org/home?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -74,7 +71,7 @@
             };
         };
         vault = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/vault?ref=try";
+            url = "git+https://github.com/spectra-org/vault?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -86,7 +83,7 @@
             };
         };
         theming = {
-            url = "git+https://github.com/spectra-org/theming?ref=refs/tags/v0.5.5";
+            url = "git+https://github.com/spectra-org/theming?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -98,7 +95,7 @@
             };
         };
         files = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/files?ref=try";
+            url = "git+https://github.com/spectra-org/files?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -110,10 +107,8 @@
                 nextcloud.follows = "nextcloud";
             };
         };
-        # Unreleased (170): the connect repo's `window` branch (local) until connect
-        # v0.1.0 is tagged; then git+https://github.com/spectra-org/connect?ref=refs/tags/v0.1.0
         connect = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/connect?ref=window";
+            url = "git+https://github.com/spectra-org/connect?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -124,10 +119,8 @@
                 kit.follows = "kit";
             };
         };
-        # Unreleased (174), temporary: the nextcloud repo's `try` branch (local)
-        # until nextcloud is tagged; then its tag on GitHub, as in Cargo.toml.
         nextcloud = {
-            url = "git+file:///home/jesse/Projects/Private/spectra-org/nextcloud?ref=try";
+            url = "git+https://github.com/spectra-org/nextcloud?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";

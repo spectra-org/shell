@@ -101,39 +101,3 @@ opt-level = 3
 
 [profile.dev.package.hmac]
 opt-level = 3
-
-# Unreleased (174), temporary: crates/nextcloud-client needs the kit's shared
-# accounts, not tagged yet. The dependencies name the tag they will take; this
-# points them (also the apps' cores') at the local kit checkout's branch `try`.
-# Nix builds take the flake's `kit` input instead (its [patch] in
-# .cargo/config.toml wins; nix/workspace.nix). Remove it once the kit is tagged
-# (tools/release bump kit <tag>).
-[patch."https://github.com/spectra-org/kit"]
-spectra-accounts = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-build = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-lint = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-macros = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-qsapp = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-rt = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-secret = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-servicekit = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-spectra-theme-file = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
-
-# Unreleased, temporary (the try integration): the apps' cores at their local
-# checkouts' branch `try`, the same trees the flake inputs give Nix (so the
-# generated options and the tests see one version). Remove each with its tag
-# (tools/release bump <repo> <tag>).
-[patch."https://github.com/spectra-org/music"]
-spectra-music-core = { git = "file:///home/jesse/Projects/Private/spectra-org/music", branch = "try" }
-
-[patch."https://github.com/spectra-org/calendar"]
-spectra-calendar-core = { git = "file:///home/jesse/Projects/Private/spectra-org/calendar", branch = "try" }
-
-[patch."https://github.com/spectra-org/home"]
-spectra-home-core = { git = "file:///home/jesse/Projects/Private/spectra-org/home", branch = "try" }
-
-[patch."https://github.com/spectra-org/vault"]
-spectra-vault-core = { git = "file:///home/jesse/Projects/Private/spectra-org/vault", branch = "try" }
-
-[patch."https://github.com/spectra-org/files"]
-spectra-files-core = { git = "file:///home/jesse/Projects/Private/spectra-org/files", branch = "try" }

@@ -12,7 +12,7 @@ rustix = { version = "1", features = ["process"] }
 schemars = "1.2.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-spectra-qsapp = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-qsapp = { git = "https://github.com/spectra-org/kit", branch = "master" }
 toml = "1.1.8"
 
 [dev-dependencies]
