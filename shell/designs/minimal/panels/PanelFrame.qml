@@ -10,6 +10,8 @@ import "../blocks"
 // to fit `parent` and never grown by the page, so nothing moves between
 // pages; the host centres it once.
 //   icon, title, text: the header; rail: the rail (a PanelRail)
+//   switchShown, switchOn, switched(): a switch at the header's right (a
+//   radio's own, the settings window's Wi-Fi and Bluetooth)
 //   page: the page's Component; pageItem: (read) the loaded page
 //   the action row: backShown, backEnabled, extraText, extraIcon, skipShown, mainText,
 //   mainIcon, mainEnabled, hint; back(), extra(), skip(), main()
@@ -26,6 +28,8 @@ Surface {
     property Component rail: null
     property Component page: null
     property bool windowed: false
+    property bool switchShown: false
+    property bool switchOn: false
     readonly property alias pageItem: pageLoader.item
     readonly property alias railItem: railLoader.item
     readonly property real band: flick.height
@@ -39,6 +43,7 @@ Surface {
     property alias mainIcon: actionRow.mainIcon
     property alias mainEnabled: actionRow.mainEnabled
     property alias hint: actionRow.hint
+    signal switched
     signal back
     signal extra
     signal skip
@@ -90,11 +95,21 @@ Surface {
                     color: Theme.onPrimaryContainer
                 }
             }
+            Switch {
+                id: headSwitch
+                visible: root.switchShown
+                anchors.right: parent.right
+                anchors.rightMargin: Look.space.xxl
+                y: glyph.y + (glyph.height - height) / 2
+                checked: root.switchOn
+                accessibleName: root.title
+                onToggled: root.switched()
+            }
             Column {
                 anchors.left: glyph.right
                 anchors.leftMargin: Look.space.lg
-                anchors.right: parent.right
-                anchors.rightMargin: Look.space.xxl
+                anchors.right: root.switchShown ? headSwitch.left : parent.right
+                anchors.rightMargin: root.switchShown ? Look.space.lg : Look.space.xxl
                 y: Look.space.xl
                 spacing: Look.space.xs
 
