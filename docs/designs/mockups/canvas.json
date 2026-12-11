@@ -1001,6 +1001,14 @@
       "h": 7600,
       "page": "welcome",
       "title": "Welcome V2 (173): WV1 fixed 960 x 600 card with a step rail (recommended, picked), WV2 fixed 720 x 640 card with a top progress; the Wi-Fi step and the fingerprint step inside the welcome; Wi-Fi before the vault; the six stabilising rules"
+    },
+    "Settings.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 3240,
+      "h": 4000,
+      "page": "settings",
+      "title": "Settings window (178): SE1 flat rail with search, SE2 grouped rail (picked, with SE1 search), SE3 status rail; AL linked vs AE embedded accounts (AE picked); config-owned rows; entry points"
     }
   },
   "createdOnFiles": {
@@ -1215,7 +1223,8 @@
     "Nextcloud.dc.html",
     "LockDevices.dc.html",
     "AudioPill.dc.html",
-    "Radios.dc.html"
+    "Radios.dc.html",
+    "Settings.dc.html"
   ],
   "pages": [
     {
@@ -1465,6 +1474,10 @@
     {
       "id": "radios",
       "name": "Radios"
+    },
+    {
+      "id": "settings",
+      "name": "Settings"
     }
   ],
   "title": "spectra look options"

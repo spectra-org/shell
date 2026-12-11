@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: a window for what config can't hold (SE1, SE2, SE3), its pages, the accounts link, entry points</title>
+<!-- Static HTML: open it in any browser. Follows up 173 (WV1's frame), 171 (FH1, FE1), 166 + the radios round (RA2), 175 (CW1), 106/174 (accounts, shared account).
+     Real (logical) scale: the laptop panel 1536 x 960, the left bar 48 wide (filled), compact density; the window 1040 x 680, floating.
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, radiusSmall 12, radiusNormal 17, radiusLarge 25,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24 / xxl 32, type caption 11 / label 12 / body 13 / title 15 / headline 17 / headlineLarge 24.
+     Catppuccin Macchiato. Fake data only (names, hosts, devices, keys). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:3240px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>h2 .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2900px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)} .cfg b{color:var(--pri)}
+ol.flaws,ul.flaws{margin:0;padding-left:22px;font-size:15px;line-height:1.6;color:var(--tx2);max-width:2200px}
+ol.flaws b,ul.flaws b{color:var(--tx);font-weight:500}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;gap:8px}
+.fig .t{font:500 15px Rubik;color:var(--tx)}
+.fig .t span{font:400 13px Rubik;color:var(--tx2);margin-left:6px}
+.cap{font:400 13px/1.5 Rubik;color:var(--tx3);max-width:1040px}
+.cap b{color:var(--tx2);font-weight:500}
+table.va{border-collapse:collapse;font-size:14px;max-width:2400px}
+table.va th,table.va td{text-align:left;padding:9px 16px;border-bottom:1px solid var(--hi);vertical-align:top;line-height:1.5;color:var(--tx2)}
+table.va th{color:var(--tx);font-weight:500}
+table.va td:first-child{color:var(--yel);font-weight:500;white-space:nowrap}
+
+/* the screen */
+.screen{position:relative;overflow:hidden;width:1536px;height:960px;border-radius:4px;box-shadow:0 0 0 1px var(--hi2);background:#1b1a2b;flex:none}
+.wp{position:absolute;inset:-60px;background:radial-gradient(40% 55% at 18% 30%,rgba(198,160,246,.75),transparent 60%),radial-gradient(45% 50% at 82% 70%,rgba(139,213,202,.65),transparent 60%),radial-gradient(30% 40% at 60% 20%,rgba(245,169,127,.5),transparent 60%),linear-gradient(160deg,#363a4f,#1e2030 55%,#181926);filter:blur(28px)}
+.bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;z-index:2}
+.bar .ws{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:500 13px Rubik;color:var(--tx3)}
+.bar .ws.on{background:var(--pri);color:var(--crust)}
+.bar .clk{font:500 13px/1.2 Rubik;color:var(--tx);text-align:center}
+.bar .sp{flex:1}
+.tiled{position:absolute;left:60px;top:12px;right:12px;bottom:12px;border-radius:12px;background:rgba(24,25,38,.88);box-shadow:0 0 0 2px var(--hi2);padding:16px 20px;font:400 12px/1.7 ui-monospace,monospace;color:var(--tx3);z-index:1}
+.place{position:absolute;z-index:4}
+
+/* blocks */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:99px;font:500 13px Rubik;background:var(--hi);color:var(--tx);white-space:nowrap;flex:none}
+.btn.pri{background:var(--pri);color:var(--crust)}
+.btn.txt{background:none;color:var(--pri);padding:0 12px}
+.btn.dis{opacity:.38}
+.btn.sm{height:32px;padding:0 14px;font-size:12px}
+.btn.fixed{width:184px}
+.btn .ms{font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font:500 11px Rubik;background:var(--hi);color:var(--tx2);flex:none;white-space:nowrap}
+.chip.ok{background:rgba(166,218,149,.16);color:var(--grn)}
+.chip.warn{background:rgba(238,212,159,.16);color:var(--yel)}
+.chip.err{background:var(--errc);color:var(--red)}
+.chip.pri{background:var(--pric);color:var(--tx)}
+.chip.w{width:84px;justify-content:center}
+.lab{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px;height:28px;flex:none}
+.lab .sp{flex:1}
+.sw{width:40px;height:24px;border-radius:1000px;background:var(--hi2);position:relative;flex:none}
+.sw i{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:99px;background:var(--tx3)}
+.sw.on{background:var(--pri)} .sw.on i{left:20px;background:var(--crust)}
+.ib{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none}
+.ib.fl{background:var(--hi2)}
+
+/* the window: same frame as WV1, as an app window */
+.win{background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--pri),0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex;flex:none;position:relative}
+.win.plain{box-shadow:0 0 0 1px var(--hi),0 18px 50px rgba(0,0,0,.45);border-radius:25px}
+.pane{display:flex;flex-direction:column;flex:1;min-width:0;position:relative}
+.head{display:flex;gap:16px;align-items:flex-start;padding:28px 32px 0;height:120px;flex:none;position:relative}
+.head .g{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.head .tt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.head h3{margin:0;font:500 24px/1.2 Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:39px}
+.head .hs{flex:none;display:flex;align-items:center;gap:10px;height:48px;font:400 13px Rubik;color:var(--tx2)}
+.body{flex:1;min-height:0;overflow:hidden;padding:4px 32px 16px;position:relative;display:flex;flex-direction:column;gap:8px}
+.body.scroll::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(transparent,var(--cont))}
+.sbar{position:absolute;right:10px;top:8px;width:4px;border-radius:99px;background:var(--hi2)}
+.acts{height:72px;flex:none;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 24px;position:relative}
+.acts .sp{flex:1}
+.acts .hint{font:400 12px Rubik;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.inv{visibility:hidden}
+
+/* rails */
+.rail{width:248px;flex:none;background:var(--surf);display:flex;flex-direction:column;padding:20px 12px 16px;position:relative}
+.rail .rh{font:500 15px Rubik;padding:4px 12px 14px;display:flex;align-items:center;gap:8px;flex:none}
+.st{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:12px;font:400 13px Rubik;color:var(--tx2);flex:none;position:relative}
+.st .ms{font-size:18px;color:var(--tx3)}
+.st.on{background:var(--pric);color:var(--tx);font-weight:500}
+.st small{margin-left:auto;font:400 11px Rubik;color:var(--tx3)}
+.st.sub{padding-left:40px;height:30px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:99px;flex:none;margin-left:auto}
+.st2{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;flex:none}
+.st2.on{background:var(--pric)}
+.st2 .tx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.st2 .tx b{font:500 13px Rubik;color:var(--tx)} .st2 .tx span{font:400 11px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st2:not(.on) .tx b{font-weight:400}
+.rgrp{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:12px 12px 4px;flex:none}
+.rail .sp{flex:1}
+.rail .rf{font:400 11px/1.45 Rubik;color:var(--tx3);padding:0 12px;flex:none}
+.search{height:40px;border-radius:99px;background:var(--cont);display:flex;align-items:center;gap:8px;padding:0 14px;font:400 13px Rubik;color:var(--tx3);margin:0 0 12px;flex:none}
+.search.f{box-shadow:inset 0 0 0 2px var(--pri);color:var(--tx)}
+.caret{display:inline-block;width:2px;height:16px;background:var(--pri);vertical-align:middle;margin-left:1px}
+.res{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 12px;border-radius:12px;flex:none}
+.res.on{background:var(--pric)}
+.res .tx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.res .tx b{font:400 13px Rubik;color:var(--tx)} .res .tx span{font:400 11px Rubik;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res mark{background:none;color:var(--pri);font-weight:500}
+
+/* content */
+.it{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font:400 13px Rubik;flex:none}
+.it.sel{background:var(--hi)}
+.it .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .c{font:400 11px Rubik;color:var(--tx3)}
+.grp{background:var(--hi);border-radius:12px;padding:6px 12px;display:flex;flex-direction:column;gap:2px;flex:none}
+.grp .it{padding:0;height:44px}
+.open{background:var(--hi);border-radius:12px;padding:6px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:none}
+.open .it{padding:0;height:40px}
+.field{height:48px;border-radius:12px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--hi2);display:flex;align-items:center;padding:0 6px 0 14px;gap:10px;font:400 15px Rubik;color:var(--tx)}
+.field.f{box-shadow:inset 0 0 0 2px var(--pri)}
+.field .v{flex:1;letter-spacing:3px}
+.eline{height:18px;font:400 12px Rubik;display:flex;align-items:center;gap:6px}
+.two{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.two b{font:500 13px Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two span{font:400 12px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swrow{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;background:var(--hi);flex:none}
+.ck{display:flex;align-items:center;gap:12px;height:48px;flex:none}
+.ck .g{width:40px;height:40px;border-radius:99px;background:var(--hi);display:flex;align-items:center;justify-content:center;flex:none}
+.ck .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ck .tx b{font:500 13px Rubik} .ck .tx span{font:400 12px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fix{margin:0 0 4px 52px;display:flex;align-items:center;gap:8px;height:32px;flex:none}
+.fix code{flex:1;height:32px;display:flex;align-items:center;padding:0 10px;border-radius:8px;background:var(--crust);color:var(--tx2);font-size:12px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
+.hero .h{font:500 17px Rubik}
+.hero .n{font:500 13px Rubik;color:var(--tx2);font-variant-numeric:tabular-nums}
+.hero .hl{height:40px;display:flex;align-items:center;gap:6px;font:400 13px/1.45 Rubik;max-width:380px;text-align:center}
+/* config-owned rows: read-only, the option name to change it */
+.cf{display:flex;align-items:center;gap:10px;height:40px;padding:0 4px 0 12px;border-radius:12px;flex:none;box-shadow:inset 0 0 0 1px var(--hi);font:400 13px Rubik}
+.cf .k{width:120px;color:var(--tx2);flex:none}
+.cf .v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf code{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--crust);color:var(--tx2);height:26px;display:inline-flex;align-items:center;padding:0 8px;border-radius:8px;direction:rtl;text-align:left}
+.cfhead{display:flex;align-items:center;gap:8px;font:400 12px Rubik;color:var(--tx3);height:28px;flex:none}
+.req{background:var(--pric);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;flex:none}
+.key{font:500 17px ui-monospace,monospace;letter-spacing:2px;color:var(--tx)}
+.av{width:40px;height:40px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:500 15px Rubik;flex:none}
+.banner{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px 6px 12px;border-radius:12px;background:var(--errc);color:var(--red);font:400 13px Rubik;flex:none}
+.banner .msg{flex:1;color:var(--tx)}
+.tabs{display:flex;gap:4px;flex:none;border-bottom:1px solid var(--hi);padding-bottom:8px}
+.tabs i{font-style:normal;height:32px;padding:0 12px;border-radius:99px;display:flex;align-items:center;gap:6px;font:400 12px Rubik;color:var(--tx2)}
+.tabs i.on{background:var(--pric);color:var(--tx);font-weight:500}
+
+/* piece outlines (the "same pieces" figure) */
+.pc{position:absolute;border:2px dashed var(--mve);border-radius:10px;z-index:8;pointer-events:none}
+.pcl{position:absolute;z-index:9;font:500 11px Rubik;color:var(--crust);background:var(--mve);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.pc.t{border-color:var(--tea)} .pcl.t{background:var(--tea)}
+
+/* popout + launcher */
+.frame{position:relative;background:#1b1a2b;border-radius:4px;padding:24px 24px 40px 0;display:flex;align-items:flex-start;width:420px;min-height:300px}
+.frame .stub{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont)}
+.pill{position:absolute;left:8px;top:24px;width:32px;border-radius:1000px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px}
+.slot{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.pop{position:relative;margin-left:48px;width:336px;background:var(--cont);border-radius:0 17px 17px 0;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pop::before,.pop::after{content:"";position:absolute;left:0;width:17px;height:17px}
+.pop::before{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--cont) 17.5px)}
+.pop::after{bottom:-17px;background:radial-gradient(circle at 100% 100%,transparent 17px,var(--cont) 17.5px)}
+.ph{display:flex;align-items:center;gap:12px;min-height:32px;padding:0 4px}
+.ph .t{flex:1;font:500 15px Rubik}
+.pr{display:flex;align-items:center;gap:12px;height:32px;border-radius:12px;padding:0 8px;font:400 13px Rubik}
+.pr .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr.foot{color:var(--tx2);margin-top:4px;border-top:1px solid var(--hi2);border-radius:0;padding-top:8px;height:40px}
+.gear{box-shadow:inset 0 0 0 2px var(--pri);background:var(--hov)}
+.tip{position:absolute;font:400 12px Rubik;color:var(--tx);background:var(--hi2);border-radius:8px;padding:4px 8px;white-space:nowrap;z-index:3}
+.lch{width:600px;background:var(--cont);border-radius:25px;padding:12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 0 0 1px var(--hi),0 18px 50px rgba(0,0,0,.45)}
+.lr{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px}
+.lr.on{background:var(--pric)}
+.lr .two b{font-weight:400}
+.cli{background:var(--crust);border-radius:17px;padding:18px 22px;font:400 13px/1.9 ui-monospace,monospace;color:var(--tx);width:760px;white-space:pre}
+.cli .c{color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",T2="var(--tx2)",T3="var(--tx3)",GRN="var(--grn)",PCH="var(--pch)",RED="var(--red)",YEL="var(--yel)",TX="var(--tx)";
+const SIG=["signal_wifi_0_bar","network_wifi_1_bar","network_wifi_2_bar","network_wifi_3_bar","signal_wifi_4_bar"];
+const sw=on=>`<span class="sw ${on?"on":""}"><i></i></span>`;
+const ib=(n,c=T2,t=false)=>`<span class="ib ${t?"fl":""}">${ic(n,20,c)}</span>`;
+
+/* ---------- pages ---------- */
+const PAGES=[["wifi","wifi","Wi-Fi"],["bluetooth","bluetooth","Bluetooth"],["fingerprints","fingerprint","Fingerprints"],["accounts","account_circle","Accounts"],["devices","devices","Devices"],["about","info","About"]];
+// the live state each page has (SE3's second line, SE1/SE2's dots)
+const STATE={wifi:["Home-5G · 92 %",""],bluetooth:["2 connected",""],fingerprints:["2 fingers",""],accounts:["Music: sign in needed","err"],devices:["Work laptop asks to pair","warn"],about:["0.9.2 · 1 check: problem","warn"]};
+const HEAD={
+  wifi:["wifi","Wi-Fi","Networks and their passwords live in NetworkManager; Spectra keeps none of them. Whether the Wi-Fi entry shows is your config's.",true],
+  bluetooth:["bluetooth","Bluetooth","Pair, connect and forget devices. Pairings are BlueZ's; nothing here goes into your config.",true],
+  fingerprints:["fingerprint","Fingerprints","Fingers fprintd has for you on this reader. Where a finger unlocks (the lock, the vault) is set in config.",false],
+  accounts:["account_circle","Accounts","Each app keeps its own sign-ins. This is where they stand; Open goes to the app's own account page.",false],
+  devices:["devices","Devices","Phones, tablets and computers paired over KDE Connect. Everything else about a device is in Connect.",false],
+  about:["info","About","What is running and which config it came from. Read-only: change a line in your Nix config and switch.",false]};
+function head(id,{sw:hs}={}){const [g,t,s,hasSw]=HEAD[id];
+  return `<div class="head"><div class="g">${ic(g,24,PRI)}</div><div class="tt"><h3>${t}</h3><p>${s}</p></div>${hasSw&&hs!==undefined?`<div class="hs">${hs?"On":"Off"}${sw(hs)}</div>`:""}</div>`;}
+// the action band: hint left, extra, then the main button in a fixed 184 slot (invisible when a page has none)
+function acts({hint="",extra="",main="",mainIcon="",mainDis=false,quiet=false}={}){
+  return `<div class="acts">${hint?`<span class="hint">${hint}</span>`:""}<span class="sp"></span>${extra}<span class="btn ${quiet?"":"pri"} fixed ${main?"":"inv"} ${mainDis?"dis":""}">${mainIcon?ic(mainIcon,18,quiet?TX:"var(--crust)"):""}${main||"x"}</span></div>`;
+}
+
+/* ---------- rails ---------- */
+const dot=t=>t==="err"?`<i class="dot" style="background:var(--red)"></i>`:t==="warn"?`<i class="dot" style="background:var(--yel)"></i>`:"";
+const rh=`<div class="rh">${ic("settings",20,PRI)}Settings</div>`;
+const foot=`<div class="sp"></div><div class="rf">Changes here go to NetworkManager, BlueZ, fprintd and the apps, never to your config.</div>`;
+function rail1(cur,q=""){
+  const field=q?`<div class="search f">${ic("search",18,PRI)}<span style="flex:1">${q}<span class="caret"></span></span>${ic("close",18,T2)}</div>`:`<div class="search">${ic("search",18,T3)}<span style="flex:1">Search settings</span><span style="font:400 11px Rubik">Ctrl F</span></div>`;
+  if(q) return `<div class="rail">${rh}${field}${SEARCH[q]}${foot}</div>`;
+  return `<div class="rail">${rh}${field}${PAGES.map(([id,g,t])=>`<div class="st ${id===cur?"on":""}">${ic(g,18,id===cur?PRI:T3,id===cur?1:0)}${t}${dot(STATE[id][1])}</div>`).join("")}${foot}</div>`;
+}
+const GROUPS=[["Connections",[["wifi","wifi","Wi-Fi"],["bluetooth","bluetooth","Bluetooth"],["devices","devices","Devices"]]],
+  ["Security",[["fingerprints","fingerprint","Fingerprints"],["vault","key","Passwords"]]],
+  ["Accounts",[["accounts","grid_view","Overview"],["a-nextcloud","cloud","Nextcloud"],["a-calendar","calendar_month","Calendar"],["a-music","music_note","Music"],["a-home","home","Home"]]],
+  ["",[["about","info","About"]]]];
+const ST2={vault:"",["a-music"]:"err",accounts:"err",devices:"warn",about:"warn"};
+function rail2(cur){
+  return `<div class="rail">${rh}${GROUPS.map(([g,rows])=>(g?`<div class="rgrp">${g}</div>`:`<div style="height:12px;flex:none"></div>`)+rows.map(([id,gl,t])=>`<div class="st ${id===cur?"on":""}">${ic(gl,18,id===cur?PRI:T3,id===cur?1:0)}${t}${id.startsWith("a-")||id==="vault"?ic("open_in_new",14,T3):""}${dot(ST2[id]??"")}</div>`).join("")).join("")}${foot}</div>`;
+}
+function rail3(cur){
+  return `<div class="rail">${rh}${PAGES.map(([id,g,t])=>{const [s,tone]=STATE[id],on=id===cur;
+    const col=tone==="err"?RED:tone==="warn"?YEL:T2;
+    return `<div class="st2 ${on?"on":""}">${ic(g,20,on?PRI:tone==="err"?RED:tone==="warn"?YEL:T3,on||tone?1:0)}<div class="tx"><b>${t}</b><span style="color:${col}">${s}</span></div></div>`;}).join("")}${foot}</div>`;
+}
+const RAILS={SE1:rail1,SE2:rail2,SE3:rail3};
+function win(v,page,body,a,{scroll=false,sb=null,q="",hs,railPage,w=1040,h=680}={}){
+  return `<div class="win" style="width:${w}px;height:${h}px">${RAILS[v](railPage??page,q)}
+    <div class="pane">${head(page,{sw:hs})}<div class="body ${scroll?"scroll":""}">${body}${sb?`<i class="sbar" style="top:${sb[0]}px;height:${sb[1]}px"></i>`:""}</div>${acts(a)}</div></div>`;
+}
+
+/* ---------- SE1 search results ---------- */
+const res=(g,t,s,on=false,c=T2)=>`<div class="res ${on?"on":""}">${ic(g,18,c)}<div class="tx"><b>${t}</b><span>${s}</span></div></div>`;
+const SEARCH={
+  theme:`<div class="rgrp" style="padding-top:0">Set in config · read-only</div>`+
+    res("palette","<mark>Theme</mark> · catppuccin macchiato","About · theme.scheme",true,PRI)+res("dark_mode","<mark>Theme</mark> mode · dark","About · theme.mode")+res("contrast","<mark>Theme</mark> contrast · standard","About · theme.contrast")+
+    `<div class="rgrp">Apps</div>`+res("open_in_new","<mark>Theme</mark>s for apps","Opens Theming")+
+    `<div class="rf" style="padding-top:10px">Config hits open About at that line with its option name; nothing here edits them.</div>`,
+  pixel:`<div class="rgrp" style="padding-top:0">Pages</div>`+
+    res("smartphone","<mark>Pixel</mark> 8a","Devices · paired, 72 %",true,PRI)+res("bluetooth","<mark>Pixel</mark> 8a","Bluetooth · paired, not connected")+res(SIG[3],"<mark>Pixel</mark> 8a hotspot","Wi-Fi · saved")};
+
+/* ---------- Wi-Fi (WifiPanel: the same rows as WV1's step, plus saved networks) ---------- */
+const NETS=[["Home-5G",4,1],["Pixel 8a hotspot",3,1],["Café Guest",2,0],["Neighbour-5G",3,1],["Office-WLAN",1,1],["FRITZ!Box 7590 KL",1,1],["DIRECT-42-HP Laser",1,1]];
+const netIt=([n,s,l],extra="")=>`<div class="it">${ic(SIG[s],20,T2)}<span class="nm">${n}</span>${extra}${l?ic("lock",16,T3):`<span style="width:16px"></span>`}</div>`;
+function wifiBody(){
+  return `<div class="grp" style="background:var(--pric)"><div class="it">${ic(SIG[4],24,PRI)}<div class="two"><b>Home-5G</b><span style="color:var(--grn)">Connected · 92 % · WPA2 · 5 GHz · 192.168.1.42</span></div>${`<span class="btn sm">Disconnect</span>`}${ib("more_vert",T2)}</div></div>
+  <div class="lab">Saved<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">connects by itself</span></div>
+  <div class="grp">${netIt(NETS[1],`<span class="c">Saved</span>`+ib("delete",T2)).replace(/<span style="width:16px"><\/span>|<span class="ms"[^>]*>lock<\/span>$/,"")}${`<div class="it">${ic(SIG[0],20,T3)}<span class="nm" style="color:var(--tx2)">Office-WLAN</span><span class="c">out of reach</span>${ib("delete",T2)}</div>`}</div>
+  <div class="lab">Networks nearby<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">Scanning…</span>${ic("refresh",16,PRI)}</div>
+  <div class="open">${netIt(NETS[3],`<span class="c">WPA2</span>`)}
+    <div class="field f"><span class="v">••••••••••<span class="caret" style="height:18px"></span></span>${ic("visibility",20,T2)}</div>
+    <div class="eline" style="color:var(--tx3)">Goes straight to NetworkManager; Spectra keeps none of it.</div></div>
+  ${NETS.slice(2,3).map(n=>netIt(n)).join("")}${NETS.slice(5,7).map(n=>netIt(n)).join("")}`;
+}
+const wifiActs={hint:"",extra:`<span class="btn">${ic("add",18,TX)}Hidden network…</span>`,main:"Connect",mainIcon:"wifi"};
+
+/* ---------- Bluetooth ---------- */
+const batt=(p,g="battery_5_bar")=>`<span style="display:inline-flex;align-items:center;gap:2px;font:500 11px Rubik;color:var(--tx2)">${ic(g,16,T2)}${p} %</span>`;
+const dev=(g,n,s,on,right)=>`<div class="it">${ic(g,22,on?PRI:T2)}<div class="two"><b style="font-weight:${on?500:400}">${n}</b><span>${s}</span></div>${right}</div>`;
+function btBody(){
+  return `<div class="swrow">${ic("flight",20,T2)}<div class="two"><b style="font-weight:400">Airplane mode</b><span>Turns Wi-Fi and Bluetooth off</span></div>${sw(false)}</div>
+  <div class="lab">Paired</div>
+  <div class="grp">${dev("headphones","WH-1000 Headphones","Connected · audio",1,batt(72)+`<span class="btn sm">Disconnect</span>`+ib("more_vert"))}
+    ${dev("mouse","MX Anywhere Mouse","Connected",1,batt(40,"battery_3_bar")+`<span class="btn sm">Disconnect</span>`+ib("more_vert"))}
+    ${dev("smartphone","Pixel 8a","Not connected",0,`<span class="btn sm">Connect</span>`+ib("more_vert"))}</div>
+  <div class="lab">Pair new<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">Searching…</span>${ic("bluetooth_searching",16,PRI)}</div>
+  <div class="open" style="padding-top:8px">${dev("keyboard","K380 Keyboard","Pairing…",1,"")}
+    <div style="display:flex;align-items:center;gap:16px;padding:4px 0 0 34px"><span style="font:400 13px Rubik;color:var(--tx2)">Type this on the keyboard, then Enter:</span><span class="key">482 913</span></div></div>
+  ${dev("speaker","Kitchen Speaker","Audio",0,`<span class="btn sm">Pair</span>`)}`;
+}
+
+/* ---------- Fingerprints (FingerprintPanel: FH1's list, FE1's print) ---------- */
+function print(n,lit,on,off,w=150){
+  let p="";const h=Math.round(w*1.2);
+  for(let i=0;i<n;i++){const t=n===1?0:i/(n-1),rx=5+t*37,ry=rx*1.32,a0=(128+(i%3)*9-t*14)*Math.PI/180,swp=(292-(i%2)*22-t*10)*Math.PI/180;
+    let d="";for(let k=0;k<=48;k++){const a=a0+swp*k/48,x=50+rx*Math.cos(a),y=66+ry*Math.sin(a);d+=(k?"L":"M")+x.toFixed(2)+" "+y.toFixed(2);}
+    p+=`<path d="${d}" stroke="${i<lit?on:off}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;}
+  return `<svg width="${w}" height="${h}" viewBox="0 0 100 120"><defs><clipPath id="c${n}${lit}${w}"><ellipse cx="50" cy="62" rx="45" ry="57"/></clipPath></defs><g clip-path="url(#c${n}${lit}${w})">${p}</g></svg>`;
+}
+const cf=(k,v,opt,g="lock",on=false)=>`<div class="cf" style="${on?"box-shadow:inset 0 0 0 2px var(--pri);background:var(--pric)":""}">${ic(g,16,T3)}<span class="k">${k}</span><span class="v">${v}</span><code>${opt}</code>${ib("content_copy",T2)}</div>`;
+const cfhead=(t="Set in your config")=>`<div class="cfhead">${ic("description",16,T3)}${t}<span style="flex:1"></span><span>read-only · copy the option, change it in Nix, switch</span></div>`;
+function fpList(){
+  const f=(n,d)=>`<div class="it">${ic("fingerprint",22,PRI)}<div class="two"><b>${n}</b><span>Added ${d}</span></div>${ib("delete",T2)}</div>`;
+  return `<div class="lab">On this reader<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">Synaptics 06cb:00bd</span></div>
+  <div class="grp">${f("Right index","9 December")}${f("Left index","10 December")}</div>
+  <div style="height:8px;flex:none"></div>${cfhead()}
+  ${cf("Lock screen","Password or finger","programs.spectra.shell.settings.lock.fingerprint")}
+  ${cf("Passwords","Finger first, PIN or master password as links","programs.spectra.vault.settings.unlock")}`;
+}
+function fpScan(){
+  return `<div class="hero">${print(12,5,PRI,"var(--hi2)")}<div class="h">Right middle</div><div class="n">5 of 12</div><div class="hl">${ic("check_circle",16,GRN)}<span style="color:var(--grn)">Lift, then touch again with a slightly different part.</span></div></div>`;
+}
+
+/* ---------- Accounts ---------- */
+const av=(t,bg,c="var(--crust)")=>`<span class="av" style="background:${bg};color:${c}">${t}</span>`;
+const app=(g,name,sum,chip,btn)=>`<div class="it" style="height:56px">${`<span class="av" style="background:var(--hi2)">${ic(g,20,TX)}</span>`}<div class="two"><b>${name}</b><span>${sum}</span></div>${chip}${btn}</div>`;
+const openB=(t="Open")=>`<span class="btn sm">${ic("open_in_new",16,TX)}${t}</span>`;
+function accBody(){
+  return `<div class="banner">${ic("error",20,RED)}<span class="msg"><b style="font-weight:500">Music:</b> Navidrome needs a sign-in. Nothing plays from it until then.</span><span class="btn sm" style="flex:none">${ic("open_in_new",16,TX)}Sign in…</span></div>
+  <div class="lab">Shared account<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">one sign-in your apps may use</span></div>
+  <div class="grp" style="padding:10px 12px"><div class="it" style="height:44px">${av("J","var(--tea)")}<div class="two"><b>Jesse Example</b><span>Nextcloud · cloud.example.org · 41 of 100 GB</span></div><span class="chip ok">${ic("check",14,GRN)}Signed in</span>${openB("Manage")}</div>
+    <div style="display:flex;gap:6px;padding:6px 0 2px 52px;align-items:center"><span style="font:400 12px Rubik;color:var(--tx3);margin-right:4px">Used by</span><span class="chip">${ic("cloud_sync",14,T2)}Sync</span><span class="chip">${ic("calendar_month",14,T2)}Calendar</span><span class="chip">${ic("folder",14,T2)}Files</span></div></div>
+  <div class="lab">Apps</div>
+  <div class="grp">${app("key","Passwords","jesse@example.org · Vaultwarden","<span class='chip'>Locked</span>",openB())}
+    ${app("calendar_month","Calendar","2 accounts · Nextcloud (shared), Work CalDAV",`<span class="chip ok">${ic("check",14,GRN)}OK</span>`,openB())}
+    ${app("music_note","Music","Navidrome · Jellyfin",`<span class="chip err">${ic("error",14,RED)}1 needs sign-in</span>`,openB())}
+    ${app("home","Home","Home Assistant · this computer: Office",`<span class="chip ok">${ic("check",14,GRN)}OK</span>`,openB())}</div>`;
+}
+// the alternative: the app's own AccountsPage embedded in the content band
+function accEmbed(){
+  const row=(a,n,s,on,tone)=>`<div class="it ${on?"sel":""}" style="height:52px">${a}<div class="two"><b>${n}</b><span style="color:${tone||T2}">${s}</span></div></div>`;
+  return `<div class="tabs"><i>${ic("key",16,T3)}Passwords</i><i>${ic("cloud",16,T3)}Nextcloud</i><i>${ic("calendar_month",16,T3)}Calendar</i><i class="on">${ic("music_note",16,PRI)}Music</i><i>${ic("home",16,T3)}Home</i></div>
+  <div style="display:flex;gap:16px;flex:1;min-height:0">
+   <div style="width:232px;display:flex;flex-direction:column;gap:4px;flex:none">${row(av("N","var(--pch)"),"Navidrome","Sign in needed",true,RED)}${row(av("J","var(--mve)"),"Jellyfin","4 812 tracks · synced 2 h ago",false)}<div class="it" style="color:var(--pri)">${ic("add",20,PRI)}Add account</div></div>
+   <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+     <div class="it" style="padding:0">${av("N","var(--pch)")}<div class="two"><b style="font-size:15px">Navidrome</b><span>music.example.org</span></div></div>
+     <div class="field"><span class="v" style="letter-spacing:0;color:var(--tx3)">Password for jesse</span>${ic("key",20,T3)}</div>
+     <div class="eline" style="color:var(--tx3)">${ic("warning",16,YEL)}<span>Typed into the <b style="color:var(--tx2);font-weight:500">shell's</b> qs process, not Music's</span></div>
+     <div style="display:flex;gap:8px"><span class="btn pri">Sign in</span><span class="btn dis">${ic("key",18,TX)}Fill from vault</span></div>
+     <div style="font:400 12px/1.5 Rubik;color:var(--tx3)">"Fill from vault" is greyed: the vault answers <code>fill_request</code> only from the app's own window (it checks the focused window's class), and the Passwords tab can't be embedded at all (vault secrets stay in the vault's two qs processes).</div>
+   </div></div>`;
+}
+
+/* ---------- Devices (Connect pairing) ---------- */
+function devBody(){
+  return `<div class="req">${ic("laptop",28,PRI)}<div class="two"><b>Work laptop wants to pair</b><span style="color:var(--tx)">Check the key matches on both: <span class="key" style="font-size:15px">7F3A 92C1</span></span></div><span class="btn">Reject</span><span class="btn pri">Accept</span></div>
+  <div class="lab">Paired</div>
+  <div class="grp">${dev("smartphone","Pixel 8a","In reach · 72 % · charging",1,openB("Open in Connect")+`<span class="btn sm">Unpair</span>`)}
+    ${dev("tablet","Galaxy Tab S9","Away · last seen 2 h ago · 40 %",0,openB("Open in Connect")+`<span class="btn sm">Unpair</span>`)}</div>
+  <div class="lab">In reach, not paired<span class="sp"></span>${ic("refresh",16,T2)}</div>
+  ${dev("tv","Living room TV","KDE Connect 1.31",0,`<span class="btn sm">Pair</span>`)}
+  <div style="height:4px;flex:none"></div>${cfhead()}
+  ${cf("Order","Pixel 8a, then the rest by name","programs.spectra.shell.settings.connect.devices")}`;
+}
+
+/* ---------- About ---------- */
+const CK=[["notifications","Notifications","Spectra owns org.freedesktop.Notifications","ok"],["admin_panel_settings","Polkit agent","Another agent is running: hyprpolkitagent","fail","systemctl --user disable --now hyprpolkitagent"],
+  ["key","Secret Service","gnome-keyring-daemon","ok"],["folder_open","Portal","xdg-desktop-portal","ok"]];
+function checks(){
+  return CK.map(([g,t,s,st,fix])=>{const chip=st==="ok"?`<span class="chip ok w">${ic("check",14,GRN)}OK</span>`:`<span class="chip err w">${ic("warning",14,RED)}Problem</span>`;
+    return `<div class="ck"><div class="g">${ic(g,20,st==="ok"?PRI:RED)}</div><div class="tx"><b>${t}</b><span>${s}</span></div>${chip}</div>${fix?`<div class="fix"><code>${fix}</code>${ic("content_copy",18,T2)}</div>`:""}`;}).join("");
+}
+function aboutBody(hl=false){
+  return `<div class="grp" style="padding:12px"><div class="it" style="height:40px;padding:0">${ic("deployed_code",28,PRI)}<div class="two"><b style="font-size:15px">Spectra 0.9.2</b><span>kit 0.4.1 · music 0.5.0 · calendar 0.6.2 · home 0.3.4 · vault 0.7.0 · connect 0.2.0 · nextcloud 0.2.1</span></div>${ib("content_copy",T2)}</div></div>
+  ${cfhead("The active config")}
+  ${cf("Config","~/.config/spectra/config.toml · from home-manager","programs.spectra.shell.settings","description")}
+  ${cf("Design","minimal · style filled · compact below 1600 px","programs.spectra.shell.settings.look.style")}
+  ${cf("Theme","catppuccin macchiato · dark","programs.spectra.shell.settings.theme.scheme","lock",hl)}
+  ${cf("Bar","left · 7 entries","programs.spectra.shell.settings.bar.entries")}
+  <div class="lab" style="margin-top:6px">Checks<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">from the welcome · nothing here changes your system</span></div>
+  ${checks()}`;
+}
+
+/* ---------- the screen ---------- */
+function bar(){return `<div class="bar"><div class="ws on">1</div><div class="ws">2</div><div class="ws">3</div><div class="sp"></div><div style="width:32px;border-radius:99px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px">${ic(SIG[4],20,PRI)}${ic("bluetooth_connected",20,PRI)}${ic("battery_5_bar",20,T2)}</div><div class="clk">13<br>40</div></div>`;}
+const TERM=`<div class="tiled">~/Projects $ nix flake update<br>• Updated input 'spectra':<br>&nbsp;&nbsp;'github:spectra-org/shell/v0.9.1' → 'github:spectra-org/shell/v0.9.2'<br>~/Projects $ home-manager switch --flake .<br>Starting home-manager activation…<br>~/Projects $ ▍</div>`;
+function screen(w,ww=1040,wh=680){
+  const x=48+Math.round((1488-ww)/2),y=Math.round((960-wh)/2);
+  return `<div class="screen"><div class="wp"></div>${bar()}${TERM}<div class="place" style="left:${x}px;top:${y}px">${w}</div></div>`;
+}
+
+/* ---------- the "same pieces" figure ---------- */
+function marks(rail=248,w=1040,h=680,panelTop=124,panelH=470,welcome=false){
+  const c=welcome?"t":"";
+  return `<i class="pc ${c}" style="left:4px;top:4px;width:${rail-8}px;height:${h-8}px"></i><span class="pcl ${c}" style="left:14px;top:-10px">${welcome?"step rail":"page rail (SE1/2/3)"}</span>
+  <i class="pc ${c}" style="left:${rail+4}px;top:4px;width:${w-rail-8}px;height:112px"></i><span class="pcl ${c}" style="left:${w-170}px;top:10px">header 120</span>
+  <i class="pc" style="left:${rail+20}px;top:${panelTop}px;width:${w-rail-40}px;height:${panelH}px;border-color:var(--pch)"></i><span class="pcl" style="left:${w-130}px;top:${panelTop+6}px;background:var(--pch)">WifiPanel</span>
+  <i class="pc ${c}" style="left:${rail+4}px;top:${h-70}px;width:${w-rail-8}px;height:66px"></i><span class="pcl ${c}" style="left:${w-200}px;top:${h-64}px">action band 72</span>`;
+}
+// WV1's Wi-Fi step, redrawn (its rail, head and actions)
+const STEPS=[["Welcome","waving_hand","done"],["Wi-Fi","wifi","on"],["Passwords","key"],["Nextcloud","cloud"],["Music","music_note"],["Calendar","calendar_month"],["Home","home"],["This computer's room","meeting_room"],["Fingerprint","fingerprint"],["Checks","checklist"],["All set","check_circle"]];
+function wv1Wifi(){
+  const rows=STEPS.map(([t,g,m])=>`<div class="st ${m==="on"?"on":""}">${ic(m==="done"?"check_circle":g,18,m==="on"?PRI:m==="done"?GRN:T3,m?1:0)}${t}</div>`).join("");
+  return `<div class="win plain" style="width:960px;height:600px"><div class="rail"><div class="rh">${ic("waving_hand",20,PRI)}Welcome</div>${rows}<div class="sp"></div><div class="rf">Esc closes; the launcher's "Welcome" brings it back.</div></div>
+  <div class="pane"><div class="head"><div class="g">${ic("wifi",24,PRI)}</div><div class="tt"><h3>Connect to Wi-Fi</h3><p>The sign-ins after this need the network. Skipped by itself on Ethernet or when already connected.</p></div></div>
+  <div class="body scroll"><div class="lab">Networks nearby</div><div class="open">${netIt(NETS[0],`<span class="c">WPA2</span>`)}<div class="field f"><span class="v">••••••••••</span>${ic("visibility",20,T2)}</div><div class="eline" style="color:var(--tx3)">Goes straight to NetworkManager; Spectra keeps none of it.</div></div>${NETS.slice(1,5).map(n=>netIt(n)).join("")}</div>
+  <div class="acts"><span class="btn">Back</span><span class="sp"></span><span class="btn txt">Skip</span><span class="btn pri fixed">${ic("wifi",18,"var(--crust)")}Connect</span></div></div>${marks(248,960,600,124,400,true)}</div>`;
+}
+
+/* ---------- entry points ---------- */
+function launcher(){
+  const lr=(g,t,s,on=false)=>`<div class="lr ${on?"on":""}">${ic(g,22,on?PRI:T2)}<div class="two"><b>${t}</b><span>${s}</span></div>${on?`<span style="font:400 11px Rubik;color:var(--tx3)">Enter</span>`:""}</div>`;
+  return `<div class="lch"><div class="field f" style="border-radius:99px;height:48px">${ic("search",20,PRI)}<span style="flex:1;font-size:15px">sett<span class="caret" style="height:18px"></span></span></div>
+  ${lr("settings","Settings","Wi-Fi, Bluetooth, fingerprints, accounts, devices",true)}
+  ${lr("wifi","Wi-Fi settings","Settings › Wi-Fi")}${lr("bluetooth","Bluetooth settings","Settings › Bluetooth")}
+  ${lr("fingerprint","Fingerprints","Settings › Fingerprints")}${lr("account_circle","Accounts","Settings › Accounts")}${lr("devices","Devices","Settings › Devices")}</div>`;
+}
+function popWifi(){
+  return `<div class="frame"><div class="stub"></div><div class="pill"><div class="slot">${ic(SIG[4],20,PRI)}</div><div class="slot">${ic("bluetooth_connected",20,PRI)}</div><div class="slot">${ic("battery_5_bar",20,T2)}</div></div>
+  <div class="pop"><div class="ph">${ic("wifi",20,PRI)}<span class="t">Wi-Fi</span><span class="ib gear" style="position:relative">${ic("settings",20,PRI)}<span class="tip" style="top:-30px;right:-8px">Wi-Fi settings…</span></span>${sw(true)}</div>
+   <div class="grp" style="padding:4px 8px;margin:4px 0"><div class="pr" style="padding:0">${ic(SIG[4],20,PRI)}<div class="two"><b>Home-5G</b><span>Connected · 92 %</span></div>${ib("close",TX,true)}</div></div>
+   ${["Pixel 8a hotspot","Café Guest","Neighbour-5G"].map((n,k)=>`<div class="pr">${ic(SIG[3-k],20,T2)}<span class="nm">${n}</span>${k===1?"":ic("lock",16,T3)}</div>`).join("")}
+   <div class="pr foot">${ic("settings",20,T2)}<span class="nm">Wi-Fi settings…</span>${ic("chevron_right",20,T3)}</div></div></div>`;
+}
+function popBt(){
+  return `<div class="frame"><div class="stub"></div><div class="pill"><div class="slot">${ic(SIG[4],20,PRI)}</div><div class="slot">${ic("bluetooth_connected",20,PRI)}</div><div class="slot">${ic("battery_5_bar",20,T2)}</div></div>
+  <div class="pop" style="margin-top:32px"><div class="ph">${ic("bluetooth",20,PRI)}<span class="t">Bluetooth</span><span class="ib">${ic("settings",20,T2)}</span>${sw(true)}</div>
+   ${[["headphones","WH-1000 Headphones","72 %"],["mouse","MX Anywhere Mouse","40 %"]].map(([g,n,b])=>`<div class="pr">${ic(g,20,PRI)}<span class="nm" style="font-weight:500">${n}</span><span style="font:500 11px Rubik;color:var(--tx2)">${b}</span></div>`).join("")}
+   <div class="pr">${ic("smartphone",20,T2)}<span class="nm">Pixel 8a</span></div>
+   <div class="pr foot">${ic("settings",20,T2)}<span class="nm">Bluetooth settings…</span>${ic("chevron_right",20,T3)}</div></div></div>`;
+}
+const CLI=`<div class="cli"><span class="c"># opens Settings, or raises it, on that page</span>
+spectra settings                      <span class="c"># the page last open (first: Wi-Fi)</span>
+spectra settings wifi | bluetooth | fingerprints | accounts | devices | about
+spectra settings accounts music       <span class="c"># Accounts, Music's row highlighted</span>
+spectra settings fingerprints --add   <span class="c"># straight into the picker</span>
+spectra fingerprint enroll            <span class="c"># kept: the same as the line above</span>
+
+<span class="c">-- hyprland.lua</span>
+hl.bind("SUPER + I", (hl.dsp.global("spectra:settings")))</div>`;
+
+/* ---------- board ---------- */
+document.getElementById("board").innerHTML=`
+<div class="intro">
+  <h1>Settings · one window for what config can't hold</h1>
+  <p>You (2026-12-11): <b>"that means we have proper ui for a settings menu now where we can put in the same wifi, bluetooth, fingerprint and whatever too in"</b>. Accepted scope: Wi-Fi networks and passwords (NetworkManager's), Bluetooth pairing, fingerprints, accounts (the vault, the shared Nextcloud account, each app's sign-ins), devices (Connect pairing) and a read-only About. <b>No theme, bar or layout switches</b>: a page may show what config set and the option name, never edit it.</p>
+  <p>The frame is WV1's (rail 248, header 120, content that scrolls, action band 72), as a normal app window (kit <code>AppWindow</code>, floating 1040 × 680, like Fingerprints and Connect), not an overlay. The rail becomes the page list; the content band holds the same panels as the welcome (<code>WifiPanel</code>, <code>FingerprintPanel</code>). Real scale: the laptop 1536 × 960, compact; fake data only.</p>
+</div>
+
+<div class="decide"><b>Pick</b>
+  <span><b>SE1</b> a flat rail with a search field on top · <b>SE2</b> a grouped rail (Connections · Security · Accounts · About) with each app's account as its own row · <b>SE3</b> a status rail: each page's row says how it stands, problems tinted (<b>recommended</b>). Also: <b>AL</b> Accounts as an overview that links into each app's own account page (<b>recommended</b>) or <b>AE</b> the app's page embedded; the read-only config rows (<b>CF</b>); the entry points.</span>
+</div>
+
+<div class="q"><h2>The same pieces · WV1's step and the Settings page <span>one frame component, one WifiPanel; only the rail's rows and the action band's buttons differ</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">WV1 · the welcome's Wi-Fi step <span>960 × 600 card on the scrim (the overlay layer)</span></div><div style="position:relative">${wv1Wifi()}</div></div>
+  <div class="fig"><div class="t">Settings · Wi-Fi <span>1040 × 680 app window, SE3's rail</span></div><div style="position:relative">${win("SE3","wifi",wifiBody(),wifiActs,{scroll:true,sb:[8,150],hs:true})}${marks()}</div></div>
+</div>
+<div class="cap" style="max-width:2100px"><b>Shared (inferred names):</b> <code>PageFrame</code> (rail slot, header, a <code>StyledFlickable</code> content band, the action band with the fixed 184 main slot) used by <code>WelcomeView</code> and <code>SettingsWindow</code>; <code>WifiPanel</code> and <code>FingerprintPanel</code> drop into the content band unchanged. Settings' Wi-Fi adds what the welcome hides: the current network's details, Saved networks with Forget, Hidden network…; a <code>full</code> flag on the panel, not a second panel. The header's right slot holds the radio's own switch (Wi-Fi, Bluetooth only).</div>
+</div>
+
+<div class="q"><h2>SE1 · Flat rail with a search field <span>six rows, problem dots; Ctrl F or typing focuses the search</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">SE1 · Fingerprints <span>full screen, real scale</span></div>${screen(win("SE1","fingerprints",fpList(),{hint:"Enrolling may ask for your password first (polkit).",main:"Add a finger",mainIcon:"fingerprint"}))}
+    <div class="cap"><b>FingerprintPanel's list</b> (FH1) with where a finger counts as read-only config rows underneath. Add a finger turns the content band into FE1's print (as in WV1), the window keeps its size.</div></div>
+  <div class="fig"><div class="t">SE1 · searching "theme" <span>config hits, read-only</span></div>${win("SE1","about",aboutBody(true),{extra:`<span class="btn">${ic("waving_hand",18,TX)}Open the welcome</span>`,main:"Check again",mainIcon:"refresh",quiet:true},{q:"theme",scroll:true,sb:[8,170]})}
+    <div class="cap"><b>Search reaches three kinds:</b> pages, things inside them (a network, a device, an account) and config options by name. A config hit opens About at that row with its option (here Theme); it never offers a switch. Searching "pixel" finds the phone on three pages (below).</div>
+    <div class="fig" style="margin-top:16px"><div class="t">SE1 · searching "pixel"</div>${win("SE1","devices",devBody(),{main:"Open Connect",mainIcon:"open_in_new",quiet:true},{q:"pixel",scroll:true,sb:[8,260],h:520})}</div></div>
+</div>
+${notes(`<b>+ Finds config by name:</b> "theme", "bar", "lock" lead to the option to change, which answers "where is the setting for X?" without a WYSIWYG switch. Search over things inside pages helps on Wi-Fi with 30 networks.`,
+`<b>− Search for six pages is a lot of machinery:</b> an index over pages, live items and the option schema (from <code>nix/options/generated</code>). The page rows say nothing about state beyond a dot.`,
+`<b>Config hits</b> could also link to the docs (options.md anchor). Search results replace the page rows; Esc clears the query first, then closes the window.`)}
+</div>
+
+<div class="q"><h2>SE2 · Grouped rail <span>Connections · Security · Accounts · About; each app's account a row of its own (they open the app)</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">SE2 · Bluetooth, pairing a keyboard <span>full screen, real scale</span></div>${screen(win("SE2","bluetooth",btBody(),{hint:"Searching while this page is open.",main:""},{scroll:true,sb:[8,280],hs:true}))}
+    <div class="cap"><b>Groups</b> give the eleven rows an order; "Passwords" and the four app rows carry a small ↗: they open the app's own window (Settings shows nothing of them itself). The Overview row is the Accounts page.</div></div>
+  <div class="fig"><div class="t">SE2 · Accounts overview</div>${win("SE2","accounts",accBody(),{hint:"Sign-ins stay in each app.",main:"Sign in to Music",mainIcon:"open_in_new"},{scroll:true,sb:[8,300]})}
+    <div class="cap"><b>The app rows in the rail and in the page</b> are the same links twice; that's the variant's cost.</div></div>
+</div>
+${notes(`<b>+ Room to grow:</b> later pages (audio devices, displays' runtime state, printers) slot into a group; the vault gets a visible place under Security.`,
+`<b>− Eleven rows for six pages,</b> five of which leave the window; "Passwords" under Security looks like a page but is a link. The rail is 452 px of rows on a 680 window, more on a 768 screen.`,
+`<b>Variant within it:</b> drop the app rows and keep groups only (Connections · Security · Accounts · About): then it is SE1 without search plus headings.`)}
+</div>
+
+<div class="q"><h2>SE3 · Status rail <span class="rec">recommended</span><span>six two-line rows (48): the page and how it stands; a problem tints its row; no search</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">SE3 · Accounts (AL) <span>full screen, real scale</span></div>${screen(win("SE3","accounts",accBody(),{hint:"Sign-ins stay in each app; Open goes to its account page.",main:"Sign in to Music",mainIcon:"open_in_new"},{scroll:true,sb:[8,300]}))}
+    <div class="cap"><b>The rail is the overview:</b> open Settings and it says "Music: sign in needed", "Work laptop asks to pair", "1 check: problem" without a click; the same lines the welcome's rail had for its steps. The main button acts on the worst problem on the page.</div></div>
+  <div class="fig"><div class="t">SE3 · Devices</div>${win("SE3","devices",devBody(),{hint:"Messages, files and the rest are in Connect.",main:"Open Connect",mainIcon:"open_in_new",quiet:true},{scroll:true,sb:[8,290]})}
+    <div class="cap"><b>Pairing only:</b> requests on top (the same card as CM2's menu), paired devices with Unpair and "Open in Connect" (<code>spectra-connect open &lt;device&gt;</code>), strangers in reach with Pair.</div></div>
+</div>
+<div class="row">
+  <div class="fig"><div class="t">SE3 · About <span>CF rows, the welcome's checks</span></div>${win("SE3","about",aboutBody(),{extra:`<span class="btn">${ic("waving_hand",18,TX)}Open the welcome</span>`,main:"Check again",mainIcon:"refresh",quiet:true},{scroll:true,sb:[8,230]})}
+    <div class="cap"><b>Read-only throughout:</b> the version (copy for a bug report), the active config with option names, the checks with their fix lines and Check again (the same <code>WelcomeChecks</code> rows).</div></div>
+  <div class="fig"><div class="t">SE3 · Fingerprints, enrolling <span>FingerprintPanel's FE1 print</span></div>${win("SE3","fingerprints",fpScan(),{hint:"Cancel stops the enroll and releases the reader.",extra:`<span class="btn">Cancel</span>`,main:"Touch the reader…",mainDis:true})}
+    <div class="cap"><b>Same as WV1's step:</b> the print in the content band, the main button disabled while scanning; done returns to the list with the new finger.</div></div>
+</div>
+${notes(`<b>+ Opening it answers "is anything wrong?"</b> The welcome's rail idea carried over (states per row), so the two windows read alike. Six fixed rows: nothing to search, nothing moves.`,
+`<b>− Every row needs a live state line</b> (radios, fprintd, the apps' account states via their clients, Connect, the checks): six sources to keep current, and fprintd must be asked once on open (171: never at start). A long line elides at 180 px.`,
+`<b>While sharing</b> the lines drop names ("Connected", "1 needs sign-in", "1 asks to pair") like the bar's other private texts; SSIDs and device names in the pages too.`)}
+</div>
+
+<div class="q"><h2>Accounts · link into the app (AL) or embed its page (AE) <span>AL recommended</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">AL · the overview links <span>recommended</span></div>${win("SE3","accounts",accBody(),{hint:"Sign-ins stay in each app; Open goes to its account page.",main:"Sign in to Music",mainIcon:"open_in_new"},{scroll:true,sb:[8,300]})}
+    <div class="cap"><b>One row per app</b> (summary, state chip, Open), the shared Nextcloud account on top with the apps using it (<code>shared::used_by</code>), a kit <code>AccountBanner</code> per problem. Open runs the app's own deep link (e.g. <code>spectra-music accounts Navidrome</code>, <code>spectra-nextcloud open accounts</code>) and the app's window comes up on that account. Data: names and states only, from the shared file and the clients' state.</div></div>
+  <div class="fig"><div class="t">AE · the app's AccountsPage embedded</div>${win("SE3","accounts",accEmbed(),{hint:"",main:""})}
+    <div class="cap"><b>The kit's AccountsPage</b> (list + detail) for the picked app, inside the content band. It's the same QML the apps link, so it's buildable; but the flows then run in the shell's process.</div></div>
+</div>
+<table class="va">
+<tr><th></th><th>AL · link (recommended)</th><th>AE · embed</th></tr>
+<tr><td>Secrets</td><td>Passwords are typed only in the app's own window, as today.</td><td>A sign-in's password field lives in the shell's qs process; the vault's page can't be embedded at all (secrets only in its two qs processes).</td></tr>
+<tr><td>Fill from vault</td><td>Works: the app's window sends <code>fill_request</code> from its own process.</td><td>Breaks: the vault checks the sender against the focused window's class (kit accounts rule: never relayed).</td></tr>
+<tr><td>Separation (117, 145)</td><td>The shell needs only a summary per app (name, state, a deep link); no app's account protocol in the shell.</td><td>The shell speaks each app's account protocol, and an app's account UI change needs a shell bump and release.</td></tr>
+<tr><td>Feel</td><td>A window switch per sign-in (rare: a problem or a new account).</td><td>Everything in one window.</td></tr>
+</table>
+<p><b>AL.</b> Sign-ins are rare, the app's page already exists and is tested, and embedding breaks two privacy rules. What Settings adds is the one place that says which sign-in is broken, plus the shared account with who uses it.</p>
+</div>
+
+<div class="q"><h2>Config-owned things (CF) <span>read-only rows wherever a page touches config</span></h2>
+<div class="row">
+  <div class="fig" style="width:740px"><div class="t">The row</div><div style="background:var(--cont);border-radius:17px;padding:16px 20px;display:flex;flex-direction:column;gap:8px">${cfhead()}${cf("Theme","catppuccin macchiato · dark","programs.spectra.shell.settings.theme.scheme")}${cf("Lock screen","Password or finger","programs.spectra.shell.settings.lock.fingerprint")}</div>
+    <div class="cap"><b>Lock glyph, label, value, the option name, Copy.</b> No hover state, no switch-like look (an outline row, not a filled one), under a "Set in your config" line. The option name is elided from the left so its end stays readable. Without home-manager (a hand-written config.toml) the code shows the TOML key instead (<code>[theme] scheme</code>).</div></div>
+  <div class="fig" style="width:720px"><div class="t">Where they appear</div><ul class="flaws" style="font-size:14px">
+    <li><b>About:</b> config file and its source, design, style, density, theme, bar.</li>
+    <li><b>Fingerprints:</b> where a finger unlocks (lock, vault).</li>
+    <li><b>Devices:</b> the order (<code>connect.devices</code>).</li>
+    <li><b>Wi-Fi / Bluetooth:</b> none in the body; the entries' existence (<code>radios.enable</code>) is the only config bit and stays off the page.</li>
+    <li><b>Accounts:</b> an app's config-declared account shows "managed by config" in the app's page (kit's lock in <code>AccountFacts</code>), not here.</li></ul></div>
+</div>
+</div>
+
+<div class="q"><h2>Entry points <span>launcher, the popouts, the CLI</span></h2>
+<div class="row">
+  <div class="fig"><div class="t">Launcher · "sett"</div>${launcher()}<div class="cap" style="max-width:600px"><b>A row per page</b>, so "wifi", "bluetooth", "fingerprint" find their page directly; the old "Fingerprints" row now opens Settings › Fingerprints.</div></div>
+  <div class="fig"><div class="t">Wi-Fi popout · the gear <span>hovered, its tooltip</span></div>${popWifi()}<div class="cap" style="max-width:420px"><b>Two ways drawn:</b> a gear in the header (left of the switch) and a "Wi-Fi settings…" foot row. Pick one; the foot row is clearer, the gear smaller.</div></div>
+  <div class="fig"><div class="t">Bluetooth popout</div>${popBt()}<div class="cap" style="max-width:420px"><b>Same slots</b> in the Bluetooth popout. Connect's menu keeps its "Open Connect" (pairing a new device there could also go to Settings › Devices).</div></div>
+  <div class="fig"><div class="t">CLI and a bind</div>${CLI}<div class="cap" style="max-width:760px"><b>One window, raised if open:</b> the page argument switches it. Unknown page: an error listing the six.</div></div>
+</div>
+</div>
+
+<div class="q"><h2>Flaws and open questions</h2>
+<ol class="flaws">
+  <li><b>The Fingerprints window (171) becomes a page.</b> Two places to enroll is worse than one; drawn as replaced (the launcher row and <code>spectra fingerprint enroll</code> open Settings). Needs your yes.</li>
+  <li><b>Settings and the apps overlap on accounts.</b> AL keeps one UI per sign-in, but the summary needs each app's client to expose account names and states (not all do yet); one small protocol addition per app, so a release and a bump each.</li>
+  <li><b>Where the window runs:</b> drawn in the shell's own qs process (like Fingerprints), so the Wi-Fi password passes through it, as in the popout today. A separate <code>spectra-settings</code> process would isolate that, at the cost of a second qs.</li>
+  <li><b>Polkit:</b> NetworkManager, BlueZ and fprintd may ask for a password; as a normal window the agent's prompt simply goes on top (better than WV1's overlay).</li>
+  <li><b>Option names drift</b> with the schema; they must come from the generated options, never typed in QML.</li>
+  <li><b>Wi-Fi details</b> (IP, band) and per-network "connect automatically" are NetworkManager state Settings could edit; drawn read-only except Forget. Editing autoconnect is runtime, so allowed, but not drawn.</li>
+  <li><b>Not in it, on purpose:</b> volume, display layout, power profile, Do Not Disturb (bar popouts or config). Ask before any page that edits behaviour.</li>
+</ol>
+</div>
+
+<div class="q"><h2>Recommendation</h2>
+<p><b>SE3</b> with <b>AL</b>, the CF rows, a foot row in both radio popouts, launcher rows per page and <code>spectra settings [page]</code>. SE3 reuses WV1's rail idea (states per row), so the welcome and Settings read as one family, and its six fixed rows need no search. Take SE1's config search later only if you find yourself asking "which option was that?" often.</p>
+</div>`;
+
+function notes(a,b,c){return `<div class="notes"><div class="plus">${a}</div><div class="flaw">${b}</div><div class="cfg">${c}</div></div>`;}
+</script>
+</body>
+</html>
