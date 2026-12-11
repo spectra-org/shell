@@ -5,16 +5,17 @@ import QtQuick.Layouts
 import ".."
 import "../../../core"
 import "../../../modules/bluetooth"
+import "../../../modules/network"
 import "../../../modules/radios"
 import "../blocks"
 
-// The Bluetooth popout (166 BT1, AP1), inside BarPopout: airplane mode,
+// The Bluetooth popout (166 BT1, 177 RA2), inside BarPopout: the airplane block,
 // the Bluetooth switch, "Paired" (connected first; a row opens to Forget /
 // Connect) and "Pair new" (found devices, unnamed ones last; Pair goes
 // through the daemon's agent, its code shown large in a PairCard).
 // Discovery runs while it is open (`[bar.status] discover`).
 //   bt:       the Bluetooth state (default: live, Bt.view)
-//   airplane, airplaneAvailable: shown instead of the live ones (gallery)
+//   airplane, airplaneAvailable, wifiOn: shown instead of the live ones (gallery)
 //   cfg:      the bar's [bar.status]
 //   popouts:  the bar's BarPopoutState (null: the gallery)
 //   opened:   a paired device's path opened (gallery)
@@ -24,6 +25,7 @@ ColumnLayout {
     property var bt: Bt.view
     property bool airplane: Radios.airplane
     property bool airplaneAvailable: Radios.available
+    property bool wifiOn: Wifi.view.enabled
     property var cfg: null
     property var popouts: null
     property string opened: ""
@@ -60,6 +62,8 @@ ColumnLayout {
         Layout.fillWidth: true
         available: root.airplaneAvailable
         on: root.airplane
+        wifiOn: root.wifiOn
+        btOn: root.bt.enabled
     }
 
     RadioHeader {
@@ -72,9 +76,8 @@ ColumnLayout {
     EmptyNote {
         visible: !root.bt.enabled
         Layout.fillWidth: true
-        icon: root.airplane ? "flight" : "bluetooth_disabled"
-        iconColor: root.airplane ? Theme.primary : Theme.outline
-        text: root.airplane ? "Airplane mode: Bluetooth is off. Turn it back on here; airplane mode stays on." : "Bluetooth is off"
+        icon: "bluetooth_disabled"
+        text: root.airplane ? "Off by airplane mode. Turn it on here for a headset on the plane; airplane mode stays on." : "Bluetooth is off"
     }
 
     SectionLabel {

@@ -4,19 +4,20 @@ import QtQuick
 import QtQuick.Layouts
 import ".."
 import "../../../core"
+import "../../../modules/bluetooth"
 import "../../../modules/network"
 import "../../../modules/radios"
 import "../blocks"
 import "glyphs.js" as G
 
-// The Wi-Fi popout (166 NW3, AP1), inside BarPopout: airplane mode, the
+// The Wi-Fi popout (166 NW3, 177 RA2), inside BarPopout: the airplane block, the
 // Wi-Fi switch, the current network (connected, connecting with a sweep,
 // limited with the sign-in button, wired, or none), then the networks:
 // saved in range first, then by signal; a click opens a row (NetItem).
 // NetworkManager scans while it is open. Opening a password card pins
 // the popout, so it takes the keyboard.
 //   net:      the Wi-Fi state (default: live, Wifi.view)
-//   airplane, airplaneAvailable: shown instead of the live ones (gallery)
+//   airplane, airplaneAvailable, btOn: shown instead of the live ones (gallery)
 //   cfg:      the bar's [bar.status] (portal_url)
 //   popouts:  the bar's BarPopoutState (null: the gallery)
 //   opened, typed, reveal: a row opened with typed text (gallery)
@@ -26,6 +27,7 @@ ColumnLayout {
     property var net: Wifi.view
     property bool airplane: Radios.airplane
     property bool airplaneAvailable: Radios.available
+    property bool btOn: Bt.view.enabled
     property var cfg: null
     property var popouts: null
     property string opened: ""
@@ -54,6 +56,8 @@ ColumnLayout {
         Layout.fillWidth: true
         available: root.airplaneAvailable
         on: root.airplane
+        wifiOn: root.net.enabled
+        btOn: root.btOn
     }
 
     RadioHeader {
@@ -66,9 +70,8 @@ ColumnLayout {
     EmptyNote {
         visible: !root.net.enabled
         Layout.fillWidth: true
-        icon: root.airplane ? "flight" : "signal_wifi_off"
-        iconColor: root.airplane ? Theme.primary : Theme.outline
-        text: root.airplane ? "Airplane mode: Wi-Fi and Bluetooth are off. Turn Wi-Fi back on here for the plane's network; airplane mode stays on." : "Wi-Fi is off"
+        icon: "signal_wifi_off"
+        text: root.airplane ? "Off by airplane mode. Turn it on here for the plane's network; airplane mode stays on." : "Wi-Fi is off"
     }
 
     // The current network (or wired, or none).

@@ -4,7 +4,7 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/radios"
 
-// The bar's status pill (166 NW3) in every state of the mockup's bar
+// The bar's status pill (166 NW3, 177 RA2: an off radio stays, dimmed) in every state of the mockup's bar
 // board, then the lone `wifi` and `bluetooth` entries and a desktop with
 // neither radio nor battery (nothing drawn).
 Page {
@@ -52,6 +52,17 @@ Page {
             net: FakeRadios.net("connected"),
             bt: FakeRadios.bt("air"),
             airplane: true
+        },
+        {
+            label: "Airplane, BT\nback on",
+            net: FakeRadios.net("air"),
+            bt: FakeRadios.bt("main"),
+            airplane: true
+        },
+        {
+            label: "BT off by\nits switch",
+            net: FakeRadios.net("connected"),
+            bt: FakeRadios.bt("off")
         }
     ]
 
