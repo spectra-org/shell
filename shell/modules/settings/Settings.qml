@@ -13,6 +13,7 @@ import "pages.js" as Pages
 //   apps: {music, calendar, home, nextcloud, vault}: present
 //   query: the rail's search; rows: the rail's rows it matches
 //   show(page), close(), toggle(), goTo(id), words(id)
+//   request(page): open it through the daemon (the bar's foot rows)
 Singleton {
     id: root
 
@@ -40,6 +41,14 @@ Singleton {
         else
             goTo(page);
         open = true;
+    }
+    // The way `spectra settings [page]` opens it: the daemon bumps
+    // state.settings.open (null: the page last open).
+    function request(id: var): void {
+        Daemon.send({
+            type: "settings",
+            page: id || null
+        });
     }
     function close(): void {
         open = false;
