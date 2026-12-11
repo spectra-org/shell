@@ -23,17 +23,18 @@ Surface {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            name: Welcome.words(Welcome.current).icon
+            name: Welcome.promptOut ? "admin_panel_settings" : Welcome.words(Welcome.current).icon
             size: Look.icon.md
             color: Theme.primary
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
             role: "body"
-            text: "Waiting for " + Welcome.waitFor(Welcome.current) + "… finish it in its window"
+            text: Welcome.promptOut ? "Approve in the prompt, then the welcome comes back" : "Waiting for " + Welcome.waitFor(Welcome.current) + "… finish it in its window"
         }
         Button {
             anchors.verticalCenter: parent.verticalCenter
+            visible: !Welcome.promptOut
             kind: "tonal"
             size: "sm"
             text: "Back to the welcome"

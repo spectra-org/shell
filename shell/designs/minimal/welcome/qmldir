@@ -2,8 +2,9 @@ WelcomeHost WelcomeHost.qml
 WelcomeFacts WelcomeFacts.qml
 WelcomeWindow WelcomeWindow.qml
 WelcomeView WelcomeView.qml
-WelcomeCard WelcomeCard.qml
-WelcomeBody WelcomeBody.qml
+WelcomeRail WelcomeRail.qml
+WelcomeHello WelcomeHello.qml
+WelcomeStatus WelcomeStatus.qml
 WelcomeRow WelcomeRow.qml
 WelcomeCode WelcomeCode.qml
 WelcomeChecks WelcomeChecks.qml

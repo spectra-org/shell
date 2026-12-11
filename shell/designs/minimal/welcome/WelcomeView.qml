@@ -3,16 +3,47 @@ import "../../../core"
 import "../../../modules/welcome"
 import ".."
 import "../blocks"
+import "../panels"
 
-// The stepper (WL1): a scrim over the monitor (Hyprland blurs behind it),
-// the progress dots, the card and the hint. Esc closes it for this
-// session; Enter is the card's main button.
+// The stepper (WV1): a scrim over the monitor (Hyprland blurs behind it)
+// and one fixed card centred on it, the step rail on its left (PanelFrame).
+// The Wi-Fi and fingerprint steps are the shared panels; their main button
+// is theirs while they have one. Esc closes it for this session; Enter is
+// the main button.
 Item {
     id: root
 
+    readonly property string step: Welcome.current
+    readonly property var words: Welcome.words(step)
+    readonly property bool done: Welcome.stepDone(step)
+    // The step's own panel (Wi-Fi, fingerprint), for its buttons.
+    readonly property var panel: step === "wifi" || step === "fingerprint" ? frame.pageItem : null
+    readonly property bool panelMain: panel?.hasMain === true
+    // The step's button opens an app's own sign-in.
+    readonly property bool acts: words.action !== "" && !done
+    // The loaded page (the gallery opens a Wi-Fi row on it) and the card
+    // (the probe measures it).
+    readonly property alias page: frame.pageItem
+    readonly property alias card: frame
+
+    function main(): void {
+        if (panelMain)
+            panel.main();
+        else if (step === "done")
+            Welcome.finish();
+        else if (acts)
+            Welcome.act();
+        else if (step === "wifi" && !done)
+            Welcome.skip();
+        else
+            Welcome.next();
+    }
+
     Keys.onEscapePressed: Welcome.close()
-    Keys.onReturnPressed: card.primary()
-    Keys.onEnterPressed: card.primary()
+    Keys.onReturnPressed: if (frame.mainEnabled)
+        root.main()
+    Keys.onEnterPressed: if (frame.mainEnabled)
+        root.main()
 
     Rectangle {
         anchors.fill: parent
@@ -24,56 +55,89 @@ Item {
         }
     }
 
-    Column {
+    PanelFrame {
+        id: frame
         anchors.centerIn: parent
-        width: Math.min(parent.width - 2 * Look.space.xxl, 35 * Look.space.lg)
-        spacing: Look.space.xl
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Look.space.sm
-
-            Repeater {
-                model: Welcome.steps
-
-                Rectangle {
-                    required property int index
-                    width: index === Welcome.index ? Look.space.xl : Look.space.sm
-                    height: Look.space.sm
-                    radius: height / 2
-                    color: index <= Welcome.index ? Theme.primary : Theme.outlineVariant
-                }
+        icon: root.words.icon
+        title: root.words.title
+        text: root.words.sub
+        rail: Component {
+            WelcomeRail {}
+        }
+        page: {
+            switch (root.step) {
+            case "hello":
+                return hello;
+            case "wifi":
+                return wifi;
+            case "fingerprint":
+                return fingerprint;
+            case "checks":
+                return checks;
+            case "done":
+                return summary;
             }
+            return status;
         }
 
-        WelcomeCard {
-            id: card
-            width: parent.width
+        backEnabled: Welcome.index > 0
+        skipShown: !["hello", "checks", "done"].includes(root.step) && !root.done && (root.step !== "wifi" || root.panelMain)
+        extraText: root.panel?.extraText ?? (root.step === "checks" ? (Welcome.info.checking ? "Checking…" : "Check again") : "")
+        extraIcon: root.panel?.extraIcon ?? "refresh"
+        mainText: {
+            if (root.panelMain)
+                return root.panel.mainText;
+            if (root.step === "done")
+                return "Done";
+            if (root.acts)
+                return root.words.action;
+            if (root.step === "wifi" && !root.done)
+                return "Skip for now";
+            return root.step === "hello" ? "Start" : "Continue";
         }
+        mainIcon: root.panelMain ? root.panel.mainIcon : root.acts ? "open_in_new" : ""
+        mainEnabled: root.panelMain ? root.panel.mainEnabled : true
 
-        Item {
-            width: parent.width
-            height: Look.control.sm
-
-            Label {
-                anchors.left: parent.left
-                anchors.right: skipAll.left
-                anchors.rightMargin: Look.space.sm
-                anchors.verticalCenter: parent.verticalCenter
-                role: "bodySmall"
-                color: Theme.onSurfaceVariant
-                elide: Text.ElideRight
-                text: "Step " + (Welcome.index + 1) + " of " + Welcome.steps.length + " · Esc closes, the launcher's \"Welcome\" brings it back"
-            }
-            Button {
-                id: skipAll
-                anchors.right: parent.right
-                visible: Welcome.current !== "done"
-                kind: "tonal"
-                size: "sm"
-                text: "Skip all"
-                onClicked: Welcome.skipAll()
-            }
+        onBack: {
+            if (!(root.panel?.back() ?? false))
+                Welcome.back();
         }
+        onExtra: {
+            if (root.panel)
+                root.panel.extra();
+            else
+                Welcome.recheck();
+        }
+        onSkip: Welcome.skip()
+        onMain: root.main()
+    }
+
+    Component {
+        id: hello
+        WelcomeHello {}
+    }
+    Component {
+        id: status
+        WelcomeStatus {}
+    }
+    Component {
+        id: wifi
+        WifiPanel {
+            active: Welcome.open && !Welcome.appOpen
+        }
+    }
+    Component {
+        id: fingerprint
+        FingerprintPanel {
+            active: Welcome.open
+        }
+    }
+    Component {
+        id: checks
+        WelcomeChecks {}
+    }
+    Component {
+        id: summary
+        WelcomeDone {}
     }
 }

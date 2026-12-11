@@ -5,7 +5,8 @@ import "../../../modules/vault"
 import "../../../modules/music"
 import "../../../modules/calendar"
 import "../../../modules/home"
-import "../../../modules/fingerprint"
+import "../../../modules/network"
+import "../../../modules/polkit"
 
 // Binds the other modules' facts into Welcome and carries out the steps
 // that open another module's window: the vault's own sign-in (its accounts
@@ -38,12 +39,25 @@ Item {
             const s = Welcome.current;
             if (s === "room" || s === "home")
                 return Home.overviewOpen;
-            if (s === "fingerprint")
-                return Fingerprint.open;
             if (s === "music")
                 return Music.openOn !== "";
             return false;
         }
+    }
+    // Wi-Fi: wired or connected passes its step by itself.
+    Binding {
+        target: Welcome
+        property: "net"
+        value: Wifi.view.present ? {
+            wired: Wifi.view.wired !== null,
+            connected: Wifi.view.current !== null && !Wifi.view.current.connecting
+        } : null
+    }
+    // Spectra's polkit sheet is up: the welcome is not mapped over it.
+    Binding {
+        target: Welcome
+        property: "prompt"
+        value: Polkit.open
     }
     Binding {
         target: Welcome

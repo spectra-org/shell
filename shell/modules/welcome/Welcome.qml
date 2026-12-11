@@ -39,9 +39,13 @@ Singleton {
     //   vault: {signedIn, unlocked}
     //   apps:  {music, calendar, home}: installed
     //   room:  {needed}: home has an account and no room is set
+    //   net:   {wired, connected}: there is a Wi-Fi device
+    //   prompt: Spectra's polkit sheet is up (its layer maps above this one)
     property var vault: null
     property var apps: ({})
     property var room: null
+    property var net: null
+    property bool prompt: false
     // The Nextcloud app's summary (174): the step shows while it is there.
     readonly property var nextcloud: Daemon.state?.nextcloud ?? null
     // Only with the fingerprint feature and a reader.
@@ -51,6 +55,7 @@ Singleton {
     // What applies now; `steps` is taken from it once at open (after the
     // reader answers, 1 s at most), so nothing moves while it is open.
     readonly property var available: Steps.list({
+        wifi: net !== null,
         vault: vault !== null,
         nextcloud: nextcloud !== null,
         apps: apps,
@@ -63,6 +68,9 @@ Singleton {
     readonly property int index: steps.indexOf(current)
     // Left with Continue (not skipped): a step without a goal counts as done.
     property var passed: []
+    // Passed by itself at open, with why ({wifi: "Ethernet"}): the walk
+    // goes past it; the rail lists it.
+    property var auto: ({})
     // Waiting for the reader before the steps are taken.
     property bool opening: false
     property var skipped: []
@@ -70,7 +78,7 @@ Singleton {
     property string screenName: ""
     property bool appOpen: false
     // The shell's own window or panel of the current step is open (home,
-    // the fingerprints, music in the shell): bound in by the design.
+    // music in the shell): bound in by the design.
     property bool piece: false
 
     signal actionAsked(string step)
@@ -83,8 +91,14 @@ Singleton {
         if (piece)
             return true;
         const classes = Steps.classes(current);
-        return classes.length > 0 && Hyprland.toplevels.values.some(t => classes.includes(t.wayland?.appId ?? t.lastIpcObject?.class ?? ""));
+        return classes.length > 0 && Hyprland.toplevels.values.some(t => classes.includes(root.classOf(t)));
     }
+    function classOf(t: var): string {
+        return t.wayland?.appId ?? t.lastIpcObject?.class ?? "";
+    }
+    // Another polkit agent's window is up (adding a finger asks polkit): the
+    // welcome steps aside as for a step's window, the pill says why.
+    readonly property bool promptOut: open && Hyprland.toplevels.values.some(t => Steps.isPrompt(root.classOf(t)))
     // Seen open since the step asked for it: its close brings the welcome back.
     property bool stepSeen: false
     onStepWindowChanged: {
@@ -99,6 +113,8 @@ Singleton {
 
     // The step's own goal is reached (signed in, an account added).
     function stepDone(id: string): bool {
+        if (id === "wifi")
+            return net?.wired === true || net?.connected === true;
         if (id === "vault")
             return vault?.signedIn === true;
         if (id === "nextcloud")
@@ -148,6 +164,11 @@ Singleton {
             return;
         opening = false;
         steps = available.slice();
+        auto = net?.wired ? {
+            wifi: "Ethernet"
+        } : net?.connected ? {
+            wifi: "Connected"
+        } : {};
         current = steps[0];
         skipped = [];
         passed = [];
@@ -166,16 +187,20 @@ Singleton {
     onAvailableChanged: if (open)
         steps = Steps.merge(steps, available)
 
-    // How the rail marks a step: "current", "done" (its goal reached, passed
-    // without one, or it stopped applying), "skip" or "".
+    // How the rail marks a step (steps.js mark) and the note beside it.
     function mark(id: string): string {
-        if (id === current)
-            return "current";
-        if (stepDone(id) || !available.includes(id) || (passed.includes(id) && Steps.words(id).action === ""))
-            return "done";
-        if (skipped.includes(id))
-            return "skip";
-        return "";
+        return Steps.mark(id, {
+            current: current,
+            auto: auto,
+            done: stepDone(id),
+            applies: available.includes(id),
+            passed: passed.includes(id),
+            skipped: skipped.includes(id)
+        });
+    }
+    function note(id: string): string {
+        const m = mark(id);
+        return m === "auto" ? auto[id] : m === "skip" ? "skipped" : "";
     }
     // Esc: not finished; it shows again on the next login.
     function close(): void {
@@ -194,19 +219,19 @@ Singleton {
     function next(): void {
         if (!passed.includes(current))
             passed = [...passed, current];
-        goTo(steps[Math.min(index + 1, steps.length - 1)]);
+        goTo(Steps.step(steps, index, 1, auto));
     }
     function back(): void {
-        goTo(steps[Math.max(index - 1, 0)]);
+        goTo(Steps.step(steps, index, -1, auto));
     }
     function skip(): void {
         if (!skipped.includes(current) && !stepDone(current))
             skipped = [...skipped, current];
-        goTo(steps[Math.min(index + 1, steps.length - 1)]);
+        goTo(Steps.step(steps, index, 1, auto));
     }
     // What is left: the skipped steps and every step after this one.
     function left(): var {
-        const rest = steps.slice(index).filter(s => s !== "done" && !stepDone(s));
+        const rest = steps.slice(index).filter(s => s !== "done" && !auto[s] && !stepDone(s));
         return [...new Set([...skipped, ...rest])];
     }
     function skipAll(): void {
@@ -226,12 +251,7 @@ Singleton {
     // The step's button: opens the app's own sign-in over the stepper.
     function act(): void {
         const id = current;
-        if (id === "fingerprint")
-            Daemon.send({
-                type: "fingerprint",
-                op: "open"
-            });
-        else if (Steps.isApp(id))
+        if (Steps.isApp(id))
             AppAccounts.addAccount(id);
         else
             actionAsked(id);

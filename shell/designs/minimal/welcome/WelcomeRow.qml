@@ -4,8 +4,10 @@ import ".."
 import "../blocks"
 
 // One line of a step: a round glyph, a bold title and a supporting line,
-// something at the end (a chip, a button) as children.
-//   icon, title, sub; tone: "" | "ok" | "warn" | "fail" (the glyph's tint)
+// something at the end (a chip, a button) as children. The height is fixed
+// by `lines` (the supporting text's lines, elided after), so a longer text
+// never moves what is below.
+//   icon, title, sub, lines; tone: "" | "ok" | "warn" | "fail" (the glyph's tint)
 Item {
     id: root
 
@@ -13,12 +15,20 @@ Item {
     property string title: ""
     property string sub: ""
     property string tone: ""
+    property int lines: 1
     default property alias trailing: end.data
 
     readonly property color _tint: tone === "ok" ? Theme.primary : tone === "warn" ? Theme.tertiary : tone === "fail" ? Theme.error : Theme.onSurfaceVariant
 
-    implicitHeight: Math.max(Look.control.lg, text.implicitHeight)
+    implicitHeight: Math.max(Look.control.lg, name.implicitHeight + root.lines * oneLine.implicitHeight)
     width: parent?.width ?? 0
+
+    Label {
+        id: oneLine
+        visible: false
+        role: "bodySmall"
+        text: "X"
+    }
 
     Rectangle {
         id: glyph
@@ -37,7 +47,6 @@ Item {
     }
 
     Column {
-        id: text
         anchors.left: glyph.right
         anchors.leftMargin: Look.space.md
         anchors.right: end.left
@@ -45,6 +54,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
 
         Label {
+            id: name
             width: parent.width
             role: "bodyStrong"
             text: root.title
@@ -52,11 +62,13 @@ Item {
         }
         Label {
             width: parent.width
-            visible: root.sub !== ""
+            height: root.lines * oneLine.implicitHeight
             role: "bodySmall"
             color: Theme.onSurfaceVariant
             text: root.sub
             wrapMode: Text.Wrap
+            maximumLineCount: root.lines
+            elide: Text.ElideRight
         }
     }
 
