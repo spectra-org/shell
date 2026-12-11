@@ -51,6 +51,8 @@ Singleton {
     }
 
     property bool open: false
+    // A panel shows the fingers outside the window (the welcome).
+    property bool panel: false
     // The finger the last enroll asked for (Try again, the busy retry).
     property string lastFinger: ""
 
@@ -152,7 +154,7 @@ Singleton {
     Timer {
         interval: 3000
         repeat: true
-        running: root.open && root.error === "busy"
+        running: (root.open || root.panel) && root.error === "busy"
         onTriggered: root.retry()
     }
 

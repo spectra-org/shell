@@ -21,16 +21,10 @@ Surface {
     signal dismissed
 
     function free(i: int): bool {
-        return !Fingerprint.added.includes(Names.FINGERS[i]);
+        return Names.free(Fingerprint.added, i);
     }
-    // The next free finger from `i` on, walking by `step`; -1 when none.
     function firstFree(i: int, step: int): int {
-        for (let k = 0; k < Names.FINGERS.length; k++) {
-            const j = (i + step * k + 10 * Names.FINGERS.length) % Names.FINGERS.length;
-            if (free(j))
-                return j;
-        }
-        return -1;
+        return Names.firstFree(Fingerprint.added, i, step);
     }
     function move(step: int): void {
         if (current >= 0)

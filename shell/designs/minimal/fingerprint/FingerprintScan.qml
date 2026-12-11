@@ -10,13 +10,15 @@ import "../blocks"
 // out (peach for a moment on a retry hint, green when done), the
 // finger's name, "n of N" and the hint line (two fixed lines, so nothing
 // jumps), then the buttons. The state is the daemon's (Fingerprint).
-//   cancel(), done(), another(): the buttons
+//   cancel(), done(), another(): the buttons; buttons: false hides them
 ColumnLayout {
     id: root
 
     signal cancel
     signal done
     signal another
+    // false: the host draws the buttons (the welcome's action row).
+    property bool buttons: true
 
     readonly property var p: Fingerprint.enroll
     readonly property string error: Fingerprint.error
@@ -98,6 +100,7 @@ ColumnLayout {
     RowLayout {
         Layout.alignment: Qt.AlignRight
         spacing: Look.space.sm
+        visible: root.buttons
 
         Button {
             visible: !root.finished && root.error === ""

@@ -103,3 +103,20 @@ function added(secs, now) {
     const day = d.getDate() + " " + months[d.getMonth()];
     return "Added " + (d.getFullYear() === n.getFullYear() ? day : day + " " + d.getFullYear());
 }
+
+// The menus' model: the ten, an added one (fprintd's names in `added`)
+// can't be picked twice.
+function free(added, i) {
+    return !added.includes(FINGERS[i]);
+}
+
+// The next free finger from index `i` on, walking by `step`; -1 when none.
+function firstFree(added, i, step) {
+    const n = FINGERS.length;
+    for (let k = 0; k < n; k++) {
+        const j = ((i + step * k) % n + n) % n;
+        if (free(added, j))
+            return j;
+    }
+    return -1;
+}
