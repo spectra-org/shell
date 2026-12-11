@@ -233,3 +233,24 @@ fn power_ids_round_trip() {
         assert_eq!(PowerAction::from_id(&a.id()), Some(a));
     }
 }
+
+/// Settings and each of its pages but Fingerprints (178).
+#[test]
+fn settings_rows() {
+    let none = ids(
+        &Config::default(),
+        Features::default(),
+        PowerAvail::default(),
+    );
+    for id in [
+        "settings",
+        "settings.wifi",
+        "settings.bluetooth",
+        "settings.devices",
+        "settings.accounts",
+        "settings.about",
+    ] {
+        assert!(none.contains(&id.to_string()), "{id}");
+    }
+    assert!(!none.iter().any(|i| i == "settings.fingerprints"));
+}

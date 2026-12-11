@@ -184,8 +184,56 @@ fn spectra_rows(f: Features) -> Vec<Own> {
         "waving_hand",
         &["onboarding", "setup", "start", "sign in", "checks"],
     ));
+    out.extend(SETTINGS);
     out
 }
+
+/// The settings window and its pages (178); Fingerprints is reached only
+/// inside it.
+const SETTINGS: [Own; 6] = [
+    own(
+        "settings",
+        "Settings",
+        "Wi-Fi, Bluetooth, devices, fingerprints and accounts",
+        "settings",
+        &["preferences", "options", "control center"],
+    ),
+    own(
+        "settings.wifi",
+        "Wi-Fi settings",
+        "Networks and their passwords",
+        "wifi",
+        &["settings", "network", "wlan", "wireless"],
+    ),
+    own(
+        "settings.bluetooth",
+        "Bluetooth settings",
+        "Pair, connect and forget devices",
+        "bluetooth",
+        &["settings", "pair", "headphones"],
+    ),
+    own(
+        "settings.devices",
+        "Devices",
+        "Phones and computers paired over KDE Connect",
+        "devices",
+        &["settings", "connect", "phone", "kde connect", "pair"],
+    ),
+    own(
+        "settings.accounts",
+        "Accounts",
+        "The apps' sign-ins",
+        "account_circle",
+        &["settings", "sign in", "login", "account"],
+    ),
+    own(
+        "settings.about",
+        "About Spectra",
+        "Version, config and checks",
+        "info",
+        &["settings", "version", "config", "checks"],
+    ),
+];
 
 fn words(k: &[&str]) -> Vec<String> {
     k.iter().map(|s| s.to_string()).collect()
