@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../core"
+import "../../../modules/nextcloud"
 import ".."
 import "../blocks"
 
@@ -12,6 +13,9 @@ import "../blocks"
 //           last_sync, error, progress, pending, conflicts})
 //   now:    Unix seconds (default: when built)
 //   opened(): a conflict row was clicked
+//   manage(): a failed row's Open was pressed (its Try again syncs it)
+// A failed row says why in one line (the service's reason) with Try again
+// and Open (the app's window, where Show log and the rest are).
 ListRow {
     id: root
 
@@ -31,13 +35,17 @@ ListRow {
         if (st === "paused")
             return pair + " · paused";
         if (st === "error")
-            return NextcloudWords.error(folder.error ?? "");
+            return (folder.reason ?? NextcloudWords.error(folder.error ?? "")) + (conflicts > 0 ? " · " + NextcloudWords.plural(conflicts, "conflict", "conflicts") : "");
         if (st === "pending" && (folder.pending ?? 0) > 0)
             return NextcloudWords.plural(folder.pending, "change", "changes") + " waiting";
         return pair;
     }
 
+    readonly property bool failed: st === "error"
+
     signal opened
+    // A failed row's Open: the window's Folders page.
+    signal manage
 
     height: Math.max(Look.control.lg, text.implicitHeight + 2 * Look.space.sm)
     radius: Look.radiusSmall
@@ -74,9 +82,35 @@ ListRow {
         Label {
             width: parent.width
             role: "bodySmall"
-            color: Theme.onSurfaceVariant
+            color: root.failed ? Theme.error : Theme.onSurfaceVariant
             elide: Text.ElideRight
+            // A reason is a sentence: two lines in the narrow popout.
+            wrapMode: root.failed ? Text.Wrap : Text.NoWrap
+            maximumLineCount: root.failed ? 2 : 1
             text: root.line
+        }
+        Row {
+            objectName: "nextcloudFailActions"
+            visible: root.failed
+            topPadding: Look.space.xs
+            spacing: Look.space.sm
+
+            Button {
+                kind: "tonal"
+                size: "sm"
+                icon: "sync"
+                text: "Try again"
+                Accessible.name: "Try again (" + (root.folder.name ?? "") + ")"
+                onClicked: Nextcloud.syncFolder(root.folder.id ?? "")
+            }
+            Button {
+                kind: "tonal"
+                size: "sm"
+                icon: "open_in_new"
+                text: "Open"
+                Accessible.name: "Open " + (root.folder.name ?? "") + " in the Nextcloud window"
+                onClicked: root.manage()
+            }
         }
         Rectangle {
             visible: root.counted

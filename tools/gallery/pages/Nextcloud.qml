@@ -9,7 +9,8 @@ import "../shell/designs/minimal/nextcloud"
 // folders to match, FakeServices): the entry with show "active" (empty
 // when idle), with "always" (NB2's quiet cloud), and the popout open beside
 // a bar. "sharing": syncing during a share (no names: "4 folders").
-//   (states) syncing, conflict, error, signin, paused, idle, sharing, no account
+//   (states) syncing, conflict, error (a file the server can't deliver,
+//   with conflicts), error client (the desktop client holds the journal), signin, paused, idle, sharing, no account
 Page {
     id: page
 
@@ -22,6 +23,11 @@ Page {
             },
             "error": {
                 nextcloud: FakeServices.nextcloudPart("error")
+            },
+            "error client": {
+                nextcloud: Object.assign(FakeServices.nextcloudPart("error"), {
+                    error_kind: "other_client"
+                })
             },
             "signin": {
                 nextcloud: FakeServices.nextcloudPart("signin")
@@ -45,7 +51,7 @@ Page {
         property string show: "active"
         property alias entry: e
         width: Look.barWidth + 2 * Look.barMargin
-        height: 420
+        height: 480
         radius: Look.radiusSmall
         color: Look.barFloating ? Theme.surface : Theme.secondaryContainer
         clip: true
@@ -101,7 +107,7 @@ Page {
             }
             Rectangle {
                 width: Look.barPopoutMaxWidth + Look.space.lg
-                height: 420
+                height: 480
                 radius: Look.radiusSmall
                 color: Look.barFloating ? Theme.surface : Theme.secondaryContainer
                 clip: true

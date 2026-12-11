@@ -43,15 +43,22 @@ Singleton {
                 signin: "key"
             })[state] ?? "";
     }
-    // A folder's `error` kind in words.
+    // A folder's `error` kind in words, when the service sent no `reason`
+    // (an older one).
     function error(kind: string): string {
         return ({
-                offline: "server unreachable",
-                failed: "the last run failed",
-                no_space: "the disk is full",
-                no_client: "nextcloudcmd is missing",
-                local_missing: "the local folder is gone"
-            })[kind] ?? "the last run failed";
+                offline: "Can't reach the server; trying again by itself",
+                signin: "The server refused the sign-in: sign in again",
+                no_space: "Your Nextcloud storage is full",
+                disk_full: "This computer's disk is full",
+                other_client: "Another sync client is using this folder. Quit the Nextcloud desktop client, then Try again",
+                server_file_broken: "The server can't deliver one file (it may be missing on the server)",
+                local_access: "Can't write to the local folder (permission denied)",
+                local_missing: "The local folder is missing",
+                server: "The server had an error; it may be busy or updating",
+                tls: "The server's certificate isn't trusted",
+                no_client: "nextcloudcmd is missing"
+            })[kind] ?? "The sync failed";
     }
     // "now", "2 min ago", "3 h ago", "2 days ago" (Unix seconds).
     function ago(t: real, now: real): string {

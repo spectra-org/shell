@@ -17,7 +17,7 @@ import "../../core"
 //              "error", "paused", "signin"
 //   conflicts: conflict copies over every folder
 //   hideNames: privacy.nextcloud (the sharing preset holds it during a share)
-//   syncNow(), pauseAll(), resumeAll(), signIn(), openInBrowser(),
+//   syncNow(), syncFolder(id), pauseAll(), resumeAll(), signIn(), openInBrowser(),
 //   manageFolders(), openConflict(folder)
 Singleton {
     id: root
@@ -78,6 +78,12 @@ Singleton {
     }
     function syncNow(): void {
         send("sync_now");
+    }
+    // One folder now (a failed row's Try again).
+    function syncFolder(id: string): void {
+        send("sync_now", id !== "" ? {
+            folder: id
+        } : {});
     }
     function pauseAll(): void {
         send("pause");

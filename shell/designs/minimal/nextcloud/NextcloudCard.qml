@@ -34,7 +34,7 @@ Column {
         if (kind === "conflict")
             return NextcloudWords.plural(Nextcloud.conflicts, "conflict", "conflicts");
         if (kind === "error")
-            return "a folder could not sync";
+            return "a folder failed" + (Nextcloud.conflicts > 0 ? " · " + NextcloudWords.plural(Nextcloud.conflicts, "conflict", "conflicts") : "");
         if (kind === "paused")
             return "paused";
         const ago = NextcloudWords.ago(Nextcloud.lastSync, now);
@@ -155,6 +155,10 @@ Column {
                 now: root.now
                 onOpened: {
                     Nextcloud.openConflict(modelData);
+                    root.done();
+                }
+                onManage: {
+                    Nextcloud.manageFolders();
                     root.done();
                 }
             }

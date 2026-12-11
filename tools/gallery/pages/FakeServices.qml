@@ -75,6 +75,24 @@ Singleton {
             errors: kind === "error" ? 1 : 0
         };
     }
+    // A failed folder as the service sends it (`error_kind` on the page's
+    // part picks the kind): one file the server can't deliver (with
+    // conflicts), or the desktop client holding the journal.
+    function nextcloudError(kind: string): var {
+        if (kind === "other_client")
+            return {
+                error: kind,
+                reason: "Another sync client is using this folder. Quit the Nextcloud desktop client, then Try again",
+                failures: 3
+            };
+        return {
+            error: kind,
+            reason: "The server can't deliver one file: Pertam-12345d60133.vx2 (it may be missing on the server)",
+            file: "games/Saves/Pertam-12345d60133.vx2",
+            failures: 1,
+            conflicts: ["newconf (conflicted copy 2026-12-11 080210).cfg", "keys (conflicted copy 2026-12-11 080210).txt"]
+        };
+    }
     function nextcloudInfo(): var {
         const part = Daemon.state?.nextcloud ?? null;
         if (part === null)
@@ -97,9 +115,7 @@ Singleton {
                 errors: []
             }, extra ?? {});
         const pick = (want, other) => kind === want ? want : other;
-        const folders = kind === "signin" ? [] : [folder(0, "Thesis", "Thesis", pick("error", "idle"), kind === "error" ? {
-                error: "offline"
-            } : {}), folder(1, "Music/demos", "Band", pick("syncing", "idle"), kind === "syncing" ? {
+        const folders = kind === "signin" ? [] : [folder(0, "Thesis", "Thesis", pick("error", "idle"), kind === "error" ? root.nextcloudError(part.error_kind ?? "server_file_broken") : {}), folder(1, "Music/demos", "Band", pick("syncing", "idle"), kind === "syncing" ? {
                 progress: {
                     files_done: 12,
                     files_total: 40
