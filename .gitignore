@@ -13,6 +13,8 @@
 /shell/core/SessionEnv.qml
 /shell/core/Theme.qml
 /shell/core/ThemeFile.qml
+/shell/core/DesktopColours.qml
+/shell/core/desktop-colours.js
 /shell/designs/minimal/AppWindow.qml
 /shell/designs/minimal/CalendarMenu.qml
 /shell/designs/minimal/Look.qml

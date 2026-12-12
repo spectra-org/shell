@@ -6,6 +6,8 @@
 // App windows get the app id (Hyprland class) "spectra", not "org.quickshell";
 // Quickshell sets one per process.
 //@ pragma AppId spectra
+// The shell is the desktop: never the desktop's colours (kit DesktopColours).
+//@ pragma Env SPECTRA_THEME_SOURCE=spectra
 import Quickshell
 import QtQuick
 

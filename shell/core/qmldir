@@ -1,3 +1,4 @@
+DesktopColours DesktopColours.qml
 singleton AppScope AppScope.qml
 singleton AppAccounts AppAccounts.qml
 singleton AppIcons AppIcons.qml

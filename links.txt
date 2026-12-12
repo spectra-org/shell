@@ -6,6 +6,8 @@ shell/core/ServiceLink.qml kit qml/core/ServiceLink.qml
 shell/core/SessionEnv.qml kit qml/core/SessionEnv.qml
 shell/core/Theme.qml kit qml/core/Theme.qml
 shell/core/ThemeFile.qml kit qml/core/ThemeFile.qml
+shell/core/DesktopColours.qml kit qml/core/DesktopColours.qml
+shell/core/desktop-colours.js kit qml/core/desktop-colours.js
 shell/designs/minimal/AppWindow.qml kit qml/designs/minimal/AppWindow.qml
 shell/designs/minimal/CalendarMenu.qml kit qml/designs/minimal/CalendarMenu.qml
 shell/designs/minimal/Look.qml kit qml/designs/minimal/Look.qml
