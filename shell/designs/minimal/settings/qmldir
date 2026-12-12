@@ -2,5 +2,9 @@ SettingsFacts 1.0 SettingsFacts.qml
 SettingsWindow 1.0 SettingsWindow.qml
 SettingsView 1.0 SettingsView.qml
 SettingsRail 1.0 SettingsRail.qml
-SettingsPlaceholder 1.0 SettingsPlaceholder.qml
+SettingsNotice 1.0 SettingsNotice.qml
+SettingsAccounts 1.0 SettingsAccounts.qml
+SettingsVault 1.0 SettingsVault.qml
+SettingsDevices 1.0 SettingsDevices.qml
+SettingsAbout 1.0 SettingsAbout.qml
 SettingsFingerprints 1.0 SettingsFingerprints.qml

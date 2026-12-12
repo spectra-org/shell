@@ -11,6 +11,7 @@ import "pages.js" as Pages
 // spectra:settings. The apps present are bound in by the design.
 //   open, page: shown, and on which page (one of `rows`)
 //   apps: {music, calendar, home, nextcloud, vault}: present
+//   sharing: a share is on (the account pages hide)
 //   query: the rail's search; rows: the rail's rows it matches
 //   show(page), close(), toggle(), goTo(id), words(id)
 //   request(page): open it through the daemon (the bar's foot rows)
@@ -21,6 +22,8 @@ Singleton {
     property string page: "wifi"
     property var apps: ({})
     property string query: ""
+    // A share is on: the account pages hide (users and servers).
+    readonly property bool sharing: Daemon.state?.share_hold === true || (Daemon.state?.modes ?? []).includes("sharing")
 
     readonly property bool fingerprints: Daemon.state?.fingerprint?.enable === true
     readonly property var allRows: Pages.rows({
