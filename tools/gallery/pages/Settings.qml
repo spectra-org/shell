@@ -20,11 +20,14 @@ import "../shell/designs/minimal/settings"
 // tablet asks to pair, devices-off: no connect app), About on
 // state.settings.about and the welcome's checks. Opened at the state's
 // page as `spectra settings <page>` would; the search states type into the
-// field.
+// field (state.settings.config: what the config sets, for the read-only
+// rows).
 //   (states) wifi, wifi-off, bluetooth, bluetooth-pair, fingerprints,
 //   fingerprints-add, fingerprints-scan, nextcloud, calendar, music,
 //   music-sharing, home, vault, devices, devices-off, about, search
-//   ("blue"), no-match (FingerprintEnroll: every state of the Fingerprints page)
+//   ("pixel": pages, items, options), search-sharing (the items hidden),
+//   search-theme (its config hit opened: About with the row tinted),
+//   search-hit (a hit no page shows: on top of About's rows), no-match (FingerprintEnroll: every state of the Fingerprints page)
 Page {
     id: page
 
@@ -76,6 +79,18 @@ Page {
                     version: "0.10.0",
                     config: "~/.config/spectra/config.toml",
                     source: "nix"
+                },
+                config: {
+                    theme: {
+                        scheme: "catppuccin-macchiato",
+                        mode: "dark"
+                    },
+                    bar: {
+                        entries: ["workspaces", "spacer", "tray", "clock", "audio", "status"]
+                    },
+                    connect: {
+                        devices: ["Pixel 8"]
+                    }
                 }
             },
             welcome: {
@@ -124,6 +139,11 @@ Page {
             }),
             "about": base,
             "search": base,
+            "search-sharing": st(null, {
+                modes: ["sharing"]
+            }),
+            "search-theme": base,
+            "search-hit": base,
             "no-match": base
         })
 
@@ -172,10 +192,18 @@ Page {
         Bt.fake = FakeRadios.bt(v === "bluetooth-pair" ? "type" : "main");
         NC.Nextcloud.fake = FakeServices.nextcloudInfo();
         Qt.callLater(() => {
-            const at = v === "search" || v === "no-match" ? "bluetooth" : v.replace(/-.*/, "");
+            const at = v.startsWith("search") || v === "no-match" ? "bluetooth" : v.replace(/-.*/, "");
             Settings.show(at);
-            if (v === "search")
-                Settings.query = "blue";
+            if (v === "search" || v === "search-sharing")
+                Settings.query = "pixel";
+            if (v === "search-theme") {
+                Settings.query = "theme";
+                Settings.pick("option:spectra:theme.scheme");
+            }
+            if (v === "search-hit") {
+                Settings.query = "weather";
+                Settings.pick("option:spectra:weather.location");
+            }
             if (v === "no-match")
                 Settings.query = "xyz";
             if (v === "fingerprints-add")
