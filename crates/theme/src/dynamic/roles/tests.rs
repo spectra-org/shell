@@ -153,3 +153,30 @@ fn neutral_is_quieter_than_tonalspot() {
     let chroma = |m: &BTreeMap<String, String>| Hct::new(rgb(m, "primary")).get_chroma();
     assert!(chroma(&ne) < chroma(&ts));
 }
+
+/// The error roles are the scheme's red, not Material's fixed red: a
+/// destructive row reads as the theme's `red` (as in a base16 scheme).
+#[test]
+fn error_roles_follow_the_red_role() {
+    let hue = |c: Rgb| Hct::new(c).get_hue();
+    for (s, v, mode, m) in all() {
+        let red = rgb(&m, "red");
+        if Hct::new(red).get_chroma() < 16.0 {
+            continue;
+        }
+        for r in ["error", "errorContainer"] {
+            let c = rgb(&m, r);
+            if Hct::new(c).get_chroma() < 16.0 {
+                continue;
+            }
+            let d = (hue(c) - hue(red)).abs();
+            let d = d.min(360.0 - d);
+            assert!(
+                d < 15.0,
+                "{s:06x} {v:?} {mode:?}: {r} {} vs red {}",
+                m[r],
+                m["red"]
+            );
+        }
+    }
+}

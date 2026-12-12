@@ -141,6 +141,13 @@ pub fn roles(
     for (name, hue) in PALETTE_ROLES.into_iter().zip(hues) {
         m.insert(name, harmonize(Rgb::from_u32(hue), m["primary"]));
     }
+    // Material's error is one fixed red on every seed; take the scheme's
+    // red hue instead, so error rows match `red` (Material's tones kept).
+    let red_hue = Hct::new(m["red"]).get_hue();
+    for r in ["error", "onError", "errorContainer", "onErrorContainer"] {
+        let h = Hct::new(m[r]);
+        m.insert(r, Hct::from(red_hue, h.get_chroma(), h.get_tone()).into());
+    }
     // Caelestia's neutral: every colour 15 chroma quieter (generator.py).
     if variant == Variant::Neutral {
         for c in m.values_mut() {
