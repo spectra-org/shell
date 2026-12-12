@@ -22,6 +22,8 @@ Singleton {
     // The main button's fixed slot, whatever its label; a status chip's.
     readonly property int main: 184
     readonly property int chip: 84
+    // A sheet over the frame (the settings window's add / sign-in steps).
+    readonly property int sheet: 520
     // The scroll indicator's width.
     readonly property int scrollBar: Look.space.xs
 }

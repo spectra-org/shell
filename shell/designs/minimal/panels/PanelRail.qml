@@ -12,7 +12,8 @@ import "../blocks"
 // heading (the settings: its search field). Rows scroll when they don't fit.
 //   icon, title: the heading
 //   rows: [{id, icon, title, mark ("current"|"done"|"auto"|"skip"|""),
-//          note, group, sub}]: a row whose `group` differs from the row
+//          note, dot ("ok" | "error" | "off": a state dot at the end),
+//          group, sub}]: a row whose `group` differs from the row
 //          before starts it: its name as a heading ("": a gap); a `sub`
 //          (a second line) makes it a taller row
 //          an `open` row shows `detail` under it (the Loader's `row`)
@@ -163,10 +164,23 @@ Rectangle {
                                 text: row.modelData.sub ?? ""
                             }
                         }
-                        Label {
-                            id: note
+                        // An account page's state: ok, needs you, off.
+                        Rectangle {
+                            id: dot
+                            readonly property string kind: row.modelData.dot ?? ""
+                            visible: kind !== ""
                             anchors.right: parent.right
                             anchors.rightMargin: Look.space.md
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Look.space.sm
+                            height: width
+                            radius: width / 2
+                            color: kind === "error" ? Theme.error : kind === "ok" ? Theme.green : Theme.outlineVariant
+                        }
+                        Label {
+                            id: note
+                            anchors.right: dot.visible ? dot.left : parent.right
+                            anchors.rightMargin: dot.visible ? Look.space.sm : Look.space.md
                             anchors.verticalCenter: parent.verticalCenter
                             role: "caption"
                             color: Theme.outline

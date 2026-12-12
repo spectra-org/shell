@@ -4,9 +4,11 @@ import "../../../modules/settings"
 import ".."
 import "../blocks"
 import "../panels"
+import "accounts"
 
 // The settings rail (178 SE2 + SE1's field): the search field on top, the
-// pages grouped (Connections, Security, Accounts), the current one tinted.
+// pages grouped (Connections, Security, Accounts), the current one tinted,
+// each account page with its state dot (AppAccounts).
 // Typing replaces the rows with the search's results (pages, items, config
 // options; a config hit opens its page with the row tinted, or, when no page
 // shows it, its read-only row in place under the hit); Enter
@@ -24,7 +26,8 @@ PanelRail {
             mark: r.id !== "" && r.id === Settings.picked ? "current" : "",
             open: r.id !== "" && r.id === Settings.expanded
         }, r)) : Settings.rows.map(r => Object.assign({
-            mark: r.id === Settings.page ? "current" : ""
+            mark: r.id === Settings.page ? "current" : "",
+            dot: r.group === "Accounts" ? AppAccounts.dot(r.id) : ""
         }, r))
     onPicked: id => Settings.pick(id)
     detail: Component {

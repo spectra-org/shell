@@ -1,0 +1,5 @@
+singleton AppAccounts 1.0 AppAccounts.qml
+singleton AccountActions 1.0 AccountActions.qml
+AccountCard 1.0 AccountCard.qml
+AccountRefRow 1.0 AccountRefRow.qml
+AccountAddSheet 1.0 AccountAddSheet.qml

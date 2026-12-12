@@ -74,6 +74,45 @@ FocusScope {
         onExtra: root.pageItem?.extra()
     }
 
+    // A page's sheet (an app's add / sign-in steps) over the whole frame:
+    // its own buttons are the only ones; the scrim takes the clicks.
+    Item {
+        anchors.fill: frame
+        visible: sheetLoader.active
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.scrim
+            opacity: 0.45
+
+            MouseArea {
+                anchors.fill: parent
+            }
+        }
+        Surface {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: Math.min(PanelLook.sheet, parent.width - Look.space.xxl)
+            level: "normal"
+            floating: true
+            radius: 0
+
+            Rectangle {
+                width: Look.stroke.hairline
+                height: parent.height
+                color: Theme.outlineVariant
+            }
+            Loader {
+                id: sheetLoader
+                anchors.fill: parent
+                anchors.margins: Look.space.xl
+                active: (root.pageItem?.sheet ?? null) !== null
+                sourceComponent: root.pageItem?.sheet ?? null
+            }
+        }
+    }
+
     Component {
         id: accounts
         SettingsAccounts {

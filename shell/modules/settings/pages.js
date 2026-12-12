@@ -17,9 +17,9 @@ const WORDS = {
     devices: ["devices", "Devices", "Phones, tablets and computers paired over KDE Connect."],
     fingerprints: ["fingerprint", "Fingerprints", "Fingers fprintd has for you on this reader. Where a finger unlocks (the lock, the vault) is set in config."],
     vault: ["key", "Passwords", "The vault's sign-in stays in the vault: this opens it."],
-    nextcloud: ["cloud", "Nextcloud", "The Nextcloud account the folder sync uses."],
+    nextcloud: ["cloud", "Nextcloud", "Your Nextcloud sign-in: the folder sync and the apps you let use it."],
     calendar: ["calendar_month", "Calendar", "The calendar accounts (CalDAV, Nextcloud)."],
-    music: ["music_note", "Music", "The music server's account."],
+    music: ["music_note", "Music", "The music and audiobook servers' accounts."],
     home: ["home", "Home", "The Home Assistant account."]
 };
 
