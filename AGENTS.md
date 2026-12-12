@@ -23,7 +23,7 @@ A context-aware desktop shell for Hyprland, meant to eventually replace Caelesti
 - Apps (music, calendar, home, vault with the browser extension, theming): each its own repo and flake; they use only the kit, and the shell reaches an app only through its `*-core` crate (a Cargo git dependency) and its QML packages (`links.txt`).
 - `shell/`: `core/` and `modules/` data only; `designs/<name>/` all visuals. `nix/`: the flake, packages, modules, checks. `tools/`: dev, gallery, probes, generators.
 - **A new unit:** its folder with `unit.toml`, `README.md` and `AGENTS.md`. A new feature: its `feature.rs` + one line in `src/features.rs`.
-- **Config types (107):** a config type derives `schemars::JsonSchema` (doc comments become the option docs; a range `validate()` checks also goes in `#[schemars(range(..))]`). After changing one run `tools/nix-options/gen` and commit `nix/options/generated/` and `docs/options.md`.
+- **Config types (107):** a config type derives `schemars::JsonSchema` (doc comments become the option docs; a range `validate()` checks also goes in `#[schemars(range(..))]`). After changing one run `tools/nix-options/gen` and commit `nix/options/generated/`, `shell/modules/settings/options.json` (the settings window's option index) and `docs/options.md`.
 
 ## Run
 ```
