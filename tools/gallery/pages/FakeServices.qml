@@ -172,6 +172,8 @@ Singleton {
         for (const l of FakeMusic.lyricLines)
             add(l);
         add(root.polkitMessage);
+        for (const s of FakeAccounts.privateTexts)
+            add(s);
         for (const f of root.nextcloudFolderNames)
             add(f);
         add("cloud.example.org");

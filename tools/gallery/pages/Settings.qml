@@ -7,6 +7,7 @@ import "../shell/modules/home"
 import "../shell/modules/network"
 import "../shell/modules/bluetooth"
 import "../shell/modules/nextcloud" as NC
+import "../shell/modules/calendar" as Cal
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/panels"
 import "../shell/designs/minimal/settings"
@@ -15,15 +16,18 @@ import "../shell/designs/minimal/settings"
 // PanelLook.window: the grouped rail with every page present (a reader,
 // the four apps and the vault: the fake services). Wi-Fi and Bluetooth on
 // the radios' fakes (Wifi.fake, Bt.fake), Fingerprints on state.fingerprint;
-// the accounts pages on the apps' fakes (the app's own page embedded;
-// music-sharing: hidden during a share), Devices on FakeConnect ("ask": a
+// the accounts pages on FakeAccounts (cards; Calendar uses the shared
+// Nextcloud account: its reference row), Devices on FakeConnect ("ask": a
 // tablet asks to pair, devices-off: no connect app). Opened at the state's
 // page as `spectra settings <page>` would; the search states type into the
 // field (state.settings.config: what the config sets, for the read-only
 // rows).
 //   (states) wifi, wifi-off, bluetooth, bluetooth-pair, fingerprints,
-//   fingerprints-add, fingerprints-scan, nextcloud, calendar, music,
-//   music-sharing, home, vault, devices, devices-off, no-reader (fprintd
+//   fingerprints-add, fingerprints-scan, nextcloud, nextcloud-signout (what
+//   each app loses), calendar, calendar-rejected (the shared password: both
+//   dots red, Fix in Nextcloud), calendar-unused (the switch off),
+//   calendar-sharing, music, music-rejected, music-add (the add sheet),
+//   music-sharing, home, home-empty, vault, devices, devices-off, no-reader (fprintd
 //   sees no reader: no Fingerprints row), search
 //   ("pixel": pages, items, options), search-sharing (the items hidden),
 //   search-device (a config hit opened: Devices with the row tinted),
@@ -69,7 +73,9 @@ Page {
     function st(fp: var, more: var): var {
         return Object.assign({
             fingerprint: Object.assign({}, fingers, fp ?? {}),
-            calendar: Fake.calendarInfo,
+            calendar: Object.assign({}, Fake.calendarInfo, {
+                accounts: FakeAccounts.calendar("")
+            }),
             nextcloud: FakeServices.nextcloudPart("idle"),
             connect: FakeConnect.info("ask"),
             settings: {
@@ -120,12 +126,27 @@ Page {
                 }
             }),
             "nextcloud": base,
+            "nextcloud-signout": base,
             "calendar": base,
+            "calendar-rejected": st(null, {
+                nextcloud: FakeServices.nextcloudPart("signin")
+            }),
+            "calendar-unused": st(null, {
+                calendar: Object.assign({}, Fake.calendarInfo, {
+                    accounts: FakeAccounts.calendar("calendar-unused")
+                })
+            }),
+            "calendar-sharing": st(null, {
+                modes: ["sharing"]
+            }),
             "music": base,
+            "music-rejected": base,
+            "music-add": base,
             "music-sharing": st(null, {
                 modes: ["sharing"]
             }),
             "home": base,
+            "home-empty": base,
             "vault": base,
             "devices": base,
             "devices-off": st(null, {
@@ -185,9 +206,13 @@ Page {
         const v = Cells.variant;
         VaultLink.vault = vaultFake;
         Music.fakeInfo = FakeMusic.info({
-            place: "window"
+            place: "window",
+            accounts: FakeAccounts.music(v)
         });
-        Home.fake = FakeHome.info(false);
+        Home.fake = Object.assign(FakeHome.info(false), {
+            accounts: FakeAccounts.home(v)
+        });
+        Cal.CalendarAccounts.sharedFake = FakeAccounts.shared;
         Wifi.fake = wifi(v);
         Bt.fake = FakeRadios.bt(v === "bluetooth-pair" ? "type" : "main");
         NC.Nextcloud.fake = FakeServices.nextcloudInfo();
@@ -206,6 +231,10 @@ Page {
             }
             if (v === "no-match")
                 Settings.query = "xyz";
+            if (v === "music-add")
+                Qt.callLater(() => view.pageItem.adding = "+");
+            if (v === "nextcloud-signout")
+                Qt.callLater(() => view.pageItem.confirming = "nextcloud");
             if (v === "fingerprints-add")
                 Qt.callLater(() => view.pageItem.adding = true);
         });
@@ -219,6 +248,7 @@ Page {
         Wifi.fake = null;
         Bt.fake = null;
         NC.Nextcloud.fake = null;
+        Cal.CalendarAccounts.sharedFake = null;
     }
 
     SettingsFacts {}
