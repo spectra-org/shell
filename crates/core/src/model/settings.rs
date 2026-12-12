@@ -26,6 +26,21 @@ pub struct SettingsOpen {
     pub open: u32,
     /// The page the last ask named (none: the page it was on).
     pub page: Option<String>,
+    /// What the About page shows.
+    #[serde(default)]
+    pub about: SettingsAbout,
+}
+
+/// Settings › About: the daemon's version and the config file it read.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SettingsAbout {
+    /// The daemon's version.
+    pub version: String,
+    /// The config file, `~` for the home directory ("" without one).
+    pub config: String,
+    /// Where it comes from: `nix` (a link into the Nix store: home-manager's),
+    /// `file` (written by hand), `none` (no file: the defaults).
+    pub source: String,
 }
 
 crate::part!(SettingsOpen = "settings");
@@ -59,6 +74,9 @@ mod tests {
     #[test]
     fn state_shape() {
         let v = serde_json::to_value(SettingsOpen::default()).unwrap();
-        assert_eq!(v, serde_json::json!({"open": 0, "page": null}));
+        assert_eq!(
+            v,
+            serde_json::json!({"open": 0, "page": null, "about": {"version": "", "config": "", "source": ""}})
+        );
     }
 }
