@@ -18,9 +18,11 @@ import "search.js" as Search
 //       search's rows (pages, items, config options; search.js)
 //   sources: {networks, bluetooth, devices, accounts} the items come
 //       from (bound by the design)
+//   expanded: the result (an option no present page shows) open in place
 //   hit: the config option a result opened ({f, k}), its row tinted
 //   index: options.json (generated from the Rust config types)
 //   configRows(page): a page's read-only rows (search.js rows())
+//   optionRow(hit): one option's read-only row (an inline result)
 //   pick(id): open a rail row or a result
 //   show(page), close(), toggle(), goTo(id), words(id)
 //   request(page): open it through the daemon (the bar's foot rows)
@@ -34,7 +36,8 @@ Singleton {
     // A share is on: the account pages hide (users and servers).
     readonly property bool sharing: Daemon.state?.share_hold === true || (Daemon.state?.modes ?? []).includes("sharing")
 
-    readonly property bool fingerprints: Daemon.state?.fingerprint?.enable === true
+    // Fingerprints only with a reader fprintd sees (the daemon asks at start).
+    readonly property bool fingerprints: Daemon.state?.fingerprint?.enable === true && Daemon.state?.fingerprint?.reader === "ready"
     readonly property var allRows: Pages.rows({
         fingerprints: fingerprints,
         apps: apps
@@ -43,15 +46,19 @@ Singleton {
     property string picked: ""
     property var sources: ({})
     property var hit: null
+    property string expanded: ""
     property var index: null
     readonly property var results: query.trim() === "" ? [] : Search.results(query, allRows, Search.items(sources), index, sharing)
     // The daemon's view of config.toml; its source decides how a row names
     // the option (Nix or TOML).
     readonly property var configSet: Daemon.state?.settings?.config ?? null
-    readonly property string configSource: Daemon.state?.settings?.about?.source ?? ""
+    readonly property string configSource: Daemon.state?.settings?.source ?? ""
 
     function configRows(id: string): var {
         return Search.rows(id, index, configSet, configSource, sharing, hit);
+    }
+    function optionRow(hit: var): var {
+        return Search.optionRow(hit, index, configSet, configSource, sharing);
     }
     function pick(id: string): void {
         if (id === "")
@@ -61,6 +68,11 @@ Singleton {
         if (!r) {
             hit = null;
             goTo(id);
+            return;
+        }
+        // An option no present page shows opens in place, under its hit.
+        if (r.option && r.page === "") {
+            expanded = expanded === id ? "" : id;
             return;
         }
         hit = r.option ?? null;
@@ -92,6 +104,7 @@ Singleton {
         open = false;
         query = "";
         hit = null;
+        expanded = "";
     }
     function toggle(): void {
         if (open)

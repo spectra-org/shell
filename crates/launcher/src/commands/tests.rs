@@ -240,11 +240,11 @@ fn settings_rows() {
         "settings.bluetooth",
         "settings.devices",
         "settings.accounts",
-        "settings.about",
     ] {
         assert!(none.contains(&id.to_string()), "{id}");
     }
     assert!(!none.iter().any(|i| i == "settings.fingerprints"));
+    assert!(!none.iter().any(|i| i == "settings.about"));
     // Fingerprints are reached only inside Settings (178).
     let all = ids(&Config::default(), ALL, PowerAvail::default());
     assert!(!all.iter().any(|i| i.contains("fingerprint")));

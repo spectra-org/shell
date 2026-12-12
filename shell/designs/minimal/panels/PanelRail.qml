@@ -15,6 +15,8 @@ import "../blocks"
 //          note, group, sub}]: a row whose `group` differs from the row
 //          before starts it: its name as a heading ("": a gap); a `sub`
 //          (a second line) makes it a taller row
+//          an `open` row shows `detail` under it (the Loader's `row`)
+//   detail: a Component shown under an open row
 //   picked(id)
 Rectangle {
     id: root
@@ -22,6 +24,7 @@ Rectangle {
     property string icon: ""
     property string title: ""
     property var rows: []
+    property Component detail: null
     default property alias foot: footer.data
     property alias topContent: topSlot.data
 
@@ -169,6 +172,13 @@ Rectangle {
                             color: Theme.outline
                             text: row.modelData.note ?? ""
                         }
+                    }
+                    Loader {
+                        readonly property var row: entry.modelData
+                        width: list.width
+                        active: root.detail !== null && entry.modelData.open === true
+                        visible: active
+                        sourceComponent: root.detail
                     }
                 }
             }

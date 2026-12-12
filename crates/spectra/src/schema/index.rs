@@ -28,12 +28,6 @@ pub const PAGE_ROWS: &[(&str, &str, File, &str)] = &[
         "unlock.fingerprint.enable",
     ),
     ("devices", "Order", File::Spectra, "connect.devices"),
-    ("about", "Style", File::Spectra, "look.style"),
-    ("about", "Density", File::Spectra, "look.density"),
-    ("about", "Theme", File::Spectra, "theme.scheme"),
-    ("about", "Theme mode", File::Spectra, "theme.mode"),
-    ("about", "Bar", File::Spectra, "bar.position"),
-    ("about", "Bar entries", File::Spectra, "bar.entries"),
 ];
 
 /// One option: a struct's fields become dotted keys; anything else (a
@@ -280,6 +274,7 @@ mod tests {
         let opts = idx["options"].as_array().unwrap();
         let has = |f: &str, k: &str| opts.iter().any(|o| o["f"] == f && o["k"] == k);
         assert!(has("spectra", "theme.scheme") && has("vault", "unlock.fingerprint.enable"));
-        assert_eq!(idx["pages"]["about"][2]["k"], "theme.scheme");
+        assert_eq!(idx["pages"]["devices"][0]["k"], "connect.devices");
+        assert!(idx["pages"].get("about").is_none());
     }
 }

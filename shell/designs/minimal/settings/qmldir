@@ -6,6 +6,6 @@ SettingsNotice 1.0 SettingsNotice.qml
 SettingsAccounts 1.0 SettingsAccounts.qml
 SettingsVault 1.0 SettingsVault.qml
 SettingsDevices 1.0 SettingsDevices.qml
-SettingsAbout 1.0 SettingsAbout.qml
 SettingsFingerprints 1.0 SettingsFingerprints.qml
 SettingsConfigRows 1.0 SettingsConfigRows.qml
+SettingsOptionCard 1.0 SettingsOptionCard.qml

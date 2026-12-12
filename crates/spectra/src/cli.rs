@@ -238,7 +238,12 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         Cmd::Rules { .. } => unreachable!("handled before the socket"),
         Cmd::Privacy { cmd, json } => privacy::run(&path, cmd, json).await,
         Cmd::Settings { page } => {
-            send(&path, serde_json::json!({"type": "settings", "page": page})).await
+            let msg = serde_json::json!({"type": "settings", "page": page});
+            if page.as_deref() == Some("fingerprints") {
+                fingerprint::open(&path, msg).await
+            } else {
+                send(&path, msg).await
+            }
         }
         Cmd::Welcome { cmd } => welcome::run(&path, cmd).await,
         Cmd::AfterUnlock { .. } => unreachable!("handled before the socket"),

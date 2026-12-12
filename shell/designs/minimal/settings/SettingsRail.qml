@@ -6,9 +6,10 @@ import "../blocks"
 import "../panels"
 
 // The settings rail (178 SE2 + SE1's field): the search field on top, the
-// pages grouped (Connections, Security, Accounts, then About), the current
-// one tinted. Typing replaces the rows with the search's results (pages,
-// items, config options; a config hit opens its read-only row); Enter
+// pages grouped (Connections, Security, Accounts), the current one tinted.
+// Typing replaces the rows with the search's results (pages, items, config
+// options; a config hit opens its page with the row tinted, or, when no page
+// shows it, its read-only row in place under the hit); Enter
 // opens the first, Esc clears it. Ctrl+F focuses it (the view).
 PanelRail {
     id: rail
@@ -20,11 +21,17 @@ PanelRail {
     readonly property bool searching: Settings.query.trim() !== ""
 
     rows: searching ? Settings.results.map(r => Object.assign({
-            mark: r.id !== "" && r.id === Settings.picked ? "current" : ""
+            mark: r.id !== "" && r.id === Settings.picked ? "current" : "",
+            open: r.id !== "" && r.id === Settings.expanded
         }, r)) : Settings.rows.map(r => Object.assign({
             mark: r.id === Settings.page ? "current" : ""
         }, r))
     onPicked: id => Settings.pick(id)
+    detail: Component {
+        SettingsOptionCard {
+            row: parent?.row?.option ? Settings.optionRow(parent.row.option) : null
+        }
+    }
 
     topContent: [
         Field {

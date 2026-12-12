@@ -2,7 +2,7 @@
 
 // The settings window's pages (178 SE2): the rail's groups in order, each
 // page's glyph, rail name and header. The apps' account pages come from
-// the apps present (`apps`), Fingerprints with `[fingerprint] enable`.
+// the apps present (`apps`), Fingerprints with `[fingerprint] enable` and a reader.
 //   rows(f): [{id, icon, title, group}] for f {fingerprints, apps: {music,
 //            calendar, home, nextcloud, vault}}
 //   words(id): {icon, title, sub}
@@ -20,8 +20,7 @@ const WORDS = {
     nextcloud: ["cloud", "Nextcloud", "The Nextcloud account the folder sync uses."],
     calendar: ["calendar_month", "Calendar", "The calendar accounts (CalDAV, Nextcloud)."],
     music: ["music_note", "Music", "The music server's account."],
-    home: ["home", "Home", "The Home Assistant account."],
-    about: ["info", "About", "What is running and which config it came from. Read-only: change a line in your Nix config and switch."]
+    home: ["home", "Home", "The Home Assistant account."]
 };
 
 function words(id) {
@@ -53,7 +52,6 @@ function rows(f) {
             out.push(row(a, "Accounts"));
     if (apps.vault)
         out.push(row("vault", "Accounts"));
-    out.push(row("about", ""));
     return out;
 }
 

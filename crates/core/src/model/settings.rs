@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// The pages `spectra settings <page>` names. `accounts`: the first app's
 /// account page.
-pub const SETTINGS_PAGES: [&str; 11] = [
+pub const SETTINGS_PAGES: [&str; 10] = [
     "wifi",
     "bluetooth",
     "devices",
@@ -16,7 +16,6 @@ pub const SETTINGS_PAGES: [&str; 11] = [
     "home",
     "nextcloud",
     "vault",
-    "about",
 ];
 
 /// `state.settings`.
@@ -26,26 +25,16 @@ pub struct SettingsOpen {
     pub open: u32,
     /// The page the last ask named (none: the page it was on).
     pub page: Option<String>,
-    /// What the About page shows.
+    /// Where config.toml comes from: `nix` (a link into the Nix store:
+    /// home-manager's), `file` (written by hand), `none` (the defaults).
+    /// The read-only rows name an option by it (Nix or TOML).
     #[serde(default)]
-    pub about: SettingsAbout,
+    pub source: String,
     /// The keys config.toml sets (nested as in the file; accounts and
     /// sign-in keys left out): the read-only rows show these, else the
     /// option's default.
     #[serde(default)]
     pub config: serde_json::Value,
-}
-
-/// Settings › About: the daemon's version and the config file it read.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SettingsAbout {
-    /// The daemon's version.
-    pub version: String,
-    /// The config file, `~` for the home directory ("" without one).
-    pub config: String,
-    /// Where it comes from: `nix` (a link into the Nix store: home-manager's),
-    /// `file` (written by hand), `none` (no file: the defaults).
-    pub source: String,
 }
 
 crate::part!(SettingsOpen = "settings");
@@ -69,6 +58,9 @@ mod tests {
         assert_eq!((s.open, s.page.as_deref()), (1, Some("wifi")));
         s.ask(Some("nope".into()));
         assert_eq!((s.open, s.page.as_deref()), (2, None));
+        s.ask(Some("about".into()));
+        assert_eq!(s.page, None);
+        s.open = 2;
         s.ask(None);
         assert_eq!((s.open, s.page.as_deref()), (3, None));
         s.open = u32::MAX;
@@ -81,7 +73,7 @@ mod tests {
         let v = serde_json::to_value(SettingsOpen::default()).unwrap();
         assert_eq!(
             v,
-            serde_json::json!({"open": 0, "page": null, "about": {"version": "", "config": "", "source": ""}, "config": null})
+            serde_json::json!({"open": 0, "page": null, "source": "", "config": null})
         );
     }
 }

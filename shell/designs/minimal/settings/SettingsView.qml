@@ -11,8 +11,7 @@ import "../panels"
 // grouped rail with its search, the page's header and band. Wi-Fi and
 // Bluetooth are the shared panels with their radio's switch in the header;
 // Fingerprints its own page on FingerprintPanel; each app's accounts page
-// embedded (AE), the vault's a link to it; Devices (Connect's pairing);
-// About. A page drives the action row (hasMain,
+// embedded (AE), the vault's a link to it; Devices (Connect's pairing). A page drives the action row (hasMain,
 // mainText, …, extraText, …) like the welcome's panels.
 FocusScope {
     id: root
@@ -51,8 +50,6 @@ FocusScope {
                 return devices;
             case "vault":
                 return vault;
-            case "about":
-                return about;
             default:
                 return accounts;
             }
@@ -90,12 +87,6 @@ FocusScope {
     Component {
         id: vault
         SettingsVault {}
-    }
-    Component {
-        id: about
-        SettingsAbout {
-            active: root.shown
-        }
     }
     Component {
         id: wifi

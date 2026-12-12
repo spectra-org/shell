@@ -51,6 +51,9 @@ where
     if !enable {
         return Ok(());
     }
+    // Settings lists Fingerprints only with a reader; opening it claims nothing.
+    s.ensure(&connect).await;
+    s.publish();
     loop {
         spectra_core::select! {
             ev = rx.recv() => match ev {

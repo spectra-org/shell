@@ -180,7 +180,7 @@ fn spectra_rows(f: Features) -> Vec<Own> {
 
 /// The settings window and its pages (178); Fingerprints is reached only
 /// inside it.
-const SETTINGS: [Own; 6] = [
+const SETTINGS: [Own; 5] = [
     own(
         "settings",
         "Settings",
@@ -215,13 +215,6 @@ const SETTINGS: [Own; 6] = [
         "The apps' sign-ins",
         "account_circle",
         &["settings", "sign in", "login", "account"],
-    ),
-    own(
-        "settings.about",
-        "About Spectra",
-        "Version, config and checks",
-        "info",
-        &["settings", "version", "config", "checks"],
     ),
 ];
 

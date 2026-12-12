@@ -139,6 +139,35 @@ async fn refresh_reads_the_reader_and_fingers_with_dates() {
     assert!(!h.fp().calls().iter().any(|c| c.starts_with("claim")));
 }
 
+/// Settings shows Fingerprints only with a reader: the session asks at
+/// start, without a message from the page and without claiming.
+#[spectra_core::rt::test]
+async fn the_reader_is_asked_at_start() {
+    let Some(mut h) = start(Some(reader(&["right-thumb"]))).await else {
+        return;
+    };
+    let s = h.until(|s| s.reader != EnrollReader::Unknown).await;
+    assert_eq!(
+        (s.reader, s.device.as_str()),
+        (EnrollReader::Ready, "Fake Prometheus")
+    );
+    assert!(h.fp().calls().is_empty(), "{:?}", h.fp().calls());
+    let Some(mut h) = start(Some(Fake::default())).await else {
+        return;
+    };
+    assert_eq!(
+        h.until(|s| s.reader != EnrollReader::Unknown).await.reader,
+        EnrollReader::None
+    );
+    let Some(mut h) = start(None).await else {
+        return;
+    };
+    assert_eq!(
+        h.until(|s| s.reader != EnrollReader::Unknown).await.reader,
+        EnrollReader::NoFprintd
+    );
+}
+
 #[spectra_core::rt::test]
 async fn no_reader_and_no_fprintd() {
     let Some(mut h) = start(Some(Fake::default())).await else {

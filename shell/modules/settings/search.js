@@ -8,13 +8,15 @@
 //       [{id, icon, title, sub, group, page, option}] in three groups:
 //       Pages (by name), Items (networks, Bluetooth, Connect devices,
 //       accounts: one notice instead while sharing) and config options (by
-//       key and doc text)
+//       key and doc text; `page` "" when no present page shows it)
 //   items(sources): the things inside the pages, from {networks, bluetooth,
 //       devices, accounts}
 //   rows(page, index, set, source, sharing, hit): a page's read-only rows,
 //       [{label, value, set, name, hit, file, key}]; `hit` ({f, k}) a config
 //       hit shown first when the page doesn't have it
-//   pageOf(hit, index): the page showing that option (else "about")
+//   pageOf(hit, index): the page showing that option ("" for none)
+//   optionRow(hit, index, set, source, sharing): one option's read-only
+//       row (a hit no present page shows opens it in the results)
 
 const MAX_OPTIONS = 40;
 
@@ -89,6 +91,7 @@ function results(query, pages, things, index, sharing) {
                     id: "item:" + it.page + ":" + it.title,
                     group: "Items"
                 }, it));
+    const present = new Set(pages.map(p => p.id));
     const opts = index?.options ?? [];
     const spaced = k => k.replace(/[._]/g, " ");
     // Keys that start with the query first (`theme` before `music.theme…`).
@@ -102,7 +105,7 @@ function results(query, pages, things, index, sharing) {
             title: optionTitle(o),
             sub: o.d,
             group: "Set in config · read-only",
-            page: pageOf(o, index),
+            page: present.has(pageOf(o, index)) ? pageOf(o, index) : "",
             option: {
                 f: o.f,
                 k: o.k
@@ -116,7 +119,7 @@ function pageOf(hit, index) {
     for (const p in pages)
         if (pages[p].some(r => r.f === hit.f && r.k === hit.k))
             return p;
-    return "about";
+    return "";
 }
 
 function lookup(obj, key) {
@@ -175,27 +178,35 @@ function rows(page, index, set, source, sharing, hit) {
     const out = [];
     for (const r of list) {
         const o = find(r.f, r.k);
-        if (!o)
-            continue;
-        const mine = o.f === "spectra";
-        const v = mine ? lookup(set ?? {}, o.k) : undefined;
-        const open = ["bool", "num", "enum"].includes(o.t);
-        let value;
-        if (!mine)
-            value = "in " + (index.files?.[o.f]?.toml ?? o.f + ".toml");
-        else if (sharing && !open)
-            value = "Hidden while sharing";
-        else
-            value = show(v === undefined ? o.v : v);
-        out.push({
-            label: r.l || o.k,
-            value: value,
-            set: v !== undefined,
-            name: nameOf(o, index, source),
-            hit: !!hit && hit.f === o.f && hit.k === o.k,
-            file: o.f,
-            key: o.k
-        });
+        if (o)
+            out.push(rowOf(o, r.l, index, set, source, sharing, hit));
     }
     return out;
+}
+
+function optionRow(hit, index, set, source, sharing) {
+    const o = (index?.options ?? []).find(x => x.f === hit.f && x.k === hit.k);
+    return o ? rowOf(o, "", index, set, source, sharing, null) : null;
+}
+
+function rowOf(o, label, index, set, source, sharing, hit) {
+    const mine = o.f === "spectra";
+    const v = mine ? lookup(set ?? {}, o.k) : undefined;
+    const open = ["bool", "num", "enum"].includes(o.t);
+    let value;
+    if (!mine)
+        value = "in " + (index.files?.[o.f]?.toml ?? o.f + ".toml");
+    else if (sharing && !open)
+        value = "Hidden while sharing";
+    else
+        value = show(v === undefined ? o.v : v);
+    return {
+        label: label || o.k,
+        value: value,
+        set: v !== undefined,
+        name: nameOf(o, index, source),
+        hit: !!hit && hit.f === o.f && hit.k === o.k,
+        file: o.f,
+        key: o.k
+    };
 }

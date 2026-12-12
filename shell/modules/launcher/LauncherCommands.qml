@@ -206,7 +206,6 @@ Singleton {
         case "settings.bluetooth":
         case "settings.devices":
         case "settings.accounts":
-        case "settings.about":
             // The daemon bumps state.settings.open; the window opens there.
             Daemon.send({
                 type: "settings",

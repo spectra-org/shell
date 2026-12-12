@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use spectra_core::rt::io::AsyncWriteExt;
 use spectra_core::rt::time::timeout;
 
-use super::{connect, next_state, send};
+use super::{connect, next_state};
 
 #[derive(Subcommand)]
 pub enum FingerprintCmd {
@@ -25,9 +25,9 @@ pub enum FingerprintCmd {
 
 pub async fn run(path: &Path, cmd: Option<FingerprintCmd>) -> anyhow::Result<()> {
     match cmd {
-        None => send(path, json!({"type": "fingerprint", "op": "open"})).await,
+        None => open(path, json!({"type": "fingerprint", "op": "open"})).await,
         Some(FingerprintCmd::Enroll { finger }) => {
-            send(
+            open(
                 path,
                 json!({"type": "fingerprint", "op": "open", "finger": finger}),
             )
@@ -35,6 +35,30 @@ pub async fn run(path: &Path, cmd: Option<FingerprintCmd>) -> anyhow::Result<()>
         }
         Some(FingerprintCmd::List) => list(path).await,
     }
+}
+
+/// Sends `msg` (it opens Settings › Fingerprints) only when the page is
+/// there: with `[fingerprint] enable` and a reader.
+pub(crate) async fn open(path: &Path, msg: Value) -> anyhow::Result<()> {
+    let (mut lines, mut w) = connect(path).await?;
+    let state: Value = serde_json::from_str(&next_state(&mut lines).await?)?;
+    reader_check(&state)?;
+    w.write_all(format!("{msg}\n").as_bytes()).await?;
+    w.flush().await?;
+    Ok(())
+}
+
+/// The page exists only with the feature on and a reader fprintd sees
+/// (the daemon asks at start).
+fn reader_check(state: &Value) -> anyhow::Result<()> {
+    let f = &state["fingerprint"];
+    if f["enable"] != true {
+        anyhow::bail!("Fingerprints are off ([fingerprint] enable)");
+    }
+    if f["reader"] != "ready" {
+        anyhow::bail!("no fingerprint reader");
+    }
+    Ok(())
 }
 
 /// Asks for a refresh and waits for the answer (`rev` moves).
@@ -109,6 +133,25 @@ mod tests {
         assert_eq!(day(0), "1970-01-01");
         assert_eq!(day(1_765_300_000), "2025-12-09");
         assert_eq!(day(951_782_400), "2000-02-29");
+    }
+
+    #[test]
+    fn the_page_needs_a_reader() {
+        let st = |enable: bool, reader: &str| json!({"fingerprint": {"enable": enable, "reader": reader}});
+        assert!(reader_check(&st(true, "ready")).is_ok());
+        for s in [
+            st(true, "none"),
+            st(true, "no-fprintd"),
+            st(true, "unknown"),
+            st(false, "ready"),
+            json!({}),
+        ] {
+            let e = reader_check(&s).unwrap_err().to_string();
+            assert!(
+                e.contains("no fingerprint reader") || e.contains("[fingerprint] enable"),
+                "{e}"
+            );
+        }
     }
 
     #[test]
