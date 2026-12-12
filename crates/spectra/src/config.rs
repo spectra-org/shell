@@ -94,6 +94,9 @@ pub struct Config {
     /// The user's own modes and rules: `rules.d/*.toml` beside the file (127).
     #[serde(skip)]
     pub user_rules: Vec<(String, spectra_rules::user::UserFile)>,
+    /// The keys the file sets, as written (Settings' read-only rows, 178).
+    #[serde(skip)]
+    pub set: toml::Table,
 }
 
 /// `[compat]`: switches for working with other shells' setups. Too small
@@ -208,6 +211,7 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
     };
     let mut cfg: Config =
         toml::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
+    cfg.set = toml::from_str(&text).unwrap_or_default();
     // An unknown entry (an app not in this build, a typo) is left out.
     cfg.warnings = cfg.bar.drop_unknown_entries();
     let (user, w) = spectra_rules::user::load(&spectra_rules::user::dir(path));

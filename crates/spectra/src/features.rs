@@ -85,6 +85,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         },
         apps: cfg.apps,
         warnings: cfg.warnings,
+        set: cfg.set,
     };
     let mut fs: Vec<Box<dyn Feature>> = vec![
         Box::new(capture),
@@ -189,6 +190,7 @@ struct CoreFeature {
     polkit: PolkitInfo,
     apps: AppsInfo,
     warnings: Vec<String>,
+    set: toml::Table,
 }
 
 impl Feature for CoreFeature {
@@ -211,6 +213,7 @@ impl Feature for CoreFeature {
         for w in &self.warnings {
             eprintln!("spectra: config warning: {w}");
         }
+        let settings = crate::settings::run(ctx.bus.clone(), &self.set);
         let bus = ctx.bus.clone();
         let publish = async move {
             bus.publish(Event::slice(self.compat));
@@ -221,7 +224,6 @@ impl Feature for CoreFeature {
             std::future::pending().await
         };
         let cache = state_cache::run(ctx.bus.clone(), ctx.dirs.state(state_cache::FILE)?);
-        let settings = crate::settings::run(ctx.bus.clone());
         Ok(vec![Box::pin(publish), Box::pin(cache), Box::pin(settings)])
     }
 }

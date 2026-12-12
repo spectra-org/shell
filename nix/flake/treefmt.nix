@@ -10,6 +10,7 @@
                 # Generated (tools/nix-options/gen in the shell).
                 "nix/options/generated/*"
                 "docs/options.md"
+                "shell/modules/settings/options.json"
                 # The design canvas' own files, copied verbatim.
                 "docs/designs/mockups/*"
                 "*.lock"

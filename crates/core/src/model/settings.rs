@@ -29,6 +29,11 @@ pub struct SettingsOpen {
     /// What the About page shows.
     #[serde(default)]
     pub about: SettingsAbout,
+    /// The keys config.toml sets (nested as in the file; accounts and
+    /// sign-in keys left out): the read-only rows show these, else the
+    /// option's default.
+    #[serde(default)]
+    pub config: serde_json::Value,
 }
 
 /// Settings › About: the daemon's version and the config file it read.
@@ -76,7 +81,7 @@ mod tests {
         let v = serde_json::to_value(SettingsOpen::default()).unwrap();
         assert_eq!(
             v,
-            serde_json::json!({"open": 0, "page": null, "about": {"version": "", "config": "", "source": ""}})
+            serde_json::json!({"open": 0, "page": null, "about": {"version": "", "config": "", "source": ""}, "config": null})
         );
     }
 }

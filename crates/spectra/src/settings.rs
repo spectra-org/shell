@@ -10,10 +10,13 @@ use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::sync::broadcast::error::RecvError;
 
 /// Runs until the bus closes; subscribed at the call.
-pub fn run(bus: Bus) -> impl Future<Output = anyhow::Result<()>> {
+/// `set`: the keys config.toml sets (Config::set).
+pub fn run(bus: Bus, set: &toml::Table) -> impl Future<Output = anyhow::Result<()>> + use<> {
     let mut rx = bus.subscribe();
+    let config = shown(set);
     async move {
         let mut s = SettingsOpen {
+            config,
             about: about(
                 env!("CARGO_PKG_VERSION"),
                 crate::config::path().as_deref(),
@@ -35,6 +38,31 @@ pub fn run(bus: Bus) -> impl Future<Output = anyhow::Result<()>> {
             }
         }
     }
+}
+
+/// What the read-only rows may show of the file: everything but accounts
+/// and sign-in keys (users, servers, password files and commands), which
+/// stay out of the state.
+fn shown(set: &toml::Table) -> serde_json::Value {
+    fn keep(key: &str) -> bool {
+        const SECRET: [&str; 7] = [
+            "accounts", "password", "token", "secret", "username", "api_key", "url",
+        ];
+        !SECRET.iter().any(|s| key.contains(s))
+    }
+    fn walk(v: &toml::Value) -> serde_json::Value {
+        match v {
+            toml::Value::Table(t) => serde_json::Value::Object(
+                t.iter()
+                    .filter(|(k, _)| keep(k))
+                    .map(|(k, v)| (k.clone(), walk(v)))
+                    .collect(),
+            ),
+            toml::Value::Array(a) => a.iter().map(walk).collect(),
+            other => serde_json::to_value(other).unwrap_or_default(),
+        }
+    }
+    walk(&toml::Value::Table(set.clone()))
 }
 
 /// The About page's facts: `path` shown with `~` for `home`, and whether
@@ -103,11 +131,23 @@ mod tests {
         assert_eq!((none.config.as_str(), none.source.as_str()), ("", "none"));
     }
 
+    #[test]
+    fn the_rows_see_the_file_without_accounts_or_sign_ins() {
+        let set: toml::Table = toml::from_str(
+            "[theme]\nscheme = \"x\"\n[music]\nlook = \"app\"\n[[music.accounts]]\nurl = \"https://h\"\n[weather]\napi_key_file = \"/k\"\n[bar]\nentries = [\"clock\"]\n",
+        )
+        .unwrap();
+        assert_eq!(
+            shown(&set),
+            serde_json::json!({"theme": {"scheme": "x"}, "music": {"look": "app"}, "weather": {}, "bar": {"entries": ["clock"]}})
+        );
+    }
+
     #[spectra_core::rt::test]
     async fn an_ask_is_published() {
         let bus = Bus::new();
         let mut rx = bus.subscribe();
-        let task = spectra_core::rt::spawn(run(bus.clone()));
+        let task = spectra_core::rt::spawn(run(bus.clone(), &toml::Table::new()));
         bus.publish(Event::Client(ClientMsg::Settings {
             page: Some("about".into()),
         }));
@@ -132,6 +172,7 @@ mod tests {
                 open: 1,
                 page: Some("about".into()),
                 about: first.about.clone(),
+                config: serde_json::json!({}),
             })
         );
         task.abort();
