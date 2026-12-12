@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings › Accounts, round 2 (178): AC1 one Accounts page, AC2 compact per-app page, AC3 hero with status rings, AC4 sign-ins by server</title>
+<!-- Static HTML: open it in any browser. Follows up the Settings board (Settings.dc.html, SE2 + AE picked) after the owner's feedback (2026-12-12:
+     "the accounts things look kinda bad and arent cool").
+     Real (logical) scale: the Settings window 1040 x 680, the SE2 rail 248 wide, WV1's frame (header 120, action band 72).
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, radiusSmall 12, radiusNormal 17, radiusLarge 25,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24 / xxl 32, type caption 11 / label 12 / body 13 / title 15 / headline 17 / headlineLarge 24.
+     Catppuccin Macchiato. Fake data only (names, hosts). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca;--sky:#91d7e3;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:3300px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:2000px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:2000px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>h2 .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:3180px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)}
+.bad{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2400px;margin:0;padding-left:20px}
+.bad b{color:var(--tx);font-weight:500}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font:500 13px Rubik;color:var(--tx2);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.cap i{font-style:normal;font:500 11px Rubik;color:var(--crust);background:var(--tx2);border-radius:6px;padding:2px 7px}
+
+.win{background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--pri),0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex;flex:none;position:relative;width:1040px;height:680px}
+.pane{display:flex;flex-direction:column;flex:1;min-width:0;position:relative}
+.head{display:flex;gap:16px;align-items:flex-start;padding:28px 32px 0;height:120px;flex:none}
+.head .g{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.head .tt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.head h3{margin:0;font:500 24px/1.2 Rubik}
+.head p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.body{flex:1;min-height:0;overflow:hidden;padding:4px 32px 16px;position:relative;display:flex;flex-direction:column;gap:8px}
+.acts{height:72px;flex:none;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 24px}
+.acts .sp{flex:1}
+.acts .hint{font:400 12px Rubik;color:var(--tx3);display:flex;align-items:center;gap:6px}
+
+.rail{width:248px;flex:none;background:var(--surf);display:flex;flex-direction:column;padding:20px 12px 16px}
+.rail .rh{font:500 15px Rubik;padding:4px 12px 14px;display:flex;align-items:center;gap:8px}
+.search{height:40px;border-radius:99px;background:var(--cont);display:flex;align-items:center;gap:8px;padding:0 14px;font:400 13px Rubik;color:var(--tx3);margin:0 0 4px}
+.search small{margin-left:auto;font-size:11px}
+.rgrp{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:12px 12px 4px}
+.st{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:12px;font:400 13px Rubik;color:var(--tx2)}
+.st .ms{font-size:18px;color:var(--tx3)}
+.st.on{background:var(--pric);color:var(--tx);font-weight:500}
+.st.on .ms{color:var(--pri)}
+.st small{margin-left:auto;font:400 11px Rubik;color:var(--tx3)}
+.dot{width:8px;height:8px;border-radius:99px;flex:none;margin-left:auto}
+.rail .sp{flex:1}
+.rail .rf{font:400 11px/1.45 Rubik;color:var(--tx3);padding:0 12px}
+
+.btn{height:40px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;font:500 13px Rubik;background:var(--hi);color:var(--tx);flex:none;white-space:nowrap}
+.btn.p{background:var(--pri);color:var(--crust)}
+.btn.t{background:none;color:var(--pri);padding:0 10px}
+.btn.s{height:32px;padding:0 12px;font-size:12px}
+.btn.e{background:var(--errc);color:var(--red)}
+.ib{width:32px;height:32px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sec{font:500 12px Rubik;color:var(--tx2);display:flex;align-items:center;gap:8px;height:28px;padding:0 4px}
+.sec .ln{flex:1;height:1px;background:var(--hi)}
+.av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.av .bd{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:99px;box-shadow:0 0 0 2px var(--hi)}
+.card{background:var(--hi);border-radius:17px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;flex:none}
+.card.on{box-shadow:inset 0 0 0 2px var(--pri)}
+.card.err{box-shadow:inset 0 0 0 1px var(--red)}
+.two{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.two b{font:500 13px Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two span{font:400 12px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{height:24px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;padding:0 9px;font:500 11px Rubik;background:var(--surf);color:var(--tx2);flex:none}
+.chip.g{color:var(--grn)} .chip.r{color:var(--red);background:var(--errc)} .chip.y{color:var(--yel)}
+.fact{display:flex;font:400 13px Rubik;height:30px;align-items:center}
+.fact .k{width:120px;color:var(--tx3);flex:none}
+.fact .v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{width:44px;height:24px;border-radius:99px;background:var(--pri);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:99px;background:var(--crust)}
+.sw.off{background:var(--hi2)} .sw.off::after{left:3px;right:auto;background:var(--tx3)}
+.lrow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:12px;font:400 13px Rubik}
+.lrow + .lrow{border-top:1px solid var(--surf)}
+.grp{background:var(--hi);border-radius:17px;padding:2px 4px;display:flex;flex-direction:column;flex:none}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:420px;background:var(--surf);border-left:1px solid var(--hi);box-shadow:-18px 0 40px rgba(0,0,0,.35);display:flex;flex-direction:column;z-index:3}
+.sheet .sh{display:flex;align-items:center;gap:12px;padding:20px 20px 12px}
+.sheet .sb{flex:1;padding:4px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.sheet .sa{height:72px;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 20px}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.45);z-index:2}
+.banner{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px 6px 12px;border-radius:12px;background:var(--errc);color:var(--red);font:400 13px Rubik;flex:none}
+.banner .msg{flex:1;color:var(--tx)}
+.hide{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:12px;background:var(--surf);font:400 12px Rubik;color:var(--tx2);flex:none}
+.hero{background:var(--hi);border-radius:25px;padding:20px;display:flex;gap:20px;align-items:center;flex:none}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{position:absolute;inset:0}
+.ring .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.stat{display:flex;flex-direction:column;gap:2px;min-width:88px}
+.stat b{font:500 17px Rubik} .stat span{font:400 11px Rubik;color:var(--tx3)}
+.tbl{background:var(--hi);border-radius:17px;overflow:hidden;flex:none}
+.tr{display:grid;grid-template-columns:220px 1fr 1fr 1fr 1fr;align-items:center;min-height:56px;padding:0 12px;gap:8px;font:400 13px Rubik}
+.tr + .tr{border-top:1px solid var(--surf)}
+.tr.th{min-height:36px;font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;background:var(--surf)}
+.tr.on{background:var(--pric)}
+.use{width:28px;height:28px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;background:var(--surf)}
+.ann{position:absolute;z-index:9;font:500 11px Rubik;color:var(--crust);background:var(--mve);padding:2px 7px;border-radius:6px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",T2="var(--tx2)",T3="var(--tx3)",GRN="var(--grn)",RED="var(--red)",YEL="var(--yel)",TX="var(--tx)",CR="var(--crust)";
+// Each app keeps one tint so an account is recognised by colour too.
+const APP={nextcloud:["cloud","#8aadf4","Nextcloud"],calendar:["calendar_month","#c6a0f6","Calendar"],music:["music_note","#f5a97f","Music"],home:["home","#8bd5ca","Home"],vault:["key","#eed49f","Passwords"]};
+const av=(app,st="ok",size=40)=>{const [g,c]=APP[app];const b=st==="ok"?GRN:st==="err"?RED:st==="warn"?YEL:"var(--tx3)";
+  return `<div class="av" style="width:${size}px;height:${size}px;background:color-mix(in srgb,${c} 22%,var(--surf))">${ic(g,size>44?28:20,c)}${st?`<i class="bd" style="background:${b}"></i>`:""}</div>`};
+
+// Fake accounts. sharing: names and servers hidden.
+const ACC=[
+  {app:"nextcloud",name:"alice",host:"cloud.example.org",kind:"Nextcloud",line:"Signed in · 4 folders syncing",st:"ok",used:["calendar","files"]},
+  {app:"calendar",name:"cloud",host:"cloud.example.org",kind:"Nextcloud (shared sign-in)",line:"Synced 2 min ago · 3 calendars",st:"ok"},
+  {app:"calendar",name:"holidays",host:"calendar.example.net",kind:"CalDAV",line:"Synced 5 min ago · 1 calendar",st:"ok"},
+  {app:"music",name:"home",host:"music.example.org",kind:"Subsonic",line:"Synced 1 h ago · 2 418 tracks",st:"ok"},
+  {app:"music",name:"books",host:"abs.example.org",kind:"Audiobookshelf",line:"Synced 1 h ago · 37 books",st:"ok"},
+  {app:"home",name:"house",host:"ha.example.org",kind:"Home Assistant",line:"Connected · 3 areas",st:"ok"},
+];
+const errOf=a=>a.app==="music"&&a.name==="home"?Object.assign({},a,{st:"err",line:"Password rejected · last sync yesterday"}):a;
+const shareOf=(a,i)=>Object.assign({},a,{name:APP[a.app][2]+" account",host:"",kind:a.kind.replace(/ \(.*\)/,""),line:a.line.replace(/ · .*/,"")});
+const list=(mode)=>ACC.map((a,i)=>mode==="share"?shareOf(a,i):mode==="err"?errOf(a):a);
+
+function rail(page,perApp,mode){
+  const r=(id,g,t,extra="")=>`<div class="st${page===id?" on":""}">${ic(g,18,page===id?PRI:T3)}${t}${extra}</div>`;
+  const d=c=>`<i class="dot" style="background:${c}"></i>`;
+  let acc;
+  if(perApp){const err=mode==="err";
+    acc=r("nextcloud","cloud","Nextcloud",d(GRN))+r("calendar","calendar_month","Calendar",`<small>2</small>`)+r("music","music_note","Music",err?d(RED):`<small>2</small>`)+r("home","home","Home",d(GRN))+r("vault","key","Passwords",d(YEL));}
+  else acc=r("accounts","account_circle","Accounts",mode==="err"?`<small style="color:var(--red)">1 needs you</small>`:`<small>6</small>`)+r("vault","key","Passwords",d(YEL));
+  return `<div class="rail"><div class="rh">${ic("settings",20,PRI)}Settings</div>
+  <div class="search">${ic("search",18,T3,0)}Search settings<small>Ctrl F</small></div>
+  <div class="rgrp">Connections</div>${r("wifi","wifi","Wi-Fi")}${r("bluetooth","bluetooth","Bluetooth")}${r("devices","devices","Devices")}
+  <div class="rgrp">Security</div>${r("fp","fingerprint","Fingerprints")}
+  <div class="rgrp">Accounts</div>${acc}
+  <div class="sp"></div><div class="rf">Changes here go to NetworkManager, BlueZ, fprintd and the apps, never to your config.</div></div>`;
+}
+const head=(g,t,p,right="")=>`<div class="head"><div class="g">${ic(g,24,PRI)}</div><div class="tt"><h3>${t}</h3><p>${p}</p></div>${right}</div>`;
+const win=(railHtml,pane,cap)=>`<div><div class="cap">${cap}</div><div class="win">${railHtml}<div class="pane">${pane}</div></div></div>`;
+const hideNote=`<div class="hide">${ic("visibility_off",18,YEL)}Sharing: account names and servers are hidden. Status and actions stay.</div>`;
+
+/* ---------- AC1: one Accounts page, cards, a detail sheet ---------- */
+function ac1Card(a,on){const st=a.st==="err"?`<span class="chip r">${ic("error",14,RED)}Sign in again</span>`:`<span class="chip g">${ic("check_circle",14,GRN)}OK</span>`;
+  return `<div class="card${on?" on":""}${a.st==="err"?" err":""}">${av(a.app,a.st)}<div class="two"><b>${a.name}${a.host?` <span style="font-weight:400;color:var(--tx3)">· ${a.host}</span>`:""}</b><span>${a.kind} · ${a.line}</span></div>${st}${ic("chevron_right",20,T3)}</div>`}
+function ac1(mode){
+  const L=list(mode);const by=app=>L.filter(a=>a.app===app);
+  const sec=(app)=>`<div class="sec">${ic(APP[app][0],16,APP[app][1])}${APP[app][2]}<span class="ln"></span>${ic("add",18,T3)}</div>${by(app).map((a,i)=>ac1Card(a,mode==="sheet"&&app==="music"&&i===0)).join("")}`;
+  let body=(mode==="share"?hideNote:"")+(mode==="err"?`<div class="banner">${ic("error",20,RED)}<span class="msg"><b>Music · home</b>: the server rejected the password.</span><span class="btn s p">Sign in again</span></div>`:"")
+    +["nextcloud","calendar","music","home"].map(sec).join("");
+  let sheet="";
+  if(mode==="sheet"){const a=L[3];sheet=`<div class="scrim"></div><div class="sheet"><div class="sh">${av("music","ok",48)}<div class="two"><b style="font-size:15px">home</b><span>Subsonic · music.example.org</span></div><span class="ib">${ic("close",20,T2)}</span></div>
+    <div class="sb"><div class="fact"><span class="k">Status</span><span class="v" style="color:var(--grn)">Synced 1 h ago</span><span class="btn s">${ic("sync",16,TX)}Sync now</span></div>
+    <div class="fact"><span class="k">Server</span><span class="v">music.example.org</span></div><div class="fact"><span class="k">Signed in as</span><span class="v">alice</span></div>
+    <div class="fact"><span class="k">Library</span><span class="v">2 418 tracks · 211 albums</span></div><div class="fact"><span class="k">Password</span><span class="v">in the keyring</span></div>
+    <div class="grp" style="margin-top:8px"><div class="lrow"><div class="two"><b style="font-weight:400">Sync automatically</b><span>at start and every hour</span></div><i class="sw"></i></div><div class="lrow"><div class="two"><b style="font-weight:400">Use this account</b><span>off: its music leaves every list</span></div><i class="sw"></i></div></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><span class="btn s">${ic("network_check",16,TX)}Test connection</span><span class="btn s">${ic("open_in_new",16,TX)}Open in Music</span></div></div>
+    <div class="sa"><span class="btn t" style="color:var(--red)">${ic("logout",18,RED)}Sign out</span><span style="flex:1"></span><span class="btn">${ic("login",18,TX)}Sign in again</span></div></div>`}
+  return win(rail("accounts",false,mode==="err"?"err":""),head("account_circle","Accounts","Every app's sign-in in one place. Passwords stay in the keyring; the vault keeps its own.")
+    +`<div class="body">${body}</div><div class="acts"><span class="hint">${ic("info",16,T3,0)}A card opens its details</span><span class="sp"></span><span class="btn p">${ic("add",18,CR)}Add account</span></div>${sheet}`,
+    {norm:"<i>AC1</i> all accounts, grouped by app",sheet:"<i>AC1</i> a card opened: the detail sheet",share:"<i>AC1</i> sharing",err:"<i>AC1</i> a password rejected"}[mode]);
+}
+
+/* ---------- AC2: per-app page, compact account cards + the app's key actions ---------- */
+function ac2(mode){
+  const L=list(mode).filter(a=>a.app==="music");const e=mode==="err";
+  const card=(a,i)=>`<div class="card${a.st==="err"?" err":""}" style="flex-direction:column;align-items:stretch;gap:10px;padding:14px">
+    <div style="display:flex;gap:12px;align-items:center">${av("music",a.st)}<div class="two"><b>${a.name}</b><span>${a.kind}${a.host?" · "+a.host:""}</span></div>
+    ${a.st==="err"?`<span class="btn s p">${ic("login",16,CR)}Sign in again</span>`:`<span class="btn s">${ic("sync",16,TX)}Sync now</span>`}<span class="ib">${ic("more_vert",20,T2)}</span></div>
+    <div style="display:flex;gap:8px;align-items:center;padding-left:52px">${a.st==="err"?`<span class="chip r">${ic("error",14,RED)}Password rejected</span><span style="font:400 12px Rubik;color:var(--tx3)">last sync yesterday</span>`:`<span class="chip g">${ic("check_circle",14,GRN)}${a.line.split(" · ")[0]}</span><span style="font:400 12px Rubik;color:var(--tx3)">${a.line.split(" · ")[1]||""}</span>`}</div></div>`;
+  const body=(mode==="share"?hideNote:"")+L.map(card).join("")+`<div class="sec" style="margin-top:4px">For all music accounts<span class="ln"></span></div>
+    <div class="grp"><div class="lrow"><div class="two"><b style="font-weight:400">Sync automatically</b><span>at start and every hour</span></div><i class="sw"></i></div>
+    <div class="lrow"><div class="two"><b style="font-weight:400">Explicit books and shows</b><span>hidden from every list</span></div><i class="sw off"></i></div></div>`;
+  return win(rail("music",true,e?"err":""),head("music_note","Music","The music and audiobook servers' accounts. The ⋮ menu: test, turn off, copy config, sign out.",`<span class="btn t" style="margin-top:8px">${ic("open_in_new",18,PRI)}Open Music</span>`)
+    +`<div class="body">${body}</div><div class="acts"><span class="btn">${ic("sync",18,TX)}Sync all</span><span class="sp"></span><span class="btn p">${ic("add",18,CR)}Add account</span></div>`,
+    {norm:"<i>AC2</i> Music: two accounts",share:"<i>AC2</i> sharing",err:"<i>AC2</i> a password rejected"}[mode]);
+}
+
+/* ---------- AC3: a hero per account with a status ring ---------- */
+const ring=(pct,c,inner)=>{const r=42,C=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--surf)" stroke-width="8"/><circle cx="48" cy="48" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 48 48)"/></svg><div class="in">${inner}</div></div>`};
+function ac3(mode){
+  const share=mode==="share",e=mode==="err";
+  const A=share?"Calendar account":"cloud",H=share?"":"cloud.example.org · shared Nextcloud sign-in";
+  const hero=e?`<div class="hero" style="box-shadow:inset 0 0 0 1px var(--red)">${ring(.15,RED,ic("lock",30,RED))}<div style="display:flex;flex-direction:column;gap:6px;flex:1"><b style="font:500 17px Rubik">holidays</b><span style="font:400 13px Rubik;color:var(--tx2)">CalDAV · calendar.example.net</span><span class="chip r" style="align-self:flex-start">${ic("error",14,RED)}Signed out by the server · 2 days without a sync</span></div><span class="btn p">${ic("login",18,CR)}Sign in again</span></div>`
+   :`<div class="hero">${ring(.92,GRN,`<div style="text-align:center"><b style="font:500 17px Rubik">2m</b><br><span style="font:400 11px Rubik;color:var(--tx3)">ago</span></div>`)}<div style="display:flex;flex-direction:column;gap:6px;flex:1"><b style="font:500 17px Rubik">${A}</b><span style="font:400 13px Rubik;color:var(--tx2)">${H||"Nextcloud"}</span>
+     <div style="display:flex;gap:24px;margin-top:6px"><div class="stat"><b>3</b><span>calendars</span></div><div class="stat"><b>412</b><span>events</span></div><div class="stat"><b>0</b><span>errors this week</span></div></div></div>
+     <div style="display:flex;flex-direction:column;gap:8px"><span class="btn s">${ic("sync",16,TX)}Sync now</span><span class="btn s">${ic("more_horiz",16,TX)}More</span></div></div>`;
+  const small=(a,c,p,t)=>`<div class="card" style="flex:1">${ring(p,c,ic(APP[a.app][0],18,APP[a.app][1])).replace('class="ring"','class="ring" style="width:48px;height:48px"')}<div class="two"><b>${share?"Calendar account":a.name}</b><span>${t}</span></div></div>`;
+  const second=e?small({app:"calendar",name:"cloud"},GRN,.92,"Synced 2 min ago"):small({app:"calendar",name:"holidays"},GRN,.8,"Synced 5 min ago");
+  return win(rail("calendar",true,""),head("calendar_month","Calendar","The ring fills as the account is fresh: full right after a sync, empty after a day without one.")
+    +`<div class="body">${share?hideNote:""}${hero}<div style="display:flex;gap:8px">${second}<div class="card" style="flex:1;justify-content:center;background:none;box-shadow:inset 0 0 0 1px var(--hi2)">${ic("add",20,PRI)}<span style="font:500 13px Rubik;color:var(--pri)">Add a calendar account</span></div></div></div>
+    <div class="acts"><span class="btn t">${ic("open_in_new",18,PRI)}Open Calendar</span><span class="sp"></span><span class="btn p">${ic("sync",18,CR)}Sync all</span></div>`,
+    {norm:"<i>AC3</i> Calendar: hero + second account",share:"<i>AC3</i> sharing",err:"<i>AC3</i> signed out by the server"}[mode]);
+}
+
+/* ---------- AC4: sign-ins by server, the apps as columns ---------- */
+function ac4(mode){
+  const share=mode==="share",e=mode==="err";
+  const U=(on,st="ok")=>on?`<span class="use" style="background:${st==="err"?"var(--errc)":"var(--surf)"}">${ic(st==="err"?"error":"check",16,st==="err"?RED:GRN)}</span>`:`<span style="color:var(--tx3)">–</span>`;
+  const S=[["cloud",share?"Server 1":"cloud.example.org",share?"Nextcloud":"Nextcloud · alice",[1,1,0,0],"ok"],
+    ["dns",share?"Server 2":"calendar.example.net","CalDAV",[0,1,0,0],"ok"],
+    ["dns",share?"Server 3":"music.example.org",share?"Subsonic":"Subsonic · alice",[0,0,1,0],e?"err":"ok"],
+    ["dns",share?"Server 4":"abs.example.org","Audiobookshelf",[0,0,1,0],"ok"],
+    ["home",share?"Server 5":"ha.example.org","Home Assistant",[0,0,0,1],"ok"]];
+  const rows=S.map((s,i)=>`<div class="tr${i===0&&!e?" on":""}"><div style="display:flex;gap:10px;align-items:center;min-width:0">${ic(s[0],20,s[4]==="err"?RED:T2)}<div class="two"><b>${s[1]}</b><span>${s[2]}</span></div></div>${s[3].map((u,j)=>`<div style="text-align:center">${U(u,s[4])}</div>`).join("")}</div>`).join("");
+  const det=e?`<div class="banner">${ic("error",20,RED)}<span class="msg"><b>music.example.org</b> rejected the password: Music can't sync.</span><span class="btn s p">Sign in again</span></div>`
+    :`<div class="card" style="gap:16px">${av("nextcloud","ok")}<div class="two"><b>${share?"Server 1":"cloud.example.org"}</b><span>One sign-in, used by Calendar and the folder sync · an app password in the keyring</span></div><span class="btn s">${ic("sync",16,TX)}Sync now</span><span class="btn s">${ic("more_vert",16,TX)}</span></div>`;
+  return win(rail("accounts",false,e?"err":""),head("account_circle","Accounts","Where you are signed in, and which app uses each sign-in.")
+    +`<div class="body">${share?hideNote:""}<div class="tbl"><div class="tr th"><span>Server</span>${["nextcloud","calendar","music","home"].map(a=>`<span style="text-align:center">${ic(APP[a][0],16,APP[a][1])} ${a==="nextcloud"?"Files":APP[a][2]}</span>`).join("")}</div>${rows}</div>${det}</div>
+    <div class="acts"><span class="hint">${ic("info",16,T3,0)}A row opens its sign-in below</span><span class="sp"></span><span class="btn p">${ic("add",18,CR)}Add a sign-in</span></div>`,
+    {norm:"<i>AC4</i> sign-ins by server",share:"<i>AC4</i> sharing",err:"<i>AC4</i> a password rejected"}[mode]);
+}
+
+const notes=(arr)=>`<div class="notes">${arr.map(([k,t,c])=>`<div class="${c}"><b>${k}</b> ${t}</div>`).join("")}</div>`;
+document.getElementById("board").innerHTML=`
+<div class="intro"><h1>Settings › Accounts, round 2 (178)</h1>
+<p>You (2026-12-12): <b>"the accounts things look kinda bad and arent cool."</b> What is built (S5, AE: each app's own accounts page embedded; gallery Settings states nextcloud, calendar, music, home) looks bad for these reasons:</p>
+<ul class="bad">
+<li><b>Three columns in 1040 px:</b> the rail, then the app's own list column (~220 px, one or two rows, the rest empty), then its detail. The detail gets ~460 px; Music's switch notes run under the switch and its Sign in/Sign out row is cut off at the band.</li>
+<li><b>Double headers:</b> the page header (icon, "Music", a line) and right under it the detail's own header (the same glyph again, bigger, the account's name). The glyph shows three times on one screen.</li>
+<li><b>The app's add steps inside Settings:</b> Home without an account is an empty list beside a two-step wizard with its own Cancel/Next, inside the page, while the window's action band below stays empty.</li>
+<li><b>Leftovers from the app:</b> Nextcloud's signed-in account still shows the "1 Server · 2 Sign in · 3 Done" stepper; open-in-app and copy-config glyph buttons in the corner; blank "Server" and "Sign-in" rows (Music, Calendar).</li>
+<li><b>The action band is unused</b> on every account page (the frame's main button lives at the bottom everywhere else).</li>
+<li><b>Five rail rows for accounts</b> (one per app + Passwords) while most of them hold a single account; nothing in the rail says which one needs you.</li>
+</ul></div>
+<div class="decide"><b>Pick one</b><span>Recommended: <b>AC1</b> (one Accounts page). Each variant keeps the app's account provider (no protocol change); only the shell's page around it changes. Sharing hides names and servers but keeps status and actions (better than today's whole-page "Hidden while sharing").</span></div>
+
+<div class="q"><h2>AC1 One Accounts page: cards grouped by app, a detail sheet<span>replaces the per-app rows with one "Accounts" row</span><span class="rec">recommended</span></h2>
+${notes([["What:","one page lists every account of every app as a card (app-tinted icon, name · server, kind · sync line, a state chip). A card opens a 420 px sheet over the page: facts, Sync now, the app's switches, Test, Open in the app; Sign out and Sign in again in its own band. Add account is the window's main button (asks which app, then the app's steps in the sheet). The rail's row says \"1 needs you\" when one does.","plus"],
+["Why:","no third column, no double header, the band is used, all sign-ins at a glance (the Nextcloud one Calendar shares shows twice, labelled), the same card shape as Wi-Fi's saved networks.","plus"],
+["Flaw:","one more click to an account's switches; the per-app launcher/CLI pages (`spectra settings music`) become filters of this page; every app must hand its facts and actions to one shared card + sheet (a new kit piece, AccountsPage stays for the apps' own windows).","flaw"]])}
+<div class="row">${ac1("norm")}${ac1("sheet")}${ac1("share")}</div><div class="row">${ac1("err")}</div></div>
+
+<div class="q"><h2>AC2 Per-app page, compact cards + the app's key actions<span>keeps the rail's rows, with a state dot</span></h2>
+${notes([["What:","the rail keeps one row per app (a dot or a count: green, red when one needs you). The page shows each account as a compact card (name, kind · server, a state chip, Sync now, ⋮ for test, turn off, copy config, sign out), then the app's settings that cover all its accounts as switch rows. Sync all and Add account in the band; Open Music in the header.","plus"],
+["Why:","closest to what's built (the per-app CLI pages stay), every action one click away, reads like the rest of Settings (cards + switch rows).","plus"],
+["Flaw:","five rows in the rail for mostly one account each; no single view of what needs you; each app still decides which of its switches are \"key\" (per-app QML in the shell).","flaw"]])}
+<div class="row">${ac2("norm")}${ac2("share")}${ac2("err")}</div></div>
+
+<div class="q"><h2>AC3 A hero per account with a status ring<span>the bold one</span></h2>
+${notes([["What:","the first (or the failing) account of the app as a large hero: a ring that empties as the last sync ages (full after a sync, empty after a day), the app's numbers (calendars, events, errors), Sync now and More. Further accounts as small ring cards below; an add tile.","plus"],
+["Why:","the coolest at a glance; the state is visible from across the room; the failing account jumps to the top in red.","plus"],
+["Flaw:","the ring's meaning must be learnt (age, not progress); the numbers need new facts from each app's provider; mostly decoration for one account; more per-app work than AC1/AC2.","flaw"]])}
+<div class="row">${ac3("norm")}${ac3("share")}${ac3("err")}</div></div>
+
+<div class="q"><h2>AC4 Sign-ins by server: the apps as columns<span>one Accounts row, a matrix</span></h2>
+${notes([["What:","a table: one row per server you are signed in to, a column per app with a tick where that app uses the sign-in (the shared Nextcloud account ticks Files and Calendar). A row opens its sign-in in a card under the table.","plus"],
+["Why:","shows the shared account (106/174) honestly: one Nextcloud sign-in, two apps; \"sign out\" there visibly hits both.","plus"],
+["Flaw:","servers are the row names, so sharing has to rename every row (\"Server 1\"); most rows have one tick, so the matrix is mostly dashes; an app's own settings (auto sync, explicit) have no place; the least native-looking of the four.","flaw"]])}
+<div class="row">${ac4("norm")}${ac4("share")}${ac4("err")}</div></div>
+`;
+</script>
+</body>
+</html>

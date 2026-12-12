@@ -1009,6 +1009,14 @@
       "h": 4000,
       "page": "settings",
       "title": "Settings window (178): SE1 flat rail with search, SE2 grouped rail (picked, with SE1 search), SE3 status rail; AL linked vs AE embedded accounts (AE picked); config-owned rows; entry points"
+    },
+    "SettingsAccounts.dc.html": {
+      "x": 0,
+      "y": 4100,
+      "w": 3300,
+      "h": 4800,
+      "page": "settings",
+      "title": "Settings › Accounts round 2 (178 S9): AC1 one Accounts page with cards and a detail sheet (recommended), AC2 compact per-app page, AC3 hero with status rings, AC4 sign-ins by server; each with sharing and a rejected password"
     }
   },
   "createdOnFiles": {
@@ -1224,7 +1232,8 @@
     "LockDevices.dc.html",
     "AudioPill.dc.html",
     "Radios.dc.html",
-    "Settings.dc.html"
+    "Settings.dc.html",
+    "SettingsAccounts.dc.html"
   ],
   "pages": [
     {
