@@ -6,6 +6,7 @@ import "../shell/modules/music"
 import "../shell/modules/home"
 import "../shell/modules/network"
 import "../shell/modules/bluetooth"
+import "../shell/modules/nextcloud" as NC
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/panels"
 import "../shell/designs/minimal/settings"
@@ -14,11 +15,16 @@ import "../shell/designs/minimal/settings"
 // PanelLook.window: the grouped rail with every page present (a reader,
 // the four apps and the vault: the fake services). Wi-Fi and Bluetooth on
 // the radios' fakes (Wifi.fake, Bt.fake), Fingerprints on state.fingerprint;
-// the rest placeholders for now. Opened at the state's page as `spectra settings
-// <page>` would; the search states type into the field.
+// the accounts pages on the apps' fakes (the app's own page embedded;
+// music-sharing: hidden during a share), Devices on FakeConnect ("ask": a
+// tablet asks to pair, devices-off: no connect app), About on
+// state.settings.about and the welcome's checks. Opened at the state's
+// page as `spectra settings <page>` would; the search states type into the
+// field.
 //   (states) wifi, wifi-off, bluetooth, bluetooth-pair, fingerprints,
-//   fingerprints-add, fingerprints-scan, music, about, search ("blue"),
-//   no-match (FingerprintEnroll: every state of the Fingerprints page)
+//   fingerprints-add, fingerprints-scan, nextcloud, calendar, music,
+//   music-sharing, home, vault, devices, devices-off, about, search
+//   ("blue"), no-match (FingerprintEnroll: every state of the Fingerprints page)
 Page {
     id: page
 
@@ -47,12 +53,42 @@ Page {
             error: null,
             working: false
         })
-    function st(fp: var): var {
+    function check(id: string, label: string, status: string, detail: string, fix: var): var {
         return {
+            id: id,
+            label: label,
+            status: status,
+            detail: detail,
+            fix: fix,
+            help: null
+        };
+    }
+    function st(fp: var, more: var): var {
+        return Object.assign({
             fingerprint: Object.assign({}, fingers, fp ?? {}),
             calendar: Fake.calendarInfo,
-            nextcloud: FakeServices.nextcloudPart("idle")
-        };
+            nextcloud: FakeServices.nextcloudPart("idle"),
+            connect: FakeConnect.info("ask"),
+            settings: {
+                open: 0,
+                page: null,
+                about: {
+                    version: "0.10.0",
+                    config: "~/.config/spectra/config.toml",
+                    source: "nix"
+                }
+            },
+            welcome: {
+                enable: true,
+                done: true,
+                due: false,
+                open: 0,
+                skipped: [],
+                checks: [check("notifications", "Spectra shows the notifications", "ok", "", null), check("polkit", "No other polkit agent", "fail", "hyprpolkitagent runs too: one agent per session", "Remove the other agent from your autostart (e.g. services.hyprpolkitagent.enable = false)"), check("secrets", "A Secret Service keeps the sign-ins", "ok", "", null), check("portal", "xdg-desktop-portal", "ok", "starts on demand", null)],
+                checking: false,
+                signed_in: true
+            }
+        }, more ?? {});
     }
     readonly property var base: st(null)
     readonly property var galleryStates: ({
@@ -72,7 +108,20 @@ Page {
                     done: false
                 }
             }),
+            "nextcloud": base,
+            "calendar": base,
             "music": base,
+            "music-sharing": st(null, {
+                modes: ["sharing"]
+            }),
+            "home": base,
+            "vault": base,
+            "devices": base,
+            "devices-off": st(null, {
+                connect: Object.assign(FakeConnect.info("one"), {
+                    available: false
+                })
+            }),
             "about": base,
             "search": base,
             "no-match": base
@@ -80,7 +129,12 @@ Page {
 
     readonly property var vaultFake: ({
             enable: true,
-            accounts: []
+            accounts: [
+                {
+                    name: "alice@example.org",
+                    status: "locked"
+                }
+            ]
         })
     property bool faking: false
     Connections {
@@ -116,6 +170,7 @@ Page {
         Home.fake = FakeHome.info(false);
         Wifi.fake = wifi(v);
         Bt.fake = FakeRadios.bt(v === "bluetooth-pair" ? "type" : "main");
+        NC.Nextcloud.fake = FakeServices.nextcloudInfo();
         Qt.callLater(() => {
             const at = v === "search" || v === "no-match" ? "bluetooth" : v.replace(/-.*/, "");
             Settings.show(at);
@@ -135,6 +190,7 @@ Page {
         Home.fake = null;
         Wifi.fake = null;
         Bt.fake = null;
+        NC.Nextcloud.fake = null;
     }
 
     SettingsFacts {}
