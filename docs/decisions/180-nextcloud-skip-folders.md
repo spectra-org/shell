@@ -1,5 +1,5 @@
 # 180 Nextcloud: skip subfolders from the app (choose what to sync), not in config
-Status: accepted (you, 2026-12-12: "1a"), looks CF1, SR1, FM1, NS1; not built · Source: you (2026-12-12, below) + inferred (marked)
+Status: accepted (you, 2026-12-12: "1a"), looks CF1, SR1, FM1, NS1; service and window built (nextcloud `nc-skip`), Files' part building · Source: you (2026-12-12, below) + inferred (marked)
 
 **Asked (you, 2026-12-12):** "our nextcloud sync is missing subfolder exclusions like the orig one had, i for example would like to never sync a specific folder in the pictures one"; "i dont want that in my dotfiles though, i would like it imperative"; "yes mockups first".
 
@@ -22,7 +22,7 @@ Status: accepted (you, 2026-12-12: "1a"), looks CF1, SR1, FM1, NS1; not built ·
 
 **Open:**
 - (picked: CF1, SR1, FM1, NS1)
-- Keep vs trash: decided (you, 2026-12-12): the local copy goes to the trash first (the service moves it there before the run); no "keep".
+- Keep vs trash: decided (you, 2026-12-12): the local copy goes to the trash; no "keep". Built as hard links into one trash entry before the run (moving the folder first would delete it on the server at un-skip, nextcloud-client 35 discovery.cpp); files kept by nextcloudcmd are unlinked again. OK'd by you ("go", 2026-12-12).
 - Skipping a folder that has unsynced local changes: block, warn ("3 files only here"), or upload first?
 - Local-only folders (never on the server): out of scope (that's `exclude`), or the same "Don't sync this folder"?
 - Whether "Sync this folder…" from Places (NP1) should open the chooser right after adding a pair.
