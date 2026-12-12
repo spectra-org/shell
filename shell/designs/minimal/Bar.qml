@@ -3,14 +3,14 @@ import Quickshell.Wayland
 import QtQuick
 import "../../modules/launcher"
 import "../../modules/dock"
-import "../../modules/connect"
+import "../../modules/phone"
 import "../../modules/sharing"
 import "battery"
 import "radios"
 import "home"
-import "connect"
+import "phone"
 import "privacy"
-import "nextcloud"
+import "cloudsync"
 import "sharing"
 
 // Vertical bar, one per screen: the body (BarContent). Reserves its

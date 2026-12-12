@@ -25,7 +25,7 @@ log=$(env -i HOME="$rt/home" PATH="$PATH" XDG_RUNTIME_DIR="$rt" XDG_STATE_HOME="
 grep -E "CONNECTMENU|ERROR|TypeError|ReferenceError|Unable to assign|Cannot assign" <<<"$log" | sed 's/.*CONNECTMENU/CONNECTMENU/'
 # qs offscreen has no pointer to hover with: hover must not reach the
 # selection at all, so the menu and its rows read no hover state.
-if grep -nE "onHoveredChanged|onEntered|containsMouse|hovered" "$tree/designs/minimal/connect/ConnectPopoutContent.qml" "$tree/designs/minimal/connect/ConnectDeviceRow.qml"; then
+if grep -nE "onHoveredChanged|onEntered|containsMouse|hovered" "$tree/designs/minimal/phone/ConnectPopoutContent.qml" "$tree/designs/minimal/phone/ConnectDeviceRow.qml"; then
     echo "CONNECTMENU FAIL hover reaches the selection (above)"
     exit 1
 fi

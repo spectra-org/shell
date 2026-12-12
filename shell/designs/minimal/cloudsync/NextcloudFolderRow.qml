@@ -1,6 +1,6 @@
 import QtQuick
 import "../../../core"
-import "../../../modules/nextcloud"
+import "../../../modules/cloudsync"
 import ".."
 import "../blocks"
 

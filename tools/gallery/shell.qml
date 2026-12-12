@@ -6,7 +6,7 @@ import "shell/core"
 import "shell/designs/minimal"
 import "shell/modules/bar"
 import "shell/modules/calendar"
-import "shell/modules/nextcloud"
+import "shell/modules/cloudsync"
 import "shell/modules/weather"
 import "pages"
 

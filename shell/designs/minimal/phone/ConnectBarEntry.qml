@@ -1,7 +1,7 @@
 import QtQuick
 import "../../../core"
-import "../../../modules/connect"
-import "../../../modules/connect/connect.js" as P
+import "../../../modules/phone"
+import "../../../modules/phone/connect.js" as P
 import ".."
 import "../blocks"
 

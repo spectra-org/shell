@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../modules/lock"
-import "../../modules/connect"
+import "../../modules/phone"
 import "battery"
 
 // The lock's "battery" entry in its `[lock.battery] look` (176):

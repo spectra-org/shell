@@ -2,7 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
-import "../shell/designs/minimal/connect"
+import "../shell/designs/minimal/phone"
 
 // The bar's connect entry, CE2 (`[connect.bar] look = "devices"`, 175): the
 // devices glyph; a yellow dot for a pairing request, else a primary one for

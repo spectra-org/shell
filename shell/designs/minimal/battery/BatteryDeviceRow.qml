@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import ".."
 import "../../../core"
 import "../blocks"
-import "../../../modules/connect/connect.js" as P
+import "../../../modules/phone/connect.js" as P
 
 // One device on the lock's Devices card (LD3): its glyph, name,
 // "charging" and percent, a thin level bar under the name. Away: dimmed,

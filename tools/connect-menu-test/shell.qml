@@ -1,8 +1,8 @@
 import Quickshell
 import QtQuick
-import "shell/modules/connect"
-import "shell/modules/connect/connect.js" as P
-import "shell/designs/minimal/connect"
+import "shell/modules/phone"
+import "shell/modules/phone/connect.js" as P
+import "shell/designs/minimal/phone"
 
 // The connect menu's selection (175): P.openOn, and the real
 // ConnectPopoutContent opening, clicked and keyed. Run with run.sh. Prints
