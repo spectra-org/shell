@@ -165,6 +165,10 @@ pub enum ConnectOp {
     Accept,
     /// Reject it (or cancel ours).
     Reject,
+    /// Forget a paired device (both sides).
+    Unpair,
+    /// Look for devices in reach again.
+    Refresh,
     /// The connect window on the device's Messages page.
     Messages,
     /// The connect window on the device (`arg`: a page, empty as it is).
