@@ -147,6 +147,11 @@ Item {
             wrapMode: Text.Wrap
             text: "Nothing new in reach. Open KDE Connect on the other device, on the same network."
         }
+        SettingsConfigRows {
+            Layout.fillWidth: true
+            Layout.topMargin: Look.space.md
+            page: "devices"
+        }
     }
 
     // "last seen" moves on while the page shows.

@@ -8,7 +8,6 @@
 //   words(id): {icon, title, sub}
 //   resolve(id, rows): the row `id` opens ("accounts": the first app's;
 //            unknown or absent: the first row)
-//   match(rows, query): the rows whose name has `query` (any case)
 
 const APPS = ["nextcloud", "calendar", "music", "home"];
 
@@ -65,9 +64,4 @@ function resolve(id, list) {
             return a.id;
     }
     return list.some(r => r.id === id) ? id : list[0].id;
-}
-
-function match(list, query) {
-    const q = query.trim().toLowerCase();
-    return q === "" ? list : list.filter(r => r.title.toLowerCase().includes(q));
 }

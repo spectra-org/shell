@@ -2,9 +2,11 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import QtQuick
 import "../../core"
 import "pages.js" as Pages
+import "search.js" as Search
 
 // The settings window's data (178). Data only. Opened by `spectra settings
 // [page]` and the launcher rows (through the daemon's state.settings), and
@@ -12,7 +14,14 @@ import "pages.js" as Pages
 //   open, page: shown, and on which page (one of `rows`)
 //   apps: {music, calendar, home, nextcloud, vault}: present
 //   sharing: a share is on (the account pages hide)
-//   query: the rail's search; rows: the rail's rows it matches
+//   query: the rail's search; rows: the rail's pages; results: the
+//       search's rows (pages, items, config options; search.js)
+//   sources: {networks, bluetooth, devices, accounts} the items come
+//       from (bound by the design)
+//   hit: the config option a result opened ({f, k}), its row tinted
+//   index: options.json (generated from the Rust config types)
+//   configRows(page): a page's read-only rows (search.js rows())
+//   pick(id): open a rail row or a result
 //   show(page), close(), toggle(), goTo(id), words(id)
 //   request(page): open it through the daemon (the bar's foot rows)
 Singleton {
@@ -30,7 +39,33 @@ Singleton {
         fingerprints: fingerprints,
         apps: apps
     })
-    readonly property var rows: Pages.match(allRows, query)
+    readonly property var rows: allRows
+    property string picked: ""
+    property var sources: ({})
+    property var hit: null
+    property var index: null
+    readonly property var results: query.trim() === "" ? [] : Search.results(query, allRows, Search.items(sources), index, sharing)
+    // The daemon's view of config.toml; its source decides how a row names
+    // the option (Nix or TOML).
+    readonly property var configSet: Daemon.state?.settings?.config ?? null
+    readonly property string configSource: Daemon.state?.settings?.about?.source ?? ""
+
+    function configRows(id: string): var {
+        return Search.rows(id, index, configSet, configSource, sharing, hit);
+    }
+    function pick(id: string): void {
+        if (id === "")
+            return;
+        picked = id;
+        const r = results.find(x => x.id === id);
+        if (!r) {
+            hit = null;
+            goTo(id);
+            return;
+        }
+        hit = r.option ?? null;
+        goTo(r.page);
+    }
 
     function words(id: string): var {
         return Pages.words(id);
@@ -56,6 +91,7 @@ Singleton {
     function close(): void {
         open = false;
         query = "";
+        hit = null;
     }
     function toggle(): void {
         if (open)
@@ -83,6 +119,20 @@ Singleton {
         }
         function onLiveChanged() {
             root.seenOpen = Daemon.live ? (Daemon.state?.settings?.open ?? -1) : -1;
+        }
+    }
+
+    FileView {
+        path: decodeURIComponent(Qt.resolvedUrl("options.json").toString().replace(/^file:\/\//, ""))
+        // Ready before the first search or a hit picked at once.
+        blockLoading: true
+        printErrors: false
+        onLoaded: {
+            try {
+                root.index = JSON.parse(text());
+            } catch (e) {
+                console.warn("settings: options.json:", e);
+            }
         }
     }
 

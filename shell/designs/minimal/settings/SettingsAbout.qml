@@ -7,7 +7,8 @@ import "../radios"
 import "../welcome"
 
 // Settings › About (178): the daemon's version, the config file it read
-// and where that comes from (state.settings.about), then the welcome's
+// and where that comes from (state.settings.about), the look's config
+// rows (and a search hit's; SettingsConfigRows), then the welcome's
 // checks (WelcomeChecks; run again when the page shows and on Check
 // again). Read-only: nothing here changes the config or the system.
 //   active: shown (the checks run when it becomes true)
@@ -67,6 +68,11 @@ Column {
             accessibleName: "Copy the config path"
             onClicked: Welcome.copy(root.about.config)
         }
+    }
+    SettingsConfigRows {
+        width: parent.width
+        page: "about"
+        title: "The active config"
     }
     SectionLabel {
         width: parent.width

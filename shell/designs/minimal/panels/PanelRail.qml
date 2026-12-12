@@ -12,8 +12,9 @@ import "../blocks"
 // heading (the settings: its search field). Rows scroll when they don't fit.
 //   icon, title: the heading
 //   rows: [{id, icon, title, mark ("current"|"done"|"auto"|"skip"|""),
-//          note, group}]: a row whose `group` differs from the row
-//          before starts it: its name as a heading ("": a gap)
+//          note, group, sub}]: a row whose `group` differs from the row
+//          before starts it: its name as a heading ("": a gap); a `sub`
+//          (a second line) makes it a taller row
 //   picked(id)
 Rectangle {
     id: root
@@ -121,7 +122,7 @@ Rectangle {
                         readonly property bool on: mark === "current"
                         readonly property bool ticked: mark === "done" || mark === "auto"
                         width: list.width
-                        implicitHeight: PanelLook.railRow
+                        implicitHeight: (modelData.sub ?? "") !== "" ? Look.control.lg : PanelLook.railRow
                         radius: Look.radiusSmall
                         selected: on
                         Accessible.name: modelData.title
@@ -136,16 +137,28 @@ Rectangle {
                             filled: row.on
                             color: row.on ? Theme.primary : row.ticked ? Theme.green : Theme.outline
                         }
-                        Label {
+                        Column {
                             anchors.left: glyph.right
                             anchors.leftMargin: Look.space.md
                             anchors.right: note.left
                             anchors.rightMargin: Look.space.sm
                             anchors.verticalCenter: parent.verticalCenter
-                            role: row.on ? "bodyStrong" : "body"
-                            elide: Text.ElideRight
-                            color: row.on ? row.fg : row.mark === "skip" || row.mark === "auto" ? Theme.outline : Theme.onSurfaceVariant
-                            text: row.modelData.title
+
+                            Label {
+                                width: parent.width
+                                role: row.on ? "bodyStrong" : "body"
+                                elide: Text.ElideRight
+                                color: row.on ? row.fg : row.mark === "skip" || row.mark === "auto" ? Theme.outline : Theme.onSurfaceVariant
+                                text: row.modelData.title
+                            }
+                            Label {
+                                width: parent.width
+                                visible: text !== ""
+                                role: "caption"
+                                elide: Text.ElideRight
+                                color: row.on ? row.fg : Theme.outline
+                                text: row.modelData.sub ?? ""
+                            }
                         }
                         Label {
                             id: note

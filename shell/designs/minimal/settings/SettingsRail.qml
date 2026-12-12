@@ -7,8 +7,9 @@ import "../panels"
 
 // The settings rail (178 SE2 + SE1's field): the search field on top, the
 // pages grouped (Connections, Security, Accounts, then About), the current
-// one tinted. The field filters the rows by name; Enter opens the first
-// match, Esc clears it. Ctrl+F focuses it (the view).
+// one tinted. Typing replaces the rows with the search's results (pages,
+// items, config options; a config hit opens its read-only row); Enter
+// opens the first, Esc clears it. Ctrl+F focuses it (the view).
 PanelRail {
     id: rail
 
@@ -16,10 +17,14 @@ PanelRail {
 
     icon: "settings"
     title: "Settings"
-    rows: Settings.rows.map(r => Object.assign({
+    readonly property bool searching: Settings.query.trim() !== ""
+
+    rows: searching ? Settings.results.map(r => Object.assign({
+            mark: r.id !== "" && r.id === Settings.picked ? "current" : ""
+        }, r)) : Settings.rows.map(r => Object.assign({
             mark: r.id === Settings.page ? "current" : ""
         }, r))
-    onPicked: id => Settings.goTo(id)
+    onPicked: id => Settings.pick(id)
 
     topContent: [
         Field {
@@ -33,8 +38,11 @@ PanelRail {
             text: Settings.query
             onTextChanged: if (Settings.query !== text)
                 Settings.query = text
-            onAccepted: if (Settings.rows.length > 0)
-                Settings.goTo(Settings.rows[0].id)
+            onAccepted: {
+                const first = Settings.results.find(r => r.id !== "");
+                if (first)
+                    Settings.pick(first.id);
+            }
             onKeyPressed: event => {
                 if (event.key === Qt.Key_Escape && text !== "") {
                     Settings.query = "";
@@ -46,11 +54,11 @@ PanelRail {
             width: parent.width
             topPadding: Look.space.md
             leftPadding: Look.space.md
-            visible: Settings.rows.length === 0
+            visible: rail.searching && Settings.results.length === 0
             role: "body"
             color: Theme.outline
             wrapMode: Text.Wrap
-            text: "No page matches."
+            text: "Nothing matches."
         }
     ]
     Label {

@@ -6,8 +6,13 @@ import "../../../modules/music"
 import "../../../modules/calendar"
 import "../../../modules/home"
 import "../../../modules/fingerprint"
+import "../../../modules/network"
+import "../../../modules/bluetooth"
+import "../../../modules/phone"
 
-// Binds which apps are present into Settings: each gets its account row.
+// Binds which apps are present into Settings: each gets its account row;
+// and what the search finds inside the pages (networks, Bluetooth and
+// Connect devices, the apps' accounts by name).
 // Nextcloud from the daemon's state (its client's part). Fingerprint's
 // asks (`spectra fingerprint`, spectra:fingerprints) open or close the
 // window at Fingerprints; referencing it here makes those work from load.
@@ -21,6 +26,32 @@ QtObject {
                 home: Home.available,
                 nextcloud: (Daemon.state?.nextcloud ?? null) !== null,
                 vault: VaultLink.vault !== null
+            })
+    }
+    property Binding sources: Binding {
+        target: Settings
+        property: "sources"
+        value: ({
+                networks: (Wifi.view.current ? [Object.assign({
+                            current: true
+                        }, Wifi.view.current)] : []).concat(Wifi.view.networks ?? []),
+                bluetooth: (Bt.view.paired ?? []).map(d => Object.assign({
+                        paired: true
+                    }, d)).concat(Bt.view.found ?? []),
+                devices: Connect.info.devices ?? [],
+                accounts: [].concat((Calendar.info?.accounts ?? []).map(a => ({
+                            page: "calendar",
+                            app: "Calendar",
+                            name: a.name
+                        })), (Music.accounts ?? []).map(a => ({
+                            page: "music",
+                            app: "Music",
+                            name: a.name
+                        })), (Home.info?.accounts ?? []).map(a => ({
+                            page: "home",
+                            app: "Home",
+                            name: a.name
+                        })))
             })
     }
     property Connections fingerprint: Connections {

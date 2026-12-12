@@ -60,7 +60,7 @@ Item {
         adding = false;
     }
 
-    implicitHeight: panelShown ? (panelLoader.item?.implicitHeight ?? 0) : list.implicitHeight
+    implicitHeight: panelShown ? (panelLoader.item?.implicitHeight ?? 0) : body.implicitHeight
 
     // Another page or a closed window: the page goes, so set by hand.
     onActiveChanged: {
@@ -71,11 +71,21 @@ Item {
     Component.onCompleted: Fingerprint.open = active
     Component.onDestruction: Fingerprint.open = false
 
-    FingerprintList {
-        id: list
+    Column {
+        id: body
         visible: !root.none && !root.panelShown
-        anchors.fill: parent
-        onRemove: f => root.confirming = f
+        width: parent.width
+        spacing: Look.space.lg
+
+        FingerprintList {
+            width: parent.width
+            onRemove: f => root.confirming = f
+        }
+        // Where a finger counts: set in config.
+        SettingsConfigRows {
+            width: parent.width
+            page: "fingerprints"
+        }
     }
     Loader {
         id: panelLoader
