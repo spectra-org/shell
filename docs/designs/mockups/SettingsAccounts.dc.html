@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Settings › Accounts, round 2 (178): AC1 one Accounts page, AC2 compact per-app page, AC3 hero with status rings, AC4 sign-ins by server</title>
+<title>Settings › Accounts, round 2 (178): AC1 one Accounts page, AC2 compact per-app page, AC3 hero with status rings, AC4 sign-ins by server; Round 2 (AC2 picked): AS1–AS3 one shared account</title>
 <!-- Static HTML: open it in any browser. Follows up the Settings board (Settings.dc.html, SE2 + AE picked) after the owner's feedback (2026-12-12:
      "the accounts things look kinda bad and arent cool").
      Real (logical) scale: the Settings window 1040 x 680, the SE2 rail 248 wide, WV1's frame (header 120, action band 72).
@@ -262,6 +262,118 @@ ${notes([["What:","a table: one row per server you are signed in to, a column pe
 ["Why:","shows the shared account (106/174) honestly: one Nextcloud sign-in, two apps; \"sign out\" there visibly hits both.","plus"],
 ["Flaw:","servers are the row names, so sharing has to rename every row (\"Server 1\"); most rows have one tick, so the matrix is mostly dashes; an app's own settings (auto sync, explicit) have no place; the least native-looking of the four.","flaw"]])}
 <div class="row">${ac4("norm")}${ac4("share")}${ac4("err")}</div></div>
+`;
+
+/* ================= Round 2 (AC2 picked): one shared account, AS1–AS3 ================= */
+const d2=c=>`<i class="dot" style="background:${c}"></i>`;
+// rail2: AC2's rail; dots per app row, an optional group above Accounts (AS2's sign-ins).
+function rail2(page,dots={},pre=""){
+  const r=(id,g,t,extra="")=>`<div class="st${page===id?" on":""}">${ic(g,18,page===id?PRI:T3)}${t}${extra}</div>`;
+  const x=id=>dots[id]===undefined?d2(GRN):dots[id];
+  return `<div class="rail"><div class="rh">${ic("settings",20,PRI)}Settings</div>
+  <div class="search">${ic("search",18,T3,0)}Search settings<small>Ctrl F</small></div>
+  <div class="rgrp">Connections</div>${r("wifi","wifi","Wi-Fi")}${r("bluetooth","bluetooth","Bluetooth")}${r("devices","devices","Devices")}
+  <div class="rgrp">Security</div>${r("fp","fingerprint","Fingerprints")}${pre}
+  <div class="rgrp">Accounts</div>${r("nextcloud","cloud","Nextcloud",x("nextcloud"))}${r("calendar","calendar_month","Calendar",x("calendar"))}${r("music","music_note","Music",x("music"))}${r("home","home","Home",x("home"))}${r("vault","key","Passwords",d2(YEL))}
+  <div class="sp"></div><div class="rf">Changes here go to NetworkManager, BlueZ, fprintd and the apps, never to your config.</div></div>`;
+}
+// The AC2 compact card; o: {app,name,sub,st,chip,meta,btn,extra,style}
+const card2=o=>`<div class="card${o.st==="err"?" err":""}" style="flex-direction:column;align-items:stretch;gap:10px;padding:14px;${o.style||""}">
+  <div style="display:flex;gap:12px;align-items:center">${o.avatar||av(o.app,o.st)}<div class="two"><b>${o.name}</b><span>${o.sub}</span></div>${o.btn||""}<span class="ib">${ic("more_vert",20,T2)}</span></div>
+  <div style="display:flex;gap:8px;align-items:center;padding-left:52px;flex-wrap:wrap">${o.st==="err"?`<span class="chip r">${ic("error",14,RED)}${o.chip}</span>`:`<span class="chip g">${ic("check_circle",14,GRN)}${o.chip}</span>`}<span style="font:400 12px Rubik;color:var(--tx3)">${o.meta||""}</span></div>${o.extra||""}</div>`;
+const syncBtn=`<span class="btn s">${ic("sync",16,TX)}Sync now</span>`, signBtn=`<span class="btn s p">${ic("login",16,CR)}Sign in again</span>`;
+const holidays=card2({app:"calendar",name:"holidays",sub:"CalDAV · calendar.example.net",chip:"Synced 5 min ago",meta:"1 calendar",btn:syncBtn});
+const calSwitches=`<div class="sec" style="margin-top:4px">For all calendar accounts<span class="ln"></span></div>
+  <div class="grp"><div class="lrow"><div class="two"><b style="font-weight:400">Sync automatically</b><span>at start and every 15 min</span></div><i class="sw"></i></div>
+  <div class="lrow"><div class="two"><b style="font-weight:400">Reminders</b><span>as notifications</span></div><i class="sw"></i></div></div>`;
+const ncSwitches=`<div class="sec" style="margin-top:4px">Folder sync<span class="ln"></span></div>
+  <div class="grp"><div class="lrow"><div class="two"><b style="font-weight:400">Sync folders</b><span>4 folders · Documents, Photos, Notes, Work</span></div><i class="sw"></i></div>
+  <div class="lrow"><div class="two"><b style="font-weight:400">Pause on metered networks</b><span>mobile hotspots</span></div><i class="sw"></i></div></div>`;
+const ncHead=head("cloud","Nextcloud","Your Nextcloud sign-in and the folder sync.",`<span class="btn t" style="margin-top:8px">${ic("open_in_new",18,PRI)}Open Files</span>`);
+const calHead=head("calendar_month","Calendar","The calendar servers' accounts.",`<span class="btn t" style="margin-top:8px">${ic("open_in_new",18,PRI)}Open Calendar</span>`);
+const band=(l,r)=>`<div class="acts">${l}<span class="sp"></span>${r}</div>`;
+const addBtn=`<span class="btn p">${ic("add",18,CR)}Add account</span>`;
+const dialog=(icon,c,title,text,list,btns)=>`<div class="scrim"></div><div style="position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:420px;background:var(--surf);border-radius:25px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 50px rgba(0,0,0,.5)">
+  ${ic(icon,28,c)}<b style="font:500 17px Rubik">${title}</b><span style="font:400 13px/1.5 Rubik;color:var(--tx2)">${text}</span>${list}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">${btns}</div></div>`;
+const loses=(rows)=>`<div class="grp">${rows.map(([a,t,s])=>`<div class="lrow">${ic(APP[a][0],18,APP[a][1])}<div class="two"><b style="font-weight:400">${APP[a][2]}</b><span>${t}</span></div>${s||""}</div>`).join("")}</div>`;
+const cancel=`<span class="btn">Cancel</span>`;
+
+/* ---------- AS1: one owner (Nextcloud), a reference row elsewhere ---------- */
+function as1(mode){
+  const e=mode==="err";
+  if(mode==="nc"||mode==="out"){
+    const used=`<div style="display:flex;gap:8px;align-items:center;padding-left:52px"><span style="font:400 12px Rubik;color:var(--tx3)">Also used by</span><span class="chip">${ic("calendar_month",14,APP.calendar[1])}Calendar · 3 calendars</span></div>`;
+    const body=card2({app:"nextcloud",name:"alice",sub:"Nextcloud · cloud.example.org",chip:"Signed in",meta:"app password in the keyring",btn:syncBtn,extra:used})+ncSwitches;
+    const dlg=mode==="out"?dialog("logout",RED,"Sign out of cloud.example.org?","This is the one Nextcloud sign-in your apps share. Signing out here stops all of them:",
+      loses([["nextcloud","4 folders stop syncing; files stay on disk"],["calendar","3 calendars stop syncing; events stay until you remove the account"]]),
+      `${cancel}<span class="btn e">${ic("logout",18,RED)}Sign out everywhere</span>`):"";
+    return win(rail2("nextcloud"),ncHead+`<div class="body">${body}</div>`+band(`<span class="btn">${ic("sync",18,TX)}Sync all</span>`,"")+dlg,
+      mode==="out"?"<i>AS1</i> Nextcloud › ⋮ Sign out: says who loses it":"<i>AS1</i> Nextcloud: the account's only card, \"Also used by\"");
+  }
+  const ref=`<div class="card" style="padding:10px 12px 10px 14px;background:${e?"var(--errc)":"var(--surf)"};box-shadow:inset 0 0 0 1px ${e?"var(--red)":"var(--hi2)"}">
+    ${ic("link",20,e?RED:APP.nextcloud[1])}<div class="two"><b style="font-weight:400">${e?"Your Nextcloud account was rejected":"Uses your Nextcloud account <b>alice@cloud.example.org</b>"}</b><span>${e?"3 calendars can't sync until you sign in again in Nextcloud":"3 calendars · synced 2 min ago · signed in and out in Nextcloud"}</span></div>
+    ${e?`<span class="btn s p">${ic("arrow_forward",16,CR)}Fix in Nextcloud</span>`:`<span class="btn s t">Open${ic("arrow_forward",16,PRI)}</span>`}<i class="sw"></i></div>`;
+  const body=`<div class="sec">Shared sign-in<span class="ln"></span></div>${ref}<div class="sec" style="margin-top:4px">This app's accounts<span class="ln"></span></div>${holidays}${calSwitches}`;
+  return win(rail2("calendar",e?{nextcloud:d2(RED),calendar:d2(RED)}:{}),calHead+`<div class="body">${body}</div>`+band(`<span class="btn">${ic("sync",18,TX)}Sync all</span>`,addBtn),
+    e?"<i>AS1</i> Calendar while the shared password is rejected":"<i>AS1</i> Calendar: a slim reference row, no second card");
+}
+
+/* ---------- AS2: shared sign-ins first, their own rail group ---------- */
+function as2(mode){
+  const e=mode==="err";
+  const pre=`<div class="rgrp">Sign-ins</div><div class="st${mode!=="cal"?" on":""}">${ic("cloud",18,mode!=="cal"?PRI:T3)}cloud.example.org${d2(e?RED:GRN)}</div>`;
+  if(mode==="cal"){
+    const body=holidays+calSwitches+`<div class="hide" style="margin-top:4px">${ic("link",18,APP.nextcloud[1])}Calendar also syncs from a shared sign-in: <b style="color:var(--tx);font-weight:500">cloud.example.org</b>, in Sign-ins.</div>`;
+    return win(rail2("calendar",{calendar:`<small>1</small>`},pre),calHead+`<div class="body">${body}</div>`+band(`<span class="btn">${ic("sync",18,TX)}Sync all</span>`,addBtn),"<i>AS2</i> Calendar: only its own accounts and settings");
+  }
+  const acct=card2({app:"nextcloud",name:"alice",sub:"Nextcloud · cloud.example.org",st:e?"err":"ok",chip:e?"Password rejected":"Signed in",meta:e?"since 09:12 · every app below stopped":"app password in the keyring",btn:e?signBtn:`<span class="btn s">${ic("network_check",16,TX)}Test</span>`});
+  const apps=`<div class="sec" style="margin-top:4px">Apps using this sign-in<span class="ln"></span></div><div class="grp">
+    <div class="lrow">${ic("folder",18,APP.nextcloud[1])}<div class="two"><b style="font-weight:400">Folder sync</b><span>${e?"stopped":"4 folders · synced 1 min ago"}</span></div><i class="sw"></i></div>
+    <div class="lrow">${ic("calendar_month",18,APP.calendar[1])}<div class="two"><b style="font-weight:400">Calendar</b><span>${e?"stopped":"3 calendars · synced 2 min ago"}</span></div><i class="sw"></i></div>
+    <div class="lrow">${ic("folder_open",18,T3)}<div class="two"><b style="font-weight:400">Files (WebDAV)</b><span>browse the server in Files</span></div><i class="sw off"></i></div></div>`;
+  return win(rail2("signin",e?{nextcloud:d2(RED),calendar:d2(RED)}:{calendar:`<small>1</small>`},pre),
+    head("cloud","cloud.example.org","A sign-in your apps share. Signing out here stops every app below.")+`<div class="body">${acct}${apps}</div>`
+    +band(`<span class="btn t" style="color:var(--red)">${ic("logout",18,RED)}Sign out everywhere</span>`,`<span class="btn p">${ic("add",18,CR)}Add a sign-in</span>`),
+    e?"<i>AS2</i> the shared sign-in rejected":"<i>AS2</i> Sign-ins › cloud.example.org: one card, a switch per app");
+}
+
+/* ---------- AS3: the same card twice, clearly linked ---------- */
+const linkAv=(st="ok")=>`<div class="av" style="background:var(--tea);color:var(--crust);font:500 17px Rubik;border-radius:99px">a${ic("link",14,CR).replace('class="ms"','class="ms" style="position:absolute;left:-4px;top:-4px;background:var(--tea);border-radius:99px;box-shadow:0 0 0 2px var(--hi)"')}<i class="bd" style="background:${st==="err"?RED:GRN}"></i></div>`;
+function as3(mode){
+  const e=mode==="err",onCal=mode==="cal"||e;
+  const chip=`<span class="chip" style="color:var(--tea);box-shadow:inset 0 0 0 1px var(--tea)">${ic("link",14,"var(--tea)")}${onCal?"Shared with Nextcloud":"Shared with Calendar"}</span>`;
+  const shared=card2({avatar:linkAv(e?"err":"ok"),name:"alice",sub:"Nextcloud · cloud.example.org",st:e?"err":"ok",chip:e?"Password rejected":onCal?"3 calendars · synced 2 min ago":"4 folders · synced 1 min ago",
+    meta:e?"Signing in again fixes Calendar and Nextcloud":"",btn:(e?signBtn:"")+chip,style:"box-shadow:inset 3px 0 0 var(--tea)"+(e?",inset 0 0 0 1px var(--red)":"")});
+  const dlg=mode==="out"?dialog("link",YEL,"This account is shared","Calendar uses the same sign-in. Signing out signs out both apps:",
+    loses([["nextcloud","4 folders stop syncing"],["calendar","3 calendars stop syncing"]]),`${cancel}<span class="btn e">Sign out both</span>`):"";
+  if(!onCal)return win(rail2("nextcloud"),ncHead+`<div class="body">${shared}${ncSwitches}</div>`+band(`<span class="btn">${ic("sync",18,TX)}Sync all</span>`,"")+dlg,
+    mode==="out"?"<i>AS3</i> ⋮ Sign out on either page warns for both":"<i>AS3</i> Nextcloud: the shared card, teal + link mark");
+  return win(rail2("calendar",e?{nextcloud:d2(RED),calendar:d2(RED)}:{}),calHead+`<div class="body">${shared}${holidays}${calSwitches}</div>`+band(`<span class="btn">${ic("sync",18,TX)}Sync all</span>`,addBtn),
+    e?"<i>AS3</i> Calendar while the shared password is rejected":"<i>AS3</i> Calendar: the same card, same avatar and colour");
+}
+
+document.getElementById("board").innerHTML+=`
+<div class="intro" style="border-top:3px solid var(--yel);padding-top:36px"><h1>Round 2 (AC2 picked): one shared account, AS1–AS3</h1>
+<p>You (2026-12-12): <b>"i like ac2 but its still confusing there that nextcloud is the same acc for 2 apps."</b> The Nextcloud sign-in (174) is one account in <code>accounts.json</code>: the Nextcloud app owns it, Calendar (and later Files' WebDAV) only names it and holds no login; its sign-out is the owner's "Sign out everywhere". AC2 drew it as two cards on two pages. Each variant below keeps AC2 (one rail row per app with a state dot, compact cards, the app's switches) and changes only how the shared account shows. Fake data: alice@cloud.example.org shared with Calendar; Calendar's own CalDAV account "holidays".</p></div>
+<div class="decide"><b>Pick one</b><span>Recommended: <b>AS1</b> (one owner). It is how the kit already models it (the owner writes the shared account and signs it out; a using app has <code>actionsShown</code> off), so there is exactly one place for each action and nothing new in the rail.</span></div>
+
+<div class="q"><h2>AS1 One owner: the card lives under Nextcloud, a reference row elsewhere<span>Calendar shows "Uses your Nextcloud account … · Open"</span><span class="rec">recommended</span></h2>
+${notes([["What:","the shared account's card shows only on Nextcloud's page, with \"Also used by Calendar · 3 calendars\". Calendar's page has a slim outlined row under \"Shared sign-in\": \"Uses your Nextcloud account alice@cloud.example.org\", its sync line, Open (jumps to Nextcloud's page) and a switch (stop using it in Calendar only). Sign out on Nextcloud lists what each app loses; a rejected password turns both rail dots red and Calendar's row says \"Fix in Nextcloud\".","plus"],
+["Why:","one card = one account, so nothing reads as two; every action has one home (as the kit's share model); works for a third user (Files) with one more line.","plus"],
+["Flaw:","fixing a rejected password from Calendar takes a jump to Nextcloud's page; someone who never opened Nextcloud may not expect their calendar login there.","flaw"]])}
+<div class="row">${as1("nc")}${as1("cal")}</div><div class="row">${as1("err")}${as1("out")}</div></div>
+
+<div class="q"><h2>AS2 Shared sign-ins first: their own rail group<span>"Sign-ins › cloud.example.org", a switch per app</span></h2>
+${notes([["What:","a \"Sign-ins\" rail group above Accounts with one row per shared server account. Its page: the account card (Test, Sign in again), then \"Apps using this sign-in\" with a switch per app (Folder sync, Calendar, Files WebDAV). The per-app rows keep only app-own accounts (Calendar: holidays) and their settings, plus a quiet line pointing at the sign-in. Sign out everywhere in the band.","plus"],
+["Why:","the shared account is a thing of its own, visibly above the apps; turning it on for another app is one switch; scales to more servers.","plus"],
+["Flaw:","a second rail group and a page type the other units don't have; the server name in the rail must hide while sharing; Nextcloud's own row then holds only folder settings; two places to look when Calendar breaks.","flaw"]])}
+<div class="row">${as2("norm")}${as2("cal")}${as2("err")}</div></div>
+
+<div class="q"><h2>AS3 The same card twice, clearly linked<span>"Shared with Calendar" chip, one teal avatar</span></h2>
+${notes([["What:","the shared account's card shows on both pages, identical: a teal round avatar with a link mark and a teal edge no other account uses, and a \"Shared with Calendar\" / \"Shared with Nextcloud\" chip. Its sync line is the page's app's. Sign out on either page warns it hits both (Sign out both); Sign in again from either fixes both.","plus"],
+["Why:","each app's page stays complete (everything Calendar uses is on Calendar's page); fixing works from wherever you are.","plus"],
+["Flaw:","still two cards for one account, the thing you found confusing, only labelled; teal must stay reserved for shared accounts; actions from two pages must stay in sync (two code paths into one owner).","flaw"]])}
+<div class="row">${as3("nc")}${as3("cal")}</div><div class="row">${as3("err")}${as3("out")}</div></div>
 `;
 </script>
 </body>
