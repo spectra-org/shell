@@ -1034,6 +1034,14 @@
       "page": "desktopapps",
       "title": "Files on another desktop (179): the official Nextcloud client menu OM1 verbatim, OM2 Files' words + the rest appended (recommended), OM3 flat; status HC1 chip as today, HC2 names the client (recommended), HC3 badges only; Places OP1 NEXTCLOUD section (recommended), OP2 badges only, OP3 with the client's state; desktop colours DC0 Macchiato, DC1 Breeze Dark scheme (recommended on KDE), DC2 Breeze Light, DC3 accent only"
     },
+    "FilesWindowControls.dc.html": {
+      "x": 2780,
+      "y": 0,
+      "w": 2620,
+      "h": 4400,
+      "page": "desktopapps",
+      "title": "Window controls on other desktops (179 follow-up): today on KDE (two bars); WC1 min/max/close at the header's right end (recommended), WC2 maximize + close, WC3 a slim title strip of our own, WC4 following the desktop's button layout; Files' toolbar and Music's header, Macchiato and Breeze Dark, normal and maximized, drag areas"
+    },
     "SettingsAccounts.dc.html": {
       "x": 0,
       "y": 4100,
@@ -1251,6 +1259,7 @@
     "Radios.dc.html",
     "Settings.dc.html",
     "DesktopApps.dc.html",
+    "FilesWindowControls.dc.html",
     "SettingsAccounts.dc.html"
   ],
   "pages": [

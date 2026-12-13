@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window controls on other desktops</title>
+<!-- Static HTML: open it in any browser (the script at the end builds every window).
+     179 follow-up: the apps on KDE Plasma / GNOME without the desktop's title bar, their own window controls.
+     Real scale (windows 1200 wide, cropped to their top). Catppuccin Macchiato and Breeze Dark (the DC1 mapping
+     of 179). Sizes from Look.qml only (space 4/8/12/16/24/32, controls 32/40/48, icons 16/20/24, radii 12/17/25,
+     type caption 11, label 12, body 13, title 15). Made-up folders and albums. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+.mac{--low:#181926;--win:#1e2030;--pane:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;--pri:#8aadf4;--onpri:#181926;--pric:#424f72;--red:#ed8796;--desk:#5b6078}
+.brz{--low:#141618;--win:#202326;--pane:#141618;--hi:#292c30;--hi2:#3e4144;--tx:#fcfcfc;--tx2:#cfd3d7;--tx3:#a1a9b1;--pri:#3daee9;--onpri:#fcfcfc;--pric:#204457;--red:#da4453;--desk:#2a2e32}
+*{box-sizing:border-box}
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:#cad3f5;padding:28px 0 60px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 0;display:inline-block;font-size:20px;flex:none}
+.board{width:2560px;margin:0 auto;padding:0 28px}
+h1{margin:0 0 8px;font-size:24px;font-weight:500}
+p{margin:0;font-size:14px;line-height:1.5;color:#a5adcb;max-width:1240px}
+b{font-weight:500;color:#cad3f5}
+code{font:400 12px 'JetBrains Mono',monospace;background:#363a4f;border-radius:6px;padding:1px 5px;color:#cad3f5}
+.decide{margin:20px 0 0;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;background:#1e2030;max-width:1240px;display:flex;flex-direction:column;gap:6px}
+.variant{margin-top:44px}
+.variant h2{margin:0 0 6px;font-size:20px;font-weight:500}
+.variant h2 .tag{display:inline-block;background:#8aadf4;color:#181926;border-radius:8px;padding:2px 10px;margin-right:10px;font-size:16px}
+.variant h2 .tag.rec{background:#a6da95}
+.notes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 14px;max-width:2500px}
+.notes div{background:#1e2030;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:#a5adcb}
+.notes div b{display:block;margin-bottom:2px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;gap:6px}
+.cap{font-size:12px;color:#a5adcb}
+/* a strip of desktop behind the window */
+.desk{background:var(--desk);padding:24px 24px 0;border-radius:6px 6px 0 0}
+.desk.max{padding:0;border-radius:0}
+.w{width:1200px;height:236px;background:var(--win);color:var(--tx);border-radius:17px 17px 0 0;overflow:hidden;position:relative;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.max .w{border-radius:0;box-shadow:none}
+.bar{height:48px;display:flex;align-items:center;gap:4px;padding:0 12px 0 12px;position:relative}
+.tb{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--tx2)}
+.tb.dim{color:var(--tx3)}
+.field{flex:1;height:32px;border-radius:16px;background:var(--hi);display:flex;align-items:center;gap:6px;padding:0 12px;font-size:13px;color:var(--tx2);margin:0 8px}
+.field .sep{color:var(--tx3)}
+.chip{height:32px;border-radius:16px;background:var(--pric);color:var(--tx);display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px}
+.gapx{width:8px}
+.hair{width:1px;height:20px;background:var(--hi2);margin:0 6px}
+/* window controls */
+.wc{display:flex;gap:4px;align-items:center}
+.wc .b{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--tx2)}
+.wc .b .ms{font-size:18px}
+.wc .b.hov{background:var(--hi)}
+.wc .b.close.hov{background:var(--red);color:var(--low)}
+.wc.mac .b{width:24px;height:24px}
+.wc.mac .b .ms{font-size:16px}
+/* drag zone marker */
+.drag{position:absolute;border:1.5px dashed rgba(238,212,159,.55);border-radius:8px;pointer-events:none}
+.dz{flex:1;align-self:stretch;margin:6px 4px;border:1.5px dashed rgba(238,212,159,.55);border-radius:8px;position:relative;min-width:40px}
+.dz span{position:absolute;right:6px;bottom:3px;font-size:10px;color:#eed49f;background:rgba(0,0,0,.35);padding:0 4px;border-radius:4px}
+.field.cap560{flex:none;width:560px}
+.drag span{position:absolute;right:6px;bottom:3px;font-size:10px;color:#eed49f;background:rgba(0,0,0,.35);padding:0 4px;border-radius:4px}
+/* content under the bar */
+.body{display:flex;gap:12px;padding:0 16px 0 16px;height:188px}
+.col{background:var(--pane);border-radius:12px 12px 0 0;flex:3;padding:8px 0}
+.col.c2{flex:5}.col.c3{flex:4}
+.r{height:28px;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;color:var(--tx)}
+.r .ms{font-size:20px;color:var(--pri);font-variation-settings:'FILL' 1}
+.r.sel{background:var(--pric);margin:0 6px;border-radius:8px;padding:0 6px}
+/* own title strip (WC3) */
+.strip{height:32px;display:flex;align-items:center;padding:0 8px 0 16px;font-size:12px;color:var(--tx2);position:relative}
+.strip .t{flex:1;text-align:center}
+.strip .wc .b{width:24px;height:24px}
+.strip .wc .b .ms{font-size:16px}
+/* music */
+.mw{display:flex;height:188px}
+.rail{width:72px;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.rail .tb{width:48px;height:32px}
+.rail .tb.on{background:var(--pric);color:var(--tx)}
+.mbody{flex:1;padding:0 16px}
+.mhead{height:48px;display:flex;align-items:center;gap:8px;position:relative}
+.mhead .ttl{font-size:17px;font-weight:500}
+.mhead .pill{width:360px;height:40px;border-radius:20px;background:var(--hi);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--tx3);font-size:13px}
+.shelf{display:flex;gap:16px;margin-top:12px}
+.alb{width:120px;height:120px;border-radius:12px;background:linear-gradient(135deg,var(--pric),var(--hi2))}
+.btitle{position:absolute;left:0;right:0;top:0;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.kde-tb{height:30px;background:var(--win);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--tx2);position:relative;border-bottom:1px solid var(--hi2)}
+.kde-tb .r3{position:absolute;right:6px;display:flex;gap:6px}
+.kde-tb .r3 span{width:18px;height:18px;border-radius:9px;background:var(--hi2)}
+.kde-tb .l1{position:absolute;left:8px;width:16px;height:16px;border-radius:4px;background:var(--pri)}
+</style>
+</head>
+<body>
+<div class="board">
+<h1>Window controls on other desktops (179 follow-up): WC1–WC4</h1>
+<p>On KDE Plasma (and GNOME) the apps get the desktop's title bar above their own toolbar (<b>today</b>, first row). The idea: the app asks for no title bar there and draws minimize, maximize and close in its own header; on Hyprland (and other tiling compositors) nothing changes, no buttons. The same block in every app's header (kit <code>WindowControls</code> + the drag/resize handling in <code>AppWindow</code>): Files' toolbar and Music's header shown, each in Catppuccin Macchiato and the desktop's colours (Breeze Dark via DC1), normal and maximized. Dashed yellow: where a press drags the window (<code>startSystemMove()</code>), a double click maximizes; the outer 6 px resize (<code>startSystemResize(edges)</code>); Alt+drag and Meta+arrows keep working (the desktop's own).</p>
+<div class="decide">
+<b>Config (every app the same, read by the kit):</b>
+<span style="font-size:13px;color:#a5adcb"><code>[window] decorations = "auto" | "app" | "system" | "none"</code> in each app's own window section (Files <code>[window]</code>, Music top level next to <code>window</code>/<code>close</code>); the app passes it through, the kit's AppWindow interprets it. <b>auto</b> (default): <b>app</b> on a floating desktop, <b>system</b> on Hyprland, sway, niri, river (they draw no title bar anyway). <b>app</b>: no desktop title bar (Qt's FramelessWindowHint, so no xdg-decoration server-side request) and our buttons. <b>system</b>: the desktop's title bar (today). <b>none</b>: neither (keyboard and Alt+drag only). Detection: <code>HYPRLAND_INSTANCE_SIGNATURE</code> or <code>XDG_CURRENT_DESKTOP</code> in Hyprland/sway/niri/river → tiling.</span>
+<b>Recommended: WC1</b><span style="font-size:13px;color:#a5adcb">: all three, at the header's right end like Breeze's own, no extra height; the empty header space is the drag area.</span>
+</div>
+<div id="out"></div>
+</div>
+<script>
+const schemes=[["mac","Catppuccin Macchiato"],["brz","Breeze Dark (the desktop's colours, DC1)"]];
+const ic=n=>`<span class="ms">${n}</span>`;
+function controls(kind,max,hov){
+  const mx=max?"filter_none":"crop_square";
+  const b=(n,c,h)=>`<div class="b ${c||""} ${h?"hov":""}">${ic(n)}</div>`;
+  if(kind==="WC2")return `<div class="wc">${b(mx)}${b("close","close",hov)}</div>`;
+  if(kind==="WC4")return `<div class="wc">${b("close","close",hov)}${b("remove")}${b(mx)}</div>`;
+  return `<div class="wc">${b("remove")}${b(mx)}${b("close","close",hov)}</div>`;
+}
+function filesBar(kind,max,hov){
+  const dz=kind==="WC1"||kind==="WC2"||kind==="WC4";
+  const lead=kind==="WC4"?controls(kind,max,hov)+'<div class="hair"></div>':"";
+  const trail=(kind==="WC1"||kind==="WC2")?'<div class="hair"></div>'+controls(kind,max,hov):"";
+  return `<div class="bar">${lead}<div class="tb">${ic("arrow_back")}</div><div class="tb dim">${ic("arrow_forward")}</div><div class="tb">${ic("arrow_upward")}</div><div class="tb">${ic("explore")}</div>
+   <div class="field${dz?" cap560":""}">${ic("home")}<span>Home</span><span class="sep">›</span><span>Projects</span><span class="sep">›</span><span>garden-plans</span></div>${dz?'<div class="dz"><span>drag · double-click maximizes</span></div>':""}
+   <div class="chip">${ic("tab")}2</div><div class="gapx"></div><div class="tb">${ic("create_new_folder")}</div><div class="tb">${ic("tune")}</div><div class="tb">${ic("checklist")}</div><div class="tb">${ic("more_vert")}</div>${trail}</div>`;
+}
+function filesBody(){
+  const rows=(a,s)=>a.map((n,i)=>`<div class="r ${i===s?"sel":""}">${ic(n[1])}${n[0]}</div>`).join("");
+  return `<div class="body"><div class="col">${rows([["Documents","folder"],["Music","folder"],["Projects","folder"],["Pictures","folder"]],2)}</div>
+  <div class="col c2">${rows([["beds-2027.ods","table"],["compost","folder"],["garden-plans","folder"],["seeds.md","description"]],2)}</div>
+  <div class="col c3">${rows([["layout.svg","image"],["notes.md","description"],["plants.csv","table"]],-1)}</div></div>`;
+}
+function strip(kind,title,max,hov){
+  return `<div class="strip"><span style="width:84px"></span><span class="t">${title}</span>${controls("WC1",max,hov)}<div class="drag" style="left:96px;right:96px;top:2px;height:28px"><span>drag</span></div></div>`;
+}
+function files(kind,max,hov){
+  let top="";
+  if(kind==="today")top=`<div class="kde-tb"><span class="l1"></span>Spectra Files<span class="r3"><span></span><span></span><span></span></span></div>`;
+  if(kind==="WC3")top=strip(kind,"Spectra Files",max,hov);
+  return `<div class="w">${top}${filesBar(kind==="WC3"?"none":kind,max,hov)}${filesBody()}</div>`;
+}
+function music(kind,max,hov){
+  let top="";
+  if(kind==="today")top=`<div class="kde-tb"><span class="l1"></span>Spectra Music<span class="r3"><span></span><span></span><span></span></span></div>`;
+  if(kind==="WC3")top=strip(kind,"Spectra Music",max,hov);
+  const lead=kind==="WC4"?controls(kind,max,hov)+'<div class="hair"></div>':"";
+  const trail=(kind==="WC1"||kind==="WC2")?'<div class="hair"></div>'+controls(kind,max,hov):"";
+  const drag=(kind==="today"||kind==="WC3")?'<span style="flex:1"></span>':'<div class="dz"><span>drag · double-click maximizes</span></div>';
+  return `<div class="w">${top}<div class="mw"><div class="rail"><div class="tb on">${ic("home")}</div><div class="tb">${ic("album")}</div><div class="tb">${ic("person")}</div><div class="tb">${ic("queue_music")}</div></div>
+  <div class="mbody"><div class="mhead">${lead}<span class="ttl">Home</span>${drag}<div class="pill">${ic("search")}Search your library</div><div class="tb">${ic("sync")}</div><div class="tb">${ic("dashboard_customize")}</div>${trail}</div>
+  <div class="shelf"><div class="alb"></div><div class="alb"></div><div class="alb"></div><div class="alb"></div><div class="alb"></div><div class="alb"></div></div></div></div></div>`;
+}
+const V=[
+ ["today","Today on KDE Plasma","The desktop's title bar (Breeze, drawn as grey bars here) above the app's own toolbar: 30 px of a second bar that repeats the title the toolbar already implies.",{
+   "Drag":"The title bar.","Maximized":"Title bar stays.","On Hyprland":"No title bar (Hyprland draws none).","Flaw":"Two bars; the colours don't match the app."}],
+ ["WC1","Minimize, maximize, close at the right end of the header (KDE's order)","After a hairline, three 32 px round buttons, the same size and style as the toolbar's own; close turns red on hover. Maximized: the restore icon, square corners.",{
+   "Drag":"The header's empty space (dashed): in Files the path field stops at 560 px so a stretch stays free (a click beside the crumbs still opens the path bar inside the field); in Music between the title and the search pill. Double-click maximizes.","Maximized":"Corners square, the restore icon; dragging the header un-maximizes (the desktop does it).","Cost":"96 px of the header; Files' path field gets shorter on narrow windows (the narrow layout already folds search).","Flaw":"Fixed order and side: a desktop set to buttons on the left (GNOME's default is close only, on the right) is not followed."}],
+ ["WC2","Maximize and close only","Minimize left out: the taskbar or Meta+PgDn minimize; GNOME's default shows close only, KDE three.",{
+   "Drag":"As WC1.","Maximized":"As WC1.","Cost":"64 px.","Flaw":"No minimize button on KDE, where users expect one; a choice the user can't change."}],
+ ["WC3","A slim title strip of our own above the header","32 px strip: title centred, three 24 px buttons on the right, the whole strip a drag area. Looks like a native title bar, but in the app's colours.",{
+   "Drag":"The whole strip; double-click maximizes.","Maximized":"Strip stays (as KDE's own).","Cost":"32 px of height, every app the same; nothing in the headers changes.","Flaw":"Still two bars, just one of them ours: barely better than today; the strip repeats the title."}],
+ ["WC4","Follow the desktop's button layout (shown: left, GNOME/macOS-style order)","The kit reads the desktop's layout (KDE <code>kwinrc</code> ButtonsOnLeft/Right, GNOME <code>button-layout</code> through the portal's settings) and puts the buttons on that side and in that order; drawn here with close-minimize-maximize on the left.",{
+   "Drag":"The header between the buttons' hairline and the back arrow / title; double-click maximizes.","Maximized":"As WC1.","Cost":"A reader of two settings formats (kwinrc, the portal) in the kit's helper; every header needs a slot on both ends.","Flaw":"More code for a setting most people never change; left buttons push Files' back arrow 120 px in."}]
+];
+let h="";
+for(const [k,title,desc,n] of V){
+  h+=`<section class="variant"><h2><span class="tag ${k==="WC1"?"rec":""}">${k==="today"?"Now":k}</span>${title}${k==="WC1"?" (recommended)":""}</h2><p>${desc}</p><div class="notes">${Object.entries(n).map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join("")}</div>`;
+  for(const [s,sn] of schemes){
+    if(k==="today"&&s==="mac")continue;
+    h+=`<div class="row ${s}" style="margin-top:16px">
+      <div class="cell"><span class="cap">${sn} · Files${k!=="today"?" · close hovered":""}</span><div class="desk"><div class="w-wrap">${files(k,false,k!=="today")}</div></div></div>
+      <div class="cell"><span class="cap">${sn} · Music · ${k==="today"?"":"maximized"}</span><div class="desk ${k==="today"?"":"max"}">${music(k,k!=="today",false)}</div></div></div>`;
+  }
+  h+=`</section>`;
+}
+document.getElementById("out").innerHTML=h;
+</script>
+</body>
+</html>
