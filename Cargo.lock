@@ -538,7 +538,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1308,7 +1308,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1594,7 +1594,7 @@ dependencies = [
 [[package]]
 name = "spectra-accounts"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 dependencies = [
  "serde",
  "serde_json",
@@ -1641,7 +1641,7 @@ dependencies = [
 [[package]]
 name = "spectra-build"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 
 [[package]]
 name = "spectra-calendar-client"
@@ -1712,7 +1712,7 @@ dependencies = [
 [[package]]
 name = "spectra-connect-core"
 version = "0.1.0"
-source = "git+https://github.com/spectra-org/connect?branch=master#debc49f1392d0f3bdafccf503443ba3ccd5e4aa1"
+source = "git+https://github.com/spectra-org/connect?branch=master#3984e9a0ba62562c2910f9e8cc4f919dda08eb01"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1852,7 +1852,7 @@ dependencies = [
 [[package]]
 name = "spectra-lint"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 
 [[package]]
 name = "spectra-lock"
@@ -1871,7 +1871,7 @@ dependencies = [
 [[package]]
 name = "spectra-macros"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 
 [[package]]
 name = "spectra-media"
@@ -1937,7 +1937,7 @@ dependencies = [
 [[package]]
 name = "spectra-nextcloud-core"
 version = "0.1.0"
-source = "git+https://github.com/spectra-org/nextcloud?branch=master#a011dc38a550013f9c9e3e30c64d62388bcf0ed8"
+source = "git+https://github.com/spectra-org/nextcloud?branch=master#c0ebc69bce7fc5bd9be4c7a17bcf584e2b61128a"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1989,11 +1989,13 @@ dependencies = [
 [[package]]
 name = "spectra-qsapp"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 dependencies = [
  "anyhow",
  "rustix",
  "serde_json",
+ "spectra-rt",
+ "zbus",
 ]
 
 [[package]]
@@ -2013,7 +2015,7 @@ dependencies = [
 [[package]]
 name = "spectra-rt"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 dependencies = [
  "event-listener",
  "parking",
@@ -2039,7 +2041,7 @@ dependencies = [
 [[package]]
 name = "spectra-secret"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 dependencies = [
  "oo7",
  "spectra-rt",
@@ -2049,7 +2051,7 @@ dependencies = [
 [[package]]
 name = "spectra-servicekit"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 dependencies = [
  "anyhow",
  "rustix",
@@ -2113,8 +2115,9 @@ dependencies = [
 [[package]]
 name = "spectra-theme-file"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#fc668defa8f3a6d8379f05f49e922592f20d96dd"
+source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 dependencies = [
+ "schemars",
  "serde",
  "serde_json",
 ]
@@ -2247,7 +2250,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

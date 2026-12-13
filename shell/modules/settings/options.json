@@ -638,7 +638,7 @@
 {"d":"Use the Nextcloud app (on where it is installed unless set).","f":"nextcloud","k":"enable","t":"bool","v":true},
 {"d":"Local changes settle this long before a run.","f":"nextcloud","k":"sync.debounce_secs","t":"num","v":3},
 {"d":"Sync the folders (off: only the account and the calls Files uses).","f":"nextcloud","k":"sync.enable","t":"bool","v":true},
-{"d":"Names never synced, as in Nextcloud's exclude list (`*.tmp`).","f":"nextcloud","k":"sync.exclude","t":"list","v":[]},
+{"d":"Never synced, either way (Nextcloud's exclude syntax): a name or glob anywhere (`*.tmp`, `.~lock.*`); with a `/`, a path from the folder's root (`Build/`, `cache/*.bin`); a trailing `/` matches folders only.","f":"nextcloud","k":"sync.exclude","t":"list","v":[]},
 {"d":"","f":"nextcloud","k":"sync.folders","t":"list","v":[]},
 {"d":"Sync hidden files (dotfiles; nextcloudcmd `-h`).","f":"nextcloud","k":"sync.hidden","t":"bool","v":false},
 {"d":"A run per folder this often even without changes (server changes when the server has no notify_push).","f":"nextcloud","k":"sync.poll_secs","t":"num","v":300}

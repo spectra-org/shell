@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796965200,
-        "narHash": "sha256-TlKNp+FDck1mpx8AJWEVIp8ai14NytWPB/V4lnBdHQ0=",
+        "lastModified": 1797034646,
+        "narHash": "sha256-UPQwH3/ngE9rL+W7unbmg2WO6PbwyvQnkdTWFKkUerI=",
         "ref": "master",
-        "rev": "debc49f1392d0f3bdafccf503443ba3ccd5e4aa1",
-        "revCount": 27,
+        "rev": "3984e9a0ba62562c2910f9e8cc4f919dda08eb01",
+        "revCount": 30,
         "type": "git",
         "url": "https://github.com/spectra-org/connect"
       },
@@ -252,11 +252,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796965200,
-        "narHash": "sha256-bheStsMOKl551loHMK7EVXiVnB4xNiFbk/+T39aAMBQ=",
+        "lastModified": 1797033957,
+        "narHash": "sha256-a96WCFpXibzesFSmcnPerHqYdSyXM+NaFy9bqosesu0=",
         "ref": "master",
-        "rev": "fc668defa8f3a6d8379f05f49e922592f20d96dd",
-        "revCount": 30,
+        "rev": "7c5c5a715a7df1f0583c284368d730db609d4278",
+        "revCount": 34,
         "type": "git",
         "url": "https://github.com/spectra-org/kit"
       },
@@ -330,11 +330,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796965500,
-        "narHash": "sha256-uJT6ZZuO3YXx73wEuiWz1htb/kLZFcPJu9qdojjk/w0=",
+        "lastModified": 1797033813,
+        "narHash": "sha256-ZYcE3k08ZCFnO0xzBZABkCe2kuywGhGhtnCLE4xngq4=",
         "ref": "master",
-        "rev": "a011dc38a550013f9c9e3e30c64d62388bcf0ed8",
-        "revCount": 26,
+        "rev": "c0ebc69bce7fc5bd9be4c7a17bcf584e2b61128a",
+        "revCount": 32,
         "type": "git",
         "url": "https://github.com/spectra-org/nextcloud"
       },
@@ -413,9 +413,9 @@
         "url": "https://github.com/spectra-org/theming"
       },
       "original": {
+        "ref": "master",
         "type": "git",
-        "url": "https://github.com/spectra-org/theming",
-        "ref": "master"
+        "url": "https://github.com/spectra-org/theming"
       }
     },
     "treefmt-nix": {

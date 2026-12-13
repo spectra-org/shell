@@ -9722,7 +9722,9 @@ null or integer between 0 and 600 (both inclusive)
 
 
 
-Names never synced, as in Nextcloud’s exclude list (` *.tmp `)\.
+Never synced, either way (Nextcloud’s exclude syntax): a name or glob
+anywhere (` *.tmp `, ` .~lock.* `); with a ` / `, a path from the folder’s
+root (` Build/ `, ` cache/*.bin `); a trailing ` / ` matches folders only\.
 
 
 
