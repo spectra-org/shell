@@ -1,5 +1,5 @@
 # 180 Nextcloud: skip subfolders from the app (choose what to sync), not in config
-Status: accepted (you, 2026-12-12: "1a"), looks CF1, SR1, FM1, NS1; service and window built (nextcloud `nc-skip`), Files' part building · Source: you (2026-12-12, below) + inferred (marked)
+Status: done (accepted you, 2026-12-12: "1a"; looks CF1, SR1, FM1, NS1): service and window (nextcloud `nc-skip`), Files' part (files `nc-skip`), merged 2026-12-13 · Source: you (2026-12-12, below) + inferred (marked)
 
 **Asked (you, 2026-12-12):** "our nextcloud sync is missing subfolder exclusions like the orig one had, i for example would like to never sync a specific folder in the pictures one"; "i dont want that in my dotfiles though, i would like it imperative"; "yes mockups first".
 

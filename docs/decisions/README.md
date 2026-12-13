@@ -197,9 +197,9 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 174 | [Nextcloud: one shared account, folder sync (nextcloudcmd), Files emblems and menu, the account in Places](174-nextcloud.md) | accepted (SE1 nextcloudcmd, NB1, NF1 + submenu, NA1, NA2, NP1, NC; never opens a browser by itself) |
 | 176 | [Lock: the devices and battery entry, LD3 Devices card (default) and LD1 Power card](176-lock-power.md) | accepted (LD1, then LD3 as default, you, 2026-12-10); supersedes 175's lock rows (PL2); built on try |
 | 177 | [Radios: glyphs never vanish, one shared airplane block (RA2)](177-radios-ra2.md) | accepted (RA2, you, 2026-12-11); amends 166 AP1; built on try |
-| 178 | [Settings window: grouped rail with search, embedded accounts (SE2 + AE)](178-settings.md) | accepted (you, 2026-12-11); replaces 171's fingerprint window; building (S1 on settings-s1; S2–S4 Wi-Fi, Bluetooth, Fingerprints on settings-s2; S5–S7 Accounts, Devices, About on settings-s5; S8 search and config rows on settings-s8; S9 no About, Fingerprints only with a reader, the Accounts mockup round on settings-s9) |
-| 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | accepted (you, 2026-12-12); not built |
-| 180 | [Nextcloud: skip subfolders from the app (choose what to sync), not in config](180-nextcloud-skip-folders.md) | accepted (you, 2026-12-12); not built |
+| 178 | [Settings window: grouped rail with search, embedded accounts (SE2 + AE)](178-settings.md) | done (you, 2026-12-11; merged 2026-12-13); replaces 171's fingerprint window |
+| 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | done (you, 2026-12-12; merged 2026-12-13) |
+| 180 | [Nextcloud: skip subfolders from the app (choose what to sync), not in config](180-nextcloud-skip-folders.md) | done (you, 2026-12-12; merged 2026-12-13) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
