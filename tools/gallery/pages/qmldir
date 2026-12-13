@@ -41,3 +41,4 @@ ConnectBar ConnectBar.qml
 ConnectPopout ConnectPopout.qml
 LockBatteryPage LockBatteryPage.qml
 singleton FakeAccounts FakeAccounts.qml
+MusicWindowControls 1.0 MusicWindowControls.qml
