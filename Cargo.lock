@@ -1594,7 +1594,7 @@ dependencies = [
 [[package]]
 name = "spectra-accounts"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 dependencies = [
  "serde",
  "serde_json",
@@ -1641,7 +1641,7 @@ dependencies = [
 [[package]]
 name = "spectra-build"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 
 [[package]]
 name = "spectra-calendar-client"
@@ -1742,7 +1742,7 @@ dependencies = [
 [[package]]
 name = "spectra-files-core"
 version = "0.2.0"
-source = "git+https://github.com/spectra-org/files?branch=master#87d967d500865c1d63395838ccb1103c711b9ab8"
+source = "git+https://github.com/spectra-org/files?branch=master#79d96e87e4994a9c131c1b1d94aecc7090ad8b50"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1852,7 +1852,7 @@ dependencies = [
 [[package]]
 name = "spectra-lint"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 
 [[package]]
 name = "spectra-lock"
@@ -1871,7 +1871,7 @@ dependencies = [
 [[package]]
 name = "spectra-macros"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 
 [[package]]
 name = "spectra-media"
@@ -1910,7 +1910,7 @@ dependencies = [
 [[package]]
 name = "spectra-music-core"
 version = "0.4.3"
-source = "git+https://github.com/spectra-org/music?branch=master#26740c8da8a683e01c74365bef88857f03f45af2"
+source = "git+https://github.com/spectra-org/music?branch=master#2e34889708388a0531764f62199eac2b1d304c63"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1989,7 +1989,7 @@ dependencies = [
 [[package]]
 name = "spectra-qsapp"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 dependencies = [
  "anyhow",
  "rustix",
@@ -2015,7 +2015,7 @@ dependencies = [
 [[package]]
 name = "spectra-rt"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 dependencies = [
  "event-listener",
  "parking",
@@ -2041,7 +2041,7 @@ dependencies = [
 [[package]]
 name = "spectra-secret"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 dependencies = [
  "oo7",
  "spectra-rt",
@@ -2051,7 +2051,7 @@ dependencies = [
 [[package]]
 name = "spectra-servicekit"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 dependencies = [
  "anyhow",
  "rustix",
@@ -2115,7 +2115,7 @@ dependencies = [
 [[package]]
 name = "spectra-theme-file"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
+source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
 dependencies = [
  "schemars",
  "serde",

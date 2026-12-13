@@ -9,6 +9,7 @@ let
     path = o.req { type = t.str; description = "`~/…` or an absolute path."; };
   }; };
   d.Close = t.enum [ "hide" "quit" ];
+  d.Decorations = t.enum [ "auto" "app" "system" "none" ];
   d.Emblems = t.enum [ "all" "problems" "off" ];
   d.FolderSort = t.submodule { options = {
     by = o.opt { type = d.SortBy; description = "How the list is sorted (yazi's `sort_by`)."; rust = null; };
@@ -58,7 +59,8 @@ let
     sharing = o.opt { type = d.Sharing; description = "What a screen share shows of the window: everything but the\npreview pane's content (not rendered at all), or all."; rust = "hide"; };
   }; };
   d.Nextcloud = t.submodule { options = {
-    emblems = o.opt { type = d.Emblems; description = "Which files in a synced folder carry a badge on their icon.\n\n- `all`: Every file in a synced folder, synced ones with a check (Nautilus).\n- `problems`: Only what needs you (syncing, pending, conflict, error) and shared files; the header says when the folder last synced.\n- `off`: None (the menu and the details stay)."; rust = "all"; };
+    client = o.opt { type = t.str; description = "The official Nextcloud desktop client's name, used while Spectra's\nsync service does not answer: its socket is\n`$XDG_RUNTIME_DIR/<client>/socket` (a branded client has its own\nname). Read when Files' service starts."; rust = "Nextcloud"; };
+    emblems = o.opt { type = d.Emblems; description = "Which files in a synced folder carry a badge on their icon.\n\n- `all`: Every file in a synced folder, synced ones with a check (Nautilus).\n- `problems`: Only what needs you (syncing, pending, conflict, error) and shared files.\n- `off`: None (the menu and the details stay)."; rust = "all"; };
   }; };
   d.Notify = t.submodule { options = {
     failed = o.opt { type = t.bool; description = "A task, mount or connection failed."; rust = true; };
@@ -120,6 +122,7 @@ let
   }; };
   d.WindowConfig = t.submodule { options = {
     close = o.opt { type = d.Close; description = "Closing hides the window (the process stays) or ends the app."; rust = "hide"; };
+    decorations = o.opt { type = d.Decorations; description = "The window's title bar and buttons (179 WC1): `auto` draws the\nwindow's own minimize, maximize and close in its header on a\nfloating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland,\nsway, niri, river); `app` always the window's own buttons (no\ndesktop title bar); `system` the desktop's title bar; `none`\nneither (the header still moves the window, the edges resize)."; rust = "auto"; };
     window = o.opt { type = d.WindowPlace; description = "How the window is placed: opened at its size so Hyprland floats and\ncentres it, left to Hyprland (tiled), or to the user's rules."; rust = "float"; };
   }; };
   d.WindowPlace = t.enum [ "float" "tile" "rules" ];
@@ -134,7 +137,7 @@ in
   keymap = o.opt { type = d.KeymapConfig; description = "Every layer of yazi's keymap."; rust = { cmp = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; confirm = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; help = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; input = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; list = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; mgr = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; pick = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; spot = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; tasks = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; }; };
   mgr = o.opt { type = d.Mgr; description = "`[mgr]`: the list, as yazi's section of the same name."; rust = { groups = "off"; linemode = "none"; ratio = [ 1 4 3 ]; scrolloff = 5; show_hidden = false; show_symlink = true; sort_by = "alphabetical"; sort_dir_first = true; sort_reverse = false; sort_sensitive = false; }; };
   modes = o.opt { type = d.Modes; description = "`[modes]`: what a screen share shows."; rust = { sharing = "hide"; }; };
-  nextcloud = o.opt { type = d.Nextcloud; rust = { emblems = "all"; }; };
+  nextcloud = o.opt { type = d.Nextcloud; rust = { client = "Nextcloud"; emblems = "all"; }; };
   notify = o.opt { type = d.Notify; rust = { failed = true; mounted = true; safe_to_remove = true; servers = true; task_secs = 5; tasks = true; tasks_focused = false; }; };
   open = o.opt { type = d.OpenConfig; description = "`[open]`: `rules` replaces the defaults; `prepend_rules` and\n`append_rules` go around them."; rust = { append_rules = [ ]; prepend_rules = [ ]; rules = null; }; };
   opener = o.opt { type = (t.attrsOf (t.listOf d.Opener)); description = "Named openers, yazi's `[opener]` (`edit`, `open`, `reveal`, `play`,\n`extract`); a name set here replaces the default's list."; rust = { }; };
@@ -144,7 +147,7 @@ in
   sort = o.opt { type = d.Sort; description = "`[sort]`: sorts per folder; a folder without one sorts as `[mgr]` says."; rust = { folder = [ { by = "btime"; dir_first = false; groups = "date"; linemode = "btime"; path = "download"; reverse = true; subfolders = false; } ]; remember = "state"; }; };
   tasks = o.opt { type = d.Tasks; description = "`[tasks]`: how many file operations run at once (yazi's `file_workers`)."; rust = { file_workers = 3; }; };
   terminal = o.opt { type = (t.listOf t.str); description = "The terminal that runs blocking openers (`block = true`, e.g.\n`$EDITOR`): its argv, the command follows."; rust = [ "xdg-terminal-exec" ]; };
-  window = o.opt { type = d.WindowConfig; description = "`[window]`: the window, its own Quickshell process like the music app."; rust = { close = "hide"; window = "float"; }; };
+  window = o.opt { type = d.WindowConfig; description = "`[window]`: the window, its own Quickshell process like the music app."; rust = { close = "hide"; decorations = "auto"; window = "float"; }; };
   yazi_config = o.opt { type = d.YaziConfig; description = "Whether yazi's own config (`~/.config/yazi`) is read too: `off`\nonly so far (`read` comes later)."; rust = "off"; };
   zoxide = o.opt { type = d.Zoxide; description = "`[zoxide]`: yazi's zoxide plugin's setup (`Z` reads zoxide's list)."; rust = { update_db = true; }; };
 }

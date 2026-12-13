@@ -105,6 +105,7 @@
                 treefmt-nix.follows = "treefmt-nix";
                 kit.follows = "kit";
                 nextcloud.follows = "nextcloud";
+                connect.follows = "connect";
             };
         };
         connect = {

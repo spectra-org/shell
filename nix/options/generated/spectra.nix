@@ -262,6 +262,7 @@ let
     autoplay = o.opt { type = d.Autoplay; description = "`[music.autoplay]`."; };
     close = o.opt { type = d.CloseMode; description = "Closing the app window: hide (default) or quit."; rust = "hide"; };
     cover_cache_mb = o.opt { type = (t.ints.between 20 100000); description = "The cover cache's size limit in MB, 20-100000."; rust = 500; };
+    decorations = o.opt { type = d.Decorations; description = "With place = \"window\": the desktop's title bar or the window's own\nbuttons."; rust = "auto"; };
     enable = o.opt { type = t.bool; description = "Turns music on (the service, the app, the shell's music parts). Default:\non in music.toml (the app's own file), off as `[music]` in config.toml."; rust = false; };
     explicit = o.opt { type = d.Explicit; description = "Explicit podcasts, episodes and books: `hide` (default) or `show`."; rust = "hide"; };
     home = o.opt { type = (t.listOf d.Shelf); description = "Home's shelves (`[[music.layout.home]]` wins when set)."; rust = [ "recent" "newest" "starred" "random" ]; };
@@ -403,6 +404,7 @@ let
     hide = o.opt { type = (t.listOf t.str); description = "Dashboards left out (url path or title, any case)."; rust = [ ]; };
     show = o.opt { type = (t.listOf t.str); description = "Dashboards HA hides from its sidebar, listed anyway (url path or\ntitle, any case)."; rust = [ ]; };
   }; };
+  d.Decorations = t.enum [ "auto" "app" "system" "none" ];
   d.Discs = t.enum [ "headers" "compact" ];
   d.Dock = t.submodule { options = {
     open = o.opt { type = d.DockOpen; description = "An opened retracting dock: \"reserve\" (default) takes its column back,\nthe windows make room; \"overlay\" slides over the windows."; rust = "reserve"; };

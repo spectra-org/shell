@@ -4645,7 +4645,31 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { emblems = "all"; } `)
+` null ` (unset: Spectra’s default, ` { client = "Nextcloud"; emblems = "all"; } `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.nextcloud\.client
+
+
+
+The official Nextcloud desktop client’s name, used while Spectra’s
+sync service does not answer: its socket is
+` $XDG_RUNTIME_DIR/<client>/socket ` (a branded client has its own
+name)\. Read when Files’ service starts\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "Nextcloud" `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -4660,7 +4684,7 @@ Which files in a synced folder carry a badge on their icon\.
 
  - ` all `: Every file in a synced folder, synced ones with a check (Nautilus)\.
  - ` problems `: Only what needs you (syncing, pending, conflict, error) and shared
-   files; the header says when the folder last synced\.
+   files\.
  - ` off `: None (the menu and the details stay)\.
 
 
@@ -5904,7 +5928,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { close = "hide"; window = "float"; } `)
+` null ` (unset: Spectra’s default, ` { close = "hide"; decorations = "auto"; window = "float"; } `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -5926,6 +5950,32 @@ null or one of “hide”, “quit”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
+
+
+
+## programs\.spectra\.files\.settings\.window\.decorations
+
+
+
+The window’s title bar and buttons (179 WC1): ` auto ` draws the
+window’s own minimize, maximize and close in its header on a
+floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland,
+sway, niri, river); ` app ` always the window’s own buttons (no
+desktop title bar); ` system ` the desktop’s title bar; ` none `
+neither (the header still moves the window, the edges resize)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
 
 *Declared by:*
  - [files: nix/home](https://github.com/spectra-org/files/blob/master/nix/home)
@@ -6762,8 +6812,6 @@ null or (submodule)
 
 ## programs\.spectra\.home\.settings\.overview\.place
 
-
-
 Where the home overview opens: an app window, a big panel over the
 desktop, or a drawer out of the right edge\.
 
@@ -6804,6 +6852,8 @@ null or boolean
 
 
 ## programs\.spectra\.home\.settings\.overview\.window
+
+
 
 How the overview’s window is placed (like music’s ` window `): opened
 floating and centred, tiled by Hyprland, or left to your rules\.
@@ -8359,6 +8409,28 @@ null or integer between 20 and 100000 (both inclusive)
 
 
 
+## programs\.spectra\.music\.settings\.decorations
+
+
+
+With place = “window”: the desktop’s title bar or the window’s own
+buttons\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [music: nix/home](https://github.com/spectra-org/music/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.music\.settings\.explicit
 
 
@@ -8993,8 +9065,6 @@ null or (submodule)
 
 ## programs\.spectra\.music\.settings\.modes\.sharing
 
-
-
 What a screen share shows of the own player\.
 
 
@@ -9060,6 +9130,8 @@ null or one of “window”, “float”, “drawer”, “dock”, “widget”
 
 
 ## programs\.spectra\.music\.settings\.player_handover
+
+
 
 ` link ` (default) or ` build `\.
 
@@ -11289,8 +11361,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.match
 
-
-
 The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 ` desc:<description prefix> `\.
 
@@ -11350,6 +11420,8 @@ null or one of “active”, “always”
 
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.position
+
+
 
 Which screen edge the bar sits on\.
 
@@ -13455,8 +13527,6 @@ null or integer between 0 and 30 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.calendar\.week_start
 
-
-
 The first day of the week in month and week views\.
 
 
@@ -13496,6 +13566,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.calendar\.widget\.enable
+
+
 
 Show the calendar widget on the desktop\.
 
@@ -15628,8 +15700,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.home\.react\.sharing
 
-
-
 What a mode does when it starts (` on `) and ends (` off `); see ` react `\.
 
 
@@ -15692,6 +15762,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.home\.token_command
+
+
 
 A shell command (` sh -c `) that prints the access token\.
 
@@ -17761,8 +17833,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.media\.player
 
-
-
 Which player the media widget shows\.
 
  - ` follow `: The one playing now; if none plays, the one that played last\.
@@ -17848,6 +17918,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.media\.widget\.dock
+
+
 
 The docked shape\.
 
@@ -19132,6 +19204,28 @@ null or integer between 20 and 100000 (both inclusive)
 
 
 
+## programs\.spectra\.shell\.settings\.music\.decorations
+
+
+
+With place = “window”: the desktop’s title bar or the window’s own
+buttons\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.music\.explicit
 
 
@@ -19898,8 +19992,6 @@ null or one of “oldest”, “newest”
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts\.play_next
 
-
-
 While an episode plays and nothing comes after it, the show’s next
 one (in its order) is queued\.
 
@@ -19982,6 +20074,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.music\.search\.history
+
+
 
 Keep and show recent searches (in the shell, ` music/search.json `)\.
 
@@ -22057,8 +22151,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.theme\.contrast
 
-
-
 Material’s contrast level, -1 (less) to 1 (more)\.
 
 
@@ -22143,6 +22235,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.theme\.scheme
+
+
 
 The scheme: a name (shipped, or ` ~/.config/spectra/schemes/<name>.json `)
 or an absolute or ` ~/ ` path to a base16 YAML (the file Stylix is
@@ -24402,8 +24496,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.vesktop
 
-
-
 The vesktop target’s folder\.
 
 
@@ -24489,6 +24581,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.web\.lessc
+
+
 
 The LESS compiler\. Default: ` lessc ` on PATH; the home-manager module
 sets nixpkgs’ lessc\.
