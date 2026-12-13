@@ -49,6 +49,9 @@ pub(crate) fn to_service(
         ConnectOp::Pair => ClientMsg::Pair { seq, device },
         ConnectOp::Accept => ClientMsg::Accept { seq, device },
         ConnectOp::Reject => ClientMsg::Reject { seq, device },
+        ConnectOp::Unpair if device.is_empty() => return Some(Err("no device named".into())),
+        ConnectOp::Unpair => ClientMsg::Unpair { seq, device },
+        ConnectOp::Refresh => ClientMsg::Refresh { seq },
         ConnectOp::Messages | ConnectOp::Open => return None,
     };
     Some(Ok(m))
@@ -79,7 +82,8 @@ pub(crate) fn what(op: ConnectOp) -> &'static str {
         ConnectOp::Ring => "Find my phone",
         ConnectOp::Share => "Send to device",
         ConnectOp::Run => "Run command",
-        ConnectOp::Pair | ConnectOp::Accept | ConnectOp::Reject => "Pairing",
+        ConnectOp::Pair | ConnectOp::Accept | ConnectOp::Reject | ConnectOp::Unpair => "Pairing",
+        ConnectOp::Refresh => "Refresh",
         ConnectOp::Messages => "Messages",
         ConnectOp::Open => "Connect",
     }
@@ -144,6 +148,22 @@ mod tests {
             }))
         );
         assert_eq!(what(ConnectOp::Pair), "Pairing");
+        assert_eq!(
+            to_service(ConnectOp::Unpair, " p1 ", "", 6),
+            Some(Ok(ClientMsg::Unpair {
+                seq: 6,
+                device: "p1".into()
+            }))
+        );
+        assert!(
+            matches!(to_service(ConnectOp::Unpair, " ", "", 6), Some(Err(_))),
+            "never the default device"
+        );
+        assert_eq!(what(ConnectOp::Unpair), "Pairing");
+        assert_eq!(
+            to_service(ConnectOp::Refresh, "", "", 7),
+            Some(Ok(ClientMsg::Refresh { seq: 7 }))
+        );
         assert_eq!(to_service(ConnectOp::Open, "", "", 2), None);
         let w = |op, d, a| window_args(op, d, a).join(" ");
         assert_eq!(w(ConnectOp::Messages, " p1 ", ""), "messages p1");

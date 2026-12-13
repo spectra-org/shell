@@ -8,7 +8,7 @@ import ".."
 import "../blocks"
 import "../radios"
 
-// Wi-Fi as a page of a PanelFrame (173; the welcome, later the settings
+// Wi-Fi as a page of a PanelFrame (173 the welcome, 178 the settings
 // window), on the popout's model (Wifi) and pieces: the current network,
 // the networks nearby (NetworkManager scans while `active`). An open or
 // saved network connects on a click; a new secured one opens its row with
@@ -17,13 +17,15 @@ import "../radios"
 // The frame's main button is this page's while a row asks (Connect),
 // while connecting and while Wi-Fi is off; otherwise the host's.
 //   net: the Wi-Fi state (default: live, Wifi.view)
-//   active: shown (scans); opened, typed, reveal: an opened row (gallery)
+//   active: shown (scans); full: the settings page (a saved network opens
+//   to Forget and Connect); opened, typed, reveal: an opened row (gallery)
 //   hasMain, mainText, mainIcon, mainEnabled, main(); back(): bool
 ColumnLayout {
     id: root
 
     property var net: Wifi.view
     property bool active: true
+    property bool full: false
     property string opened: ""
     property string typed: ""
     property bool reveal: false
@@ -113,9 +115,10 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             entry: modelData
-            buttons: false
+            // Settings: a saved row opens to Forget and Connect.
+            buttons: root.full && modelData.known
             note: "Goes straight to NetworkManager; Spectra keeps none of it."
-            open: root.opened === modelData.name && root.asks
+            open: root.opened === modelData.name && (root.asks || root.full && modelData.known)
             wrong: (root.net.failed?.name ?? "") === modelData.name && (root.net.failed?.wrongPassword ?? false)
             typed: open ? root.typed : ""
             reveal: open && root.reveal
@@ -123,12 +126,22 @@ ColumnLayout {
                 if (asks) {
                     root.opened = modelData.name;
                     Qt.callLater(focusField);
+                } else if (root.full && modelData.known) {
+                    root.opened = root.opened === modelData.name ? "" : modelData.name;
                 } else {
                     root.opened = "";
                     Wifi.connect(modelData.name, "");
                 }
             }
-            onConnect: psk => Wifi.connect(modelData.name, psk)
+            onConnect: psk => {
+                Wifi.connect(modelData.name, psk);
+                if (!asks)
+                    root.opened = "";
+            }
+            onForget: {
+                Wifi.forget(modelData.name);
+                root.opened = "";
+            }
             onCancel: root.opened = ""
         }
     }

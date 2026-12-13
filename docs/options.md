@@ -14530,9 +14530,9 @@ null or (submodule)
 
 
 
-The fingerprint window, its launcher row (“Fingerprints”), the
-global ` spectra:fingerprints ` and ` spectra fingerprint `\. fprintd is
-asked only when the window opens\.
+Settings › Fingerprints (its rail row), the global
+` spectra:fingerprints ` and ` spectra fingerprint `\. fprintd is
+asked only while the page shows\.
 
 
 

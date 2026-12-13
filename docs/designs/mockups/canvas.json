@@ -1033,6 +1033,14 @@
       "h": 9140,
       "page": "desktopapps",
       "title": "Files on another desktop (179): the official Nextcloud client menu OM1 verbatim, OM2 Files' words + the rest appended (recommended), OM3 flat; status HC1 chip as today, HC2 names the client (recommended), HC3 badges only; Places OP1 NEXTCLOUD section (recommended), OP2 badges only, OP3 with the client's state; desktop colours DC0 Macchiato, DC1 Breeze Dark scheme (recommended on KDE), DC2 Breeze Light, DC3 accent only"
+    },
+    "SettingsAccounts.dc.html": {
+      "x": 0,
+      "y": 4100,
+      "w": 3300,
+      "h": 9400,
+      "page": "settings",
+      "title": "Settings › Accounts round 2 (178 S9): AC1 one Accounts page with cards and a detail sheet (recommended), AC2 compact per-app page, AC3 hero with status rings, AC4 sign-ins by server; each with sharing and a rejected password; Round 3 (AC2 picked: AS1): AS1 one owner, a reference row (picked), AS2 shared sign-ins rail group, AS3 the same card twice, linked; each normal, rejected and sign-out"
     }
   },
   "createdOnFiles": {
@@ -1242,7 +1250,8 @@
     "AudioPill.dc.html",
     "Radios.dc.html",
     "Settings.dc.html",
-    "DesktopApps.dc.html"
+    "DesktopApps.dc.html",
+    "SettingsAccounts.dc.html"
   ],
   "pages": [
     {

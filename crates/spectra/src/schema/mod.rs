@@ -5,6 +5,7 @@
 //! home-manager options (`nix/options/generated/`, checked in; the test
 //! `tests/nix_options.rs` fails when they drift).
 
+pub mod index;
 pub mod kinds;
 pub mod nix;
 

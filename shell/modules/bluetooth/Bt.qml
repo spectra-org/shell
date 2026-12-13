@@ -28,7 +28,10 @@ Singleton {
     // Wants on while rfkill lets go (Powered fails while blocked).
     property bool _wantOn: false
 
-    readonly property var view: {
+    // The gallery's fake Bluetooth (the shape of `view`); null: the live one.
+    property var fake: null
+    readonly property var view: fake ?? live
+    readonly property var live: {
         const ds = root.adapter?.devices?.values ?? [];
         const dev = d => ({
                     path: d.dbusPath,

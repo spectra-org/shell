@@ -1,6 +1,6 @@
 import QtQuick
 import "../../../modules/launcher"
-import "../../../modules/connect"
+import "../../../modules/phone"
 
 // The devices' launcher rows (170 PF3, 175): hands Connect.commands to the launcher
 // and carries out the chosen one (modules never import each other).

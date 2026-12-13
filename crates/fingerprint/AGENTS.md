@@ -12,13 +12,13 @@ Read the root AGENTS.md first; this file adds the rules for fingerprint. Tier: e
 ## Gotchas
 - fprintd keeps no date: Spectra's `fingerprints.json` does; fingers enrolled with another tool show "Added with another tool".
 - `num-enroll-stages` is -1 until claimed; the print shows 12 ridges until it is known.
-- `enroll-duplicate` does not say which finger matched: the window says "already added", not which.
+- `enroll-duplicate` does not say which finger matched: the page says "already added", not which.
 - Enroll and delete need polkit's `enroll` action (auth_self_keep): without a polkit agent they fail with PermissionDenied. Spectra has no agent of its own yet (171, open).
-- The state's `open` counter opens the window only when it changes within one connection (the first live state is the count so far).
+- The state's `open` counter opens Settings › Fingerprints only when it changes within one connection (the first live state is the count so far).
 
 ## Live test
 1. `nix develop -c cargo test -p spectra-fingerprint -p spectra-fprintd`.
-2. `GALLERY_SCALE=2 GALLERY_CELLS=1 nix develop -c tools/gallery/render.sh <out> all FingerprintEnroll` and look at each state against docs/designs/mockups/Fingerprint.dc.html (FE1, FH1, the error screens).
-3. A sandboxed daemon + qs on a headless sway with `DBUS_SYSTEM_BUS_ADDRESS` on a private bus and `[fingerprint] enable = true`: `spectra fingerprint` opens "Spectra Fingerprints", the state says `no-fprintd`, `spectra fingerprint list` fails with "fprintd is not running".
+2. `GALLERY_SCALE=2 GALLERY_CELLS=1 nix develop -c tools/gallery/render.sh <out> all FingerprintEnroll` and look at each state against docs/designs/mockups/Fingerprint.dc.html (FE1, FH1, the error screens) and Settings.dc.html (SE1, SE3).
+3. A sandboxed daemon + qs on a headless sway with `DBUS_SYSTEM_BUS_ADDRESS` on a private bus and `[fingerprint] enable = true`: `spectra fingerprint` opens "Spectra Settings" at Fingerprints, the state says `no-fprintd`, `spectra fingerprint list` fails with "fprintd is not running".
 4. On a reader (only the user, on their machine): open, add a finger (polkit asks), see the ridges fill and a hint, remove it, lock while enrolling (released), `spectra fingerprint list`.
-Details: docs/running.md (fingerprint window).
+Details: docs/running.md (fingerprints).

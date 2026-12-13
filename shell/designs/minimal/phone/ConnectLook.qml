@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import "../../../core"
-import "../../../modules/connect/connect.js" as P
+import "../../../modules/phone/connect.js" as P
 import ".."
 
 // The devices' tones (170, 175), shared by the bar entry, the menu, the lock

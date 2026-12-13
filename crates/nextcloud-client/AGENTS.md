@@ -3,7 +3,7 @@ Read the root AGENTS.md first; this file adds the rules for crates/nextcloud-cli
 
 ## Rules
 - The daemon's side of the nextcloud app (174): keeps the sync service running while the app is on (installed unless its config sets `enable`; a missing binary: logged once, nothing more), publishes `state.nextcloud` and opens the app's window on the client message `nextcloud` `sign_in` (the welcome's step, the bar's Sign in). Depends on `spectra-core` plus `spectra-nextcloud-core` and the kit (`spectra-servicekit`, no runtime) only.
-- **Privacy:** `state.nextcloud` is counts and states only (`NextcloudInfo::of`): no folder or file names, paths, server, user or sign-in URL ever reach the daemon. The bar entry reads those from the service itself (`shell/modules/nextcloud`), and hides them while `privacy.nextcloud` holds (the sharing preset).
+- **Privacy:** `state.nextcloud` is counts and states only (`NextcloudInfo::of`): no folder or file names, paths, server, user or sign-in URL ever reach the daemon. The bar entry reads those from the service itself (`shell/modules/cloudsync`), and hides them while `privacy.nextcloud` holds (the sharing preset).
 - **Never a browser or a window by itself (174):** the window opens only on a client's `sign_in`, which comes from a press. Never from a state change, a timer or a start.
 - A feature crate: `src/feature.rs` implements `spectra_core::feature::Feature`; the daemon names it only in `crates/spectra/src/features.rs`.
 - Updates (108): a service of another build or protocol version is sent `quit` and started again from our binary, once per mismatch (its hello carries no exe: another build id counts as another install).

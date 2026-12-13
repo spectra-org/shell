@@ -1,5 +1,6 @@
 #!/bin/sh
-# The generated Nix options still match the Rust config types. Runs only
+# The generated Nix options and the settings window's option index still
+# match the Rust config types. Runs only
 # when a staged file is a config type (derives JsonSchema) or one of the
 # generated files.
 set -eu
@@ -7,7 +8,7 @@ cd "$(dirname "$0")/../.."
 run=0
 for f in "$@"; do
     case "$f" in
-    nix/options/generated/*) run=1 ;;
+    nix/options/generated/* | shell/modules/settings/options.json) run=1 ;;
     *.rs) [ -f "$f" ] && grep -q JsonSchema "$f" && run=1 ;;
     esac
 done

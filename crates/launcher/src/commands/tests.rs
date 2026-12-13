@@ -15,7 +15,6 @@ const ALL: Features = Features {
     notifications: true,
     screenshot: true,
     record: true,
-    fingerprint: true,
 };
 
 #[test]
@@ -26,17 +25,10 @@ fn rows_follow_features() {
         PowerAvail::default(),
     );
     assert!(!none.contains(&"dnd".to_string()));
-    assert!(!none.contains(&"fingerprints".to_string()));
     assert!(none.contains(&"mode.gaming".to_string()));
     assert!(none.contains(&"wallpapers".to_string()));
     let all = ids(&Config::default(), ALL, PowerAvail::default());
-    for id in [
-        "dnd",
-        "history",
-        "screenshot",
-        "record.region",
-        "fingerprints",
-    ] {
+    for id in ["dnd", "history", "screenshot", "record.region"] {
         assert!(all.contains(&id.to_string()), "{id}");
     }
 }
@@ -232,4 +224,28 @@ fn power_ids_round_trip() {
     for a in PowerAction::all() {
         assert_eq!(PowerAction::from_id(&a.id()), Some(a));
     }
+}
+
+/// Settings and each of its pages but Fingerprints (178).
+#[test]
+fn settings_rows() {
+    let none = ids(
+        &Config::default(),
+        Features::default(),
+        PowerAvail::default(),
+    );
+    for id in [
+        "settings",
+        "settings.wifi",
+        "settings.bluetooth",
+        "settings.devices",
+        "settings.accounts",
+    ] {
+        assert!(none.contains(&id.to_string()), "{id}");
+    }
+    assert!(!none.iter().any(|i| i == "settings.fingerprints"));
+    assert!(!none.iter().any(|i| i == "settings.about"));
+    // Fingerprints are reached only inside Settings (178).
+    let all = ids(&Config::default(), ALL, PowerAvail::default());
+    assert!(!all.iter().any(|i| i.contains("fingerprint")));
 }

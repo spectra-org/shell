@@ -8,19 +8,18 @@ import "../../../modules/fingerprint/names.js" as Names
 import ".."
 import "../blocks"
 
-// FH1, the first page: one row per enrolled finger (its name and when
-// Spectra added it), a delete button on the hovered or selected row, the
-// "Add a finger" button; no fingers: a big glyph and why. A reader that
-// filled up or went away says so above the button.
+// FH1, Settings › Fingerprints' list: one row per enrolled finger (its name and when
+// Spectra added it), a delete button on the hovered or selected row;
+// no fingers: a big glyph and why (the frame holds "Add a finger"). A reader that
+// filled up or went away says so at the foot.
 //   current: the selected row (-1: none; keys move it)
-//   remove(finger), add(): asked of the view (confirm, menu)
+//   remove(finger): asked of the page (its confirm)
 ColumnLayout {
     id: root
 
     property int current: -1
 
     signal remove(string finger)
-    signal add
 
     readonly property var fingers: Fingerprint.fingers
     readonly property string error: Fingerprint.error
@@ -125,13 +124,5 @@ ColumnLayout {
             color: Theme.error
             text: root.error === "data-full" ? "The reader is full. Remove a finger first." : "The reader was disconnected."
         }
-    }
-    Button {
-        Layout.fillWidth: true
-        Layout.topMargin: Look.space.sm
-        icon: "add"
-        text: "Add a finger"
-        enabled: !Fingerprint.working && Fingerprint.added.length < Names.FINGERS.length
-        onClicked: root.add()
     }
 }

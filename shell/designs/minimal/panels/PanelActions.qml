@@ -6,13 +6,15 @@ import "../blocks"
 // The frame's action row in fixed slots: Back always drawn (disabled where
 // there is no way back), an extra button of the page left of Skip, Skip's
 // slot kept when it doesn't apply, the main button one fixed width
-// whatever its label. Nothing moves between pages.
-//   backEnabled; extraText, extraIcon; skipShown; mainText, mainIcon,
+// whatever its label (kept, empty, without a label). Nothing moves between
+// pages. The settings window has no Back (`backShown`).
+//   backShown, backEnabled; extraText, extraIcon; skipShown; mainText, mainIcon,
 //   mainEnabled; hint (a quiet line after Back)
 //   back(), extra(), skip(), main()
 Item {
     id: root
 
+    property bool backShown: true
     property bool backEnabled: true
     property string extraText: ""
     property string extraIcon: ""
@@ -41,6 +43,7 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: Look.space.xl
         anchors.verticalCenter: parent.verticalCenter
+        visible: root.backShown
         kind: "tonal"
         icon: "arrow_back"
         text: "Back"
@@ -48,8 +51,8 @@ Item {
         onClicked: root.back()
     }
     Label {
-        anchors.left: backButton.right
-        anchors.leftMargin: Look.space.md
+        anchors.left: root.backShown ? backButton.right : parent.left
+        anchors.leftMargin: root.backShown ? Look.space.md : Look.space.xxl
         anchors.right: extraButton.visible ? extraButton.left : skipButton.left
         anchors.rightMargin: Look.space.md
         anchors.verticalCenter: parent.verticalCenter
@@ -89,7 +92,8 @@ Item {
         anchors.rightMargin: Look.space.xl
         anchors.verticalCenter: parent.verticalCenter
         width: PanelLook.main
-        enabled: root.mainEnabled
+        opacity: root.mainText !== "" ? 1 : 0
+        enabled: root.mainEnabled && root.mainText !== ""
         icon: root.mainIcon
         text: root.mainText
         onClicked: root.main()

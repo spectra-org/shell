@@ -2,7 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
-import "../shell/designs/minimal/nextcloud"
+import "../shell/designs/minimal/cloudsync"
 
 // The bar's Nextcloud entry (174 NB1) and its popout, one picture per
 // state of the sync (state.nextcloud; the fake service answers with

@@ -4,8 +4,8 @@ import "../../../core"
 import ".."
 import "../blocks"
 
-// The confirm over the window before a finger (or all) is removed.
-// Enter removes, Esc cancels (the view's keys).
+// The confirm over the page before a finger (or all) is removed.
+// Enter removes, Esc cancels (the page's keys).
 //   title, text; accepted(), cancelled()
 Item {
     id: root

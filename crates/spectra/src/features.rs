@@ -7,7 +7,7 @@ use std::time::Duration;
 use spectra_capture::CaptureFeature;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::feature::{Ctx, Dirs, Feature, Task};
-use spectra_core::model::{AppsInfo, CompatInfo, DockInfo, PolkitInfo};
+use spectra_core::model::{AppsInfo, CompatInfo, DockInfo, PolkitInfo, SettingsOpen};
 use spectra_launcher::commands::power::PowerAvail;
 use spectra_launcher::commands::{Features, runner::SpawnRunner};
 
@@ -61,7 +61,6 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
                 notifications: cfg.notifications.enable,
                 screenshot: capture.screenshot_on(),
                 record: capture.record_on(),
-                fingerprint: cfg.fingerprint.enable,
             },
             probe: Some(Box::pin(power_avail())),
             runner: Arc::new(SpawnRunner),
@@ -86,6 +85,7 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         },
         apps: cfg.apps,
         warnings: cfg.warnings,
+        set: cfg.set,
     };
     let mut fs: Vec<Box<dyn Feature>> = vec![
         Box::new(capture),
@@ -183,13 +183,14 @@ pub fn registry(features: &[Box<dyn Feature>]) -> spectra_core::reactions::Regis
 }
 
 /// The daemon's own part: the core config keys as state, and the state
-/// cache for the shell's next start.
+/// cache for the shell's next start, and the settings window's opener.
 struct CoreFeature {
     dock: DockInfo,
     compat: CompatInfo,
     polkit: PolkitInfo,
     apps: AppsInfo,
     warnings: Vec<String>,
+    set: toml::Table,
 }
 
 impl Feature for CoreFeature {
@@ -197,7 +198,7 @@ impl Feature for CoreFeature {
         "core"
     }
 
-    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo, AppsInfo);
+    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo, AppsInfo, SettingsOpen);
 
     fn reactions(&self) -> spectra_core::reactions::Registry {
         spectra_core::reactions::Registry::new().setting(
@@ -212,6 +213,7 @@ impl Feature for CoreFeature {
         for w in &self.warnings {
             eprintln!("spectra: config warning: {w}");
         }
+        let settings = crate::settings::run(ctx.bus.clone(), &self.set);
         let bus = ctx.bus.clone();
         let publish = async move {
             bus.publish(Event::slice(self.compat));
@@ -222,7 +224,7 @@ impl Feature for CoreFeature {
             std::future::pending().await
         };
         let cache = state_cache::run(ctx.bus.clone(), ctx.dirs.state(state_cache::FILE)?);
-        Ok(vec![Box::pin(publish), Box::pin(cache)])
+        Ok(vec![Box::pin(publish), Box::pin(cache), Box::pin(settings)])
     }
 }
 

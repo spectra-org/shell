@@ -40,3 +40,4 @@ FakeAuthFlow FakeAuthFlow.qml
 ConnectBar ConnectBar.qml
 ConnectPopout ConnectPopout.qml
 LockBatteryPage LockBatteryPage.qml
+singleton FakeAccounts FakeAccounts.qml

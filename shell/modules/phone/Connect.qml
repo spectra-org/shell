@@ -31,7 +31,8 @@ Singleton {
     // The launcher's device row asks the bar on `monitor` to open the menu.
     signal popoutRequested(string monitor)
 
-    // ping | ring | share | run | pair | accept | reject | messages | open,
+    // ping | ring | share | run | pair | accept | reject | unpair | refresh |
+    // messages | open,
     // to `device` (an id; "" the first in reach), `arg` the file or link to
     // send, the command's key, or the window's page (open).
     function act(op: string, device: string, arg: string): void {

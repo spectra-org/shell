@@ -69,7 +69,7 @@ in {
                 src =
                     pkgs.callPackage ../linked.nix {
                         spectra-qml-kit = kit.spectra-qml-kit;
-                        sources = {inherit (inputs) music calendar home vault;};
+                        sources = {inherit (inputs) music calendar home vault connect nextcloud;};
                     } (lib.fileset.toSource {
                         root = ../..;
                         fileset = lib.fileset.unions [../../tools/gallery ../../tools/lib ../../shell ../../links.txt];

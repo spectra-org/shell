@@ -190,14 +190,14 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 163 | [Big clock: the lock's clock on an unoccupied monitor](163-big-clock.md) | done (you: BC3 + BH1 with follow, busy); shell v0.10.0 |
 | 169 | [Apps started by Spectra run in their own systemd scope](169-app-scopes.md) | accepted (bugfix; built on branch `app-scope`) |
 | 170 | [Phone: a Spectra app over KDE Connect](170-phone.md) (renamed connect, 175) | accepted (you: "go build it"); looks pending (mockup Phone) |
-| 171 | [Fingerprint (fprintd): the lock, the vault, enrolling](171-fingerprint.md) | accepted; FL1 KR1, FE1 FH1, FV2 picked; lock and enrolling built (branches) |
+| 171 | [Fingerprint (fprintd): the lock, the vault, enrolling](171-fingerprint.md) | accepted; FL1 KR1, FE1 FH1, FV2 picked; lock and enrolling built (branches); the enrolling window superseded by 178 (Settings › Fingerprints) |
 | 172 | [Polkit agent: Spectra's own authentication dialog](172-polkit-agent.md) | accepted (PA1; FO1 inferred), built on `polkit` |
 | 173 | [Welcome: the first login after an install (vault first, autostart after the sign-ins)](173-welcome.md) | accepted (WL1 with WV1, VS1, VA1, AS1 + AS2, CK1; KB2 dropped); WV1 built on wv1 |
 | 175 | [Connect: the phone app renamed, one bar entry, a menu and a window](175-connect.md) | accepted (you: the name "connect", one entry + "a more proper menu + window"; round 1's per-device entries not picked); supersedes 170's names, PP1, PS1, PL2's one row; looks: CE2, CM2, CW1; built on connect-menu (CE1 kept as look = "main"), not merged |
 | 174 | [Nextcloud: one shared account, folder sync (nextcloudcmd), Files emblems and menu, the account in Places](174-nextcloud.md) | accepted (SE1 nextcloudcmd, NB1, NF1 + submenu, NA1, NA2, NP1, NC; never opens a browser by itself) |
 | 176 | [Lock: the devices and battery entry, LD3 Devices card (default) and LD1 Power card](176-lock-power.md) | accepted (LD1, then LD3 as default, you, 2026-12-10); supersedes 175's lock rows (PL2); built on try |
 | 177 | [Radios: glyphs never vanish, one shared airplane block (RA2)](177-radios-ra2.md) | accepted (RA2, you, 2026-12-11); amends 166 AP1; built on try |
-| 178 | [Settings window: grouped rail with search, embedded accounts (SE2 + AE)](178-settings.md) | accepted (you, 2026-12-11); replaces 171's fingerprint window; not built |
+| 178 | [Settings window: grouped rail with search, embedded accounts (SE2 + AE)](178-settings.md) | accepted (you, 2026-12-11); replaces 171's fingerprint window; building (S1 on settings-s1; S2–S4 Wi-Fi, Bluetooth, Fingerprints on settings-s2; S5–S7 Accounts, Devices, About on settings-s5; S8 search and config rows on settings-s8; S9 no About, Fingerprints only with a reader, the Accounts mockup round on settings-s9) |
 | 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | accepted (you, 2026-12-12); not built |
 | 180 | [Nextcloud: skip subfolders from the app (choose what to sync), not in config](180-nextcloud-skip-folders.md) | accepted (you, 2026-12-12); not built |
 

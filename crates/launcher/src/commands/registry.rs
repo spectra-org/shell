@@ -33,7 +33,7 @@ const fn own(
 
 /// Spectra's rows whose feature is on (true: always there).
 fn spectra_rows(f: Features) -> Vec<Own> {
-    let rows: [(bool, Own); 13] = [
+    let rows: [(bool, Own); 12] = [
         (
             f.notifications,
             own(
@@ -154,16 +154,6 @@ fn spectra_rows(f: Features) -> Vec<Own> {
                 &["background", "picture"],
             ),
         ),
-        (
-            f.fingerprint,
-            own(
-                "fingerprints",
-                "Fingerprints",
-                "Add or remove fingers for the lock and the vault",
-                "fingerprint",
-                &["finger", "fprintd", "enroll", "reader", "biometric"],
-            ),
-        ),
     ];
     let mut out: Vec<Own> = rows
         .into_iter()
@@ -184,8 +174,49 @@ fn spectra_rows(f: Features) -> Vec<Own> {
         "waving_hand",
         &["onboarding", "setup", "start", "sign in", "checks"],
     ));
+    out.extend(SETTINGS);
     out
 }
+
+/// The settings window and its pages (178); Fingerprints is reached only
+/// inside it.
+const SETTINGS: [Own; 5] = [
+    own(
+        "settings",
+        "Settings",
+        "Wi-Fi, Bluetooth, devices, fingerprints and accounts",
+        "settings",
+        &["preferences", "options", "control center"],
+    ),
+    own(
+        "settings.wifi",
+        "Wi-Fi settings",
+        "Networks and their passwords",
+        "wifi",
+        &["settings", "network", "wlan", "wireless"],
+    ),
+    own(
+        "settings.bluetooth",
+        "Bluetooth settings",
+        "Pair, connect and forget devices",
+        "bluetooth",
+        &["settings", "pair", "headphones"],
+    ),
+    own(
+        "settings.devices",
+        "Devices",
+        "Phones and computers paired over KDE Connect",
+        "devices",
+        &["settings", "connect", "phone", "kde connect", "pair"],
+    ),
+    own(
+        "settings.accounts",
+        "Accounts",
+        "The apps' sign-ins",
+        "account_circle",
+        &["settings", "sign in", "login", "account"],
+    ),
+];
 
 fn words(k: &[&str]) -> Vec<String> {
     k.iter().map(|s| s.to_string()).collect()

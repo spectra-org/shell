@@ -335,7 +335,7 @@ pub enum ClientMsg {
         value: Option<u8>,
         step: Option<i32>,
     },
-    /// The fingerprint window (171): `finger` is one of fprintd's ten
+    /// Settings › Fingerprints (171, 178): `finger` is one of fprintd's ten
     /// names (`enroll`, `delete`, `open`).
     Fingerprint {
         op: FingerprintOp,
@@ -427,6 +427,12 @@ pub enum ClientMsg {
         op: crate::model::WelcomeOp,
         #[serde(default)]
         skipped: Vec<String>,
+    },
+    /// Open the settings window (178) at `page` (one of `SETTINGS_PAGES`;
+    /// none: where it was).
+    Settings {
+        #[serde(default)]
+        page: Option<String>,
     },
     /// What a share hides, for this share only (130): `status` asks,
     /// `show`/`hide` change the named items (`all`: every live one),
@@ -1622,5 +1628,18 @@ mod tests {
             let s = serde_json::to_string(&m).unwrap();
             assert_eq!(s, format!("\"{}\"", m.name()));
         }
+    }
+
+    #[test]
+    fn settings_names_a_page_or_none() {
+        let m: ClientMsg = serde_json::from_str(r#"{"type":"settings","page":"wifi"}"#).unwrap();
+        assert_eq!(
+            m,
+            ClientMsg::Settings {
+                page: Some("wifi".into())
+            }
+        );
+        let m: ClientMsg = serde_json::from_str(r#"{"type":"settings"}"#).unwrap();
+        assert_eq!(m, ClientMsg::Settings { page: None });
     }
 }

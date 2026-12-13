@@ -1,7 +1,7 @@
 import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
-import "../shell/designs/minimal/connect"
+import "../shell/designs/minimal/phone"
 import "../shell/modules/launcher"
 
 // The phone in the launcher (PF3): "phone" in the apps mode (one row per

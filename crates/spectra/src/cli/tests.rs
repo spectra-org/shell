@@ -245,3 +245,12 @@ fn wallpaper_args_parse() {
     ));
     assert!(Args::try_parse_from(["spectra", "wallpaper", "set"]).is_err());
 }
+
+#[test]
+fn settings_takes_a_known_page() {
+    let a = Args::try_parse_from(["spectra", "settings", "wifi"]).unwrap();
+    assert!(matches!(a.cmd, Cmd::Settings { page: Some(ref p) } if p == "wifi"));
+    let a = Args::try_parse_from(["spectra", "settings"]).unwrap();
+    assert!(matches!(a.cmd, Cmd::Settings { page: None }));
+    assert!(Args::try_parse_from(["spectra", "settings", "nope"]).is_err());
+}

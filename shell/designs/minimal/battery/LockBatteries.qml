@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.UPower
 import "../../../modules/power"
-import "../../../modules/connect/connect.js" as P
+import "../../../modules/phone/connect.js" as P
 
 // What the lock's battery entry shows, for both looks (176): the laptop,
 // then every listed connect device with a battery (in the `[connect]

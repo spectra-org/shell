@@ -182,13 +182,6 @@ Singleton {
                 clipboard: false
             });
             break;
-        case "fingerprints":
-            // The daemon bumps state.fingerprint.open; the window opens.
-            Daemon.send({
-                type: "fingerprint",
-                op: "open"
-            });
-            break;
         case "welcome":
             // The daemon bumps state.welcome.open; the stepper opens.
             Daemon.send({
@@ -207,6 +200,17 @@ Singleton {
         case "power.logout":
             // Hyprland's own exit (0.57 Lua: hl.dsp.exit(); the old config: exit).
             Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
+            break;
+        case "settings":
+        case "settings.wifi":
+        case "settings.bluetooth":
+        case "settings.devices":
+        case "settings.accounts":
+            // The daemon bumps state.settings.open; the window opens there.
+            Daemon.send({
+                type: "settings",
+                page: id === "settings" ? null : id.slice(9)
+            });
             break;
         default:
             console.warn("launcher: no command " + id);

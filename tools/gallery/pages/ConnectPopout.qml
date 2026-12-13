@@ -2,7 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
-import "../shell/designs/minimal/connect"
+import "../shell/designs/minimal/phone"
 
 // The connect menu (CM2, 175) beside a bar edge with the connect entry:
 // three in reach and the TV away (the Pixel selected), a tablet asking to

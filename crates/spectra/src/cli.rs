@@ -112,8 +112,8 @@ enum Cmd {
         #[command(subcommand)]
         cmd: brightness::BrightnessCmd,
     },
-    /// The fingerprint window (171): without a subcommand it opens; enroll
-    /// opens at a finger's scan; list prints the fingers.
+    /// Settings › Fingerprints (171, 178): without a subcommand it opens;
+    /// enroll starts a finger's scan there; list prints the fingers.
     Fingerprint {
         #[command(subcommand)]
         cmd: Option<fingerprint::FingerprintCmd>,
@@ -151,6 +151,11 @@ enum Cmd {
     Rules {
         #[command(subcommand)]
         cmd: rules::RulesCmd,
+    },
+    /// Open the settings window (178), at a page if named.
+    Settings {
+        #[arg(value_parser = clap::builder::PossibleValuesParser::new(spectra_core::model::SETTINGS_PAGES))]
+        page: Option<String>,
     },
     /// The welcome (173): without a subcommand, open it.
     Welcome {
@@ -232,6 +237,14 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         } => rules::explain(&path, name, json).await,
         Cmd::Rules { .. } => unreachable!("handled before the socket"),
         Cmd::Privacy { cmd, json } => privacy::run(&path, cmd, json).await,
+        Cmd::Settings { page } => {
+            let msg = serde_json::json!({"type": "settings", "page": page});
+            if page.as_deref() == Some("fingerprints") {
+                fingerprint::open(&path, msg).await
+            } else {
+                send(&path, msg).await
+            }
+        }
         Cmd::Welcome { cmd } => welcome::run(&path, cmd).await,
         Cmd::AfterUnlock { .. } => unreachable!("handled before the socket"),
         Cmd::Daemon => daemon::run(path, daemon::signal_shutdown()?).await,

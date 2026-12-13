@@ -23,6 +23,16 @@ fn generated_nix_options_match_the_rust_config_types() {
             stale.push(path.display().to_string());
         }
     }
+    // The settings window's option index (178), from the same types.
+    let index = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(spectra::schema::index::PATH);
+    let want = spectra::schema::index::render();
+    if bless {
+        std::fs::write(&index, &want).unwrap();
+    } else if std::fs::read_to_string(&index).ok().as_deref() != Some(want.as_str()) {
+        stale.push(index.display().to_string());
+    }
     assert!(
         stale.is_empty(),
         "out of date (the Rust config types changed): {stale:?}\nrun tools/nix-options/gen and commit the result"

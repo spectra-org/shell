@@ -88,7 +88,7 @@
                         enable = builtins.pathExists ../../tools/hooks/nix-options-sync;
                         name = "generated Nix options in sync (tools/nix-options/gen)";
                         entry = "${withRust} tools/hooks/nix-options-sync";
-                        files = "(\\.rs$|^nix/options/generated/)";
+                        files = "(\\.rs$|^nix/options/generated/|^shell/modules/settings/options\\.json$)";
                         pass_filenames = true;
                         require_serial = true;
                     };

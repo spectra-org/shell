@@ -14,7 +14,7 @@ import "../blocks"
 // limited with the sign-in button, wired, or none), then the networks:
 // saved in range first, then by signal; a click opens a row (NetItem).
 // NetworkManager scans while it is open. Opening a password card pins
-// the popout, so it takes the keyboard.
+// the popout, so it takes the keyboard. A foot row opens Settings › Wi-Fi.
 //   net:      the Wi-Fi state (default: live, Wifi.view)
 //   airplane, airplaneAvailable, btOn: shown instead of the live ones (gallery)
 //   cfg:      the bar's [bar.status] (portal_url)
@@ -135,5 +135,12 @@ ColumnLayout {
             }
             onCancel: root.opened = ""
         }
+    }
+
+    SettingsLink {
+        Layout.fillWidth: true
+        page: "wifi"
+        text: "Wi-Fi settings…"
+        popouts: root.popouts
     }
 }

@@ -1,4 +1,4 @@
-//! The fprintd adapter for the window: the default reader, its fingers,
+//! The fprintd adapter for Settings › Fingerprints: the default reader, its fingers,
 //! a claim, an enroll and deletes. Calls that may show a polkit prompt
 //! (claim, enroll, delete) wait up to `PROMPT_WAIT`, the others `CALL_WAIT`.
 
