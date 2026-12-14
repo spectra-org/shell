@@ -7,7 +7,7 @@
     testSrc =
         pkgs.callPackage ../linked.nix {
             spectra-qml-kit = inputs'.kit.packages.spectra-qml-kit;
-            sources = {inherit (inputs) music calendar home vault connect nextcloud;};
+            sources = inputs.nixpkgs.lib.genAttrs (import ../qml-apps.nix) (n: inputs.${n});
             asLinks = true;
         }
         ../..;

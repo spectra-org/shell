@@ -38,7 +38,7 @@ in {
                 };
                 spectra-shell-files = pkgs.callPackage ../../../shell-files.nix {
                     spectra-qml-kit = qmlKit;
-                    sources = lib.genAttrs ["music" "calendar" "home" "vault"] (n: src.${n});
+                    sources = lib.genAttrs (import ../../../qml-apps.nix) (n: src.${n});
                 };
             };
             defaultText = lib.literalExpression "pkgs.callPackage ./package.nix { spectra-music = config.programs.spectra.music.package; spectra-calendar = (when calendar.enable) config.programs.spectra.calendar.package; spectra-home = (when home.enable) config.programs.spectra.home.package; spectra-vault = (when vault.enable) config.programs.spectra.vault.package; }";

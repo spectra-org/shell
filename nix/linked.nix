@@ -22,7 +22,15 @@ runCommand "spectra-linked-tree" {} ''
     while read -r p repo t; do
       case "$repo" in
       ${lib.optionalString asLinks "kit) from=${spectra-qml-kit} t=\${t#qml/} ;;\n"}${lib.concatStrings (lib.mapAttrsToList (n: s: "${n}) from=${s} ;;\n") sources)}
-      *) continue ;;
+      ${lib.optionalString (!asLinks) "kit) continue ;;\n"}*)
+        # A repo without a source would leave its QML out of the tree unnoticed.
+        case "$p" in ""|\#*) continue ;; esac
+        ${
+        if asLinks
+        then "continue"
+        else ''echo "linked.nix: links.txt names $repo, which has no source" >&2; exit 1''
+    }
+        ;;
       esac
       [ -d "$(dirname "$p")" ] || continue
       rm -rf "$p"

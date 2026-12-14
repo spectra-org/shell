@@ -5,7 +5,7 @@
     runCommand,
     callPackage,
     spectra-qml-kit ? callPackage ((import ./sources.nix).kit + "/qml/nix/package.nix") {},
-    sources ? lib.genAttrs ["music" "calendar" "home" "vault"] (n: (import ./sources.nix).${n}),
+    sources ? lib.genAttrs (import ./qml-apps.nix) (n: (import ./sources.nix).${n}),
 }: let
     tree = callPackage ./linked.nix {inherit spectra-qml-kit sources;} (lib.fileset.toSource {
         root = ../.;

@@ -18,7 +18,7 @@
             };
             spectra-shell-files = pkgs.callPackage ../shell-files.nix {
                 spectra-qml-kit = kit;
-                sources = {inherit (inputs) music calendar home vault connect nextcloud;};
+                sources = inputs.nixpkgs.lib.genAttrs (import ../qml-apps.nix) (n: inputs.${n});
             };
             # The options reference: options.md, options.html, options.json.
             docs = import ../docs.nix {inherit pkgs;};
