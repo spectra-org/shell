@@ -294,11 +294,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797162686,
-        "narHash": "sha256-nDc9wYUNiVLHgfgB8Yehb9RXBqlLnjh2gKcK2d4ZW20=",
+        "lastModified": 1797224400,
+        "narHash": "sha256-l+xAkKX1q8hFJ5FEDY+ioAF8iGsWEfnjMfnOqxv0bcs=",
         "ref": "master",
-        "rev": "89b6ecc1b2ef2d53f6e86e0c6738ab75955b8b26",
-        "revCount": 17,
+        "rev": "39809ee2f22f24a427498075ed40adb2db553696",
+        "revCount": 18,
         "type": "git",
         "url": "https://github.com/spectra-org/music"
       },
