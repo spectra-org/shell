@@ -5,7 +5,6 @@ scroll shell/designs/minimal/wallpaper/WallpaperStrip.qml the strip snaps one pi
 scroll shell/designs/minimal/wallpaper/SetStrip.qml as WallpaperStrip: one set per step (StrictlyEnforceRange)
 
 # size <file> <lines>: may not grow; split it, then lower or remove the line.
-size shell/designs/minimal/BarTrayMenu.qml 511
 
 # hyprland <design file>: imports Quickshell.Hyprland (016).
 hyprland shell/designs/minimal/BarPopout.qml
