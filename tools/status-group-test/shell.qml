@@ -31,7 +31,9 @@ ShellRoot {
         eq("no status: no group", G.groups(desk, all(desk)).groups, []);
         eq("status alone: no group", G.groups(["clock", "status"], [true, true]).groups, []);
         eq("hidden nextcloud keeps the run", G.groups(laptop, [true, true, true, true, true, false, true]).groups.map(g => [g.from, g.to]), [[3, 6]]);
-        eq("hidden status: no group", G.groups(laptop, [true, true, true, false, true, true, true]).groups, []);
+        eq("empty status: the rest still group", G.groups(laptop, [true, true, true, false, true, true, true]).groups.map(g => [g.from, g.to]), [[4, 6]]);
+        eq("empty status, one entry: no group", G.groups(["status", "audio"], [false, true]).groups, []);
+        eq("empty status past another entry: no group", G.groups(["status", "clock", "audio", "connect"], [false, true, true, true]).groups, []);
         const split = ["status", "audio", "clock", "connect"];
         eq("another entry breaks the run", G.groups(split, all(split)).groups.map(g => [g.from, g.to]), [[0, 1]]);
         const before = ["audio", "status"];
