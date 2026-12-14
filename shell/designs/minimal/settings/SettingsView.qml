@@ -132,12 +132,14 @@ FocusScope {
         WifiPanel {
             full: true
             active: root.shown
+            hideNames: Settings.sharing
         }
     }
     Component {
         id: bluetooth
         BluetoothPanel {
             active: root.shown
+            hideNames: Settings.sharing
         }
     }
     Component {

@@ -12,6 +12,7 @@ import "glyphs.js" as G
 // The password lives in the field only: it goes to NetworkManager on
 // Connect and is gone when the popout closes.
 //   entry:  {name, signal, secure, known}
+//   hideNames: the name reads "Hidden while sharing" (Settings during a share)
 //   open:   drawn as the card
 //   wrong:  the last try failed for the password (the card in error)
 //   picked(): the row was clicked; connect(psk), forget(), cancel()
@@ -20,6 +21,7 @@ Item {
 
     property var entry: ({})
     property bool open: false
+    property bool hideNames: false
     property bool wrong: false
     // Show the typed password (gallery: the wrong-password board).
     property bool reveal: false
@@ -68,7 +70,7 @@ Item {
                 Layout.fillWidth: true
                 role: "body"
                 elide: Text.ElideRight
-                text: root.entry.name ?? ""
+                text: root.hideNames ? "Hidden while sharing" : root.entry.name ?? ""
             }
             Label {
                 visible: root.entry.known ?? false
@@ -126,7 +128,7 @@ Item {
                         Layout.fillWidth: true
                         role: "bodyStrong"
                         elide: Text.ElideRight
-                        text: root.entry.name ?? ""
+                        text: root.hideNames ? "Hidden while sharing" : root.entry.name ?? ""
                     }
                     Label {
                         visible: !root.asks

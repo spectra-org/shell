@@ -16,6 +16,7 @@ import "../radios"
 //   bt: the Bluetooth state (default: live, Bt.view)
 //   airplane, airplaneAvailable, wifiOn: shown instead of the live ones (gallery)
 //   active: shown (searches); opened: a paired device opened (gallery)
+//   hideNames: device names hidden (Settings while sharing)
 //   hasMain, mainText, mainIcon, mainEnabled, main()
 ColumnLayout {
     id: root
@@ -26,6 +27,7 @@ ColumnLayout {
     property bool wifiOn: Wifi.view.enabled
     property bool active: true
     property alias opened: devices.opened
+    property bool hideNames: false
 
     readonly property bool hasMain: !bt.enabled
     readonly property string mainText: "Turn on Bluetooth"
@@ -70,5 +72,6 @@ ColumnLayout {
         visible: root.bt.enabled
         Layout.fillWidth: true
         bt: root.bt
+        hideNames: root.hideNames
     }
 }

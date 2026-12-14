@@ -10,7 +10,7 @@ import "../blocks"
 // "Connecting…" with a cancel); a click on the row opens it like a saved
 // network: Forget, Connect or Disconnect. New: dimmed, with "Pair".
 //   device: {path, name, icon, connected, connecting, battery, named}
-//   paired, open
+//   paired, open; hideNames: the name reads "Hidden while sharing"
 //   picked(): the row was clicked; act(what): "connect" | "disconnect" |
 //   "forget" | "pair"
 Item {
@@ -19,6 +19,7 @@ Item {
     property var device: ({})
     property bool paired: true
     property bool open: false
+    property bool hideNames: false
     signal picked
     signal act(string what)
 
@@ -59,7 +60,7 @@ Item {
                 role: root.on ? "bodyStrong" : "body"
                 color: root.paired ? Theme.onSurface : Theme.onSurfaceVariant
                 elide: Text.ElideRight
-                text: (root.device.named ?? true) ? root.device.name : "Unnamed device"
+                text: !(root.device.named ?? true) ? "Unnamed device" : root.hideNames ? "Hidden while sharing" : root.device.name
             }
             Row {
                 visible: root.paired && !root.busy && (root.device.battery ?? -1) >= 0
@@ -149,7 +150,7 @@ Item {
                         Layout.fillWidth: true
                         role: "bodyStrong"
                         elide: Text.ElideRight
-                        text: root.device.name ?? ""
+                        text: root.hideNames ? "Hidden while sharing" : root.device.name ?? ""
                     }
                     Label {
                         role: "caption"

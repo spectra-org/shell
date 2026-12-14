@@ -10,11 +10,13 @@ import "glyphs.js" as G
 // 92 %"), connecting (a sweep), limited (the sign-in page's button), wired,
 // or none. Shared by the Wi-Fi popout and the Wi-Fi panel.
 //   net: the Wi-Fi state (Wifi.view's shape); cfg: [bar.status] (portal_url)
+//   hideNames: the network's name reads "Hidden while sharing"
 Rectangle {
     id: root
 
     property var net: Wifi.view
     property var cfg: null
+    property bool hideNames: false
 
     readonly property var cur: net.current
     readonly property bool limited: cur !== null && !cur.connecting && (net.connectivity === "limited" || net.connectivity === "portal")
@@ -64,7 +66,7 @@ Rectangle {
                     role: "bodyStrong"
                     elide: Text.ElideRight
                     color: root.cur || root.net.wired ? Theme.onSurface : Theme.onSurfaceVariant
-                    text: root.cur ? root.cur.name : root.net.wired ? "Wired" : "Not connected"
+                    text: root.cur ? (root.hideNames ? "Hidden while sharing" : root.cur.name) : root.net.wired ? "Wired" : "Not connected"
                 }
                 Label {
                     Layout.fillWidth: true

@@ -9,11 +9,14 @@ import "../blocks"
 // to compare (Cancel, Pair) or to type on the device (a sweep, Cancel),
 // "Pairing…" while BlueZ works, the error when it failed.
 //   pairing: {path, name, icon, step, passkey, error}
+//   hideNames: the device's name is left out (a share is on)
 //   answer(accept)
 Rectangle {
     id: root
 
     property var pairing: ({})
+    property bool hideNames: false
+    readonly property string name: hideNames ? "" : pairing.name ?? ""
     signal answer(bool accept)
 
     readonly property string step: pairing.step ?? "working"
@@ -49,7 +52,7 @@ Rectangle {
                 Layout.fillWidth: true
                 role: "bodyStrong"
                 elide: Text.ElideRight
-                text: root.pairing.name || "Bluetooth device"
+                text: root.hideNames ? "Hidden while sharing" : root.name || "Bluetooth device"
             }
         }
         Label {
@@ -58,7 +61,7 @@ Rectangle {
             role: "label"
             wrapMode: Text.Wrap
             color: root.step === "failed" ? Theme.error : Theme.onSurfaceVariant
-            text: root.step === "confirm" ? "Does " + (root.pairing.name || "the device") + " show this code?" : root.step === "display" ? "Type this on the keyboard, then Enter" : root.step === "failed" ? "Pairing failed" + (root.pairing.error ? " · " + root.pairing.error : "") : "Pairing…"
+            text: root.step === "confirm" ? "Does " + (root.name || "the device") + " show this code?" : root.step === "display" ? "Type this on the keyboard, then Enter" : root.step === "failed" ? "Pairing failed" + (root.pairing.error ? " · " + root.pairing.error : "") : "Pairing…"
         }
         Label {
             visible: root.code !== "" && (root.step === "confirm" || root.step === "display")

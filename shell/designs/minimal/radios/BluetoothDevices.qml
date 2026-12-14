@@ -13,12 +13,14 @@ import "../blocks"
 // agent, its code shown large in a PairCard). Shown while Bluetooth is on.
 //   bt:       the Bluetooth state (Bt.view or the gallery's)
 //   opened:   a paired device's path opened
+//   hideNames: every name reads "Hidden while sharing" (Settings, 178)
 //   pairStarted(): Pair was clicked (the popout pins itself)
 ColumnLayout {
     id: root
 
     property var bt: Bt.view
     property string opened: ""
+    property bool hideNames: false
     signal pairStarted
 
     readonly property var pairing: bt.pairing
@@ -53,6 +55,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             device: modelData
+            hideNames: root.hideNames
             open: root.opened === modelData.path
             onPicked: root.opened = root.opened === modelData.path ? "" : modelData.path
             onAct: what => root.act(modelData, what)
@@ -72,6 +75,7 @@ ColumnLayout {
         visible: root.pairingAlone
         Layout.fillWidth: true
         pairing: root.pairing ?? ({})
+        hideNames: root.hideNames
         onAnswer: accept => Bt.answer(accept)
     }
     Repeater {
@@ -88,6 +92,7 @@ ColumnLayout {
                 DeviceItem {
                     device: slot.modelData
                     paired: false
+                    hideNames: root.hideNames
                     onAct: what => root.act(slot.modelData, what)
                 }
             }
@@ -95,6 +100,7 @@ ColumnLayout {
                 id: pairCard
                 PairCard {
                     pairing: root.pairing
+                    hideNames: root.hideNames
                     onAnswer: accept => Bt.answer(accept)
                 }
             }

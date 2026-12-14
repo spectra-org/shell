@@ -19,6 +19,8 @@ import "../radios"
 //   net: the Wi-Fi state (default: live, Wifi.view)
 //   active: shown (scans); full: the settings page (a saved network opens
 //   to Forget and Connect); opened, typed, reveal: an opened row (gallery)
+//   hideNames: network names hidden (Settings while sharing; the rows
+//   still connect, forget and ask for a password)
 //   hasMain, mainText, mainIcon, mainEnabled, main(); back(): bool
 ColumnLayout {
     id: root
@@ -29,6 +31,7 @@ ColumnLayout {
     property string opened: ""
     property string typed: ""
     property bool reveal: false
+    property bool hideNames: false
 
     readonly property var cur: net.current
     readonly property bool connecting: cur?.connecting ?? false
@@ -92,6 +95,7 @@ ColumnLayout {
         visible: root.net.enabled && (root.cur !== null || root.net.wired !== null)
         Layout.fillWidth: true
         net: root.net
+        hideNames: root.hideNames
     }
     SectionLabel {
         visible: root.net.enabled
@@ -115,6 +119,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             entry: modelData
+            hideNames: root.hideNames
             // Settings: a saved row opens to Forget and Connect.
             buttons: root.full && modelData.known
             note: "Goes straight to NetworkManager; Spectra keeps none of it."

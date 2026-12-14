@@ -118,6 +118,9 @@ QtObject {
         named: false
     })
 
+    // The names a share must not show (FakeServices.privateTexts).
+    readonly property var privateTexts: [home, cafe, neighbour, office, pixel, fritz, phones, mouse, phone, k380, jbl, unnamed].map(x => x.name)
+
     // st: main | idle | code | type | connecting | failed | off | air
     function bt(st) {
         const base = {

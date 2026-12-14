@@ -153,7 +153,8 @@ Singleton {
 
     // Every fake text a share must never show (shell.qml fails a sharing
     // render that draws one): event titles and places, notification texts,
-    // track, album and artist names, lyrics, usernames and hosts.
+    // track, album and artist names, lyrics, usernames and hosts, Wi-Fi
+    // networks and Bluetooth devices.
     readonly property var privateTexts: {
         const out = new Set();
         const add = s => {
@@ -179,6 +180,8 @@ Singleton {
         add(root.polkitMessage);
         for (const s of FakeAccounts.privateTexts)
             add(s);
+        for (const r of FakeRadios.privateTexts)
+            add(r);
         for (const f of root.nextcloudFolderNames)
             add(f);
         add("cloud.example.org");

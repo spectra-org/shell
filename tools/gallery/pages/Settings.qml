@@ -22,7 +22,9 @@ import "../shell/designs/minimal/settings"
 // page as `spectra settings <page>` would; the search states type into the
 // field (state.settings.config: what the config sets, for the read-only
 // rows).
-//   (states) wifi, wifi-off, bluetooth, bluetooth-pair, fingerprints,
+//   (states) wifi, wifi-off, wifi-sharing (names hidden, a wrong password
+//   asked again), bluetooth, bluetooth-pair, bluetooth-sharing (names hidden,
+//   a code to compare), fingerprints,
 //   fingerprints-add, fingerprints-scan, nextcloud, nextcloud-signout (what
 //   each app loses), calendar, calendar-rejected (the shared password: both
 //   dots red, Fix in Nextcloud), calendar-unused (the switch off),
@@ -111,8 +113,14 @@ Page {
     readonly property var galleryStates: ({
             "wifi": base,
             "wifi-off": base,
+            "wifi-sharing": st(null, {
+                modes: ["sharing"]
+            }),
             "bluetooth": base,
             "bluetooth-pair": base,
+            "bluetooth-sharing": st(null, {
+                modes: ["sharing"]
+            }),
             "fingerprints": base,
             "fingerprints-add": base,
             "fingerprints-scan": st({
@@ -191,6 +199,10 @@ Page {
         const n = FakeRadios.net(v === "wifi-off" ? "off" : "connected");
         return Object.assign(n, {
             scanning: v === "wifi",
+            failed: v === "wifi-sharing" ? {
+                name: FakeRadios.neighbour.name,
+                wrongPassword: true
+            } : null,
             networks: [FakeRadios.pixel, FakeRadios.office, FakeRadios.cafe, FakeRadios.neighbour, FakeRadios.fritz]
         });
     }
@@ -214,7 +226,7 @@ Page {
         });
         Cal.CalendarAccounts.sharedFake = FakeAccounts.shared;
         Wifi.fake = wifi(v);
-        Bt.fake = FakeRadios.bt(v === "bluetooth-pair" ? "type" : "main");
+        Bt.fake = FakeRadios.bt(v === "bluetooth-pair" ? "type" : v === "bluetooth-sharing" ? "code" : "main");
         NC.Nextcloud.fake = FakeServices.nextcloudInfo();
         Qt.callLater(() => {
             const at = v.startsWith("search") || v === "no-match" ? "bluetooth" : v === "no-reader" ? "wifi" : v.replace(/-.*/, "");
