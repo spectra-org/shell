@@ -16,6 +16,6 @@ The media module: the daemon side of the desktop media widget and the media keys
 
 ## Files
 - `src/lib.rs`: `Config`, `WidgetConfig`, looks, switchers, the run loop; `src/resolve.rs`: widget monitors and mode views; `src/feature.rs`: `MediaFeature`.
-- `shell/modules/media/`: Media.qml, PlayerClock.qml, PlayerFocus.qml, clock.js, streams.js (data).
+- `shell/modules/media/`: Media.qml (the singleton), MediaPause.qml (the pause rule), MediaRule.qml, MediaShortcuts.qml, PlayerWatch.qml, PlayerClock.qml, PlayerFocus.qml, clock.js, streams.js (data).
 - `shell/designs/minimal/media/`, `Media*.qml`, `MediaWidget.qml`: visuals.
 - `tools/media-clock-test/` (also `focus.sh`), `tools/stream-test/`, `tools/placement-test/`; gallery pages MediaSwitch, MediaWidget, MediaSkeleton, MediaLooks, MediaSwitchers, MediaCard, DockWidgets.

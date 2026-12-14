@@ -2,7 +2,6 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import QtQuick
@@ -268,52 +267,8 @@ Singleton {
             n.audio.muted = mute;
     }
 
-    // One watcher per player: records when it starts playing and forgets it
-    // (its time and any pending resume) when it vanishes.
-    Instantiator {
-        model: Mpris.players
-
-        delegate: Connections {
-            id: watcher
-
-            required property MprisPlayer modelData
-            // Set once, not bound: if the player goes first, a binding reads
-            // "" in onDestruction and the cleanup is skipped.
-            property string name: ""
-
-            target: modelData
-
-            function mark(time) {
-                if (name === "")
-                    return;
-                const next = Object.assign({}, root.playedAt);
-                next[name] = time;
-                root.playedAt = next;
-            }
-
-            function onIsPlayingChanged() {
-                if (watcher.modelData?.isPlaying)
-                    watcher.mark(Date.now());
-            }
-
-            Component.onCompleted: {
-                name = modelData?.dbusName ?? "";
-                if (modelData?.isPlaying)
-                    mark(root.started ? Date.now() : root.startTime);
-            }
-
-            Component.onDestruction: {
-                if (name === "")
-                    return;
-                if (root.playedAt[name] !== undefined) {
-                    const next = Object.assign({}, root.playedAt);
-                    delete next[name];
-                    root.playedAt = next;
-                }
-                if (root.pausedByUs.includes(name))
-                    root.pausedByUs = root.pausedByUs.filter(n => n !== name);
-            }
-        }
+    PlayerWatch {
+        media: root
     }
 
     Component.onCompleted: Qt.callLater(() => root.started = true)
@@ -417,60 +372,13 @@ Singleton {
         onTriggered: root.active?.positionChanged()
     }
 
-    // --- Pause -------------------------------------------------------------
-    // Edges of `state.media.pause` while a state exists: a daemon gone (null)
-    // is no release, so locked music stays paused. The first pause:true is a
-    // rising edge. Only players spectra paused (by dbusName) are resumed.
-    // After each (re)connect a release waits 2 s: a fresh daemon sends
-    // pause:false before the shell's lock and idle reports reach it, so a
-    // daemon restart while locked must not resume. The hold's end re-checks.
+    // --- Pause (MediaPause) and rules (MediaRule) --------------------------
 
-    property bool pauseOn: false
-    property var pausedByUs: []
-    readonly property MediaRule rule: MediaRule {
+    readonly property MediaPause pauser: MediaPause {
         media: root
     }
-
-    function applyPause() {
-        const s = Daemon.state;
-        if (s === null || s === undefined)
-            return;
-        const media = s.media ?? defaultInfo;
-        const want = media.pause === true;
-        if (want === pauseOn)
-            return;
-        if (!want && releaseHold.running)
-            return;
-        pauseOn = want;
-        // enable = false: nothing acts; a pending resume is dropped.
-        if (!media.enable) {
-            pausedByUs = [];
-            return;
-        }
-        if (want) {
-            const names = [];
-            for (let i = 0; i < players.length; i++) {
-                const p = players[i];
-                if (p.isPlaying && p.canPause) {
-                    names.push(p.dbusName);
-                    p.pause();
-                }
-            }
-            pausedByUs = names;
-        } else {
-            for (let i = 0; i < players.length; i++) {
-                const p = players[i];
-                if (pausedByUs.includes(p.dbusName) && !p.isPlaying && p.canPlay)
-                    p.play();
-            }
-            pausedByUs = [];
-        }
-    }
-
-    Timer {
-        id: releaseHold
-        interval: 2000
-        onTriggered: root.applyPause()
+    readonly property MediaRule rule: MediaRule {
+        media: root
     }
 
     Connections {
@@ -478,42 +386,16 @@ Singleton {
 
         function onConnectedChanged() {
             if (Daemon.connected)
-                releaseHold.restart();
+                root.pauser.hold();
         }
 
         function onStateChanged() {
-            root.applyPause();
+            root.pauser.apply();
             root.rule.apply();
         }
     }
 
-    // --- Shortcuts (appid "spectra") ----------------------------------------
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "media_toggle"
-        description: "Play or pause the active player"
-        onPressed: root.toggle()
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "media_next"
-        description: "Next track"
-        onPressed: root.next()
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "media_prev"
-        description: "Previous track"
-        onPressed: root.previous()
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "media_stop"
-        description: "Stop the active player"
-        onPressed: root.stop()
+    MediaShortcuts {
+        media: root
     }
 }
