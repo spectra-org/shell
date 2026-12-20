@@ -118,10 +118,13 @@ impl Displays {
             return;
         }
         let step = self.rescue.observe(snap, self.main.as_deref(), held);
-        if !step.moves.is_empty()
-            && let Err(e) = self.backend.move_workspaces(step.moves).await
-        {
-            eprintln!("displays: rescue: {e:#}");
+        if !step.moves.is_empty() {
+            for m in &step.moves {
+                eprintln!("displays: workspace {} to {}", m.workspace, m.monitor);
+            }
+            if let Err(e) = self.backend.move_workspaces(step.moves).await {
+                eprintln!("displays: rescue: {e:#}");
+            }
         }
         if step.dirty {
             self.data.homes = self.rescue.homes.clone();
