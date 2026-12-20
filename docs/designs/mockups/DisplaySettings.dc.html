@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings › Displays (182): DS1 canvas over options, DS2 canvas beside an inspector, DS3 monitor cards; apply/revert CF1–CF2; quick picker QP1–QP2; identify</title>
+<!-- Static HTML: open it in any browser. Decision 182 (proposed). The owner (2026-12-20): "proper monitor management, like a display
+     settings section in the settings window that is more or less like the nwg-displays app. and some kind of mirroring and other ease of use there."
+     Real (logical) scale: the Settings window 1040 x 680, the SE2 rail 248 wide, WV1's frame (header 120, action band 72), as SettingsAccounts.dc.html.
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, radiusSmall 12, radiusNormal 17, radiusLarge 25,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24 / xxl 32, type caption 11 / label 12 / body 13 / title 15 / headline 17 / headlineLarge 24.
+     Catppuccin Macchiato. Fake monitors (models and serials made up). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca;--sky:#91d7e3;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+.board{width:3300px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:2000px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:2000px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q>h2 .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:3180px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font:500 13px Rubik;color:var(--tx2);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.cap i{font-style:normal;font:500 11px Rubik;color:var(--crust);background:var(--tx2);border-radius:6px;padding:2px 7px}
+
+.win{background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--pri),0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex;flex:none;position:relative;width:1040px;height:680px}
+.pane{display:flex;flex-direction:column;flex:1;min-width:0;position:relative}
+.head{display:flex;gap:16px;align-items:flex-start;padding:28px 32px 0;height:120px;flex:none}
+.head .g{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.head .tt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.head h3{margin:0;font:500 24px/1.2 Rubik}
+.head p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.body{flex:1;min-height:0;overflow:hidden;padding:4px 32px 16px;position:relative;display:flex;flex-direction:column;gap:8px}
+.acts{height:72px;flex:none;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 24px}
+.acts .sp{flex:1}
+.acts .hint{font:400 12px Rubik;color:var(--tx3);display:flex;align-items:center;gap:6px}
+
+.rail{width:248px;flex:none;background:var(--surf);display:flex;flex-direction:column;padding:20px 12px 16px}
+.rail .rh{font:500 15px Rubik;padding:4px 12px 14px;display:flex;align-items:center;gap:8px}
+.search{height:40px;border-radius:99px;background:var(--cont);display:flex;align-items:center;gap:8px;padding:0 14px;font:400 13px Rubik;color:var(--tx3);margin:0 0 4px}
+.search small{margin-left:auto;font-size:11px}
+.rgrp{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:12px 12px 4px}
+.st{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:12px;font:400 13px Rubik;color:var(--tx2)}
+.st .ms{font-size:18px;color:var(--tx3)}
+.st.on{background:var(--pric);color:var(--tx);font-weight:500}
+.st.on .ms{color:var(--pri)}
+.st small{margin-left:auto;font:400 11px Rubik;color:var(--tx3)}
+.dot{width:8px;height:8px;border-radius:99px;flex:none;margin-left:auto}
+.rail .sp{flex:1}
+.rail .rf{font:400 11px/1.45 Rubik;color:var(--tx3);padding:0 12px}
+
+.btn{height:40px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;font:500 13px Rubik;background:var(--hi);color:var(--tx);flex:none;white-space:nowrap}
+.btn.p{background:var(--pri);color:var(--crust)}
+.btn.t{background:none;color:var(--pri);padding:0 10px}
+.btn.s{height:32px;padding:0 12px;font-size:12px}
+.btn.e{background:var(--errc);color:var(--red)}
+.ib{width:32px;height:32px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sec{font:500 12px Rubik;color:var(--tx2);display:flex;align-items:center;gap:8px;height:28px;padding:0 4px}
+.sec .ln{flex:1;height:1px;background:var(--hi)}
+.av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.av .bd{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:99px;box-shadow:0 0 0 2px var(--hi)}
+.card{background:var(--hi);border-radius:17px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;flex:none}
+.card.on{box-shadow:inset 0 0 0 2px var(--pri)}
+.card.err{box-shadow:inset 0 0 0 1px var(--red)}
+.two{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.two b{font:500 13px Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two span{font:400 12px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{height:24px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;padding:0 9px;font:500 11px Rubik;background:var(--surf);color:var(--tx2);flex:none}
+.chip.g{color:var(--grn)} .chip.r{color:var(--red);background:var(--errc)} .chip.y{color:var(--yel)}
+.fact{display:flex;font:400 13px Rubik;height:30px;align-items:center}
+.fact .k{width:120px;color:var(--tx3);flex:none}
+.fact .v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{width:44px;height:24px;border-radius:99px;background:var(--pri);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:99px;background:var(--crust)}
+.sw.off{background:var(--hi2)} .sw.off::after{left:3px;right:auto;background:var(--tx3)}
+.lrow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:12px;font:400 13px Rubik}
+.lrow + .lrow{border-top:1px solid var(--surf)}
+.grp{background:var(--hi);border-radius:17px;padding:2px 4px;display:flex;flex-direction:column;flex:none}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:420px;background:var(--surf);border-left:1px solid var(--hi);box-shadow:-18px 0 40px rgba(0,0,0,.35);display:flex;flex-direction:column;z-index:3}
+.sheet .sh{display:flex;align-items:center;gap:12px;padding:20px 20px 12px}
+.sheet .sb{flex:1;padding:4px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.sheet .sa{height:72px;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 20px}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.45);z-index:2}
+.banner{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px 6px 12px;border-radius:12px;background:var(--errc);color:var(--red);font:400 13px Rubik;flex:none}
+.banner .msg{flex:1;color:var(--tx)}
+.hide{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:12px;background:var(--surf);font:400 12px Rubik;color:var(--tx2);flex:none}
+.ann{position:absolute;z-index:9;font:500 11px Rubik;color:var(--crust);background:var(--mve);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.mon{position:absolute;border-radius:8px;background:var(--hi);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 0 0 1px var(--hi2);overflow:hidden}
+.mon.sel{background:var(--pric);box-shadow:inset 0 0 0 2px var(--pri)}
+.mon.off{background:transparent;box-shadow:inset 0 0 0 1px var(--hi2);opacity:.7}
+.mon.mir{background:transparent;box-shadow:none;outline:2px dashed var(--mve);outline-offset:-2px}
+.mon .n{width:28px;height:28px;border-radius:99px;background:var(--surf);display:flex;align-items:center;justify-content:center;font:500 13px Rubik;color:var(--tx)}
+.mon.sel .n{background:var(--pri);color:var(--crust)}
+.mon b{font:500 12px Rubik;white-space:nowrap} .mon span{font:400 11px Rubik;color:var(--tx2);white-space:nowrap}
+.mon .barln{position:absolute;left:6px;right:6px;top:5px;height:4px;border-radius:99px;background:var(--pri);opacity:.8}
+.cv{position:relative;background:var(--surf);border-radius:17px;flex:none;overflow:hidden;background-image:radial-gradient(var(--hi) 1px,transparent 1px);background-size:16px 16px}
+.dd{height:32px;border-radius:12px;background:var(--surf);display:inline-flex;align-items:center;gap:6px;padding:0 8px 0 12px;font:400 13px Rubik;color:var(--tx);flex:none;white-space:nowrap}
+.seg{display:inline-flex;background:var(--surf);border-radius:99px;padding:2px;gap:2px;flex:none}
+.seg>span{height:28px;padding:0 12px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font:400 12px Rubik;color:var(--tx2);white-space:nowrap}
+.seg>span.on{background:var(--pric);color:var(--tx);font-weight:500}
+.lab{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.lab b{font:400 13px Rubik} .lab span{font:400 11px Rubik;color:var(--tx3)}
+.ro{display:flex;align-items:center;gap:6px;font:400 12px Rubik;color:var(--tx3)}
+.ro code{font-size:11px}
+.notice{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px 6px 12px;border-radius:12px;background:color-mix(in srgb,var(--yel) 14%,var(--cont));font:400 12px/1.45 Rubik;color:var(--tx);flex:none}
+.desk{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#363a4f,#24273a 60%,#1e2030);flex:none}
+.dlg{background:var(--cont);border-radius:25px;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px var(--hi);padding:24px;display:flex;flex-direction:column;gap:12px}
+.prog{height:4px;border-radius:99px;background:var(--hi);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.tile{width:152px;height:148px;border-radius:17px;background:var(--hi);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;flex:none}
+.tile.on{background:var(--pric);box-shadow:inset 0 0 0 2px var(--pri)}
+.tile b{font:500 13px Rubik} .tile kbd{position:absolute;top:8px;left:10px;font:500 11px Rubik;color:var(--tx3)}
+.pict{position:relative;width:96px;height:52px}
+.pict i{position:absolute;border-radius:5px;background:var(--hi2);box-shadow:inset 0 0 0 1px var(--tx3)}
+.tile.on .pict i{background:color-mix(in srgb,var(--pri) 40%,var(--surf));box-shadow:inset 0 0 0 1px var(--pri)}
+.pict i.dim{background:transparent;box-shadow:inset 0 0 0 1px var(--hi2)}
+.pop{width:340px;background:var(--cont);border-radius:17px;box-shadow:0 12px 36px rgba(0,0,0,.45),0 0 0 1px var(--hi);padding:12px;display:flex;flex-direction:column;gap:4px;flex:none}
+.prow{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font:400 13px Rubik}
+.prow.on{background:var(--pric);font-weight:500}
+.prow small{margin-left:auto;font:400 11px Rubik;color:var(--tx3)}
+.big{width:168px;height:168px;border-radius:99px;background:var(--pri);color:var(--crust);display:flex;align-items:center;justify-content:center;font:500 96px Rubik;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",T2="var(--tx2)",T3="var(--tx3)",GRN="var(--grn)",RED="var(--red)",YEL="var(--yel)",TX="var(--tx)",CR="var(--crust)",MVE="var(--mve)";
+const notes=(arr)=>`<div class="notes">${arr.map(([k,t,c])=>`<div class="${c}"><b>${k}</b> ${t}</div>`).join("")}</div>`;
+
+// Fake monitors: a desk of three and a laptop with a projector.
+const DESK=[
+  {n:2,out:"DP-2",model:"QHD 27",w:2560,h:1440,hz:180,x:-2560,y:0,s:1},
+  {n:1,out:"DP-1",model:"Ultrawide 34",w:3440,h:1440,hz:144,x:0,y:0,s:1,main:true},
+  {n:3,out:"DP-3",model:"QHD 27",w:2560,h:1440,hz:180,x:3440,y:0,s:1},
+];
+const LAP=[{n:1,out:"eDP-1",model:"Built-in",w:1920,h:1200,hz:60,x:0,y:0,s:1.25,main:true},{n:2,out:"HDMI-A-1",model:"Projector",w:1920,h:1080,hz:60,x:1536,y:0,s:1}];
+const lw=m=>(m.rot?m.h:m.w)/m.s, lh=m=>(m.rot?m.w:m.h)/m.s;
+
+// The arrangement canvas: monitors at their logical size and position, scaled to fit.
+function canvas(mons,{w,h,sel=1,mirror=null,ghost=null,small=false}){
+  const vis=mons.filter(m=>!(mirror&&m.n===mirror.from));
+  const x0=Math.min(...vis.map(m=>m.x)),y0=Math.min(...vis.map(m=>m.y)),x1=Math.max(...vis.map(m=>m.x+lw(m))),y1=Math.max(...vis.map(m=>m.y+lh(m)));
+  const pad=small?10:28,f=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0));
+  const ox=(w-(x1-x0)*f)/2,oy=(h-(y1-y0)*f)/2;
+  const box=(m,cls,extra="")=>{const L=ox+(m.x-x0)*f,T=oy+(m.y-y0)*f,W=lw(m)*f,H=lh(m)*f;
+    return cls==="off"?`<div class="mon off" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:`<div class="mon ${cls}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">${m.main&&!small?`<i class="barln"></i>`:""}<div class="n">${m.n}</div>${small?"":`<b>${m.model}</b><span>${m.w}×${m.h} · ${m.hz} Hz${m.s!==1?" · "+Math.round(m.s*100)+" %":""}</span>`}${extra}</div>`};
+  let out=vis.map(m=>box(m,ghost&&m.n===ghost.n?"off":m.n===sel?"sel":"",mirror&&m.n===mirror.to?`<span style="color:var(--mve);font-weight:500">+ ${mirror.from} mirrors this</span>`:"")).join("");
+  if(mirror){const src=mons.find(m=>m.n===mirror.to),mm=mons.find(m=>m.n===mirror.from);
+    const L=ox+(src.x-x0)*f+10,T=oy+(src.y-y0)*f+10,W=lw(src)*f-20,H=lh(src)*f-20;
+    out=`<div class="mon mir" style="left:${L+2}px;top:${T+2}px;width:${W+20}px;height:${H+20}px;outline-color:${mirror.from===sel?"var(--pri)":"var(--mve)"}"></div>`+out;}
+  if(ghost){const m=mons.find(x=>x.n===ghost.n);const L=ox+(m.x-x0)*f,T=oy+(m.y-y0)*f;
+    out+=`<div class="mon sel" style="left:${L+ghost.dx}px;top:${T+ghost.dy}px;width:${lw(m)*f}px;height:${lh(m)*f}px;opacity:.85"><div class="n">${m.n}</div><b>${m.model}</b></div>`
+     +`<div style="position:absolute;left:${ox+(DESK[1].x+lw(DESK[1])-x0)*f}px;top:6px;bottom:6px;border-left:2px dashed var(--mve)"></div>`
+     +`<span class="ann" style="left:${ox+(DESK[1].x+lw(DESK[1])-x0)*f+8}px;top:8px">snaps to 1's right edge · y 0</span>`;}
+  return `<div class="cv" style="width:${w}px;height:${h}px">${out}</div>`;
+}
+
+function rail(rf){
+  const r=(id,g,t,on)=>`<div class="st${on?" on":""}">${ic(g,18,on?PRI:T3)}${t}</div>`;
+  return `<div class="rail"><div class="rh">${ic("settings",20,PRI)}Settings</div>
+  <div class="search">${ic("search",18,T3,0)}Search settings<small>Ctrl F</small></div>
+  <div class="rgrp">Connections</div>${r(0,"wifi","Wi-Fi")}${r(0,"bluetooth","Bluetooth")}${r(0,"devices","Devices")}
+  <div class="rgrp">Desktop</div>${r(0,"desktop_windows","Displays",1)}
+  <div class="rgrp">Security</div>${r(0,"fingerprint","Fingerprints")}
+  <div class="rgrp">Accounts</div>${r(0,"cloud","Nextcloud")}${r(0,"calendar_month","Calendar")}${r(0,"music_note","Music")}${r(0,"key","Passwords")}
+  <div class="sp"></div><div class="rf">${rf||"Displays: tried live, kept in Spectra's state, loaded by your hyprland.lua. Never written to your config."}</div></div>`;
+}
+const head=(g,t,p,right="")=>`<div class="head"><div class="g">${ic(g,24,PRI)}</div><div class="tt"><h3>${t}</h3><p>${p}</p></div>${right}</div>`;
+const win=(pane,cap,rf)=>`<div><div class="cap">${cap}</div><div class="win">${rail(rf)}<div class="pane">${pane}</div></div></div>`;
+const SUB="Arrange, size and mirror your monitors. Apply tries it live; keep it within 15 s or it goes back.";
+const presets=(on="ext")=>`<div class="seg">${[["ext","Extend","width_full"],["mir","Mirror","content_copy"],["one","Only 1","crop_square"]].map(([k,t,g])=>`<span class="${k===on?"on":""}">${ic(g,16,k===on?PRI:T3)}${t}</span>`).join("")}</div>`;
+const band=(changed,extra="",pre="ext")=>`<div class="acts">${pre===null?"":presets(pre)}<span class="btn">${ic("filter_1",18,TX)}Identify</span><span class="ib">${ic("more_vert",20,T2)}</span>${extra}<span class="sp"></span>
+  ${changed?`<span class="hint">${ic("edit",16,YEL,0)}2 changes</span><span class="btn t">Reset</span><span class="btn p">${ic("check",18,CR)}Apply</span>`:`<span class="hint">${ic("check_circle",16,GRN,0)}Applied · kept</span><span class="btn p" style="opacity:.4">${ic("check",18,CR)}Apply</span>`}</div>`;
+const row=(lab,sub,ctl)=>`<div class="lrow" style="min-height:44px"><div class="lab"><b>${lab}</b>${sub?`<span>${sub}</span>`:""}</div>${ctl}</div>`;
+const dd=(t,g)=>`<span class="dd">${g?ic(g,16,T3):""}${t}${ic("expand_more",18,T3)}</span>`;
+const seg=(arr,on)=>`<span class="seg">${arr.map((t,i)=>`<span class="${i===on?"on":""}">${t}</span>`).join("")}</span>`;
+const sw=(on=true)=>`<i class="sw${on?"":" off"}"></i>`;
+const lockRow=`<div class="lrow" style="min-height:44px"><div class="lab"><b>Main monitor</b><span>the bar's default, widgets' "main" role</span></div><span class="ro">${ic("lock",14,T3)}1 Ultrawide 34 · <code>[monitors] main</code></span></div>`;
+
+// The selected monitor's options, as two groups.
+function opts(m,{mirror=false,cols=2}={}){
+  const g1=row("Use this display","",sw(!m.off))+row("Resolution","",dd(`${m.w} × ${m.h}`))+row("Refresh rate","",dd(`${m.hz} Hz`))+row("Scale",`${Math.round(lw(m))} × ${Math.round(lh(m))} logical`,dd(`${Math.round(m.s*100)} %`))
+    +row("Rotation","",seg(["0°","90°","180°","270°"],m.rot?1:0));
+  const g2=row("Mirror","shows another display's picture",dd(mirror?"2 QHD 27":"Nothing","content_copy"))+row("Variable refresh","VRR · games and video",seg(["Off","On","Fullscreen"],2))
+    +row("10-bit colour","",sw(false))+row("Position","drag on the map, or type",`<span class="dd">x ${m.x}</span><span class="dd">y ${m.y}</span>`);
+  return cols===2?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="grp">${g1}</div><div class="grp">${g2}</div></div>`:`<div class="grp">${g1}</div><div class="grp">${g2}</div>`;
+}
+const fade=`<div style="position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(transparent,var(--cont))"></div>`;
+
+/* ---------- DS1: map over options ---------- */
+function ds1(mode){
+  const sel=mode==="mir"?3:1,mons=mode==="mir"?DESK.map(m=>m.n===3?Object.assign({},m,{x:-2560}):m):DESK;
+  let body="";
+  if(mode==="noinc")body+=`<div class="notice">${ic("warning",18,YEL)}<span style="flex:1">Applied, but not kept after a restart: your hyprland.lua does not load Spectra's displays file yet. Add one line, or copy these as Nix.</span><span class="btn s">${ic("content_copy",16,TX)}Copy line</span></div>`;
+  body+=canvas(mons,{w:728,h:mode==="noinc"?150:168,sel,mirror:mode==="mir"?{from:3,to:2}:null,ghost:mode==="drag"?{n:3,dx:-18,dy:14}:null});
+  body+=`<div class="sec">${ic("desktop_windows",16,PRI)}${sel} · ${mons.find(m=>m.n===sel).model} <span style="color:var(--tx3);font-weight:400">${mons.find(m=>m.n===sel).out}</span><span class="ln"></span></div>`;
+  body+=opts(mons.find(m=>m.n===sel),{mirror:mode==="mir"})+fade;
+  return win(head("desktop_windows","Displays",SUB)+`<div class="body">${body}</div>`+band(mode==="drag"||mode==="mir","",mode==="mir"?"":"ext"),
+    {norm:"<i>DS1</i> the map over the selected monitor's options",drag:"<i>DS1</i> dragging 3: it snaps to an edge, Apply waits",mir:"<i>DS1</i> 3 set to mirror 2 (Mirror on the selected one)",noinc:"<i>DS1</i> applied, hyprland.lua doesn't load the file yet"}[mode]);
+}
+
+/* ---------- DS2: map beside an inspector (nwg-displays' shape) ---------- */
+function ds2(mode){
+  const m=DESK[2];
+  const insp=`<div style="width:300px;flex:none;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;align-items:center;gap:10px;padding:2px 4px"><div class="mon sel" style="position:static;width:32px;height:32px;border-radius:99px"><div class="n" style="width:24px;height:24px;font-size:12px">3</div></div><div class="lab"><b style="font-weight:500">QHD 27</b><span>DP-3 · serial made-up</span></div>${sw(true)}</div>
+    <div class="grp" style="padding:8px 12px;gap:8px">
+      <div class="lab"><span>Mode</span></div>${dd("2560 × 1440 @ 180 Hz")}
+      <div class="lab"><span>Scale</span></div>${seg(["100","125","150","175","200"],0)}
+      <div class="lab"><span>Rotation</span></div>${seg(["0°","90°","180°","270°"],0)}
+      <div class="lab"><span>Mirror</span></div>${dd("Nothing","content_copy")}
+      <div class="lab"><span>Variable refresh</span></div>${seg(["Off","On","Fullscreen"],2)}
+      <div style="display:flex;align-items:center;gap:8px"><div class="lab"><b>10-bit colour</b></div>${sw(false)}</div>
+    </div></div>`;
+  const left=`<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0">${presets("ext").replace('class="seg"','class="seg" style="align-self:flex-start"')}${canvas(DESK,{w:410,h:300,sel:3,small:false})}<div class="grp">${lockRow}</div></div>`;
+  return win(head("desktop_windows","Displays",SUB)+`<div class="body" style="flex-direction:row;gap:12px">${left}${insp}</div>`+band(false,"",null),
+    "<i>DS2</i> the map beside an inspector for the selected monitor (nwg-displays' shape)");
+}
+
+/* ---------- DS3: one card per monitor, left to right, no dragging needed ---------- */
+function ds3(){
+  const card=(m,open)=>`<div class="card${open?" on":""}" style="flex-direction:column;align-items:stretch;gap:${open?10:0}px;padding:10px 12px">
+    <div style="display:flex;align-items:center;gap:12px"><div class="n" style="width:32px;height:32px;border-radius:99px;background:${open?"var(--pri)":"var(--surf)"};color:${open?"var(--crust)":"var(--tx)"};display:flex;align-items:center;justify-content:center;font:500 14px Rubik">${m.n}</div>
+    <div class="two"><b>${m.model} <span style="font-weight:400;color:var(--tx3)">· ${m.out}${m.main?" · main":""}</span></b><span>${m.w}×${m.h} · ${m.hz} Hz · ${Math.round(m.s*100)} %</span></div>
+    ${dd(m.n===2?"Left of 1":m.n===3?"Right of 1":"Anchor","place")}${sw(true)}${ic(open?"expand_less":"expand_more",20,T3)}</div>
+    ${open?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;padding-left:44px">
+      <div class="fact"><span class="k">Mode</span>${dd("3440 × 1440 @ 144 Hz")}</div><div class="fact"><span class="k">Scale</span>${dd("100 %")}</div>
+      <div class="fact"><span class="k">Rotation</span>${seg(["0°","90°","180°","270°"],0)}</div><div class="fact"><span class="k">Mirror</span>${dd("Nothing","content_copy")}</div>
+      <div class="fact"><span class="k">VRR</span>${seg(["Off","On","Fullscreen"],2)}</div><div class="fact"><span class="k">10-bit</span>${sw(false)}</div></div>`:""}</div>`;
+  const body=`<div style="display:flex;gap:12px;align-items:center">${presets("ext").replace('margin-top:6px','')}<span class="sp" style="flex:1"></span>${canvas(DESK,{w:220,h:56,sel:1,small:true})}</div>`
+    +card(DESK[0],false)+card(DESK[1],true)+card(DESK[2],false);
+  return win(head("desktop_windows","Displays",SUB)+`<div class="body">${body}</div>`+band(true,"",null),"<i>DS3</i> a card per monitor; placement is \"Left of 1\", the map is only a preview");
+}
+
+/* ---------- CF: apply, then keep or go back ---------- */
+function cf1(){
+  const dlg=`<div class="dlg" style="width:440px">
+    <div style="display:flex;gap:14px;align-items:center"><div class="head" style="padding:0;height:auto"><div class="g">${ic("desktop_windows",24,PRI)}</div></div><div class="lab"><b style="font:500 17px Rubik">Keep these display settings?</b><span style="font-size:13px;color:var(--tx2)">Going back in 11 s. Esc goes back now.</span></div></div>
+    <div class="prog"><i style="width:73%"></i></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">Go back</span><span class="btn p">${ic("check",18,CR)}Keep</span></div></div>`;
+  const thumb=n=>`<div class="desk" style="width:${n===1?220:160}px;height:92px;display:flex;align-items:center;justify-content:center"><div style="width:${n===1?96:80}px;height:34px;border-radius:8px;background:var(--cont);box-shadow:0 0 0 1px var(--hi)"></div><span style="position:absolute;left:8px;top:6px;font:500 11px Rubik;color:var(--tx3)">${n}</span></div>`;
+  return `<div><div class="cap"><i>CF1</i> a dialog on every monitor (real scale), Enter keeps</div><div class="row" style="gap:24px;align-items:center">
+    <div class="desk" style="width:760px;height:360px;display:flex;align-items:center;justify-content:center">${dlg}</div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span class="cap" style="margin:0">on all three at once</span><div style="display:flex;gap:6px">${thumb(2)}${thumb(1)}${thumb(3)}</div></div></div></div>`;
+}
+function cf2(){
+  const pane=head("desktop_windows","Displays",SUB)+`<div class="body">${canvas(DESK,{w:728,h:168,sel:1})}<div class="sec">${ic("desktop_windows",16,PRI)}1 · Ultrawide 34<span class="ln"></span></div>${opts(DESK[1])}${fade}</div>`
+   +`<div class="acts" style="position:relative;background:var(--surf)"><div class="prog" style="position:absolute;left:0;right:0;top:-1px;border-radius:0"><i style="width:73%;border-radius:0"></i></div>${ic("timer",20,PRI)}<span style="font:500 13px Rubik">Keep these settings?</span><span class="hint">going back in 11 s</span><span class="sp"></span><span class="btn">Go back</span><span class="btn p">${ic("check",18,CR)}Keep</span></div>`;
+  const pill=`<div style="display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border-radius:99px;background:var(--cont);box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 1px var(--hi);font:400 13px Rubik">${ic("desktop_windows",18,PRI)}Display settings changed · back in 11 s<span class="btn s p">Keep</span></div>`;
+  return `<div><div class="cap"><i>CF2</i> the window's band turns into the question; the other monitors show a pill at the top</div><div class="row" style="gap:24px;align-items:flex-start">
+    <div class="win">${rail()}<div class="pane">${pane}</div></div>
+    <div class="desk" style="width:560px;height:200px;display:flex;justify-content:center;padding-top:16px">${pill}</div></div></div>`;
+}
+
+/* ---------- QP: Super+P quick picker ---------- */
+const pict=(k)=>{const A=(l,t,w,h,c="")=>`<i class="${c}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px"></i>`;
+  return `<div class="pict">${{ext:A(0,10,46,32)+A(50,8,46,36),mir:A(14,10,46,32)+A(36,4,46,36),only1:A(0,10,46,32)+A(50,8,46,36,"dim"),only2:A(0,10,46,32,"dim")+A(50,8,46,36)}[k]}</div>`};
+function qp1(){
+  const t=(k,lab,sub,key,on)=>`<div class="tile${on?" on":""}"><kbd>${key}</kbd>${pict(k)}<b>${lab}</b><span style="font:400 11px Rubik;color:var(--tx3);margin-top:-6px">${sub}</span></div>`;
+  const card=`<div class="dlg" style="padding:20px;gap:14px"><div style="display:flex;align-items:center;gap:10px">${ic("desktop_windows",20,PRI)}<b style="font:500 15px Rubik;flex:1">Project</b><span class="hint" style="font:400 12px Rubik;color:var(--tx3)">Super P again cycles · Enter applies</span></div>
+    <div style="display:flex;gap:8px">${t("ext","Extend","Built-in + Projector","1",true)}${t("mir","Mirror","Projector shows 1","2")}${t("only1","Only Built-in","Projector off","3")}${t("only2","Only Projector","Built-in off","4")}</div>
+    <div style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--hi);padding-top:10px"><span class="hint" style="font:400 12px Rubik;color:var(--tx3);flex:1">Applies live; a picker choice asks "Keep?" like Settings when a monitor goes off</span><span class="btn t">${ic("settings",16,PRI)}Display settings…</span></div></div>`;
+  return `<div><div class="cap"><i>QP1</i> Super+P: a centred card of tiles (laptop + projector), keys 1–4</div><div class="desk" style="width:900px;height:380px;display:flex;align-items:center;justify-content:center">${card}</div></div>`;
+}
+function qp2(){
+  const r=(g,t,s,on)=>`<div class="prow${on?" on":""}">${ic(g,20,on?PRI:T3)}${t}<small>${s}</small></div>`;
+  const pop=`<div class="pop"><div style="display:flex;align-items:center;gap:10px;padding:6px 8px 8px">${ic("desktop_windows",20,PRI)}<b style="font:500 15px Rubik;flex:1">Displays</b>${ic("filter_1",18,T3)}</div>
+    ${canvas(LAP,{w:316,h:96,sel:1,small:true})}
+    <div style="height:6px"></div>${r("width_full","Extend","1 + 2",true)}${r("content_copy","Mirror","2 shows 1")}${r("crop_square","Only Built-in","")}${r("crop_square","Only Projector","")}
+    <div class="sec" style="margin-top:4px">Saved for this pair<span class="ln"></span></div>${r("dock","Docked at the desk","auto on hotplug")}
+    <div style="border-top:1px solid var(--hi);margin-top:6px;padding-top:6px">${r("settings","Display settings…","")}</div></div>`;
+  const bar=`<div style="position:absolute;left:0;right:0;top:0;height:40px;background:var(--cont);display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 16px">${ic("wifi",18,T2)}${ic("bluetooth",18,T2)}<span style="width:32px;height:32px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center">${ic("desktop_windows",18,PRI)}</span>${ic("battery_5_bar",18,T2)}<span style="font:500 13px Rubik">14:20</span></div>`;
+  return `<div><div class="cap"><i>QP2</i> a bar popout (an entry shown while 2+ monitors are connected, also on Super+P); the map, the four presets, a saved profile row (later)</div><div class="desk" style="width:640px;height:560px">${bar}<div style="position:absolute;right:40px;top:48px">${pop}</div></div></div>`;
+}
+
+/* ---------- Identify ---------- */
+function ident(){
+  const one=(m,w)=>`<div class="desk" style="width:${w}px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div class="big">${m.n}</div><div style="font:500 17px Rubik">${m.model}</div><div style="font:400 13px Rubik;color:var(--tx2)">${m.out} · ${m.w}×${m.h} · ${m.hz} Hz</div></div>`;
+  return `<div><div class="cap"><i>ID</i> Identify: the number on each monitor for 3 s, the same number as the map (crops at real scale)</div><div class="row" style="gap:12px">${one(DESK[0],420)}${one(DESK[1],560)}${one(DESK[2],420)}</div></div>`;
+}
+
+document.getElementById("board").innerHTML=`
+<div class="intro"><h1>Settings › Displays (182)</h1>
+<p>You (2026-12-20): <b>"proper monitor management, like a display settings section in the settings window that is more or less like the nwg-displays app. and some kind of mirroring and other ease of use there."</b></p>
+<p>A new rail group <b>Desktop › Displays</b>. Every variant has the same parts: a map of the monitors (drag to arrange, snapping to edges), the selected monitor's mode, scale, rotation, mirror, VRR and 10-bit, the presets Extend / Mirror / Only one, Identify, and <b>Apply → "Keep these settings?" with a 15 s way back</b>. Applied live through Hyprland (<code>hl.monitor</code> via <code>hyprctl eval</code>), kept in Spectra's state (<code>~/.local/state/spectra/displays.lua</code>) that your hyprland.lua loads with one line; ⋮ copies the layout as Nix or Lua for your dotfiles. The main monitor stays <code>[monitors] main</code> (read-only row).</p></div>
+<div class="decide"><b>To pick</b><span><b>DS</b> the page: DS1 map over options (recommended: fits the 1040 × 680 window, the map gets the full width), DS2 map beside an inspector (nwg-displays' shape), DS3 a card per monitor with "Left of 1" placement (keyboard-first, no dragging). <b>CF</b> the way back: CF1 a dialog on every monitor (recommended: still reachable when the window's monitor went black), CF2 in the window's band plus a pill elsewhere. <b>QP</b> the quick picker: QP1 Super+P tiles (recommended), QP2 a bar popout.</span></div>
+
+<div class="q"><h2>DS1 Map over options<span class="rec">recommended</span></h2>
+${notes([["What:","the map takes the body's width (168 high); the selected monitor's options sit below in two groups: picture (on, resolution, refresh, scale, rotation) and behaviour (mirror, VRR, 10-bit, exact position). Presets, Identify, ⋮ (Copy as Nix, Copy as Lua, Forget saved layout) sit in the band, Apply at its end. The thin blue line on a monitor marks the main one (where the bar starts).","plus"],
+["Why:","like GNOME's and KDE's page; every option of one monitor in view without scrolling at 1040 × 680; dragging and typing a position both work.","plus"],
+["Flaw:","with four+ monitors or a tall portrait one the map gets small (168 px); the options scroll a little on a 125 % window.","flaw"]])}
+<div class="row">${ds1("norm")}${ds1("drag")}</div><div class="row">${ds1("mir")}${ds1("noinc")}</div></div>
+
+<div class="q"><h2>DS2 Map beside an inspector<span>nwg-displays' layout</span></h2>
+${notes([["What:","a tall map on the left (410 × 300), the selected monitor's inspector on the right (300 wide): mode as one list (resolution @ refresh, like nwg-displays), scale as steps, rotation, mirror, VRR, 10-bit. The main-monitor row under the map.","plus"],
+["Why:","closest to the app you named; the map is taller, good for portrait monitors and stacked layouts.","plus"],
+["Flaw:","both halves are narrow in a 792 px body: a side-by-side desk like yours leaves most of the tall map empty and the monitors tiny (seen here); the inspector packs its rows; custom scales don't fit as steps.","flaw"]])}
+<div class="row">${ds2()}</div></div>
+
+<div class="q"><h2>DS3 A card per monitor<span>placement by words, the map only previews</span></h2>
+${notes([["What:","one card per monitor in left-to-right order; each says where it sits (\"Left of 1\", \"Above 1\", centred or top-aligned) and opens to its options. A small map previews; no dragging.","plus"],
+["Why:","keyboard-first (003), no pixel fiddling, the words are the same ones a profile or a Nix export would use.","plus"],
+["Flaw:","not nwg-displays-like at all; offsets between monitors of different heights need a second choice (top, centre, bottom); unusual layouts (diagonal) can't be said.","flaw"]])}
+<div class="row">${ds3()}</div></div>
+
+<div class="q"><h2>CF The way back after Apply<span>CF1 recommended</span></h2>
+${notes([["CF1:","a small dialog on every monitor at once (a layer per screen, like the lock): Keep / Go back, Enter keeps, Esc or 15 s without an answer goes back to the layout from before Apply.","plus"],
+["CF2:","the window's own band asks, with a progress line; other monitors get a pill at the top. Quieter.","plus"],
+["Flaw:","CF2 fails exactly when it matters: the window's monitor went black or moved off-screen. CF1 adds one more layer type.","flaw"]])}
+<div class="row">${cf1()}</div><div class="row">${cf2()}</div></div>
+
+<div class="q"><h2>QP Quick picker<span>QP1 recommended</span></h2>
+${notes([["QP1:","Super+P (a global, <code>spectra:displays</code>) opens a card of tiles: Extend, Mirror, Only Built-in, Only Projector (with three monitors: Extend, Mirror main to all, Only main). Super+P again moves along, Enter applies; a choice that turns a monitor off asks Keep? like CF1.","plus"],
+["QP2:","a bar entry (only while 2+ monitors are connected) opens a popout: the small map, the same four rows, later a saved profile row, \"Display settings…\" at the foot like the radios' popouts.","plus"],
+["Flaw:","QP1 is one more global and layer; QP2 is mouse-first and needs a bar slot. Both together is possible (same presets).","flaw"]])}
+<div class="row">${qp1()}${qp2()}</div></div>
+
+<div class="q"><h2>Identify<span>the band's Identify button, also in QP2</span></h2>
+${ident()}</div>
+`;
+</script>
+</body>
+</html>
