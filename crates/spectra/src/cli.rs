@@ -14,6 +14,7 @@ mod brightness;
 mod capture;
 mod config;
 mod daemon;
+mod displays;
 mod fingerprint;
 mod game;
 mod monitors;
@@ -101,6 +102,12 @@ enum Cmd {
     Airplane {
         #[arg(value_enum, default_value = "toggle")]
         state: radios::Switch,
+    },
+    /// Displays (182): list, try extend/mirror/only, keep or revert, the
+    /// main monitor, saved layouts, export.
+    Displays {
+        #[command(subcommand)]
+        cmd: Option<displays::DisplaysCmd>,
     },
     /// Monitors: the remembered dock layouts (`monitors layouts`).
     Monitors {
@@ -224,6 +231,7 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
             pause,
         } => capture::record(&path, region, sound, clipboard, pause).await,
         Cmd::Brightness { cmd } => brightness::run(&path, cmd).await,
+        Cmd::Displays { cmd } => displays::run(&path, cmd).await,
         Cmd::Monitors { cmd } => monitors::run(&path, cmd).await,
         Cmd::Airplane { state } => radios::airplane(&path, state).await,
         Cmd::Game { cmd } => game::run(&path, cmd).await,
