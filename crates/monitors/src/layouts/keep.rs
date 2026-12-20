@@ -45,11 +45,14 @@ impl Keep {
         self.cfg.unwrap_or(self.panel_seen)
     }
 
-    pub fn snapshot(&mut self, snap: &Snapshot, bus: &Bus) {
+    /// Whether it moved workspaces back (a known set restored).
+    pub fn snapshot(&mut self, snap: &Snapshot, bus: &Bus) -> bool {
         self.panel_seen |= snap.monitors.iter().any(|m| is_panel(&m.name));
+        let mut moved = false;
         if self.on() {
             let step = self.tracker.observe(snap);
             if !step.moves.is_empty() {
+                moved = true;
                 bus.publish(Event::MoveWorkspaces(step.moves));
             }
             self.dirty |= step.dirty;
@@ -59,6 +62,7 @@ impl Keep {
             }
         }
         self.publish(bus);
+        moved
     }
 
     pub fn forget(&mut self, which: &str, bus: &Bus) {

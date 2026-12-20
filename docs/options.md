@@ -14466,6 +14466,114 @@ null or integer between 1 and 500 (both inclusive)
 
 
 
+## programs\.spectra\.shell\.settings\.displays
+
+
+
+` [displays] `: the Displays page, profiles per set of monitors and the
+window rescue (182)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.displays\.enable
+
+
+
+Changing displays from Spectra (the page, Super+P, ` spectra displays `); off: Spectra only reads them\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.displays\.confirm_s
+
+
+
+Seconds a tried layout waits for Keep before it goes back\.
+
+
+
+*Type:*
+null or integer between 5 and 120 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 15 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.displays\.profiles
+
+
+
+Apply a kept layout again whenever its set of monitors is
+connected (hotplug, login)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.displays\.rescue
+
+
+
+Windows come back: workspaces on an unplugged monitor go to the main
+one and return when it is plugged in again (any port)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.dock
 
 
@@ -15591,8 +15699,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.home\.react\.gaming\.off
 
-
-
 When it ends: an action like ` on `, or ` "restore" ` (the snapshot
 taken before ` on `)\.
 
@@ -15699,6 +15805,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.home\.react\.sharing
+
+
 
 What a mode does when it starts (` on `) and ends (` off `); see ` react `\.
 
@@ -17727,8 +17835,6 @@ null or one of “filled”, “outlined”, “flat”
 
 ## programs\.spectra\.shell\.settings\.media
 
-
-
 ` [media] `: the MPRIS player and the media widget\.
 
 
@@ -17832,6 +17938,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.media\.player
+
+
 
 Which player the media widget shows\.
 
@@ -19881,8 +19989,6 @@ null or one of “hidden”, “shown”
 
 ## programs\.spectra\.shell\.settings\.music\.monitor
 
-
-
 The monitor for the overlay places and the widget: a role (` main `,
 ` secondary `, ` left-of-main ` …), a ` model: `/` serial: `/` make: `/` desc: `
 spec or a connector\. With Spectra, “Show on” on the widget is
@@ -19991,6 +20097,8 @@ null or one of “oldest”, “newest”
 
 
 ## programs\.spectra\.shell\.settings\.music\.podcasts\.play_next
+
+
 
 While an episode plays and nothing comes after it, the show’s next
 one (in its order) is queued\.
@@ -22037,8 +22145,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.shell\.renderer
 
-
-
 The graphics API the shell draws with\. Applies when the shell
 starts\. Under Vulkan check the lock screen, the screenshot area
 picker and the share picker’s previews\.
@@ -22150,6 +22256,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.theme\.contrast
+
+
 
 Material’s contrast level, -1 (less) to 1 (more)\.
 
@@ -24386,8 +24494,6 @@ null or string
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.file
 
-
-
 The file name inside ` $XDG_STATE_HOME/spectra/theming/ ` (one
 directory deep at most)\. Default: the built-in one\.
 
@@ -24495,6 +24601,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.vesktop
+
+
 
 The vesktop target’s folder\.
 

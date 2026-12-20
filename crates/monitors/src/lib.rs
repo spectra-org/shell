@@ -1,6 +1,7 @@
 pub mod feature;
 pub use feature::MonitorsFeature;
 
+pub mod displays;
 pub mod layouts;
 pub mod resolve;
 
@@ -9,9 +10,10 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 use spectra_core::bus::{Bus, Event};
-use spectra_core::model::{Monitor, Roles, stable_selector};
+use spectra_core::model::{MainFrom, Monitor, Roles, stable_selector};
 use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::sync::broadcast::error::RecvError;
+use spectra_core::rt::time::sleep_until;
 
 /// `[monitors]` config: which monitor plays which role. A monitor spec is a
 /// connector (`"DP-3"`), `"make:<make>"`, `"model:<model>"`,
@@ -64,6 +66,8 @@ struct State {
     choices: Choices,
     monitors: Option<Vec<Monitor>>,
     last: Option<Roles>,
+    /// The main monitor picked on the Displays page for this set.
+    main_override: Option<String>,
 }
 
 impl State {
@@ -96,10 +100,33 @@ impl State {
         spectra_core::choices::save(&self.path, &self.choices, "monitors");
     }
 
+    /// `[monitors]` with the page's main monitor over `main`.
+    fn effective(&self) -> std::borrow::Cow<'_, Config> {
+        match &self.main_override {
+            Some(m) => std::borrow::Cow::Owned(Config {
+                main: Some(m.clone()),
+                ..self.cfg.clone()
+            }),
+            None => std::borrow::Cow::Borrowed(&self.cfg),
+        }
+    }
+
+    fn main_from(&self) -> MainFrom {
+        match (&self.main_override, &self.cfg.main) {
+            (Some(_), _) => MainFrom::Page,
+            (None, Some(_)) => MainFrom::Config,
+            (None, None) => MainFrom::Largest,
+        }
+    }
+
+    fn roles(&self) -> Option<Roles> {
+        Some(resolve::roles(&self.effective(), self.monitors.as_ref()?))
+    }
+
     /// Publishes `RolesChanged` when the roles differ from the last ones.
     fn publish(&mut self, bus: &Bus) {
         let Some(ms) = &self.monitors else { return };
-        let mut roles = resolve::roles(&self.cfg, ms);
+        let mut roles = resolve::roles(&self.effective(), ms);
         roles.widget_menu = self.cfg.widget_menu;
         if roles.widget_menu {
             roles.widgets = resolve::widgets(&self.choices.widgets, &roles, ms);
@@ -120,6 +147,16 @@ pub fn run(
     cfg: Config,
     state: PathBuf,
 ) -> impl std::future::Future<Output = anyhow::Result<()>> {
+    run_with(bus, cfg, state, None)
+}
+
+/// `run` with the display service (182) beside the roles.
+pub fn run_with(
+    bus: Bus,
+    cfg: Config,
+    state: PathBuf,
+    mut displays: Option<displays::Displays>,
+) -> impl std::future::Future<Output = anyhow::Result<()>> {
     let mut rx = bus.subscribe();
     async move {
         let mut layouts = layouts::Keep::load(cfg.layouts, state.with_file_name("layouts.json"));
@@ -129,12 +166,42 @@ pub fn run(
             path: state,
             monitors: None,
             last: None,
+            main_override: None,
         };
         loop {
-            match rx.recv().await {
+            let deadline = displays.as_ref().and_then(|d| d.deadline());
+            let ev = match deadline {
+                Some(at) => spectra_core::select! {
+                    ev = rx.recv() => Some(ev),
+                    _ = sleep_until(at) => None,
+                },
+                None => Some(rx.recv().await),
+            };
+            let Some(ev) = ev else {
+                if let Some(d) = &mut displays {
+                    d.expire().await;
+                    publish_displays(d, &bus);
+                }
+                continue;
+            };
+            match ev {
                 Ok(Event::WindowsChanged(snap)) => {
-                    layouts.snapshot(&snap, &bus);
-                    st.monitors = Some(snap.monitors);
+                    let held = layouts.snapshot(&snap, &bus);
+                    st.monitors = Some(snap.monitors.clone());
+                    if let Some(d) = &mut displays {
+                        st.main_override = d.main_override();
+                        let main = st.roles().and_then(|r| r.main);
+                        d.snapshot(&snap, main, st.main_from(), held).await;
+                        // The set may have changed its main monitor.
+                        st.main_override = d.main_override();
+                        publish_displays(d, &bus);
+                    }
+                }
+                Ok(Event::LidChanged(closed)) => {
+                    if let Some(d) = &mut displays {
+                        d.lid(closed);
+                    }
+                    continue;
                 }
                 Ok(Event::Client(ClientMsg::LayoutForget { layout })) => {
                     layouts.forget(&layout, &bus);
@@ -147,6 +214,14 @@ pub fn run(
                 Ok(Event::Client(ClientMsg::WidgetMonitor { widget, monitor })) => {
                     st.pick(&widget, monitor.as_deref())
                 }
+                Ok(Event::Client(msg)) => {
+                    let Some(d) = &mut displays else { continue };
+                    if !d.client(&msg).await {
+                        continue;
+                    }
+                    st.main_override = d.main_override();
+                    publish_displays(d, &bus);
+                }
                 Ok(_) => continue,
                 Err(RecvError::Lagged(n)) => {
                     eprintln!("monitors: bus lagged, skipped {n} events");
@@ -155,6 +230,12 @@ pub fn run(
             }
             st.publish(&bus);
         }
+    }
+}
+
+fn publish_displays(d: &mut displays::Displays, bus: &Bus) {
+    if let Some(info) = d.info() {
+        bus.publish(Event::slice(info));
     }
 }
 

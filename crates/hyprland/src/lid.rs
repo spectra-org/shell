@@ -79,7 +79,7 @@ struct Ws {
 }
 
 /// A Lua string literal.
-fn lua(s: &str) -> String {
+pub(crate) fn lua(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 

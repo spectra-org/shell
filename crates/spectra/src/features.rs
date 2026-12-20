@@ -96,7 +96,11 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
             hide_delay_ms: cfg.sharing.hide_delay_ms,
             indicator: cfg.sharing.indicator,
         })),
-        Box::new(spectra_monitors::MonitorsFeature(cfg.monitors)),
+        Box::new(spectra_monitors::MonitorsFeature {
+            cfg: cfg.monitors,
+            displays: cfg.displays,
+            backend: displays_backend(),
+        }),
         Box::new(spectra_notifications::NotificationsFeature(
             cfg.notifications,
         )),
@@ -250,6 +254,15 @@ async fn power_avail() -> PowerAvail {
             PowerAvail::default()
         }
     }
+}
+
+/// Display settings on Hyprland, the kept file in Spectra's state; none
+/// without a state dir.
+fn displays_backend() -> Option<Arc<dyn spectra_core::displays::DisplayBackend>> {
+    let file = spectra_core::feature::Dirs::from_env()
+        .state("displays.lua")
+        .ok()?;
+    Some(Arc::new(spectra_hyprland::displays::HyprDisplays { file }))
 }
 
 #[cfg(test)]

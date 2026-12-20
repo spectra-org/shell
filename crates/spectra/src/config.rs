@@ -12,6 +12,9 @@ pub struct Config {
     pub stats: spectra_stats::Config,
     /// `[monitors]`: which monitor is main, comms and media.
     pub monitors: spectra_monitors::Config,
+    /// `[displays]`: the Displays page, profiles per set of monitors and the
+    /// window rescue (182).
+    pub displays: spectra_monitors::displays::Config,
     /// `[sharing]`: screen-share detection and its indicator.
     pub sharing: Sharing,
     /// `[notifications]`: the notification server, popups and history.

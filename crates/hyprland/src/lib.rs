@@ -2,6 +2,7 @@ pub mod feature;
 pub use feature::HyprlandFeature;
 
 mod cast;
+pub mod displays;
 pub mod focus;
 pub mod fullscreen;
 pub mod ipc;
