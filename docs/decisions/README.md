@@ -200,7 +200,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 178 | [Settings window: grouped rail with search, embedded accounts (SE2 + AE)](178-settings.md) | done (you, 2026-12-11; merged 2026-12-13); replaces 171's fingerprint window |
 | 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | done (you, 2026-12-12; merged 2026-12-13) |
 | 180 | [Nextcloud: skip subfolders from the app (choose what to sync), not in config](180-nextcloud-skip-folders.md) | done (you, 2026-12-12; merged 2026-12-13) |
-| 182 | [Display settings: an nwg-displays-like page (DS1), tried live with a 15 s way back (CF1), kept in Spectra's state; profiles per monitor set, windows rescued on unplug, Super+P (QP1); domain behind ports](182-display-settings.md) | accepted |
+| 182 | [Display settings: an nwg-displays-like page (DS1), tried live with a 15 s way back (CF1), kept in Spectra's state; profiles per monitor set, windows rescued on unplug (per-monitor workspaces: into the same slot), Super+P (QP1); domain behind ports](182-display-settings.md) | accepted |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
