@@ -18,4 +18,5 @@ Read the root AGENTS.md first; this file adds the rules for monitors. Tier: stab
 1. `nix develop -c cargo test -p spectra-monitors`.
 2. `nix develop -c tools/gallery/render.sh <out> all RuntimeChoices` and look at the map.
 3. Daemon on a temp `SPECTRA_SOCKET`/`SPECTRA_CONFIG`/`XDG_STATE_HOME` with `[monitors] widget_menu = true`: send `{"type":"widget_monitor","widget":"media","monitor":"<connector>"}`, check `spectra status` and the temp `monitors.json`.
+4. Display settings (182): never against the real Hyprland or monitors (no `spectra displays` on the user's daemon, no hyprctl to their instance). `nix develop -c tools/displays-test/live.sh` runs it end to end in a nested Hyprland on headless outputs (try and revert, keep and the file, a profile back after a replug, the window rescue, export); `tools/gallery/render.sh <out> filled DisplaysSettings,DisplaysPrompts` for the looks.
 Details: docs/running.md (runtime choices).
