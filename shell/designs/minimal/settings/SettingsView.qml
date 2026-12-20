@@ -6,6 +6,7 @@ import "../../../modules/settings"
 import ".."
 import "../blocks"
 import "../panels"
+import "../displays"
 
 // The settings window's content (178): WV1's frame filling the window, the
 // grouped rail with its search, the page's header and band. Wi-Fi and
@@ -50,6 +51,8 @@ FocusScope {
                 return devices;
             case "vault":
                 return vault;
+            case "displays":
+                return displays;
             default:
                 return accounts;
             }
@@ -68,6 +71,8 @@ FocusScope {
         mainIcon: root.pageItem?.hasMain === true ? root.pageItem.mainIcon : ""
         mainEnabled: root.pageItem?.hasMain === true ? root.pageItem.mainEnabled : false
         extraText: root.pageItem?.extraText ?? ""
+        hint: root.pageItem?.hint ?? ""
+        lead: root.pageItem?.lead ?? null
         extraIcon: root.pageItem?.extraIcon ?? ""
         onMain: if (root.pageItem?.hasMain === true)
             root.pageItem.main()
@@ -126,6 +131,10 @@ FocusScope {
     Component {
         id: vault
         SettingsVault {}
+    }
+    Component {
+        id: displays
+        DisplaysPage {}
     }
     Component {
         id: wifi

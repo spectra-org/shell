@@ -1,0 +1,13 @@
+DisplayChoice DisplayChoice.qml
+DisplayMap DisplayMap.qml
+DisplayNotice DisplayNotice.qml
+DisplayNumber DisplayNumber.qml
+DisplayOptions DisplayOptions.qml
+DisplayRow DisplayRow.qml
+DisplaysLayers DisplaysLayers.qml
+DisplaysLead DisplaysLead.qml
+DisplaysPage DisplaysPage.qml
+IdentifyBadge IdentifyBadge.qml
+KeepCard KeepCard.qml
+PickerCard PickerCard.qml
+PickerPicture PickerPicture.qml

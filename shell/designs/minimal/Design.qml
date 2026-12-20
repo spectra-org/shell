@@ -24,6 +24,7 @@ import "notifications"
 import "game"
 import "idle"
 import "layouts"
+import "displays"
 import "sharing"
 import "phone"
 import "polkit"
@@ -178,6 +179,8 @@ Item {
     LookDensity {}
     LookMotion {}
     LayoutToast {}
+    // Display settings' Keep? prompt, Identify, the Super+P picker (182).
+    DisplaysLayers {}
 
     // The idle dim (166 ID1) on every screen.
     Variants {

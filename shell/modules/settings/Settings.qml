@@ -40,6 +40,7 @@ Singleton {
     readonly property bool fingerprints: Daemon.state?.fingerprint?.enable === true && Daemon.state?.fingerprint?.reader === "ready"
     readonly property var allRows: Pages.rows({
         fingerprints: fingerprints,
+        displays: Daemon.state?.displays?.enable === true,
         apps: apps
     })
     readonly property var rows: allRows

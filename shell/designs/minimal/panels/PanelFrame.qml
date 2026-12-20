@@ -14,7 +14,7 @@ import "../blocks"
 //   radio's own, the settings window's Wi-Fi and Bluetooth)
 //   page: the page's Component; pageItem: (read) the loaded page
 //   the action row: backShown, backEnabled, extraText, extraIcon, skipShown, mainText,
-//   mainIcon, mainEnabled, hint; back(), extra(), skip(), main()
+//   mainIcon, mainEnabled, hint, lead; back(), extra(), skip(), main()
 // A page with `fill: true` is made at least as tall as the band, so it can
 // centre in it; others keep their own height.
 // `windowed`: the frame is a window's whole content (the settings
@@ -43,6 +43,7 @@ Surface {
     property alias mainIcon: actionRow.mainIcon
     property alias mainEnabled: actionRow.mainEnabled
     property alias hint: actionRow.hint
+    property alias lead: actionRow.lead
     signal switched
     signal back
     signal extra

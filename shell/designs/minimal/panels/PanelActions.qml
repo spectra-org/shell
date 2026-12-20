@@ -7,8 +7,9 @@ import "../blocks"
 // there is no way back), an extra button of the page left of Skip, Skip's
 // slot kept when it doesn't apply, the main button one fixed width
 // whatever its label (kept, empty, without a label). Nothing moves between
-// pages. The settings window has no Back (`backShown`).
-//   backShown, backEnabled; extraText, extraIcon; skipShown; mainText, mainIcon,
+// pages. The settings window has no Back (`backShown`); a page may put
+// its own controls in Back's place (`lead`, the Displays page's presets).
+//   backShown, backEnabled; lead; extraText, extraIcon; skipShown; mainText, mainIcon,
 //   mainEnabled; hint (a quiet line after Back)
 //   back(), extra(), skip(), main()
 Item {
@@ -23,6 +24,7 @@ Item {
     property string mainIcon: ""
     property bool mainEnabled: true
     property string hint: ""
+    property Component lead: null
 
     signal back
     signal extra
@@ -50,9 +52,17 @@ Item {
         enabled: root.backEnabled
         onClicked: root.back()
     }
+    Loader {
+        id: leadLoader
+        anchors.left: parent.left
+        anchors.leftMargin: Look.space.xl
+        anchors.verticalCenter: parent.verticalCenter
+        active: !root.backShown && root.lead !== null
+        sourceComponent: root.lead
+    }
     Label {
-        anchors.left: root.backShown ? backButton.right : parent.left
-        anchors.leftMargin: root.backShown ? Look.space.md : Look.space.xxl
+        anchors.left: root.backShown ? backButton.right : leadLoader.active ? leadLoader.right : parent.left
+        anchors.leftMargin: root.backShown || leadLoader.active ? Look.space.md : Look.space.xxl
         anchors.right: extraButton.visible ? extraButton.left : skipButton.left
         anchors.rightMargin: Look.space.md
         anchors.verticalCenter: parent.verticalCenter
