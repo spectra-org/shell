@@ -6,9 +6,12 @@ use serde::{Deserialize, Serialize};
 use crate::bus::Event;
 use crate::model::{
     DndChange, FingerprintOp, Game, GameExplain, GameMarks, GameSeen, GameWindows, IdleStage,
-    LauncherInfo, Manual, Mode, Notif, ReplyText, Roles, Sharing, TapEvent, WallpaperList,
-    WeatherForecast,
+    LauncherInfo, Manual, Mode, Notif, OutputSetting, ReplyText, Roles, Sharing, TapEvent,
+    WallpaperList, WeatherForecast,
 };
+
+mod ops;
+pub use ops::{NextcloudOp, PrivacyOp, SetOp};
 
 pub const PROTOCOL_VERSION: u32 = 1;
 
@@ -134,18 +137,6 @@ pub enum ServerMsg {
     Privacy(Arc<serde_json::Value>),
 }
 
-/// What a `wallpaper_sets` message does.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum SetOp {
-    Apply,
-    Save,
-    Delete,
-    Next,
-    Previous,
-    Random,
-}
-
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum ClientMsg {
@@ -258,6 +249,40 @@ pub enum ClientMsg {
     #[serde(rename = "layout_forget")]
     LayoutForget {
         layout: String,
+    },
+    /// Display settings (182, docs/protocol.md): try a layout live.
+    #[serde(rename = "displays_apply")]
+    DisplaysApply {
+        outputs: Vec<OutputSetting>,
+    },
+    /// Try `extend`, `mirror` or `only` (`output` on).
+    #[serde(rename = "displays_preset")]
+    DisplaysPreset {
+        preset: String,
+        #[serde(default)]
+        output: Option<String>,
+    },
+    #[serde(rename = "displays_keep")]
+    DisplaysKeep,
+    #[serde(rename = "displays_revert")]
+    DisplaysRevert,
+    #[serde(rename = "displays_identify")]
+    DisplaysIdentify,
+    /// This set's main monitor; null: `[monitors] main`.
+    #[serde(rename = "displays_main")]
+    DisplaysMain {
+        output: Option<String>,
+    },
+    #[serde(rename = "displays_forget")]
+    DisplaysForget {
+        profile: String,
+    },
+    /// Snap `moved`; answered in the part's `snapped`.
+    #[serde(rename = "displays_snap")]
+    DisplaysSnap {
+        seq: u64,
+        outputs: Vec<OutputSetting>,
+        moved: String,
     },
     /// The picker's live preview: `path` null when it ends.
     #[serde(rename = "wallpaper_preview")]
@@ -450,23 +475,6 @@ pub enum ClientMsg {
     Nextcloud {
         op: NextcloudOp,
     },
-}
-
-/// What a `nextcloud` message does.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum NextcloudOp {
-    SignIn,
-}
-
-/// What a `privacy_override` message does.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum PrivacyOp {
-    Status,
-    Show,
-    Hide,
-    Reset,
 }
 
 #[cfg(test)]

@@ -2,6 +2,7 @@ extern crate self as spectra_core;
 
 pub mod bus;
 pub mod choices;
+pub mod displays;
 pub mod feature;
 pub mod launch;
 /// Atomic small-file writes, shared with the app services.
