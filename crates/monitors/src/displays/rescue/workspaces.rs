@@ -1,20 +1,16 @@
-//! Windows come back: each workspace remembers its home monitor (by
-//! identity). When the set of monitors changes, a workspace whose home is
-//! connected goes back there; one whose home is gone goes to the main
-//! monitor (else any) unless it is there already. Hyprland moves them off
-//! an unplugged monitor by itself and back only to the same connector, so
-//! this covers port changes, the main monitor as the target and homes
-//! across a fallback output. Pure: the service feeds snapshots and carries
-//! out the moves.
+//! The `workspaces` strategy, for one row of workspaces (plain Hyprland):
+//! each workspace remembers its home monitor (by identity). When the set of
+//! monitors changes, a workspace whose home is connected goes back there;
+//! one whose home is gone goes to the main monitor (else any) unless it is
+//! there already. Hyprland moves them off an unplugged monitor by itself
+//! and back only to the same connector, so this covers port changes, the
+//! main monitor as the target and homes across a fallback output.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use spectra_core::model::{Monitor, Snapshot, WorkspaceMove, stable_selector};
 
-/// Hyprland's stand-ins when no real monitor is left.
-pub fn stand_in(name: &str) -> bool {
-    name.starts_with("FALLBACK") || name.starts_with("HEADLESS")
-}
+use super::{Now, Step, Strategy, stand_in};
 
 /// Where each workspace is now (id -> connector): the monitors' active
 /// workspaces and every window's. Special workspaces stay out.
@@ -41,26 +37,18 @@ struct Moved {
 }
 
 #[derive(Debug, Default)]
-pub struct Rescue {
+pub struct WorkspaceRescue {
     /// Workspace -> its home monitor's identity.
     pub homes: BTreeMap<i64, String>,
     moved: BTreeMap<i64, Moved>,
     set: Option<BTreeSet<String>>,
 }
 
-/// What one snapshot asks for.
-#[derive(Debug, Default, PartialEq)]
-pub struct Step {
-    pub moves: Vec<WorkspaceMove>,
-    /// The homes changed (persist them).
-    pub dirty: bool,
-}
-
-impl Rescue {
-    pub fn new(homes: BTreeMap<i64, String>) -> Rescue {
-        Rescue {
+impl WorkspaceRescue {
+    pub fn new(homes: BTreeMap<i64, String>) -> WorkspaceRescue {
+        WorkspaceRescue {
             homes,
-            ..Rescue::default()
+            ..WorkspaceRescue::default()
         }
     }
 
@@ -130,7 +118,7 @@ impl Rescue {
             if !moves.is_empty() {
                 return Step {
                     moves,
-                    dirty: false,
+                    ..Step::default()
                 };
             }
         }
@@ -155,12 +143,18 @@ impl Rescue {
             }
         }
         Step {
-            moves: Vec::new(),
             dirty,
+            ..Step::default()
         }
     }
 }
 
+impl Strategy for WorkspaceRescue {
+    fn observe(&mut self, now: &Now<'_>) -> Step {
+        WorkspaceRescue::observe(self, now.snap, now.main, now.hold)
+    }
+}
+
 #[cfg(test)]
-#[path = "rescue_tests.rs"]
+#[path = "workspaces_tests.rs"]
 mod tests;

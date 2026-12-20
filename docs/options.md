@@ -14556,18 +14556,20 @@ null or boolean
 
 
 
-Windows come back: workspaces on an unplugged monitor go to the main
-one and return when it is plugged in again (any port)\.
+Windows come back: what was on an unplugged monitor goes to the main
+one and returns when it is plugged in again (any port)\. ` auto `: each
+window into the same slot when workspaces are per monitor (hyprsplit),
+else whole workspaces; ` true ` is ` auto `, ` false ` is ` off `\.
 
 
 
 *Type:*
-null or boolean
+null or one of “auto”, “workspaces”, “windows”, “off” or boolean
 
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` true `)
+` null ` (unset: Spectra’s default, ` "auto" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)

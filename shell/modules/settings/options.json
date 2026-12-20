@@ -100,7 +100,7 @@
 {"d":"Seconds a tried layout waits for Keep before it goes back.","f":"spectra","k":"displays.confirm_s","t":"num","v":15},
 {"d":"Changing displays from Spectra (the page, Super+P, `spectra displays`); off: Spectra only reads them.","f":"spectra","k":"displays.enable","t":"bool","v":true},
 {"d":"Apply a kept layout again whenever its set of monitors is connected (hotplug, login).","f":"spectra","k":"displays.profiles","t":"bool","v":true},
-{"d":"Windows come back: workspaces on an unplugged monitor go to the main one and return when it is plugged in again (any port).","f":"spectra","k":"displays.rescue","t":"bool","v":true},
+{"d":"Windows come back: what was on an unplugged monitor goes to the main one and returns when it is plugged in again (any port). `auto`: each window into the same slot when workspaces are per monitor (hyprsplit), else whole workspaces; `true` is `auto`, `false` is `off`.","f":"spectra","k":"displays.rescue","t":"any","v":"auto"},
 {"d":"An opened retracting dock: \"reserve\" (default) takes its column back, the windows make room; \"overlay\" slides over the windows.","f":"spectra","k":"dock.open","t":"enum","v":"reserve"},
 {"d":"Which docks retract: hidden and reserving nothing until the `spectra:dock` global opens them on the focused monitor. \"main\" (default): a dock that lands on the main monitor (also a widget whose monitor falls back onto it); \"always\"; \"never\" (always shown).","f":"spectra","k":"dock.retract","t":"enum","v":"main"},
 {"d":"How the sections of one dock are set apart: even padding and gaps on the dock's surface (default), a full-width line in each gap, or a lighter card per section.","f":"spectra","k":"dock.separate","t":"enum","v":"spaced"},

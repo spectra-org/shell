@@ -225,6 +225,7 @@ mod tests {
                 workspace: 1,
                 monitor: "DP-1".into(),
                 hidden: false,
+                ..Default::default()
             }],
         }
     }

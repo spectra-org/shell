@@ -10,6 +10,8 @@ use spectra_core::model::{
     Monitor, Output, OutputSetting, ProfileSummary, VideoMode, Vrr, is_panel, stable_selector,
 };
 
+use super::rescue::Away;
+
 /// An output as the selector logic sees it.
 fn monitor(o: &Output) -> Monitor {
     Monitor {
@@ -82,12 +84,14 @@ pub struct Profile {
     pub main: Option<String>,
 }
 
-/// `displays.json`: set key -> profile, and workspace -> home identity.
+/// `displays.json`: set key -> profile, workspace -> home identity, and
+/// the windows away from their monitor.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 #[serde(default)]
 pub struct Store {
     pub profiles: BTreeMap<String, Profile>,
     pub homes: BTreeMap<i64, String>,
+    pub away: BTreeMap<String, Away>,
 }
 
 /// The persistence port.

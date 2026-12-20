@@ -1,4 +1,5 @@
 use super::*;
+use crate::displays::RescueMode;
 use crate::displays::fake::{FakeBackend, FakeStore, output};
 use spectra_core::rt::time::{Duration, sleep};
 
@@ -173,4 +174,77 @@ async fn snapping_answers_with_the_seq() {
     assert_eq!(got.seq, 7);
     assert_eq!((got.outputs[1].x, got.outputs[1].y), (1920, 0));
     assert!(d.info().is_none(), "unchanged");
+}
+
+fn snap(mons: &[(&str, &str)], wins: &[(&str, i64, &str)]) -> Snapshot {
+    use spectra_core::model::{Monitor, Window};
+    Snapshot {
+        monitors: mons
+            .iter()
+            .map(|(n, s)| Monitor {
+                name: (*n).into(),
+                serial: (*s).into(),
+                ..Monitor::default()
+            })
+            .collect(),
+        windows: wins
+            .iter()
+            .map(|(a, ws, m)| Window {
+                address: (*a).into(),
+                workspace: *ws,
+                monitor: (*m).into(),
+                ..Window::default()
+            })
+            .collect(),
+    }
+}
+
+#[spectra_core::rt::test]
+async fn per_monitor_workspaces_rescue_windows_into_slots() {
+    let b = FakeBackend::with(docked("DP-1"));
+    b.seen().scheme =
+        WorkspaceScheme::PerOutput([("eDP-1".into(), (1, 10)), ("DP-1".into(), (11, 20))].into());
+    let st = FakeStore::default();
+    let mut d = Displays::new(Config::default(), Arc::new(b.clone()), Box::new(st.clone()));
+    let main = Some("eDP-1".to_string());
+    let desk = [("eDP-1", "P"), ("DP-1", "X")];
+    d.snapshot(
+        &snap(&desk, &[("0xa", 12, "DP-1")]),
+        main.clone(),
+        MainFrom::Config,
+        false,
+    )
+    .await;
+    b.seen().outputs = laptop();
+    b.seen().scheme = WorkspaceScheme::PerOutput([("eDP-1".into(), (1, 10))].into());
+    let alone = [("eDP-1", "P")];
+    d.snapshot(
+        &snap(&alone, &[("0xa", 12, "eDP-1")]),
+        main,
+        MainFrom::Config,
+        false,
+    )
+    .await;
+    let moved = b.seen().windows.clone();
+    assert_eq!(moved.len(), 1);
+    assert_eq!(
+        (moved[0].workspace, moved[0].monitor.as_str()),
+        (2, "eDP-1")
+    );
+    assert!(b.seen().moves.is_empty(), "no workspace moves");
+    assert_eq!(st.load().away["0xa"].home, "serial:X");
+}
+
+#[test]
+fn rescue_takes_a_mode_or_a_bool() {
+    let parse = |s: &str| toml::from_str::<Config>(s).map(|c| c.rescue);
+    assert_eq!(parse("").unwrap(), RescueMode::Auto);
+    assert_eq!(parse("rescue = true").unwrap(), RescueMode::Auto);
+    assert_eq!(parse("rescue = false").unwrap(), RescueMode::Off);
+    assert_eq!(parse("rescue = \"windows\"").unwrap(), RescueMode::Windows);
+    assert_eq!(
+        parse("rescue = \"workspaces\"").unwrap(),
+        RescueMode::Workspaces
+    );
+    assert!(parse("rescue = \"both\"").is_err());
 }

@@ -355,6 +355,7 @@ pub(crate) mod tests {
             workspace,
             monitor: monitor.into(),
             hidden: false,
+            ..Default::default()
         }
     }
 

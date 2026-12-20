@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use spectra_core::displays::DisplayBackend;
+use spectra_core::displays::{DisplayBackend, WorkspaceScheme};
 use spectra_core::model::{
     DisplaysInfo, MainFrom, Output, OutputSetting, Snapped, Snapshot, is_panel,
 };
@@ -15,7 +15,7 @@ use spectra_core::rt::time::Instant;
 use super::Config;
 use super::arrange::{self, snap_scale, validate};
 use super::profiles::{self, LayoutStore, Store, differs, identity, set_key};
-use super::rescue::{Rescue, stand_in};
+use super::rescue::{Now, Rescue, stand_in};
 
 /// A layout being tried: what to go back to.
 pub(super) struct Try {
@@ -34,6 +34,8 @@ pub struct Displays {
     pub(super) outputs: Vec<Output>,
     pub(super) set: Option<String>,
     rescue: Rescue,
+    /// How workspaces are numbered, asked when the monitors change.
+    scheme: WorkspaceScheme,
     pub(super) trying: Option<Try>,
     seq: u64,
     lid_closed: bool,
@@ -52,7 +54,8 @@ impl Displays {
     pub fn new(cfg: Config, backend: Arc<dyn DisplayBackend>, store: Box<dyn LayoutStore>) -> Self {
         let data = store.load();
         Displays {
-            rescue: Rescue::new(data.homes.clone()),
+            rescue: Rescue::new(data.homes.clone(), data.away.clone()),
+            scheme: WorkspaceScheme::Global,
             cfg,
             backend,
             store,
@@ -114,10 +117,13 @@ impl Displays {
         }
         self.main = main;
         self.main_from = from;
-        if !self.cfg.rescue {
-            return;
-        }
-        let step = self.rescue.observe(snap, self.main.as_deref(), held);
+        let now = Now {
+            snap,
+            main: self.main.as_deref(),
+            scheme: &self.scheme,
+            hold: held,
+        };
+        let step = self.rescue.observe(self.cfg.rescue, &now);
         if !step.moves.is_empty() {
             for m in &step.moves {
                 eprintln!("displays: workspace {} to {}", m.workspace, m.monitor);
@@ -126,8 +132,22 @@ impl Displays {
                 eprintln!("displays: rescue: {e:#}");
             }
         }
+        if !step.windows.is_empty() {
+            for m in &step.windows {
+                let class = snap.windows.iter().find(|w| w.address == m.address);
+                let class = class.map_or("?", |w| w.class.as_str());
+                eprintln!(
+                    "displays: window {} ({class}) to workspace {} on {}",
+                    m.address, m.workspace, m.monitor
+                );
+            }
+            if let Err(e) = self.backend.move_windows(step.windows).await {
+                eprintln!("displays: rescue: {e:#}");
+            }
+        }
         if step.dirty {
-            self.data.homes = self.rescue.homes.clone();
+            self.data.homes = self.rescue.workspaces.homes.clone();
+            self.data.away = self.rescue.windows.away.clone();
             self.store.save(&self.data);
         }
     }
@@ -166,6 +186,9 @@ impl Displays {
                     self.new_set = self.cfg.enable && (!first || !self.data.profiles.is_empty());
                 }
             }
+        }
+        if self.cfg.rescue.needs_scheme() {
+            self.scheme = self.backend.workspace_scheme().await;
         }
         self.loaded = self.backend.kept_loaded().await;
     }

@@ -342,7 +342,7 @@ let
     confirm_s = o.opt { type = (t.ints.between 5 120); description = "Seconds a tried layout waits for Keep before it goes back."; rust = 15; };
     enable = o.opt { type = t.bool; description = "Changing displays from Spectra (the page, Super+P, `spectra\ndisplays`); off: Spectra only reads them."; rust = true; };
     profiles = o.opt { type = t.bool; description = "Apply a kept layout again whenever its set of monitors is\nconnected (hotplug, login)."; rust = true; };
-    rescue = o.opt { type = t.bool; description = "Windows come back: workspaces on an unplugged monitor go to the main\none and return when it is plugged in again (any port)."; rust = true; };
+    rescue = o.opt { type = d.RescueSetting; description = "Windows come back: what was on an unplugged monitor goes to the main\none and returns when it is plugged in again (any port). `auto`: each\nwindow into the same slot when workspaces are per monitor (hyprsplit),\nelse whole workspaces; `true` is `auto`, `false` is `off`."; rust = "auto"; };
   }; };
   d.Config5 = t.submodule { options = {
     fallback = o.opt { type = d.Fallback; description = "When Spectra's picker can't start: `\"hyprland\"` (default: xdph's own\nhyprland-share-picker) or `\"cancel\"`."; };
@@ -667,6 +667,8 @@ let
     recorder = o.opt { type = t.str; description = "The recorder adapter; only `\"gpu-screen-recorder\"` so far."; rust = "gpu-screen-recorder"; };
   }; };
   d.Renderer = t.enum [ "gl" "vulkan" ];
+  d.RescueMode = t.enum [ "auto" "workspaces" "windows" "off" ];
+  d.RescueSetting = (t.oneOf [ d.RescueMode t.bool ]);
   d.Restore = t.enum [ "xdph" "on" "off" ];
   d.Rotation = t.submodule { options = {
     enable = o.opt { type = t.bool; description = "Rotate the wallpaper; a pick by hand restarts the timer."; rust = false; };

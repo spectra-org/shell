@@ -21,6 +21,7 @@ fn snap(mons: &[(&str, &str)], ws: &[(i64, &str)]) -> Snapshot {
                 workspace: *w,
                 monitor: (*m).into(),
                 hidden: false,
+                ..Default::default()
             })
             .collect(),
     }
@@ -35,7 +36,7 @@ fn mv(ws: i64, to: &str) -> WorkspaceMove {
 
 #[test]
 fn a_port_change_brings_the_workspaces_back() {
-    let mut r = Rescue::default();
+    let mut r = WorkspaceRescue::default();
     let desk = [("DP-1", "A"), ("DP-2", "B")];
     let s = r.observe(
         &snap(&desk, &[(1, "DP-1"), (5, "DP-2")]),
@@ -87,7 +88,7 @@ fn a_port_change_brings_the_workspaces_back() {
 
 #[test]
 fn a_gone_monitors_workspaces_go_to_the_main_one() {
-    let mut r = Rescue::default();
+    let mut r = WorkspaceRescue::default();
     let three = [("DP-2", "B"), ("DP-1", "A"), ("DP-3", "C")];
     r.observe(
         &snap(&three, &[(1, "DP-1"), (2, "DP-2"), (3, "DP-3")]),
@@ -119,7 +120,7 @@ fn a_gone_monitors_workspaces_go_to_the_main_one() {
 
 #[test]
 fn across_the_fallback_output() {
-    let mut r = Rescue::default();
+    let mut r = WorkspaceRescue::default();
     r.observe(
         &snap(&[("DP-1", "A")], &[(1, "DP-1"), (5, "DP-1")]),
         Some("DP-1"),
@@ -153,7 +154,7 @@ fn across_the_fallback_output() {
 
 #[test]
 fn stand_ins_are_emptied_and_the_first_look_moves_nothing_else() {
-    let mut r = Rescue::new([(5, "serial:B".to_string())].into());
+    let mut r = WorkspaceRescue::new([(5, "serial:B".to_string())].into());
     // At start 5 sits on A though its home B is connected: left alone.
     let s = r.observe(
         &snap(&[("DP-1", "A"), ("DP-2", "B")], &[(5, "DP-1")]),
@@ -163,7 +164,7 @@ fn stand_ins_are_emptied_and_the_first_look_moves_nothing_else() {
     assert!(s.moves.is_empty());
     assert_eq!(r.homes[&5], "serial:A");
     // A workspace left on a headless output is moved off it.
-    let mut r = Rescue::default();
+    let mut r = WorkspaceRescue::default();
     let s = r.observe(
         &snap(&[("DP-1", "A"), ("HEADLESS-2", "")], &[(7, "HEADLESS-2")]),
         Some("DP-1"),
@@ -174,7 +175,7 @@ fn stand_ins_are_emptied_and_the_first_look_moves_nothing_else() {
 
 #[test]
 fn holds_while_the_dock_layouts_restore() {
-    let mut r = Rescue::default();
+    let mut r = WorkspaceRescue::default();
     r.observe(
         &snap(&[("DP-1", "A"), ("DP-2", "B")], &[(5, "DP-2")]),
         None,

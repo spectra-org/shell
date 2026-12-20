@@ -60,6 +60,8 @@ struct RawMonitor {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct RawClient {
+    #[serde(default)]
+    address: String,
     class: String,
     pid: i32,
     #[serde(default)]
@@ -118,6 +120,7 @@ pub fn snapshot(monitors_json: &str, clients_json: &str) -> Result<Snapshot> {
         .iter()
         .filter(|c| c.mapped)
         .map(|c| Window {
+            address: c.address.clone(),
             class: c.class.clone(),
             pid: c.pid,
             content_type: c.content_type.clone(),

@@ -23,6 +23,7 @@ fn win(ws: i64, monitor: &str) -> Window {
         workspace: ws,
         monitor: monitor.into(),
         hidden: false,
+        ..Default::default()
     }
 }
 

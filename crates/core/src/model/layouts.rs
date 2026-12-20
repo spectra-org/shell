@@ -8,6 +8,15 @@ pub struct WorkspaceMove {
     pub monitor: String,
 }
 
+/// A window to put on a workspace (its address, as Hyprland knows it now),
+/// and that workspace on a monitor.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WindowMove {
+    pub address: String,
+    pub workspace: i64,
+    pub monitor: String,
+}
+
 /// One remembered layout, as `spectra monitors layouts` lists it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LayoutSummary {

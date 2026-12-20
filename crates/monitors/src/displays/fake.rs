@@ -2,8 +2,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use spectra_core::displays::{DisplayBackend, Export};
-use spectra_core::model::{Output, OutputSetting, VideoMode, WorkspaceMove};
+use spectra_core::displays::{DisplayBackend, Export, WorkspaceScheme};
+use spectra_core::model::{Output, OutputSetting, VideoMode, WindowMove, WorkspaceMove};
 use spectra_core::rt::BoxFuture;
 
 use super::profiles::{LayoutStore, Store};
@@ -38,6 +38,8 @@ pub struct Seen {
     pub applied: Vec<Vec<OutputSetting>>,
     pub kept: Vec<Vec<OutputSetting>>,
     pub moves: Vec<WorkspaceMove>,
+    pub windows: Vec<WindowMove>,
+    pub scheme: WorkspaceScheme,
     pub loaded: Option<bool>,
 }
 
@@ -85,6 +87,14 @@ impl DisplayBackend for FakeBackend {
     }
     fn move_workspaces(&self, moves: Vec<WorkspaceMove>) -> BoxFuture<'static, anyhow::Result<()>> {
         self.seen().moves.extend(moves);
+        Box::pin(async { Ok(()) })
+    }
+    fn workspace_scheme(&self) -> BoxFuture<'static, WorkspaceScheme> {
+        let s = self.seen().scheme.clone();
+        Box::pin(async move { s })
+    }
+    fn move_windows(&self, moves: Vec<WindowMove>) -> BoxFuture<'static, anyhow::Result<()>> {
+        self.seen().windows.extend(moves);
         Box::pin(async { Ok(()) })
     }
     fn include_line(&self) -> String {

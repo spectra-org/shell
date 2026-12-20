@@ -1,16 +1,17 @@
 //! The display backend port on Hyprland (182): reads `j/monitors all`,
 //! applies `hl.monitor` rules through `eval`, keeps them in
 //! `$XDG_STATE_HOME/spectra/displays.lua` (loaded by one line in
-//! hyprland.lua) and moves workspaces.
+//! hyprland.lua), moves workspaces and, for the window rescue, windows.
 
 pub mod parse;
 pub mod rules;
+pub mod scheme;
 
 use std::path::PathBuf;
 
 use anyhow::bail;
-use spectra_core::displays::{DisplayBackend, Export};
-use spectra_core::model::{Output, OutputSetting, WorkspaceMove};
+use spectra_core::displays::{DisplayBackend, Export, WorkspaceScheme};
+use spectra_core::model::{Output, OutputSetting, WindowMove, WorkspaceMove};
 use spectra_core::rt::BoxFuture;
 
 use crate::{ipc, lid};
@@ -78,6 +79,24 @@ impl DisplayBackend for HyprDisplays {
             .map(|m| lid::move_workspace(m.workspace, &m.monitor))
             .collect();
         Box::pin(requests(cmds))
+    }
+
+    fn workspace_scheme(&self) -> BoxFuture<'static, WorkspaceScheme> {
+        Box::pin(async {
+            let hs = ipc::request(scheme::HYPRSPLIT).await.ok();
+            let split = match ipc::request(scheme::SPLIT_COUNT).await {
+                Ok(c) => ipc::request("j/monitors").await.ok().map(|m| (c, m)),
+                Err(_) => None,
+            };
+            scheme::pick(
+                hs.as_deref(),
+                split.as_ref().map(|(c, m)| (c.as_str(), m.as_str())),
+            )
+        })
+    }
+
+    fn move_windows(&self, moves: Vec<WindowMove>) -> BoxFuture<'static, anyhow::Result<()>> {
+        Box::pin(requests(scheme::window_moves(&moves)))
     }
 
     fn include_line(&self) -> String {
