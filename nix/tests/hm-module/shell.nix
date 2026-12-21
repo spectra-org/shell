@@ -47,7 +47,8 @@ t: let
         vals
         (evalWith {
             plugins.ws-windows = {
-                src = pkgs.hello;
+                src = ../../../docs/examples/plugins/ws-windows;
+                widget.position = "top-left";
                 settings.max = 5;
             };
             plugins.vpnd = {
@@ -80,8 +81,8 @@ t: let
             };
         }).xdg.configFile."hypr/xdph.conf".text;
 in
-    assert lib.assertMsg (withPlugins.plugins.ws-windows.settings.max == 5 && withPlugins.plugins.ws-windows.src == "${pkgs.hello}") "programs.spectra.plugins: ${builtins.toJSON withPlugins.plugins}";
     assert lib.assertMsg (withPlugins.plugins.vpnd.exec == "${pkgs.hello}/bin/hello" && withPlugins.plugins.vpnd.on_demand && !(withPlugins.plugins.vpnd ? src)) "a process plugin: ${builtins.toJSON withPlugins.plugins.vpnd}";
+    assert lib.assertMsg (withPlugins.plugins.ws-windows.settings.max == 5 && lib.hasInfix "-spectra-plugin-ws-windows" withPlugins.plugins.ws-windows.src && withPlugins.plugins.ws-windows.widget.position == "top-left") "programs.spectra.plugins (src checked by spectra plugin check): ${builtins.toJSON withPlugins.plugins}";
     assert lib.assertMsg ((builtins.head withPlugins.bar.custom).mode == "stream") "bar.custom: ${builtins.toJSON withPlugins.bar}";
     assert lib.assertMsg (lib.hasInfix "custom_picker_binary = /home/u/.local/share/spectra/bin/spectra-share-picker" spText) "xdph.conf names the stable link, not a store path: ${spText}";
     assert lib.assertMsg (lib.hasSuffix "/bin/spectra-share-picker" (toString cfg.xdg.dataFile."spectra/bin/spectra-share-picker".source)) "the stable picker link follows the package";

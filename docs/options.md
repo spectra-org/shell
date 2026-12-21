@@ -10001,6 +10001,30 @@ attribute set of (submodule)
 
 
 
+## programs\.spectra\.plugins\.\<name>\.enable
+
+
+
+Load it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
 ## programs\.spectra\.plugins\.\<name>\.package
 
 
@@ -10133,7 +10157,7 @@ false
 
 
 
-The plugin’s own settings, handed to it as ` Spectra.config ` (QML) or in ` welcome ` (process)\.
+The plugin’s own settings, handed to it as ` plugin.settings ` (QML) or in ` welcome ` (process)\.
 
 
 
@@ -10157,7 +10181,7 @@ attribute set of anything
 
 
 
-The plugin’s folder (with ` plugin.toml `), e\.g\. ` ./plugins/ws-windows `; copied to the Nix store\. Default: ` ~/.config/spectra/plugins/<name> `\.
+The plugin’s folder (with ` plugin.toml `), e\.g\. ` ./plugins/ws-windows `; checked (` spectra plugin check `) and copied to the Nix store\. Default: ` ~/.config/spectra/plugins/<name> `\.
 
 
 
@@ -10194,6 +10218,40 @@ boolean
 
 ```nix
 false
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.widget
+
+
+
+A QML plugin’s desktop widget place (` position `, ` monitor `, ` follow `, ` size `); null: no widget\.
+
+
+
+*Type:*
+null or (attribute set of anything)
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+{
+  position = "top-right";
+}
 ```
 
 *Declared by:*
@@ -11376,8 +11434,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.private
 
-
-
 Hide the text, the tooltip and the menu’s labels while sharing (the
 glyph stays)\.
 
@@ -11397,6 +11453,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.bar\.entries
+
+
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
 ` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` custom:<name> ` (a ` [[bar.custom]] `), ` plugin:<name> ` (a ` [plugins.<name>] `, QML or process), ` status ` (Wi-Fi, Bluetooth and battery in one
@@ -13548,8 +13606,6 @@ null or one of “all”, “open”
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special\.when
 
-
-
 When special workspaces show at all: only while one is open on the
 bar’s monitor (like Caelestia), or always\.
 
@@ -13590,6 +13646,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.windows
+
+
 
 Each shown workspace lists its windows’ symbols (by app class,
 never the title); the merged looks never do\.
@@ -15711,8 +15769,6 @@ null or one of “panel”, “strip”, “card”
 
 ## programs\.spectra\.shell\.settings\.gaming\.overlay\.strip_edge
 
-
-
 The strip’s edge of the game’s monitor\.
 
 
@@ -15753,6 +15809,8 @@ null or integer between 0 and 86400 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.home
+
+
 
 ` [home] `: the Home Assistant app; validated here, the home
 service reads it (or home\.toml)\.
@@ -17873,8 +17931,6 @@ null or one of “blur”, “push”
 
 ## programs\.spectra\.shell\.settings\.lock\.at_start
 
-
-
 Lock once at session start\.
 
 
@@ -17914,6 +17970,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.lock\.battery
+
+
 
 ` [lock.battery] `: the battery and devices entry\.
 
@@ -19461,8 +19519,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.music\.enable
 
-
-
 Turns music on (the service, the app, the shell’s music parts)\. Default:
 on in music\.toml (the app’s own file), off as ` [music] ` in config\.toml\.
 
@@ -20059,6 +20115,8 @@ null or one of “hide”, “show”
 
 
 ## programs\.spectra\.shell\.settings\.music\.home
+
+
 
 Home’s shelves (` [[music.layout.home]] ` wins when set)\.
 
@@ -22170,8 +22228,6 @@ null or integer between 0 and 100 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.power\.low
 
-
-
 Percent at or under which the battery is low: a notification once
 per discharge, the bar entry in peach (1-100)\.
 
@@ -22212,6 +22268,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.privacy
+
+
 
 ` [privacy] `: what a screen share hides (130)\.
 
@@ -24348,8 +24406,6 @@ null or one of “float”, “dock”
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.position
 
-
-
 Widget corner on a monitor (media, weather)\.
 
 
@@ -24390,6 +24446,8 @@ null or one of “show”, “hide”
 
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.size
+
+
 
 Card width in px, 160-1200\.
 
@@ -26947,8 +27005,6 @@ null or boolean
 
 ## programs\.spectra\.vault\.settings\.autofill\.suggest
 
-
-
 Where that suggestion shows: a banner on the account’s page in the
 Passwords app until answered (` app `), or once as a line in the next
 bubble in that app (` bubble `)\.
@@ -26994,6 +27050,8 @@ null or integer between 0 and 100 (both inclusive)
 
 
 ## programs\.spectra\.vault\.settings\.autofill\.totp
+
+
 
 The item’s code after a fill: typed into the next code field by
 itself (` auto `), offered there in the bubble, copied, or not at all\.

@@ -2,6 +2,7 @@
 {
     config,
     lib,
+    pkgs,
     ...
 }: let
     plugins = config.programs.spectra.plugins;
@@ -11,19 +12,41 @@
         else if p.package != null
         then lib.getExe p.package
         else null;
+    # The folder in the store, after `spectra plugin check` (plugin.toml, slot files,
+    # the import lint unless unsafe_imports; a process plugin's `[process] exec`
+    # unless exec or package names the program): a bad plugin fails the build, not the shell.
+    checked = name: p:
+        if exec p != null
+        then p.src
+        else
+            pkgs.runCommand "spectra-plugin-${name}" {} ''
+                ${config.programs.spectra.shell.package}/bin/spectra plugin check ${lib.optionalString p.unsafe_imports "--unsafe-imports "}${p.src}
+                cp -r ${p.src} $out
+            '';
 in {
     options.programs.spectra.plugins = lib.mkOption {
         type = lib.types.attrsOf (lib.types.submodule {
             options = {
+                enable = lib.mkOption {
+                    type = lib.types.bool;
+                    default = true;
+                    description = "Load it.";
+                };
                 src = lib.mkOption {
                     type = lib.types.nullOr lib.types.path;
                     default = null;
-                    description = "The plugin's folder (with `plugin.toml`), e.g. `./plugins/ws-windows`; copied to the Nix store. Default: `~/.config/spectra/plugins/<name>`.";
+                    description = "The plugin's folder (with `plugin.toml`), e.g. `./plugins/ws-windows`; checked (`spectra plugin check`) and copied to the Nix store. Default: `~/.config/spectra/plugins/<name>`.";
                 };
                 settings = lib.mkOption {
                     type = lib.types.attrsOf lib.types.anything;
                     default = {};
-                    description = "The plugin's own settings, handed to it as `Spectra.config` (QML) or in `welcome` (process).";
+                    description = "The plugin's own settings, handed to it as `plugin.settings` (QML) or in `welcome` (process).";
+                };
+                widget = lib.mkOption {
+                    type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
+                    default = null;
+                    example = {position = "top-right";};
+                    description = "A QML plugin's desktop widget place (`position`, `monitor`, `follow`, `size`); null: no widget.";
                 };
                 unsafe_imports = lib.mkOption {
                     type = lib.types.bool;
@@ -74,10 +97,11 @@ in {
     };
 
     config = lib.mkIf (plugins != {}) {
-        programs.spectra.shell.settings.plugins = lib.mapAttrs (_: p:
-            {inherit (p) settings unsafe_imports args env on_demand;}
-            // lib.optionalAttrs (p.src != null) {src = "${p.src}";}
-            // lib.optionalAttrs (exec p != null) {exec = exec p;})
+        programs.spectra.shell.settings.plugins = lib.mapAttrs (name: p:
+            {inherit (p) enable settings unsafe_imports args env on_demand;}
+            // lib.optionalAttrs (p.src != null) {src = "${checked name p}";}
+            // lib.optionalAttrs (exec p != null) {exec = exec p;}
+            // lib.optionalAttrs (p.widget != null) {inherit (p) widget;})
         plugins;
     };
 }

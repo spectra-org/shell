@@ -41,6 +41,11 @@
                     bash ${../../tools/shell-load/run.sh} ${config.packages.default.spectra-shell-files} 10
                     touch $out
                 '';
+            # The sample QML plugin passes `spectra plugin check` (what programs.spectra.plugins runs on each src).
+            plugin-check = pkgs.runCommand "plugin-check" {} ''
+                ${config.packages.default}/bin/spectra plugin check ${../../docs/examples/plugins/ws-windows}
+                touch $out
+            '';
             # Runs of blank lines are squeezed: the renderer emits extra ones on some
             # machines (GitHub's runners), which Markdown ignores.
             docs-in-sync = pkgs.runCommand "docs-in-sync" {nativeBuildInputs = [pkgs.diffutils];} ''

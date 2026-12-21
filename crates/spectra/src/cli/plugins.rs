@@ -93,13 +93,26 @@ pub fn check(dir: &Path, unsafe_imports: bool) -> anyhow::Result<()> {
     use spectra_plugins::qml::{check, lint, manifest::Manifest};
     let text = std::fs::read_to_string(dir.join("plugin.toml"))
         .map_err(|e| anyhow::anyhow!("{}: {e}", dir.join("plugin.toml").display()))?;
-    #[derive(serde::Deserialize)]
-    struct Name {
+    #[derive(serde::Deserialize, Default)]
+    #[serde(default)]
+    struct Head {
         name: String,
+        kind: String,
     }
-    let name = toml::from_str::<Name>(&text)
-        .map(|n| n.name)
-        .unwrap_or_default();
+    let Head { name, kind } = toml::from_str::<Head>(&text).unwrap_or_default();
+    // A process plugin: what starts it (`[process] exec`); the rest is
+    // checked at its `hello`.
+    if kind == "process" {
+        let e = spectra_plugins::PluginEntry {
+            src: Some(dir.display().to_string()),
+            ..Default::default()
+        };
+        if let Some(Err(why)) = spectra_plugins::process::launch::resolve(&name, &e) {
+            anyhow::bail!(why);
+        }
+        println!("{name}: a process plugin: ok");
+        return Ok(());
+    }
     let m = Manifest::parse(&text, &name).map_err(|p| anyhow::anyhow!("{}", p.reason))?;
     let entry = spectra_plugins::PluginEntry {
         unsafe_imports: true,
@@ -141,5 +154,20 @@ mod tests {
         };
         assert_eq!(format(&info), "mail\tcommand\tstopped\texit 127\n");
         assert!(format(&PluginsInfo::default()).starts_with("no plugins"));
+    }
+
+    #[test]
+    fn checks_a_process_plugin_by_what_starts_it() {
+        let d = tempfile::tempdir().unwrap();
+        let toml = d.path().join("plugin.toml");
+        std::fs::write(&toml, "name = \"vpn\"\nkind = \"process\"\n").unwrap();
+        let e = check(d.path(), false).unwrap_err().to_string();
+        assert!(e.contains("without [process] exec"), "{e}");
+        std::fs::write(
+            &toml,
+            "name = \"vpn\"\nkind = \"process\"\n[process]\nexec = \"bin/vpn\"\n",
+        )
+        .unwrap();
+        check(d.path(), false).unwrap();
     }
 }
