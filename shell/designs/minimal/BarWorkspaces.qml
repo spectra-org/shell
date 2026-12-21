@@ -144,7 +144,6 @@ Item {
         monitorName: root.monitorName
         shown: root.cfg.shown
         perMonitor: root.cfg.per_monitor
-        otherMonitors: root.cfg.other_monitors ?? false
     }
 
     Column {

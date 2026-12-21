@@ -18,7 +18,6 @@ Singleton {
             workspaces: {
                 shown: 5,
                 per_monitor: 10,
-                other_monitors: false,
                 look: "dots",
                 special: {
                     place: "pill",

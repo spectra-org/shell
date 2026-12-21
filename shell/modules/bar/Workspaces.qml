@@ -11,13 +11,10 @@ Scope {
     // 0: show the monitor's existing workspaces. N > 0: show the block of N ids
     // around the monitor's active workspace (1..N, N+1..2N, ...).
     property int perMonitor: 10
-    // Block slots whose workspace sits on another monitor show too (plain
-    // Hyprland numbers workspaces globally, so by default a bar leaves out
-    // the ones another monitor holds).
-    property bool otherMonitors: false
-
+    // A block slot whose workspace sits on another monitor is left out:
+    // plain Hyprland numbers workspaces across all monitors.
     function elsewhere(ws) {
-        return !otherMonitors && !!ws?.monitor && ws.monitor.name !== monitorName;
+        return !!ws?.monitor && ws.monitor.name !== monitorName;
     }
 
     readonly property var monitor: Hyprland.monitors.values.find(m => m.name === monitorName) ?? null
