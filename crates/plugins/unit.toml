@@ -11,6 +11,6 @@ options = [
 config = "config.toml [[bar.custom]], [plugins.<name>]"
 live = [
   "nix develop -c cargo test -p spectra-plugins (fake spawner: lines, backoff, stop, clicks, menu, notice)",
-  "tools/plugins-test/run.sh (tools/sandbox: a fake command module streams, a click, a crash hides it, the notice reaches a fake server, Settings' status)",
-  "nix develop -c tools/gallery/render.sh <out> all Plugins,SettingsPlugins and look at the PNGs",
+  "tools/plugins-test/run.sh (tools/sandbox: a fake command module streams, a click, a crash hides it, backoff to a stop, the one notice with Open log (a fake xdg-open), Settings' status)",
+  "nix develop -c tools/gallery/render.sh <out> all Plugins,Settings and look at the PNGs (Settings: the plugins and plugins-sharing states)",
 ]
