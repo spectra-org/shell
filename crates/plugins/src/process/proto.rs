@@ -2,10 +2,10 @@
 //! object per line on the plugin's stdin and stdout, `type` says which.
 //! Unknown types and fields are ignored, so a minor adds them freely.
 
-use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 use spectra_core::model::MenuRow;
 
+use super::wire::{Button, Direction, Row, ToPlugin};
 use crate::command::line::{self, Line, Parsed};
 
 /// The api this Spectra speaks: major, minor.
@@ -73,16 +73,6 @@ pub enum In {
     Unknown(String),
     /// Not a message: the reason, for the log.
     Bad(String),
-}
-
-#[derive(Deserialize, Default)]
-#[serde(default)]
-struct Row {
-    id: String,
-    label: String,
-    sub: String,
-    icon: String,
-    checked: bool,
 }
 
 fn str_of(v: &Value, k: &str) -> String {
@@ -172,25 +162,42 @@ pub enum Msg {
 
 impl Msg {
     pub fn line(&self) -> String {
-        match self {
-            Msg::Welcome { settings, sharing } => json!({
-                "type": "welcome", "api": api(), "settings": settings, "sharing": sharing,
-            }),
-            Msg::Click(b) => json!({"type": "click", "button": b}),
-            Msg::Scroll(d) => json!({"type": "scroll", "direction": d}),
-            Msg::Open => json!({"type": "open"}),
-            Msg::Pick(id) => json!({"type": "pick", "id": id}),
-            Msg::Sharing(on) => json!({"type": "sharing", "on": on}),
-            Msg::Settings(s) => json!({"type": "settings", "settings": s}),
-            Msg::Stop => json!({"type": "stop"}),
-        }
-        .to_string()
+        let m = match self {
+            Msg::Welcome { settings, sharing } => ToPlugin::Welcome {
+                api: api(),
+                settings: settings.clone(),
+                sharing: *sharing,
+            },
+            Msg::Click(b) => ToPlugin::Click {
+                button: match *b {
+                    "right" => Button::Right,
+                    "middle" => Button::Middle,
+                    _ => Button::Left,
+                },
+            },
+            Msg::Scroll(d) => ToPlugin::Scroll {
+                direction: if *d == "down" {
+                    Direction::Down
+                } else {
+                    Direction::Up
+                },
+            },
+            Msg::Open => ToPlugin::Open,
+            Msg::Pick(id) => ToPlugin::Pick { id: id.clone() },
+            Msg::Sharing(on) => ToPlugin::Sharing { on: *on },
+            Msg::Settings(s) => ToPlugin::Settings {
+                settings: s.clone(),
+            },
+            Msg::Stop => ToPlugin::Stop,
+        };
+        serde_json::to_string(&m).unwrap_or_default()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn api_versions() {
@@ -257,6 +264,94 @@ mod tests {
         assert_eq!(v["api"], "1.0");
         assert_eq!(v["settings"]["max"], 5);
         assert_eq!(v["sharing"], true);
-        assert_eq!(Msg::Pick("b".into()).line(), r#"{"id":"b","type":"pick"}"#);
+        assert_eq!(Msg::Pick("b".into()).line(), r#"{"type":"pick","id":"b"}"#);
+        assert_eq!(
+            Msg::Click("middle").line(),
+            r#"{"type":"click","button":"middle"}"#
+        );
+        assert_eq!(
+            Msg::Scroll("down").line(),
+            r#"{"type":"scroll","direction":"down"}"#
+        );
+    }
+
+    /// The documented messages (wire.rs, the schema) are what `parse` reads.
+    #[test]
+    fn wire_types_parse() {
+        use super::super::wire::{FromPlugin, Level};
+        let line = |m: FromPlugin| parse(&serde_json::to_string(&m).unwrap());
+        assert!(matches!(
+            line(FromPlugin::Hello {
+                name: "vpn".into(),
+                version: "1".into(),
+                api: serde_json::json!("1.0"),
+                actions: Some(vec!["click".into()]),
+            }),
+            In::Hello { api: Some((1, 0)), actions: Some(a), .. } if a == ["click"]
+        ));
+        let In::State { line: l, private } = line(FromPlugin::State {
+            text: "Home".into(),
+            alt: "H".into(),
+            icon: "vpn_lock".into(),
+            tooltip: "t".into(),
+            state: Some(Level::Busy),
+            class: vec![],
+            percentage: Some(40),
+            private: true,
+        }) else {
+            panic!()
+        };
+        assert_eq!(
+            (l.text.as_str(), l.percentage, private),
+            ("Home", Some(40), true)
+        );
+        assert_eq!(l.state, spectra_core::model::ModuleState::Busy);
+        let In::Menu { rows, ids } = line(FromPlugin::Menu {
+            rows: vec![Row {
+                id: "a".into(),
+                label: "A".into(),
+                checked: true,
+                ..Default::default()
+            }],
+        }) else {
+            panic!()
+        };
+        assert_eq!((ids[0].as_str(), rows[0].checked), ("a", true));
+        assert_eq!(
+            line(FromPlugin::Notify {
+                summary: "s".into(),
+                body: "b".into()
+            }),
+            In::Notify {
+                summary: "s".into(),
+                body: "b".into()
+            }
+        );
+        assert_eq!(
+            line(FromPlugin::Log { text: "x".into() }),
+            In::Log("x".into())
+        );
+        assert_eq!(
+            line(FromPlugin::Health {
+                ok: false,
+                reason: "r".into()
+            }),
+            In::Health {
+                ok: false,
+                reason: "r".into()
+            }
+        );
+    }
+
+    #[test]
+    fn schema_has_both_directions() {
+        let s = super::super::wire::schema();
+        assert_eq!(s["api"], "1.0");
+        let text = s.to_string();
+        for t in [
+            "hello", "state", "menu", "notify", "health", "welcome", "pick", "stop",
+        ] {
+            assert!(text.contains(&format!("\"{t}\"")), "{t}");
+        }
     }
 }

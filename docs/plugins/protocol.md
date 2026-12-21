@@ -63,7 +63,10 @@ Environment: `SPECTRA_PLUGIN=<name>`, `SPECTRA_PLUGIN_API=1.0`, plus `env` from 
 
 ## Writing one
 
+`spectra plugin schema` prints every message of both directions as JSON Schema, with these descriptions.
+
+
 - sh: [`spectra-plugin.sh`](../examples/spectra-plugin.sh) (source it: `sp_hello`, `sp_state`, `sp_menu`, `sp_notify`, `sp_log`, `sp_type`, `sp_field`) and [`vpn-plugin.sh`](../examples/vpn-plugin.sh) (NetworkManager VPNs with `nmcli monitor`).
-- Python: `vpn-switch`, one of the example repos ([README.md](README.md#the-examples)), and the counter in [process.md](process.md).
+- Python: [`vpn-switch`](https://github.com/spectra-org/plugins/tree/master/vpn-switch) in the [examples repo](https://github.com/spectra-org/plugins), and the counter in [process.md](process.md).
 - Any language: print one JSON object per line and flush; read lines from stdin; exit when stdin closes or on `stop`.
 - A small Rust crate (`spectra-plugin`, the messages as types) would belong in the kit repo; not written yet.

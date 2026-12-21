@@ -189,9 +189,9 @@ async fn sharing_notices_and_stop() {
     let p = h.until(|p| p.modules.contains_key("vpn")).await;
     assert!(p.modules["vpn"].private, "the shell hides it while sharing");
     h.bus.publish(Event::ShareHold(true));
-    sent_until(&h, r#"{"on":true,"type":"sharing"}"#).await;
+    sent_until(&h, r#"{"type":"sharing","on":true}"#).await;
     h.bus.publish(Event::ShareHold(false));
-    sent_until(&h, r#"{"on":false,"type":"sharing"}"#).await;
+    sent_until(&h, r#"{"type":"sharing","on":false}"#).await;
     let mut n = 0;
     let _ = timeout(Duration::from_secs(5), async {
         loop {

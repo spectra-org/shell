@@ -1,4 +1,4 @@
-//! `spectra plugin list | restart <name> | check <dir>` (184).
+//! `spectra plugin list | restart <name> | check <dir> | schema` (184).
 
 use std::path::Path;
 
@@ -24,6 +24,9 @@ pub enum PluginCmd {
         #[arg(long)]
         unsafe_imports: bool,
     },
+    /// The process plugin protocol's messages, both directions, as JSON
+    /// Schema (docs/plugins/protocol.md; the docs site's reference).
+    Schema,
 }
 
 pub async fn run(path: &Path, cmd: PluginCmd) -> anyhow::Result<()> {
@@ -32,6 +35,13 @@ pub async fn run(path: &Path, cmd: PluginCmd) -> anyhow::Result<()> {
             dir,
             unsafe_imports,
         } => check(&dir, unsafe_imports),
+        PluginCmd::Schema => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&spectra_plugins::process::wire::schema())?
+            );
+            Ok(())
+        }
         PluginCmd::Restart { name } => {
             send(
                 path,

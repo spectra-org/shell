@@ -5,6 +5,7 @@ pub mod launch;
 mod messages;
 pub mod proto;
 pub mod runner;
+pub mod wire;
 
 use std::sync::Arc;
 
