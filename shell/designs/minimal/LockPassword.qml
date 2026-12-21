@@ -20,7 +20,7 @@ Column {
 
     readonly property string finger: Lock.finger.status
     // The finger is asked for (its glyph shows).
-    readonly property bool fingerOn: ["waiting", "reading", "no-match", "retry", "locked-out"].includes(finger)
+    readonly property bool fingerOn: ["waiting", "reading", "no-match", "retry", "retrying", "locked-out"].includes(finger)
     // What the slot says now ({icon, tone, text, sub}), or null.
     readonly property var note: {
         if (Lock.message !== "")
@@ -58,6 +58,13 @@ Column {
                 icon: "fingerprint",
                 tone: "plain",
                 text: Lock.finger.message !== "" ? Lock.finger.message : "Try again.",
+                sub: ""
+            };
+        case "retrying":
+            return {
+                icon: "info",
+                tone: "plain",
+                text: "Fingerprint unavailable, retrying…",
                 sub: ""
             };
         case "locked-out":

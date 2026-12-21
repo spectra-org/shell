@@ -108,7 +108,9 @@ Singleton {
         configDirectory: root.pamDirectory
         // Real locks once the compositor confirmed, or the `pam` preview.
         wanted: root.fingerReader !== "off" && root.locked && root.restored && !root.unlocking && (root.preview === "pam" || (root.preview === "" && root.confirmed)) && !root.keyringStep
-        asleep: root.lidClosed || root.fingerInfo?.screens_off === true
+        // Going to sleep too: stopped before fprintd suspends the reader.
+        asleep: root.lidClosed || root.fingerInfo?.screens_off === true || root.fingerInfo?.sleeping === true
+        rearm: root.fingerInfo?.rearm ?? 0
         fingerPresent: root.fingerInfo?.finger_present === true
         noMatches: root.fingerInfo?.no_matches ?? 0
         onMatched: root.fingerUnlock()

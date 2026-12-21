@@ -53,6 +53,9 @@ ShellRoot {
                 use("deny");
             }], [() => f.status === "unavailable", () => {
                 ok("a failing stack gives up: unavailable", f.status === "unavailable" && f.fails === f.failMax);
+                ok("it said retrying meanwhile", seen.includes("retrying"));
+                f.rearm = f.rearm + 1;
+                ok("a rearm starts it over", f.status !== "unavailable" && f.fails === 0);
                 ok("no conversation once unavailable", !f.running);
                 use("nomodule");
             }], [() => f.status === "unavailable", () => {
@@ -61,7 +64,7 @@ ShellRoot {
             }], [() => f.status === "unavailable", () => {
                 ok("a conversation stuck before its prompt is aborted, then unavailable", f.status === "unavailable" && !f.running && f.fails === f.failMax);
                 use("timeout");
-            }], [() => f.resting, () => {
+            }, 40000], [() => f.resting, () => {
                 ok("timeouts restart, then rest", f.resting && f.timeouts === f.restMax && f.status === "idle" && !f.running);
                 f.poke();
             }], [() => f.running || f.timeouts > 0, () => {

@@ -9,8 +9,9 @@ import QtQuick
 // without a finger (Error after a prompt: started again, at most `restMax`
 // times in a row, then it rests until poke()). An Error before any prompt
 // means no reader, no finger or a busy device: tried `failMax` times with a
-// growing pause, then "unavailable" until the next lock. Every start waits
-// for a timer, so nothing loops. Aborted the moment it is not wanted.
+// doubling pause ("retrying"), then "unavailable" until the next lock, wake
+// or `rearm`. Every start waits for a timer, so nothing loops. Aborted the
+// moment it is not wanted.
 // Pattern after Caelestia's lock (modules/lock/Pam.qml, GPL-3.0).
 Scope {
     id: root
@@ -27,13 +28,17 @@ Scope {
     // The daemon's view of the reader's signals (state.lock_fingerprint).
     property bool fingerPresent: false
     property int noMatches: 0
+    // Grows when the daemon found the reader again (after a wake, a restart
+    // of fprintd or a lost reader): every limit starts over.
+    property int rearm: 0
 
     // "off" (not asked for), "idle" (resting, or between conversations),
     // "waiting" (the reader waits for a finger), "reading" (a finger is on
     // it), "no-match" (a try used; still waiting), "retry" (an unusable
     // scan: fprintd's hint in `message`), "locked-out" (no tries left: the
-    // password only, until the next lock or wake) or "unavailable" (no
-    // reader or finger after all).
+    // password only, until the next lock or wake), "retrying" (no reader
+    // answered; trying again after a pause) or "unavailable" (no reader or
+    // finger after all).
     property string status: "off"
     // fprintd's own text for the last prompt or hint.
     property string message: ""
@@ -43,10 +48,13 @@ Scope {
 
     signal matched
 
-    readonly property int failMax: 3
+    // A reader re-plugged by a resume can take seconds to come back: the
+    // pauses double up to `failPauseMax` (about 30 s in all).
+    readonly property int failMax: 6
     readonly property int restMax: 10
     // Pauses before a new conversation (ms); the probe shortens them.
-    property int failPause: 2000
+    property int failPause: 1000
+    property int failPauseMax: 16000
     property int restartPause: 500
     // A conversation with no prompt after `promptWait` ms, or still running
     // `talkWait` ms after its last message (pam_fprintd gives up after 30 s), is stuck
@@ -70,6 +78,7 @@ Scope {
     onReaderChanged: sync()
     onAsleepChanged: if (!asleep)
         reset()
+    onRearmChanged: reset()
     Component.onCompleted: sync()
 
     onFingerPresentChanged: shown()
@@ -86,6 +95,9 @@ Scope {
         timeouts = 0;
         resting = false;
         blocked = "";
+        // Not shown on until the next prompt says otherwise.
+        if (status === "locked-out" || status === "unavailable")
+            status = "idle";
         sync();
     }
 
@@ -233,11 +245,12 @@ Scope {
                 later(restartPause);
         } else {
             fails++;
-            status = "idle";
-            if (fails >= failMax)
+            if (fails >= failMax) {
                 giveUp("unavailable");
-            else
-                later(failPause * fails);
+            } else {
+                status = "retrying";
+                later(Math.min(failPause * Math.pow(2, fails - 1), failPauseMax));
+            }
         }
     }
 }
