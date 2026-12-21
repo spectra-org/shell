@@ -216,6 +216,9 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
                     unsafe_imports,
                 },
         } => return plugins::check(&dir, unsafe_imports),
+        Cmd::Plugin {
+            cmd: plugins::PluginCmd::Schema,
+        } => return plugins::schema(),
         // Needs no daemon: it waits on systemd.
         Cmd::AfterUnlock { cmd } => return welcome::after_unlock(cmd).await,
         _ => {}

@@ -35,13 +35,7 @@ pub async fn run(path: &Path, cmd: PluginCmd) -> anyhow::Result<()> {
             dir,
             unsafe_imports,
         } => check(&dir, unsafe_imports),
-        PluginCmd::Schema => {
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&spectra_plugins::process::wire::schema())?
-            );
-            Ok(())
-        }
+        PluginCmd::Schema => schema(),
         PluginCmd::Restart { name } => {
             send(
                 path,
@@ -61,6 +55,15 @@ pub async fn run(path: &Path, cmd: PluginCmd) -> anyhow::Result<()> {
             Ok(())
         }
     }
+}
+
+/// The process protocol's messages as JSON Schema; needs no daemon.
+pub fn schema() -> anyhow::Result<()> {
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&spectra_plugins::process::wire::schema())?
+    );
+    Ok(())
 }
 
 fn word(h: Health) -> &'static str {
