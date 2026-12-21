@@ -28,6 +28,7 @@ impl Feature for PluginsFeature {
 
     fn start(self: Box<Self>, ctx: &Ctx) -> anyhow::Result<Vec<Task>> {
         let log_dir = ctx.dirs.state("plugins")?;
+        let copies = ctx.dirs.cache("plugin-copies")?;
         let spawner = ShellSpawner::default();
         let reaper = spawner.reaper();
         let run = run(
@@ -38,6 +39,7 @@ impl Feature for PluginsFeature {
                 placed: self.placed,
                 spawner: Arc::new(spawner),
                 log_dir,
+                copies,
             },
         );
         Ok(vec![Box::pin(async move {

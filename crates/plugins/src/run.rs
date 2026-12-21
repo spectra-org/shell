@@ -40,6 +40,8 @@ pub struct Setup {
     pub spawner: Arc<dyn Spawner>,
     /// `$XDG_STATE_HOME/spectra/plugins`.
     pub log_dir: PathBuf,
+    /// `$XDG_CACHE_HOME/spectra/plugin-copies`: restarted QML plugins load from here.
+    pub copies: PathBuf,
 }
 
 /// Aborts the runners with the loop (a config reload drops it).
@@ -162,7 +164,7 @@ pub fn run(bus: Bus, mut s: Setup) -> impl Future<Output = anyhow::Result<()>> {
             modules.insert(m.name.clone(), Module { cfg: m, log, ctl });
         }
         let mut tiers = Tiers {
-            host: Host::new(s.spawner.clone(), tx.clone()),
+            host: Host::new(s.spawner.clone(), tx.clone(), s.copies.clone()),
             procs: HashMap::new(),
         };
         let names: Vec<String> = s.plugins.keys().cloned().collect();

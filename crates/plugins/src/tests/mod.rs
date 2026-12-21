@@ -58,6 +58,7 @@ fn start_with(
             placed: placed.iter().map(|s| s.to_string()).collect::<HashSet<_>>(),
             spawner: Arc::new(fake.clone()),
             log_dir: dir.path().join("plugins"),
+            copies: dir.path().join("copies"),
         },
     ));
     H {

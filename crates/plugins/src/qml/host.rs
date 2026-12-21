@@ -2,7 +2,7 @@
 //! reports as health, restarts, `log()` lines and the plugins' commands.
 
 use std::collections::{BTreeMap, HashMap};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use spectra_core::model::{Health, PluginCall, PluginOp, QmlPlugin};
@@ -41,14 +41,27 @@ impl Drop for Plugin {
 
 pub struct Host {
     plugins: BTreeMap<String, Plugin>,
+    /// Where a restarted plugin's fresh copies go (`copies::fresh`).
+    copies: PathBuf,
     spawner: Arc<dyn Spawner>,
     tx: UnboundedSender<(String, Report)>,
 }
 
+impl Drop for Host {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.copies);
+    }
+}
+
 impl Host {
-    pub fn new(spawner: Arc<dyn Spawner>, tx: UnboundedSender<(String, Report)>) -> Host {
+    pub fn new(
+        spawner: Arc<dyn Spawner>,
+        tx: UnboundedSender<(String, Report)>,
+        copies: PathBuf,
+    ) -> Host {
         Host {
             plugins: BTreeMap::new(),
+            copies,
             spawner,
             tx,
         }
@@ -152,7 +165,12 @@ impl Host {
         let checked: Result<QmlPlugin, Problem> =
             Manifest::read(&dir, name).and_then(|m| check(&m, &dir, &p.entry, p.view.rev + 1));
         let r = match checked {
-            Ok(v) => {
+            Ok(mut v) => {
+                if let Err(e) = super::copies::fresh(&mut v, name, &self.copies) {
+                    p.log.line(&format!(
+                        "no fresh copy ({e}): changed helper files may keep their old code"
+                    ));
+                }
                 p.view = v;
                 Report::health(Health::Starting, "")
             }

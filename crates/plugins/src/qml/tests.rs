@@ -209,6 +209,7 @@ fn start(fake: Fake) -> H {
             placed: placed(&["plugin:ws"]),
             spawner: Arc::new(fake.clone()),
             log_dir: dir.path().join("logs"),
+            copies: dir.path().join("copies"),
         },
     ));
     H {
@@ -306,6 +307,12 @@ async fn load_reports_become_health() {
         .until(|p| p.qml.get("ws").is_some_and(|q| q.rev == 1) && hl(p) != Health::Stopped)
         .await;
     assert_eq!(hl(&p), Health::Starting);
+    // From a fresh copy, so the engine compiles its helpers anew too.
+    let bar = &p.qml["ws"].slots["bar"];
+    assert!(
+        bar.ends_with("/copies/ws/1/Bar.qml") && std::path::Path::new(bar).is_file(),
+        "{bar}"
+    );
     let log = std::fs::read_to_string(h.dir.path().join("logs/ws.log")).unwrap();
     assert!(
         log.contains("hello from the plugin") && log.contains("restart"),

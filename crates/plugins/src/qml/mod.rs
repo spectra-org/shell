@@ -4,6 +4,7 @@
 //! runs their commands (`host`).
 
 pub mod calls;
+pub mod copies;
 pub mod discover;
 pub mod host;
 pub mod lint;
