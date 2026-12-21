@@ -11945,6 +11945,29 @@ null or one of “dots”, “numbers”, “numbers-merged”, “dots-merged�
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.other_monitors
+
+
+
+Also show the slots whose workspace sits on another monitor\. Off: a
+bar shows its own monitor’s workspaces and the free slots (plain
+Hyprland numbers workspaces across all monitors)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.per_monitor
 
 
@@ -12684,7 +12707,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { look = "dots"; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; } `)
+` null ` (unset: Spectra’s default, ` { look = "dots"; other_monitors = false; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; } `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12707,6 +12730,29 @@ null or one of “dots”, “numbers”, “numbers-merged”, “dots-merged�
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "dots" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.workspaces\.other_monitors
+
+
+
+Also show the slots whose workspace sits on another monitor\. Off: a
+bar shows its own monitor’s workspaces and the free slots (plain
+Hyprland numbers workspaces across all monitors)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13485,8 +13531,6 @@ null or integer between 5 and 240 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.calendar\.time_format
 
-
-
 How times are shown: 24-hour or 12-hour (am/pm)\.
 
 
@@ -13526,6 +13570,8 @@ null or integer between 0 and 30 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.calendar\.week_start
+
+
 
 The first day of the week in month and week views\.
 
@@ -15659,8 +15705,6 @@ null or one of “float”, “tile”, “rules”
 
 ## programs\.spectra\.shell\.settings\.home\.react
 
-
-
 ` [react] `: Spectra’s modes drive Home Assistant\. Empty by default\.
 
 
@@ -15700,6 +15744,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.home\.react\.gaming\.off
+
+
 
 When it ends: an action like ` on `, or ` "restore" ` (the snapshot
 taken before ` on `)\.
@@ -17791,8 +17837,6 @@ null or one of “comfortable”, “compact”, “auto”
 
 ## programs\.spectra\.shell\.settings\.look\.font
 
-
-
 The shell’s font; all ship with Spectra\.
 
 
@@ -17836,6 +17880,8 @@ null or one of “filled”, “outlined”, “flat”
 
 
 ## programs\.spectra\.shell\.settings\.media
+
+
 
 ` [media] `: the MPRIS player and the media widget\.
 
@@ -19949,8 +19995,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.music\.modes
 
-
-
 ` [music.modes] `: what each mode shows\.
 
 
@@ -19990,6 +20034,8 @@ null or one of “hidden”, “shown”
 
 
 ## programs\.spectra\.shell\.settings\.music\.monitor
+
+
 
 The monitor for the overlay places and the widget: a role (` main `,
 ` secondary `, ` left-of-main ` …), a ` model: `/` serial: `/` make: `/` desc: `
@@ -22105,8 +22151,6 @@ null or integer between 10 and 3600 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.sharing\.show_delay_ms
 
-
-
 How long a share must be on before sharing mode starts, in ms (default 2000; 0 = at once)\.
 
 
@@ -22146,6 +22190,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.shell\.renderer
+
+
 
 The graphics API the shell draws with\. Applies when the shell
 starts\. Under Vulkan check the lock screen, the screenshot area
@@ -24431,8 +24477,6 @@ null or (attribute set of (submodule))
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.enable
 
-
-
 Render and reload this target\.
 
 
@@ -24495,6 +24539,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.file
+
+
 
 The file name inside ` $XDG_STATE_HOME/spectra/theming/ ` (one
 directory deep at most)\. Default: the built-in one\.
@@ -26884,8 +26930,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.window\.close
-
-
 
 What closing it does\.
 

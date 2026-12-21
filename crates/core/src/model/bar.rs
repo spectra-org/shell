@@ -37,6 +37,10 @@ pub struct BarWorkspaces {
     /// Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the
     /// workspaces on the bar's monitor by name instead.
     pub per_monitor: u32,
+    /// Also show the slots whose workspace sits on another monitor. Off: a
+    /// bar shows its own monitor's workspaces and the free slots (plain
+    /// Hyprland numbers workspaces across all monitors).
+    pub other_monitors: bool,
     pub look: WorkspacesLook,
     pub special: BarSpecial,
 }
@@ -46,6 +50,7 @@ impl Default for BarWorkspaces {
         Self {
             shown: 5,
             per_monitor: 10,
+            other_monitors: false,
             look: WorkspacesLook::default(),
             special: BarSpecial::default(),
         }

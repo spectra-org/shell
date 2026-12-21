@@ -11,6 +11,14 @@ Scope {
     // 0: show the monitor's existing workspaces. N > 0: show the block of N ids
     // around the monitor's active workspace (1..N, N+1..2N, ...).
     property int perMonitor: 10
+    // Block slots whose workspace sits on another monitor show too (plain
+    // Hyprland numbers workspaces globally, so by default a bar leaves out
+    // the ones another monitor holds).
+    property bool otherMonitors: false
+
+    function elsewhere(ws) {
+        return !otherMonitors && !!ws?.monitor && ws.monitor.name !== monitorName;
+    }
 
     readonly property var monitor: Hyprland.monitors.values.find(m => m.name === monitorName) ?? null
     readonly property int activeId: Math.max(0, monitor?.activeWorkspace?.id ?? 0)
@@ -45,13 +53,15 @@ Scope {
             const byId = new Map(regular.filter(w => w.id > base && w.id <= base + perMonitor).map(w => [w.id, w]));
             let highest = activeId > 0 ? activeId - base : 0;
             for (const [id, ws] of byId) {
-                if (occupied(ws))
+                if (occupied(ws) && !elsewhere(ws))
                     highest = Math.max(highest, id - base);
             }
             const n = Math.min(perMonitor, Math.max(shown, highest));
             const out = [];
             for (let i = 1; i <= n; i++) {
                 const ws = byId.get(base + i) ?? null;
+                if (elsewhere(ws))
+                    continue;
                 out.push({
                     id: base + i,
                     label: String(i),

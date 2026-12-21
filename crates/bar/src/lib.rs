@@ -742,6 +742,16 @@ mod tests {
     }
 
     #[test]
+    fn workspaces_other_monitors_default_off() {
+        assert!(!cfg("").workspaces.other_monitors);
+        assert!(
+            cfg("[workspaces]\nother_monitors = true")
+                .workspaces
+                .other_monitors
+        );
+    }
+
+    #[test]
     fn workspaces_look_default_and_parse() {
         assert_eq!(cfg("").workspaces.look, WorkspacesLook::Dots);
         assert_eq!(

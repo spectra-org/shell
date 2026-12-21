@@ -131,6 +131,7 @@ let
   }; };
   d.BarWorkspaces = t.submodule { options = {
     look = o.opt { type = d.WorkspacesLook; description = "How the bar's workspaces are drawn: dot or number labels, with one\nwindow-symbol row per window, or merged backgrounds for runs of used ones."; rust = "dots"; };
+    other_monitors = o.opt { type = t.bool; description = "Also show the slots whose workspace sits on another monitor. Off: a\nbar shows its own monitor's workspaces and the free slots (plain\nHyprland numbers workspaces across all monitors)."; rust = false; };
     per_monitor = o.opt { type = t.ints.u32; description = "Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the\nworkspaces on the bar's monitor by name instead."; rust = 10; };
     shown = o.opt { type = (t.ints.between 1 30); description = "At least this many workspace slots show (more while a higher one is\nactive or used), 1-30."; rust = 5; };
     special = o.opt { type = d.BarSpecial; description = "Special workspaces in the bar: where, which, and what the open one\nshows. `icons` maps a bare name (no `special:`) to a Material Symbol; the\nshell has built-in ones and falls back to the first letter."; rust = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; };
@@ -382,7 +383,7 @@ let
     privacy = o.opt { type = d.BarPrivacy; description = "`[bar.privacy]`: the privacy entry (share, microphone, camera)."; rust = { show = "used"; }; };
     status = o.opt { type = d.BarStatus; description = "`[bar.status]`: the status pill and the Wi-Fi and Bluetooth popouts."; rust = { discover = true; icons = [ "wifi" "bluetooth" "battery" ]; portal_url = "http://neverssl.com"; }; };
     tray = o.opt { type = d.BarTray; description = "`[bar.tray]`: the system tray, its groups and icon tint."; rust = { groups = [ ]; look = "pills"; menu_icons = "glyphs"; move_menu = false; recolour = true; rest_collapsed = false; spread_by = "hue"; submenu = "title"; tint = "spread"; tint_strength = 0.6; }; };
-    workspaces = o.opt { type = d.BarWorkspaces; description = "`[bar.workspaces]`: the workspace indicator."; rust = { look = "dots"; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; }; };
+    workspaces = o.opt { type = d.BarWorkspaces; description = "`[bar.workspaces]`: the workspace indicator."; rust = { look = "dots"; other_monitors = false; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; }; };
   }; };
   d.Config9 = t.submodule { options = {
     default = o.opt { type = t.str; description = "The wallpaper until the first pick (relative to `dir`, or absolute).\nOptional: a pick in the picker is remembered."; rust = null; };
