@@ -39,6 +39,17 @@ pub struct BarWorkspaces {
     pub per_monitor: u32,
     pub look: WorkspacesLook,
     pub special: BarSpecial,
+    pub only: WorkspacesOnly,
+    /// Each shown workspace lists its windows' symbols (by app class,
+    /// never the title); the merged looks never do.
+    pub windows: bool,
+    /// On the active workspace only the focused window's symbol is filled,
+    /// the others outlined; off: all filled.
+    pub focused: bool,
+    /// At most this many window symbols per workspace, the rest as "+N"
+    /// (the focused one stays in); 0: no cap. 0-30.
+    #[schemars(range(max = 30))]
+    pub max_windows: u32,
 }
 
 impl Default for BarWorkspaces {
@@ -48,6 +59,10 @@ impl Default for BarWorkspaces {
             per_monitor: 10,
             look: WorkspacesLook::default(),
             special: BarSpecial::default(),
+            only: WorkspacesOnly::default(),
+            windows: true,
+            focused: true,
+            max_windows: 0,
         }
     }
 }
@@ -105,6 +120,18 @@ pub enum SpecialShow {
     #[default]
     All,
     Open,
+}
+
+/// Which workspaces the bar shows: every one (`all`), or only its
+/// monitor's active one, its number and its windows (`active`).
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum WorkspacesOnly {
+    #[default]
+    All,
+    Active,
 }
 
 /// How the bar's workspaces are drawn: dot or number labels, with one

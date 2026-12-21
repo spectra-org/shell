@@ -138,6 +138,9 @@ fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
             w.per_monitor
         );
     }
+    if w.max_windows > 30 {
+        bail!("workspaces.max_windows must be 0-30, got {}", w.max_windows);
+    }
     for (name, glyph) in &w.special.icons {
         if name.is_empty() {
             bail!("workspaces.special.icons names must not be empty");
@@ -334,7 +337,7 @@ mod tests {
     use spectra_core::model::{
         AudioClick, AudioIcon, AudioLook, AudioPopoutOpen, AudioScroll, AudioSection, Snapshot,
         SpecialPlace, SpecialShow, SpecialWhen, TrayLook, TrayMenuIcons, TraySpreadBy, TraySubmenu,
-        TrayTint, WorkspacesLook,
+        TrayTint, WorkspacesLook, WorkspacesOnly,
     };
     use std::sync::Arc;
     use std::time::Duration;
@@ -789,6 +792,43 @@ mod tests {
             c.monitors[1].apply(&base).workspaces.look,
             WorkspacesLook::Numbers
         );
+    }
+
+    #[test]
+    fn workspaces_only_active_default_and_parse() {
+        let w = cfg("").workspaces;
+        assert_eq!(w.only, WorkspacesOnly::All);
+        assert!(w.windows && w.focused);
+        assert_eq!(w.max_windows, 0);
+        let c = cfg(
+            "[workspaces]\nonly = \"active\"\nwindows = false\nfocused = false\nmax_windows = 5",
+        );
+        c.validate().unwrap();
+        let w = &c.workspaces;
+        assert_eq!(w.only, WorkspacesOnly::Active);
+        assert!(!w.windows && !w.focused);
+        assert_eq!(w.max_windows, 5);
+        let c = cfg(
+            "[[monitors]]\nmatch = \"DP-1\"\nworkspaces = { only = \"active\", max_windows = 3 }",
+        );
+        let m = c.monitors[0].apply(&c.base()).workspaces;
+        assert_eq!(m.only, WorkspacesOnly::Active);
+        assert_eq!(m.max_windows, 3);
+    }
+
+    #[test]
+    fn workspaces_only_active_rejects() {
+        for t in [
+            "[workspaces]\nonly = \"current\"",
+            "[workspaces]\nonly = \"Active\"",
+            "[workspaces]\nwindows = \"symbols\"",
+            "[workspaces]\nfocused = \"fill\"",
+            "[workspaces]\nmax_windows = -1",
+        ] {
+            assert!(toml::from_str::<Config>(t).is_err(), "{t:?} parsed");
+        }
+        let e = err("[workspaces]\nmax_windows = 31");
+        assert!(e.starts_with("bar: workspaces.max_windows"), "{e}");
     }
 
     #[test]

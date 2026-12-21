@@ -10130,7 +10130,7 @@ package
 *Default:*
 
 ```nix
-pkgs.callPackage ./package.nix { spectra-music = config.programs.spectra.music.package; spectra-calendar = (when calendar.enable) config.programs.spectra.calendar.package; spectra-home = (when home.enable) config.programs.spectra.home.package; spectra-vault = (when vault.enable) config.programs.spectra.vault.package; }
+pkgs.callPackage ./package.nix { spectra-music = (when music.enable) config.programs.spectra.music.package; spectra-calendar = (when calendar.enable) config.programs.spectra.calendar.package; spectra-home = (when home.enable) config.programs.spectra.home.package; spectra-vault = (when vault.enable) config.programs.spectra.vault.package; }
 ```
 
 *Declared by:*
@@ -11923,6 +11923,28 @@ null or (submodule)
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.focused
+
+
+
+On the active workspace only the focused window’s symbol is filled,
+the others outlined; off: all filled\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.look
 
 
@@ -11939,6 +11961,50 @@ null or one of “dots”, “numbers”, “numbers-merged”, “dots-merged�
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "dots" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.max_windows
+
+
+
+At most this many window symbols per workspace, the rest as “+N”
+(the focused one stays in); 0: no cap\. 0-30\.
+
+
+
+*Type:*
+null or integer between 0 and 30 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 0 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.only
+
+
+
+Which workspaces the bar shows: every one (` all `), or only its
+monitor’s active one, its number and its windows (` active `)\.
+
+
+
+*Type:*
+null or one of “all”, “active”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "all" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12136,6 +12202,28 @@ null or boolean
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.windows
+
+
+
+Each shown workspace lists its windows’ symbols (by app class,
+never the title); the merged looks never do\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12684,7 +12772,29 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { look = "dots"; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; } `)
+` null ` (unset: Spectra’s default, ` { focused = true; look = "dots"; max_windows = 0; only = "all"; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; windows = true; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.workspaces\.focused
+
+
+
+On the active workspace only the focused window’s symbol is filled,
+the others outlined; off: all filled\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12707,6 +12817,50 @@ null or one of “dots”, “numbers”, “numbers-merged”, “dots-merged�
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "dots" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.workspaces\.max_windows
+
+
+
+At most this many window symbols per workspace, the rest as “+N”
+(the focused one stays in); 0: no cap\. 0-30\.
+
+
+
+*Type:*
+null or integer between 0 and 30 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 0 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.workspaces\.only
+
+
+
+Which workspaces the bar shows: every one (` all `), or only its
+monitor’s active one, its number and its windows (` active `)\.
+
+
+
+*Type:*
+null or one of “all”, “active”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "all" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -12904,6 +13058,28 @@ null or boolean
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.workspaces\.windows
+
+
+
+Each shown workspace lists its windows’ symbols (by app class,
+never the title); the merged looks never do\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13357,8 +13533,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.calendar\.lock
 
-
-
 ` [calendar.lock] `: the lock screen entry\.
 
 
@@ -13526,6 +13700,8 @@ null or integer between 0 and 30 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.calendar\.week_start
+
+
 
 The first day of the week in month and week views\.
 
@@ -15531,8 +15707,6 @@ null or one of “shown”, “hidden”
 
 ## programs\.spectra\.shell\.settings\.home\.modes\.sharing
 
-
-
 While a screen share is on\.
 
 
@@ -15700,6 +15874,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.home\.react\.gaming\.off
+
+
 
 When it ends: an action like ` on `, or ` "restore" ` (the snapshot
 taken before ` on `)\.
@@ -17662,8 +17838,6 @@ null or (attribute set of (one of “hidden”, “glance”, “full”))
 
 ## programs\.spectra\.shell\.settings\.lock\.sleep_wait_ms
 
-
-
 How long sleep waits for the lock, in ms (0-4500, default 2000)\.
 
 
@@ -17836,6 +18010,8 @@ null or one of “filled”, “outlined”, “flat”
 
 
 ## programs\.spectra\.shell\.settings\.media
+
+
 
 ` [media] `: the MPRIS player and the media widget\.
 
@@ -19822,8 +19998,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.look\.style
 
-
-
 ` filled ` | ` outlined ` | ` flat `\.
 
 
@@ -19990,6 +20164,8 @@ null or one of “hidden”, “shown”
 
 
 ## programs\.spectra\.shell\.settings\.music\.monitor
+
+
 
 The monitor for the overlay places and the widget: a role (` main `,
 ` secondary `, ` left-of-main ` …), a ` model: `/` serial: `/` make: `/` desc: `
@@ -21972,8 +22148,6 @@ null or one of “encase”, “tint”, “dot”, “none”
 
 ## programs\.spectra\.shell\.settings\.sharing\.picker
 
-
-
 ` [sharing.picker] `: Spectra’s own screen-share picker (when xdph runs
 spectra-share-picker); read by the picker, checked here\.
 
@@ -22146,6 +22320,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.shell\.renderer
+
+
 
 The graphics API the shell draws with\. Applies when the shell
 starts\. Under Vulkan check the lock screen, the screenshot area
@@ -24314,8 +24490,6 @@ null or (list of string)
 
 ## programs\.spectra\.theming\.settings\.preview
 
-
-
 While the wallpaper picker previews a picture: ` all ` (default) recolours
 every app once the selection rests ` preview_delay_ms ` (GTK and Zen’s
 web pages a little later), ` fast ` only the quick ones (GTK and web pages
@@ -24495,6 +24669,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.targets\.\<name>\.file
+
+
 
 The file name inside ` $XDG_STATE_HOME/spectra/theming/ ` (one
 directory deep at most)\. Default: the built-in one\.
@@ -26756,8 +26932,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.unlock\.fingerprint
-
-
 
 ` [unlock.fingerprint] `: a finger on the reader (fprintd) unlocks\.
 
