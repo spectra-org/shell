@@ -373,6 +373,116 @@ ShellRoot {
             }
         });
 
+        // A moved widget stays where it is while that is free (056's order
+        // only for one that must move), and goes home once home is free.
+        const one = wins => [mon("DP-1", 0, wins)];
+        const right = {
+            x: 1300,
+            y: 0,
+            w: 1260,
+            h: 1440
+        };
+        const solo = (id, spot) => wd(id, "DP-1", spot, {
+                candidates: ["DP-1"]
+            });
+        eq("moved stays where it is", P.place([solo("w", "top-right")], one([right]), {
+            w: {
+                monitor: "DP-1",
+                spot: "bottom-left"
+            }
+        }), {
+            w: {
+                monitor: "DP-1",
+                spot: "bottom-left"
+            }
+        });
+        eq("moved goes home once free", P.place([solo("w", "top-right")], one([]), {
+            w: {
+                monitor: "DP-1",
+                spot: "bottom-left"
+            }
+        }), {
+            w: {
+                monitor: "DP-1",
+                spot: "top-right"
+            }
+        });
+        // a sits at top-left (its home bottom-right covered); b's home gets
+        // covered: b looks elsewhere, a is not pushed away.
+        eq("one mover never pushes another", P.place([solo("a", "bottom-right"), solo("b", "top-right")], one([right]), {
+            a: {
+                monitor: "DP-1",
+                spot: "top-left"
+            }
+        }), {
+            a: {
+                monitor: "DP-1",
+                spot: "top-left"
+            },
+            b: {
+                monitor: "DP-1",
+                spot: "bottom-left"
+            }
+        });
+
+        // A window dragged over four widgets on DP-1 (DP-2 free beside it),
+        // committed at every step: a widget leaves its place only when that
+        // is covered, or to go home.
+        {
+            const four = [wd("calendar", "DP-1", "top-left", {
+                    w: 520,
+                    h: 420
+                }), wd("weather", "DP-1", "top-right"), wd("media", "DP-1", "bottom-right"), wd("home", "DP-1", "bottom-left")];
+            const path = [];
+            for (let x = 0; x <= 1700; x += 100)
+                path.push([x, 0]);
+            for (let y = 0; y <= 900; y += 100)
+                path.push([1700, y]);
+            for (let x = 1700; x >= 0; x -= 100)
+                path.push([x, 900]);
+            let prev = null;
+            let bad = [];
+            let moves = 0;
+            for (const [x, y] of path) {
+                const ms = [mon("DP-1", 0, [
+                        {
+                            x: 48 + x,
+                            y: y,
+                            w: 900,
+                            h: 600
+                        }
+                    ]), mon("DP-2", 2560, [])];
+                const got = P.place(four, ms, prev);
+                for (const w of four) {
+                    const p = prev && prev[w.id];
+                    const g = got[w.id];
+                    if (!p || (p.monitor === g.monitor && p.spot === g.spot))
+                        continue;
+                    moves++;
+                    const home = g.monitor === w.home && g.spot === w.spot;
+                    const pm = ms.find(m => m.name === p.monitor);
+                    if (!home && !P.covered(pm, p.spot, w))
+                        bad.push(w.id + "@" + x + "," + y);
+                }
+                prev = got;
+            }
+            eq("drag: no move from a free place", bad, []);
+            eq("drag: moves", moves, 6);
+        }
+
+        // A drag: the same windows and sizes, only positions changed.
+        const at = (x, y, w) => [mon("DP-1", 0, [
+                    {
+                        x: x,
+                        y: y,
+                        w: w || 800,
+                        h: 600
+                    }
+                ])];
+        eq("only moved", P.onlyMoved(at(0, 0), at(100, 40)), true);
+        eq("resized is not a move", P.onlyMoved(at(0, 0), at(0, 0, 900)), false);
+        eq("a new window is not a move", P.onlyMoved(at(0, 0), [mon("DP-1", 0, [])]), false);
+        eq("no change is not a move", P.onlyMoved(at(0, 0), at(0, 0)), false);
         console.log(fails === 0 ? "PLACEMENT OK " + n : "PLACEMENT FAIL " + fails + " of " + n);
         Qt.exit(fails === 0 ? 0 : 1);
     }

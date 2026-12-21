@@ -10,8 +10,9 @@ import "../../core"
 // one request per widget instance (`set`) and reads back where it goes
 // (`at`). The rules are in placement.js; this file feeds it Hyprland's
 // monitors and windows (geometry and workspace only: window titles are never
-// read) and commits a new placement once the windows have settled (500 ms
-// without a change), so dragging a window doesn't make a widget jump.
+// read) and commits a new placement once the windows have settled (250 ms
+// without a change, 500 ms after a move), so dragging a window doesn't make a
+// widget jump.
 Singleton {
     id: root
 
@@ -34,6 +35,9 @@ Singleton {
     readonly property int debounceMs: 100
     readonly property int burstMs: 500
     readonly property int settleMs: 250
+    // After windows only moved (a drag: the same windows and sizes) it waits
+    // longer, so a hand that pauses mid-drag doesn't send widgets around.
+    readonly property int moveSettleMs: 500
 
     readonly property bool following: Object.keys(requests).some(k => requests[k].follow !== "off")
 
@@ -146,13 +150,16 @@ Singleton {
     }
 
     // A change resets the settle time; the placement is committed once
-    // nothing changed for settleMs.
+    // nothing changed for settleMs (moveSettleMs after a move).
     function check(): void {
         const sig = JSON.stringify(monitors());
         if (sig === lastSig)
             return;
+        const before = lastSig === "" ? null : JSON.parse(lastSig);
+        const now = JSON.parse(sig);
         lastSig = sig;
-        deskBusy = JSON.parse(sig).some(m => m.special || m.windows.length > 0);
+        deskBusy = now.some(m => m.special || m.windows.length > 0);
+        settle.interval = before !== null && P.onlyMoved(before, now) ? moveSettleMs : settleMs;
         settle.restart();
     }
 

@@ -74,14 +74,14 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 053 | [Caelestia's shortcuts as a second name](053-caelestia-shortcuts.md) | done; `launcherInterrupt` amended by 140 |
 | 054 | [OSD: rings, no oval pill](054-osd-rings.md) | done; always-mapped window superseded by 148 |
 | 055 | [Bar corners rounded into the screen](055-bar-corners.md) | done |
-| 056 | [Desktop widgets move to where they are seen](056-widgets-follow.md) | done; amended by 063 |
+| 056 | [Desktop widgets move to where they are seen](056-widgets-follow.md) | done; amended by 063, 183 |
 | 057 | [Game detection that finds games by itself](057-game-detection.md) | done |
 | 058 | [One command starts daemon and shell](058-one-command.md) | done |
 | 059 | [Hot reload: config and dev](059-hot-reload.md) | done |
 | 060 | [Game mode panel slides in, flush with the edge](060-stats-slide.md) | done; superseded by 092, always-mapped window by 148 |
 | 061 | [Notification history: three looks, do not disturb](061-history-looks.md) | done; default look superseded by 091, always-mapped drawer by 148 |
 | 062 | [Tray: theme the menu icons and the bar icons](062-tray-icon-theme.md) | done |
-| 063 | [Desktop widgets: none free, stay where they are](063-widgets-stay.md) | done |
+| 063 | [Desktop widgets: none free, stay where they are](063-widgets-stay.md) | done; amended by 183 |
 | 064 | [Bar: special workspaces as glyphs, every idea combinable](064-special-workspaces.md) | done |
 | 065 | [Bar popouts join the screen edge instead of a gap](065-popout-edge.md) | done |
 | 066 | [The project is called Spectra](066-name-spectra.md) | done |
@@ -201,6 +201,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 179 | [The apps on another desktop: Files with what runs there, the desktop's colours](179-apps-on-other-desktops.md) | done (you, 2026-12-12; merged 2026-12-13) |
 | 180 | [Nextcloud: skip subfolders from the app (choose what to sync), not in config](180-nextcloud-skip-folders.md) | done (you, 2026-12-12; merged 2026-12-13) |
 | 182 | [Display settings: an nwg-displays-like page (DS1), tried live with a 15 s way back (CF1), kept in Spectra's state; profiles per monitor set, windows rescued on unplug (per-monitor workspaces: into the same slot), Super+P (QP1); domain behind ports](182-display-settings.md) | accepted |
+| 183 | [Desktop widgets: steady placement (a moved widget stays while free, no pushing, 500 ms settle after a drag, one slide per change), an expanded calendar that lets go (no grab while only expanded)](183-widgets-steady.md) | accepted (fix of a second user's reports, 2026-12-21) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

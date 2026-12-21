@@ -17,7 +17,8 @@
 //               to right
 //   full, atX:  (optional) placed against the whole monitor, not the usable
 //               area (the big clock); atX: the left as a share of its width
-// previous:   the last result ({id: {monitor, spot}}), optional
+// previous:   the last result ({id: {monitor, spot}}), optional: a moved
+//             widget stays where it is while that is free
 // returns {id: {monitor, spot}}
 
 var CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
@@ -169,7 +170,21 @@ function place(widgets, monitors, previous) {
             movers.push(wd);
     });
 
-    // Pass 2: same spot on the next monitors, then the other corners monitor
+    // Pass 2: a mover still free where it last was stays there (it moves
+    // only when covered there, or home once home is free), and claims that
+    // place before the others look, so one mover never pushes another.
+    movers = movers.filter(function (wd) {
+        var last = previous && previous[wd.id];
+        var m = last && order(wd, monitors).find(function (o) {
+            return o.name === last.monitor;
+        });
+        if (!m || (last.monitor === wd.home && last.spot === wd.spot) || !free(wd, m, last.spot))
+            return true;
+        claim(wd, last.monitor, last.spot);
+        return false;
+    });
+
+    // Pass 3: same spot on the next monitors, then the other corners monitor
     // by monitor; none free: where it last was, else home.
     movers.forEach(function (wd) {
         var ms = order(wd, monitors);
@@ -195,4 +210,19 @@ function place(widgets, monitors, previous) {
         };
     });
     return result;
+}
+
+// Between two `monitors` answers only windows moved: the same monitors and
+// the same windows by size (a drag), so the caller waits longer to settle.
+function onlyMoved(a, b) {
+    function shape(ms) {
+        return JSON.stringify([ms.map(function (m) {
+                return [m.name, m.x, m.y, m.w, m.h, m.reserved, m.special];
+            }), [].concat.apply([], ms.map(function (m) {
+                return (m.windows || []).map(function (w) {
+                    return w.w + "x" + w.h;
+                });
+            })).sort()]);
+    }
+    return JSON.stringify(a) !== JSON.stringify(b) && shape(a) === shape(b);
 }
