@@ -66,6 +66,11 @@ in {
             import ../../tools/gallery/renders.nix {
                 inherit pkgs lib;
                 inherit (kit) fonts;
+                pluginExamples = examples:
+                    pkgs.callPackage ../../tools/gallery/plugin-examples.nix {
+                        spectra = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+                        inherit examples;
+                    };
                 src =
                     pkgs.callPackage ../linked.nix {
                         spectra-qml-kit = kit.spectra-qml-kit;
@@ -94,6 +99,10 @@ in {
                 # mode can use: the docs site's mode switch.
                 HOME=/ ${config.packages.default}/bin/spectra rules list --json > $out/reactions.json
                 HOME=/ ${config.packages.default}/bin/spectra rules list --kinds --json > $out/reaction-kinds.json
+                # The plugin reference: the process protocol's messages (JSON
+                # Schema) and the QML api from its QML files' comments.
+                HOME=/ ${config.packages.default}/bin/spectra plugin schema > $out/plugin-protocol.json
+                ${pkgs.python3}/bin/python3 ${../../tools/plugin-api/gen.py} ${../../shell/modules/plugins} > $out/plugin-qml-api.json
             '';
             docs-example = pkgs.runCommand "docs-example" {} ''
                 cp -rL ${self.checks.${system}.example-config} $out

@@ -46,3 +46,4 @@ singleton FakeDisplays FakeDisplays.qml
 DisplaysSettings DisplaysSettings.qml
 DisplaysPrompts DisplaysPrompts.qml
 singleton FakePlugins FakePlugins.qml
+singleton PluginExamples PluginExamples.qml

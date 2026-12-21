@@ -87,8 +87,16 @@ Singleton {
             msg.text = error;
         Daemon.send(msg);
     }
+    // Gallery: function(argv, done) that answers `run` calls here; the
+    // gallery has no daemon to run them.
+    property var localRun: null
+
     function call(name: string, op: string, argv: var, onLine: var, onDone: var): int {
         const id = nextId++;
+        if (op === "run" && localRun) {
+            localRun(argv, onDone);
+            return id;
+        }
         calls[id] = {
             name: name,
             onLine: onLine,

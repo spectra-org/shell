@@ -11,6 +11,8 @@
 # QT_QPA_PLATFORM=offscreen (software renderer: shader effects draw nothing).
 # GALLERY_CELLS=1 also writes each labelled cell as its own PNG (shell.qml).
 # GALLERY_SCALE=2 renders at that device pixel ratio (QT_SCALE_FACTOR).
+# GALLERY_PLUGINS: the example plugins' state (plugin-examples.sh's <out>), for
+# the pages that show them (PluginExamplesClose).
 # GALLERY_TIMEOUT: seconds one style's qs run may take (default 120; a slow
 # machine or many pages need more).
 # Needs qs (Quickshell) on PATH or $QS, e.g. nix develop -c tools/gallery/render.sh out
@@ -57,6 +59,7 @@ for s in $styles; do
         SPECTRA_SOCKET="$rt/no-daemon.sock" SPECTRA_FONT_DIR="$fonts" SPECTRA_LOCK_PREVIEW=1 \
         QML_IMPORT_PATH="$here/plugin-import" \
         GALLERY_OUT="$out" GALLERY_STYLE="$s" GALLERY_PAGES="$pages" GALLERY_CELLS="${GALLERY_CELLS:-}" GALLERY_THEME="${GALLERY_THEME:-}" \
+        ${GALLERY_PLUGINS:+GALLERY_PLUGINS=$GALLERY_PLUGINS} ${TZDIR:+TZDIR=$TZDIR} \
         ${GALLERY_SCALE:+QT_SCALE_FACTOR=$GALLERY_SCALE} \
         ${FONTCONFIG_FILE:+FONTCONFIG_FILE=$FONTCONFIG_FILE} ${LD_LIBRARY_PATH:+LD_LIBRARY_PATH=$LD_LIBRARY_PATH} \
         ${LIBGL_DRIVERS_PATH:+LIBGL_DRIVERS_PATH=$LIBGL_DRIVERS_PATH} \

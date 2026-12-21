@@ -2,12 +2,14 @@
 # cell as its own PNG too: the docs site's pictures (147). One folder per
 # scheme: <scheme>/<Page>-<style>.png and <Page>-<style>--<cell>.png.
 #   render { jobs = [ { style = "filled"; scale = 1; pages = [ "Lock" … ]; } … ]; schemes = [ … ]; }
-#   (scale: the device pixel ratio, GALLERY_SCALE)
+#   (scale: the device pixel ratio, GALLERY_SCALE; plugins: the plugins repo's
+#   lib.examples, for the pages that show them: GALLERY_PLUGINS)
 {
     pkgs,
     lib,
     src, # the repo's tools/gallery, tools/lib, shell and what it links
     fonts,
+    pluginExamples, # examples -> their state (plugin-examples.nix)
 }: let
     schemeDir = ../../crates/core/schemes;
     # theme.json for GALLERY_THEME: the scheme file's roles and its mode.
@@ -30,16 +32,20 @@ in
     {
         jobs,
         schemes ? ["catppuccin-macchiato" "catppuccin-latte"],
+        plugins ? null,
     }:
-        pkgs.runCommand "gallery-renders" {
-            nativeBuildInputs = with pkgs; [bash coreutils gnugrep gnused iproute2 quickshell xvfb];
-            LANG = "C.UTF-8";
-            FONTCONFIG_FILE = pkgs.makeFontsConf {fontDirectories = [fonts];};
-            # Qt's GLX client finds Mesa's software renderer here (no /run/opengl-driver).
-            LD_LIBRARY_PATH = "${pkgs.mesa}/lib:${pkgs.libglvnd}/lib";
-            LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
-            __EGL_VENDOR_LIBRARY_DIRS = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
-        } ''
+        pkgs.runCommand "gallery-renders" ({
+                nativeBuildInputs = with pkgs; [bash coreutils gnugrep gnused iproute2 quickshell xvfb];
+                LANG = "C.UTF-8";
+                # world-clock asks `date` for its zones' offsets.
+                TZDIR = "${pkgs.tzdata}/share/zoneinfo";
+                FONTCONFIG_FILE = pkgs.makeFontsConf {fontDirectories = [fonts];};
+                # Qt's GLX client finds Mesa's software renderer here (no /run/opengl-driver).
+                LD_LIBRARY_PATH = "${pkgs.mesa}/lib:${pkgs.libglvnd}/lib";
+                LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
+                __EGL_VENDOR_LIBRARY_DIRS = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
+            }
+            // lib.optionalAttrs (plugins != null) {GALLERY_PLUGINS = pluginExamples plugins;}) ''
             export HOME=$TMPDIR
             ${lib.concatMapStrings (scheme:
                 lib.concatMapStrings (job: ''
