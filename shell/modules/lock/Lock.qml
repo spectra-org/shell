@@ -87,7 +87,7 @@ Singleton {
     // The finger (171): the daemon says whether a reader with an enrolled
     // finger is there ("off" without a daemon: no conversation in probes
     // or tools that lock without one), whether the lid is closed and
-    // whether the screens are off.
+    // whether the machine is going to sleep (it runs with the screens off).
     readonly property var fingerInfo: Daemon.state?.lock_fingerprint ?? null
     readonly property string fingerReader: fingerInfo?.reader ?? "off"
     readonly property bool lidClosed: fingerInfo?.lid_closed === true
@@ -108,8 +108,8 @@ Singleton {
         configDirectory: root.pamDirectory
         // Real locks once the compositor confirmed, or the `pam` preview.
         wanted: root.fingerReader !== "off" && root.locked && root.restored && !root.unlocking && (root.preview === "pam" || (root.preview === "" && root.confirmed)) && !root.keyringStep
-        // Going to sleep too: stopped before fprintd suspends the reader.
-        asleep: root.lidClosed || root.fingerInfo?.screens_off === true || root.fingerInfo?.sleeping === true
+        // Stopped before fprintd suspends the reader.
+        asleep: root.lidClosed || root.fingerInfo?.sleeping === true
         rearm: root.fingerInfo?.rearm ?? 0
         fingerPresent: root.fingerInfo?.finger_present === true
         noMatches: root.fingerInfo?.no_matches ?? 0

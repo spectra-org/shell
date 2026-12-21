@@ -14,6 +14,7 @@ The idle module: turns the shell's idle reports into a dim, a lock request, scre
 - `respect_inhibitors = true`: apps that ask to stay awake (video, call) hold the idle actions off (the shell's idle monitors honour inhibitors).
 - `idle.hold` (from `except_modes`) holds every stage, dim and suspend too; `ModesChanged` re-evaluates, so an exception mode ending while idle fires the pending actions; no lock request while already locked, one per idle period.
 - Screens are woken on the first `idle:false` after a daemon restart (their state is unknown then; DPMS on is idempotent).
+- Woken without input (171): `WakeScreens` (a no-match on the lock's reader with the screens off) and an unlock (`LockChanged(false)`, e.g. a finger) turn on the screens this module turned off; without input they go off again after 30 s (`WAKE_HOLD`), input ends the hold.
 - History: decisions 039, 166 (docs/decisions/).
 
 ## Files

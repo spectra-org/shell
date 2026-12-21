@@ -221,7 +221,7 @@ pub struct LockFingerprint {
     pub reader: FingerprintReader,
     pub lid_closed: bool,
     /// The screens are off (the shell's idle `screens_off` stage): the
-    /// lock rests the reader meanwhile.
+    /// reader keeps running; a no-match then wakes them (`WakeScreens`).
     pub screens_off: bool,
     /// A finger is on the reader (fprintd's `finger-present`).
     pub finger_present: bool,

@@ -527,3 +527,46 @@ mod adapter {
         assert_eq!(recv(&mut readings).await, Some(Reading::Lost));
     }
 }
+
+/// How many `WakeScreens` were published, until 100 ms of quiet.
+async fn wakes(rx: &mut broadcast::Receiver<Event>) -> usize {
+    let mut n = 0;
+    while let Ok(Ok(ev)) = timeout(Duration::from_millis(100), rx.recv()).await {
+        if matches!(ev, Event::WakeScreens) {
+            n += 1;
+        }
+    }
+    n
+}
+
+// The reader runs with the screens off: a no-match then wakes them so the
+// user sees it (a match unlocks, and the unlock wakes them: crates/idle).
+// Screens on, or not locked: nothing to wake.
+#[spectra_core::rt::test(paused)]
+async fn a_no_match_with_the_screens_off_wakes_them() {
+    use spectra_core::model::IdleStage;
+    use spectra_core::protocol::ClientMsg;
+    let bus = Bus::new();
+    let mut rx = bus.subscribe();
+    let (probe, _) = fake(vec![Probe::Ready]);
+    let (f, w) = feeds();
+    spectra_core::rt::spawn(run(bus.clone(), FingerprintMode::Auto, probe, w));
+    drain(&mut rx).await;
+    let off = |idle| {
+        Event::Client(ClientMsg::Idle {
+            stage: IdleStage::ScreensOff,
+            idle,
+        })
+    };
+    bus.publish(off(true));
+    drain(&mut rx).await;
+    f.readings.send(Reading::NoMatch).await.unwrap();
+    assert_eq!(wakes(&mut rx).await, 0, "unlocked");
+    locked(&bus, &mut rx).await;
+    f.readings.send(Reading::NoMatch).await.unwrap();
+    assert_eq!(wakes(&mut rx).await, 1);
+    bus.publish(off(false));
+    drain(&mut rx).await;
+    f.readings.send(Reading::NoMatch).await.unwrap();
+    assert_eq!(wakes(&mut rx).await, 0, "screens on");
+}

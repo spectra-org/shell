@@ -19,7 +19,7 @@ Scope {
     // Set by Lock: the lock is up and the finger may run (not unlocking,
     // not in the keyring step).
     property bool wanted: false
-    // The lid is closed or the screens are off: aborted meanwhile, and
+    // The lid is closed or the machine is going to sleep: aborted meanwhile, and
     // waking starts every limit over.
     property bool asleep: false
     // The daemon's reader: "available" or "unknown" may run.

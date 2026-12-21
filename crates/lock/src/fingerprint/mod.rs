@@ -270,6 +270,10 @@ where
                     Some(Reading::NoMatch) => {
                         let next = LockFingerprint { no_matches: state.no_matches.wrapping_add(1), ..state };
                         set(&mut state, next);
+                        // The reader runs with the screens off: show the failure.
+                        if locked && state.screens_off {
+                            bus.publish(Event::WakeScreens);
+                        }
                     }
                     Some(Reading::Lost) if locked => {
                         check(&mut state, &mut recovery, &mut seen, true, 0).await;

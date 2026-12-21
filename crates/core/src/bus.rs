@@ -85,6 +85,9 @@ pub enum Event {
     },
     /// Screens on (true) or off (false).
     Dpms(bool),
+    /// Something needs the screens seen (a finger on the lock's reader
+    /// while they are off): the idle module turns on what it turned off.
+    WakeScreens,
     /// A client asks the gaming module something; `id` pairs the reply.
     GameQuery {
         id: u64,

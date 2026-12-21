@@ -28,6 +28,8 @@ pub(super) async fn out(rx: &mut Receiver<Event>) -> Option<Event> {
             Event::Client(ClientMsg::Idle { .. })
             | Event::ModesChanged(_)
             | Event::Settings { .. }
+            | Event::WakeScreens
+            | Event::LockChanged(_)
             | Event::Slice(_) => {}
             e => return Some(e),
         }
@@ -181,4 +183,60 @@ async fn dpms_on_after_mode_change_while_off() {
     assert_eq!(out(&mut rx).await, None);
     report(&bus, IdleStage::ScreensOff, false);
     assert_eq!(out(&mut rx).await, Some(Event::Dpms(true)));
+}
+
+// A finger on the lock's reader while the screens are off (a no-match the
+// user should see) turns them on; without input after it they go off again.
+#[spectra_core::rt::test(paused)]
+async fn a_wake_turns_the_screens_on_for_a_while() {
+    let (bus, mut rx) = start("mode = \"timer\"");
+    report(&bus, IdleStage::ScreensOff, true);
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(false)));
+    bus.publish(Event::WakeScreens);
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(true)));
+    // A second wake meanwhile changes nothing.
+    bus.publish(Event::WakeScreens);
+    assert_eq!(out(&mut rx).await, None);
+    spectra_core::rt::time::sleep(WAKE_HOLD).await;
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(false)));
+}
+
+// Input after the wake: the screens stay on, the hold is over.
+#[spectra_core::rt::test(paused)]
+async fn input_after_a_wake_keeps_them_on() {
+    let (bus, mut rx) = start("mode = \"timer\"");
+    report(&bus, IdleStage::ScreensOff, true);
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(false)));
+    bus.publish(Event::WakeScreens);
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(true)));
+    report(&bus, IdleStage::ScreensOff, false);
+    assert_eq!(out(&mut rx).await, None);
+    spectra_core::rt::time::sleep(WAKE_HOLD * 2).await;
+    assert_eq!(out(&mut rx).await, None);
+    // The next idle period turns them off as usual.
+    report(&bus, IdleStage::ScreensOff, true);
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(false)));
+}
+
+// An unlock without input (a finger) turns the screens on.
+#[spectra_core::rt::test(paused)]
+async fn an_unlock_turns_the_screens_on() {
+    let (bus, mut rx) = start("mode = \"timer\"");
+    report(&bus, IdleStage::ScreensOff, true);
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(false)));
+    bus.publish(Event::LockChanged(false));
+    assert_eq!(out(&mut rx).await, Some(Event::Dpms(true)));
+}
+
+// Screens it did not turn off are left alone (on already, or `off` mode).
+#[spectra_core::rt::test(paused)]
+async fn a_wake_leaves_screens_it_did_not_turn_off() {
+    let (bus, mut rx) = start("mode = \"timer\"");
+    bus.publish(Event::WakeScreens);
+    bus.publish(Event::LockChanged(false));
+    assert_eq!(out(&mut rx).await, None);
+    let (bus, mut rx) = start("mode = \"off\"");
+    report(&bus, IdleStage::ScreensOff, true);
+    bus.publish(Event::WakeScreens);
+    assert_eq!(out(&mut rx).await, None);
 }
