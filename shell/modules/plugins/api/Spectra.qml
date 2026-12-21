@@ -8,38 +8,42 @@ import ".."
 import "../../sharing"
 
 // The api QML plugins see (184), version 1: `import Spectra`. Read-only
-// data and a few helpers; the per-instance part (settings, monitor,
-// run, stream, log, the popout) is the `plugin` object each plugin root
-// gets. Additions inside api 1 are fine; renames and removals need api 2
-// (docs/plugins/qml.md).
-//   api:        "1.0"
-//   workspaces: [{id, name, monitor, active, focused, special}]
-//   windows:    [{id, class, icon, workspace, focused, floating, fullscreen}]
-//               (never titles)
-//   modes:      the active modes ("gaming", "sharing", …)
-//   sharing:    {on, hides: [what this share hides]}
-//   theme:      Theme (colour roles: primary, onSurface, surfaceContainer, …)
-//   look:       Look (the scale: space, radius, icon, type, motion, bar sizes)
-//   activeWorkspace(monitor): that monitor's shown workspace id (0: none)
-//   windowsOn(workspace): the windows on a workspace id, in opening order
+// data and a few helpers; the per-instance part is the `plugin` object
+// each slot's root gets (PluginContext.qml). Additions inside api 1 are
+// fine; renames and removals need api 2 (docs/plugins/qml.md). The comment
+// above each member is its reference (tools/plugin-api, the docs site).
 Singleton {
     id: root
 
+    // The api this Spectra speaks.
     readonly property string api: "1.0"
+    // Every workspace: [{id, name, monitor, active, focused, special}].
     readonly property var workspaces: PluginData.workspaces
+    // Every window: [{id, class, icon, workspace, focused, floating,
+    // fullscreen}]; `icon` a Material Symbols name. Never a title.
     readonly property var windows: PluginData.windows
+    // The active modes ("gaming", "sharing", …).
     readonly property var modes: Daemon.state?.modes ?? []
+    // {on, hides}: a screen share is on, and what it hides. Hide your
+    // private things while `on`.
     readonly property var sharing: ({
             on: Plugins.sharing,
             hides: (Sharing.privacy?.items ?? []).filter(i => i.hidden).map(i => i.name)
         })
+    // The colour roles (primary, onSurface, surfaceContainer, …): use
+    // these, never colour literals, so the plugin follows the theme.
     readonly property var theme: Theme
+    // The size, spacing and type scale (space.xs, radiusNormal,
+    // barIconSize, type.body.size, fontFamily, …), so the plugin follows
+    // the style.
     readonly property var look: Look
 
+    // The id of the workspace shown on a monitor (its connector); 0: none.
     function activeWorkspace(monitor: string): int {
         const w = workspaces.find(w => w.monitor === monitor && w.active && !w.special);
         return w?.id ?? 0;
     }
+    // The windows on a workspace id, in opening order.
     function windowsOn(workspace: int): var {
         return windows.filter(w => w.workspace === workspace);
     }

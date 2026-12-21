@@ -1,32 +1,40 @@
 import QtQuick
 
 // One loaded plugin instance's own part of the api (184): handed to the
-// plugin's root as `plugin`. Data and calls only.
-//   name, slot, monitor (this instance's screen), settings ([plugins.<name>.settings])
-//   run(cmd, done): cmd an argv array, or a string for `sh -c`; done(code, lines, error)
-//   stream(cmd, onLine, onExit): returns {stop()}; onExit(code, error)
-//   log(text): a line in the plugin's log
-//   openPopout(), closePopout(): its popout (bar instances with a popout slot)
+// plugin's root as `plugin`. Data and calls only. The comment above each
+// member is its reference (tools/plugin-api, the docs site); "Internal:"
+// marks the shell's own.
 QtObject {
     id: root
 
+    // The plugin's name ([plugins.<name>]).
     property string name: ""
+    // This instance's slot: "bar", "popout" or "widget".
     property string slot: ""
+    // The connector of the screen this instance is on ("DP-1").
     property string monitor: ""
+    // The [plugins.<name>.settings] table.
     property var settings: ({})
-    // {open(), close()} from the design; null: no popout here
+    // Internal: {open(), close()} from the design; null: no popout here.
     property var popout: null
-    // The streams this instance opened (stopped when it unloads).
+    // Internal: the streams this instance opened (stopped when it unloads).
     property var streams: []
 
+    // Internal: a command as an argv array.
     function argv(cmd: var): var {
         if (Array.isArray(cmd))
             return cmd.map(a => String(a));
         return ["sh", "-c", String(cmd)];
     }
+    // Runs a command in the daemon and calls done(code, lines, error) once
+    // it exits (30 s at most, 1000 lines). `cmd`: an argv array, or a
+    // string for `sh -c`.
     function run(cmd: var, done: var): void {
         Plugins.call(name, "run", argv(cmd), null, done ?? null);
     }
+    // Calls onLine(line) for each line of a command's output until it
+    // exits, then onExit(code, error); returns {stop()}. Stopped when the
+    // slot goes away.
     function stream(cmd: var, onLine: var, onExit: var): var {
         const id = Plugins.call(name, "stream", argv(cmd), onLine ?? null, (code, lines, error) => {
             root.streams = root.streams.filter(s => s !== id);
@@ -41,18 +49,23 @@ QtObject {
             }
         };
     }
+    // Internal: stops every stream of this instance.
     function stopAll(): void {
         for (const id of streams)
             Plugins.stop(name, id);
         streams = [];
     }
+    // A line in the plugin's log (~/.local/state/spectra/plugins/<name>.log).
     function log(text: var): void {
         Plugins.logLine(name, String(text));
     }
+    // Opens the plugin's popout beside its bar entry (a bar instance with
+    // a popout slot).
     function openPopout(): void {
         if (popout)
             popout.open();
     }
+    // Closes it again.
     function closePopout(): void {
         if (popout)
             popout.close();
