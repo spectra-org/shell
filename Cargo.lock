@@ -1771,6 +1771,7 @@ dependencies = [
 name = "spectra-fprintd"
 version = "0.10.0"
 dependencies = [
+ "tempfile",
  "zbus",
 ]
 

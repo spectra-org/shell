@@ -228,6 +228,13 @@ pub struct LockFingerprint {
     /// No-matches seen since the daemon started (`verify-no-match`); the
     /// shell counts its tries by the difference.
     pub no_matches: u32,
+    /// The machine is going to sleep (logind's `PrepareForSleep`) until it
+    /// is back: the lock stops the reader before fprintd suspends it.
+    pub sleeping: bool,
+    /// Grows each time fprintd answers with the reader again after a wake,
+    /// a restart of fprintd or a lost reader: the shell starts its limits
+    /// over (an "unavailable" from the gap is over).
+    pub rearm: u32,
 }
 
 crate::part!(LockFingerprint = "lock_fingerprint");

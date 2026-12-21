@@ -1,18 +1,32 @@
 //! fprintd adapter (`net.reactivated.Fprint`, system bus; the proxies are
 //! spectra-fprintd's): the default reader and this user's enrolled fingers,
-//! read-only. Both calls need only the `verify` polkit action, which an
-//! active local session has without a prompt. Needs the real system bus,
-//! so it has no unit test; the error mapping is tested.
+//! read-only, the readers' signals and fprintd's comings and goings. Both
+//! calls need only the `verify` polkit action, which an active local session
+//! has without a prompt. Tested against spectra-fprintd's fake on a private
+//! bus (`*_on`); the real functions only pick the system bus.
 
 use spectra_core::rt::stream::StreamExt;
 use spectra_core::rt::sync::mpsc;
-use spectra_fprintd::{DEVICE, DEVICES, DeviceProxy, Failure, ManagerProxy};
+use spectra_fprintd::{DEVICE, DEVICES, DeviceProxy, Failure, ManagerProxy, SERVICE};
 
 use super::{Probe, Reading};
 
 /// Asks fprintd on the system bus.
 pub async fn probe() -> Probe {
-    match ask().await {
+    match zbus::Connection::system().await {
+        Ok(conn) => probe_on(&conn).await,
+        Err(e) => answer(Err(e)),
+    }
+}
+
+/// Asks fprintd on `conn`: the default reader each time (a re-plugged
+/// reader gets a new path), then its fingers.
+pub async fn probe_on(conn: &zbus::Connection) -> Probe {
+    answer(ask(conn).await)
+}
+
+fn answer(r: zbus::Result<Probe>) -> Probe {
+    match r {
         Ok(p) => p,
         Err(e) => {
             let p = classify(&e);
@@ -24,11 +38,10 @@ pub async fn probe() -> Probe {
     }
 }
 
-async fn ask() -> zbus::Result<Probe> {
-    let conn = zbus::Connection::system().await?;
-    let manager = ManagerProxy::new(&conn).await?;
+async fn ask(conn: &zbus::Connection) -> zbus::Result<Probe> {
+    let manager = ManagerProxy::new(conn).await?;
     let path = manager.get_default_device().await?;
-    let device = DeviceProxy::builder(&conn)
+    let device = DeviceProxy::builder(conn)
         .path(path)
         .cache_properties(zbus::proxy::CacheProperties::No)
         .build()
@@ -58,10 +71,24 @@ fn probe_of(f: Failure) -> Probe {
     }
 }
 
+/// What a `VerifyStatus` result means here (`None`: nothing for the lock).
+pub fn reading_of(result: &str) -> Option<Reading> {
+    match result {
+        "verify-no-match" => Some(Reading::NoMatch),
+        "verify-disconnected" | "verify-unknown-error" => Some(Reading::Lost),
+        _ => None,
+    }
+}
+
 /// Follows every reader's `finger-present` and `VerifyStatus` on the
 /// system bus. `None` without a system bus.
 pub async fn watch() -> Option<mpsc::Receiver<Reading>> {
-    let conn = zbus::Connection::system().await.ok()?;
+    watch_on(&zbus::Connection::system().await.ok()?).await
+}
+
+/// The same on `conn`. Matched by path namespace, so a reader at a new
+/// path and a restarted fprintd are followed too.
+pub async fn watch_on(conn: &zbus::Connection) -> Option<mpsc::Receiver<Reading>> {
     let rule = |b: zbus::match_rule::Builder<'static>| b.build().ok();
     let props = rule(
         zbus::MatchRule::builder()
@@ -78,10 +105,10 @@ pub async fn watch() -> Option<mpsc::Receiver<Reading>> {
             .interface(DEVICE)
             .member("VerifyStatus"),
     )?;
-    let mut props = zbus::MessageStream::for_match_rule(props, &conn, None)
+    let mut props = zbus::MessageStream::for_match_rule(props, conn, None)
         .await
         .ok()?;
-    let mut status = zbus::MessageStream::for_match_rule(status, &conn, None)
+    let mut status = zbus::MessageStream::for_match_rule(status, conn, None)
         .await
         .ok()?;
     let (tx, rx) = mpsc::channel(8);
@@ -108,7 +135,34 @@ pub async fn watch() -> Option<mpsc::Receiver<Reading>> {
             let Ok((result, _done)) = m.body().deserialize::<(String, bool)>() else {
                 continue;
             };
-            if result == "verify-no-match" && tx2.send(Reading::NoMatch).await.is_err() {
+            if let Some(r) = reading_of(&result)
+                && tx2.send(r).await.is_err()
+            {
+                break;
+            }
+        }
+    });
+    Some(rx)
+}
+
+/// fprintd's bus name on the system bus: true each time it gets an owner
+/// (started, restarted), false when it leaves. `None` without a system bus.
+pub async fn presence() -> Option<mpsc::Receiver<bool>> {
+    presence_on(&zbus::Connection::system().await.ok()?).await
+}
+
+/// The same on `conn`.
+pub async fn presence_on(conn: &zbus::Connection) -> Option<mpsc::Receiver<bool>> {
+    let dbus = zbus::fdo::DBusProxy::new(conn).await.ok()?;
+    let mut changes = dbus
+        .receive_name_owner_changed_with_args(&[(0, SERVICE)])
+        .await
+        .ok()?;
+    let (tx, rx) = mpsc::channel(4);
+    spectra_core::rt::spawn(async move {
+        while let Some(c) = changes.next().await {
+            let Ok(args) = c.args() else { continue };
+            if tx.send(args.new_owner().is_some()).await.is_err() {
                 break;
             }
         }

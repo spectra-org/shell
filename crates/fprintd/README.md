@@ -9,4 +9,4 @@ fprintd (`net.reactivated.Fprint`, system bus) for the daemon: the Manager and D
 - History: decision 171 (docs/decisions/).
 
 ## Files
-- `src/lib.rs` (the proxies, constants), `src/errors.rs`, `src/fingers.rs`.
+- `src/lib.rs` (the proxies, constants), `src/errors.rs`, `src/fingers.rs`; `src/fake.rs` (feature `fake`, tests only): a fake fprintd on a private bus (a reader that re-plugs at a new path, a restart, `EnrollStatus`/`VerifyStatus`) for the lock's and the fingerprint window's tests.

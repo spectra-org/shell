@@ -1,6 +1,4 @@
-//! The session against a fake fprintd on a private bus (fake.rs).
-
-mod fake;
+//! The session against a fake fprintd on a private bus (spectra-fprintd's fake).
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -11,7 +9,7 @@ use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::sync::broadcast;
 use spectra_core::rt::time::timeout;
 
-use fake::{Fake, Fprintd, PrivateBus, private_bus};
+use spectra_fprintd::fake::{Fake, Fprintd, PrivateBus, private_bus};
 
 struct H {
     bus: Bus,

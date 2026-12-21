@@ -110,3 +110,21 @@ pub async fn lid() -> Option<mpsc::Receiver<bool>> {
     });
     Some(rx)
 }
+
+/// `PrepareForSleep` alone (true: going to sleep, false: back), for the
+/// lock's finger; no inhibitor. `None` without logind.
+pub async fn sleeping() -> Option<mpsc::Receiver<bool>> {
+    let conn = zbus::Connection::system().await.ok()?;
+    let proxy = ManagerProxy::new(&conn).await.ok()?;
+    let mut stream = proxy.receive_prepare_for_sleep().await.ok()?;
+    let (tx, rx) = mpsc::channel(4);
+    spectra_core::rt::spawn(async move {
+        while let Some(s) = stream.next().await {
+            let Ok(args) = s.args() else { continue };
+            if tx.send(args.start).await.is_err() {
+                break;
+            }
+        }
+    });
+    Some(rx)
+}

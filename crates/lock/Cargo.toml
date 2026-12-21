@@ -18,3 +18,4 @@ zbus = { version = "6.1.0", default-features = false, features = [
 [dev-dependencies]
 tempfile = "3.27.0"
 toml = "1.1.8"
+spectra-fprintd = { path = "../fprintd", features = ["fake"] }

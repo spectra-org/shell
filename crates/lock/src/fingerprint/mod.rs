@@ -2,7 +2,11 @@
 //! bus) for a default reader and the user's enrolled fingers at start and
 //! again each time the shell reports locked (a finger enrolled meanwhile
 //! counts at the next lock); logind's `LidClosed`, the readers' signals and
-//! the shell's screens-off idle report are followed while it runs.
+//! the shell's screens-off idle report are followed while it runs, and
+//! logind's `PrepareForSleep` (the reader stops before a sleep). A reader
+//! that was there and goes missing (after a wake, a restart of fprintd or a
+//! lost reader) is asked for again with a growing pause while locked; once
+//! it answers, `rearm` grows and the shell starts its limits over.
 //! Published as `state.lock_fingerprint`. The shell runs the PAM
 //! conversation; a call that fails or is denied is `unknown`, and then
 //! pam_fprintd's own failure tells the shell.
@@ -17,7 +21,7 @@ use spectra_core::model::{FingerprintMode, FingerprintReader, IdleStage, LockFin
 use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::sync::broadcast::error::RecvError;
 use spectra_core::rt::sync::mpsc;
-use spectra_core::rt::time::timeout;
+use spectra_core::rt::time::{Instant, sleep_until, timeout};
 
 /// How long one probe may take (a hung system bus or a slow activation).
 pub const PROBE_WAIT: Duration = Duration::from_secs(3);
@@ -52,28 +56,74 @@ pub enum Reading {
     Present(bool),
     /// `VerifyStatus("verify-no-match")`: one try used.
     NoMatch,
+    /// `verify-disconnected` or `verify-unknown-error`: the reader went
+    /// away under the conversation (a resume re-plugs it).
+    Lost,
 }
 
 /// The adapters' streams, each `None` when its bus is not there: logind's
-/// lid (the current state first, then changes) and the reader's signals.
+/// lid (the current state first, then changes) and `PrepareForSleep`,
+/// fprintd's bus name (true: it (re)started, false: it left) and the
+/// reader's signals.
 #[derive(Default)]
 pub struct Watches {
     pub lid: Option<mpsc::Receiver<bool>>,
     pub readings: Option<mpsc::Receiver<Reading>>,
+    pub sleep: Option<mpsc::Receiver<bool>>,
+    pub fprintd: Option<mpsc::Receiver<bool>>,
 }
 
 /// The real adapters: logind and fprintd on the system bus.
 pub async fn watches() -> Watches {
-    let (lid, readings) =
-        spectra_core::rt::future::zip(crate::logind::lid(), fprintd::watch()).await;
-    Watches { lid, readings }
+    let ((lid, sleep), (readings, fprintd)) = spectra_core::rt::future::zip(
+        spectra_core::rt::future::zip(crate::logind::lid(), crate::logind::sleeping()),
+        spectra_core::rt::future::zip(fprintd::watch(), fprintd::presence()),
+    )
+    .await;
+    Watches {
+        lid,
+        readings,
+        sleep,
+        fprintd,
+    }
 }
+
+/// The pauses between asking again for a reader that was there and is
+/// missing (after a wake, a restart of fprintd or a lost reader): a
+/// re-plugged USB reader can take seconds to come back; then it rests
+/// until the next lock or wake.
+pub const RETRY: [Duration; 5] = [
+    Duration::from_secs(1),
+    Duration::from_secs(2),
+    Duration::from_secs(4),
+    Duration::from_secs(8),
+    Duration::from_secs(16),
+];
+
+/// `sleeping` without the wake's signal ends after this. The clock stands
+/// still while the machine sleeps, so only a lost signal or a cancelled
+/// sleep ever reaches it.
+pub const SLEEP_MAX: Duration = Duration::from_secs(30);
 
 async fn recv_or_wait<T>(r: &mut Option<mpsc::Receiver<T>>) -> Option<T> {
     match r.as_mut() {
         Some(r) => r.recv().await,
         None => std::future::pending().await,
     }
+}
+
+async fn until(at: Option<Instant>) {
+    match at {
+        Some(at) => sleep_until(at).await,
+        None => std::future::pending().await,
+    }
+}
+
+/// Asking again for a reader that went missing: which pause comes next.
+#[derive(Clone, Copy)]
+struct Recovery {
+    next: usize,
+    at: Instant,
 }
 
 /// Publishes `LockFingerprint`. `probe` asks fprintd once. Never fails:
@@ -102,6 +152,8 @@ where
     let Watches {
         mut lid,
         mut readings,
+        mut sleep,
+        mut fprintd,
     } = w;
     let set = |s: &mut LockFingerprint, next: LockFingerprint| {
         if *s != next {
@@ -114,39 +166,118 @@ where
         ..state
     };
     set(&mut state, next);
+    // A reader was there since the start: one missing later is a gap worth
+    // asking again about (a machine without one is never asked again).
+    let mut seen = first == Probe::Ready;
+    let mut locked = false;
+    let mut recovery: Option<Recovery> = None;
+    let mut sleep_ends: Option<Instant> = None;
+    // Asks fprintd; with `recovering`, a reader back rearms the shell and a
+    // missing one is asked again after the next pause.
+    let check = async |state: &mut LockFingerprint,
+                       recovery: &mut Option<Recovery>,
+                       seen: &mut bool,
+                       recovering: bool,
+                       next: usize| {
+        let p = ask().await;
+        let mut s = LockFingerprint {
+            reader: p.reader(),
+            ..*state
+        };
+        if p == Probe::Ready {
+            if recovering {
+                s.rearm = s.rearm.wrapping_add(1);
+            }
+            *seen = true;
+            *recovery = None;
+        } else if *seen && next < RETRY.len() {
+            *recovery = Some(Recovery {
+                next: next + 1,
+                at: Instant::now() + RETRY[next],
+            });
+        } else {
+            *recovery = None;
+        }
+        set(state, s);
+    };
     loop {
         spectra_core::select! {
-            ev = rx.recv() => match ev {
-                Ok(Event::Client(ClientMsg::Idle { stage: IdleStage::ScreensOff, idle })) => {
-                    let next = LockFingerprint { screens_off: idle, ..state };
-                    set(&mut state, next);
+            ev = rx.recv() => {
+                match ev {
+                    Ok(Event::Client(ClientMsg::Idle { stage: IdleStage::ScreensOff, idle })) => {
+                        let next = LockFingerprint { screens_off: idle, ..state };
+                        set(&mut state, next);
+                    }
+                    Ok(Event::LockChanged(true)) => {
+                        locked = true;
+                        check(&mut state, &mut recovery, &mut seen, false, 0).await;
+                    }
+                    Ok(Event::LockChanged(false)) => {
+                        locked = false;
+                        recovery = None;
+                    }
+                    Ok(_) => {}
+                    Err(RecvError::Lagged(_)) => {}
+                    Err(RecvError::Closed) => return Ok(()),
                 }
-                Ok(Event::LockChanged(true)) => {
-                    let next = LockFingerprint { reader: ask().await.reader(), ..state };
-                    set(&mut state, next);
+            }
+            l = recv_or_wait(&mut lid) => {
+                match l {
+                    Some(closed) => {
+                        let next = LockFingerprint { lid_closed: closed, ..state };
+                        set(&mut state, next);
+                    }
+                    None => lid = None,
                 }
-                Ok(_) => {}
-                Err(RecvError::Lagged(_)) => {}
-                Err(RecvError::Closed) => return Ok(()),
-            },
-            l = recv_or_wait(&mut lid) => match l {
-                Some(closed) => {
-                    let next = LockFingerprint { lid_closed: closed, ..state };
-                    set(&mut state, next);
+            }
+            s = recv_or_wait(&mut sleep) => {
+                match s {
+                    Some(going) => {
+                        sleep_ends = going.then(|| Instant::now() + SLEEP_MAX);
+                        let next = LockFingerprint { sleeping: going, ..state };
+                        set(&mut state, next);
+                        if !going && locked {
+                            check(&mut state, &mut recovery, &mut seen, true, 0).await;
+                        }
+                    }
+                    None => sleep = None,
                 }
-                None => lid = None,
-            },
-            r = recv_or_wait(&mut readings) => match r {
-                Some(Reading::Present(p)) => {
-                    let next = LockFingerprint { finger_present: p, ..state };
-                    set(&mut state, next);
+            }
+            _ = until(sleep_ends) => {
+                sleep_ends = None;
+                let next = LockFingerprint { sleeping: false, ..state };
+                set(&mut state, next);
+            }
+            f = recv_or_wait(&mut fprintd) => {
+                match f {
+                    Some(true) if locked => {
+                        check(&mut state, &mut recovery, &mut seen, true, 0).await;
+                    }
+                    Some(_) => {}
+                    None => fprintd = None,
                 }
-                Some(Reading::NoMatch) => {
-                    let next = LockFingerprint { no_matches: state.no_matches.wrapping_add(1), ..state };
-                    set(&mut state, next);
+            }
+            _ = until(recovery.map(|r| r.at)) => {
+                let next = recovery.map_or(RETRY.len(), |r| r.next);
+                check(&mut state, &mut recovery, &mut seen, true, next).await;
+            }
+            r = recv_or_wait(&mut readings) => {
+                match r {
+                    Some(Reading::Present(p)) => {
+                        let next = LockFingerprint { finger_present: p, ..state };
+                        set(&mut state, next);
+                    }
+                    Some(Reading::NoMatch) => {
+                        let next = LockFingerprint { no_matches: state.no_matches.wrapping_add(1), ..state };
+                        set(&mut state, next);
+                    }
+                    Some(Reading::Lost) if locked => {
+                        check(&mut state, &mut recovery, &mut seen, true, 0).await;
+                    }
+                    Some(Reading::Lost) => {}
+                    None => readings = None,
                 }
-                None => readings = None,
-            },
+            }
         }
     }
 }

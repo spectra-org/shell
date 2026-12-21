@@ -9,6 +9,9 @@ mod fingers;
 pub use errors::{Failure, failure, failure_name};
 pub use fingers::{FINGERS, is_finger};
 
+#[cfg(feature = "fake")]
+pub mod fake;
+
 /// The bus name; only root may own it on the system bus.
 pub const SERVICE: &str = "net.reactivated.Fprint";
 /// Where the readers live (`…/Device/0`, …).

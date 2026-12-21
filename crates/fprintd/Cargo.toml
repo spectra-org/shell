@@ -13,3 +13,8 @@ zbus = { version = "6.1.0", default-features = false, features = [
   "p2p",
   "proxy",
 ] }
+tempfile = { version = "3.27.0", optional = true }
+
+[features]
+# The fake fprintd on a private bus, for the users' tests only.
+fake = ["dep:tempfile"]
