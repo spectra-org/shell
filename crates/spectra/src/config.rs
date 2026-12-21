@@ -90,6 +90,9 @@ pub struct Config {
     pub rules: Vec<spectra_rules::model::Raw<spectra_rules::model::Rule>>,
     /// `[privacy]`: what a screen share hides (130).
     pub privacy: spectra_rules::model::Privacy,
+    /// `[plugins.<name>]`: QML and process plugins; command modules are
+    /// `[[bar.custom]]`.
+    pub plugins: spectra_plugins::Plugins,
     /// What was left out of the file while loading it, for the log
     /// and `config_warnings` in the state.
     #[serde(skip)]
@@ -230,6 +233,8 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.bar
         .validate()
+        .with_context(|| format!("invalid {}", path.display()))?;
+    spectra_plugins::config::validate(&cfg.plugins, &cfg.bar.custom)
         .with_context(|| format!("invalid {}", path.display()))?;
     cfg.wallpaper
         .validate()

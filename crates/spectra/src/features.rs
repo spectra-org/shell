@@ -105,6 +105,11 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
             cfg.notifications,
         )),
         Box::new(launcher),
+        Box::new(spectra_plugins::PluginsFeature {
+            custom: cfg.bar.custom.clone(),
+            plugins: cfg.plugins,
+            placed: cfg.bar.placed(),
+        }),
         Box::new(spectra_bar::BarFeature(cfg.bar)),
         Box::new(spectra_wallpaper::WallpaperFeature(cfg.wallpaper)),
         Box::new(spectra_lock::LockFeature(cfg.lock)),

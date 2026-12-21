@@ -19,6 +19,7 @@ mod fingerprint;
 mod game;
 mod monitors;
 mod notifications;
+mod plugins;
 mod privacy;
 mod radios;
 mod rules;
@@ -159,6 +160,11 @@ enum Cmd {
         #[command(subcommand)]
         cmd: rules::RulesCmd,
     },
+    /// Plugins (184): list them, or start one again.
+    Plugin {
+        #[command(subcommand)]
+        cmd: plugins::PluginCmd,
+    },
     /// Open the settings window (178), at a page if named.
     Settings {
         #[arg(value_parser = clap::builder::PossibleValuesParser::new(spectra_core::model::SETTINGS_PAGES))]
@@ -245,6 +251,7 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         } => rules::explain(&path, name, json).await,
         Cmd::Rules { .. } => unreachable!("handled before the socket"),
         Cmd::Privacy { cmd, json } => privacy::run(&path, cmd, json).await,
+        Cmd::Plugin { cmd } => plugins::run(&path, cmd).await,
         Cmd::Settings { page } => {
             let msg = serde_json::json!({"type": "settings", "page": page});
             if page.as_deref() == Some("fingerprints") {

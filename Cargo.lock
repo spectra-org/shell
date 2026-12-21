@@ -1573,6 +1573,7 @@ dependencies = [
  "spectra-nextcloud-core",
  "spectra-notifications",
  "spectra-osd",
+ "spectra-plugins",
  "spectra-power",
  "spectra-radios",
  "spectra-rules",

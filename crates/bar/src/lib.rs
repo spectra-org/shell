@@ -21,13 +21,13 @@ use spectra_core::rt::sync::broadcast::error::RecvError;
 #[derive(Deserialize, Debug, Clone, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
-    // Mirrors Bar field for field: Default, base() and Override::apply must change together.
+    // Mirrors Bar field for field (but `custom`): Default, base() and Override::apply must change together.
     /// Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise).
     pub enable: bool,
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `status` (Wi-Fi, Bluetooth and battery in one
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `custom:<name>` (a `[[bar.custom]]`), `status` (Wi-Fi, Bluetooth and battery in one
     /// pill), `wifi`, `bluetooth`; unknown ones are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
@@ -46,6 +46,10 @@ pub struct Config {
     pub nextcloud: BarNextcloud,
     /// `[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies.
     pub monitors: Vec<Override>,
+    // Not part of `Bar`: the plugins feature runs them.
+    /// `[[bar.custom]]`: command modules (like Waybar's `custom`), each
+    /// placed by a `custom:<name>` entry.
+    pub custom: Vec<spectra_core::model::CustomModule>,
 }
 
 impl Default for Config {
@@ -64,6 +68,7 @@ impl Default for Config {
             status: b.status,
             nextcloud: b.nextcloud,
             monitors: Vec::new(),
+            custom: Vec::new(),
         }
     }
 }
@@ -122,7 +127,7 @@ impl Override {
     }
 }
 
-fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
+fn validate_bar(bar: &Bar, custom: &HashSet<&str>) -> anyhow::Result<()> {
     for i in &bar.status.icons {
         if !["wifi", "bluetooth", "battery"].contains(&i.as_str()) {
             bail!("status.icons: {i:?} is not wifi, bluetooth or battery");
@@ -211,27 +216,38 @@ fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
         }
     }
     for e in &bar.entries {
-        if !known_entry(e, &names) {
+        if !known_entry(e, &names, custom) {
             bail!("unknown entry {e:?}");
         }
     }
     Ok(())
 }
 
-/// A built-in entry, or `tray:<name>` for a named tray group.
-fn known_entry(e: &str, groups: &HashSet<&str>) -> bool {
+/// A built-in entry, `tray:<name>` for a named tray group, or
+/// `custom:<name>` for a `[[bar.custom]]`.
+fn known_entry(e: &str, groups: &HashSet<&str>, custom: &HashSet<&str>) -> bool {
     match e {
         "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
         | "sharing" | "privacy" | "nextcloud" | "battery" | "connect" | "status" | "wifi"
         | "bluetooth" => true,
-        other => other
-            .strip_prefix("tray:")
-            .is_some_and(|n| groups.contains(n)),
+        other => {
+            other
+                .strip_prefix("tray:")
+                .is_some_and(|n| groups.contains(n))
+                || other
+                    .strip_prefix("custom:")
+                    .is_some_and(|n| custom.contains(n))
+        }
     }
 }
 
 /// Removes unknown entries from `entries`; one warning per removed entry.
-fn drop_unknown(entries: &mut Vec<String>, tray: &BarTray, at: &str) -> Vec<String> {
+fn drop_unknown(
+    entries: &mut Vec<String>,
+    tray: &BarTray,
+    custom: &HashSet<&str>,
+    at: &str,
+) -> Vec<String> {
     let groups: HashSet<&str> = tray
         .groups
         .iter()
@@ -239,7 +255,7 @@ fn drop_unknown(entries: &mut Vec<String>, tray: &BarTray, at: &str) -> Vec<Stri
         .collect();
     let mut warnings = Vec::new();
     entries.retain(|e| {
-        let ok = known_entry(e, &groups);
+        let ok = known_entry(e, &groups, custom);
         if !ok {
             warnings.push(format!("{at}: unknown entry {e:?} (left out)"));
         }
@@ -266,29 +282,48 @@ impl Config {
         }
     }
 
+    /// The `[[bar.custom]]` names.
+    fn custom_names(&self) -> HashSet<String> {
+        self.custom.iter().map(|c| c.name.clone()).collect()
+    }
+
+    /// Every entry some bar lists (`custom:<name>` places a module).
+    pub fn placed(&self) -> HashSet<String> {
+        let mut all: HashSet<String> = self.entries.iter().cloned().collect();
+        for o in &self.monitors {
+            all.extend(o.entries.iter().flatten().cloned());
+        }
+        all
+    }
+
     /// Unknown entries (an app not in this build, a typo) are left out
     /// instead of failing the config; returns a warning for each.
     pub fn drop_unknown_entries(&mut self) -> Vec<String> {
-        let mut warnings = drop_unknown(&mut self.entries, &self.tray, "bar");
+        let names = self.custom_names();
+        let custom: HashSet<&str> = names.iter().map(String::as_str).collect();
+        let mut warnings = drop_unknown(&mut self.entries, &self.tray, &custom, "bar");
         for (i, o) in self.monitors.iter_mut().enumerate() {
             let tray = o.tray.clone().unwrap_or_else(|| self.tray.clone());
             if let Some(entries) = &mut o.entries {
                 let at = format!("bar.monitors[{i}]");
-                warnings.extend(drop_unknown(entries, &tray, &at));
+                warnings.extend(drop_unknown(entries, &tray, &custom, &at));
             }
         }
         warnings
     }
 
     pub fn validate(&self) -> anyhow::Result<()> {
+        spectra_core::model::validate_custom(&self.custom).map_err(|e| anyhow!("bar: {e}"))?;
+        let names = self.custom_names();
+        let custom: HashSet<&str> = names.iter().map(String::as_str).collect();
         let base = self.base();
-        validate_bar(&base).map_err(|e| anyhow!("bar: {e}"))?;
+        validate_bar(&base, &custom).map_err(|e| anyhow!("bar: {e}"))?;
         for (i, o) in self.monitors.iter().enumerate() {
             let at = format!("bar.monitors[{i}]");
             if o.matcher.is_empty() || o.matcher == "desc:" {
                 bail!("{at}: match {:?} is not a valid monitor spec", o.matcher);
             }
-            validate_bar(&o.apply(&base)).map_err(|e| anyhow!("{at}: {e}"))?;
+            validate_bar(&o.apply(&base), &custom).map_err(|e| anyhow!("{at}: {e}"))?;
         }
         Ok(())
     }
@@ -405,6 +440,24 @@ mod tests {
             .validate()
             .unwrap_err();
         assert_eq!(e.to_string(), "bar.monitors[0]: unknown entry \"nope\"");
+    }
+
+    #[test]
+    fn custom_entries_need_their_module() {
+        let mut c = cfg("entries = [\"custom:vpn\", \"custom:mail\", \"clock\"]\n\
+             [[custom]]\nname = \"vpn\"\nexec = \"vpn-ctl status\"\n\
+             [[monitors]]\nmatch = \"DP-1\"\nentries = [\"custom:vpn\"]\n");
+        assert_eq!(
+            c.drop_unknown_entries(),
+            ["bar: unknown entry \"custom:mail\" (left out)"]
+        );
+        c.validate().unwrap();
+        assert!(c.placed().contains("custom:vpn"));
+        let e =
+            cfg("[[custom]]\nname = \"a\"\nexec = \"x\"\n[[custom]]\nname = \"a\"\nexec = \"y\"")
+                .validate()
+                .unwrap_err();
+        assert!(e.to_string().contains("twice"), "{e}");
     }
 
     #[test]

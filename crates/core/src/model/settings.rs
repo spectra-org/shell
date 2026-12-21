@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// The pages `spectra settings <page>` names. `accounts`: the first app's
 /// account page.
-pub const SETTINGS_PAGES: [&str; 10] = [
+pub const SETTINGS_PAGES: [&str; 11] = [
     "wifi",
     "bluetooth",
     "devices",
@@ -16,6 +16,7 @@ pub const SETTINGS_PAGES: [&str; 10] = [
     "home",
     "nextcloud",
     "vault",
+    "plugins",
 ];
 
 /// `state.settings`.

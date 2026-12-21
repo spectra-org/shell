@@ -10871,12 +10871,298 @@ null or one of “all”, “round”, “square”
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.custom
+
+
+
+` [[bar.custom]] `: command modules (like Waybar’s ` custom `), each
+placed by a ` custom:<name> ` entry\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.exec
+
+
+
+The command (` sh -c `)\. Each line it prints is one value: JSON
+` {"text", "icon", "tooltip", "state"} ` (` state `: on, off, busy, warn,
+error; Waybar’s ` alt `, ` class ` and ` percentage ` are read too), or plain
+text\. An optional first line ` {"version":1} ` names the format\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.icon
+
+
+
+The glyph (a Material Symbols name) when a line names none\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "extension" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.interval
+
+
+
+Seconds between runs in ` interval ` mode (1-86400, default 5)\.
+
+
+
+*Type:*
+null or integer between 1 and 86400 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 5 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.menu
+
+
+
+A command printing the popout’s rows, one JSON line each:
+` {"label", "sub", "icon", "checked", "exec"} `; a row’s ` exec ` runs
+when it is picked\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.mode
+
+
+
+` interval ` (default) or ` stream `\.
+
+ - ` interval `: Run ` exec ` every ` interval ` seconds; its last line is the value\.
+ - ` stream `: Run ` exec ` once and keep it running; every line is a new value\.
+
+
+
+*Type:*
+null or one of “interval”, “stream”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "interval" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.name
+
+
+
+Its name: the bar entry ` custom:<name> ` and its log
+` $XDG_STATE_HOME/spectra/plugins/<name>.log `\. Letters, digits, ` - `
+and ` _ `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_click
+
+
+
+A command run on a left click (without ` menu `; with it a click opens
+the popout)\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_middle_click
+
+
+
+A command run on a middle click\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_right_click
+
+
+
+A command run on a right click\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_scroll_down
+
+
+
+A command run on scrolling down over the entry\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_scroll_up
+
+
+
+A command run on scrolling up over the entry\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.private
+
+
+
+Hide the text, the tooltip and the menu’s labels while sharing (the
+glyph stays)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.entries
 
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` status ` (Wi-Fi, Bluetooth and battery in one
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` custom:<name> ` (a ` [[bar.custom]] `), ` status ` (Wi-Fi, Bluetooth and battery in one
 pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
@@ -11096,8 +11382,6 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.audio\.popout\.enable
-
-
 
 Off: the bar’s audio entry has no popout\.
 
@@ -11360,6 +11644,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.match
+
+
 
 The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 ` desc:<description prefix> `\.
@@ -13446,8 +13732,6 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.calendar\.accounts\.\*\.username
-
-
 
 The CalDAV user\.
 
@@ -15597,8 +15881,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.home\.facts
 
-
-
 ` [facts] `: the headline numbers that are not just the room’s first
 sensor of a kind\. ` power `: the computer’s plug (shown as the room’s
 power fact; pinned, so it may be outside the area)\. Without it no power
@@ -17736,8 +18018,6 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.lock\.monitors\.\*\.match
-
-
 
 The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 ` desc:<description prefix> `\.
@@ -19889,8 +20169,6 @@ null or one of “panel”, “bar”, “bar+panel”
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.pages
 
-
-
 The navigation’s pages in order; ` None `: the shell’s default set\.
 
 
@@ -21159,6 +21437,115 @@ null or one of “auto”, “vertical”, “horizontal”
 
 
 
+## programs\.spectra\.shell\.settings\.plugins
+
+
+
+` [plugins.<name>] `: QML and process plugins; command modules are
+` [[bar.custom]] `\.
+
+
+
+*Type:*
+null or (attribute set of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.enable
+
+
+
+Load it (default true)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.settings
+
+
+
+Its own settings, handed to it as ` Spectra.config `\.
+
+
+
+*Type:*
+null or (attribute set of anything)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.src
+
+
+
+Its folder (with ` plugin.toml `); default
+` $XDG_CONFIG_HOME/spectra/plugins/<name> `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.unsafe_imports
+
+
+
+Let it import what the lint refuses (` Quickshell.Hyprland `,
+` Quickshell.Services.Mpris `, ` Quickshell.Services.Notifications `,
+` Quickshell.Io `): a guardrail against accidents, not a sandbox\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.polkit
 
 
@@ -21952,8 +22339,6 @@ null or (list of (one of “clipboard”, “editor”, “file”))
 
 
 ## programs\.spectra\.shell\.settings\.screenshot\.dir
-
-
 
 Where shots are saved (` file `, the notification’s Save, swappy’s
 default folder); ` ~/ ` is expanded\.
@@ -24278,8 +24663,6 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.fallback
-
-
 
 A directory with each target’s file rendered with your own (Stylix)
 colours, written back by ` off ` and on a revert\. The home-manager module
@@ -26736,8 +27119,6 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.ssh\.ask
-
-
 
 Where the question shows\.
 

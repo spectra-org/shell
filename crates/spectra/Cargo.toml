@@ -67,6 +67,7 @@ spectra-rules = { path = "../rules" }
 spectra-stats = { path = "../stats" }
 spectra-wallpaper = { path = "../wallpaper" }
 spectra-weather = { path = "../weather" }
+spectra-plugins = { path = "../plugins" }
 rustix = { version = "1", features = ["process", "termios"] }
 serde = { version = "1.0.229", features = ["derive"] }
 schemars = "1.2.3"

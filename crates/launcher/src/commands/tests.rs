@@ -240,6 +240,7 @@ fn settings_rows() {
         "settings.bluetooth",
         "settings.devices",
         "settings.accounts",
+        "settings.plugins",
     ] {
         assert!(none.contains(&id.to_string()), "{id}");
     }
