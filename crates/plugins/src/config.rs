@@ -25,7 +25,7 @@ pub struct PluginEntry {
     /// plugin's `welcome`.
     #[schemars(with = "BTreeMap<String, serde_json::Value>")]
     pub settings: BTreeMap<String, serde_json::Value>,
-    /// A process plugin's program (tier 3), run without a shell; wins
+    /// A process plugin's program, run without a shell; wins
     /// over the folder's `plugin.toml` `[process] exec`. A relative path is
     /// taken from the plugin's folder.
     pub exec: Option<String>,

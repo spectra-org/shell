@@ -130,15 +130,9 @@ pub enum ToPlugin {
         sharing: bool,
     },
     /// The bar entry was clicked.
-    Click {
-        /// `left`, `right` or `middle`.
-        button: Button,
-    },
+    Click { button: Button },
     /// The wheel on the bar entry.
-    Scroll {
-        /// `up` or `down`.
-        direction: Direction,
-    },
+    Scroll { direction: Direction },
     /// Its popout opened: a good moment for a fresh `menu`.
     Open,
     /// A menu row was picked.

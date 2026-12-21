@@ -10101,7 +10101,7 @@ attribute set of string
 
 
 
-A process plugin’s program (docs/plugins/protocol\.md), run without a shell; wins over ` package ` and the folder’s ` plugin.toml `\.
+A process plugin’s program, run without a shell; wins over ` package ` and the folder’s ` plugin.toml `\.
 
 
 
@@ -21831,7 +21831,7 @@ null or (attribute set of string)
 
 
 
-A process plugin’s program (tier 3), run without a shell; wins
+A process plugin’s program, run without a shell; wins
 over the folder’s ` plugin.toml ` ` [process] exec `\. A relative path is
 taken from the plugin’s folder\.
 

@@ -17,28 +17,28 @@ Singleton {
 
     // The api this Spectra speaks.
     readonly property string api: "1.0"
-    // Every workspace: [{id, name, monitor, active, focused, special}].
+    // Every workspace: `[{id, name, monitor, active, focused, special}]`.
     readonly property var workspaces: PluginData.workspaces
-    // Every window: [{id, class, icon, workspace, focused, floating,
-    // fullscreen}]; `icon` a Material Symbols name. Never a title.
+    // Every window: `[{id, class, icon, workspace, focused, floating,
+    // fullscreen}]`; `icon` a Material Symbols name. Never a title.
     readonly property var windows: PluginData.windows
-    // The active modes ("gaming", "sharing", …).
+    // The active modes (`"gaming"`, `"sharing"`, …).
     readonly property var modes: Daemon.state?.modes ?? []
-    // {on, hides}: a screen share is on, and what it hides. Hide your
+    // `{on, hides}`: a screen share is on, and what it hides. Hide your
     // private things while `on`.
     readonly property var sharing: ({
             on: Plugins.sharing,
             hides: (Sharing.privacy?.items ?? []).filter(i => i.hidden).map(i => i.name)
         })
-    // The colour roles (primary, onSurface, surfaceContainer, …): use
+    // The colour roles (`primary`, `onSurface`, `surfaceContainer`, …): use
     // these, never colour literals, so the plugin follows the theme.
     readonly property var theme: Theme
-    // The size, spacing and type scale (space.xs, radiusNormal,
-    // barIconSize, type.body.size, fontFamily, …), so the plugin follows
+    // The size, spacing and type scale (`space.xs`, `radiusNormal`,
+    // `barIconSize`, `type.body.size`, `fontFamily`, …), so the plugin follows
     // the style.
     readonly property var look: Look
 
-    // The id of the workspace shown on a monitor (its connector); 0: none.
+    // The id of the workspace shown on a monitor (its connector); `0`: none.
     function activeWorkspace(monitor: string): int {
         const w = workspaces.find(w => w.monitor === monitor && w.active && !w.special);
         return w?.id ?? 0;

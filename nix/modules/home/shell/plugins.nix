@@ -57,7 +57,7 @@ in {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     example = lib.literalExpression ''"''${pkgs.my-plugin}/bin/my-plugin"'';
-                    description = "A process plugin's program (docs/plugins/protocol.md), run without a shell; wins over `package` and the folder's `plugin.toml`.";
+                    description = "A process plugin's program, run without a shell; wins over `package` and the folder's `plugin.toml`.";
                 };
                 package = lib.mkOption {
                     type = lib.types.nullOr lib.types.package;
