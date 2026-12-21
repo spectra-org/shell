@@ -55,6 +55,7 @@ for s in $styles; do
     log=$(env -i HOME="$HOME" PATH="$PATH" LANG="${LANG:-C.UTF-8}" \
         XDG_RUNTIME_DIR="$rt" XDG_CACHE_HOME="$rt/cache" XDG_STATE_HOME="$rt/state" "${display[@]}" \
         SPECTRA_SOCKET="$rt/no-daemon.sock" SPECTRA_FONT_DIR="$fonts" SPECTRA_LOCK_PREVIEW=1 \
+        QML_IMPORT_PATH="$here/plugin-import" \
         GALLERY_OUT="$out" GALLERY_STYLE="$s" GALLERY_PAGES="$pages" GALLERY_CELLS="${GALLERY_CELLS:-}" GALLERY_THEME="${GALLERY_THEME:-}" \
         ${GALLERY_SCALE:+QT_SCALE_FACTOR=$GALLERY_SCALE} \
         ${FONTCONFIG_FILE:+FONTCONFIG_FILE=$FONTCONFIG_FILE} ${LD_LIBRARY_PATH:+LD_LIBRARY_PATH=$LD_LIBRARY_PATH} \

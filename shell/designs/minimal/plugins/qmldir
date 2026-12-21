@@ -1,2 +1,7 @@
 CustomEntry CustomEntry.qml
 CustomMenu CustomMenu.qml
+PluginCard PluginCard.qml
+PluginEntry PluginEntry.qml
+PluginPopout PluginPopout.qml
+PluginWidget PluginWidget.qml
+PluginWidgets PluginWidgets.qml

@@ -1,0 +1,2 @@
+module Spectra
+import qs.shell.modules.plugins.api auto

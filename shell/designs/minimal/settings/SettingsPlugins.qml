@@ -212,7 +212,7 @@ Item {
                 }
 
                 RowLayout {
-                    visible: card.open && card.p.kind !== "qml"
+                    visible: card.open
                     Layout.fillWidth: true
                     spacing: Look.space.sm
 
@@ -221,7 +221,8 @@ Item {
                         size: "sm"
                         icon: "restart_alt"
                         text: "Restart"
-                        enabled: card.p.placed
+                        // A process plugin runs unplaced unless it is on demand (off).
+                        enabled: card.p.placed || (card.p.kind === "process" && card.p.health !== "off")
                         onClicked: Plugins.act("restart", card.p.name)
                     }
                     Button {

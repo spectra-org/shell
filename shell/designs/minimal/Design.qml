@@ -28,6 +28,7 @@ import "displays"
 import "sharing"
 import "phone"
 import "polkit"
+import "plugins"
 import "apps"
 import "welcome"
 import "../../modules/settings"
@@ -375,6 +376,9 @@ Item {
 
     // Home (088): its widget, overview and window.
     HomeHost {}
+
+    // QML plugins' desktop widgets (184).
+    PluginWidgets {}
 
     // Music (072): the library where `[music] place` puts it: float, drawer
     // or dock on the screen spectra:music opened it on, or a desktop widget

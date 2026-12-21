@@ -31,5 +31,6 @@ module-import shell/modules/launcher/LauncherCommands.qml ../notifications
 module-import shell/modules/launcher/LauncherWallpapers.qml ../wallpaper
 module-import shell/modules/lock/LockShots.qml ../capture
 module-import shell/modules/osd/Osd.qml ../bar
+module-import shell/modules/plugins/PluginData.qml ../bar
 module-import shell/modules/stats/GameAudio.qml ../media
 module-import shell/modules/wallpaper/Wallpaper.qml ../launcher

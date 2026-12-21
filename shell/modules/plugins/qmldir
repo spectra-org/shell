@@ -1,1 +1,4 @@
-singleton Plugins Plugins.qml
+singleton Plugins 1.0 Plugins.qml
+singleton PluginData 1.0 PluginData.qml
+PluginContext 1.0 PluginContext.qml
+PluginSlot 1.0 PluginSlot.qml

@@ -8,6 +8,7 @@ import "../../modules/bluetooth"
 import "../../modules/network"
 import "../../modules/power"
 import "../../modules/radios"
+import "../../modules/plugins"
 import "../../modules/privacy"
 import "../../modules/sharing"
 import "../../modules/bar/statusGroup.js" as Group
@@ -186,9 +187,12 @@ Surface {
                         return status;
                     if (modelData === "nextcloud")
                         return nextcloud;
-                    // A process plugin (plugin:<name>) draws like a command module.
-                    if (modelData.startsWith("custom:") || modelData.startsWith("plugin:"))
+                    if (modelData.startsWith("custom:"))
                         return custom;
+                    // plugin:<name>: a process plugin draws like a command
+                    // module, a QML one loads its bar slot.
+                    if (modelData.startsWith("plugin:"))
+                        return Plugins.kind(modelData.slice(7)) === "process" ? custom : plugin;
                     return spacer;
                 }
 
@@ -314,6 +318,14 @@ Surface {
                     id: custom
                     CustomEntry {
                         name: slot.modelData.slice(7)
+                        popouts: body.popouts
+                    }
+                }
+                Component {
+                    id: plugin
+                    PluginEntry {
+                        name: slot.modelData.slice(7)
+                        monitor: body.monitorName
                         popouts: body.popouts
                     }
                 }

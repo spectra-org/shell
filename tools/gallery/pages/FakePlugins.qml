@@ -1,12 +1,13 @@
 pragma Singleton
 
+import Quickshell
 import QtQuick
 
 // Fake state.plugins in the shape the plugin designs read: the VPN command
 // module of the Plugins mockup (184 PG3) connected, connecting or off, its
-// menu's configs, and the Settings › Plugins list (running, stopped with
-// its log, a QML plugin this build doesn't load yet, a process plugin
-// backing off). Gallery only.
+// menu's configs, the Settings › Plugins list (running, stopped with
+// its log, QML plugins loaded, failed and incompatible, a process plugin
+// backing off) and the QML plugins the shell loads. Gallery only.
 QtObject {
     readonly property var configs: [
         {
@@ -74,18 +75,62 @@ QtObject {
             tail: []
         }, more ?? {});
     }
-    readonly property var list: [status("vpn", "command", "config.toml [[bar.custom]]", "vpn-ctl status --json --follow · stream", "running"), status("mail", "command", "config.toml [[bar.custom]]", "notmuch count tag:unread · every 60 s", "stopped", {
+    // The failed QML plugin first: Settings' first screen shows it open.
+    readonly property var list: [status("vpn", "command", "config.toml [[bar.custom]]", "vpn-ctl status --json --follow · stream", "running"), status("broken", "qml", "~/.config/spectra/plugins/broken", "v0.1.0", "stopped", {
+            api: "1",
+            reason: "bar: Bar.qml:2:1: module \"NoSuchModule\" is not installed",
+            tail: ["13:20:31 loading v0.1.0 (api 1)", "13:20:32 failed in bar: Bar.qml:2:1: module \"NoSuchModule\" is not installed"]
+        }), status("ws-windows", "qml", "~/.config/spectra/plugins/ws-windows", "v1.0.0", "running", {
+            slots: ["bar", "popout", "widget"],
+            api: "1"
+        }), status("mail", "command", "config.toml [[bar.custom]]", "notmuch count tag:unread · every 60 s", "stopped", {
             reason: "stopped (exit 127): sh: line 1: notmuch: command not found · gave up after 5 tries",
             tries: 5,
             tail: ["13:20:34 sh: line 1: notmuch: command not found", "13:20:34 stopped (exit 127): sh: line 1: notmuch: command not found", "13:20:34 restart in 60 s (5/5)", "13:21:34 sh: line 1: notmuch: command not found", "13:21:34 giving up"]
-        }), status("ws-windows", "qml", "/nix/store/…-ws-windows", "", "off", {
-            reason: "QML plugins are not loaded by this build yet"
+        }), status("radar", "qml", "/nix/store/…-radar", "v2.0.0", "incompatible", {
+            api: "2",
+            reason: "needs api 2; this Spectra has 1.0"
         }), status("nm-watch", "process", "config.toml [plugins]", "/nix/store/…-nm-watch/bin/nm-watch", "backing_off", {
             api: "1.0",
             reason: "stopped (exit 1): nmcli: NetworkManager is not running",
             tries: 2,
             retry_s: 5
         })]
+
+    // The QML plugins the shell loads (state.plugins.qml): the sample
+    // (docs/examples/plugins/ws-windows) and a broken one (tools/gallery/plugins/broken).
+    // A folder of this repo (the gallery's root is tools/gallery).
+    function folder(rel) {
+        return Quickshell.shellDir.replace(/\/+$/, "").replace(/\/tools\/gallery$/, "") + "/" + rel;
+    }
+    readonly property var qml: ({
+            "ws-windows": {
+                dir: folder("docs/examples/plugins/ws-windows"),
+                version: "1.0.0",
+                api: "1",
+                slots: {
+                    bar: folder("docs/examples/plugins/ws-windows/Bar.qml"),
+                    popout: folder("docs/examples/plugins/ws-windows/Popout.qml"),
+                    widget: folder("docs/examples/plugins/ws-windows/Widget.qml")
+                },
+                settings: {
+                    max: 5
+                },
+                widget: null,
+                rev: 0
+            },
+            "broken": {
+                dir: folder("tools/gallery/plugins/broken"),
+                version: "0.1.0",
+                api: "1",
+                slots: {
+                    bar: folder("tools/gallery/plugins/broken/Bar.qml")
+                },
+                settings: {},
+                widget: null,
+                rev: 0
+            }
+        })
 
     // The part: the vpn module in state `st`; `failing` lists a stopped one.
     function info(st) {
@@ -94,7 +139,8 @@ QtObject {
             modules: st === "" ? {} : {
                 vpn: vpn(st)
             },
-            failing: true
+            failing: true,
+            qml: qml
         };
     }
 }

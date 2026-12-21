@@ -1,0 +1,12 @@
+# The sample QML plugin (184, docs/plugins.md): the windows on this
+# monitor's shown workspace, a glyph each (PW1), with a popout and a widget.
+name = "ws-windows"
+version = "1.0.0"
+description = "The windows on the shown workspace"
+api = "1"
+kind = "qml"
+
+[slots]
+bar = "Bar.qml"
+popout = "Popout.qml"
+widget = "Widget.qml"
