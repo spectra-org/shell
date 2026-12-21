@@ -17,11 +17,10 @@ Scope {
     // Regular workspaces only; specials have negative ids.
     readonly property var regular: Hyprland.workspaces.values.filter(w => w.id > 0)
 
-    // The windows on a workspace, in window order.
+    // The windows on a workspace, in the order they opened (Toplevels: not
+    // Quickshell's per-workspace list, which can keep a window that left).
     function windows(ws) {
-        if (ws === null || ws === undefined)
-            return [];
-        return ws.toplevels.values;
+        return Toplevels.on(ws);
     }
 
     function occupied(ws) {

@@ -19,6 +19,6 @@ Read the root AGENTS.md first; this file adds the rules for bar. Tier: stable.
 
 ## Live test
 1. `nix develop -c cargo test -p spectra-bar`.
-2. `nix develop -c tools/gallery/render.sh <out> all Bar,Workspaces,TrayIcons,PrivacyChips` and look at the PNGs; window glyphs: `nix develop -c tools/window-symbols-test/run.sh`; tray matching: `nix develop -c tools/tray-match-test/run.sh`; privacy entry: `nix develop -c tools/privacy-test/run.sh`.
+2. `nix develop -c tools/gallery/render.sh <out> all Bar,Workspaces,TrayIcons,PrivacyChips` and look at the PNGs; window glyphs: `nix develop -c tools/window-symbols-test/run.sh`; tray matching: `nix develop -c tools/tray-match-test/run.sh`; privacy entry: `nix develop -c tools/privacy-test/run.sh`; window glyphs after moves and monitor changes: `tools/displays-test/hyprsplit.sh` (nested Hyprland, its "bar" lines).
 3. Shell load check with a temp `SPECTRA_SOCKET`, `SPECTRA_CONFIG`, `XDG_STATE_HOME`, `SPECTRA_LOCK_PREVIEW=1`, ~6 s; no QML errors.
 Details: docs/running.md (bar corners, special workspaces, tray, tray icons, bar audio).

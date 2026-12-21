@@ -4,5 +4,6 @@ singleton Tray Tray.qml
 Workspaces Workspaces.qml
 singleton AppSymbols AppSymbols.qml
 singleton Specials Specials.qml
+singleton Toplevels Toplevels.qml
 singleton MenuSymbols MenuSymbols.qml
 singleton TrayPlacement TrayPlacement.qml
