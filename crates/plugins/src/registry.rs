@@ -16,6 +16,12 @@ pub enum Effect {
         reason: String,
         log: String,
     },
+    /// A process plugin asked for a notification.
+    Notify {
+        name: String,
+        summary: String,
+        body: String,
+    },
 }
 
 #[derive(Default)]
@@ -99,6 +105,13 @@ impl Registry {
                     v.rows = rows;
                 }
                 self.execs.insert(name.to_string(), execs);
+            }
+            Report::Notify { summary, body } => {
+                return Some(Effect::Notify {
+                    name: name.to_string(),
+                    summary,
+                    body,
+                });
             }
         }
         None

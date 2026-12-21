@@ -6,7 +6,7 @@ use std::os::unix::process::CommandExt;
 use std::process::Stdio;
 
 use spectra_core::rt::BoxFuture;
-use spectra_core::rt::io::{AsyncBufReadExt, AsyncRead, BufReader, NextLine};
+use spectra_core::rt::io::{AsyncBufReadExt, AsyncRead, AsyncWriteExt, BufReader, NextLine};
 use spectra_core::rt::process::{Child, Command};
 use spectra_core::rt::sync::mpsc;
 
@@ -19,6 +19,8 @@ struct ShellProc {
     pgid: Option<rustix::process::Pid>,
     lines: mpsc::UnboundedReceiver<Out>,
     exit: Option<Out>,
+    /// Lines for its stdin, written by a task (`program` only).
+    input: Option<mpsc::UnboundedSender<String>>,
 }
 
 fn pump<R: AsyncRead + Unpin + Send + 'static>(
@@ -37,31 +39,61 @@ fn pump<R: AsyncRead + Unpin + Send + 'static>(
     });
 }
 
+/// Writes queued lines to a child's stdin until it closes or the sender goes.
+fn feed<W: spectra_core::rt::io::AsyncWrite + Unpin + Send + 'static>(
+    w: Option<W>,
+) -> Option<mpsc::UnboundedSender<String>> {
+    let mut w = w?;
+    let (tx, mut rx) = mpsc::unbounded_channel::<String>();
+    spectra_core::rt::spawn(async move {
+        while let Some(mut l) = rx.recv().await {
+            l.push('\n');
+            if w.write_all(l.as_bytes()).await.is_err() || w.flush().await.is_err() {
+                break;
+            }
+        }
+    });
+    Some(tx)
+}
+
+/// Starts `c` in its own process group, stdout and stderr as lines.
+fn start(mut c: std::process::Command, stdin: bool) -> io::Result<Box<dyn Proc>> {
+    c.process_group(0);
+    // The std command's stdio is not carried over: set it here.
+    let mut child = Command::from(c)
+        .stdin(if stdin { Stdio::piped() } else { Stdio::null() })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let (tx, lines) = mpsc::unbounded_channel();
+    pump(child.stdout.take(), tx.clone(), Out::Stdout);
+    pump(child.stderr.take(), tx, Out::Stderr);
+    let input = feed(child.stdin.take());
+    let pgid = rustix::process::Pid::from_raw(child.id() as i32);
+    Ok(Box::new(ShellProc {
+        child,
+        pgid,
+        lines,
+        exit: None,
+        input,
+    }))
+}
+
 impl Spawner for ShellSpawner {
     fn shell(&self, cmd: &str, env: &[(String, String)]) -> io::Result<Box<dyn Proc>> {
         let mut c = std::process::Command::new("sh");
-        c.arg("-c")
-            .arg(cmd)
-            .envs(env.iter().map(|(k, v)| (k, v)))
-            .process_group(0);
-        // The std command's stdio is not carried over: set it here.
-        let mut child = Command::from(c)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()?;
-        let (tx, lines) = mpsc::unbounded_channel();
-        pump(child.stdout.take(), tx.clone(), Out::Stdout);
-        pump(child.stderr.take(), tx, Out::Stderr);
-        let pgid = rustix::process::Pid::from_raw(child.id() as i32);
-        Ok(Box::new(ShellProc {
-            child,
-            pgid,
-            lines,
-            exit: None,
-        }))
+        c.arg("-c").arg(cmd).envs(env.iter().map(|(k, v)| (k, v)));
+        start(c, false)
     }
 
+    fn program(&self, argv: &[String], env: &[(String, String)]) -> io::Result<Box<dyn Proc>> {
+        let (prog, args) = argv
+            .split_first()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "empty argv"))?;
+        let mut c = std::process::Command::new(prog);
+        c.args(args).envs(env.iter().map(|(k, v)| (k, v)));
+        start(c, true)
+    }
     fn detached(&self, argv: &[String]) -> io::Result<()> {
         let (prog, args) = argv
             .split_first()
@@ -96,6 +128,14 @@ impl Proc for ShellProc {
             self.exit = Some(e.clone());
             e
         })
+    }
+
+    fn send(&mut self, line: &str) -> bool {
+        self.exit.is_none()
+            && self
+                .input
+                .as_ref()
+                .is_some_and(|i| i.send(line.to_string()).is_ok())
     }
 }
 
@@ -134,6 +174,21 @@ mod tests {
         assert!(got.contains(&Out::Stdout("x".into())));
         assert_eq!(got.last(), Some(&Out::Exit(Some(3))));
         assert_eq!(p.next().await, Out::Exit(Some(3)));
+    }
+
+    #[spectra_core::rt::test]
+    async fn a_program_reads_its_stdin() {
+        let argv: Vec<String> = ["sh", "-c", "read a; echo \"got $a $Y\"; read b; exit 4"]
+            .map(String::from)
+            .to_vec();
+        let mut p = ShellSpawner
+            .program(&argv, &[("Y".into(), "y".into())])
+            .unwrap();
+        assert!(p.send("hi"));
+        assert_eq!(p.next().await, Out::Stdout("got hi y".into()));
+        assert!(p.send("bye"));
+        assert_eq!(p.next().await, Out::Exit(Some(4)));
+        assert!(!p.send("late"), "no stdin after the exit");
     }
 
     #[spectra_core::rt::test]

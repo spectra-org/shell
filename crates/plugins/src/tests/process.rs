@@ -1,0 +1,224 @@
+//! Process plugins (tier 3) against the fake spawner: the program `vpnd`
+//! plays a script and records what Spectra writes to its stdin.
+
+use std::time::Duration;
+
+use spectra_core::bus::Event;
+use spectra_core::model::{Health, PluginKind, PluginOp};
+use spectra_core::rt::time::timeout;
+
+use super::fake::{Fake, Step, err, exit, out};
+use super::{H, start_with};
+use crate::config::{PluginEntry, Plugins};
+
+const HELLO: &str = r#"{"type":"hello","name":"vpn","version":"0.1","api":"1"}"#;
+
+fn plugins(on_demand: bool) -> Plugins {
+    let mut p = Plugins::new();
+    p.insert(
+        "vpn".into(),
+        PluginEntry {
+            // A folder with no plugin.toml: never the user's own.
+            src: Some("/nonexistent/spectra-test".into()),
+            exec: Some("vpnd".into()),
+            on_demand,
+            settings: [("max".to_string(), serde_json::json!(5))].into(),
+            ..Default::default()
+        },
+    );
+    p
+}
+
+fn begin(f: Fake, placed: &[&str]) -> H {
+    start_with(f, Vec::new(), plugins(false), placed)
+}
+
+async fn sent_until(h: &H, what: &str) {
+    timeout(Duration::from_secs(60), async {
+        while !h.fake.sent().iter().any(|l| l.contains(what)) {
+            spectra_core::rt::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("never sent {what}: {:?}", h.fake.sent()));
+}
+
+#[spectra_core::rt::test(paused)]
+async fn handshake_state_click_and_menu_round_trips() {
+    let f = Fake::default();
+    f.script(
+        "vpnd",
+        vec![
+            out(r#"{"type":"state","text":"early"}"#),
+            out(HELLO),
+            Step::Await("welcome".into()),
+            out(r#"{"type":"state","text":"home","icon":"vpn_lock","private":true,"later":1}"#),
+            Step::Await(r#""type":"click""#.into()),
+            out(r#"{"type":"state","text":"work","private":true}"#),
+            out(r#"{"type":"menu","rows":[{"id":"h","label":"home"},{"id":"w","label":"work","checked":true}]}"#),
+            Step::Await(r#""type":"pick""#.into()),
+            out(r#"{"type":"something_later"}"#),
+            out(r#"{"type":"health","ok":false,"reason":"nmcli is slow"}"#),
+        ],
+    );
+    let mut h = begin(f, &["plugin:vpn"]);
+    let p = h
+        .until(|p| p.modules.get("vpn").is_some_and(|m| m.text == "home"))
+        .await;
+    assert_eq!(p.list[0].kind, PluginKind::Process);
+    assert_eq!(p.list[0].health, Health::Running);
+    let m = &p.modules["vpn"];
+    assert!(m.private && !m.menu);
+    assert_eq!(m.actions.len(), 5);
+    let welcome = &h.fake.sent()[0];
+    assert!(welcome.contains(r#""type":"welcome""#), "{welcome}");
+    assert!(welcome.contains(r#""max":5"#) && welcome.contains(r#""sharing":false"#));
+    h.send(PluginOp::Click, None);
+    let p = h
+        .until(|p| {
+            p.modules
+                .get("vpn")
+                .is_some_and(|m| m.text == "work" && m.rows.len() == 2)
+        })
+        .await;
+    assert!(p.modules["vpn"].menu && p.modules["vpn"].rows[1].checked);
+    assert!(
+        h.fake
+            .sent()
+            .iter()
+            .any(|l| l.contains(r#""button":"left""#))
+    );
+    h.send(PluginOp::Pick, Some(1));
+    sent_until(&h, r#""id":"w""#).await;
+    h.until(|p| p.list[0].reason == "nmcli is slow").await;
+    assert_eq!(h.fake.starts("vpnd"), 1);
+}
+
+#[spectra_core::rt::test(paused)]
+async fn a_newer_api_is_incompatible_and_never_retried() {
+    let f = Fake::default();
+    f.script(
+        "vpnd",
+        vec![out(r#"{"type":"hello","name":"vpn","api":"2.0"}"#)],
+    );
+    let mut h = begin(f, &["plugin:vpn"]);
+    let p = h.until(|p| p.list[0].health == Health::Incompatible).await;
+    assert!(
+        p.list[0].reason.contains("needs api 2.0"),
+        "{}",
+        p.list[0].reason
+    );
+    assert!(p.failing);
+    assert!(h.fake.sent().iter().any(|l| l.contains(r#""type":"stop""#)));
+    spectra_core::rt::time::sleep(Duration::from_secs(600)).await;
+    assert_eq!(h.fake.starts("vpnd"), 1);
+}
+
+#[spectra_core::rt::test(paused)]
+async fn a_crash_backs_off_then_stops_with_one_notice() {
+    let f = Fake::default();
+    f.script("vpnd", vec![out(HELLO), err("vpnd: boom"), exit(1)]);
+    let mut h = begin(f, &["plugin:vpn"]);
+    let p = h.until(|p| p.list[0].health == Health::BackingOff).await;
+    assert!(
+        p.list[0].reason.contains("(exit 1): vpnd: boom"),
+        "{}",
+        p.list[0].reason
+    );
+    let mut notices = 0;
+    timeout(Duration::from_secs(600), async {
+        loop {
+            match h.rx.recv().await {
+                Ok(Event::NoticeActions { tag, .. }) => {
+                    assert_eq!(tag, "plugin:vpn");
+                    notices += 1;
+                }
+                Ok(Event::Slice(s))
+                    if s.get::<spectra_core::model::PluginsInfo>()
+                        .is_some_and(|p| p.list[0].health == Health::Stopped) =>
+                {
+                    return;
+                }
+                _ => {}
+            }
+        }
+    })
+    .await
+    .unwrap();
+    // The notice may trail the state by one event.
+    let _ = timeout(Duration::from_secs(1), async {
+        while notices == 0 {
+            if let Ok(Event::NoticeActions { .. }) = h.rx.recv().await {
+                notices += 1;
+            }
+        }
+    })
+    .await;
+    assert_eq!(notices, 1);
+    assert_eq!(h.fake.starts("vpnd"), 6, "the first run and five tries");
+    h.send(PluginOp::Restart, None);
+    h.until(|p| p.list[0].health != Health::Stopped).await;
+    assert_eq!(h.fake.starts("vpnd"), 7);
+}
+
+#[spectra_core::rt::test(paused)]
+async fn no_hello_fails_the_run() {
+    let f = Fake::default();
+    f.script("vpnd", vec![out("not json")]);
+    let mut h = begin(f, &["plugin:vpn"]);
+    let p = h.until(|p| p.list[0].health == Health::BackingOff).await;
+    assert!(p.list[0].reason.contains("no hello within 10 s"));
+}
+
+#[spectra_core::rt::test(paused)]
+async fn sharing_notices_and_stop() {
+    let f = Fake::default();
+    let notify = r#"{"type":"notify","summary":"VPN down","body":"home"}"#;
+    f.script(
+        "vpnd",
+        vec![
+            out(HELLO),
+            out(r#"{"type":"state","text":"home","private":true}"#),
+            out(notify),
+            out(notify),
+            out(notify),
+            out(notify),
+        ],
+    );
+    let mut h = begin(f, &["plugin:vpn"]);
+    let p = h.until(|p| p.modules.contains_key("vpn")).await;
+    assert!(p.modules["vpn"].private, "the shell hides it while sharing");
+    h.bus.publish(Event::ShareHold(true));
+    sent_until(&h, r#"{"on":true,"type":"sharing"}"#).await;
+    h.bus.publish(Event::ShareHold(false));
+    sent_until(&h, r#"{"on":false,"type":"sharing"}"#).await;
+    let mut n = 0;
+    let _ = timeout(Duration::from_secs(5), async {
+        loop {
+            if let Ok(Event::Notice { summary, .. }) = h.rx.recv().await {
+                assert_eq!(summary, "vpn: VPN down");
+                n += 1;
+            }
+        }
+    })
+    .await;
+    assert_eq!(n, 3, "rate limited to 3 a minute");
+    h.bus.publish(Event::Flush);
+    sent_until(&h, r#"{"type":"stop"}"#).await;
+}
+
+#[spectra_core::rt::test(paused)]
+async fn on_demand_waits_for_its_entry() {
+    let f = Fake::default();
+    let mut h = start_with(f, Vec::new(), plugins(true), &[]);
+    let p = h.until(|p| !p.list.is_empty()).await;
+    assert_eq!(p.list[0].health, Health::Off);
+    assert!(p.list[0].detail.contains("on demand"));
+    spectra_core::rt::time::sleep(Duration::from_secs(5)).await;
+    assert_eq!(h.fake.starts("vpnd"), 0);
+    // Not on demand: it runs unplaced (e.g. one that only notifies).
+    let f = Fake::default();
+    f.script("vpnd", vec![out(HELLO)]);
+    let mut h = start_with(f, Vec::new(), plugins(false), &[]);
+    h.until(|p| p.list[0].health == Health::Running).await;
+}

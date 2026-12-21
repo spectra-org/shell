@@ -1,6 +1,7 @@
 //! The loop against the fake spawner, on virtual time.
 
 mod fake;
+mod process;
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -37,6 +38,15 @@ fn vpn(mode: CustomMode) -> CustomModule {
 }
 
 fn start(fake: Fake, custom: Vec<CustomModule>, placed: &[&str]) -> H {
+    start_with(fake, custom, Default::default(), placed)
+}
+
+fn start_with(
+    fake: Fake,
+    custom: Vec<CustomModule>,
+    plugins: crate::config::Plugins,
+    placed: &[&str],
+) -> H {
     let bus = Bus::new();
     let rx = bus.subscribe();
     let dir = tempfile::tempdir().unwrap();
@@ -44,7 +54,7 @@ fn start(fake: Fake, custom: Vec<CustomModule>, placed: &[&str]) -> H {
         bus.clone(),
         Setup {
             custom,
-            plugins: Default::default(),
+            plugins,
             placed: placed.iter().map(|s| s.to_string()).collect::<HashSet<_>>(),
             spawner: Arc::new(fake.clone()),
             log_dir: dir.path().join("plugins"),

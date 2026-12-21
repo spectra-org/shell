@@ -630,7 +630,11 @@ let
   d.Place5 = t.enum [ "float" "dock" ];
   d.Player = t.enum [ "follow" "prefer" ];
   d.PluginEntry = t.submodule { options = {
+    args = o.opt { type = (t.listOf t.str); description = "Its arguments."; rust = [ ]; };
     enable = o.opt { type = t.bool; description = "Load it (default true)."; rust = true; };
+    env = o.opt { type = (t.attrsOf t.str); description = "Added to its environment."; rust = { }; };
+    exec = o.opt { type = t.str; description = "A process plugin's program (tier 3), run without a shell; wins\nover the folder's `plugin.toml` `[process] exec`. A relative path is\ntaken from the plugin's folder."; rust = null; };
+    on_demand = o.opt { type = t.bool; description = "Start it only while a `plugin:<name>` bar entry places it (default:\nit runs while enabled, placed or not, e.g. one that only notifies)."; rust = false; };
     settings = o.opt { type = (t.attrsOf t.anything); description = "Its own settings, handed to it as `Spectra.config`."; rust = { }; };
     src = o.opt { type = t.str; description = "Its folder (with `plugin.toml`); default\n`$XDG_CONFIG_HOME/spectra/plugins/<name>`."; rust = null; };
     unsafe_imports = o.opt { type = t.bool; description = "Let it import what the lint refuses (`Quickshell.Hyprland`,\n`Quickshell.Services.Mpris`, `Quickshell.Services.Notifications`,\n`Quickshell.Io`): a guardrail against accidents, not a sandbox."; rust = false; };

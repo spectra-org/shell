@@ -9,7 +9,9 @@ use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use spectra_core::bus::{Bus, Event};
-use spectra_core::model::{CustomModule, Health, PluginKind, PluginOp, PluginStatus, PluginsInfo};
+use spectra_core::model::{
+    CustomModule, Health, Mode, PluginKind, PluginOp, PluginStatus, PluginsInfo,
+};
 use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::JoinHandle;
 use spectra_core::rt::sync::broadcast::error::RecvError;
@@ -22,6 +24,7 @@ use crate::health::backoff::Backoff;
 use crate::health::{Report, Reporter};
 use crate::log::PluginLog;
 use crate::ports::spawn::Spawner;
+use crate::process;
 use crate::registry::{Effect, Registry};
 
 /// The tag of a plugin's notice: `plugin:<name>`.
@@ -113,8 +116,23 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
             tasks.0.push(spectra_core::rt::spawn(runner.run(crx)));
             modules.insert(m.name.clone(), Module { cfg: m, log, ctl });
         }
-        // Tiers 2 and 3 register here; this build loads none yet.
+        let mut procs: HashMap<String, process::Handle> = HashMap::new();
+        // Tier 3 takes the process plugins; tier 2 registers the rest.
         for (name, e) in &s.plugins {
+            let cx = process::Ctx {
+                spawner: &s.spawner,
+                log_dir: &s.log_dir,
+                reporter: Reporter::new(name, tx.clone()),
+                placed: s.placed.contains(&format!("plugin:{name}")),
+                sharing: false,
+            };
+            if let Some(started) = process::register(&mut reg, name, e, cx) {
+                if let Some((h, t)) = started {
+                    procs.insert(name.clone(), h);
+                    tasks.0.push(t);
+                }
+                continue;
+            }
             reg.add(PluginStatus {
                 name: name.clone(),
                 kind: PluginKind::Qml,
@@ -123,12 +141,20 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
                     .clone()
                     .unwrap_or_else(|| format!("~/.config/spectra/plugins/{name}")),
                 placed: s.placed.contains(&format!("plugin:{name}")),
-                reason: "QML and process plugins are not loaded by this build yet".into(),
+                reason: "QML plugins are not loaded by this build yet".into(),
                 ..Default::default()
             });
         }
         let mut last = PluginsInfo::default();
+        // A share is on: the privacy hold or the sharing mode (as the shell sees it).
+        let (mut hold, mut mode, mut sharing) = (false, false, false);
         loop {
+            if (hold || mode) != sharing {
+                sharing = hold || mode;
+                for h in procs.values() {
+                    let _ = h.ctl.send(process::runner::Control::Sharing(sharing));
+                }
+            }
             let info = reg.info();
             if info != last {
                 bus.publish(Event::slice(info.clone()));
@@ -136,13 +162,21 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
             }
             spectra_core::select! {
                 Some((name, r)) = reports.recv() => {
-                    if let Some(Effect::Stopped { name, reason, .. }) = reg.apply(&name, r, now()) {
-                        bus.publish(notice(&name, &reason));
+                    match reg.apply(&name, r, now()) {
+                        Some(Effect::Stopped { name, reason, .. }) => bus.publish(notice(&name, &reason)),
+                        Some(Effect::Notify { name, summary, body }) => bus.publish(Event::Notice {
+                            summary: format!("{name}: {summary}"),
+                            body,
+                        }),
+                        None => {}
                     }
                 }
                 ev = rx.recv() => match ev {
                     Ok(Event::Client(ClientMsg::Plugin { op, name, row })) => {
-                        client(&s.spawner, &reg, &modules, &tx, op, &name, row);
+                        match procs.get(&name) {
+                            Some(h) if op != PluginOp::Log => process::op(h, &reg, op, &name, row),
+                            _ => client(&s.spawner, &reg, &modules, &tx, op, &name, row),
+                        }
                     }
                     Ok(Event::NoticeInvoked { tag, action }) => {
                         if let Some(name) = tag.strip_prefix(TAG) {
@@ -153,6 +187,13 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
                             })),
                             _ => {}
                             }
+                        }
+                    }
+                    Ok(Event::ShareHold(on)) => hold = on,
+                    Ok(Event::ModesChanged(m)) => mode = m.contains(&Mode::Sharing),
+                    Ok(Event::Flush) => {
+                        for h in procs.values() {
+                            let _ = h.ctl.send(process::runner::Control::Stop);
                         }
                     }
                     Ok(_) => {}
@@ -183,7 +224,7 @@ fn client(
         return;
     }
     let Some(m) = modules.get(name) else {
-        eprintln!("plugins: {name:?} isn't a running command module");
+        eprintln!("plugins: {name:?} isn't a running command or process plugin");
         return;
     };
     let reporter = Reporter::new(name, tx.clone());

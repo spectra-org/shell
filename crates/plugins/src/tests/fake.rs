@@ -1,5 +1,5 @@
-//! A fake spawner: each command plays a script; every start and detached
-//! program is recorded.
+//! A fake spawner: each command plays a script; every start, detached
+//! program and line sent to a program's stdin is recorded.
 
 use std::collections::{HashMap, VecDeque};
 use std::io;
@@ -14,6 +14,10 @@ use crate::ports::spawn::{Out, Proc, Spawner};
 pub enum Step {
     Out(Out),
     Sleep(Duration),
+    /// Waits until a line containing this text was sent to its stdin.
+    Await(String),
+    /// A `Sleep` under way (so a dropped `next` loses no time).
+    Until(spectra_core::rt::time::Instant),
 }
 
 pub fn out(l: &str) -> Step {
@@ -32,6 +36,8 @@ pub struct State {
     pub scripts: HashMap<String, VecDeque<Vec<Step>>>,
     pub started: Vec<String>,
     pub detached: Vec<Vec<String>>,
+    /// The lines sent to programs' stdin, in order.
+    pub sent: Vec<String>,
 }
 
 #[derive(Clone, Default)]
@@ -60,11 +66,35 @@ impl Fake {
     pub fn detached(&self) -> Vec<Vec<String>> {
         self.0.lock().unwrap().detached.clone()
     }
+    pub fn sent(&self) -> Vec<String> {
+        self.0.lock().unwrap().sent.clone()
+    }
+
+    fn start(&self, cmd: &str) -> Box<dyn Proc> {
+        let mut s = self.0.lock().unwrap();
+        s.started.push(cmd.into());
+        let q = s.scripts.entry(cmd.into()).or_default();
+        let steps = if q.len() > 1 {
+            q.pop_front().unwrap()
+        } else {
+            q.front().cloned().unwrap_or_else(|| vec![exit(0)])
+        };
+        let seen = s.sent.len();
+        Box::new(FakeProc {
+            steps: steps.into(),
+            exit: None,
+            fake: self.clone(),
+            seen,
+        })
+    }
 }
 
 struct FakeProc {
     steps: VecDeque<Step>,
     exit: Option<Out>,
+    fake: Fake,
+    /// Sent lines `Await` has looked past (those before this start too).
+    seen: usize,
 }
 
 impl Proc for FakeProc {
@@ -73,10 +103,30 @@ impl Proc for FakeProc {
             if let Some(e) = &self.exit {
                 return e.clone();
             }
+            // Steps leave the queue only when done: `next` may be dropped
+            // (a `select!`) and called again.
             loop {
-                match self.steps.pop_front() {
-                    Some(Step::Sleep(d)) => spectra_core::rt::time::sleep(d).await,
+                match self.steps.front().cloned() {
+                    Some(Step::Sleep(d)) => {
+                        self.steps[0] = Step::Until(spectra_core::rt::time::Instant::now() + d);
+                    }
+                    Some(Step::Until(t)) => {
+                        spectra_core::rt::time::sleep_until(t).await;
+                        self.steps.pop_front();
+                    }
+                    Some(Step::Await(t)) => {
+                        let hit = self.fake.0.lock().unwrap().sent[self.seen..]
+                            .iter()
+                            .position(|l| l.contains(&t));
+                        if let Some(i) = hit {
+                            self.seen += i + 1;
+                            self.steps.pop_front();
+                        } else {
+                            spectra_core::rt::time::sleep(Duration::from_millis(10)).await;
+                        }
+                    }
                     Some(Step::Out(o)) => {
+                        self.steps.pop_front();
                         if matches!(o, Out::Exit(_)) {
                             self.exit = Some(o.clone());
                         }
@@ -88,22 +138,24 @@ impl Proc for FakeProc {
             }
         })
     }
+
+    fn send(&mut self, line: &str) -> bool {
+        if self.exit.is_some() {
+            return false;
+        }
+        self.fake.0.lock().unwrap().sent.push(line.into());
+        true
+    }
 }
 
 impl Spawner for Fake {
     fn shell(&self, cmd: &str, _env: &[(String, String)]) -> io::Result<Box<dyn Proc>> {
-        let mut s = self.0.lock().unwrap();
-        s.started.push(cmd.into());
-        let q = s.scripts.entry(cmd.into()).or_default();
-        let steps = if q.len() > 1 {
-            q.pop_front().unwrap()
-        } else {
-            q.front().cloned().unwrap_or_else(|| vec![exit(0)])
-        };
-        Ok(Box::new(FakeProc {
-            steps: steps.into(),
-            exit: None,
-        }))
+        Ok(self.start(cmd))
+    }
+
+    /// Scripted under its argv joined by spaces.
+    fn program(&self, argv: &[String], _env: &[(String, String)]) -> io::Result<Box<dyn Proc>> {
+        Ok(self.start(&argv.join(" ")))
     }
 
     fn detached(&self, argv: &[String]) -> io::Result<()> {

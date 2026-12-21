@@ -21578,6 +21578,93 @@ null or boolean
 
 
 
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.args
+
+
+
+Its arguments\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` [ ] `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.env
+
+
+
+Added to its environment\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.exec
+
+
+
+A process plugin’s program (tier 3), run without a shell; wins
+over the folder’s ` plugin.toml ` ` [process] exec `\. A relative path is
+taken from the plugin’s folder\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.on_demand
+
+
+
+Start it only while a ` plugin:<name> ` bar entry places it (default:
+it runs while enabled, placed or not, e\.g\. one that only notifies)\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.settings
 
 
@@ -22255,8 +22342,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.cooldown_ms
 
-
-
 Fire at most once in this long, in ms\.
 
 
@@ -22312,6 +22397,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.on
+
+
 
 The event it starts on: ` "daemon.start" `, ` { "mode.start" = "meeting" } ` …
 
@@ -24552,8 +24639,6 @@ pcall(dofile, "${config.xdg.stateHome}/spectra/theming/hyprland.lua")
 
 ## programs\.spectra\.theming\.obsidian\.vaults
 
-
-
 Vaults (relative to your home) that get the snippet: the service
 keeps a copy of theming’s file at
 ` <vault>/.obsidian/snippets/spectra.css ` (` settings.obsidian.vaults `;
@@ -24658,6 +24743,8 @@ a function patching Prism Launcher to re-read its current theme
 
 
 ## programs\.spectra\.theming\.settings
+
+
 
 Written to ~/\.config/spectra/theming\.toml\. Typed: every key of the file,
 generated from Spectra’s config types (see the options below)\. Unset
@@ -27020,8 +27107,6 @@ null or one of “shown”, “hidden”
 
 ## programs\.spectra\.vault\.settings\.passkeys
 
-
-
 ` [passkeys] `: passkeys through the FIDO helper\.
 
 
@@ -27107,6 +27192,8 @@ null or string
 
 
 ## programs\.spectra\.vault\.settings\.passkeys\.verify
+
+
 
 How a passkey request verifies the user\.
 

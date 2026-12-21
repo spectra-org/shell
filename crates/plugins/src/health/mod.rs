@@ -27,6 +27,8 @@ pub enum Report {
         rows: Vec<MenuRow>,
         execs: Vec<String>,
     },
+    /// A process plugin's `notify`, already rate limited by its runner.
+    Notify { summary: String, body: String },
 }
 
 impl Report {

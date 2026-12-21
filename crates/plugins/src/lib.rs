@@ -8,6 +8,7 @@ pub mod feature;
 pub mod health;
 pub mod log;
 pub mod ports;
+pub mod process;
 pub mod registry;
 pub mod run;
 

@@ -21,6 +21,17 @@ pub struct PluginEntry {
     /// Its own settings, handed to it as `Spectra.config`.
     #[schemars(with = "BTreeMap<String, serde_json::Value>")]
     pub settings: BTreeMap<String, serde_json::Value>,
+    /// A process plugin's program (tier 3), run without a shell; wins
+    /// over the folder's `plugin.toml` `[process] exec`. A relative path is
+    /// taken from the plugin's folder.
+    pub exec: Option<String>,
+    /// Its arguments.
+    pub args: Vec<String>,
+    /// Added to its environment.
+    pub env: BTreeMap<String, String>,
+    /// Start it only while a `plugin:<name>` bar entry places it (default:
+    /// it runs while enabled, placed or not, e.g. one that only notifies).
+    pub on_demand: bool,
 }
 
 impl Default for PluginEntry {
@@ -30,6 +41,10 @@ impl Default for PluginEntry {
             src: None,
             unsafe_imports: false,
             settings: BTreeMap::new(),
+            exec: None,
+            args: Vec::new(),
+            env: BTreeMap::new(),
+            on_demand: false,
         }
     }
 }
