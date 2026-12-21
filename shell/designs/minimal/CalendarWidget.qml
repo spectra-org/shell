@@ -17,8 +17,12 @@ import "calendar"
 // until it collapses. The window keeps the expanded size all the time (input
 // region: the card only): a layer surface that changes size while shown makes
 // Hyprland place the new buffer before it re-anchors it, so the card jumps.
-// While expanded or while a popover, sheet or editor is open, the window takes
-// the keyboard (Esc) and a Hyprland focus grab: a click outside collapses it.
+// The card takes the keyboard when clicked (Esc collapses it); expanded, it
+// collapses when the keyboard goes elsewhere (a click on a window) or the
+// pointer has been off the card for 0.8 s. Only while a popover,
+// sheet or editor is open does it hold the keyboard with a Hyprland focus grab
+// (a click outside collapses it): the expanded card alone never takes input
+// outside itself.
 DesktopWidget {
     id: widget
 
@@ -48,9 +52,20 @@ DesktopWidget {
     boxWidth: largeW
     boxHeight: largeH
     hold: growing
-    grabbing: expanded || Calendar.interacting(screenName)
+    keyboard: canExpand
+    grabbing: Calendar.interacting(screenName)
     maskItem: box
     onGrabCleared: Calendar.collapse()
+    onFocusLost: if (expanded && !Calendar.interacting(screenName))
+        Calendar.collapse()
+
+    // Expanded, it collapses once the pointer has left the card for a moment
+    // (a click on the desktop moves no keyboard focus).
+    Timer {
+        interval: 800
+        running: widget.expanded && !widget.pointerInside && !Calendar.interacting(widget.screenName)
+        onTriggered: Calendar.collapse()
+    }
     WlrLayershell.namespace: "spectra-calendar-widget"
 
     // The collapsed card's size (what placement uses).

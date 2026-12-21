@@ -16,8 +16,11 @@ import "../../modules/placement"
 // A widget that grows (the calendar) sets boxWidth/boxHeight to its largest
 // size (keep it fixed: a window that resizes while shown jumps on Hyprland),
 // maskItem to the card (a direct child of the content: the input region and what
-// slides out), `hold` to stay put while it grows, and `grabbing` to take the
-// keyboard with a focus grab (a click outside emits grabCleared()).
+// slides out), `hold` to stay put while it grows, `keyboard` to take the
+// keyboard on a click (focusLost() when it goes elsewhere: a click or, with
+// follow_mouse, the pointer on a window), and `grabbing` for a modal form: the
+// keyboard and a focus grab (a click outside emits grabCleared()). A grab holds
+// the pointer and keyboard outside the card, so only while a form is open.
 //
 // The input region is numbers (the mask item's rect plus the slide), not
 // Region.item: Quickshell recomputes an item region only when that item's own
@@ -41,6 +44,9 @@ PanelWindow {
     property int boxHeight: cardHeight
     // Placement changes wait while held.
     property bool hold: false
+    // Takes the keyboard when clicked (or hovered, with follow_mouse); never
+    // holds it (focusLost()).
+    property bool keyboard: false
     // Takes the keyboard (Esc) and a focus grab (a click elsewhere clears it).
     property bool grabbing: false
     // The input region and what slides out; a direct child of the content
@@ -55,6 +61,14 @@ PanelWindow {
     property var atX: null
 
     signal grabCleared
+    // The window had the keyboard and lost it.
+    signal focusLost
+    // The window has the keyboard.
+    readonly property bool hasKeyboard: slider.Window.active
+    // The pointer is on the card.
+    readonly property bool pointerInside: hover.hovered
+    onHasKeyboardChanged: if (!hasKeyboard)
+        focusLost()
 
     // The widgets whose monitor the daemon remembers by hand (120).
     readonly property bool pickable: ["media", "weather", "calendar", "music"].includes(group)
@@ -112,8 +126,11 @@ PanelWindow {
             sync();
     }
 
+    // One motion per change: a new target while the card slides turns the
+    // motion around (back in, or on out from where it is) instead of finishing
+    // it first, and a card that has slid out goes to the newest target.
     function sync(): void {
-        if (busy || hold)
+        if (hold || arrive.running)
             return;
         const t = target;
         if (t === null) {
@@ -121,14 +138,15 @@ PanelWindow {
                 return;
             // Moved to another screen: slide out first. Gone: hide at once.
             if (Placement.isPlaced(shownId))
-                slideOut(() => {
-                    widget.showing = false;
-                    widget.shownId = "";
-                });
+                slideOut(leave);
             else {
+                outAnim.stop();
+                inAnim.stop();
+                outAnim.after = null;
                 showing = false;
                 shownId = "";
                 slide = 0;
+                busy = false;
             }
         } else if (!showing) {
             spot = t.spot;
@@ -143,19 +161,39 @@ PanelWindow {
                 slide = 0;
                 showing = true;
             }
-        } else if (t.spot !== spot || t.id !== shownId) {
-            const next = t;
-            slideOut(() => {
-                widget.spot = next.spot;
-                widget.shownId = next.id;
-                widget.slideIn();
-            });
+        } else if (t.spot === spot && t.id === shownId) {
+            if (outAnim.running) {
+                outAnim.stop();
+                outAnim.after = null;
+                slideIn();
+            }
+        } else {
+            slideOut(moveOn);
         }
     }
 
+    function leave(): void {
+        showing = false;
+        shownId = "";
+    }
+
+    function moveOn(): void {
+        const t = target;
+        if (t === null) {
+            leave();
+            return;
+        }
+        spot = t.spot;
+        shownId = t.id;
+        slideIn();
+    }
+
     function slideOut(then: var): void {
-        busy = true;
         outAnim.after = then;
+        if (outAnim.running)
+            return;
+        inAnim.stop();
+        busy = true;
         outAnim.restart();
     }
 
@@ -188,7 +226,7 @@ PanelWindow {
     exclusionMode: fullScreen ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: 0
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.keyboardFocus: grabbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: grabbing ? WlrKeyboardFocus.Exclusive : keyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
     FullscreenRemap {
         id: remap
@@ -236,6 +274,11 @@ PanelWindow {
         y: widget.room + dirY * widget.slide * travel
         width: widget.boxWidth
         height: widget.boxHeight
+
+        // The input region is the card, so this is the pointer on the card.
+        HoverHandler {
+            id: hover
+        }
 
         // A right click the card leaves alone opens "Show on" (120).
         TapHandler {
