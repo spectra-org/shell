@@ -13,7 +13,7 @@ use spectra_core::model::{CheckStatus, WelcomeCheck};
 
 use crate::config::Extra;
 use crate::units::Units;
-use bus::SessionBus;
+use bus::{Keyring, SessionBus};
 use procs::Procs;
 
 /// The adapters the checks read through (fakes in tests).
@@ -69,28 +69,28 @@ const SESSION: &str = "graphical-session.target";
 
 async fn notifications(d: &Deps) -> WelcomeCheck {
     let label = "Spectra shows the notifications";
-    let c = match d.bus.owner_pid(NOTIFICATIONS).await {
+    match d.bus.owner_pid(NOTIFICATIONS).await {
         Some(p) if p == d.procs.own_pid() => row("notifications", label, CheckStatus::Ok, ""),
         Some(p) => {
             let who = d.procs.name(p).unwrap_or_else(|| format!("pid {p}"));
-            row(
-                "notifications",
-                label,
-                CheckStatus::Fail,
-                format!("{who} owns the notification name"),
+            fix(
+                row(
+                    "notifications",
+                    label,
+                    CheckStatus::Fail,
+                    format!("{who} owns the notification name"),
+                ),
+                "Stop the other notification daemon (mako, dunst, swaync, another shell); only one can own it",
             )
         }
+        // No other daemon to stop: no line.
         None => row(
             "notifications",
             label,
             CheckStatus::Fail,
             "nobody owns the notification name",
         ),
-    };
-    fix(
-        c,
-        "Stop the other notification daemon (mako, dunst, swaync, another shell); only one can own it",
-    )
+    }
 }
 
 fn polkit(d: &Deps) -> WelcomeCheck {
@@ -112,47 +112,58 @@ fn polkit(d: &Deps) -> WelcomeCheck {
     )
 }
 
-/// The Secret Service row, and the keyring row when one runs.
+/// The Secret Service row, and the default collection's row when its
+/// owner answered. Each says only what was read: the provider by its
+/// owner's process, a fix line only where it is that provider's own.
 async fn secrets(d: &Deps) -> Vec<WelcomeCheck> {
     let label = "A Secret Service keeps the sign-ins";
-    let enable = "services.gnome-keyring.enable = true (home-manager)";
-    if d.bus.owner_pid(bus::SECRETS).await.is_none() {
+    let Some(pid) = d.bus.owner_pid(bus::SECRETS).await else {
         let c = if d.bus.activatable(bus::SECRETS).await {
-            row(
-                "secrets",
-                label,
-                CheckStatus::Warn,
-                "starts on demand, not running yet",
-            )
+            row("secrets", label, CheckStatus::Ok, "starts on demand")
         } else {
-            row("secrets", label, CheckStatus::Fail, "no Secret Service")
+            fix(
+                row(
+                    "secrets",
+                    label,
+                    CheckStatus::Fail,
+                    "nothing provides org.freedesktop.secrets",
+                ),
+                "Run one Secret Service, e.g. services.gnome-keyring.enable = true (home-manager) or KeePassXC with its Secret Service integration",
+            )
         };
-        return vec![fix(c, enable)];
-    }
-    let s = row("secrets", label, CheckStatus::Ok, "");
+        return vec![c];
+    };
+    let who = d.procs.name(pid).map(|n| bus::provider(&n));
+    let s = row(
+        "secrets",
+        label,
+        CheckStatus::Ok,
+        who.clone().unwrap_or_default(),
+    );
+    let gnome = who.as_deref() == Some(bus::GNOME_KEYRING);
     let klabel = "The default keyring is unlocked";
-    let k = match d.bus.keyring_locked().await {
-        Some(false) => row("keyring", klabel, CheckStatus::Ok, ""),
-        Some(true) => row(
+    let k = match d.bus.keyring().await {
+        Keyring::Unlocked => row("keyring", klabel, CheckStatus::Ok, ""),
+        Keyring::Locked => {
+            let c = row("keyring", klabel, CheckStatus::Warn, "locked");
+            if gnome {
+                fix(
+                    c,
+                    "Unlock it at login: security.pam.services.<your greeter>.enableGnomeKeyring = true",
+                )
+            } else {
+                c
+            }
+        }
+        Keyring::NoDefault => row(
             "keyring",
             klabel,
             CheckStatus::Warn,
-            "locked: apps ask for it",
-        ),
-        None => row(
-            "keyring",
-            klabel,
-            CheckStatus::Fail,
             "no default collection",
         ),
+        Keyring::Unknown => return vec![s],
     };
-    vec![
-        s,
-        fix(
-            k,
-            "Unlock it at login: security.pam.services.<your greeter>.enableGnomeKeyring = true",
-        ),
-    ]
+    vec![s, k]
 }
 
 async fn service(d: &Deps, id: &str, name: &str, label: &str, line: &str) -> WelcomeCheck {

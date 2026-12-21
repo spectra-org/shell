@@ -51,6 +51,19 @@ name = "too slow"
 check = ["sleep", "30"]
 TOML
 
+# WELCOME_TEST_KEYRING=1 (gnome-keyring on PATH, e.g. nix shell nixpkgs#gnome-keyring -c …): one on
+# the private bus with a throwaway login keyring in the temp HOME, so the
+# provider and the default collection are read from a real Secret Service.
+keyring=
+if [ -n "${WELCOME_TEST_KEYRING:-}" ] && command -v gnome-keyring-daemon >/dev/null; then
+    keyring=1
+    printf throwaway | gnome-keyring-daemon --unlock --foreground --components=secrets >"$rt/keyring.log" 2>&1 &
+    for _ in $(seq 50); do
+        busctl --user status org.freedesktop.secrets >/dev/null 2>&1 && break
+        sleep 0.1
+    done
+fi
+
 SPECTRA_CONFIG=$cfg HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" daemon >"$rt/daemon.log" 2>&1 &
 for _ in $(seq 50); do
     [ -S "$SPECTRA_SOCKET" ] && break
@@ -81,11 +94,17 @@ expect() {
 }
 expect 'has("keys") | not'
 expect '.checking == false'
+if [ -n "$keyring" ]; then
+    expect '.checks[] | select(.id == "secrets") | .status == "ok" and .detail == "GNOME Keyring" and .fix == null'
+    expect '.checks[] | select(.id == "keyring") | .status == "ok"'
+else
+    expect '.checks[] | select(.id == "secrets") | .status == "fail"'
+    expect '[.checks[] | select(.id == "keyring")] | length == 0'
+fi
 expect '.checks[] | select(.id == "notifications") | .status == "ok"'
 expect '.checks[] | select(.id == "extra:0") | .status == "ok"'
 expect '.checks[] | select(.id == "extra:1") | .status == "fail" and .detail == "sh: exit 3" and .fix == "do the thing"'
 expect '.checks[] | select(.id == "extra:2") | .status == "fail" and (.detail | test("no answer"))'
-expect '.checks[] | select(.id == "secrets") | .status == "fail"'
 grep -q "welcome" "$rt/daemon.log" && grep "welcome" "$rt/daemon.log" | sed 's/^/daemon: /'
 [ $fail = 0 ] && echo "welcome-test: ok"
 exit $fail

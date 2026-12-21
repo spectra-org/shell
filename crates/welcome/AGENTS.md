@@ -4,7 +4,8 @@ Read the root AGENTS.md first; this file adds the rules for welcome. Tier: exper
 ## Rules
 - A feature module: `spectra-core` plus serde, serde_json, schemars, zbus; no other Spectra crate. Polkit's `enable` from the state's `polkit` part.
 - Writes only `welcome.json`; never config.toml, never Hyprland's config. Fix lines are shown, never run.
-- Checks never D-Bus-activate anything: name-owner queries and `ListActivatableNames` only; a property is read only from an owner already running, by its unique name. Extras run only while the welcome is open (`shown`/`check`), never at daemon start.
+- Checks never D-Bus-activate anything: name-owner queries and `ListActivatableNames` only; the Secret Service is asked (`ReadAlias("default")`, the collection's `Locked`) only through an owner already running, by its unique name.
+- A row claims only what was read: the keyring row is left out when its owner did not answer, and a fix line names a provider only when that provider owns the name (the PAM line only for GNOME Keyring). Tests: the fakes; `WELCOME_TEST_KEYRING=1 tools/welcome-test/run.sh` against a throwaway gnome-keyring on the sandbox's bus, never the real keyring. Extras run only while the welcome is open (`shown`/`check`), never at daemon start.
 - systemctl only through the `Units` port; tests use the fakes in `src/tests/fakes.rs`. Never start `spectra-signed-in.target` on the real user manager from a check.
 - Config types derive `schemars::JsonSchema`; after a change run `tools/nix-options/gen`.
 

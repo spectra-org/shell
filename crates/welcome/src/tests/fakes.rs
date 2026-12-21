@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
-use crate::checks::bus::SessionBus;
+use crate::checks::bus::{Keyring, SessionBus};
 use crate::checks::procs::Procs;
 use crate::checks::{Deps, extra};
 use crate::units::{BoxFut, Units};
@@ -35,7 +35,7 @@ impl Units for FakeUnits {
 pub struct FakeBus {
     pub owners: BTreeMap<String, u32>,
     pub activatable: BTreeSet<String>,
-    pub locked: Option<bool>,
+    pub keyring: Keyring,
 }
 
 impl SessionBus for FakeBus {
@@ -47,8 +47,8 @@ impl SessionBus for FakeBus {
         let a = self.activatable.contains(name);
         Box::pin(async move { a })
     }
-    fn keyring_locked(&self) -> BoxFut<'_, Option<bool>> {
-        let l = self.locked;
+    fn keyring(&self) -> BoxFut<'_, Keyring> {
+        let l = self.keyring;
         Box::pin(async move { l })
     }
 }
@@ -63,7 +63,7 @@ impl Default for FakeProcs {
     fn default() -> Self {
         FakeProcs {
             pid: 100,
-            names: BTreeMap::new(),
+            names: [(7, "gnome-keyring-d".to_string())].into(),
             unit: Some("spectra.service".into()),
         }
     }
@@ -104,7 +104,7 @@ pub fn healthy() -> (Arc<FakeUnits>, Deps) {
             "org.freedesktop.impl.portal.desktop.hyprland".to_string(),
         ]
         .into(),
-        locked: Some(false),
+        keyring: Keyring::Unlocked,
     };
     let deps = Deps {
         bus: Arc::new(bus),
