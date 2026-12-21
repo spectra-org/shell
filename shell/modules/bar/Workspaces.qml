@@ -17,8 +17,15 @@ Scope {
     // Regular workspaces only; specials have negative ids.
     readonly property var regular: Hyprland.workspaces.values.filter(w => w.id > 0)
 
+    // The windows on a workspace, in window order.
+    function windows(ws) {
+        if (ws === null || ws === undefined)
+            return [];
+        return ws.toplevels.values;
+    }
+
     function occupied(ws) {
-        return ws !== null && ws !== undefined && ws.toplevels.values.length > 0;
+        return windows(ws).length > 0;
     }
 
     // One glyph name per window, in window order. App id from the Wayland
@@ -26,9 +33,7 @@ Scope {
     // shell's own windows (class "spectra"), to tell Spectra Music from
     // Spectra Home; other windows' titles are never read.
     function symbols(ws) {
-        if (ws === null || ws === undefined)
-            return [];
-        return ws.toplevels.values.map(t => {
+        return windows(ws).map(t => {
             const id = t.wayland?.appId || t.lastIpcObject?.class || "";
             return AppSymbols.symbolForWindow(id, id === "spectra" ? t.title : "");
         });
