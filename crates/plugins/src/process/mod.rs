@@ -108,8 +108,14 @@ pub fn op(h: &Handle, reg: &Registry, op: PluginOp, name: &str, row: Option<usiz
             let _ = h.ctl.send(Control::Restart);
             return;
         }
-        // Handled by the loop for every kind.
-        PluginOp::Log => return,
+        // Log: handled by the loop for every kind; the rest are QML plugins'.
+        PluginOp::Log
+        | PluginOp::Loaded
+        | PluginOp::Failed
+        | PluginOp::Run
+        | PluginOp::Stream
+        | PluginOp::Stop
+        | PluginOp::LogLine => return,
     };
     let _ = h.ctl.send(Control::Send(msg));
 }

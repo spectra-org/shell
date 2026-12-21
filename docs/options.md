@@ -9966,9 +9966,10 @@ null or integer between 30 and 86400 (both inclusive)
 
 
 
-QML and process plugins, each written as ` [plugins.<name>] ` in config\.toml\. Command
-modules (a script in the bar, like Waybar’s ` custom `) are
-` programs.spectra.shell.settings.bar.custom `, placed with a ` custom:<name> ` entry\.
+QML and process plugins, each written as ` [plugins.<name>] ` in config\.toml and
+placed with a ` plugin:<name> ` bar entry\. Command modules (a script in the bar,
+like Waybar’s ` custom `) are ` programs.spectra.shell.settings.bar.custom `, placed
+with a ` custom:<name> ` entry\.
 
 
 
@@ -9988,7 +9989,139 @@ attribute set of (submodule)
 *Example:*
 
 ```nix
-{ ws-windows = { src = ./plugins/ws-windows; settings.max = 5; }; }
+{
+  ws-windows = { src = ./plugins/ws-windows; settings.max = 5; };
+  vpn = { package = pkgs.my-vpn-plugin; on_demand = true; };
+}
+
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.package
+
+
+
+A process plugin as a package: its main program (` meta.mainProgram `) becomes ` exec `\.
+
+
+
+*Type:*
+null or package
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.args
+
+
+
+The process plugin’s arguments\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.env
+
+
+
+Added to the process plugin’s environment\.
+
+
+
+*Type:*
+attribute set of string
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.exec
+
+
+
+A process plugin’s program (docs/plugin-protocol\.md), run without a shell; wins over ` package ` and the folder’s ` plugin.toml `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"${pkgs.my-plugin}/bin/my-plugin"
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.on_demand
+
+
+
+Start the process plugin only while a ` plugin:<name> ` bar entry places it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
 ```
 
 *Declared by:*
@@ -10000,7 +10133,7 @@ attribute set of (submodule)
 
 
 
-The plugin’s own settings, handed to it as ` Spectra.config `\.
+The plugin’s own settings, handed to it as ` Spectra.config ` (QML) or in ` welcome ` (process)\.
 
 
 
@@ -10024,12 +10157,20 @@ attribute set of anything
 
 
 
-The plugin’s folder (with ` plugin.toml `), e\.g\. ` ./plugins/ws-windows `; copied to the Nix store\.
+The plugin’s folder (with ` plugin.toml `), e\.g\. ` ./plugins/ws-windows `; copied to the Nix store\. Default: ` ~/.config/spectra/plugins/<name> `\.
 
 
 
 *Type:*
-absolute path
+null or absolute path
+
+
+
+*Default:*
+
+```nix
+null
+```
 
 *Declared by:*
  - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
@@ -11257,10 +11398,8 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.bar\.entries
 
-
-
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` custom:<name> ` (a ` [[bar.custom]] `), ` status ` (Wi-Fi, Bluetooth and battery in one
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` custom:<name> ` (a ` [[bar.custom]] `), ` plugin:<name> ` (a ` [plugins.<name>] `, QML or process), ` status ` (Wi-Fi, Bluetooth and battery in one
 pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
@@ -11389,6 +11528,8 @@ null or (attribute set of (one of “headphones”, “speaker”, “tv”))
 
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.audio\.look
+
+
 
 How the bar’s audio entry is drawn: the output’s symbol in a volume
 ring (default), alone, a pill with every output, over a volume line, or
@@ -13450,8 +13591,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.windows
 
-
-
 Each shown workspace lists its windows’ symbols (by app class,
 never the title); the merged looks never do\.
 
@@ -13755,6 +13894,8 @@ null or value “caldav” (singular enum)
 
 ## programs\.spectra\.shell\.settings\.calendar\.accounts\.\*\.name
 
+
+
 The account’s name: unique, 1-64 letters, digits, ` . `, ` _ `, ` - `;
 also its keyring key\.
 
@@ -13914,6 +14055,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.calendar\.lock
+
+
 
 ` [calendar.lock] `: the lock screen entry\.
 
@@ -15611,8 +15754,6 @@ null or integer between 0 and 86400 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.home
 
-
-
 ` [home] `: the Home Assistant app; validated here, the home
 service reads it (or home\.toml)\.
 
@@ -15895,6 +16036,8 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.order
 
+
+
 Entity ids put first within their section, in this order\.
 
 
@@ -16086,6 +16229,8 @@ null or one of “shown”, “hidden”
 
 
 ## programs\.spectra\.shell\.settings\.home\.modes\.sharing
+
+
 
 While a screen share is on\.
 
@@ -17770,8 +17915,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.lock\.battery
 
-
-
 ` [lock.battery] `: the battery and devices entry\.
 
 
@@ -18033,6 +18176,8 @@ null or (list of (submodule))
 
 ## programs\.spectra\.shell\.settings\.lock\.monitors\.\*\.background
 
+
+
 This monitor’s background (replaces ` [lock] background `)\.
 
 
@@ -18215,6 +18360,8 @@ null or (attribute set of (one of “hidden”, “glance”, “full”))
 
 
 ## programs\.spectra\.shell\.settings\.lock\.sleep_wait_ms
+
+
 
 How long sleep waits for the lock, in ms (0-4500, default 2000)\.
 
@@ -19913,8 +20060,6 @@ null or one of “hide”, “show”
 
 ## programs\.spectra\.shell\.settings\.music\.home
 
-
-
 Home’s shelves (` [[music.layout.home]] ` wins when set)\.
 
 
@@ -20182,6 +20327,8 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.title
 
+
+
 At most 80 characters\.
 
 
@@ -20373,6 +20520,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.look\.style
+
+
 
 ` filled ` | ` outlined ` | ` flat `\.
 
@@ -21669,7 +21818,8 @@ null or boolean
 
 
 
-Its own settings, handed to it as ` Spectra.config `\.
+Its own settings: ` plugin.settings ` in QML, ` settings ` in a process
+plugin’s ` welcome `\.
 
 
 
@@ -21725,6 +21875,117 @@ null or boolean
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` false `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget
+
+
+
+Its desktop widget’s place (a plugin with a ` widget ` slot shows one
+only with this table)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.follow
+
+
+
+Moves away when windows cover its spot\.
+
+ - ` covered `: A window overlaps the widget’s area on that monitor’s workspace\.
+ - ` busy `: Any window on that monitor’s workspace\.
+ - ` off `: It stays put\.
+
+
+
+*Type:*
+null or one of “covered”, “busy”, “off”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "covered" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.monitor
+
+
+
+The connector, e\.g\. ` DP-1 ` (no role or ` desc: ` selector yet);
+empty: the first monitor\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.position
+
+
+
+Its corner (or ` center `)\.
+
+
+
+*Type:*
+null or one of “top-left”, “top-right”, “bottom-left”, “bottom-right”, “center”
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.size
+
+
+
+The card’s width in px (default 320)\.
+
+
+
+*Type:*
+null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -21951,8 +22212,6 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.privacy
-
-
 
 ` [privacy] `: what a screen share hides (130)\.
 
@@ -22342,6 +22601,8 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.cooldown_ms
 
+
+
 Fire at most once in this long, in ms\.
 
 
@@ -22717,6 +22978,8 @@ null or one of “encase”, “tint”, “dot”, “none”
 
 
 ## programs\.spectra\.shell\.settings\.sharing\.picker
+
+
 
 ` [sharing.picker] `: Spectra’s own screen-share picker (when xdph runs
 spectra-share-picker); read by the picker, checked here\.
@@ -24128,8 +24391,6 @@ null or one of “show”, “hide”
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.size
 
-
-
 Card width in px, 160-1200\.
 
 
@@ -24639,6 +24900,8 @@ pcall(dofile, "${config.xdg.stateHome}/spectra/theming/hyprland.lua")
 
 ## programs\.spectra\.theming\.obsidian\.vaults
 
+
+
 Vaults (relative to your home) that get the snippet: the service
 keeps a copy of theming’s file at
 ` <vault>/.obsidian/snippets/spectra.css ` (` settings.obsidian.vaults `;
@@ -25057,6 +25320,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.theming\.settings\.preview
+
+
 
 While the wallpaper picker previews a picture: ` all ` (default) recolours
 every app once the selection rests ` preview_delay_ms ` (GTK and Zen’s
@@ -26730,8 +26995,6 @@ null or integer between 0 and 100 (both inclusive)
 
 ## programs\.spectra\.vault\.settings\.autofill\.totp
 
-
-
 The item’s code after a fill: typed into the next code field by
 itself (` auto `), offered there in the bubble, copied, or not at all\.
 
@@ -27106,6 +27369,8 @@ null or one of “shown”, “hidden”
 
 
 ## programs\.spectra\.vault\.settings\.passkeys
+
+
 
 ` [passkeys] `: passkeys through the FIDO helper\.
 
@@ -27498,6 +27763,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.unlock\.fingerprint
+
+
 
 ` [unlock.fingerprint] `: a finger on the reader (fprintd) unlocks\.
 

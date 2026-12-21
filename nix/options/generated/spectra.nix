@@ -380,7 +380,7 @@ let
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
     custom = o.opt { type = (t.listOf d.CustomModule); description = "`[[bar.custom]]`: command modules (like Waybar's `custom`), each\nplaced by a `custom:<name>` entry."; rust = [ ]; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `custom:<name>` (a `[[bar.custom]]`), `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `custom:<name>` (a `[[bar.custom]]`), `plugin:<name>` (a `[plugins.<name>]`, QML or process), `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     nextcloud = o.opt { type = d.BarNextcloud; description = "`[bar.nextcloud]`: the Nextcloud entry (folder sync, its popout)."; rust = { show = "active"; }; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
@@ -635,9 +635,16 @@ let
     env = o.opt { type = (t.attrsOf t.str); description = "Added to its environment."; rust = { }; };
     exec = o.opt { type = t.str; description = "A process plugin's program (tier 3), run without a shell; wins\nover the folder's `plugin.toml` `[process] exec`. A relative path is\ntaken from the plugin's folder."; rust = null; };
     on_demand = o.opt { type = t.bool; description = "Start it only while a `plugin:<name>` bar entry places it (default:\nit runs while enabled, placed or not, e.g. one that only notifies)."; rust = false; };
-    settings = o.opt { type = (t.attrsOf t.anything); description = "Its own settings, handed to it as `Spectra.config`."; rust = { }; };
+    settings = o.opt { type = (t.attrsOf t.anything); description = "Its own settings: `plugin.settings` in QML, `settings` in a process\nplugin's `welcome`."; rust = { }; };
     src = o.opt { type = t.str; description = "Its folder (with `plugin.toml`); default\n`$XDG_CONFIG_HOME/spectra/plugins/<name>`."; rust = null; };
     unsafe_imports = o.opt { type = t.bool; description = "Let it import what the lint refuses (`Quickshell.Hyprland`,\n`Quickshell.Services.Mpris`, `Quickshell.Services.Notifications`,\n`Quickshell.Io`): a guardrail against accidents, not a sandbox."; rust = false; };
+    widget = o.opt { type = d.PluginWidget; description = "Its desktop widget's place (a plugin with a `widget` slot shows one\nonly with this table)."; rust = null; };
+  }; };
+  d.PluginWidget = t.submodule { options = {
+    follow = o.opt { type = d.Follow; description = "Moves away when windows cover its spot.\n\n- `covered`: A window overlaps the widget's area on that monitor's workspace.\n- `busy`: Any window on that monitor's workspace.\n- `off`: It stays put."; rust = "covered"; };
+    monitor = o.opt { type = t.str; description = "The connector, e.g. `DP-1` (no role or `desc:` selector yet);\nempty: the first monitor."; rust = ""; };
+    position = o.opt { type = d.Position; description = "Its corner (or `center`)."; rust = null; };
+    size = o.opt { type = t.ints.u32; description = "The card's width in px (default 320)."; rust = null; };
   }; };
   d.PodcastOrder = t.enum [ "oldest" "newest" ];
   d.Podcasts = t.submodule { options = {

@@ -218,9 +218,15 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
     let mut cfg: Config =
         toml::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
     cfg.set = toml::from_str(&text).unwrap_or_default();
+    // Plugin folders: `src`, or the `plugins` folder beside this file.
+    let plugin_warnings = spectra_plugins::qml::discover::discover(
+        &mut cfg.plugins,
+        path.parent().unwrap_or(std::path::Path::new(".")),
+    );
     // An unknown entry (an app not in this build, a typo) is left out.
     cfg.bar.plugins = cfg.plugins.keys().cloned().collect();
     cfg.warnings = cfg.bar.drop_unknown_entries();
+    cfg.warnings.extend(plugin_warnings);
     let (user, w) = spectra_rules::user::load(&spectra_rules::user::dir(path));
     cfg.user_rules = user;
     cfg.warnings.extend(w);

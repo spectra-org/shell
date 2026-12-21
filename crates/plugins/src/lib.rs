@@ -9,6 +9,7 @@ pub mod health;
 pub mod log;
 pub mod ports;
 pub mod process;
+pub mod qml;
 pub mod registry;
 pub mod run;
 

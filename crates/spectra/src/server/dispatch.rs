@@ -7,8 +7,8 @@ use std::time::Instant;
 
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{
-    BrightnessChange, FocusHow, FocusRequest, LauncherInfo, Notif, SuperTapWhen, TapEvent,
-    WallpaperList, WeatherForecast,
+    BrightnessChange, FocusHow, FocusRequest, LauncherInfo, Notif, PluginCall, PluginOp, ReplyTo,
+    SuperTapWhen, TapEvent, WallpaperList, WeatherForecast,
 };
 use spectra_core::protocol::{ClientMsg, ServerMsg};
 use spectra_core::rt::io::{AsyncBufReadExt, BufReader, NextLine};
@@ -36,6 +36,8 @@ pub(super) async fn read(
 ) {
     let mut lines = BufReader::new(r).lines();
     let mut tap = Tap::default();
+    // The plugin streams this client opened: stopped when it goes.
+    let mut streams: Vec<(String, u64)> = Vec::new();
     while let Ok(Some(l)) = lines.next_line().await {
         if l.trim().is_empty() {
             continue;
@@ -57,7 +59,18 @@ pub(super) async fn read(
                 tap.on(event, now, fullscreen, &cfg)
                     .then_some(ServerMsg::LauncherToggle)
             }
-            Ok(m) => handle(m, &bus, &replies, &launcher, &history).await,
+            Ok(m) => {
+                if let ClientMsg::Plugin {
+                    op: PluginOp::Stream,
+                    name,
+                    id: Some(id),
+                    ..
+                } = &m
+                {
+                    streams.push((name.clone(), *id));
+                }
+                handle(m, &bus, &replies, &launcher, &history).await
+            }
             Err(e) => Some(ServerMsg::Error {
                 message: format!("bad message: {e}"),
             }),
@@ -67,6 +80,17 @@ pub(super) async fn read(
         {
             break;
         }
+    }
+    for (name, id) in streams {
+        bus.publish(Event::Client(ClientMsg::Plugin {
+            op: PluginOp::Stop,
+            name,
+            row: None,
+            slot: None,
+            text: None,
+            id: Some(id),
+            argv: Vec::new(),
+        }));
     }
 }
 
@@ -89,6 +113,20 @@ async fn handle(
         return Some(super::rules::privacy(bus, op, items, source).await);
     }
     match m {
+        // A QML plugin's command: its output goes to this client only.
+        ClientMsg::Plugin {
+            op: op @ (PluginOp::Run | PluginOp::Stream),
+            name,
+            id,
+            argv,
+            ..
+        } => bus.publish(Event::PluginCall(PluginCall {
+            name,
+            id: id.unwrap_or(0),
+            op,
+            argv,
+            reply: ReplyTo(Arc::new(replies.clone())),
+        })),
         ClientMsg::FocusApp { pid, classes } => bus.publish(Event::FocusApp(FocusRequest {
             pid,
             classes,

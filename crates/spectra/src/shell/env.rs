@@ -69,6 +69,16 @@ pub fn renderer(config: Option<&Path>) -> Renderer {
         .renderer
 }
 
+/// `QML_IMPORT_PATH` for qs: the plugin api's folder (`import Spectra` in a
+/// QML plugin, 184) before whatever the user set.
+pub fn import_path(shell_dir: &Path, existing: Option<&std::ffi::OsStr>) -> std::ffi::OsString {
+    let mut p = shell_dir.join("modules/plugins/import").into_os_string();
+    if let Some(e) = existing.filter(|e| !e.is_empty()) {
+        p.push(":");
+        p.push(e);
+    }
+    p
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -112,5 +122,18 @@ mod tests {
         assert_eq!(renderer(Some(&dir.join("missing.toml"))), Renderer::Gl);
         assert_eq!(renderer(None), Renderer::Gl);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+    #[test]
+    fn the_plugin_api_comes_first() {
+        let d = Path::new("/s/shell");
+        assert_eq!(import_path(d, None), "/s/shell/modules/plugins/import");
+        assert_eq!(
+            import_path(d, Some("".as_ref())),
+            "/s/shell/modules/plugins/import"
+        );
+        assert_eq!(
+            import_path(d, Some("/x".as_ref())),
+            "/s/shell/modules/plugins/import:/x"
+        );
     }
 }

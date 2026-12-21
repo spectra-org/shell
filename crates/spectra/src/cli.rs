@@ -209,6 +209,13 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         Cmd::Rules { cmd } if !matches!(cmd, rules::RulesCmd::Explain { .. }) => {
             return rules::run_offline(cmd);
         }
+        Cmd::Plugin {
+            cmd:
+                plugins::PluginCmd::Check {
+                    dir,
+                    unsafe_imports,
+                },
+        } => return plugins::check(&dir, unsafe_imports),
         // Needs no daemon: it waits on systemd.
         Cmd::AfterUnlock { cmd } => return welcome::after_unlock(cmd).await,
         _ => {}

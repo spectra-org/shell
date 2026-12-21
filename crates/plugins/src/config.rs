@@ -18,7 +18,11 @@ pub struct PluginEntry {
     /// `Quickshell.Services.Mpris`, `Quickshell.Services.Notifications`,
     /// `Quickshell.Io`): a guardrail against accidents, not a sandbox.
     pub unsafe_imports: bool,
-    /// Its own settings, handed to it as `Spectra.config`.
+    /// Its desktop widget's place (a plugin with a `widget` slot shows one
+    /// only with this table).
+    pub widget: Option<spectra_core::model::PluginWidget>,
+    /// Its own settings: `plugin.settings` in QML, `settings` in a process
+    /// plugin's `welcome`.
     #[schemars(with = "BTreeMap<String, serde_json::Value>")]
     pub settings: BTreeMap<String, serde_json::Value>,
     /// A process plugin's program (tier 3), run without a shell; wins
@@ -40,6 +44,7 @@ impl Default for PluginEntry {
             enable: true,
             src: None,
             unsafe_imports: false,
+            widget: None,
             settings: BTreeMap::new(),
             exec: None,
             args: Vec::new(),

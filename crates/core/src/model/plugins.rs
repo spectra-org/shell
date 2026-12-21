@@ -126,6 +126,9 @@ pub struct PluginsInfo {
     pub modules: BTreeMap<String, ModuleView>,
     /// Some plugin stopped or is incompatible (Settings' dot).
     pub failing: bool,
+    /// The QML plugins the shell loads, by name (tier 2).
+    #[serde(default)]
+    pub qml: BTreeMap<String, QmlPlugin>,
 }
 
 crate::part!(PluginsInfo = "plugins");
@@ -147,6 +150,18 @@ pub enum PluginOp {
     Restart,
     /// Open its log (xdg-open).
     Log,
+    /// A QML plugin loaded into `slot` (the shell's report).
+    Loaded,
+    /// A QML plugin failed to load into `slot`, or threw: `text` says why.
+    Failed,
+    /// A QML plugin's `run(argv)`: one `plugin_out` with its stdout and code.
+    Run,
+    /// A QML plugin's `stream(argv)`: a `plugin_out` per line, then its code.
+    Stream,
+    /// End the stream `id`.
+    Stop,
+    /// A QML plugin's `log(text)`: a line in its log.
+    LogLine,
 }
 
 impl PluginOp {
@@ -161,4 +176,74 @@ impl PluginOp {
             _ => return None,
         })
     }
+}
+
+/// A QML plugin the shell loads (tier 2): checked by the daemon (manifest,
+/// api, the import lint), placed, enabled. `state.plugins.qml[name]`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct QmlPlugin {
+    /// Its folder.
+    pub dir: String,
+    pub version: String,
+    /// The api it asks for (`1`, `1.0`).
+    pub api: String,
+    /// Each slot's entry file, an absolute path (`bar`, `popout`, `widget`).
+    pub slots: BTreeMap<String, String>,
+    /// Its own `[plugins.<name>.settings]`.
+    pub settings: serde_json::Value,
+    /// `[plugins.<name>.widget]`: where its desktop widget sits (none: no widget).
+    pub widget: Option<PluginWidget>,
+    /// Bumped by a restart: the shell loads it anew.
+    pub rev: u32,
+}
+
+/// A QML plugin's desktop widget: the placement every widget has (056).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct PluginWidget {
+    /// Its corner (or `center`).
+    pub position: Option<crate::model::Position>,
+    /// The connector, e.g. `DP-1` (no role or `desc:` selector yet);
+    /// empty: the first monitor.
+    pub monitor: String,
+    /// Moves away when windows cover its spot.
+    pub follow: crate::model::Follow,
+    /// The card's width in px (default 320).
+    pub size: Option<u32>,
+}
+
+/// Where a plugin's `run`/`stream` output goes: the asking client's writer.
+/// Equal only to itself.
+#[derive(Clone, Debug)]
+pub struct ReplyTo(
+    pub std::sync::Arc<crate::rt::sync::mpsc::UnboundedSender<crate::protocol::ServerMsg>>,
+);
+
+impl PartialEq for ReplyTo {
+    fn eq(&self, other: &Self) -> bool {
+        std::sync::Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+/// A QML plugin's `run` or `stream` (`op`), carried out by the plugins
+/// feature; its output goes back to `reply` as `plugin_out` with `id`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PluginCall {
+    pub name: String,
+    pub id: u64,
+    pub op: PluginOp,
+    pub argv: Vec<String>,
+    pub reply: ReplyTo,
+}
+
+/// `plugin_out`: a QML plugin's `run` or `stream` output, `lines` so far;
+/// `done` with the exit `code` (none: killed) or `error` (it never ran).
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct PluginOut {
+    pub name: String,
+    pub id: u64,
+    pub lines: Vec<String>,
+    pub done: bool,
+    pub code: Option<i32>,
+    pub error: Option<String>,
 }

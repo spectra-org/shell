@@ -1,6 +1,6 @@
 //! The loop against the fake spawner, on virtual time.
 
-mod fake;
+pub(crate) mod fake;
 mod process;
 
 use std::collections::HashSet;
@@ -91,6 +91,10 @@ impl H {
             op,
             name: "vpn".into(),
             row,
+            slot: None,
+            text: None,
+            id: None,
+            argv: vec![],
         }));
     }
 }

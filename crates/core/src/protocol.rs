@@ -135,6 +135,9 @@ pub enum ServerMsg {
     /// Reply to `privacy_override` (130): `{ ok, error, share_privacy }`.
     #[serde(rename = "privacy")]
     Privacy(Arc<serde_json::Value>),
+    /// A QML plugin's `run` or `stream` output (184), to the asking client.
+    #[serde(rename = "plugin_out")]
+    PluginOut(crate::model::PluginOut),
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -476,12 +479,21 @@ pub enum ClientMsg {
         op: NextcloudOp,
     },
     /// Act on a plugin (184): a click on a command module, its menu (`row`
-    /// for `pick`), a restart, its log.
+    /// for `pick`), a restart, its log; a QML plugin's reports (`slot`,
+    /// `text`) and calls (`id`, `argv`, `text` for `log_line`).
     Plugin {
         op: crate::model::PluginOp,
         name: String,
         #[serde(default)]
         row: Option<usize>,
+        #[serde(default)]
+        slot: Option<String>,
+        #[serde(default)]
+        text: Option<String>,
+        #[serde(default)]
+        id: Option<u64>,
+        #[serde(default)]
+        argv: Vec<String>,
     },
 }
 
@@ -499,22 +511,61 @@ mod tests {
     fn plugin_messages_parse() {
         use crate::model::PluginOp;
         let p = |s: &str| serde_json::from_str::<ClientMsg>(s).unwrap();
-        assert_eq!(
-            p(r#"{"type":"plugin","op":"right_click","name":"vpn"}"#),
+        let op = |m: ClientMsg| match m {
             ClientMsg::Plugin {
-                op: PluginOp::RightClick,
-                name: "vpn".into(),
-                row: None
-            }
+                op,
+                name,
+                row,
+                slot,
+                text,
+                id,
+                argv,
+            } => (op, name, row, slot, text, id, argv),
+            _ => panic!("not a plugin message"),
+        };
+        assert_eq!(
+            op(p(r#"{"type":"plugin","op":"right_click","name":"vpn"}"#)),
+            (
+                PluginOp::RightClick,
+                "vpn".into(),
+                None,
+                None,
+                None,
+                None,
+                vec![]
+            )
         );
         assert_eq!(
-            p(r#"{"type":"plugin","op":"pick","name":"vpn","row":2}"#),
-            ClientMsg::Plugin {
-                op: PluginOp::Pick,
-                name: "vpn".into(),
-                row: Some(2)
-            }
+            op(p(r#"{"type":"plugin","op":"pick","name":"vpn","row":2}"#)).2,
+            Some(2)
         );
+        assert_eq!(
+            op(p(
+                r#"{"type":"plugin","op":"failed","name":"ws","slot":"bar","text":"Bar.qml:3: syntax error"}"#
+            )),
+            (
+                PluginOp::Failed,
+                "ws".into(),
+                None,
+                Some("bar".into()),
+                Some("Bar.qml:3: syntax error".into()),
+                None,
+                vec![]
+            )
+        );
+        let s = op(p(
+            r#"{"type":"plugin","op":"stream","name":"ws","id":7,"argv":["nmcli","-t"]}"#,
+        ));
+        assert_eq!((s.0, s.5, s.6.len()), (PluginOp::Stream, Some(7), 2));
+        let out = serde_json::to_value(ServerMsg::PluginOut(crate::model::PluginOut {
+            name: "ws".into(),
+            id: 7,
+            lines: vec!["a".into()],
+            ..Default::default()
+        }))
+        .unwrap();
+        assert_eq!(out["type"], "plugin_out");
+        assert_eq!(out["lines"][0], "a");
     }
 
     #[test]

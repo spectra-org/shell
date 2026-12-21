@@ -84,6 +84,13 @@ impl Spec {
             .stderr(Stdio::piped());
         let renderer = env::renderer(self.config.as_deref());
         c.envs(env::qs_env(renderer, |k| std::env::var_os(k).is_some()));
+        c.env(
+            "QML_IMPORT_PATH",
+            env::import_path(
+                &self.shell_dir,
+                std::env::var_os("QML_IMPORT_PATH").as_deref(),
+            ),
+        );
         // The shell dies with us even when we are killed hard (SIGKILL, a
         // crash), where kill_on_drop never runs.
         // SAFETY: only an async-signal-safe prctl between fork and exec.

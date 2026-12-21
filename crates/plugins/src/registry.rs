@@ -129,6 +129,7 @@ impl Registry {
                 .map(|(n, v)| (n.clone(), v.clone()))
                 .collect(),
             failing: self.list.iter().any(|p| p.health.failed()),
+            ..Default::default()
         }
     }
 }

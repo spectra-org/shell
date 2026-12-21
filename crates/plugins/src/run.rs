@@ -25,6 +25,7 @@ use crate::health::{Report, Reporter};
 use crate::log::PluginLog;
 use crate::ports::spawn::Spawner;
 use crate::process;
+use crate::qml::{self, host::Host};
 use crate::registry::{Effect, Registry};
 
 /// The tag of a plugin's notice: `plugin:<name>`.
@@ -77,14 +78,58 @@ fn notice(name: &str, reason: &str) -> Event {
     }
 }
 
-pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
+/// The `[plugins.<name>]` the loop runs: tier 2's host, tier 3's runners.
+struct Tiers {
+    host: Host,
+    procs: HashMap<String, process::Handle>,
+}
+
+impl Tiers {
+    /// Registers one `[plugins.<name>]`: tier 3 takes a process plugin and
+    /// starts it, tier 2 reads and checks the rest.
+    fn register(
+        &mut self,
+        reg: &mut Registry,
+        tasks: &mut Tasks,
+        s: &Setup,
+        tx: &UnboundedSender<(String, Report)>,
+        name: &str,
+        sharing: bool,
+    ) {
+        let Some(e) = s.plugins.get(name) else {
+            return;
+        };
+        let placed = s.placed.contains(&format!("plugin:{name}"));
+        let cx = process::Ctx {
+            spawner: &s.spawner,
+            log_dir: &s.log_dir,
+            reporter: Reporter::new(name, tx.clone()),
+            placed,
+            sharing,
+        };
+        if let Some(started) = process::register(reg, name, e, cx) {
+            if let Some((h, t)) = started {
+                self.procs.insert(name.to_string(), h);
+                tasks.0.push(t);
+            }
+            return;
+        }
+        let r = qml::register(name, e, &s.placed, &s.log_dir);
+        reg.add(r.status);
+        if let Some(q) = r.qml {
+            self.host.add(name, e.clone(), q, r.log);
+        }
+    }
+}
+
+pub fn run(bus: Bus, mut s: Setup) -> impl Future<Output = anyhow::Result<()>> {
     let mut rx = bus.subscribe();
     async move {
         let (tx, mut reports) = mpsc::unbounded_channel::<(String, Report)>();
         let mut reg = Registry::default();
         let mut modules: HashMap<String, Module> = HashMap::new();
         let mut tasks = Tasks(Vec::new());
-        for m in s.custom {
+        for m in std::mem::take(&mut s.custom) {
             let placed = s.placed.contains(&format!("custom:{}", m.name));
             let log = PluginLog::open(&s.log_dir, &m.name);
             reg.add(PluginStatus {
@@ -116,34 +161,13 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
             tasks.0.push(spectra_core::rt::spawn(runner.run(crx)));
             modules.insert(m.name.clone(), Module { cfg: m, log, ctl });
         }
-        let mut procs: HashMap<String, process::Handle> = HashMap::new();
-        // Tier 3 takes the process plugins; tier 2 registers the rest.
-        for (name, e) in &s.plugins {
-            let cx = process::Ctx {
-                spawner: &s.spawner,
-                log_dir: &s.log_dir,
-                reporter: Reporter::new(name, tx.clone()),
-                placed: s.placed.contains(&format!("plugin:{name}")),
-                sharing: false,
-            };
-            if let Some(started) = process::register(&mut reg, name, e, cx) {
-                if let Some((h, t)) = started {
-                    procs.insert(name.clone(), h);
-                    tasks.0.push(t);
-                }
-                continue;
-            }
-            reg.add(PluginStatus {
-                name: name.clone(),
-                kind: PluginKind::Qml,
-                source: e
-                    .src
-                    .clone()
-                    .unwrap_or_else(|| format!("~/.config/spectra/plugins/{name}")),
-                placed: s.placed.contains(&format!("plugin:{name}")),
-                reason: "QML plugins are not loaded by this build yet".into(),
-                ..Default::default()
-            });
+        let mut tiers = Tiers {
+            host: Host::new(s.spawner.clone(), tx.clone()),
+            procs: HashMap::new(),
+        };
+        let names: Vec<String> = s.plugins.keys().cloned().collect();
+        for name in &names {
+            tiers.register(&mut reg, &mut tasks, &s, &tx, name, false);
         }
         let mut last = PluginsInfo::default();
         // A share is on: the privacy hold or the sharing mode (as the shell sees it).
@@ -151,11 +175,12 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
         loop {
             if (hold || mode) != sharing {
                 sharing = hold || mode;
-                for h in procs.values() {
+                for h in tiers.procs.values() {
                     let _ = h.ctl.send(process::runner::Control::Sharing(sharing));
                 }
             }
-            let info = reg.info();
+            let mut info = reg.info();
+            info.qml = tiers.host.view();
             if info != last {
                 bus.publish(Event::slice(info.clone()));
                 last = info;
@@ -172,11 +197,23 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
                     }
                 }
                 ev = rx.recv() => match ev {
-                    Ok(Event::Client(ClientMsg::Plugin { op, name, row })) => {
-                        match procs.get(&name) {
-                            Some(h) if op != PluginOp::Log => process::op(h, &reg, op, &name, row),
-                            _ => client(&s.spawner, &reg, &modules, &tx, op, &name, row),
-                        }
+                    Ok(Event::Client(ClientMsg::Plugin { op, name, slot, text, id, .. }))
+                        if tiers.host.has(&name) && op != PluginOp::Log => {
+                        tiers.host.op(op, &name, slot, text, id);
+                    }
+                    Ok(Event::PluginCall(c)) => tiers.host.call(c),
+                    Ok(Event::Client(ClientMsg::Plugin { op, name, row, .. }))
+                        if tiers.procs.contains_key(&name) && op != PluginOp::Log => {
+                        process::op(&tiers.procs[&name], &reg, op, &name, row);
+                    }
+                    // A plugin that isn't running (failed its checks, gave up
+                    // at start): read it again.
+                    Ok(Event::Client(ClientMsg::Plugin { op: PluginOp::Restart, name, .. }))
+                        if s.plugins.contains_key(&name) => {
+                        tiers.register(&mut reg, &mut tasks, &s, &tx, &name, sharing);
+                    }
+                    Ok(Event::Client(ClientMsg::Plugin { op, name, row, .. })) => {
+                        client(&s.spawner, &reg, &modules, &tx, op, &name, row);
                     }
                     Ok(Event::NoticeInvoked { tag, action }) => {
                         if let Some(name) = tag.strip_prefix(TAG) {
@@ -192,7 +229,7 @@ pub fn run(bus: Bus, s: Setup) -> impl Future<Output = anyhow::Result<()>> {
                     Ok(Event::ShareHold(on)) => hold = on,
                     Ok(Event::ModesChanged(m)) => mode = m.contains(&Mode::Sharing),
                     Ok(Event::Flush) => {
-                        for h in procs.values() {
+                        for h in tiers.procs.values() {
                             let _ = h.ctl.send(process::runner::Control::Stop);
                         }
                     }

@@ -222,3 +222,47 @@ async fn on_demand_waits_for_its_entry() {
     let mut h = start_with(f, Vec::new(), plugins(false), &[]);
     h.until(|p| p.list[0].health == Health::Running).await;
 }
+
+#[spectra_core::rt::test(paused)]
+async fn a_folder_with_kind_process_starts_beside_a_qml_one() {
+    let d = tempfile::tempdir().unwrap();
+    let svc = d.path().join("svc");
+    std::fs::create_dir_all(&svc).unwrap();
+    std::fs::write(
+        svc.join("plugin.toml"),
+        "name = \"svc\"\nversion = \"1\"\napi = \"1.0\"\nkind = \"process\"\n[process]\nexec = \"vpnd\"\n",
+    )
+    .unwrap();
+    let ws = d.path().join("ws");
+    std::fs::create_dir_all(&ws).unwrap();
+    std::fs::write(
+        ws.join("plugin.toml"),
+        "name = \"ws\"\nversion = \"1\"\napi = \"1.0\"\nkind = \"qml\"\n[slots]\nbar = \"Bar.qml\"\n",
+    )
+    .unwrap();
+    std::fs::write(ws.join("Bar.qml"), "import QtQuick\nItem {}\n").unwrap();
+    let entry = |dir: &std::path::Path| PluginEntry {
+        src: Some(dir.display().to_string()),
+        ..Default::default()
+    };
+    let p: Plugins = [("svc".into(), entry(&svc)), ("ws".into(), entry(&ws))].into();
+    let f = Fake::default();
+    f.script("vpnd", vec![out(HELLO)]);
+    let mut h = start_with(f, Vec::new(), p, &["plugin:svc", "plugin:ws"]);
+    let p = h
+        .until(|p| {
+            p.list.len() == 2
+                && p.list
+                    .iter()
+                    .any(|s| s.name == "svc" && s.health == Health::Running)
+        })
+        .await;
+    let kind = |n: &str| p.list.iter().find(|s| s.name == n).unwrap().kind;
+    assert_eq!(kind("svc"), PluginKind::Process);
+    assert_eq!(kind("ws"), PluginKind::Qml);
+    assert!(
+        p.qml.contains_key("ws") && !p.qml.contains_key("svc"),
+        "{p:?}"
+    );
+    assert_eq!(h.fake.starts("vpnd"), 1);
+}

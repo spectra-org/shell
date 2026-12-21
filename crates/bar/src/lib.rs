@@ -27,7 +27,7 @@ pub struct Config {
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `custom:<name>` (a `[[bar.custom]]`), `status` (Wi-Fi, Bluetooth and battery in one
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `custom:<name>` (a `[[bar.custom]]`), `plugin:<name>` (a `[plugins.<name>]`, QML or process), `status` (Wi-Fi, Bluetooth and battery in one
     /// pill), `wifi`, `bluetooth`; unknown ones are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
@@ -475,6 +475,18 @@ mod tests {
                 .validate()
                 .unwrap_err();
         assert!(e.to_string().contains("twice"), "{e}");
+    }
+
+    #[test]
+    fn plugin_entries_need_their_plugin() {
+        let mut c = cfg("entries = [\"plugin:ws\", \"plugin:gone\", \"clock\"]\n");
+        c.plugins = vec!["ws".into()];
+        assert_eq!(
+            c.drop_unknown_entries(),
+            ["bar: unknown entry \"plugin:gone\" (left out)"]
+        );
+        c.validate().unwrap();
+        assert!(c.placed().contains("plugin:ws"));
     }
 
     #[test]

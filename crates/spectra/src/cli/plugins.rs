@@ -1,4 +1,4 @@
-//! `spectra plugin list | restart <name>` (184).
+//! `spectra plugin list | restart <name> | check <dir>` (184).
 
 use std::path::Path;
 
@@ -16,10 +16,22 @@ pub enum PluginCmd {
     },
     /// Start a plugin again now, its tries reset.
     Restart { name: String },
+    /// Check a QML plugin folder without a daemon: its plugin.toml, slot
+    /// files and the import lint (the Nix check runs this).
+    Check {
+        dir: std::path::PathBuf,
+        /// Skip the import lint (as `unsafe_imports = true`).
+        #[arg(long)]
+        unsafe_imports: bool,
+    },
 }
 
 pub async fn run(path: &Path, cmd: PluginCmd) -> anyhow::Result<()> {
     match cmd {
+        PluginCmd::Check {
+            dir,
+            unsafe_imports,
+        } => check(&dir, unsafe_imports),
         PluginCmd::Restart { name } => {
             send(
                 path,
@@ -76,6 +88,41 @@ fn format(info: &PluginsInfo) -> String {
     out
 }
 
+/// `spectra plugin check <dir>`: the name is the folder's own (`plugin.toml`).
+pub fn check(dir: &Path, unsafe_imports: bool) -> anyhow::Result<()> {
+    use spectra_plugins::qml::{check, lint, manifest::Manifest};
+    let text = std::fs::read_to_string(dir.join("plugin.toml"))
+        .map_err(|e| anyhow::anyhow!("{}: {e}", dir.join("plugin.toml").display()))?;
+    #[derive(serde::Deserialize)]
+    struct Name {
+        name: String,
+    }
+    let name = toml::from_str::<Name>(&text)
+        .map(|n| n.name)
+        .unwrap_or_default();
+    let m = Manifest::parse(&text, &name).map_err(|p| anyhow::anyhow!("{}", p.reason))?;
+    let entry = spectra_plugins::PluginEntry {
+        unsafe_imports: true,
+        ..Default::default()
+    };
+    check(&m, dir, &entry, 0).map_err(|p| anyhow::anyhow!("{}", p.reason))?;
+    let found = if unsafe_imports {
+        vec![]
+    } else {
+        lint::check(dir)
+    };
+    for f in &found {
+        eprintln!("{}: {f}", dir.display());
+    }
+    if !found.is_empty() {
+        anyhow::bail!(
+            "{} refused import(s); unsafe_imports = true allows them",
+            found.len()
+        );
+    }
+    println!("{} {}: ok", m.name, m.version);
+    Ok(())
+}
 #[cfg(test)]
 mod tests {
     use super::*;

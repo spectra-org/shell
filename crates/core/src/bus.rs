@@ -185,6 +185,9 @@ pub enum Event {
         params: serde_json::Value,
         cause: Vec<String>,
     },
+    /// A QML plugin's `run` or `stream` (184), with where its output goes;
+    /// crates/plugins carries it out.
+    PluginCall(crate::model::PluginCall),
 }
 
 /// Broadcast bus (capacity 256). A lagged receiver logs the gap and skips
