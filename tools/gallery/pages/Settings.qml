@@ -33,6 +33,8 @@ import "../shell/designs/minimal/settings"
 //   sees no reader: no Fingerprints row), search
 //   ("pixel": pages, items, options), search-sharing (the items hidden),
 //   search-device (a config hit opened: Devices with the row tinted),
+//   plugins (184: running, stopped with its log, not loaded; the rail's dot),
+//   plugins-sharing (the private module's command and log hidden),
 //   search-hit (a hit no page shows: its row in place under it), no-match (FingerprintEnroll: every state of the Fingerprints page)
 Page {
     id: page
@@ -120,6 +122,13 @@ Page {
             "bluetooth-pair": base,
             "bluetooth-sharing": st(null, {
                 modes: ["sharing"]
+            }),
+            "plugins": st(null, {
+                plugins: FakePlugins.info("connected")
+            }),
+            "plugins-sharing": st(null, {
+                modes: ["sharing"],
+                plugins: FakePlugins.info("connected")
             }),
             "fingerprints": base,
             "fingerprints-add": base,

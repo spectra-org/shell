@@ -1,6 +1,7 @@
 import QtQuick
 import "../../../core"
 import "../../../modules/settings"
+import "../../../modules/plugins"
 import ".."
 import "../blocks"
 import "../panels"
@@ -27,7 +28,7 @@ PanelRail {
             open: r.id !== "" && r.id === Settings.expanded
         }, r)) : Settings.rows.map(r => Object.assign({
             mark: r.id === Settings.page ? "current" : "",
-            dot: r.group === "Accounts" ? AppAccounts.dot(r.id) : ""
+            dot: r.group === "Accounts" ? AppAccounts.dot(r.id) : r.id === "plugins" && Plugins.failing ? "error" : ""
         }, r))
     onPicked: id => Settings.pick(id)
     detail: Component {

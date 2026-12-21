@@ -3,7 +3,7 @@
 // The settings window's pages (178 SE2): the rail's groups in order, each
 // page's glyph, rail name and header. The apps' account pages come from
 // the apps present (`apps`), Fingerprints with `[fingerprint] enable` and a reader,
-// Displays with `[displays] enable` (182).
+// Displays with `[displays] enable` (182), Plugins always (System, 184).
 //   rows(f): [{id, icon, title, group}] for f {fingerprints, displays, apps: {music,
 //            calendar, home, nextcloud, vault}}
 //   words(id): {icon, title, sub}
@@ -22,7 +22,8 @@ const WORDS = {
     nextcloud: ["cloud", "Nextcloud", "Your Nextcloud sign-in: the folder sync and the apps you let use it."],
     calendar: ["calendar_month", "Calendar", "The calendar accounts (CalDAV, Nextcloud)."],
     music: ["music_note", "Music", "The music and audiobook servers' accounts."],
-    home: ["home", "Home", "The Home Assistant account."]
+    home: ["home", "Home", "The Home Assistant account."],
+    plugins: ["extension", "Plugins", "What your configuration turns on and where it came from. Add, remove and place them in config.toml or Nix; this page only shows them."]
 };
 
 function words(id) {
@@ -56,6 +57,7 @@ function rows(f) {
             out.push(row(a, "Accounts"));
     if (apps.vault)
         out.push(row("vault", "Accounts"));
+    out.push(row("plugins", "System"));
     return out;
 }
 

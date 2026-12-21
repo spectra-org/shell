@@ -20,6 +20,7 @@ import "phone"
 import "cloudsync"
 import "privacy"
 import "sharing"
+import "plugins"
 
 // The vertical bar's body: its surface and the configured
 // entries top to bottom. Bar is the window around it (flush or floating).
@@ -185,6 +186,8 @@ Surface {
                         return status;
                     if (modelData === "nextcloud")
                         return nextcloud;
+                    if (modelData.startsWith("custom:"))
+                        return custom;
                     return spacer;
                 }
 
@@ -304,6 +307,13 @@ Surface {
                     id: homeConnect
                     AppConnectEntry {
                         app: "home"
+                    }
+                }
+                Component {
+                    id: custom
+                    CustomEntry {
+                        name: slot.modelData.slice(7)
+                        popouts: body.popouts
                     }
                 }
                 Component {

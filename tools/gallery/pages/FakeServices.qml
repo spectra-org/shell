@@ -182,6 +182,8 @@ Singleton {
             add(s);
         for (const r of FakeRadios.privateTexts)
             add(r);
+        for (const p of FakePlugins.privateTexts)
+            add(p);
         for (const f of root.nextcloudFolderNames)
             add(f);
         add("cloud.example.org");

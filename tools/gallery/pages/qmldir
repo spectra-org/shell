@@ -45,3 +45,4 @@ MusicWindowControls 1.0 MusicWindowControls.qml
 singleton FakeDisplays FakeDisplays.qml
 DisplaysSettings DisplaysSettings.qml
 DisplaysPrompts DisplaysPrompts.qml
+singleton FakePlugins FakePlugins.qml

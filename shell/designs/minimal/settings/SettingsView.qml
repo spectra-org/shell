@@ -53,6 +53,8 @@ FocusScope {
                 return vault;
             case "displays":
                 return displays;
+            case "plugins":
+                return plugins;
             default:
                 return accounts;
             }
@@ -135,6 +137,10 @@ FocusScope {
     Component {
         id: displays
         DisplaysPage {}
+    }
+    Component {
+        id: plugins
+        SettingsPlugins {}
     }
     Component {
         id: wifi

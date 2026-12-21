@@ -9,3 +9,4 @@ SettingsDevices 1.0 SettingsDevices.qml
 SettingsFingerprints 1.0 SettingsFingerprints.qml
 SettingsConfigRows 1.0 SettingsConfigRows.qml
 SettingsOptionCard 1.0 SettingsOptionCard.qml
+SettingsPlugins 1.0 SettingsPlugins.qml

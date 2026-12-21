@@ -12,6 +12,7 @@ import "phone"
 import "privacy"
 import "cloudsync"
 import "sharing"
+import "plugins"
 
 // Vertical bar, one per screen: the body (BarContent). Reserves its
 // width. Flush to the edge, or (Look.barFloating) a rounded island
@@ -97,7 +98,7 @@ PanelWindow {
         controller: popouts
         barWindow: bar
         atRight: bar.atRight
-        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "connect" ? connectMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "battery" ? batteryCard : popouts.kind === "wifi" ? wifiCard : popouts.kind === "bluetooth" ? bluetoothCard : popouts.kind === "nextcloud" ? nextcloudCard : null
+        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "connect" ? connectMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "battery" ? batteryCard : popouts.kind === "wifi" ? wifiCard : popouts.kind === "bluetooth" ? bluetoothCard : popouts.kind === "nextcloud" ? nextcloudCard : popouts.kind === "custom" ? customMenu : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -179,6 +180,14 @@ PanelWindow {
         function onPopoutRequested(monitor: string) {
             if (monitor === "" || monitor === (bar.screen?.name ?? ""))
                 popouts.keyOpen("connect");
+        }
+    }
+
+    // A command module's popout (its name in `data`).
+    Component {
+        id: customMenu
+        CustomMenu {
+            name: popouts.data ?? ""
         }
     }
 
