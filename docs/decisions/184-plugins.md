@@ -1,0 +1,75 @@
+# 184 Plugins: command modules first, then QML plugins in fixed slots
+Status: proposed · Source: a second user's asks (relayed by you, 2026-12-21) + you ("this all is ideal usecase for getting this project to be more modular (maybe plugins or whatever), our apps already extend the shell. maybe similar could any user add their own stuff?") + inferred (the tiers, slots, API, config and the picks below)
+
+**Asks:** (a) "some more custom 'what clients are open on the current workspace', and only show the opened workspace" in the bar; (b) "a vpn thing where he can cycle through the different configs".
+
+**Reopens 022** (rejected: "a versioned contract with no real consumers"): now there is a second user with needs the owner won't build. 023's "third parties can't extend without forking. Accepted." is amended for the bar, widgets and popouts; features stay modules.
+
+**Decision (inferred):** three tiers, all declarative (config or Nix places them; no store, no downloads).
+1. **Tier 1, command modules (v1, first):** Waybar's `custom` modules, drawn by Spectra. The daemon runs `exec`, either `interval = <s>` (one line per run) or `mode = "stream"` (one JSON line per change); each line `{text, icon, tooltip, state}` (`state`: `on`, `off`, `busy`, `warn`, `error`; Waybar's `alt`, `class`, `percentage` accepted, so Waybar scripts work). `on_click`, `on_right_click`, `on_middle_click`, `on_scroll_up`, `on_scroll_down` run commands; `menu` (a command printing rows `{label, sub, icon, checked, exec}`) gives a popout. Plain text lines count as `{text}`. `private = true` hides the text while sharing. Covers (b).
+2. **Tier 2, QML plugins (v1.1, next):** a folder with `plugin.toml` (`name`, `version`, `api = 1`, `slots = ["bar", "popout"]`) and one QML file per slot, loaded from `~/.config/spectra/plugins/<name>/` or a Nix store path. Fixed slots, version 1: **bar item**, **popout** (from its bar item), **desktop widget** (056's placement); later, same API: **settings page** (read-only facts), **launcher source** (a prefix and rows).
+3. **Tier 3, process plugins (later):** a service with its own socket and `hello` + `version`, the way the apps plug in (`*-core` + QML packages). For heavy ones; not designed now.
+
+**(a) is built in, not a plugin:** the workspace pill already shows each workspace's window symbols; add `[bar.workspaces] only = "active"`, `windows = "symbols" | "icons" | "none"`, `focused`, `max_windows` (mockup PW1–PW3). The same piece doubles as the sample QML plugin in the gallery.
+
+**API v1 (`Spectra` singleton, read-only data plus a few calls):**
+- `workspaces` (id, name, monitor, active, special) and `windows` (id, app class, workspace, focused, floating, fullscreen): **never titles** (009).
+- `modes`, `sharing` (on, and the `[privacy.share] hide` list), `monitor` (this instance's monitor), `config` (the plugin's own `[plugins.<name>]` table).
+- `Theme` roles and `Look`'s scale (sizes, spacing, type, motion); the kit's blocks (StyledText, rows, IconButton, BarPopout's body) as the only visual parts.
+- `run(argv)` → exit code + stdout; `stream(argv)` → lines; `openPopout()`; `log(text)`. Commands run through the daemon (its scope, its timeouts, its log), not QML's `Process`.
+
+**Config:**
+```toml
+[bar]
+entries = ["workspaces", "custom:vpn", "spacer", "plugin:ws-windows", "status", "clock"]
+
+[[bar.custom]]
+name = "vpn"
+exec = "vpn-ctl status --json --follow"
+mode = "stream"                  # or: interval = 5
+on_click = "vpn-ctl next"
+on_right_click = "vpn-ctl down"
+on_scroll_up = "vpn-ctl prev"
+on_scroll_down = "vpn-ctl next"
+menu = "vpn-ctl list --json"
+private = true
+
+[plugins.ws-windows]             # handed to the plugin as Spectra.config
+max = 5
+```
+```nix
+programs.spectra.plugins.ws-windows = { src = ./plugins/ws-windows; settings.max = 5; };
+programs.spectra.shell.settings.bar.custom = [{ name = "vpn"; exec = "${vpnCtl}/bin/vpn-ctl status --json --follow"; mode = "stream"; }];
+```
+A plugin placed nowhere is loaded but shown as "Off" in Settings; a `plugin:`/`custom:` entry without a definition is left out (as unknown entries today) and listed as an error.
+
+**Versioning:** `api = 1` is a major; additions inside a major are allowed and a plugin may ask for `api = "1.2"`. The shell loads a plugin whose major it supports and whose minor it has; otherwise "Not loaded: needs api 2". On a major bump the old one stays for one minor shell release. The command line format is versioned the same way (`{"version":1}` optional first line). Built-in apps keep their own socket `hello` versions.
+
+**Security and privacy:** QML plugins run inside the shell with its rights: only what the user installs. The privacy rules hold by API for tier 1 and 3 (they get no titles at all). For tier 2 the loader refuses a plugin importing `Quickshell.Hyprland`, `Quickshell.Services.Mpris`, `Quickshell.Services.Notifications` or `Quickshell.Io` (the kit's spectra-lint import rule, run at load and as a Nix build check), and the docs say plainly: a guardrail against accidents, not a sandbox.
+
+**Errors (PE1 recommended):** a bad line is skipped and the entry keeps its last good value, dimmed, with a small dot and the reason in the tooltip; a crash restarts with backoff (1, 5, 10, 30 s, then every minute, 5 tries) then stops; no notifications. A QML plugin that fails to load keeps a placeholder glyph in its slot. One log per plugin in `$XDG_STATE_HOME/spectra/plugins/<name>.log`; `spectra plugin list | restart <name>`.
+
+**Settings › Plugins:** a read-only page (new "System" group in 178's rail): each plugin's kind, source, api, slots, status and why; Restart and Open log are the only actions. The built-in apps listed as first-party.
+
+**Built-in apps:** first-party plugins in spirit; they move onto the slot API **later** (long term yes: one way in; not now: their deeper hooks, the lock, the dock, sharing rules, have no slots yet).
+
+**Gallery and tests:** a `Plugins` gallery page with a fake plugin folder (a tier-2 bar item, popout and widget) and a fake command module fed fixed lines (on, busy, off, bad JSON, crashed), rendered in all three styles; Rust tests for the line parser (Waybar keys, plain text, bad JSON, version line), the backoff and the action commands; a lint test that the refused imports are refused; the shell-load check with one plugin of each tier.
+
+**Others:** Waybar: tier 1 copies its `custom` module (format and click keys) but Spectra draws it. Caelestia: no plugin API; extending means forking its QML. AGS: everything is user code (JS/TS widgets on GTK), the most open and the least consistent, the opposite end from Spectra's fixed slots.
+
+**Mockups (Plugins):** VPN entry PG1 glyph only, PG2 glyph + short label, PG3 PG2 + a popout from `menu` (recommended); windows PW1 symbols, PW2 symbols with the focused one on a plate (recommended), PW3 the apps' own icons; errors PE1 (recommended), PE2 silent; the Settings page.
+
+**Flaws:**
+- A public API is the contract 022 feared: every rename in Theme, Look or the kit blocks now needs care or an api bump.
+- A vertical 48 px bar fits about four characters: tier 1 text must be short (`alt`), so many Waybar scripts look cramped.
+- The import guardrail is easy to get around (`Qt.createQmlObject` with a string); a QML plugin can still freeze or crash the whole shell.
+- Commands run as the user: a `custom` entry in a shared config runs whatever it says (same as Hyprland's `exec`).
+- Tier 1 adds a long-lived process per streaming module (wakeups count against 146's budget).
+
+**Open:**
+- Your go on reopening 022, and the order (tier 1, (a) built in, then tier 2).
+- PG, PW and PE picks.
+- Tier 2's slot list for v1: bar item, popout and widget only, or also the settings page and launcher source.
+- Whether the kit blocks are part of the API (more consistent plugins, a bigger contract) or only Theme and Look.
+- Lint refusal vs a documented risk for `Quickshell.Hyprland` (recommended: refuse, with an `unsafe_imports = true` escape per plugin in config).
+- Whether command modules may also be desktop widgets (a text card) in v1.

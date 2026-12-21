@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plugins (184): a command module (VPN), the active workspace's windows, Settings › Plugins, a failing plugin</title>
+<!-- Static HTML: open it in any browser. Follows up 036 (bar entries), 178 (Settings, SE2 rail), 177 (popouts).
+     Real (logical) scale: the left bar 48 wide (filled), pills control.sm 32 wide with 28 px slots,
+     the workspace pill as the gallery's Bar page (dots, window symbols under a workspace, the active one primary),
+     popouts BarPopout: surfaceContainer, padding 16, 320 wide; the Settings window 1040 x 680.
+     Sizes from Look.qml only: control sm 32 / md 40 / lg 48, radiusSmall 12, radiusNormal 17, radiusLarge 25,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24, type caption 11 / label 12 / body 13 / title 15 / headlineLarge 24.
+     Catppuccin Macchiato. Fake names only (VPN configs, plugins, paths). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+pre{margin:0;font:400 12px/1.5 ui-monospace,monospace;color:var(--tx);background:var(--crust);border-radius:12px;padding:12px 14px;white-space:pre}
+.board{width:2200px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.q .rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.q>h3{margin:8px 0 0;font:500 18px Rubik;color:var(--tx)}
+.q>h3 span{color:var(--tx2);font-weight:400;font-size:14px;margin-left:8px}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2080px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)} .cfg b{color:var(--pri)}
+.states{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.st{display:flex;flex-direction:column;gap:10px;width:404px}
+.st.narrow{width:250px}
+.st .sh{font:500 15px Rubik;color:var(--tx)}
+.st .sh span{font:400 13px Rubik;color:var(--tx2);margin-left:6px}
+.cap2{font:400 13px/1.5 Rubik;color:var(--tx3)}
+.cap2 b{color:var(--tx2);font-weight:500}
+
+/* bar stub + popout */
+.frame{position:relative;background:#1b1a2b;border-radius:4px;padding:24px 24px 40px 0;display:flex;align-items:flex-start;width:404px;min-height:280px}
+.frame.solo{width:250px}
+.frame .stub{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont)}
+.frame .colat{position:absolute;left:8px;top:24px;display:flex;flex-direction:column;align-items:center;gap:12px;width:32px}
+.pill{width:32px;border-radius:1000px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px;position:relative}
+.slot{width:28px;height:28px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:1000px}
+.slot.txt{height:auto;flex-direction:column;gap:2px;padding:4px 0}
+.slot .t{font:500 11px/1.1 Rubik;color:var(--tx);text-align:center;width:30px;overflow:hidden;white-space:pre}
+.bclk{font:500 15px/1.15 Rubik;text-align:center;color:var(--tx)}
+.pop{position:relative;margin-left:48px;width:320px;background:var(--cont);border-radius:0 17px 17px 0;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pop::before,.pop::after{content:"";position:absolute;left:0;width:17px;height:17px}
+.pop::before{top:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--cont) 17.5px)}
+.pop::after{bottom:-17px;background:radial-gradient(circle at 100% 100%,transparent 17px,var(--cont) 17.5px)}
+.tip{position:absolute;left:56px;background:var(--crust);border-radius:12px;padding:8px 12px;font:400 12px/1.45 Rubik;color:var(--tx);box-shadow:0 0 0 1px var(--hi);max-width:330px}
+.tip b{font-weight:500} .tip span{color:var(--tx2)}
+.hdr{display:flex;align-items:center;gap:12px;min-height:32px;padding:0 4px}
+.ht{flex:1;font:500 15px Rubik;color:var(--tx)}
+.hq{flex:1;display:flex;flex-direction:column;gap:1px}
+.hq b{font:500 13px Rubik;color:var(--tx)}
+.hq span{font:400 11px Rubik;color:var(--tx2)}
+.lbl{display:flex;align-items:center;gap:8px;height:32px;padding:4px 4px 0;font:500 12px Rubik;color:var(--tx2)}
+.lbl .sp{flex:1}
+.row{display:flex;align-items:center;gap:12px;height:32px;border-radius:12px;padding:0 8px;font:400 13px Rubik;color:var(--tx)}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.cur{background:var(--hi)}
+.cap{font:400 11px Rubik;color:var(--tx2)}
+.line{height:1px;background:var(--hi2);margin:6px 4px}
+.ibtn{width:32px;height:32px;border-radius:1000px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--hi2)}
+.ring{position:absolute;inset:0;border-radius:99px;border:2px solid var(--hi2);border-top-color:var(--pri);border-right-color:var(--pri)}
+.dotb{position:absolute;right:1px;top:1px;width:8px;height:8px;border-radius:99px;border:2px solid var(--hi)}
+
+/* workspace pill */
+.ws{width:32px;border-radius:1000px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px}
+.wsg{width:28px;border-radius:1000px;display:flex;flex-direction:column;align-items:center;padding:7px 0;gap:4px}
+.wsg.on{background:var(--pri)}
+.wd{width:10px;height:10px;border-radius:99px;background:var(--tx)}
+.wd.e{width:6px;height:6px;background:var(--tx3)}
+.wn{font:500 13px Rubik;color:var(--tx);line-height:14px}
+.wsg.on .wn{color:var(--crust)}
+.wsym{width:24px;height:24px;border-radius:99px;display:flex;align-items:center;justify-content:center;position:relative}
+.wsym.f{background:var(--crust)}
+.wsym.u{background:var(--pric)}
+.app{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:500 11px Rubik;color:var(--crust)}
+.bar-u{position:absolute;left:-3px;top:6px;width:3px;height:12px;border-radius:2px;background:var(--crust)}
+.badge{font:500 11px Rubik;color:var(--tx2)}
+
+/* settings window */
+.win{background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--pri),0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex;flex:none;position:relative;width:1040px;height:680px}
+.rail{width:248px;flex:none;background:var(--surf);display:flex;flex-direction:column;padding:20px 12px 16px}
+.rail .rh{font:500 15px Rubik;padding:4px 12px 14px;display:flex;align-items:center;gap:8px}
+.search{height:40px;border-radius:99px;background:var(--cont);display:flex;align-items:center;gap:8px;padding:0 14px;font:400 13px Rubik;color:var(--tx3);margin:0 0 12px}
+.rs{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:12px;font:400 13px Rubik;color:var(--tx2)}
+.rs.on{background:var(--pric);color:var(--tx);font-weight:500}
+.rgrp{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:12px 12px 4px}
+.dot{width:8px;height:8px;border-radius:99px;flex:none;margin-left:auto}
+.pane{display:flex;flex-direction:column;flex:1;min-width:0}
+.head{display:flex;gap:16px;align-items:flex-start;padding:28px 32px 0;height:112px;flex:none}
+.head .g{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.head .tt{display:flex;flex-direction:column;gap:6px;flex:1}
+.head h3{margin:0;font:500 24px/1.2 Rubik}
+.head p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.body{flex:1;min-height:0;overflow:hidden;padding:4px 32px 16px;display:flex;flex-direction:column;gap:8px}
+.sec{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:8px 4px 2px}
+.pc{background:var(--hi);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.pr{display:flex;align-items:center;gap:12px;min-height:36px}
+.pr .two{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pr .two b{font:500 13px Rubik}
+.pr .two span{font:400 11px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font:500 11px Rubik;background:var(--hi2);color:var(--tx2);flex:none}
+.chip.ok{background:rgba(166,218,149,.16);color:var(--grn)}
+.chip.err{background:var(--errc);color:var(--red)}
+.chip.warn{background:rgba(238,212,159,.16);color:var(--yel)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font:400 12px/1.5 Rubik;color:var(--tx2);padding:0 0 0 36px}
+.kv b{font-weight:400;color:var(--tx3)}
+.log{margin-left:36px;font:400 11px/1.5 ui-monospace,monospace;color:var(--tx2);background:var(--cont);border-radius:8px;padding:6px 10px;white-space:pre}
+.btn{height:32px;border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:500 13px Rubik;background:var(--hi2);color:var(--tx)}
+.btns{display:flex;gap:8px;padding-left:36px}
+.foot{height:56px;flex:none;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 24px;font:400 12px Rubik;color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",IDLE="var(--tx2)",DIM="var(--tx3)",RED="var(--red)",YEL="var(--yel)",CR="var(--crust)";
+const notes=a=>`<div class="notes">${a.map(x=>`<div>${x}</div>`).join("")}</div>`;
+const st=(title,sub,body,cap,cls="")=>`<div class="st ${cls}"><div class="sh">${title}<span>${sub}</span></div>${body}<div class="cap2">${cap}</div></div>`;
+
+/* ---------- bar pieces ---------- */
+const clock=`<div class="bclk">13<br>40</div>`;
+const slot=(g,c=IDLE,extra="",f=1)=>`<div class="slot">${ic(g,20,c,f)}${extra}</div>`;
+const slotT=(g,c,t,tc="var(--tx)",extra="")=>`<div class="slot txt"><span style="position:relative;width:28px;height:24px;display:flex;align-items:center;justify-content:center">${ic(g,20,c)}${extra}</span><span class="t" style="color:${tc}">${t}</span></div>`;
+const pill=inner=>`<div class="pill">${inner}</div>`;
+const statusPill=pill(slot("signal_wifi_4_bar",PRI)+slot("bluetooth_connected",PRI)+slot("battery_5_bar"));
+// A bar stub: column of pills (top), optional popout or tooltip at y.
+function frame(col,{pop="",tip="",tipY=0,solo=false,h=280}={}){
+  return `<div class="frame ${solo?"solo":""}" style="min-height:${h}px"><div class="stub"><div class="colat">${col}</div></div>
+    ${pop?`<div class="pop">${pop}</div>`:""}${tip?`<div class="tip" style="top:${tipY}px">${tip}</div>`:""}</div>`;
+}
+
+/* ---------- board 1: VPN command module ---------- */
+const CONFIGS=[["home","WireGuard · home.example"],["work","OpenVPN · vpn.work.example"],["nl-1","WireGuard · Mullvad NL"],["us-2","WireGuard · Mullvad US"]];
+const vpnPop=(cur,busy=false)=>`<div class="hdr">${ic(busy?"vpn_lock":cur?"vpn_lock":"vpn_key_off",20,cur||busy?PRI:IDLE)}<div class="hq"><b>VPN</b><span style="${cur||busy?"color:var(--pri)":""}">${busy?"Connecting to work…":cur?"Connected · "+cur:"Off"}</span></div></div>
+  <div class="lbl"><span>Configs</span><span class="sp"></span><span class="cap">from <code>vpn-ctl list</code></span></div>
+  ${CONFIGS.map(([n,s])=>`<div class="row ${n===cur||(busy&&n==="work")?"cur":""}">${ic(n===cur?"radio_button_checked":busy&&n==="work"?"progress_activity":"radio_button_unchecked",20,n===cur||(busy&&n==="work")?PRI:IDLE)}<div class="hq"><b style="font-weight:${n===cur?500:400}">${n}</b><span>${s}</span></div></div>`).join("")}
+  <div class="line"></div>
+  <div class="row">${ic("link_off",20,IDLE)}<span class="nm">Disconnect</span></div>`;
+const pg1=(on,busy)=>slot(on||busy?"vpn_lock":"vpn_key_off",on||busy?PRI:DIM,busy?`<span class="ring"></span>`:"");
+const pg2=(name,on,busy)=>slotT(on||busy?"vpn_lock":"vpn_key_off",on||busy?PRI:DIM,name,on?"var(--tx)":busy?"var(--tx2)":"var(--tx3)",busy?`<span class="ring" style="inset:-2px 2px"></span>`:"");
+const tipVpn=(t,s)=>`<b>${t}</b><br><span>${s}</span>`;
+
+const PG={
+ PG1:[
+  st("Connected","home",frame(pill(pg1(1))+statusPill+clock,{tip:tipVpn("VPN · home","Click: next config (work) · right click: off"),tipY:26}),
+    `<b>One glyph in its own pill</b> (<code>vpn_lock</code>, primary when up). The name only in the tooltip. Click cycles, right click turns it off.`),
+  st("Connecting","after a click",frame(pill(pg1(0,1))+statusPill+clock),
+    `<b>state: "busy"</b>: the glyph keeps the primary colour, an arc turns around it (the audio entry's ring shape) until the next line says up or down.`),
+  st("Off","no config up",frame(pill(pg1(0))+statusPill+clock),
+    `<b>state: "off"</b>: <code>vpn_key_off</code> dimmed (on-surface-variant), like the radios' off glyphs (177).`)],
+ PG2:[
+  st("Connected","home",frame(pill(pg2("home",1))+statusPill+clock),
+    `<b>Glyph over a short label</b>, as the weather entry's "8°": caption 11, at most 4-5 characters per line (the bar is 48 wide); longer text is cut, a <code>\\n</code> stacks lines.`),
+  st("Connecting","work",frame(pill(pg2("work",0,1))+statusPill+clock),
+    `<b>The label shows the target</b> while busy, dimmed, with the arc. If the command prints a long name ("mullvad-nl-ams-wg-004") it shows "mull…": the command should print <code>alt</code> short names.`),
+  st("Off","",frame(pill(pg2("off",0))+statusPill+clock),
+    `<b>Off</b> prints "off" (or nothing: then only the glyph). Same pill height as connected, so nothing below jumps.`)],
+ PG3:[
+  st("Popout","a click opens it",frame(pill(pg2("home",1))+statusPill+clock,{pop:vpnPop("home"),h:360}),
+    `<b>PG2's entry plus a popout</b> from a <code>menu</code> command (JSON lines: <code>label</code>, <code>sub</code>, <code>checked</code>, <code>exec</code>). A row runs its <code>exec</code>; scroll on the entry still cycles.`),
+  st("Connecting","from the popout",frame(pill(pg2("work",0,1))+statusPill+clock,{pop:vpnPop(null,1),h:360}),
+    `<b>The picked row spins</b> until the module's next line; the popout stays open. The header line is the module's own <code>text</code> + <code>tooltip</code>.`),
+  st("Config","what it takes",`<pre>[[bar.custom]]
+name     = "vpn"
+exec     = "vpn-ctl status --json --follow"
+mode     = "stream"        # or interval = 5
+on_click = "vpn-ctl next"
+on_right_click = "vpn-ctl down"
+on_scroll_up   = "vpn-ctl prev"
+on_scroll_down = "vpn-ctl next"
+menu     = "vpn-ctl list --json"
+private  = true            # label hidden while sharing
+
+# vpn-ctl status prints, one line per change:
+{"text":"home","icon":"vpn_lock",
+ "tooltip":"WireGuard · home.example",
+ "state":"on"}</pre>`,
+    `<b>The entry goes into <code>[bar] entries</code> as <code>"custom:vpn"</code>.</b> <code>vpn-ctl</code> is the friend's own script (nmcli or wg-quick); Spectra ships none.`)]
+};
+
+/* ---------- board 2: windows on the active workspace ---------- */
+const APPS={kitty:["terminal","#8aadf4","K"],firefox:["public","#f5a97f","F"],code:["code","#8aadf4","C"],discord:["forum","#c6a0f6","D"],spotify:["music_note","#a6da95","S"]};
+const sym=(a,focused,mark)=>{const [g]=APPS[a];
+  if(mark==="fill") return `<div class="wsym ${focused?"f":""}">${ic(g,18,focused?PRI:"var(--tx2)")}</div>`;
+  return `<div class="wsym">${ic(g,18,CR,focused?1:0)}</div>`;};
+const real=(a,focused)=>{const [,c,l]=APPS[a];return `<div class="wsym ${focused?"u":""}" style="width:28px;height:28px"><span class="app" style="background:${c}">${l}</span>${focused?`<span class="bar-u" style="background:var(--pri);left:-2px;top:8px"></span>`:""}</div>`;};
+// today's pill: dots per workspace, the active one primary with its windows' symbols
+const todayWs=`<div class="ws"><div class="wsg">${`<span class="wd"></span>`}${ic("public",18,"var(--tx)")}</div>
+  <div class="wsg on"><span class="wd" style="background:var(--crust)"></span>${sym("kitty")}${sym("code")}</div>
+  <div class="wsg"><span class="wd e"></span></div><div class="wsg"><span class="wd"></span>${ic("sports_esports",18,"var(--tx)")}</div><div class="wsg"><span class="wd e"></span></div></div>`;
+const only=(inner,n="2")=>`<div class="ws"><div class="wsg on"><span class="wn">${n}</span>${inner}</div></div>`;
+const onlyPlain=(inner,n="2")=>`<div class="ws" style="padding:4px 0"><div class="wsg" style="padding:6px 0"><span class="wn" style="color:var(--pri)">${n}</span>${inner}</div></div>`;
+const wins=["kitty","firefox","code","discord"];
+const PW={
+ today:st("Today","all workspaces (dots)",frame(todayWs+statusPill+clock,{solo:true,h:470}),
+   `<b>Built today:</b> <code>[bar.workspaces]</code> dots, the active workspace primary with its windows' symbols (AppSymbols), other used ones show theirs too. No "only the active one" mode.`,"narrow"),
+ PW1:st("PW1","symbols, active only",frame(only(wins.map(a=>sym(a,a==="code")).join(""))+statusPill+clock,{solo:true,h:470}),
+   `<b>Only the active workspace:</b> its number, then one symbol per window (today's symbols), the focused one filled, the rest outlined. Switching workspace swaps the list.`,"narrow"),
+ PW2:st("PW2","symbols, focused marked",frame(onlyPlain(wins.map(a=>sym(a,a==="code","fill")).join(""))+statusPill+clock,{solo:true,h:470}),
+   `<b>A quieter pill</b> (no primary fill); the focused window gets a dark round plate with a primary symbol, like the tray's hover. Easiest to read at a glance.`,"narrow"),
+ PW3:st("PW3","app icons, focused marked",frame(onlyPlain(wins.map(a=>real(a,a==="code")).join(""),"2")+statusPill+clock,{solo:true,h:470}),
+   `<b>The apps' own icons</b> (icon theme, as Waybar's taskbar), the focused one on a tonal plate with a primary tick. More recognisable, less uniform (colour per app; the theming target 124 tints only Spectra's own).`,"narrow"),
+ more:st("Many windows","PW2 with 9 windows",frame(onlyPlain(["kitty","firefox","code","discord","spotify"].map(a=>sym(a,a==="firefox","fill")).join("")+`<span class="badge">+4</span>`)+statusPill+clock,{solo:true,h:470}),
+   `<b>A cap</b> (<code>max_windows = 5</code>): the rest as "+4"; a click on it opens the window list (later).`,"narrow"),
+ cfg:st("Config","built-in, not a plugin (recommended)",`<pre>[bar.workspaces]
+only    = "active"   # "all" (today)
+windows = "symbols"  # "icons" (PW3), "none"
+focused = "plate"    # PW2; "fill" (PW1)
+max_windows = 5
+
+# click: focus · middle: close (off)
+# by default, 126's alternatives rule</pre>`,
+   `<b>Window titles never leave <code>crates/hyprland</code></b> (009): the entry gets class and focus only; the tooltip names the app, not the title.`)
+};
+
+/* ---------- board 4: errors ---------- */
+const errDot=c=>`<span class="dotb" style="background:${c}"></span>`;
+const ER={
+ PE1:[
+  st("Bad JSON","line 3 of the stream",frame(pill(slotT("vpn_lock",DIM,"home","var(--tx3)",errDot(YEL)))+statusPill+clock,{tip:`<b>vpn</b> · last value from 13:38<br><span>Line 3 isn't JSON: <code>Error: no such device wg0</code></span><br><span>Spectra › Plugins has the log</span>`,tipY:30}),
+    `<b>PE1: keeps the last good value, dimmed</b>, with a small yellow dot; the tooltip says why. A bad line is skipped; the next good one clears it.`),
+  st("Crashed","exit 1, restarting",frame(pill(slot("extension",DIM,errDot(RED),0))+statusPill+clock,{tip:`<b>vpn</b> stopped (exit 1)<br><span>Restarting in 10 s (3rd try) · right click: restart now</span>`,tipY:26}),
+    `<b>Crash with no value yet</b>: a neutral <code>extension</code> glyph, outlined and dimmed, a red dot. Restarts back off 1, 5, 10, 30 s, then every minute.`),
+  st("Gave up","after 5 tries",frame(pill(slot("extension_off",DIM,"",0))+statusPill+clock),
+    `<b>Gave up</b>: just the dimmed glyph, no dot, no notification. <code>spectra plugin restart vpn</code> or Settings brings it back.`)],
+ PE2:[
+  st("Bad JSON","",frame(pill(slotT("vpn_lock",PRI,"home"))+statusPill+clock),
+    `<b>PE2: no sign in the bar</b>, only the log and the Settings page. Calmest; you may not notice a stale value.`),
+  st("Crashed","",frame(statusPill+clock),
+    `<b>The entry hides</b> while it has no value (as an empty tray). Nothing jumps around later than once.`),
+  st("QML plugin failed","a load error",frame(pill(slot("extension_off",DIM,errDot(RED),0))+statusPill+clock,{tip:`<b>ws-windows</b> didn't load<br><span>BarItem.qml:14: Type Foo unavailable</span>`,tipY:26}),
+    `<b>A QML plugin that fails to load</b> always gets PE1's placeholder (its slot is fixed in the layout, a hole would move the rest).`)]
+};
+
+/* ---------- board 3: settings ---------- */
+const railGroups=[["Connections",[["wifi","Wi-Fi"],["bluetooth","Bluetooth"],["devices","Devices"],["monitor","Displays"]]],
+ ["Security",[["fingerprint","Fingerprints"],["key","Passwords"]]],
+ ["Accounts",[["grid_view","Overview"]]],
+ ["System",[["extension","Plugins","err"]]]];
+const rail=`<div class="rail"><div class="rh">${ic("settings",20,IDLE)}Settings</div><div class="search">${ic("search",18,DIM)}Search settings</div>
+ ${railGroups.map(([g,rows])=>`<div class="rgrp">${g}</div>`+rows.map(([gl,t,s])=>`<div class="rs ${t==="Plugins"?"on":""}">${ic(gl,18,t==="Plugins"?PRI:DIM,t==="Plugins"?1:0)}${t}${s?`<span class="dot" style="background:var(--red)"></span>`:""}</div>`).join("")).join("")}</div>`;
+const pcard=(g,name,kind,src,chips,open="")=>`<div class="pc"><div class="pr">${ic(g,22,IDLE,0)}<div class="two"><b>${name}</b><span>${kind} · ${src}</span></div>${chips}${ic(open?"expand_less":"expand_more",20,DIM)}</div>${open}</div>`;
+const settings=`<div class="win">${rail}<div class="pane">
+ <div class="head"><div class="g">${ic("extension",24,PRI)}</div><div class="tt"><h3>Plugins</h3><p>What your configuration turns on and where it came from. Add, remove and place them in <code>config.toml</code> or Nix; this page only shows them.</p></div></div>
+ <div class="body">
+  <div class="sec">Yours · 4</div>
+  ${pcard("terminal","vpn","Command module","config.toml [[bar.custom]]",`<span class="chip">bar</span><span class="chip ok">${ic("check",14,"var(--grn)")}Running</span>`)}
+  ${pcard("extension","ws-windows","QML plugin 0.2.0","/nix/store/…-ws-windows (Nix)",`<span class="chip">api 1</span><span class="chip">bar</span><span class="chip ok">${ic("check",14,"var(--grn)")}Loaded</span>`)}
+  ${pcard("terminal","mail","Command module","config.toml [[bar.custom]]",`<span class="chip">bar</span><span class="chip err">${ic("error",14,RED)}Stopped</span>`,
+   `<div class="kv"><b>Command</b><span><code>notmuch count tag:unread</code> · every 60 s</span><b>Why</b><span style="color:var(--red)">exit 127 five times: <code>notmuch: command not found</code></span><b>Since</b><span>13:21 · gave up after 5 tries</span></div>
+    <div class="log">13:21:04 sh: line 1: notmuch: command not found
+13:21:04 exit 127 · restart in 30 s (5/5) · giving up</div>
+    <div class="btns"><span class="btn">${ic("restart_alt",18,"var(--tx)")}Restart</span><span class="btn">${ic("description",18,"var(--tx)")}Open log</span></div>`)}
+  ${pcard("extension","radar","QML plugin 1.4.0","~/.config/spectra/plugins/radar",`<span class="chip">api 2</span><span class="chip">widget</span><span class="chip warn">${ic("block",14,YEL)}Not loaded</span>`,
+   `<div class="kv"><b>Why</b><span style="color:var(--yel)">needs plugin api 2; this Spectra (0.12) has api 1</span><b>Fix</b><span>an older radar, or update Spectra</span></div>`)}
+  <div class="sec">Built in · apps</div>
+  ${pcard("music_note","music","App","spectra-music 0.9.1 · socket v1",`<span class="chip">bar · dock · widget</span><span class="chip ok">${ic("check",14,"var(--grn)")}Connected</span>`)}
+ </div>
+ <div class="foot">${ic("info",16,DIM)}Read-only: plugins come from your config. <code>spectra plugin list</code> shows the same.</div>
+</div></div>`;
+
+document.getElementById("board").innerHTML=`
+<div class="intro"><h1>Plugins (184): your own bar entries, widgets and pages</h1>
+<p>A second user asked for <b>(a)</b> "what clients are open on the current workspace, and only show the opened workspace" and <b>(b)</b> "a vpn thing where he can cycle through the different configs". Static HTML at real scale: the 48 px filled bar, today's pills and popouts, the Settings window (178, SE2).</p>
+<p><b>Tier 1</b> (command modules, like Waybar's <code>custom</code>) covers (b) with a script; <b>(a)</b> is nearly built (the workspace pill already shows window symbols), so board 2 proposes it as a built-in option and as the gallery's sample QML plugin (tier 2) later.</p></div>
+<div class="decide"><b>To pick</b><span>VPN entry: <b>PG1</b> · <b>PG2</b> · <b>PG3</b> (recommended: PG3, i.e. PG2 + the popout when <code>menu</code> is set). Windows entry: <b>PW1</b> · <b>PW2</b> · <b>PW3</b> (recommended: PW2). A failing plugin: <b>PE1</b> · <b>PE2</b> (recommended: PE1). Settings › Plugins: one look (SE2's frame), read-only.</span></div>
+
+<div class="q"><h2>1 · The VPN as a command module <span>a script prints JSON lines; clicks and scrolls run commands; Spectra draws it</span></h2>
+<h3>PG1 · Icon only <span>state in the glyph, the name in the tooltip</span></h3><div class="states">${PG.PG1.join("")}</div>
+${notes([`<span class="plus"><b>+ Smallest:</b> one 28 px slot, fits every bar; the same look as the radios.</span>`,`<span class="flaw"><b>− Which config is up</b> needs a hover.</span>`,`<span class="cfg"><b>Any module</b> without <code>text</code> looks like this.</span>`])}
+<h3>PG2 · Icon and a short name <span>stacked, caption size</span></h3><div class="states">${PG.PG2.join("")}</div>
+${notes([`<span class="plus"><b>+ Readable at a glance</b>, which is the point of cycling.</span>`,`<span class="flaw"><b>− A vertical bar fits ~4 characters</b>; scripts must print short names (<code>alt</code>, Waybar's key, is accepted as the short form).</span>`,`<span class="cfg"><b>private = true</b> hides the label while sharing (the glyph stays), as the tray hides titles.</span>`])}
+<h3>PG3 · With a popout listing the configs <span class="rec">recommended</span></h3><div class="states">${PG.PG3.join("")}</div>
+${notes([`<span class="plus"><b>+ Cycling and picking:</b> scroll or click to step, the popout to jump; the popout is Spectra's BarPopout, so it looks like Wi-Fi's.</span>`,`<span class="flaw"><b>− A second protocol</b> (the menu lines) to keep stable; v1 keeps it to rows: label, sub, glyph, checked, exec.</span>`,`<span class="cfg"><b>Without <code>menu</code></b> it is PG2 (or PG1 without text): one module type, not three.</span>`])}
+</div>
+
+<div class="q"><h2>2 · Windows on the active workspace <span>(a): the active workspace only, one mark per window</span></h2>
+<div class="states">${PW.today}${PW.PW1}${PW.PW2}${PW.PW3}${PW.more}${PW.cfg}</div>
+${notes([`<span class="plus"><b>+ PW2 recommended:</b> calm, the focused window obvious, uses the symbols the bar already maps (AppSymbols) and the privacy rule already in place.</span>`,`<span class="flaw"><b>− PW3's real icons</b> clash with the one-colour bar and with the tray's tint; take it only as an option.</span>`,`<span class="cfg"><b>Built-in, not a plugin:</b> 90 % exists (the workspace pill); a plugin would need Hyprland's windows through the plugin API anyway. The same piece is the sample QML plugin in the gallery's fake plugin page.</span>`])}
+</div>
+
+<div class="q"><h2>3 · Settings › Plugins <span>read-only: what is on, from where, api, ok or why not</span></h2>
+<div class="states">${settings}<div class="st" style="width:560px"><div class="cap2"><b>One page under a new "System" group</b> (178's rail; the red dot as other pages' trouble dots). A card per plugin: name, kind (command module, QML plugin, app), source (config section, Nix store path, plugin folder), api, slots, status. A card opens to the reason, the last log lines and two runtime actions, <b>Restart</b> and <b>Open log</b>: nothing here changes the config. The built-in apps are listed as first-party (their socket version as "api"), so the page answers "what extends my shell" in one place.<br><br><b>States:</b> Running / Loaded (green), Stopped with why (red: exit code, stderr tail, tries), Not loaded (yellow: api mismatch, missing slot, a lint refusal such as an import of <code>Quickshell.Hyprland</code>), Off (grey: in config, not placed in any entry).</div></div></div>
+</div>
+
+<div class="q"><h2>4 · A failing plugin in the bar <span>bad JSON, a crash, a QML load error: calm, never a popup storm</span></h2>
+<h3>PE1 · Dimmed last value and a dot <span class="rec">recommended</span></h3><div class="states">${ER.PE1.join("")}</div>
+<h3>PE2 · Silent in the bar</h3><div class="states">${ER.PE2.join("")}</div>
+${notes([`<span class="plus"><b>+ PE1:</b> you see that something is stale without a notification; the tooltip says why and where to look.</span>`,`<span class="flaw"><b>− PE1's dot</b> sits on a 28 px slot: small; PE2 hides the problem until Settings.</span>`,`<span class="cfg"><b>Both:</b> one log per plugin in <code>$XDG_STATE_HOME/spectra/plugins/&lt;name&gt;.log</code>, the reason in <code>spectra plugin list</code>.</span>`])}
+</div>`;
+</script>
+</body>
+</html>

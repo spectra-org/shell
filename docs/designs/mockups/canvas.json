@@ -1057,6 +1057,14 @@
       "h": 6500,
       "page": "settings",
       "title": "Settings › Displays (182): DS1 map over options (recommended), DS2 map beside an inspector (nwg-displays), DS3 a card per monitor; CF1 keep-or-go-back dialog on every monitor (recommended), CF2 in the band + a pill; QP1 Super+P tiles (recommended), QP2 a bar popout; Identify"
+    },
+    "Plugins.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2200,
+      "h": 4760,
+      "page": "plugins",
+      "title": "Plugins (184): VPN command module PG1 glyph, PG2 glyph + label, PG3 + popout (recommended); active workspace windows PW1 symbols, PW2 focused on a plate (recommended), PW3 app icons; Settings › Plugins; a failing plugin PE1 dimmed + dot (recommended), PE2 silent"
     }
   },
   "createdOnFiles": {
@@ -1269,7 +1277,8 @@
     "DesktopApps.dc.html",
     "FilesWindowControls.dc.html",
     "SettingsAccounts.dc.html",
-    "DisplaySettings.dc.html"
+    "DisplaySettings.dc.html",
+    "Plugins.dc.html"
   ],
   "pages": [
     {
@@ -1531,6 +1540,10 @@
     {
       "id": "desktopapps",
       "name": "Desktop apps"
+    },
+    {
+      "id": "plugins",
+      "name": "Plugins"
     }
   ],
   "title": "spectra look options"

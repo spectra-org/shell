@@ -40,7 +40,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 019 | [Theming: roles + swappable themes](019-theming.md) | done |
 | 020 | [Reactions catalog + modes](020-reactions.md) | open (catalog); modes and conflicts decided in 127 |
 | 021 | [Core + swappable designs](021-designs.md) | accepted |
-| 022 | [Plugins](022-plugins.md) | rejected |
+| 022 | [Plugins](022-plugins.md) | rejected; reopened by 184 (proposed) |
 | 023 | [Feature modules (modular monolith)](023-modules.md) | accepted |
 | 024 | [First milestone: thin path](024-first-milestone.md) | done |
 | 025 | [Monitor roles: main, comms, media](025-monitor-roles.md) | done |
@@ -202,6 +202,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 180 | [Nextcloud: skip subfolders from the app (choose what to sync), not in config](180-nextcloud-skip-folders.md) | done (you, 2026-12-12; merged 2026-12-13) |
 | 182 | [Display settings: an nwg-displays-like page (DS1), tried live with a 15 s way back (CF1), kept in Spectra's state; profiles per monitor set, windows rescued on unplug (per-monitor workspaces: into the same slot), Super+P (QP1); domain behind ports](182-display-settings.md) | accepted |
 | 183 | [Desktop widgets: steady placement (a moved widget stays while free, no pushing, 500 ms settle after a drag, one slide per change), an expanded calendar that lets go (no grab while only expanded)](183-widgets-steady.md) | accepted (fix of a second user's reports, 2026-12-21) |
+| 184 | [Plugins: command modules (Waybar-like) first, then QML plugins in fixed slots (bar item, popout, widget), process plugins later; the active workspace's windows built in](184-plugins.md) | proposed (mockup Plugins: PG, PW, PE) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
