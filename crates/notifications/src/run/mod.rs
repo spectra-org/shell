@@ -173,6 +173,9 @@ async fn idle(mut rx: broadcast::Receiver<Event>, mut dnd: Dnd) -> anyhow::Resul
                 dnd.hold(spectra_core::reactions::get(&values, "dnd", false));
             }
             Ok(Event::Notice { summary, body }) => eprintln!("spectra: {summary}: {body}"),
+            Ok(Event::NoticeActions { summary, body, .. }) => {
+                eprintln!("spectra: {summary}: {body}")
+            }
             Err(RecvError::Closed) => return Ok(()),
             _ => {}
         }

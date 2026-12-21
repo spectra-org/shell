@@ -58,6 +58,9 @@ pub(super) struct State {
     pub(super) senders: HashMap<u32, String>,
     /// `[notifications] reply`.
     pub(super) reply: bool,
+    /// Spectra's own notices with buttons: id -> the tag a press goes
+    /// back with (`Event::NoticeInvoked`), memory only.
+    own: HashMap<u32, String>,
 }
 
 impl State {
@@ -85,6 +88,7 @@ impl State {
             keep_dismissed,
             pids: HashMap::new(),
             senders: HashMap::new(),
+            own: HashMap::new(),
             reply,
             bus,
             store,
@@ -141,6 +145,21 @@ impl State {
                 self.notify(notice(summary, body));
                 self.flush(sig).await;
             }
+            Event::NoticeActions {
+                summary,
+                body,
+                tag,
+                actions,
+            } => {
+                let mut n = notice(summary, body);
+                n.actions = actions
+                    .into_iter()
+                    .map(|(key, label)| spectra_core::model::NotifAction { key, label })
+                    .collect();
+                let id = self.notify(n);
+                self.own.insert(id, tag);
+                self.flush(sig).await;
+            }
             Event::Settings { feature, values } if feature == "privacy" => {
                 self.private = spectra_core::reactions::get(&values, "notifications", false);
                 self.lagged = false;
@@ -183,6 +202,12 @@ impl State {
             Event::Client(ClientMsg::Invoke { id, action }) => {
                 // Closed or restored-from-history actions are ignored.
                 if self.store.invoke(id, &action) {
+                    if let Some(tag) = self.own.remove(&id) {
+                        self.bus.publish(Event::NoticeInvoked {
+                            tag,
+                            action: action.clone(),
+                        });
+                    }
                     sig.invoked(id, &action).await;
                     self.flush(sig).await;
                 }

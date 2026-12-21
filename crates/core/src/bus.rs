@@ -110,6 +110,19 @@ pub enum Event {
         summary: String,
         body: String,
     },
+    /// A notice with buttons (`actions`: key, label); a press comes back
+    /// as `NoticeInvoked` with the same `tag`.
+    NoticeActions {
+        summary: String,
+        body: String,
+        tag: String,
+        actions: Vec<(String, String)>,
+    },
+    /// A button of a `NoticeActions` notice was pressed.
+    NoticeInvoked {
+        tag: String,
+        action: String,
+    },
     /// One feature's settings as the active modes resolve them (127),
     /// keys without the feature prefix; published on change.
     Settings {

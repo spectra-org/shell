@@ -984,3 +984,37 @@ async fn dnd_survives_restart() {
 
 mod activate;
 mod reply;
+
+#[spectra_core::rt::test]
+async fn a_notice_with_actions_reports_the_press_once() {
+    let (_d, p) = tmp();
+    let mut h = start(enabled(), p).await;
+    h.bus.publish(Event::NoticeActions {
+        summary: "vpn stopped".into(),
+        body: "exit 1".into(),
+        tag: "plugin:vpn".into(),
+        actions: vec![("log".into(), "Open log".into())],
+    });
+    let popups = next_popups(&mut h.rx).await;
+    let n = &popups[0];
+    assert_eq!(
+        (n.app.as_str(), n.actions[0].key.as_str()),
+        ("Spectra", "log")
+    );
+    for _ in 0..2 {
+        h.bus.publish(Event::Client(ClientMsg::Invoke {
+            id: n.id,
+            action: "log".into(),
+        }));
+    }
+    let mut got = Vec::new();
+    let _ = timeout(Duration::from_millis(500), async {
+        loop {
+            if let Ok(Event::NoticeInvoked { tag, action }) = h.rx.recv().await {
+                got.push((tag, action));
+            }
+        }
+    })
+    .await;
+    assert_eq!(got, [("plugin:vpn".to_string(), "log".to_string())]);
+}

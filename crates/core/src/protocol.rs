@@ -475,6 +475,14 @@ pub enum ClientMsg {
     Nextcloud {
         op: NextcloudOp,
     },
+    /// Act on a plugin (184): a click on a command module, its menu (`row`
+    /// for `pick`), a restart, its log.
+    Plugin {
+        op: crate::model::PluginOp,
+        name: String,
+        #[serde(default)]
+        row: Option<usize>,
+    },
 }
 
 #[cfg(test)]
@@ -486,6 +494,28 @@ mod tests {
         WallpaperItem, WallpaperList, WallpaperView,
     };
     use crate::slice::Slice;
+
+    #[test]
+    fn plugin_messages_parse() {
+        use crate::model::PluginOp;
+        let p = |s: &str| serde_json::from_str::<ClientMsg>(s).unwrap();
+        assert_eq!(
+            p(r#"{"type":"plugin","op":"right_click","name":"vpn"}"#),
+            ClientMsg::Plugin {
+                op: PluginOp::RightClick,
+                name: "vpn".into(),
+                row: None
+            }
+        );
+        assert_eq!(
+            p(r#"{"type":"plugin","op":"pick","name":"vpn","row":2}"#),
+            ClientMsg::Plugin {
+                op: PluginOp::Pick,
+                name: "vpn".into(),
+                row: Some(2)
+            }
+        );
+    }
 
     #[test]
     fn laptop_radio_messages_parse() {
