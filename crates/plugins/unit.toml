@@ -1,7 +1,7 @@
 # The unit's facts (126): what it is, its tier, its decisions and its live test.
 kind = "feature"
 tier = "experimental"
-what = "Plugins (184): the registry and health of every plugin; tier 1 command modules ([[bar.custom]]) and tier 3 process plugins ([plugins.<name>] exec, docs/plugin-protocol.md) run here; tier 2 QML plugins are checked here and loaded by the shell."
+what = "Plugins (184): the registry and health of every plugin; tier 1 command modules ([[bar.custom]]) and tier 3 process plugins ([plugins.<name>] exec, docs/plugins/protocol.md) run here; tier 2 QML plugins are checked here and loaded by the shell."
 decisions = [184]
 options = [
   "programs.spectra.shell.settings.bar.custom",

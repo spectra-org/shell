@@ -10101,7 +10101,7 @@ attribute set of string
 
 
 
-A process plugin’s program (docs/plugin-protocol\.md), run without a shell; wins over ` package ` and the folder’s ` plugin.toml `\.
+A process plugin’s program (docs/plugins/protocol\.md), run without a shell; wins over ` package ` and the folder’s ` plugin.toml `\.
 
 
 

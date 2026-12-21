@@ -1,6 +1,6 @@
 # Process plugin protocol (api 1)
 
-A process plugin (184, tier 3) is a long-running program of yours that the daemon starts and talks to. It can fill a bar entry (the same PG3 entry and popout as a command module), send notifications and write its own log. Use it when a command module would start a command per click or poll; for a script that prints a line now and then, `[[bar.custom]]` is simpler.
+A process plugin (184, tier 3) is a long-running program of yours that the daemon starts and talks to. It can fill a bar entry (the same PG3 entry and popout as a command module), send notifications and write its own log. Use it when a command module would start a command per click or poll; for a script that prints a line now and then, `[[bar.custom]]` is simpler. A walkthrough with a small example: [process.md](process.md); the three kinds of plugins: [README.md](README.md).
 
 ## Transport: JSON lines on stdin and stdout
 
@@ -63,6 +63,7 @@ Environment: `SPECTRA_PLUGIN=<name>`, `SPECTRA_PLUGIN_API=1.0`, plus `env` from 
 
 ## Writing one
 
-- sh: `docs/examples/spectra-plugin.sh` (source it: `sp_hello`, `sp_state`, `sp_menu`, `sp_notify`, `sp_log`, `sp_type`, `sp_field`) and `docs/examples/vpn-plugin.sh` (NetworkManager VPNs with `nmcli monitor`).
+- sh: [`spectra-plugin.sh`](../examples/spectra-plugin.sh) (source it: `sp_hello`, `sp_state`, `sp_menu`, `sp_notify`, `sp_log`, `sp_type`, `sp_field`) and [`vpn-plugin.sh`](../examples/vpn-plugin.sh) (NetworkManager VPNs with `nmcli monitor`).
+- Python: `vpn-switch`, one of the example repos ([README.md](README.md#the-examples)), and the counter in [process.md](process.md).
 - Any language: print one JSON object per line and flush; read lines from stdin; exit when stdin closes or on `stop`.
 - A small Rust crate (`spectra-plugin`, the messages as types) would belong in the kit repo; not written yet.

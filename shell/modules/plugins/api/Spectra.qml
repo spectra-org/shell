@@ -11,7 +11,7 @@ import "../../sharing"
 // data and a few helpers; the per-instance part (settings, monitor,
 // run, stream, log, the popout) is the `plugin` object each plugin root
 // gets. Additions inside api 1 are fine; renames and removals need api 2
-// (docs/plugins.md).
+// (docs/plugins/qml.md).
 //   api:        "1.0"
 //   workspaces: [{id, name, monitor, active, focused, special}]
 //   windows:    [{id, class, icon, workspace, focused, floating, fullscreen}]

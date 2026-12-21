@@ -38,7 +38,7 @@ The same module also carries the apps, each off until you enable it, for example
 
 ## Docs
 
-https://spectra-org.github.io has the setup, every setting with pictures, and the apps. In this repo: `docs/options.md` (every Nix option), `docs/running.md` (binds, keys and CLI per feature), `docs/protocol.md` (the daemon's socket) and `docs/decisions/` (why things are the way they are, for all Spectra repos).
+https://spectra-org.github.io has the setup, every setting with pictures, and the apps. In this repo: `docs/options.md` (every Nix option), `docs/running.md` (binds, keys and CLI per feature), `docs/protocol.md` (the daemon's socket), `docs/plugins/` (how to write a plugin) and `docs/decisions/` (why things are the way they are, for all Spectra repos).
 
 ## The other repos
 

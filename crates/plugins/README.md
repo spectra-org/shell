@@ -1,6 +1,6 @@
 # spectra-plugins
 
-The plugin system (184): one registry and one health model for every plugin; tier 1, command modules (a script whose lines become a bar entry, like Waybar's `custom`); tier 2, QML plugins (folders the shell loads into the bar, popout and widget slots); tier 3, process plugins (a long-running program speaking JSON lines on stdin/stdout, docs/plugin-protocol.md). Experimental. Writing a plugin: docs/plugins.md.
+The plugin system (184): one registry and one health model for every plugin; tier 1, command modules (a script whose lines become a bar entry, like Waybar's `custom`); tier 2, QML plugins (folders the shell loads into the bar, popout and widget slots); tier 3, process plugins (a long-running program speaking JSON lines on stdin/stdout, docs/plugins/protocol.md). Experimental. Writing a plugin: docs/plugins/README.md (the three kinds, a page each).
 
 ## How it works now
 - Config: `[[bar.custom]]` (the type is `spectra_core::model::CustomModule`; it lives in `[bar]` so a `custom:<name>` entry and its module sit together) and `[plugins.<name>]` (`enable`, `src`, `unsafe_imports`, `settings`, `widget`, and for a process plugin `exec`, `args`, `env`, `on_demand`; `config.rs`). Names: lowercase letters, digits and `-`, unique across both. Nix: `programs.spectra.shell.settings.bar.custom`, `programs.spectra.plugins.<name>`.
@@ -23,4 +23,4 @@ The plugin system (184): one registry and one health model for every plugin; tie
 - `src/process/`: tier 3: `launch.rs` (config and `plugin.toml`), `proto.rs` (the messages, api 1.0), `runner.rs` (start, handshake, backoff), `messages.rs` (one run's messages).
 - `src/qml/`: tier 2: `discover`, `manifest`, `lint`, `mod.rs` (`register`), `host.rs` (load reports, restarts, calls), `copies.rs` (a restart's fresh copy), `calls.rs` (run, stream), `tests.rs`.
 - `src/tests/`: a fake spawner and paused-time tests.
-- Examples: `docs/examples/vpn-ctl.sh` (tier 1), `docs/examples/plugins/ws-windows/` (tier 2, PW), `docs/examples/vpn-plugin.sh` with `spectra-plugin.sh` (tier 3). Live checks: `tools/plugins-test/run.sh` and `process.sh`, `tools/plugins-qml-test/run.sh`, `load.sh` and `popouts.sh`. Gallery: Plugins, PluginsQml, Settings (`plugins`, `plugins-sharing`).
+- Examples: the example repos `git-repos`, `world-clock`, `vpn-switch` (docs/plugins/README.md); `docs/examples/vpn-ctl.sh` (tier 1), `docs/examples/plugins/ws-windows/` (tier 2, PW), `docs/examples/vpn-plugin.sh` with `spectra-plugin.sh` (tier 3). Live checks: `tools/plugins-test/run.sh` and `process.sh`, `tools/plugins-qml-test/run.sh`, `load.sh` and `popouts.sh`. Gallery: Plugins, PluginsQml, Settings (`plugins`, `plugins-sharing`).

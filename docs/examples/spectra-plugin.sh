@@ -1,5 +1,5 @@
 # spectra-plugin.sh: helpers for a process plugin in POSIX sh (184, tier 3;
-# the protocol: docs/plugin-protocol.md). Source it, then:
+# the protocol: docs/plugins/protocol.md). Source it, then:
 #   sp_hello <name> <version>            the first line; reads `welcome` back
 #   sp_state <json fields>               e.g. sp_state '"text":"home","state":"on"'
 #   sp_line <command module line>        a tier 1 JSON line as a state

@@ -1,4 +1,4 @@
-//! The process plugin protocol, api 1 (docs/plugin-protocol.md): one JSON
+//! The process plugin protocol, api 1 (docs/plugins/protocol.md): one JSON
 //! object per line on the plugin's stdin and stdout, `type` says which.
 //! Unknown types and fields are ignored, so a minor adds them freely.
 

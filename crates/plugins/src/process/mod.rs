@@ -1,5 +1,5 @@
 //! Tier 3, process plugins: a long-running program of the user's that
-//! speaks JSON lines on its stdin and stdout (docs/plugin-protocol.md).
+//! speaks JSON lines on its stdin and stdout (docs/plugins/protocol.md).
 
 pub mod launch;
 mod messages;
