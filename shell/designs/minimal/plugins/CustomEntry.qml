@@ -112,7 +112,8 @@ Item {
             }
             Icon {
                 anchors.centerIn: parent
-                name: root.view?.icon ?? "extension"
+                // A process plugin's state may name no icon ("").
+                name: root.view?.icon || "extension"
                 size: Look.barIconSize
                 filled: root.lit
                 color: root.state_ === "error" ? Theme.error : root.state_ === "warn" ? Theme.tertiary : root.lit ? Theme.primary : Theme.outline

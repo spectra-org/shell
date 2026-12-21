@@ -36,7 +36,7 @@ ColumnLayout {
 
         Icon {
             Layout.leftMargin: Look.space.xs
-            name: root.view?.icon ?? "extension"
+            name: root.view?.icon || "extension"
             size: Look.icon.md
             filled: true
             color: (root.view?.state ?? "") === "on" || (root.view?.state ?? "") === "busy" ? Theme.primary : Theme.onSurfaceVariant
