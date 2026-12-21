@@ -60,6 +60,20 @@ Item {
                 }
             }
 
+            // Past max_windows: "+N" as one more row.
+            Label {
+                visible: !slotLayer.bar.merged && (cell.modelData.more ?? 0) > 0
+                y: Look.barWsSlot + cell.symbols.length * Look.barWsRow
+                width: Look.barWsSlot
+                height: Look.barWsSymbol
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                role: Look.barWsNameRole
+                tabular: true
+                color: cell.ink
+                text: "+" + (cell.modelData.more ?? 0)
+            }
+
             Repeater {
                 model: cell.symbols
 
@@ -70,7 +84,8 @@ Item {
                     y: Look.barWsSlot + index * Look.barWsRow
                     name: modelData
                     size: Look.barWsSymbol
-                    filled: slotLayer.inverted && !slotLayer.bar.quiet
+                    // [bar.workspaces] focused: only the focused window filled.
+                    filled: slotLayer.inverted && !slotLayer.bar.quiet && (slotLayer.bar.cfg.focused === false || index === cell.modelData.focused)
                     color: cell.ink
                 }
             }

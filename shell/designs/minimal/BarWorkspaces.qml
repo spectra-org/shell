@@ -9,6 +9,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../core"
 import "../../modules/bar"
+import "../../modules/bar/wsShape.js" as WsShape
 import "../../modules/sharing"
 import "blocks"
 
@@ -20,6 +21,10 @@ import "blocks"
 //   look: (cfg.look) "dots" | "numbers": a dot or the number, and one window
 //         symbol row per window under it; "numbers-merged" | "dots-merged":
 //         no symbols, runs of workspaces with windows share one background
+//   only: (cfg.only) "all" | "active": only this monitor's active workspace,
+//         always its number (look's merged and dots aside)
+//   windows, focused, max_windows: symbols or none, the focused window's
+//         filled on the active pill, a "+N" row past the cap (wsShape.js)
 //   monitorName, cfg: the bar's monitor and its workspaces config
 //   special.place: "pill" (own pill under the workspaces) | "inline" (at the
 //         end of the workspace pill, after a line) | "swap" (while one is
@@ -46,7 +51,8 @@ Item {
     property var specialOverride: null
     property var specialsOverride: null
     property var spanOverride: null
-    readonly property var slots: slotsOverride ?? ws.slots
+    readonly property var slots: WsShape.shape(slotsOverride ?? ws.slots, cfg)
+    readonly property bool onlyActive: cfg.only === "active"
     readonly property string special: specialOverride ?? ws.special
     // Shared workspaces on this monitor ([sharing.indicator] workspace_mark):
     // {ids, specials} (null = live) and the mark: "encase" (a red outline
@@ -90,15 +96,15 @@ Item {
         const l = cfg.look;
         return (l === "numbers" || l === "numbers-merged" || l === "dots-merged") ? l : "dots";
     }
-    readonly property bool merged: look === "numbers-merged" || look === "dots-merged"
-    readonly property bool numbers: look === "numbers" || look === "numbers-merged"
+    readonly property bool merged: !onlyActive && (look === "numbers-merged" || look === "dots-merged")
+    readonly property bool numbers: onlyActive || look === "numbers" || look === "numbers-merged"
 
     // One {top, height} per slot, in the slot area's coordinates.
     readonly property var layout: {
         const out = [];
         let y = 0;
         for (const s of slots) {
-            const rows = merged ? 0 : (s.symbols ?? []).length;
+            const rows = merged ? 0 : (s.symbols ?? []).length + (s.more > 0 ? 1 : 0);
             const h = Look.barWsSlot + rows * Look.barWsRow;
             out.push({
                 top: y,

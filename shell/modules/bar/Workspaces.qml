@@ -36,6 +36,12 @@ Scope {
     // toplevel, else Hyprland's class. The title is read only for the
     // shell's own windows (class "spectra"), to tell Spectra Music from
     // Spectra Home; other windows' titles are never read.
+    // The index of the focused window among a workspace's windows, or -1
+    // (keyboard focus: on the other monitors none is).
+    function focusedIndex(ws) {
+        return windows(ws).findIndex(t => t.activated);
+    }
+
     function symbols(ws) {
         return windows(ws).map(t => {
             const id = t.wayland?.appId || t.lastIpcObject?.class || "";
@@ -43,7 +49,7 @@ Scope {
         });
     }
 
-    // [{id, label, active, occupied, symbols: [string]}]
+    // [{id, label, active, occupied, symbols: [string], focused: index or -1}]
     readonly property var slots: {
         if (perMonitor > 0) {
             const base = activeId > 0 ? Math.floor((activeId - 1) / perMonitor) * perMonitor : 0;
@@ -64,7 +70,8 @@ Scope {
                     label: String(i),
                     active: base + i === activeId,
                     occupied: occupied(ws),
-                    symbols: symbols(ws)
+                    symbols: symbols(ws),
+                    focused: focusedIndex(ws)
                 });
             }
             return out;
@@ -74,7 +81,8 @@ Scope {
                     label: w.name,
                     active: w.id === activeId,
                     occupied: occupied(w),
-                    symbols: symbols(w)
+                    symbols: symbols(w),
+                    focused: focusedIndex(w)
                 }));
     }
 
