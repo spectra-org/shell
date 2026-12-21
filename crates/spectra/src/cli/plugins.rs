@@ -88,6 +88,20 @@ fn format(info: &PluginsInfo) -> String {
     out
 }
 
+/// A program named by a path must be there and executable (a bare name is
+/// looked up in PATH when it starts, so it is not checked here).
+fn program_runs(program: &str) -> anyhow::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    if !program.contains('/') {
+        return Ok(());
+    }
+    match std::fs::metadata(program) {
+        Ok(m) if m.is_file() && m.permissions().mode() & 0o111 != 0 => Ok(()),
+        Ok(_) => anyhow::bail!("{program}: not an executable file"),
+        Err(e) => anyhow::bail!("{program}: {e}"),
+    }
+}
+
 /// `spectra plugin check <dir>`: the name is the folder's own (`plugin.toml`).
 pub fn check(dir: &Path, unsafe_imports: bool) -> anyhow::Result<()> {
     use spectra_plugins::qml::{check, lint, manifest::Manifest};
@@ -107,8 +121,10 @@ pub fn check(dir: &Path, unsafe_imports: bool) -> anyhow::Result<()> {
             src: Some(dir.display().to_string()),
             ..Default::default()
         };
-        if let Some(Err(why)) = spectra_plugins::process::launch::resolve(&name, &e) {
-            anyhow::bail!(why);
+        match spectra_plugins::process::launch::resolve(&name, &e) {
+            Some(Err(why)) => anyhow::bail!(why),
+            Some(Ok(launch)) => program_runs(&launch.argv[0])?,
+            None => {}
         }
         println!("{name}: a process plugin: ok");
         return Ok(());
@@ -168,6 +184,15 @@ mod tests {
             "name = \"vpn\"\nkind = \"process\"\n[process]\nexec = \"bin/vpn\"\n",
         )
         .unwrap();
+        let e = check(d.path(), false).unwrap_err().to_string();
+        assert!(e.contains("bin/vpn"), "{e}");
+        let bin = d.path().join("bin/vpn");
+        std::fs::create_dir(d.path().join("bin")).unwrap();
+        std::fs::write(&bin, "#!/bin/sh\n").unwrap();
+        let e = check(d.path(), false).unwrap_err().to_string();
+        assert!(e.contains("not an executable"), "{e}");
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
         check(d.path(), false).unwrap();
     }
 }
