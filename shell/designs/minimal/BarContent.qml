@@ -186,7 +186,8 @@ Surface {
                         return status;
                     if (modelData === "nextcloud")
                         return nextcloud;
-                    if (modelData.startsWith("custom:"))
+                    // A process plugin (plugin:<name>) draws like a command module.
+                    if (modelData.startsWith("custom:") || modelData.startsWith("plugin:"))
                         return custom;
                     return spacer;
                 }

@@ -50,6 +50,11 @@ pub struct Config {
     /// `[[bar.custom]]`: command modules (like Waybar's `custom`), each
     /// placed by a `custom:<name>` entry.
     pub custom: Vec<spectra_core::model::CustomModule>,
+    /// The `[plugins.<name>]` names (the daemon's config loader sets them),
+    /// placed by a `plugin:<name>` entry.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub plugins: Vec<String>,
 }
 
 impl Default for Config {
@@ -69,6 +74,7 @@ impl Default for Config {
             nextcloud: b.nextcloud,
             monitors: Vec::new(),
             custom: Vec::new(),
+            plugins: Vec::new(),
         }
     }
 }
@@ -224,7 +230,7 @@ fn validate_bar(bar: &Bar, custom: &HashSet<&str>) -> anyhow::Result<()> {
 }
 
 /// A built-in entry, `tray:<name>` for a named tray group, or
-/// `custom:<name>` for a `[[bar.custom]]`.
+/// `custom:<name>` for a `[[bar.custom]]`, `plugin:<name>` for a `[plugins.<name>]`.
 fn known_entry(e: &str, groups: &HashSet<&str>, custom: &HashSet<&str>) -> bool {
     match e {
         "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
@@ -234,9 +240,8 @@ fn known_entry(e: &str, groups: &HashSet<&str>, custom: &HashSet<&str>) -> bool 
             other
                 .strip_prefix("tray:")
                 .is_some_and(|n| groups.contains(n))
-                || other
-                    .strip_prefix("custom:")
-                    .is_some_and(|n| custom.contains(n))
+                || ((other.starts_with("custom:") || other.starts_with("plugin:"))
+                    && custom.contains(other))
         }
     }
 }
@@ -282,9 +287,11 @@ impl Config {
         }
     }
 
-    /// The `[[bar.custom]]` names.
+    /// The `custom:<name>` and `plugin:<name>` entries that name something.
     fn custom_names(&self) -> HashSet<String> {
-        self.custom.iter().map(|c| c.name.clone()).collect()
+        let custom = self.custom.iter().map(|c| format!("custom:{}", c.name));
+        let plugins = self.plugins.iter().map(|n| format!("plugin:{n}"));
+        custom.chain(plugins).collect()
     }
 
     /// Every entry some bar lists (`custom:<name>` places a module).
@@ -453,6 +460,16 @@ mod tests {
         );
         c.validate().unwrap();
         assert!(c.placed().contains("custom:vpn"));
+        let mut p = cfg("entries = [\"plugin:vpnd\", \"plugin:nope\", \"custom:vpnd\"]\n");
+        p.plugins = vec!["vpnd".into()];
+        assert_eq!(
+            p.drop_unknown_entries(),
+            [
+                "bar: unknown entry \"plugin:nope\" (left out)",
+                "bar: unknown entry \"custom:vpnd\" (left out)"
+            ]
+        );
+        assert!(p.placed().contains("plugin:vpnd"));
         let e =
             cfg("[[custom]]\nname = \"a\"\nexec = \"x\"\n[[custom]]\nname = \"a\"\nexec = \"y\"")
                 .validate()

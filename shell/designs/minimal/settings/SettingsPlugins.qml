@@ -35,7 +35,7 @@ Item {
     function statusWord(p: var): string {
         switch (p.health) {
         case "running":
-            return p.kind === "command" ? "Running" : "Loaded";
+            return p.kind === "qml" ? "Loaded" : "Running";
         case "starting":
             return "Starting";
         case "backing_off":
@@ -68,7 +68,7 @@ Item {
         anchors.fill: parent
         icon: "extension_off"
         title: "No plugins"
-        text: "Command modules come from [[bar.custom]] in your config, placed with a custom:<name> bar entry."
+        text: "Command modules come from [[bar.custom]] in your config, placed with a custom:<name> bar entry; process plugins from [plugins.<name>] exec, placed with plugin:<name>."
     }
 
     ColumnLayout {
@@ -212,7 +212,7 @@ Item {
                 }
 
                 RowLayout {
-                    visible: card.open && card.p.kind === "command"
+                    visible: card.open && card.p.kind !== "qml"
                     Layout.fillWidth: true
                     spacing: Look.space.sm
 

@@ -5,7 +5,8 @@ import QtQuick
 // Fake state.plugins in the shape the plugin designs read: the VPN command
 // module of the Plugins mockup (184 PG3) connected, connecting or off, its
 // menu's configs, and the Settings › Plugins list (running, stopped with
-// its log, a QML plugin this build doesn't load yet). Gallery only.
+// its log, a QML plugin this build doesn't load yet, a process plugin
+// backing off). Gallery only.
 QtObject {
     readonly property var configs: [
         {
@@ -78,7 +79,12 @@ QtObject {
             tries: 5,
             tail: ["13:20:34 sh: line 1: notmuch: command not found", "13:20:34 stopped (exit 127): sh: line 1: notmuch: command not found", "13:20:34 restart in 60 s (5/5)", "13:21:34 sh: line 1: notmuch: command not found", "13:21:34 giving up"]
         }), status("ws-windows", "qml", "/nix/store/…-ws-windows", "", "off", {
-            reason: "QML and process plugins are not loaded by this build yet"
+            reason: "QML plugins are not loaded by this build yet"
+        }), status("nm-watch", "process", "config.toml [plugins]", "/nix/store/…-nm-watch/bin/nm-watch", "backing_off", {
+            api: "1.0",
+            reason: "stopped (exit 1): nmcli: NetworkManager is not running",
+            tries: 2,
+            retry_s: 5
         })]
 
     // The part: the vpn module in state `st`; `failing` lists a stopped one.
