@@ -120,6 +120,17 @@ Page {
             url: "https://abs.example.net/auth",
             redirect: "spectramusic://oauth"
         },
+        // Its test found an Audiobookshelf with OpenID Connect only (local
+        // off): the sign-in offers the browser and an API key.
+        check: {
+            account: "",
+            step: "done",
+            ok: true,
+            server: "Audiobookshelf 2.30.0",
+            openid: true,
+            local: false,
+            latency_ms: 42
+        },
         layout: {
             a: FakeMusic.layout({
                 nowPlaying: "bar+panel"
@@ -165,7 +176,7 @@ Page {
         }
         Label {
             role: "label"
-            text: "AA1 · 1 kind · 2 Subsonic server · 3 Audiobookshelf: waiting for the browser"
+            text: "AA1 · 1 kind · 2 Subsonic server · 3 Audiobookshelf (its test: OpenID Connect only, no user and password): waiting for the browser"
         }
         Row {
             spacing: Look.space.lg

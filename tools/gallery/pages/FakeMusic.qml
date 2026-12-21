@@ -455,6 +455,8 @@ Singleton {
             accounts: o.accounts ?? (o.spoken || o.abs ? FakeSpoken.accounts : FakeSpoken.accounts.slice(0, 1)),
             // A sign-in the service runs (opts.signin).
             signin: o.signin ?? null,
+            // The last connection test (opts.check).
+            check: o.check ?? null,
             player: o.player === false ? null : {
                 playing: !o.player_error,
                 position: o.spoken === "bare" ? 1200 : o.spoken === "book" ? 18527 : o.spoken === "episode" ? 1740 : 109,

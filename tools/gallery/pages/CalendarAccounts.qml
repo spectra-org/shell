@@ -98,7 +98,7 @@ Page {
         }
         Label {
             role: "label"
-            text: "Add · 1 kind · 2 CalDAV server · 3 Nextcloud, waiting for the browser"
+            text: "Add · 1 kind · 2 CalDAV server · 3 Nextcloud, waiting for the browser · 2 Next with nothing typed"
         }
         Row {
             spacing: Look.space.lg
@@ -116,6 +116,11 @@ Page {
                     {
                         step: 3,
                         kind: "nextcloud"
+                    },
+                    {
+                        step: 2,
+                        kind: "caldav",
+                        problems: true
                     }
                 ]
 
@@ -133,6 +138,7 @@ Page {
                         kind: pane.modelData.kind
                         step: pane.modelData.step
                         busy: pane.modelData.step === 3
+                        showProblems: pane.modelData.problems ?? false
                     }
                 }
             }
