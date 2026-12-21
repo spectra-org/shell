@@ -9,7 +9,8 @@ import "../shell/designs/minimal/blocks"
 // windows' symbols and the focused one filled. Boards: four windows
 // (the chat focused), nine with max_windows = 5 (the focused one past the
 // cap stays in, "+4"), an empty workspace, focus on another monitor,
-// focused = false, and only = "all" with max_windows = 2.
+// focused = false, and only = "all" with max_windows = 2 (all filled, as
+// focused applies only to "active").
 Page {
     id: page
 

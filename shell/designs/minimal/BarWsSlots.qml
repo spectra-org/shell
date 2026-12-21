@@ -84,8 +84,9 @@ Item {
                     y: Look.barWsSlot + index * Look.barWsRow
                     name: modelData
                     size: Look.barWsSymbol
-                    // [bar.workspaces] focused: only the focused window filled.
-                    filled: slotLayer.inverted && !slotLayer.bar.quiet && (slotLayer.bar.cfg.focused === false || index === cell.modelData.focused)
+                    // [bar.workspaces] focused, only with only = "active":
+                    // only the focused window filled.
+                    filled: slotLayer.inverted && !slotLayer.bar.quiet && (!slotLayer.bar.onlyActive || slotLayer.bar.cfg.focused === false || index === cell.modelData.focused)
                     color: cell.ink
                 }
             }

@@ -40,7 +40,7 @@
 {"d":"How a tray menu's submenu opens: over the list with a title, or inline.","f":"spectra","k":"bar.tray.submenu","t":"enum","v":"title"},
 {"d":"How menu and bar icons are tinted.","f":"spectra","k":"bar.tray.tint","t":"enum","v":"spread"},
 {"d":"How much of the accent a tinted icon gets, 0.0-1.0: 1.0 the full accent, lower closer to the bar's muted icon colour.","f":"spectra","k":"bar.tray.tint_strength","t":"num","v":0.6},
-{"d":"On the active workspace only the focused window's symbol is filled, the others outlined; off: all filled.","f":"spectra","k":"bar.workspaces.focused","t":"bool","v":true},
+{"d":"With `only = \"active\"`: only the focused window's symbol is filled, the others outlined; off: all filled. `only = \"all\"` always fills all.","f":"spectra","k":"bar.workspaces.focused","t":"bool","v":true},
 {"d":"How the bar's workspaces are drawn: dot or number labels, with one window-symbol row per window, or merged backgrounds for runs of used ones.","f":"spectra","k":"bar.workspaces.look","t":"enum","v":"dots"},
 {"d":"At most this many window symbols per workspace, the rest as \"+N\" (the focused one stays in); 0: no cap. 0-30.","f":"spectra","k":"bar.workspaces.max_windows","t":"num","v":0},
 {"d":"Which workspaces the bar shows: every one (`all`), or only its monitor's active one, its number and its windows (`active`).","f":"spectra","k":"bar.workspaces.only","t":"enum","v":"all"},

@@ -130,7 +130,7 @@ let
     tint_strength = o.opt { type = (t.numbers.between 0.0 1.0); description = "How much of the accent a tinted icon gets, 0.0-1.0: 1.0 the\nfull accent, lower closer to the bar's muted icon colour."; rust = 0.6; };
   }; };
   d.BarWorkspaces = t.submodule { options = {
-    focused = o.opt { type = t.bool; description = "On the active workspace only the focused window's symbol is filled,\nthe others outlined; off: all filled."; rust = true; };
+    focused = o.opt { type = t.bool; description = "With `only = \"active\"`: only the focused window's symbol is filled,\nthe others outlined; off: all filled. `only = \"all\"` always fills all."; rust = true; };
     look = o.opt { type = d.WorkspacesLook; description = "How the bar's workspaces are drawn: dot or number labels, with one\nwindow-symbol row per window, or merged backgrounds for runs of used ones."; rust = "dots"; };
     max_windows = o.opt { type = (t.ints.between 0 30); description = "At most this many window symbols per workspace, the rest as \"+N\"\n(the focused one stays in); 0: no cap. 0-30."; rust = 0; };
     only = o.opt { type = d.WorkspacesOnly; description = "Which workspaces the bar shows: every one (`all`), or only its\nmonitor's active one, its number and its windows (`active`)."; rust = "all"; };

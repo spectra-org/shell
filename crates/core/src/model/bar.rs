@@ -43,8 +43,8 @@ pub struct BarWorkspaces {
     /// Each shown workspace lists its windows' symbols (by app class,
     /// never the title); the merged looks never do.
     pub windows: bool,
-    /// On the active workspace only the focused window's symbol is filled,
-    /// the others outlined; off: all filled.
+    /// With `only = "active"`: only the focused window's symbol is filled,
+    /// the others outlined; off: all filled. `only = "all"` always fills all.
     pub focused: bool,
     /// At most this many window symbols per workspace, the rest as "+N"
     /// (the focused one stays in); 0: no cap. 0-30.

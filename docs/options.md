@@ -11927,8 +11927,8 @@ null or (submodule)
 
 
 
-On the active workspace only the focused window’s symbol is filled,
-the others outlined; off: all filled\.
+With ` only = "active" `: only the focused window’s symbol is filled,
+the others outlined; off: all filled\. ` only = "all" ` always fills all\.
 
 
 
@@ -12783,8 +12783,8 @@ null or (submodule)
 
 
 
-On the active workspace only the focused window’s symbol is filled,
-the others outlined; off: all filled\.
+With ` only = "active" `: only the focused window’s symbol is filled,
+the others outlined; off: all filled\. ` only = "all" ` always fills all\.
 
 
 

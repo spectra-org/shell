@@ -23,7 +23,7 @@ import "blocks"
 //         no symbols, runs of workspaces with windows share one background
 //   only: (cfg.only) "all" | "active": only this monitor's active workspace,
 //         always its number (look's merged and dots aside)
-//   windows, focused, max_windows: symbols or none, the focused window's
+//   windows, focused, max_windows: symbols or none, (only = "active") the focused window's
 //         filled on the active pill, a "+N" row past the cap (wsShape.js)
 //   monitorName, cfg: the bar's monitor and its workspaces config
 //   special.place: "pill" (own pill under the workspaces) | "inline" (at the
