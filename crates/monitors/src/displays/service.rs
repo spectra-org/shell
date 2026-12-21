@@ -183,7 +183,10 @@ impl Displays {
                     }
                 }
                 None => {
-                    self.new_set = self.cfg.enable && (!first || !self.data.profiles.is_empty());
+                    // One monitor alone has nothing to arrange.
+                    self.new_set = self.cfg.enable
+                        && self.outputs.len() > 1
+                        && (!first || !self.data.profiles.is_empty());
                 }
             }
         }

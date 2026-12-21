@@ -93,8 +93,15 @@ async fn a_known_set_gets_its_layout_back_on_any_port() {
     d.try_layout(s).await;
     d.keep().await;
 
-    // Undocked: an unknown set, the notice.
+    // Undocked: the laptop alone, nothing to arrange, no notice.
     b.seen().outputs = laptop();
+    d.refresh().await;
+    assert!(!d.new_set);
+    // An unknown pair: the notice.
+    b.seen().outputs = vec![
+        laptop()[0].clone(),
+        output("DP-9", "Y", 2560, 1440, 1920, 0),
+    ];
     d.refresh().await;
     assert!(d.new_set);
     // Docked again on another port, Hyprland placing it its own way.
