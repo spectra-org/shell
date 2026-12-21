@@ -1,5 +1,5 @@
 # 184 Plugins: command modules first, then QML plugins in fixed slots
-Status: proposed · Source: a second user's asks (relayed by you, 2026-12-21) + you ("this all is ideal usecase for getting this project to be more modular (maybe plugins or whatever), our apps already extend the shell. maybe similar could any user add their own stuff?") + inferred (the tiers, slots, API, config and the picks below)
+Status: accepted (2026-12-21) · Source: a second user's asks (relayed by you, 2026-12-21) + you ("this all is ideal usecase for getting this project to be more modular (maybe plugins or whatever), our apps already extend the shell. maybe similar could any user add their own stuff?") + inferred (the tiers, slots, API, config and the picks below)
 
 **Asks:** (a) "some more custom 'what clients are open on the current workspace', and only show the opened workspace" in the bar; (b) "a vpn thing where he can cycle through the different configs".
 
@@ -73,3 +73,17 @@ A plugin placed nowhere is loaded but shown as "Off" in Settings; a `plugin:`/`c
 - Whether the kit blocks are part of the API (more consistent plugins, a bigger contract) or only Theme and Look.
 - Lint refusal vs a documented risk for `Quickshell.Hyprland` (recommended: refuse, with an `unsafe_imports = true` escape per plugin in config).
 - Whether command modules may also be desktop widgets (a text card) in v1.
+
+**Your answers (you, 2026-12-21; the acceptance):**
+- Your go: 022 reopened; order tier 1, then tier 2 and tier 3, **both in v1**.
+- **PG3** (glyph + short label, the `menu` popout) and **PW1** (symbols in the primary pill, the focused one filled).
+- **PE2**, "but with a more clear plugin isn't working anymore somewhere": a failed command module hides from the bar (no dot, no dimmed value); the failure shows elsewhere: Settings › Plugins (status and reason, the last log lines, Restart and Open log), **one** desktop notification when a plugin stops for good (after its restarts back off), with an "Open log" action, never one per failure; and a red dot on the Plugins row of the Settings rail (the launcher's Settings row has no state; no control centre exists). Supersedes "Errors (PE1 recommended)" and "no notifications" above.
+- **Tier 3 moves into v1** ("plugins with their own program are kinda important"): a process plugin is a service with its own socket that speaks a `hello` with `version`, like the apps; it registers in the same registry and health model as tier 1.
+
+**Open answered (inferred, the recommendations):**
+- Tier 2's slots in v1: bar item, popout, desktop widget; the settings page and launcher source later.
+- The kit's QML blocks are **not** part of the API yet: only Theme's roles and Look's scale.
+- `Quickshell.Hyprland`, `Quickshell.Services.Mpris`, `Quickshell.Services.Notifications` and `Quickshell.Io` are refused by the lint, with `unsafe_imports = true` per plugin (`[plugins.<name>]`) as the escape.
+- Command modules as desktop widgets: later.
+- `[plugins.<name>]` (inferred): the plugin's own table is `settings` (`[plugins.ws-windows.settings] max = 5`, as the Nix shape's `settings.max`), beside `src`, `enable` and `unsafe_imports`; the top-level keys stay the loader's.
+- Restarts (inferred): 1, 5, 10, 30, 60 s, then it stops (5 tries); a run of 60 s without a crash (a stream) or a good run (an interval) starts the count again.
