@@ -26,6 +26,8 @@
     mangohud,
     # hyprland-share-picker: the share picker's fallback.
     xdg-desktop-portal-hyprland,
+    # The standalone package bundles music; the home-manager module only when
+    # programs.spectra.music.enable (like the others).
     spectra-music ? callPackage ((import ./sources.nix).music + "/nix/package.nix") {},
     # Optional: null leaves the app out.
     spectra-calendar ? null,
@@ -64,10 +66,9 @@ stdenvNoCC.mkDerivation {
         substituteInPlace $out/bin/spectra-mangohud \
           --replace-fail '@conf@' "$out/share/spectra/MangoHud.conf" \
           --replace-fail '@mangohud@' "${mangohud}/bin/mangohud"
-        # The music service and app: from the spectra-music package.
+        # The apps it bundles; one left out (null) is off unless found on PATH.
         wrapProgram $out/bin/spectra --set-default SPECTRA_QS ${quickshell}/bin/qs \
-          --set-default SPECTRA_MUSIC ${spectra-music}/bin/spectra-music \
-          --set-default SPECTRA_MUSIC_SHELL_DIR ${spectra-music}/share/spectra-music/shell \
+          ${lib.optionalString (spectra-music != null) "--set-default SPECTRA_MUSIC ${spectra-music}/bin/spectra-music --set-default SPECTRA_MUSIC_SHELL_DIR ${spectra-music}/share/spectra-music/shell"} \
           ${lib.optionalString (spectra-calendar != null) "--set-default SPECTRA_CALENDAR ${spectra-calendar}/bin/spectra-calendar"} \
           ${lib.optionalString (spectra-home != null) "--set-default SPECTRA_HOME ${spectra-home}/bin/spectra-home"} \
           ${lib.optionalString (spectra-vault != null) "--set-default SPECTRA_VAULT ${spectra-vault}/bin/spectra-vault"} \

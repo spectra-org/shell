@@ -20,6 +20,7 @@ t: let
     ];
     calendarPkgs = map (p: p.pname or "") calendarOnly.home.packages;
     withCalendar = evalWith {calendar.enable = true;};
+    withMusic = evalWith {music.enable = true;};
     # The home app: alone, and with the shell (the shell then wraps it).
     homeOnly = hm [
         {
@@ -75,6 +76,8 @@ in
     assert lib.assertMsg (builtins.attrNames calendarOnly.systemd.user.services == ["spectra-calendar"]) "calendar alone adds only its own unit";
     assert lib.assertMsg ((vals calendarOnly.programs.spectra.calendar).refresh_min == 30) "calendar.toml lacks refresh_min";
     assert lib.assertMsg (!(cfg.xdg.configFile ? "spectra/calendar.toml")) "no calendar.toml without calendar settings";
+    assert lib.assertMsg (cfg.programs.spectra.shell.package.passthru.spectra-music == null) "the shell alone leaves music out (the welcome and the bar showed it while off)";
+    assert lib.assertMsg (withMusic.programs.spectra.shell.package.passthru.spectra-music != null) "music.enable puts spectra-music into the shell";
     assert lib.assertMsg (cfg.programs.spectra.shell.package.passthru.spectra-calendar == null) "the shell alone leaves the calendar out";
     assert lib.assertMsg (withCalendar.programs.spectra.shell.package.passthru.spectra-calendar != null) "calendar.enable puts spectra-calendar into the shell";
     assert lib.assertMsg (homePkgs == ["spectra-home"]) "home alone installs spectra-home only: ${toString homePkgs}";

@@ -27,7 +27,7 @@ in {
         package = lib.mkOption {
             type = lib.types.package;
             default = pkgs.callPackage ../../../package.nix {
-                spectra-music = cfg.music.package or (pkgs.callPackage (src.music + "/nix/package.nix") {quickshell = cfg.advanced.quickshell;});
+                spectra-music = app "music";
                 spectra-calendar = app "calendar";
                 spectra-home = app "home";
                 spectra-vault = app "vault";
@@ -41,7 +41,7 @@ in {
                     sources = lib.genAttrs (import ../../../qml-apps.nix) (n: src.${n});
                 };
             };
-            defaultText = lib.literalExpression "pkgs.callPackage ./package.nix { spectra-music = config.programs.spectra.music.package; spectra-calendar = (when calendar.enable) config.programs.spectra.calendar.package; spectra-home = (when home.enable) config.programs.spectra.home.package; spectra-vault = (when vault.enable) config.programs.spectra.vault.package; }";
+            defaultText = lib.literalExpression "pkgs.callPackage ./package.nix { spectra-music = (when music.enable) config.programs.spectra.music.package; spectra-calendar = (when calendar.enable) config.programs.spectra.calendar.package; spectra-home = (when home.enable) config.programs.spectra.home.package; spectra-vault = (when vault.enable) config.programs.spectra.vault.package; }";
             description = "The spectra package (daemon, CLI and shell files).";
         };
 
