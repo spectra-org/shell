@@ -42,6 +42,25 @@ t: let
         ];
     in
         lib.all (a: a.assertion) c.assertions;
+    # Plugins: programs.spectra.plugins becomes [plugins.<name>]; command modules are bar.custom.
+    withPlugins =
+        vals
+        (evalWith {
+            plugins.ws-windows = {
+                src = pkgs.hello;
+                settings.max = 5;
+            };
+            shell.settings.bar = {
+                entries = ["custom:vpn" "clock"];
+                custom = [
+                    {
+                        name = "vpn";
+                        exec = "vpn-ctl status";
+                        mode = "stream";
+                    }
+                ];
+            };
+        }).programs.spectra.shell;
     unmanaged = evalWith {
         music.enable = true;
         advanced.services.manage = false;
@@ -57,6 +76,8 @@ t: let
             };
         }).xdg.configFile."hypr/xdph.conf".text;
 in
+    assert lib.assertMsg (withPlugins.plugins.ws-windows.settings.max == 5 && withPlugins.plugins.ws-windows.src == "${pkgs.hello}") "programs.spectra.plugins: ${builtins.toJSON withPlugins.plugins}";
+    assert lib.assertMsg ((builtins.head withPlugins.bar.custom).mode == "stream") "bar.custom: ${builtins.toJSON withPlugins.bar}";
     assert lib.assertMsg (lib.hasInfix "custom_picker_binary = /home/u/.local/share/spectra/bin/spectra-share-picker" spText) "xdph.conf names the stable link, not a store path: ${spText}";
     assert lib.assertMsg (lib.hasSuffix "/bin/spectra-share-picker" (toString cfg.xdg.dataFile."spectra/bin/spectra-share-picker".source)) "the stable picker link follows the package";
     assert lib.assertMsg (lib.hasInfix "allow_token_by_default = false" spText && lib.hasInfix "    max_fps = 60\n}" spText) "xdph.conf settings: ${spText}";

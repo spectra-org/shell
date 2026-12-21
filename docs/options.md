@@ -9962,6 +9962,104 @@ null or integer between 30 and 86400 (both inclusive)
 
 
 
+## programs\.spectra\.plugins
+
+
+
+QML and process plugins, each written as ` [plugins.<name>] ` in config\.toml\. Command
+modules (a script in the bar, like Waybar’s ` custom `) are
+` programs.spectra.shell.settings.bar.custom `, placed with a ` custom:<name> ` entry\.
+
+
+
+*Type:*
+attribute set of (submodule)
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ ws-windows = { src = ./plugins/ws-windows; settings.max = 5; }; }
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.settings
+
+
+
+The plugin’s own settings, handed to it as ` Spectra.config `\.
+
+
+
+*Type:*
+attribute set of anything
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.src
+
+
+
+The plugin’s folder (with ` plugin.toml `), e\.g\. ` ./plugins/ws-windows `; copied to the Nix store\.
+
+
+
+*Type:*
+absolute path
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
+## programs\.spectra\.plugins\.\<name>\.unsafe_imports
+
+
+
+Let it import what the lint refuses (Quickshell\.Hyprland, Mpris, Notifications, Io): a guardrail against accidents, not a sandbox\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/plugins\.nix](../nix/modules/home/shell/plugins.nix)
+
+
+
 ## programs\.spectra\.sharePicker\.enable
 
 
@@ -11292,8 +11390,6 @@ null or (attribute set of (one of “headphones”, “speaker”, “tv”))
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.audio\.look
 
-
-
 How the bar’s audio entry is drawn: the output’s symbol in a volume
 ring (default), alone, a pill with every output, over a volume line, or
 a plain volume bar\.
@@ -11382,6 +11478,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.audio\.popout\.enable
+
+
 
 Off: the bar’s audio entry has no popout\.
 
@@ -13657,8 +13755,6 @@ null or value “caldav” (singular enum)
 
 ## programs\.spectra\.shell\.settings\.calendar\.accounts\.\*\.name
 
-
-
 The account’s name: unique, 1-64 letters, digits, ` . `, ` _ `, ` - `;
 also its keyring key\.
 
@@ -13732,6 +13828,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.calendar\.accounts\.\*\.username
+
+
 
 The CalDAV user\.
 
@@ -15797,8 +15895,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.home\.entities\.order
 
-
-
 Entity ids put first within their section, in this order\.
 
 
@@ -15880,6 +15976,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.home\.facts
+
+
 
 ` [facts] `: the headline numbers that are not just the room’s first
 sensor of a kind\. ` power `: the computer’s plug (shown as the room’s
@@ -17935,8 +18033,6 @@ null or (list of (submodule))
 
 ## programs\.spectra\.shell\.settings\.lock\.monitors\.\*\.background
 
-
-
 This monitor’s background (replaces ` [lock] background `)\.
 
 
@@ -18018,6 +18114,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.lock\.monitors\.\*\.match
+
+
 
 The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
 ` desc:<description prefix> `\.
@@ -20084,8 +20182,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.home\.\*\.title
 
-
-
 At most 80 characters\.
 
 
@@ -20168,6 +20264,8 @@ null or one of “panel”, “bar”, “bar+panel”
 
 
 ## programs\.spectra\.shell\.settings\.music\.layout\.pages
+
+
 
 The navigation’s pages in order; ` None `: the shell’s default set\.
 
@@ -22215,8 +22313,6 @@ string
 
 ## programs\.spectra\.shell\.settings\.rules\.\*\.on
 
-
-
 The event it starts on: ` "daemon.start" `, ` { "mode.start" = "meeting" } ` …
 
 
@@ -22339,6 +22435,8 @@ null or (list of (one of “clipboard”, “editor”, “file”))
 
 
 ## programs\.spectra\.shell\.settings\.screenshot\.dir
+
+
 
 Where shots are saved (` file `, the notification’s Save, swappy’s
 default folder); ` ~/ ` is expanded\.
@@ -24561,8 +24659,6 @@ a function patching Prism Launcher to re-read its current theme
 
 ## programs\.spectra\.theming\.settings
 
-
-
 Written to ~/\.config/spectra/theming\.toml\. Typed: every key of the file,
 generated from Spectra’s config types (see the options below)\. Unset
 keys keep Spectra’s default and are left out of the file; when
@@ -24663,6 +24759,8 @@ null or string
 
 
 ## programs\.spectra\.theming\.settings\.fallback
+
+
 
 A directory with each target’s file rendered with your own (Stylix)
 colours, written back by ` off ` and on a revert\. The home-manager module
@@ -27010,8 +27108,6 @@ null or string
 
 ## programs\.spectra\.vault\.settings\.passkeys\.verify
 
-
-
 How a passkey request verifies the user\.
 
  - ` unlock `: An unlocked vault and Continue in the sheet count (like Bitwarden’s browser extension)\.
@@ -27119,6 +27215,8 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.ssh\.ask
+
+
 
 Where the question shows\.
 

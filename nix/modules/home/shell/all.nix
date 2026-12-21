@@ -9,6 +9,7 @@ sources: {
         ./core.nix
         ./service.nix
         ./polkit.nix
+        ./plugins.nix
         ../gaming.nix
         ../hyprland
         ../share-picker.nix
