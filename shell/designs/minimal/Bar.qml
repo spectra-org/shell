@@ -58,7 +58,7 @@ PanelWindow {
         width: Look.barWidth
         cfg: bar.cfg
         monitorName: bar.screen?.name ?? ""
-        popouts: popouts
+        popouts: barPopouts
         // A dock on the bar's edge draws the bar's fillets at its outer corners.
         dockJoin: Dock.joinOf(bar.screen?.name ?? "", bar.atRight ? "right" : "left")
     }
@@ -78,9 +78,11 @@ PanelWindow {
         atRight: !bar.atRight
     }
 
-    // The bar's popout: which entry is open, and its window.
+    // The bar's popout: which entry is open, and its window. Not named
+    // `popouts`: inside the content components below, a card's own
+    // `popouts` property would shadow that id (it read null).
     BarPopoutState {
-        id: popouts
+        id: barPopouts
     }
 
     // The launcher at `bar` or `corner` takes the popout's place:
@@ -89,16 +91,16 @@ PanelWindow {
         target: Launcher
         function onShownChanged() {
             if (Launcher.shown && Launcher.screenName === (bar.screen?.name ?? "") && (Launcher.position === "bar" || Launcher.position === "corner"))
-                popouts.close();
+                barPopouts.close();
         }
     }
 
     BarPopout {
         screen: bar.screen
-        controller: popouts
+        controller: barPopouts
         barWindow: bar
         atRight: bar.atRight
-        content: popouts.kind === "tray" ? trayMenu : popouts.kind === "audio" ? audioMenu : popouts.kind === "home" ? homeMenu : popouts.kind === "connect" ? connectMenu : popouts.kind === "sharing" ? shareCard : popouts.kind === "privacy" ? privacyCard : popouts.kind === "battery" ? batteryCard : popouts.kind === "wifi" ? wifiCard : popouts.kind === "bluetooth" ? bluetoothCard : popouts.kind === "nextcloud" ? nextcloudCard : popouts.kind === "custom" ? customMenu : popouts.kind === "plugin" ? pluginPopout : null
+        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "audio" ? audioMenu : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "battery" ? batteryCard : barPopouts.kind === "wifi" ? wifiCard : barPopouts.kind === "bluetooth" ? bluetoothCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -107,10 +109,10 @@ PanelWindow {
     Connections {
         target: content
         function onSharingChipChanged() {
-            if (content.sharingChip || popouts.kind !== "sharing")
+            if (content.sharingChip || barPopouts.kind !== "sharing")
                 return;
-            popouts.entryHovered = false;
-            popouts.close();
+            barPopouts.entryHovered = false;
+            barPopouts.close();
         }
     }
 
@@ -120,7 +122,7 @@ PanelWindow {
         target: Sharing
         function onPrivacyKey(monitor: string) {
             if (monitor === (bar.screen?.name ?? "") && content.sharingChip)
-                popouts.keyOpen("sharing");
+                barPopouts.keyOpen("sharing");
         }
     }
 
@@ -128,9 +130,9 @@ PanelWindow {
     Component {
         id: shareCard
         SharingCard {
-            pinned: popouts.pinned
-            keys: popouts.data?.keys ?? false
-            onCloseRequested: popouts.close()
+            pinned: barPopouts.pinned
+            keys: barPopouts.data?.keys ?? false
+            onCloseRequested: barPopouts.close()
         }
     }
 
@@ -138,8 +140,8 @@ PanelWindow {
     Component {
         id: privacyCard
         PrivacyCard {
-            share: popouts.data?.share ?? false
-            popouts: popouts
+            share: barPopouts.data?.share ?? false
+            popouts: barPopouts
         }
     }
 
@@ -148,14 +150,14 @@ PanelWindow {
         id: wifiCard
         WifiCard {
             cfg: bar.cfg.status ?? null
-            popouts: popouts
+            popouts: barPopouts
         }
     }
     Component {
         id: bluetoothCard
         BluetoothCard {
             cfg: bar.cfg.status ?? null
-            popouts: popouts
+            popouts: barPopouts
         }
     }
 
@@ -169,8 +171,8 @@ PanelWindow {
     Component {
         id: connectMenu
         ConnectPopoutContent {
-            controller: popouts
-            pinned: popouts.pinned
+            controller: barPopouts
+            pinned: barPopouts.pinned
         }
     }
 
@@ -179,7 +181,7 @@ PanelWindow {
         target: Connect
         function onPopoutRequested(monitor: string) {
             if (monitor === "" || monitor === (bar.screen?.name ?? ""))
-                popouts.keyOpen("connect");
+                barPopouts.keyOpen("connect");
         }
     }
 
@@ -187,7 +189,7 @@ PanelWindow {
     Component {
         id: customMenu
         CustomMenu {
-            name: popouts.data ?? ""
+            name: barPopouts.data ?? ""
         }
     }
 
@@ -195,9 +197,9 @@ PanelWindow {
     Component {
         id: pluginPopout
         PluginPopout {
-            name: popouts.data ?? ""
+            name: barPopouts.data ?? ""
             monitor: bar.screen?.name ?? ""
-            popouts: popouts
+            popouts: barPopouts
         }
     }
 
@@ -205,7 +207,7 @@ PanelWindow {
     Component {
         id: nextcloudCard
         NextcloudCard {
-            popouts: popouts
+            popouts: barPopouts
         }
     }
 
@@ -225,15 +227,15 @@ PanelWindow {
     Component {
         id: trayMenu
         BarTrayMenu {
-            item: popouts.data
-            pinned: popouts.pinned
+            item: barPopouts.data
+            pinned: barPopouts.pinned
             trayCfg: bar.cfg.tray ?? null
             submenu: bar.cfg.tray?.submenu ?? "title"
             menuIcons: bar.cfg.tray?.menu_icons ?? "glyphs"
             tint: bar.cfg.tray?.tint ?? "spread"
             tintStrength: bar.cfg.tray?.tint_strength ?? 0.6
-            serial: popouts.serial
-            onCloseRequested: popouts.close()
+            serial: barPopouts.serial
+            onCloseRequested: barPopouts.close()
         }
     }
 }
