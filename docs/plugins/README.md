@@ -10,7 +10,7 @@ Spectra takes plugins of three kinds (decision 184). They all show up in the sam
 | Where it shows | a bar entry (glyph and text) and a popout of rows | its own bar entry, popout and desktop widget, drawn by you | a bar entry and a popout of rows, like a command module |
 | Configured by | `[[bar.custom]]` in config.toml | a folder with `plugin.toml`, `[plugins.<name>]` | `[plugins.<name>] exec`, or a folder with `plugin.toml` |
 | Placed by | `custom:<name>` in `[bar] entries` | `plugin:<name>`, `[plugins.<name>.widget]` | `plugin:<name>` |
-| Example | `git-repos` | `world-clock`, [`ws-windows`](../examples/plugins/ws-windows) | `vpn-switch` |
+| Example | [`git-repos`](https://github.com/spectra-org/plugins/tree/master/git-repos) | [`world-clock`](https://github.com/spectra-org/plugins/tree/master/world-clock), [`ws-windows`](../examples/plugins/ws-windows) | [`vpn-switch`](https://github.com/spectra-org/plugins/tree/master/vpn-switch) |
 
 ## Which one
 - **A value now and then** (a count, a status, a percentage), maybe with a few actions: a **command module**. A line of config and a script you probably have already; Waybar's `custom` scripts work as they are.
@@ -40,7 +40,7 @@ Names: letters, digits, `-` and `_` (a QML plugin's folder: lowercase letters, d
 4. Look: `spectra plugin list` (health and why), the log, Settings › Plugins.
 5. After an edit: `spectra plugin restart <name>` (or Restart in Settings): a QML plugin reads its folder again, a process plugin starts again, a command module runs again with its tries reset.
 
-**Trying one without changing your config:** copy your config, add the plugin to the copy and run a second Spectra on it with `SPECTRA_CONFIG=<the copy> spectra shell`, after stopping yours (`systemctl --user stop spectra.service`: one shell owns the bar, the notifications and the daemon socket). The example repos come with `example.toml` (the plugin's config snippet) and a `try` script beside them that does exactly this, merging every example into a temporary copy of your config.
+**Trying one without changing your config:** copy your config, add the plugin to the copy and run a second Spectra on it with `SPECTRA_CONFIG=<the copy> spectra shell`, after stopping yours (`systemctl --user stop spectra.service`: one shell owns the bar, the notifications and the daemon socket). The [examples repo](https://github.com/spectra-org/plugins) has an `example.toml` per plugin (its config snippet) and `tools/try`, which does exactly this, merging every example into a temporary copy of your config.
 
 ## With Nix
 - A command module: `programs.spectra.shell.settings.bar.custom = [{ name = "git-repos"; exec = "…"; }];`
@@ -49,12 +49,12 @@ Names: letters, digits, `-` and `_` (a QML plugin's folder: lowercase letters, d
 - The bar entries go in `programs.spectra.shell.settings.bar.entries`. Every option: [options.md](../options.md) (`programs.spectra.plugins`).
 
 ## The examples
-- **`git-repos`** (command module, Python): how many git repos under a folder have uncommitted or unpushed work; the popout lists them, a pick opens a terminal there.
-- **`world-clock`** (QML plugin, all three slots): the time in other time zones in the bar, a popout and a desktop widget.
-- **`vpn-switch`** (process plugin, Python, a dummy): switches between VPN connections with a menu, a busy state and notifications, without connecting anything.
+- **[`git-repos`](https://github.com/spectra-org/plugins/tree/master/git-repos)** (command module, Python): how many git repos under a folder have uncommitted or unpushed work; the popout lists them, a pick opens a terminal there.
+- **[`world-clock`](https://github.com/spectra-org/plugins/tree/master/world-clock)** (QML plugin, all three slots): the time in other time zones in the bar, a popout and a desktop widget.
+- **[`vpn-switch`](https://github.com/spectra-org/plugins/tree/master/vpn-switch)** (process plugin, Python, a dummy): switches between VPN connections with a menu, a busy state and notifications, without connecting anything.
 - **[`ws-windows`](../examples/plugins/ws-windows)** (QML plugin, in this repo): the windows on the shown workspace, a glyph each.
 
-The first three are the example repos: each its own small repository (one readable file or folder, a README, an `example.toml` and a `flake.nix`), not yet published; they will live beside this repo under spectra-org. Three sh scripts in this repo serve the live checks, NetworkManager VPNs both ways: [`vpn-ctl.sh`](../examples/vpn-ctl.sh) (a command module) and [`vpn-plugin.sh`](../examples/vpn-plugin.sh) (a process plugin built on it, with the helper [`spectra-plugin.sh`](../examples/spectra-plugin.sh)). They switch real connections: try them only against a fake `nmcli`.
+The first three live in [spectra-org/plugins](https://github.com/spectra-org/plugins): a folder each (the plugin, a README, an `example.toml`, a Nix package; the flake has them as `packages.<system>.<name>`). The docs site shows them with pictures, their config and their code: [Plugins](https://spectra-org.github.io/configure/plugins/). Three sh scripts in this repo serve the live checks, NetworkManager VPNs both ways: [`vpn-ctl.sh`](../examples/vpn-ctl.sh) (a command module) and [`vpn-plugin.sh`](../examples/vpn-plugin.sh) (a process plugin built on it, with the helper [`spectra-plugin.sh`](../examples/spectra-plugin.sh)). They switch real connections: try them only against a fake `nmcli`.
 
 ## Reference
 - [Command modules](command.md), [QML plugins](qml.md), [process plugins](process.md) and their [protocol](protocol.md).

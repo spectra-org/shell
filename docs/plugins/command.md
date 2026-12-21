@@ -35,7 +35,7 @@ A command module is a command whose output becomes a bar entry, like Waybar's `c
    Hovering the entry opens the popout (its text, tooltip and these rows); with a `menu`, a click opens it too.
 5. **Check it:** `spectra plugin list` shows `disk` Running; a failing command shows why there and in `~/.local/state/spectra/plugins/disk.log`.
 
-Complete ones: **`git-repos`** (one of the example repos, see [README.md](README.md#the-examples)): a Python script with `status`, `menu` and `open` commands, the popout listing the repos with open work; [`vpn-ctl.sh`](../examples/vpn-ctl.sh) (in this repo, sh): NetworkManager's VPNs in `stream` mode with clicks, the wheel and a menu (it switches real connections).
+Complete ones: **[`git-repos`](https://github.com/spectra-org/plugins/tree/master/git-repos)** (in the [examples repo](https://github.com/spectra-org/plugins)): a Python script with `status`, `menu` and `open` commands, the popout listing the repos with open work; [`vpn-ctl.sh`](../examples/vpn-ctl.sh) (in this repo, sh): NetworkManager's VPNs in `stream` mode with clicks, the wheel and a menu (it switches real connections).
 
 ## Reference
 

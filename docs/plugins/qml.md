@@ -83,7 +83,7 @@ A plugin that shows how many windows are open, and lists them in its popout.
 5. **Change and reload:** edit a file, then `spectra plugin restart window-count`. A QML error stops the plugin with the file and line in `spectra plugin list` and Settings › Plugins.
 
 Complete ones:
-- **`world-clock`** (one of the example repos, see [README.md](README.md#the-examples)): all three slots, its settings (a list of zones), a shared non-visual helper (`Zones.qml`) used by every slot, `plugin.run` to ask `date` for the zones' offsets (Qt's JavaScript has no time zone database).
+- **[`world-clock`](https://github.com/spectra-org/plugins/tree/master/world-clock)** (in the [examples repo](https://github.com/spectra-org/plugins)): all three slots, its settings (a list of zones), a shared non-visual helper (`Zones.qml`) used by every slot, `plugin.run` to ask `date` for the zones' offsets (Qt's JavaScript has no time zone database).
 - **[`ws-windows`](../examples/plugins/ws-windows)** (in this repo): the windows on this monitor's workspace as glyphs, with a popout and a widget.
 
 Colours and sizes come only from `Spectra.theme` and `Spectra.look`: never a colour literal, never a pixel size off the scale. Then the plugin follows the theme, the style (filled, outlined, flat) and the density like the rest of the shell.

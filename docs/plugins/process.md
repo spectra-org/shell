@@ -60,7 +60,7 @@ A counter: a click adds one, the wheel counts up and down.
 5. **After an edit:** `spectra plugin restart counter`.
 
 Complete ones:
-- **`vpn-switch`** (one of the example repos, see [README.md](README.md#the-examples)): a dummy VPN switch in one Python file: a menu of connections with ids, `pick`, a `busy` state while "connecting", a notification, `plugin.toml` in its folder, a Nix package.
+- **[`vpn-switch`](https://github.com/spectra-org/plugins/tree/master/vpn-switch)** (in the [examples repo](https://github.com/spectra-org/plugins)): a dummy VPN switch in one Python file: a menu of connections with ids, `pick`, a `busy` state while "connecting", a notification, `plugin.toml` in its folder, a Nix package.
 - **[`vpn-plugin.sh`](../examples/vpn-plugin.sh)** (in this repo): NetworkManager's VPNs in sh, following `nmcli monitor`, with the sh helper [`spectra-plugin.sh`](../examples/spectra-plugin.sh) (`sp_hello`, `sp_state`, `sp_menu`, `sp_notify`, `sp_log`, `sp_type`, `sp_field`). Never run it against your real NetworkManager to try it: it brings connections up and down.
 
 ## A popout with rows
