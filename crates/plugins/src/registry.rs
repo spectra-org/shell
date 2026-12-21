@@ -1,0 +1,217 @@
+//! The registry: every plugin of every tier, its health and (tier 1) its
+//! value; `state.plugins` is its view. Runners report, the loop applies.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use spectra_core::model::{Health, ModuleView, PluginStatus, PluginsInfo};
+
+use crate::health::Report;
+
+/// What the loop must do after a report.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Effect {
+    /// The plugin stopped for good: the one notice (184 PE2).
+    Stopped {
+        name: String,
+        reason: String,
+        log: String,
+    },
+}
+
+#[derive(Default)]
+pub struct Registry {
+    list: Vec<PluginStatus>,
+    values: BTreeMap<String, ModuleView>,
+    execs: HashMap<String, Vec<String>>,
+    /// Stopped and told; cleared when it starts again.
+    told: HashSet<String>,
+}
+
+impl Registry {
+    /// A plugin, in config order. A second one of the same name replaces it.
+    pub fn add(&mut self, s: PluginStatus) {
+        match self.list.iter_mut().find(|p| p.name == s.name) {
+            Some(p) => *p = s,
+            None => self.list.push(s),
+        }
+    }
+
+    pub fn get(&self, name: &str) -> Option<&PluginStatus> {
+        self.list.iter().find(|p| p.name == name)
+    }
+
+    /// The command of the menu row `row` from its last run.
+    pub fn exec(&self, name: &str, row: usize) -> Option<String> {
+        self.execs
+            .get(name)?
+            .get(row)
+            .filter(|e| !e.trim().is_empty())
+            .cloned()
+    }
+
+    /// Applies a report; `now`: unix seconds. Unknown names are ignored.
+    pub fn apply(&mut self, name: &str, r: Report, now: u64) -> Option<Effect> {
+        let p = self.list.iter_mut().find(|p| p.name == name)?;
+        match r {
+            Report::Health {
+                health,
+                reason,
+                tries,
+                retry_s,
+                tail,
+            } => {
+                if p.health != health {
+                    p.since = Some(now);
+                }
+                // A warning stays while it keeps running.
+                if !(health == Health::Running && p.health == Health::Running) {
+                    p.reason = reason;
+                }
+                p.health = health;
+                p.tries = tries;
+                p.retry_s = retry_s;
+                if health != Health::Running {
+                    p.tail = tail;
+                }
+                match health {
+                    Health::Running | Health::Starting => {
+                        self.told.remove(name);
+                    }
+                    h if h.failed() && self.told.insert(name.to_string()) => {
+                        return Some(Effect::Stopped {
+                            name: name.to_string(),
+                            reason: p.reason.clone(),
+                            log: p.log.clone(),
+                        });
+                    }
+                    _ => {}
+                }
+            }
+            Report::Warning(w) => p.reason = w.unwrap_or_default(),
+            Report::Value(mut v) => {
+                if let Some(old) = self.values.get(name) {
+                    v.rows = old.rows.clone();
+                }
+                self.values.insert(name.to_string(), v);
+            }
+            Report::Menu { rows, execs } => {
+                if let Some(v) = self.values.get_mut(name) {
+                    v.rows = rows;
+                }
+                self.execs.insert(name.to_string(), execs);
+            }
+        }
+        None
+    }
+
+    /// `state.plugins`: a module shows only while it runs with a value.
+    pub fn info(&self) -> PluginsInfo {
+        let running = |n: &str| self.get(n).is_some_and(|p| p.health == Health::Running);
+        PluginsInfo {
+            list: self.list.clone(),
+            modules: self
+                .values
+                .iter()
+                .filter(|(n, _)| running(n))
+                .map(|(n, v)| (n.clone(), v.clone()))
+                .collect(),
+            failing: self.list.iter().any(|p| p.health.failed()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use spectra_core::model::MenuRow;
+
+    fn reg() -> Registry {
+        let mut r = Registry::default();
+        r.add(PluginStatus {
+            name: "vpn".into(),
+            log: "/l/vpn.log".into(),
+            ..Default::default()
+        });
+        r
+    }
+
+    fn health(h: Health, why: &str) -> Report {
+        Report::health(h, why)
+    }
+
+    #[test]
+    fn a_module_shows_only_while_running() {
+        let mut r = reg();
+        r.apply(
+            "vpn",
+            Report::Value(ModuleView {
+                text: "home".into(),
+                ..Default::default()
+            }),
+            1,
+        );
+        assert!(r.info().modules.is_empty(), "starting: not yet");
+        r.apply("vpn", health(Health::Running, ""), 2);
+        assert_eq!(r.info().modules["vpn"].text, "home");
+        assert_eq!(r.get("vpn").unwrap().since, Some(2));
+        r.apply("vpn", health(Health::BackingOff, "exit 1"), 3);
+        assert!(r.info().modules.is_empty(), "PE2: hidden while it fails");
+        assert!(!r.info().failing);
+    }
+
+    #[test]
+    fn a_stop_is_told_once_until_it_runs_again() {
+        let mut r = reg();
+        let e = r.apply("vpn", health(Health::Stopped, "exit 127"), 1);
+        assert_eq!(
+            e,
+            Some(Effect::Stopped {
+                name: "vpn".into(),
+                reason: "exit 127".into(),
+                log: "/l/vpn.log".into()
+            })
+        );
+        assert!(r.info().failing);
+        assert_eq!(r.apply("vpn", health(Health::Stopped, "again"), 2), None);
+        r.apply("vpn", health(Health::Starting, ""), 3);
+        assert!(r.apply("vpn", health(Health::Stopped, "x"), 4).is_some());
+        assert_eq!(r.apply("nope", health(Health::Stopped, "x"), 4), None);
+    }
+
+    #[test]
+    fn warnings_stay_while_running_and_menus_keep_their_rows() {
+        let mut r = reg();
+        r.apply("vpn", health(Health::Running, ""), 1);
+        r.apply(
+            "vpn",
+            Report::Warning(Some("a line was not JSON".into())),
+            2,
+        );
+        r.apply("vpn", health(Health::Running, ""), 3);
+        assert_eq!(r.get("vpn").unwrap().reason, "a line was not JSON");
+        r.apply("vpn", Report::Value(ModuleView::default()), 4);
+        let rows = vec![MenuRow {
+            label: "home".into(),
+            ..Default::default()
+        }];
+        r.apply(
+            "vpn",
+            Report::Menu {
+                rows: rows.clone(),
+                execs: vec!["up home".into()],
+            },
+            5,
+        );
+        r.apply(
+            "vpn",
+            Report::Value(ModuleView {
+                text: "x".into(),
+                ..Default::default()
+            }),
+            6,
+        );
+        assert_eq!(r.info().modules["vpn"].rows, rows);
+        assert_eq!(r.exec("vpn", 0).as_deref(), Some("up home"));
+        assert_eq!(r.exec("vpn", 1), None);
+    }
+}

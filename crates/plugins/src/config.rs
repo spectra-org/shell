@@ -1,0 +1,84 @@
+//! `[plugins.<name>]`: a QML plugin's or a process plugin's entry (tiers 2
+//! and 3). Command modules are `[[bar.custom]]` (`spectra_core::model::CustomModule`).
+
+use std::collections::BTreeMap;
+
+use serde::Deserialize;
+
+/// One plugin folder and its settings.
+#[derive(Deserialize, Clone, Debug, PartialEq, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct PluginEntry {
+    /// Load it (default true).
+    pub enable: bool,
+    /// Its folder (with `plugin.toml`); default
+    /// `$XDG_CONFIG_HOME/spectra/plugins/<name>`.
+    pub src: Option<String>,
+    /// Let it import what the lint refuses (`Quickshell.Hyprland`,
+    /// `Quickshell.Services.Mpris`, `Quickshell.Services.Notifications`,
+    /// `Quickshell.Io`): a guardrail against accidents, not a sandbox.
+    pub unsafe_imports: bool,
+    /// Its own settings, handed to it as `Spectra.config`.
+    #[schemars(with = "BTreeMap<String, serde_json::Value>")]
+    pub settings: BTreeMap<String, serde_json::Value>,
+}
+
+impl Default for PluginEntry {
+    fn default() -> Self {
+        PluginEntry {
+            enable: true,
+            src: None,
+            unsafe_imports: false,
+            settings: BTreeMap::new(),
+        }
+    }
+}
+
+/// `[plugins]`: by name.
+pub type Plugins = BTreeMap<String, PluginEntry>;
+
+/// Names usable as entries and log files; no clash with a command module.
+pub fn validate(
+    plugins: &Plugins,
+    custom: &[spectra_core::model::CustomModule],
+) -> anyhow::Result<()> {
+    for name in plugins.keys() {
+        if !spectra_core::model::valid_plugin_name(name) {
+            anyhow::bail!("plugins.{name:?}: letters, digits, - and _ only");
+        }
+        if custom.iter().any(|c| &c.name == name) {
+            anyhow::bail!("plugins.{name}: a [[bar.custom]] has the same name");
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_and_checks_names() {
+        let p: Plugins = toml::from_str(
+            "[ws-windows]\nsrc = \"/p\"\n[ws-windows.settings]\nmax = 5\n[radar]\nenable = false\n",
+        )
+        .unwrap();
+        assert_eq!(p["ws-windows"].settings["max"], 5);
+        assert!(p["ws-windows"].enable && !p["radar"].enable);
+        validate(&p, &[]).unwrap();
+        let c = spectra_core::model::CustomModule {
+            name: "radar".into(),
+            exec: "x".into(),
+            ..Default::default()
+        };
+        assert!(
+            validate(&p, &[c])
+                .unwrap_err()
+                .to_string()
+                .contains("same name")
+        );
+        let bad: Plugins = toml::from_str("[\"a b\"]\n").unwrap();
+        assert!(validate(&bad, &[]).is_err());
+        assert!(toml::from_str::<Plugins>("[a]\nsrcc = 1\n").is_err());
+    }
+}
