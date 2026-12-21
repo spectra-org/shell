@@ -1,7 +1,7 @@
 # The unit's facts (126): what it is, its tier, its decisions and its live test.
 kind = "feature"
 tier = "experimental"
-what = "Plugins (184): the registry and health of every plugin; tier 1 command modules ([[bar.custom]]) run here."
+what = "Plugins (184): the registry and health of every plugin; tier 1 command modules ([[bar.custom]]) and tier 3 process plugins ([plugins.<name>] exec, docs/plugin-protocol.md) run here."
 decisions = [184]
 options = [
   "programs.spectra.shell.settings.bar.custom",
@@ -12,5 +12,6 @@ config = "config.toml [[bar.custom]], [plugins.<name>]"
 live = [
   "nix develop -c cargo test -p spectra-plugins (fake spawner: lines, backoff, stop, clicks, menu, notice)",
   "tools/plugins-test/run.sh (tools/sandbox: a fake command module streams, a click, a crash hides it, backoff to a stop, the one notice with Open log (a fake xdg-open), Settings' status)",
+  "tools/plugins-test/process.sh (tools/sandbox: the VPN process plugin against a fake nmcli, click, wheel, pick, an api 2 plugin incompatible, a crashing one backs off and notifies, restart, the exit kills its group)",
   "nix develop -c tools/gallery/render.sh <out> all Plugins,Settings and look at the PNGs (Settings: the plugins and plugins-sharing states)",
 ]

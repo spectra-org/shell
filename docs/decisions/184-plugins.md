@@ -87,3 +87,12 @@ A plugin placed nowhere is loaded but shown as "Off" in Settings; a `plugin:`/`c
 - Command modules as desktop widgets: later.
 - `[plugins.<name>]` (inferred): the plugin's own table is `settings` (`[plugins.ws-windows.settings] max = 5`, as the Nix shape's `settings.max`), beside `src`, `enable` and `unsafe_imports`; the top-level keys stay the loader's.
 - Restarts (inferred): 1, 5, 10, 30, 60 s, then it stops (5 tries); a run of 60 s without a crash (a stream) or a good run (an interval) starts the count again.
+
+**Tier 3 as built (inferred, 2026-12-21; docs/plugin-protocol.md):**
+- **stdio, not a socket:** JSON lines on the program's stdin and stdout, the daemon starts it (no shell) in its own process group. Supersedes "a service with its own socket" above: the daemon owns its life (backoff, stop, its group killed with it), no socket path to agree on, nobody else can pose as it, any language works. Flaw: it can't outlive a daemon restart (it gets `welcome` again).
+- **api 1.0:** `hello {name, version, api}` within 10 s, `welcome {api, settings, sharing}`; from the plugin `state`, `menu` (rows with `id`s), `notify`, `log`, `health`; to it `click {button}`, `scroll {direction}`, `open`, `pick {id}`, `sharing {on}`, `settings` (reserved), `stop`. Unknown types and fields ignored both ways. Theme roles are not sent (a bar value needs none).
+- **Naming:** `plugin:<name>` places any `[plugins.<name>]` (tier 2 or 3), `custom:<name>` a `[[bar.custom]]`; a process plugin draws with the same PG3 entry and popout.
+- **Config:** `[plugins.<name>] exec`, `args`, `env`, `on_demand`, or the folder's `plugin.toml` `kind = "process"` + `[process]`. `on_demand = true`: runs only while an entry places it; without it, it runs while enabled, placed or not (a plugin that only notifies).
+- **Notifications:** titled `<name>: <summary>`, 3 a minute per plugin, more dropped to the log.
+- **Exit:** the daemon now waits (2 s at most) for its modules at exit and the plugins feature kills every process group still running, so no plugin (or command module) outlives the daemon.
+- **Helper:** an sh library (`docs/examples/spectra-plugin.sh`) and the VPN example; a Rust crate for plugin authors would go in the kit repo later, not now.
