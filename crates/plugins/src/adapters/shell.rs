@@ -1,9 +1,11 @@
 //! The real spawner: `sh -c` in its own process group, stdout and stderr
 //! as lines; dropping a command kills the group (a pipeline's every part).
 
+use std::collections::HashSet;
 use std::io;
 use std::os::unix::process::CommandExt;
 use std::process::Stdio;
+use std::sync::{Arc, Mutex};
 
 use spectra_core::rt::BoxFuture;
 use spectra_core::rt::io::{AsyncBufReadExt, AsyncRead, AsyncWriteExt, BufReader, NextLine};
@@ -12,10 +14,39 @@ use spectra_core::rt::sync::mpsc;
 
 use crate::ports::spawn::{Out, Proc, Spawner};
 
-pub struct ShellSpawner;
+/// The process groups still running, by their leader's pid.
+type Groups = Arc<Mutex<HashSet<i32>>>;
+
+#[derive(Clone, Default)]
+pub struct ShellSpawner {
+    groups: Groups,
+}
+
+impl ShellSpawner {
+    /// Kills every group still running when dropped: the daemon's exit
+    /// drops the feature's future but may end before the runners' tasks
+    /// get to drop their commands.
+    pub fn reaper(&self) -> Reaper {
+        Reaper(self.groups.clone())
+    }
+}
+
+pub struct Reaper(Groups);
+
+impl Drop for Reaper {
+    fn drop(&mut self) {
+        let mut g = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        for pid in g.drain() {
+            if let Some(pid) = rustix::process::Pid::from_raw(pid) {
+                let _ = rustix::process::kill_process_group(pid, rustix::process::Signal::TERM);
+            }
+        }
+    }
+}
 
 struct ShellProc {
     child: Child,
+    groups: Groups,
     pgid: Option<rustix::process::Pid>,
     lines: mpsc::UnboundedReceiver<Out>,
     exit: Option<Out>,
@@ -57,7 +88,7 @@ fn feed<W: spectra_core::rt::io::AsyncWrite + Unpin + Send + 'static>(
 }
 
 /// Starts `c` in its own process group, stdout and stderr as lines.
-fn start(mut c: std::process::Command, stdin: bool) -> io::Result<Box<dyn Proc>> {
+fn start(groups: &Groups, mut c: std::process::Command, stdin: bool) -> io::Result<Box<dyn Proc>> {
     c.process_group(0);
     // The std command's stdio is not carried over: set it here.
     let mut child = Command::from(c)
@@ -69,9 +100,12 @@ fn start(mut c: std::process::Command, stdin: bool) -> io::Result<Box<dyn Proc>>
     pump(child.stdout.take(), tx.clone(), Out::Stdout);
     pump(child.stderr.take(), tx, Out::Stderr);
     let input = feed(child.stdin.take());
-    let pgid = rustix::process::Pid::from_raw(child.id() as i32);
+    let id = child.id() as i32;
+    groups.lock().unwrap_or_else(|e| e.into_inner()).insert(id);
+    let pgid = rustix::process::Pid::from_raw(id);
     Ok(Box::new(ShellProc {
         child,
+        groups: groups.clone(),
         pgid,
         lines,
         exit: None,
@@ -83,7 +117,7 @@ impl Spawner for ShellSpawner {
     fn shell(&self, cmd: &str, env: &[(String, String)]) -> io::Result<Box<dyn Proc>> {
         let mut c = std::process::Command::new("sh");
         c.arg("-c").arg(cmd).envs(env.iter().map(|(k, v)| (k, v)));
-        start(c, false)
+        start(&self.groups, c, false)
     }
 
     fn program(&self, argv: &[String], env: &[(String, String)]) -> io::Result<Box<dyn Proc>> {
@@ -92,7 +126,7 @@ impl Spawner for ShellSpawner {
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "empty argv"))?;
         let mut c = std::process::Command::new(prog);
         c.args(args).envs(env.iter().map(|(k, v)| (k, v)));
-        start(c, true)
+        start(&self.groups, c, true)
     }
     fn detached(&self, argv: &[String]) -> io::Result<()> {
         let (prog, args) = argv
@@ -123,7 +157,7 @@ impl Proc for ShellProc {
                 return o;
             }
             let code = self.child.status().await.ok().and_then(|s| s.code());
-            self.pgid = None;
+            self.forget();
             let e = Out::Exit(code);
             self.exit = Some(e.clone());
             e
@@ -139,11 +173,22 @@ impl Proc for ShellProc {
     }
 }
 
+impl ShellProc {
+    /// It exited: nothing to kill any more.
+    fn forget(&mut self) {
+        if let Some(pid) = self.pgid.take() {
+            let mut g = self.groups.lock().unwrap_or_else(|e| e.into_inner());
+            g.remove(&pid.as_raw_nonzero().get());
+        }
+    }
+}
+
 impl Drop for ShellProc {
     fn drop(&mut self) {
         if let Some(pid) = self.pgid {
             let _ = rustix::process::kill_process_group(pid, rustix::process::Signal::TERM);
             let _ = self.child.kill();
+            self.forget();
         }
     }
 }
@@ -154,7 +199,7 @@ mod tests {
 
     #[spectra_core::rt::test]
     async fn lines_then_exit() {
-        let mut p = ShellSpawner
+        let mut p = ShellSpawner::default()
             .shell(
                 "echo a; echo b >&2; echo \"$X\"; exit 3",
                 &[("X".into(), "x".into())],
@@ -181,7 +226,7 @@ mod tests {
         let argv: Vec<String> = ["sh", "-c", "read a; echo \"got $a $Y\"; read b; exit 4"]
             .map(String::from)
             .to_vec();
-        let mut p = ShellSpawner
+        let mut p = ShellSpawner::default()
             .program(&argv, &[("Y".into(), "y".into())])
             .unwrap();
         assert!(p.send("hi"));
@@ -192,11 +237,30 @@ mod tests {
     }
 
     #[spectra_core::rt::test]
+    async fn the_reaper_kills_what_still_runs() {
+        let s = ShellSpawner::default();
+        let argv: Vec<String> = ["sh", "-c", "echo $$; exec sleep 30"]
+            .map(String::from)
+            .to_vec();
+        let mut p = s.program(&argv, &[]).unwrap();
+        let Out::Stdout(pid) = p.next().await else {
+            panic!()
+        };
+        // The runner's task never got to drop its command.
+        std::mem::forget(p);
+        drop(s.reaper());
+        spectra_core::rt::time::sleep(std::time::Duration::from_millis(200)).await;
+        let alive = std::fs::read_to_string(format!("/proc/{pid}/stat"))
+            .map(|s| !s.contains(") Z "))
+            .unwrap_or(false);
+        assert!(!alive, "the reaper killed {pid}");
+    }
+    #[spectra_core::rt::test]
     async fn dropping_kills_the_group() {
         let dir = tempfile::tempdir().unwrap();
         let f = dir.path().join("pid");
         let cmd = format!("sleep 30 & echo $! > {}; wait", f.display());
-        let p = ShellSpawner.shell(&cmd, &[]).unwrap();
+        let p = ShellSpawner::default().shell(&cmd, &[]).unwrap();
         let t = std::time::Instant::now();
         while !f.exists() && t.elapsed().as_secs() < 5 {
             spectra_core::rt::time::sleep(std::time::Duration::from_millis(20)).await;

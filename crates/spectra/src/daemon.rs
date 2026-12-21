@@ -62,7 +62,9 @@ pub async fn run_reloading(
     let mut held = bus.subscribe();
     let result = supervise(&bus, &mut held, &mut server, &mut modules, reload, shutdown).await;
     server.abort_all();
-    modules.abort_all();
+    // Wait for the modules to drop their state (the plugins' children die
+    // with it), briefly: a stuck one must not hold the exit.
+    let _ = spectra_core::rt::time::timeout(STOP_WAIT, modules.shutdown()).await;
     let _ = std::fs::remove_file(path);
     result
 }
@@ -151,6 +153,9 @@ async fn supervise(
         }
     }
 }
+
+/// How long the daemon waits for its modules to stop at exit.
+pub const STOP_WAIT: Duration = Duration::from_secs(2);
 
 /// How long the daemon waits for held writes before stopping the modules.
 pub const FLUSH_WAIT: Duration = Duration::from_secs(5);

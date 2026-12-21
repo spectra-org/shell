@@ -28,15 +28,22 @@ impl Feature for PluginsFeature {
 
     fn start(self: Box<Self>, ctx: &Ctx) -> anyhow::Result<Vec<Task>> {
         let log_dir = ctx.dirs.state("plugins")?;
-        Ok(vec![Box::pin(run(
+        let spawner = ShellSpawner::default();
+        let reaper = spawner.reaper();
+        let run = run(
             ctx.bus.clone(),
             Setup {
                 custom: self.custom,
                 plugins: self.plugins,
                 placed: self.placed,
-                spawner: Arc::new(ShellSpawner),
+                spawner: Arc::new(spawner),
                 log_dir,
             },
-        ))])
+        );
+        Ok(vec![Box::pin(async move {
+            // Dropped with the loop: no plugin outlives the feature.
+            let _reaper = reaper;
+            run.await
+        })])
     }
 }
