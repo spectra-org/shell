@@ -21,28 +21,10 @@ bin=${SPECTRA_BIN:-${CARGO_TARGET_DIR:-$repo/target}/debug/spectra}
 }
 rt=$(mktemp -d)
 
-printf 'xwayland disable\noutput HEADLESS-1 resolution 1920x1080\n' >"$rt/sway.conf"
-WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_HEADLESS_OUTPUTS=1 \
-    sway -c "$rt/sway.conf" >"$rt/sway.log" 2>&1 &
-sock=
-for _ in $(seq 100); do
-    sock=$(cd "$XDG_RUNTIME_DIR" && ls wayland-* 2>/dev/null | grep -v lock | head -1) || true
-    [ -n "$sock" ] && break
-    sleep 0.1
-done
-[ -n "$sock" ] || {
-    echo "plugins-qml-load: sway did not start" >&2
-    cat "$rt/sway.log" >&2
-    exit 1
-}
-
+. "$here/lib.sh"
+start_sway "$rt" || exit 1
 sig=pl-fake
-hypr=$XDG_RUNTIME_DIR/hypr/$sig
-mkdir -p "$hypr"
-printf '#!/bin/sh\ndd bs=256 count=1 >/dev/null 2>&1\necho "[]"\n' >"$rt/hypr.sh"
-chmod +x "$rt/hypr.sh"
-socat UNIX-LISTEN:"$hypr/.socket.sock",fork EXEC:"$rt/hypr.sh" 2>/dev/null &
-socat UNIX-LISTEN:"$hypr/.socket2.sock",fork SYSTEM:'sleep 600' 2>/dev/null &
+start_fake_hyprland "$rt" "$sig"
 
 # A process plugin: hello, one value, then it waits on its stdin.
 cat >"$rt/pp.sh" <<'SH'
