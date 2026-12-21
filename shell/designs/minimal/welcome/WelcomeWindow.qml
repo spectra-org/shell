@@ -1,34 +1,31 @@
-import Quickshell
-import Quickshell.Wayland
 import QtQuick
 import "../../../modules/welcome"
+import ".."
+import "../panels"
 
-// The stepper's full-screen layer: the scrim (Hyprland blurs behind it, a
-// layer rule on spectra-welcome) and the keyboard. The Overlay layer, as
-// Hyprland draws a fullscreen window over the Top one. Mapped only while
-// `wanted`; while Spectra's polkit sheet is up it is not mapped again (a
-// layer mapped later is drawn above it and takes the keys).
-PanelWindow {
+// The welcome as an app window (AppWindow, like the settings window): class
+// `spectra`, title "Spectra Welcome", floating at the card's size. An
+// ordinary toplevel: moved, tiled or left for another window like any app,
+// no keyboard grab, so its lines can be copied into an editor beside it.
+// Shown while `wanted`; while Spectra's polkit sheet is up it is not shown
+// again (the sheet keeps the keys). Closing it is Esc: for this session.
+AppWindow {
     id: win
 
     property bool wanted: false
 
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-    visible: false
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "spectra-welcome"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    open: false
+
+    title: "Spectra Welcome"
+    mode: "float"
+    preferred: PanelLook.card
+    minimum: Qt.size(720, 480)
+    escCloses: false
+    onCloseRequested: Welcome.close()
 
     Binding {
         target: win
-        property: "visible"
+        property: "open"
         value: win.wanted
         when: !win.wanted || !Welcome.prompt
         restoreMode: Binding.RestoreNone

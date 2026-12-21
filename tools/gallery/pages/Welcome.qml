@@ -10,9 +10,10 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/welcome"
 import "../shell/designs/minimal/apps"
+import "../shell/designs/minimal/panels"
 
-// The welcome on the first login (173, WV1): the fixed card with the step
-// rail over a 1536 x 960 laptop screen, one picture per step. The daemon's
+// The welcome on the first login (173, WV1): its window (the fixed card with
+// the step rail) floating on a 1536 x 960 laptop screen, one picture per step. The daemon's
 // state.welcome (checks), the fingerprint part (a reader, an enroll), the
 // apps' services (no music account, the calendar's account from config,
 // home without a room) and the Wi-Fi (Wifi.fake) are fake input;
@@ -37,7 +38,7 @@ Page {
             help: null
         };
     }
-    readonly property var checks: [check("notifications", "Spectra shows the notifications", "ok", "", null), check("polkit", "No other polkit agent", "fail", "hyprpolkitagent runs too: one agent per session", "Remove the other agent from your autostart (e.g. services.hyprpolkitagent.enable = false)"), check("secrets", "A Secret Service keeps the sign-ins", "ok", "", null), check("keyring", "The default keyring is unlocked", "warn", "locked: apps ask for it", "Unlock it at login: security.pam.services.<your greeter>.enableGnomeKeyring = true"), check("portal", "xdg-desktop-portal", "ok", "starts on demand", null), check("portal-hyprland", "The portal's Hyprland backend (screen sharing)", "ok", "", null), check("session", "Spectra runs under graphical-session.target", "ok", "spectra.service", null), check("extra:0", "Tailscale is up", "fail", "tailscale: exit 1", "sudo tailscale up")]
+    readonly property var checks: [check("notifications", "Spectra shows the notifications", "ok", "", null), check("polkit", "No other polkit agent", "fail", "hyprpolkitagent runs too: one agent per session", "Remove the other agent from your autostart (e.g. services.hyprpolkitagent.enable = false)"), check("secrets", "A Secret Service keeps the sign-ins", "ok", "GNOME Keyring", null), check("keyring", "The default keyring is unlocked", "warn", "locked", "Unlock it at login: security.pam.services.<your greeter>.enableGnomeKeyring = true"), check("portal", "xdg-desktop-portal", "ok", "starts on demand", null), check("portal-hyprland", "The portal's Hyprland backend (screen sharing)", "ok", "", null), check("session", "Spectra runs under graphical-session.target", "ok", "spectra.service", null), check("extra:0", "Tailscale is up", "fail", "tailscale: exit 1", "sudo tailscale up")]
     readonly property var pending: checks.map(c => Object.assign({}, c, {
             status: "pending",
             detail: "",
@@ -218,7 +219,7 @@ Page {
     AppAccountsFacts {}
     WelcomeFacts {}
 
-    // The stepper over a desktop on a laptop's screen, or while a step's own
+    // The welcome's window over a desktop on a laptop's screen, or while a step's own
     // window is out ("vault-open") only the waiting pill (as WelcomeHost).
     Item {
         id: cell
@@ -226,7 +227,7 @@ Page {
         height: 960
         Component.onCompleted: Cells.add(Cells.variant, this)
 
-        // A desktop behind the scrim.
+        // A desktop behind the window.
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -240,9 +241,12 @@ Page {
                 }
             }
         }
+        // The welcome's window, floating at the card's size.
         WelcomeView {
             id: view
-            anchors.fill: parent
+            width: PanelLook.card.width
+            height: PanelLook.card.height
+            anchors.centerIn: parent
             visible: !Welcome.appOpen
         }
         WelcomeWaitBar {

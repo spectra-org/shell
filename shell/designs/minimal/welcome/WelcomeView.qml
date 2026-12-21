@@ -5,8 +5,8 @@ import ".."
 import "../blocks"
 import "../panels"
 
-// The stepper (WV1): a scrim over the monitor (Hyprland blurs behind it)
-// and one fixed card centred on it, the step rail on its left (PanelFrame).
+// The stepper (WV1): the frame filling its window (WelcomeWindow), the
+// step rail on its left (PanelFrame).
 // The Wi-Fi and fingerprint steps are the shared panels; their main button
 // is theirs while they have one. Esc closes it for this session; Enter is
 // the main button.
@@ -45,19 +45,9 @@ Item {
     Keys.onEnterPressed: if (frame.mainEnabled)
         root.main()
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.scrim
-        opacity: 0.5
-
-        MouseArea {
-            anchors.fill: parent
-        }
-    }
-
     PanelFrame {
         id: frame
-        anchors.centerIn: parent
+        windowed: true
         icon: root.words.icon
         title: root.words.title
         text: root.words.sub

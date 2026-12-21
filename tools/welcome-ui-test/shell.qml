@@ -212,7 +212,7 @@ ShellRoot {
                 eq("frame: the steps", Welcome.steps, ["hello", "wifi", "vault", "music", "room", "fingerprint", "checks", "done"]);
                 root.first = root.places();
                 eq("frame: the card's size", [root.first.card[2], root.first.card[3]], [960, 600]);
-                eq("frame: centred", [root.first.card[0], root.first.card[1]], [288, 180]);
+                eq("frame: the whole window", [root.first.card[0], root.first.card[1]], [0, 0]);
                 eq("frame: the main button's width", root.first.main[2], 184);
                 eq("frame: Back drawn, disabled on the first step", [root.first.back[3], root.first.back[4]], [true, false]);
                 root.walk = Welcome.steps.slice(1);
@@ -282,13 +282,13 @@ ShellRoot {
             Welcome.goTo(at);
         }
     }
-    // A small screen: the card shrinks to it, never grows.
+    // A smaller window: the frame fills it.
     function small() {
         view.width = 900;
         view.height = 560;
         Qt.callLater(() => {
             const p = root.places();
-            eq("small: shrunk to the screen", [p.card[2], p.card[3]], [900 - 64, 560 - 64]);
+            eq("small: fills the window", [p.card[2], p.card[3]], [900, 560]);
             Welcome.close();
             Wifi.fake = null;
             console.log(root.fails === 0 ? "WELCOME OK " + root.n : "WELCOME FAIL " + root.fails + " of " + root.n);
@@ -299,13 +299,13 @@ ShellRoot {
     FloatingWindow {
         id: win
         visible: false
-        implicitWidth: 1536
-        implicitHeight: 960
+        implicitWidth: 960
+        implicitHeight: 600
 
         WelcomeView {
             id: view
-            width: 1536
-            height: 960
+            width: 960
+            height: 600
         }
     }
 
