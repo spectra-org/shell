@@ -72,7 +72,12 @@ btrfs    999653638144  612010573824 /home
 DF
 EOF
 printf '#!/bin/sh\necho "$1" >>"%s"\n' "$rt/opened" >"$rt/bin/xdg-open"
-chmod +x "$rt/bin/df" "$rt/bin/xdg-open"
+# The window's largest folders (du -x -d1 -B1 <mount>).
+cat >"$rt/bin/du" <<'EOF'
+#!/bin/sh
+printf '%s\t%s\n' 412316860416 /home 195421011968 /nix 21474836480 /var 6442450944 /usr 1073741824 /opt 612010573824 /
+EOF
+chmod +x "$rt/bin/df" "$rt/bin/xdg-open" "$rt/bin/du"
 # Through the plugin's env: the packaged spectra puts its own coreutils
 # first in its children's PATH.
 if grep -q '^\[plugins\.disk-usage\]' "$cfg"; then
@@ -158,6 +163,8 @@ done
     echo "plugin-examples: disk-usage never opened /mnt/media" >&2
     exit 1
 }
+send '{"type":"plugin","op":"send","name":"disk-usage","text":"{\"du\":\"/\"}"}'
+until_state '(.modules["disk-usage"].data.folders.rows | length) == 5'
 # A look alone is Running once the shell reports it loaded: there is no
 # shell here, so the picture says what a loaded one says.
 plugins | jq '.list |= map(if .look and .program == null then .health = "running" | .reason = "" else . end)' >"$out/state.json"

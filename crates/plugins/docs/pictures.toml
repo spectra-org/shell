@@ -1,21 +1,39 @@
 # The docs site's pictures of plugins: the example plugins of the plugins
 # repo, rendered by the gallery from their real folders and the daemon's
-# real state (PluginExamplesClose, GALLERY_PLUGINS): one [[example]] per
-# example the page shows, with its picture. No showcase: the guide comes
-# first, the examples' pictures after it.
+# real state (PluginExamplesClose and PluginExamplesPlaces, GALLERY_PLUGINS):
+# one [[example]] per example the page shows, its pictures (the first shown
+# first) and `views`, a label per picture (a chip each when there are more).
+# No showcase: the guide comes first, the examples' pictures after it.
 
 [[example]]
 name = "git-repos"
-shot = ["PluginExamplesClose--git-repos"]
+shot = [
+  "PluginExamplesClose--git-repos",
+  "PluginExamplesPlaces--settings-git-repos",
+]
+views = ["Bar", "Settings"]
 
 [[example]]
 name = "vpn-switch"
-shot = ["PluginExamplesClose--vpn-switch"]
+shot = [
+  "PluginExamplesClose--vpn-switch",
+  "PluginExamplesPlaces--settings-vpn-switch",
+]
+views = ["Bar", "Settings"]
 
 [[example]]
 name = "world-clock"
-shot = ["PluginExamplesClose--world-clock"]
+shot = [
+  "PluginExamplesClose--world-clock",
+  "PluginExamplesPlaces--settings-world-clock",
+]
+views = ["Bar", "Settings"]
 
 [[example]]
 name = "disk-usage"
-shot = ["PluginExamplesClose--disk-usage"]
+shot = [
+  "PluginExamplesClose--disk-usage",
+  "PluginExamplesPlaces--window-disk-usage",
+  "PluginExamplesPlaces--settings-disk-usage",
+]
+views = ["Bar", "Window", "Settings"]

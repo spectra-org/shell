@@ -22,6 +22,8 @@ Item {
     readonly property string kind: row.type ?? ""
     readonly property bool bad: (row.error ?? "") !== ""
     readonly property var value: row.value
+    // A list as a JS array (a list inside the row arrives as a QVariantList).
+    readonly property var items: value !== null && typeof value === "object" && value.length !== undefined ? Array.from(value) : null
     readonly property string option: "plugins." + plugin + ".settings." + row.key
 
     function title(k: string): string {
@@ -83,12 +85,38 @@ Item {
         }
     }
 
+    // The value as text, cut to its room.
     Component {
         id: plain
-        Chip {
-            kind: root.bad ? "outline" : "surface"
-            icon: root.bad ? "error" : ""
-            text: root.text(root.value)
+        Rectangle {
+            implicitWidth: Math.min(root.width * 0.45, line.implicitWidth + (root.bad ? Look.icon.sm + Look.space.xs : 0) + 2 * Look.space.md)
+            implicitHeight: Look.control.sm
+            radius: height / 2
+            color: root.bad ? "transparent" : Look.surfaceColor("high")
+            border.width: root.bad ? 1 : 0
+            border.color: Theme.error
+            Row {
+                x: Look.space.md
+                width: parent.width - 2 * Look.space.md
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Look.space.xs
+                Icon {
+                    visible: root.bad
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "error"
+                    size: Look.icon.sm
+                    color: Theme.error
+                }
+                Label {
+                    id: line
+                    width: parent.width - (root.bad ? Look.icon.sm + Look.space.xs : 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    role: "label"
+                    elide: Text.ElideMiddle
+                    color: root.bad ? Theme.error : Theme.onSurface
+                    text: root.text(root.value)
+                }
+            }
         }
     }
     Component {
@@ -146,9 +174,8 @@ Item {
         id: list
         Row {
             spacing: Look.space.xs
-            layoutDirection: Qt.RightToLeft
             Repeater {
-                model: Array.isArray(root.value) ? root.value.slice(0, 4) : []
+                model: root.items ? root.items.slice(0, 4) : []
                 Chip {
                     required property var modelData
                     kind: "surface"
@@ -156,12 +183,12 @@ Item {
                 }
             }
             Chip {
-                visible: Array.isArray(root.value) && root.value.length > 4
+                visible: (root.items?.length ?? 0) > 4
                 kind: "outline"
-                text: "+" + ((root.value?.length ?? 0) - 4)
+                text: "+" + ((root.items?.length ?? 0) - 4)
             }
             Label {
-                visible: Array.isArray(root.value) && root.value.length === 0
+                visible: root.items !== null && root.items.length === 0
                 anchors.verticalCenter: parent.verticalCenter
                 role: "caption"
                 color: Theme.outline

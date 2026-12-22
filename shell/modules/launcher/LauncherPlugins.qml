@@ -2,7 +2,6 @@ pragma Singleton
 
 import Quickshell
 import QtQuick
-import "modes.js" as Modes
 
 // Plugins' commands in the launcher (185 PX3): rows in the commands mode
 // beside Spectra's own, a chip naming the plugin; a "…" command's pick
@@ -24,23 +23,23 @@ Singleton {
     signal run(var cmd)
     signal picked(var pick, int row)
 
-    // With an empty search at most 3 per plugin; every match on a search.
-    function ranked(q: string): var {
-        const all = Modes.rankCommands(commands, q);
+    // The commands to rank beside Spectra's own: with an empty search at
+    // most 3 per plugin; every one for a search.
+    function shown(q: string): var {
         if (q.trim() !== "")
-            return all;
+            return commands;
         const seen = {};
-        return all.filter(c => (seen[c.plugin] = (seen[c.plugin] ?? 0) + 1) <= 3);
+        return commands.filter(c => (seen[c.plugin] = (seen[c.plugin] ?? 0) + 1) <= 3);
     }
-    function rows(q: string): var {
-        return ranked(q).map(c => ({
-                    kind: "command",
-                    id: "plugin:" + c.plugin + ":" + c.id,
-                    cmd: c,
-                    name: c.action === "rows" ? c.name.replace(/(…|\.\.\.)?$/, "…") : c.name,
-                    description: c.description,
-                    icon: c.icon || "extension"
-                }));
+    function row(c: var): var {
+        return {
+            kind: "command",
+            id: "plugin:" + c.plugin + ":" + c.id,
+            cmd: c,
+            name: c.action === "rows" ? c.name.replace(/(…|\.\.\.)?$/, "…") : c.name,
+            description: c.description,
+            icon: c.icon || "extension"
+        };
     }
     function pickResults(q: string): var {
         const needle = q.trim().toLowerCase();

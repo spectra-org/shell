@@ -48,3 +48,10 @@ Status: accepted (2026-12-22: PX3, PY1, PZ1, PT1) · Source: you (the three plac
 - **Order:** the settings schema first, then commands, then the window.
 
 **Labels renamed on acceptance** (PL, PW, PS and ED were taken: 184's PW1 workspace symbols, FilesApp2's PL1–3, PS and ED on other boards): PL1–3 → **PX1–3**, PW1–3 → **PY1–3**, PS1–3 → **PZ1–3**, ED1–2 → **PT1–2**. The mockups, canvas.json and the designs README use the new ones.
+
+**Built (2026-12-22, branch plugins-all; inferred where not above):**
+- Settings: `[settings.<key>]` with bool, number, string, choice, list (`fields` for tables); a field or key with a `default` may be left out. A refused value: the plugin gets the default and runs with a warning (not stopped); the Nix switch fails through `spectra plugin check --settings`. **Typed Nix options from the schema: not done** (the module checks the values at build time instead).
+- PZ1: the plugin's own `Settings.qml` (`[look] settings`) loads below the generated rows.
+- PX3: plugin commands are ranked together with Spectra's own (a plugin's "Connect" before a built-in whose description merely contains "con"); an empty `>` shows at most 3 per plugin. Tab moves the apps search into `>` only while the hint line shows (else Tab still moves the selection). The pick list puts the command's glyph and name in the field's placeholder (no separate chip). No `[launcher] plugin_hint` switch yet.
+- Commands also run from `spectra plugin run <name> <id>`; the daemon asks the shell (`state.plugins.ask`) for what only the shell can open (window, popout, pick list).
+- A popout opened by a command or keybind opens on the focused screen's bar entry; without a bar entry there nothing opens.

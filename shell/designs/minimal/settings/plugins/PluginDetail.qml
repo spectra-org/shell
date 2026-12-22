@@ -75,11 +75,19 @@ ColumnLayout {
                 }
             }
             Label {
+                visible: text !== ""
                 Layout.fillWidth: true
                 role: "caption"
                 color: Theme.onSurfaceVariant
+                elide: Text.ElideRight
+                text: root.p.description ?? ""
+            }
+            Label {
+                Layout.fillWidth: true
+                role: "caption"
+                color: Theme.outline
                 elide: Text.ElideMiddle
-                text: [root.p.description, root.p.source].filter(s => s).join(" · ")
+                text: root.p.source ?? ""
             }
         }
         Chip {

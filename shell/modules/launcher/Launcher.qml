@@ -231,7 +231,8 @@ Singleton {
     // Command rows as list rows (ids prefixed so they never meet an app's);
     // the extra ones after Spectra's own, then the plugins' (185).
     function commandRows(q) {
-        return toRows(Modes.rankCommands(LauncherCommands.commands.concat(root.extra), q)).concat(LauncherPlugins.rows(q));
+        const ranked = Modes.rankCommands(LauncherCommands.commands.concat(root.extra, LauncherPlugins.shown(q)), q);
+        return ranked.map(c => c.plugin !== undefined ? LauncherPlugins.row(c) : toRows([c])[0]);
     }
 
     // The apps search's hint (185 PX3): "3 commands match · type >con or Tab".
@@ -368,13 +369,19 @@ Singleton {
         onPressed: root.toggle()
     }
 
-    // `qs ipc call launcher toggle`: compositors without Hyprland's global
+    // `qs ipc call launcher toggle|search <text>`: compositors without Hyprland's global
     // shortcuts, and scripted runs (tools/demo).
     IpcHandler {
         target: "launcher"
 
         function toggle(): void {
             root.toggle();
+        }
+        // Opens it on a search (">con": the commands mode).
+        function search(text: string): void {
+            if (!root.open)
+                root.show();
+            root.query = text;
         }
     }
 

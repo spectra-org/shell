@@ -105,7 +105,7 @@ bar = "Bar.qml"
 popout = "Popout.qml"
 widget = "Widget.qml"
 ```
-An api this Spectra does not have (2, or 1.x above its 1.1) is shown as "Incompatible" and not loaded.
+An api this Spectra does not have (2, or 1.x above its 1.2) is shown as "Incompatible" and not loaded.
 
 ## Turning it on
 Put the folder in `~/.config/spectra/plugins/<name>/`, or name it anywhere:
@@ -141,8 +141,8 @@ Item {
     // ...
 }
 ```
-`Spectra` (one for all plugins, API 1.1):
-- `api`: "1.1".
+`Spectra` (one for all plugins, API 1.2):
+- `api`: "1.2".
 - `workspaces`: `[{id, name, monitor, active, focused, special}]`.
 - `windows`: `[{id, class, icon, workspace, focused, floating, fullscreen}]`: the class and a Material Symbols glyph, never the title.
 - `activeWorkspace(monitor)`, `windowsOn(workspaceId)`.
@@ -151,7 +151,7 @@ Item {
 - `theme`: the colour roles (`theme.primary`, `theme.surfaceContainerHigh`, ...); `look`: the size and spacing scale (`look.space.xs`, `look.barIconSize`, `look.radiusNormal`, `look.type.body.size`, `look.fontFamily`, ...). Use these, never colour literals or pixel sizes, so a plugin follows the theme and the style.
 
 `plugin` (this plugin in this slot):
-- `name`, `slot` ("bar", "popout", "widget"), `monitor` (the connector the slot is on), `settings`.
+- `name`, `slot` ("bar", "popout", "widget", "window", "settings"; the last two: [places.md](places.md)), `monitor` (the connector the slot is on), `settings`.
 - `value` (api 1.1): its program's latest value (`{text, icon, tooltip, state, ...}`), null without one; `running`: the program runs and has sent one.
 - `data` (api 1.1): the `data` of that value, anything the program sends for the look; `onDataChanged` follows each change.
 - `send(data)` (api 1.1): sends `data` (any JSON value) to its program.
@@ -159,6 +159,7 @@ Item {
 - `stream(cmd, onLine, onExit)`: calls `onLine(line)` per line until it exits; returns an object with `stop()`. It stops when the slot goes away.
 - `log(text)`: a line in the plugin's log (`~/.local/state/spectra/plugins/<name>.log`, Settings › Plugins › Open log). The commands' stderr and exit codes land there too.
 - `openPopout()`, `closePopout()`: the bar slot opens its popout.
+- `openWindow()`, `closeWindow()`, `windowOpen` (api 1.2): its window (`[look] window`, [places.md](places.md)).
 
 ## Reading the program
 With `[program]` in `plugin.toml` as well, the program gives the data and the look draws it. The program puts anything in a value's `data` (a `state` message's, or an interval line's); the look reads it as `plugin.data`, and `plugin.send(x)` sends `x` back: a running program gets `{"type": "message", "data": x}`, an interval one runs at once with `SPECTRA_MESSAGE=x`. The smallest: [counter](../examples/plugins/counter) (its program counts, its `Bar.qml` draws the count and sends `1` on a click):

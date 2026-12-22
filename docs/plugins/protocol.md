@@ -16,7 +16,7 @@ Environment: `SPECTRA_PLUGIN=<name>`, `SPECTRA_PLUGIN_API=1.1`, `SPECTRA_SETTING
 
 ## Versioning
 
-`api` is `MAJOR.MINOR` (`1`, `"1"` and `"1.2"` are read). Spectra runs a plugin whose major it speaks and whose minor it has (this Spectra: `1.1`; 1.1 added `data` and `message`); otherwise the plugin is **Incompatible** (Settings says why, one notice; it is not restarted). A minor adds message types and fields; both sides **ignore unknown types and unknown fields**. A major bump changes or removes something.
+`api` is `MAJOR.MINOR` (`1`, `"1"` and `"1.2"` are read). Spectra runs a plugin whose major it speaks and whose minor it has (this Spectra: `1.2`; 1.1 added `data` and `message`, 1.2 `commands`, `command` and `window`); otherwise the plugin is **Incompatible** (Settings says why, one notice; it is not restarted). A minor adds message types and fields; both sides **ignore unknown types and unknown fields**. A major bump changes or removes something.
 
 ## The handshake
 
@@ -25,8 +25,8 @@ Environment: `SPECTRA_PLUGIN=<name>`, `SPECTRA_PLUGIN_API=1.1`, `SPECTRA_SETTING
    - `name`: informational (the config's name wins); `version`: yours, for the log; `api`: required.
    - optional `actions`: the clicks you answer (`click`, `right_click`, `middle_click`, `scroll_up`, `scroll_down`); default all. A right click you don't answer opens the popout.
 2. Spectra answers `welcome`:
-   `{"type":"welcome","api":"1.1","settings":{…},"sharing":false}`
-   - `settings`: the plugin's `[plugins.<name>.settings]` table.
+   `{"type":"welcome","api":"1.2","settings":{…},"sharing":false}`
+   - `settings`: the plugin's `[plugins.<name>.settings]` table (declared settings checked, their defaults filled in: [places.md](places.md)).
    - `sharing`: a screen share is on now (the privacy hold or the sharing mode).
 3. From here the plugin is **Running** (Settings, `spectra plugin list`). The bar entry appears with the first `state`.
 
@@ -39,6 +39,7 @@ Environment: `SPECTRA_PLUGIN=<name>`, `SPECTRA_PLUGIN_API=1.1`, `SPECTRA_SETTING
 | `notify` | `summary`, `body` | a Spectra notification, titled `<name>: <summary>`; at most 3 a minute, more are dropped (logged) |
 | `log` | `text` | a line in the plugin's log |
 | `health` | `ok`, `reason` | `ok: false` shows `reason` as a warning in Settings while it keeps running; `ok: true` clears it |
+| `commands` | `commands`: `[{id, name, description, icon, keywords, state}]` | its launcher commands (api 1.2), replacing the last ones: rows in the launcher's `>` and keybinds `spectra:plugin:<name>:<id>` |
 
 ## To the plugin
 
@@ -49,7 +50,9 @@ Environment: `SPECTRA_PLUGIN=<name>`, `SPECTRA_PLUGIN_API=1.1`, `SPECTRA_SETTING
 | `scroll` | `direction`: `up`, `down` | the wheel on the entry |
 | `open` | | its popout opened: a good moment for a fresh `menu` |
 | `pick` | `id` | a menu row was picked (its `id`, never its index) |
-| `message` | `data` | its look sent this (`plugin.send(data)`; api 1.1) |
+| `message` | `data` | its look sent this (`plugin.send(data)`; api 1.1), or a `[[commands]]` with `send` was picked |
+| `command` | `id` | one of its announced commands was picked or its keybind pressed (api 1.2) |
+| `window` | `open` | its window was shown or closed (api 1.2) |
 | `sharing` | `on` | a screen share started or ended |
 | `settings` | `settings` | the settings changed without a restart (reserved: a config change restarts the plugin today) |
 | `stop` | | the daemon stops or restarts it: exit soon. After 1 s (or at once on a restart) its process group gets SIGTERM |
