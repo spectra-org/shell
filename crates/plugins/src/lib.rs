@@ -16,6 +16,7 @@ pub mod program;
 pub mod qml;
 pub mod registry;
 pub mod run;
+pub mod settings;
 
 pub use config::{PluginEntry, Plugins};
 pub use feature::PluginsFeature;

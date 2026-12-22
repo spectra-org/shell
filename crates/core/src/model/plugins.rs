@@ -61,6 +61,9 @@ pub struct PluginStatus {
     pub log: String,
     /// The log's last lines when it failed.
     pub tail: Vec<String>,
+    /// Its settings, declared (`plugin.toml` `[settings]`) or not, as rows.
+    #[serde(default)]
+    pub settings: Vec<crate::model::SettingRow>,
 }
 
 /// A command module line's `state`.
@@ -121,6 +124,9 @@ pub struct PluginsInfo {
     /// The plugins' looks the shell loads, by name.
     #[serde(default)]
     pub qml: BTreeMap<String, QmlPlugin>,
+    /// Every running plugin's launcher commands, in config order (185).
+    #[serde(default)]
+    pub commands: Vec<crate::model::PluginCommand>,
 }
 
 crate::part!(PluginsInfo = "plugins");

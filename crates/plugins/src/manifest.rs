@@ -56,6 +56,8 @@ struct Raw {
     program: Option<CustomModule>,
     #[serde(default)]
     look: BTreeMap<String, String>,
+    #[serde(default)]
+    settings: crate::settings::Schema,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -69,6 +71,8 @@ pub struct Manifest {
     pub program: Option<CustomModule>,
     /// `[look]`: slot -> its QML file, relative to the folder; empty: no look.
     pub look: BTreeMap<String, String>,
+    /// `[settings.<key>]`: the settings it declares (185).
+    pub settings: crate::settings::Schema,
 }
 
 /// `(major, minor)` of an api string; `1` is `1.0`.
@@ -142,6 +146,8 @@ impl Manifest {
         if raw.look.contains_key("popout") && !raw.look.contains_key("bar") {
             return Err(Problem::stopped("a popout opens from a bar slot: add one"));
         }
+        crate::settings::validate(&raw.settings)
+            .map_err(|e| Problem::stopped(format!("plugin.toml: {e}")))?;
         let program = match raw.program {
             Some(mut p) => {
                 if !p.name.is_empty() {
@@ -163,6 +169,7 @@ impl Manifest {
             api,
             program,
             look: raw.look,
+            settings: raw.settings,
         })
     }
 }

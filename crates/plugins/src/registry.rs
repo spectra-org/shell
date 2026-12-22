@@ -91,6 +91,9 @@ impl Registry {
                     p.reason = reason;
                 }
                 p.health = health;
+                if p.reason.is_empty() && matches!(health, Health::Running | Health::Starting) {
+                    p.reason = settings_warning(p);
+                }
                 p.tries = tries;
                 p.retry_s = retry_s;
                 if health != Health::Running {
@@ -110,7 +113,7 @@ impl Registry {
                     _ => {}
                 }
             }
-            Report::Warning(w) => p.reason = w.unwrap_or_default(),
+            Report::Warning(w) => p.reason = w.unwrap_or_else(|| settings_warning(p)),
             Report::Value(mut v) => {
                 if let Some(old) = self.values.get(name) {
                     v.rows = old.rows.clone();
@@ -151,10 +154,57 @@ impl Registry {
     }
 }
 
+/// The warning a running plugin with refused settings keeps.
+fn settings_warning(p: &PluginStatus) -> String {
+    let bad: Vec<&str> = p
+        .settings
+        .iter()
+        .filter(|r| !r.error.is_empty())
+        .map(|r| r.key.as_str())
+        .collect();
+    match bad.as_slice() {
+        [] => String::new(),
+        [k] => format!("settings: {k} is refused, its default is used"),
+        ks => format!(
+            "settings: {} are refused, their defaults are used",
+            ks.join(", ")
+        ),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use spectra_core::model::MenuRow;
+
+    #[test]
+    fn a_refused_setting_is_a_warning_while_it_runs() {
+        let mut r = Registry::default();
+        r.add(PluginStatus {
+            name: "vpn".into(),
+            settings: vec![spectra_core::model::SettingRow {
+                key: "wait".into(),
+                error: "above 10".into(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        });
+        r.apply("vpn", Report::health(Health::Running, ""), 1);
+        assert_eq!(
+            r.get("vpn").unwrap().reason,
+            "settings: wait is refused, its default is used"
+        );
+        r.apply(
+            "vpn",
+            Report::Warning(Some("a line was not JSON".into())),
+            2,
+        );
+        r.apply("vpn", Report::Warning(None), 3);
+        assert_eq!(
+            r.get("vpn").unwrap().reason,
+            "settings: wait is refused, its default is used"
+        );
+    }
 
     fn reg() -> Registry {
         let mut r = Registry::default();

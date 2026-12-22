@@ -11,11 +11,11 @@
         then p.package
         else p.src;
     # The folder in the store, after `spectra plugin check` (plugin.toml, the program's
-    # command, the look's files and the import lint unless unsafe_imports): a bad
-    # plugin fails the build, not the shell.
+    # command, the look's files, the import lint unless unsafe_imports, and `settings`
+    # against the ones it declares): a bad plugin or value fails the build, not the shell.
     checked = name: p:
         pkgs.runCommand "spectra-plugin-${name}" {} ''
-            ${config.programs.spectra.shell.package}/bin/spectra plugin check ${lib.optionalString p.unsafe_imports "--unsafe-imports "}${src p}
+            ${config.programs.spectra.shell.package}/bin/spectra plugin check ${lib.optionalString p.unsafe_imports "--unsafe-imports "}--settings ${lib.escapeShellArg (builtins.toJSON p.settings)} ${src p}
             cp -r ${src p} $out
         '';
 in {
@@ -35,7 +35,7 @@ in {
                 settings = lib.mkOption {
                     type = lib.types.attrsOf lib.types.anything;
                     default = {};
-                    description = "The plugin's own settings: `plugin.settings` in its look; its program gets them in `welcome` (running) and as JSON in `SPECTRA_SETTINGS`.";
+                    description = "The plugin's own settings: `plugin.settings` in its look; its program gets them in `welcome` (running) and as JSON in `SPECTRA_SETTINGS`. Checked against the settings its `plugin.toml` declares (a refused value fails the build); the declared defaults fill in the rest.";
                 };
                 widget = lib.mkOption {
                     type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);

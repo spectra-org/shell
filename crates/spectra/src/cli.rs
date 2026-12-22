@@ -214,8 +214,9 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
                 plugins::PluginCmd::Check {
                     dir,
                     unsafe_imports,
+                    settings,
                 },
-        } => return plugins::check(&dir, unsafe_imports),
+        } => return plugins::check(&dir, unsafe_imports, settings.as_deref()),
         Cmd::Plugin {
             cmd: plugins::PluginCmd::Schema,
         } => return plugins::schema(),

@@ -1,0 +1,67 @@
+//! What a plugin adds beyond the bar (185): its declared settings as
+//! Settings › Plugins shows them, and its launcher commands.
+
+use serde::{Deserialize, Serialize};
+
+/// One of a plugin's settings, as its row in Settings › Plugins: the
+/// declared type and limits from `plugin.toml`, the value from the config.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SettingRow {
+    pub key: String,
+    /// `bool`, `number`, `string`, `choice`, `list`; empty: not declared.
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub description: String,
+    /// What the config sets, else the default.
+    pub value: serde_json::Value,
+    /// The declared default (null: none).
+    pub default: serde_json::Value,
+    /// The config sets it.
+    pub set: bool,
+    pub min: Option<f64>,
+    pub max: Option<f64>,
+    pub unit: String,
+    pub integer: bool,
+    pub max_length: Option<usize>,
+    pub choices: Vec<String>,
+    /// A list of tables: its items' field names.
+    pub fields: Vec<String>,
+    /// Why the config's value is refused (the plugin gets the default).
+    pub error: String,
+}
+
+/// What a launcher command does.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CommandAction {
+    /// A message to its program (`send`), or the program's own command.
+    #[default]
+    Send,
+    /// A shell line in the plugin's folder.
+    Exec,
+    /// Opens the plugin's window.
+    Window,
+    /// Opens the plugin's popout.
+    Popout,
+    /// A pick list from rows (the launcher shows them, a pick runs one).
+    Rows,
+}
+
+/// One launcher command of a plugin (`[[commands]]`, or announced by its
+/// running program). `state.plugins.commands`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PluginCommand {
+    /// The plugin's name.
+    pub plugin: String,
+    /// Unique in the plugin; the keybind's last part.
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub icon: String,
+    pub keywords: Vec<String>,
+    pub action: CommandAction,
+    /// A running program's command: `on`, `off`, `busy` (empty: none).
+    pub state: String,
+}

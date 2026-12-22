@@ -13,6 +13,7 @@ use crate::log::PluginLog;
 use crate::manifest::{Manifest, Problem, parse_api};
 use crate::program::{self, Program};
 use crate::qml;
+use crate::settings::{self, Schema};
 
 /// A `[plugins.<name>]` as the registry and the loop take it.
 pub struct Loaded {
@@ -76,6 +77,21 @@ pub fn read(name: &str, e: &PluginEntry, entries: &HashSet<String>, log_dir: &Pa
     } else {
         None
     };
+    // The declared settings: the plugin gets the checked values, defaults
+    // filled in; Settings gets the rows.
+    let applied = settings::apply(
+        m.as_ref().map_or(&Schema::new(), |m| &m.settings),
+        &e.settings,
+    );
+    for why in &applied.errors {
+        out.log
+            .line(&format!("settings: {why} (the default is used)"));
+    }
+    let e = &PluginEntry {
+        settings: applied.values,
+        ..e.clone()
+    };
+    out.status.settings = applied.rows;
     let prog = program::resolve(name, e, m.as_ref(), m.as_ref().map(|_| dir.as_path()));
     let status = &mut out.status;
     status.program = prog.as_ref().map(|p| p.cfg.mode);
