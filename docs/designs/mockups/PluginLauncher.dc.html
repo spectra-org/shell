@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Plugin commands in the launcher (185): PL1 mixed, PL2 sections, PL3 in ">" (recommended)</title>
+<title>Plugin commands in the launcher (185): PX1 mixed, PX2 sections, PX3 in ">" (recommended)</title>
 <!-- Static HTML: open it in any browser. Real (logical) scale from Look.qml: launcher 600 + padding 16, rows 56, icon 36, radiusLarge 25, field 48;
      space xs 4 / sm 8 / md 12 / lg 16 / xl 24; type caption 11 / label 12 / body 13 / title 15. Catppuccin Macchiato. Made-up apps, repos, VPN names. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
@@ -95,9 +95,9 @@ const field=(q,pre="")=>`<div class="field">${ic("search",20,IDLE)}<span class="
 const scene=(tag,inner)=>`<div class="scene"><span class="tag">${tag}</span><div class="drawer">${inner}</div></div>`;
 const ON=`<span class="lstate on">on</span>`;
 
-/* PL1: mixed */
-const PL1=[
- st("Typing “con”","ranked with the apps",scene("PL1 · mixed",
+/* PX1: mixed */
+const PX1=[
+ st("Typing “con”","ranked with the apps",scene("PX1 · mixed",
   app("Console","Terminal",true)+
   row(cmdIc("vpn_lock"),"Connect Work",`${src("vpn-switch")} · switch the VPN to Work`)+
   app("Contacts","Address book")+
@@ -105,12 +105,12 @@ const PL1=[
   row(cmdIc("vpn_lock"),"Connect Mullvad SE",`${src("vpn-switch")} · switch the VPN to Mullvad SE`)+
   app("Connect","Phones and tablets")+field("con")),
   `<b>One list, one ranking</b> (name, then words, then keywords, as the apps). A plugin row is a command row (glyph tile on secondaryContainer) whose second line starts with <b>the plugin's name</b>. The connected one carries its state chip ("on"), as built-in commands do.`),
- st("Typing “disk”","",scene("PL1 · mixed",
+ st("Typing “disk”","",scene("PX1 · mixed",
   app("Disk Usage Analyzer","Check folder sizes and available disk space",true)+
   row(cmdIc("hard_drive"),"Open disk usage",`${src("disk-usage")} · opens its window`,`<span class="kbd">Super D</span>`)+
   app("Disks","Manage drives and media")+field("disk")),
   `<b>Found where you look:</b> "disk" brings the plugin beside the apps that do the same. A command with a keybind shows it at the end (from Hyprland's binds, as the built-in ones).`),
- st("Typing “>”","the built-in commands mode",scene("PL1 · mixed",
+ st("Typing “>”","the built-in commands mode",scene("PX1 · mixed",
   `<div class="sect">Commands</div>`+
   row(cmdIc("lock"),"Lock","Lock the session")+
   row(cmdIc("bedtime"),"Sleep","Suspend")+
@@ -119,22 +119,22 @@ const PL1=[
   `<b>Also in ">"</b> after the built-ins, so the commands mode lists every action. A plugin with many commands (one per VPN connection) fills app searches fast: capped at 3 per plugin per search.`)
 ];
 
-/* PL2: a section */
-const PL2=[
- st("Typing “con”","apps first, then a section per plugin",scene("PL2 · sections",
+/* PX2: a section */
+const PX2=[
+ st("Typing “con”","apps first, then a section per plugin",scene("PX2 · sections",
   `<div class="sect">Apps</div>`+
   app("Console","Terminal",true)+app("Contacts","Address book")+app("Connect","Phones and tablets")+
   `<div class="sect">${ic("extension",14,IDLE)}vpn-switch<span class="sp"></span><i>3 commands</i></div>`+
   row(cmdIc("vpn_lock"),"Connect Work","Switch the VPN to Work")+
   row(cmdIc("vpn_lock"),"Connect Home","Connected",ON)+field("con")),
   `<b>Apps keep the top</b>; each plugin with a hit gets its own section under them, headed by its glyph and name (the source hint is the header, the rows stay clean). Sections show 2 rows, Tab jumps from section to section.`),
- st("Typing “disk”","",scene("PL2 · sections",
+ st("Typing “disk”","",scene("PX2 · sections",
   `<div class="sect">Apps</div>`+
   app("Disk Usage Analyzer","Check folder sizes and available disk space",true)+app("Disks","Manage drives and media")+
   `<div class="sect">${ic("extension",14,IDLE)}disk-usage</div>`+
   row(cmdIc("hard_drive"),"Open disk usage","Opens its window",`<span class="kbd">Super D</span>`)+field("disk")),
   `<b>Predictable order:</b> a plugin never pushes an app down; the first Enter is still the best app. A plugin command can't be the top hit: two keys (↓, Enter) for it, or its keybind.`),
- st("Typing “vpn”","the plugin's name matches",scene("PL2 · sections",
+ st("Typing “vpn”","the plugin's name matches",scene("PX2 · sections",
   `<div class="sect">${ic("extension",14,IDLE)}vpn-switch<span class="sp"></span><i>4 commands</i></div>`+
   row(cmdIc("vpn_lock"),"Connect Home","Connected",ON,true)+
   row(cmdIc("vpn_lock"),"Connect Work","Switch the VPN to Work")+
@@ -143,9 +143,9 @@ const PL2=[
   `<b>The plugin's name finds all its commands</b> (no app matches "vpn": the section is the whole list).`)
 ];
 
-/* PL3: in the commands mode only */
-const PL3=[
- st("Typing “>”","the commands mode",scene("PL3 · in “>”",
+/* PX3: in the commands mode only */
+const PX3=[
+ st("Typing “>”","the commands mode",scene("PX3 · in “>”",
   row(cmdIc("lock"),"Lock","Lock the session",``,true)+
   row(cmdIc("bedtime"),"Sleep","Suspend")+
   row(cmdIc("screenshot_region"),"Screenshot","An area, a window or a screen")+
@@ -154,14 +154,14 @@ const PL3=[
   row(cmdIc("commit"),"Open dirty repo…","Pick a repo with work not committed or not pushed",`<span class="chip">${ic("extension",13,IDLE)}git-repos</span>`)+
   field("","&gt;")),
   `<b>Plugin commands join the built-in ones</b> behind ">" (LX1's prefix, your pick): the apps search stays only apps. The source is a chip at the end: the plugin's name.`),
- st("Typing “>con”","",scene("PL3 · in “>”",
+ st("Typing “>con”","",scene("PX3 · in “>”",
   row(cmdIc("vpn_lock"),"Connect Work","Switch the VPN to Work",`<span class="chip">${ic("extension",13,IDLE)}vpn-switch</span>`,true)+
   row(cmdIc("vpn_lock"),"Connect Home","Connected",`${ON}<span class="chip">${ic("extension",13,IDLE)}vpn-switch</span>`)+
   row(cmdIc("vpn_lock"),"Connect Mullvad SE","Switch the VPN to Mullvad SE",`<span class="chip">${ic("extension",13,IDLE)}vpn-switch</span>`)+
   row(cmdIc("link"),"Connect a device","Connect: pair a phone",``)+
   field("con","&gt;")),
   `<b>Same ranking as the built-ins</b>; the plugin's name is a keyword too (">vpn" lists vpn-switch's).`),
- st("Typing “con”","the apps search",scene("PL3 · in “>”",
+ st("Typing “con”","the apps search",scene("PX3 · in “>”",
   app("Console","Terminal",true)+app("Contacts","Address book")+app("Connect","Phones and tablets")+
   `<div class="hintrow">${ic("keyboard_command_key",16,DIM)}3 commands match · type <code>&gt;con</code> or press Tab</div>`+field("con")),
   `<b>Not lost:</b> when commands match, one quiet hint line under the apps says how many; Tab moves the search into ">" (keeps the text). Without matches no line.`)
@@ -182,18 +182,18 @@ const pick=[
 ];
 
 document.getElementById("board").innerHTML=`
-<div class="intro"><h1>Plugin commands in the launcher (185 · PL)</h1>
+<div class="intro"><h1>Plugin commands in the launcher (185 · PX)</h1>
 <p>A plugin lists <b>actions</b>: fixed in <code>plugin.toml</code> (<code>[[commands]]</code>) or sent by its program (a <code>commands</code> message, e.g. one per VPN connection). Picking one sends the program a message, runs a shell line, or opens the plugin's window; every action also has a keybind, <code>hl.dsp.global("spectra:plugin:&lt;name&gt;:&lt;id&gt;")</code>. Your launcher at real scale: the bottom drawer (LP1), tint (LS1), rows 56, the field at the bottom; made-up apps, repos and VPN names. The examples: <b>vpn-switch</b> "Connect Work", <b>disk-usage</b> "Open disk usage", <b>git-repos</b> "Open dirty repo…".</p></div>
-<div class="decide"><b>To pick</b><span>Where plugin commands show: <b>PL1</b> mixed with the apps, <b>PL2</b> a section per plugin under the apps, <b>PL3</b> only in the commands mode ">" (with a hint line in the apps search; recommended). The "…" pick list and the keybinds are the same in all three.</span></div>
+<div class="decide"><b>To pick</b><span>Where plugin commands show: <b>PX1</b> mixed with the apps, <b>PX2</b> a section per plugin under the apps, <b>PX3</b> only in the commands mode ">" (with a hint line in the apps search; recommended). The "…" pick list and the keybinds are the same in all three.</span></div>
 
-<div class="q"><h2>PL · Where plugin commands appear</h2>
-<h3><em>PL1</em>Mixed with the apps <span>one list, the plugin's name in the second line</span></h3><div class="states">${PL1.join("")}</div>
+<div class="q"><h2>PX · Where plugin commands appear</h2>
+<h3><em>PX1</em>Mixed with the apps <span>one list, the plugin's name in the second line</span></h3><div class="states">${PX1.join("")}</div>
 ${notes([`<span class="plus"><b>+</b> Most discoverable: "disk" finds the plugin where you already look; no new keys.</span>`,`<span class="flaw"><b>−</b> A plugin can push your apps down (vpn-switch puts three rows in "con"); needs a per-plugin cap and the ranking to favour apps on ties; muddles LX1's "apps search is apps".</span>`,`<span class="cfg"><b>Config:</b> <code>[launcher] plugin_commands = "mixed"</code>; per plugin <code>[plugins.&lt;name&gt;] launcher = false</code> hides its commands.</span>`])}
 
-<h3><em>PL2</em>A section per plugin <span>apps first, then a headed group per plugin</span></h3><div class="states">${PL2.join("")}</div>
+<h3><em>PX2</em>A section per plugin <span>apps first, then a headed group per plugin</span></h3><div class="states">${PX2.join("")}</div>
 ${notes([`<span class="plus"><b>+</b> Apps never move; the header says where a row comes from, no chip per row; searching the plugin's name lists all of it.</span>`,`<span class="flaw"><b>−</b> Headers cost rows in an 8-row drawer; a plugin hit is never the first Enter; one more list shape for the launcher (sections exist nowhere else in it).</span>`,`<span class="cfg"><b>Config:</b> <code>[launcher] plugin_commands = "sections"</code>, at most 2 rows per section (Tab jumps).</span>`])}
 
-<h3><em>PL3</em>In the commands mode ">" <span class="rec">recommended</span> <span>with the built-ins; a hint in the apps search</span></h3><div class="states">${PL3.join("")}</div>
+<h3><em>PX3</em>In the commands mode ">" <span class="rec">recommended</span> <span>with the built-ins; a hint in the apps search</span></h3><div class="states">${PX3.join("")}</div>
 ${notes([`<span class="plus"><b>+</b> Fits what you picked (LX1: commands behind ">"); apps search unchanged; the chip names the plugin; the fewest new parts (commands already rank, show state and keybinds).</span>`,`<span class="flaw"><b>−</b> One extra key (">" or Tab) to reach them; the hint line is the only discovery from the apps search; a plugin with 20 actions crowds ">" (cap the empty ">" list to 3 per plugin, all on a match).</span>`,`<span class="cfg"><b>Config:</b> the default; <code>[launcher] plugin_hint = false</code> drops the hint line.</span>`])}
 </div>
 

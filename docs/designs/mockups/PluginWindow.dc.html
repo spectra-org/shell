@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A plugin window (185): PW1 app window (recommended), PW2 centred overlay sheet, PW3 edge drawer</title>
+<title>A plugin window (185): PY1 app window (recommended), PY2 centred overlay sheet, PY3 edge drawer</title>
 <!-- Static HTML: open it in any browser. Real (logical) scale from Look.qml: bar 48, control sm 32 / lg 48, radiusSmall 12 / Normal 17 / Large 25,
      space xs 4 / sm 8 / md 12 / lg 16 / xl 24; type caption 11 / label 12 / body 13 / title 15 / headline 24. Catppuccin Macchiato. Made-up disks and folders. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
@@ -126,41 +126,41 @@ const twoCol=`<div class="pbody"><div class="card" style="width:400px;flex:none"
  <div class="card" style="flex:1"><h4>${ic("folder",18,PRI)}Largest folders on /<span class="sp"></span><i>du, 40 s ago</i></h4>${tmap()}${folders}</div></div>`;
 const foot=`<div class="pfoot">${ic("info",16,DIM)}The plugin's own QML (Window.qml), its data from its program<span class="sp"></span><span class="btn">${ic("folder_open",18,"var(--tx)")}Open in Files</span></div>`;
 
-const PW1=`<div class="screen"><span class="tag">PW1 · an app window, floating (Hyprland's border)</span>${bar}
+const PY1=`<div class="screen"><span class="tag">PY1 · an app window, floating (Hyprland's border)</span>${bar}
  <div class="otherwin" style="left:80px;top:40px;width:560px;height:420px"><div class="tb">kitty · another window</div></div>
  <div class="pwin app" style="left:240px;top:90px;width:1000px;height:660px">${head(false)}${twoCol}${foot}</div></div>`;
 
-const PW2=`<div class="screen"><span class="tag">PW2 · a centred overlay sheet</span>${bar}
+const PY2=`<div class="screen"><span class="tag">PY2 · a centred overlay sheet</span>${bar}
  <div class="otherwin" style="left:80px;top:40px;width:560px;height:420px"><div class="tb">kitty · another window</div></div>
  <div class="scrim"></div>
  <div class="pwin sheet" style="left:164px;top:70px;width:1040px;height:680px">${head(true,`<span class="chip">Esc</span>`)}${twoCol}${foot}</div></div>`;
 
-const PW3=`<div class="screen"><span class="tag" style="right:auto;left:62px">PW3 · a drawer at the right edge</span>${bar}
+const PY3=`<div class="screen"><span class="tag" style="right:auto;left:62px">PY3 · a drawer at the right edge</span>${bar}
  <div class="otherwin" style="left:80px;top:40px;width:720px;height:740px"><div class="tb">kitty · another window (stays, the drawer overlaps)</div></div>
  <div class="fil" style="top:-1px;background:radial-gradient(circle at 0 0,transparent 25px,var(--cont) 25.5px)"></div><div class="fil" style="top:796px;background:radial-gradient(circle at 0 100%,transparent 25px,var(--cont) 25.5px)"></div>
  <div class="pwin drawer" style="right:0;top:24px;width:480px;height:772px">${head(true)}
   <div class="pbody col"><div class="card">${mounts()}</div><div class="card"><h4>${ic("folder",18,PRI)}Largest on /</h4>${tmap(56)}${folderRows(4)}</div></div></div></div>`;
 
 document.getElementById("board").innerHTML=`
-<div class="intro"><h1>A plugin window (185 · PW)</h1>
+<div class="intro"><h1>A plugin window (185 · PY)</h1>
 <p>A new look part, <code>[look] window = "Window.qml"</code>: a whole window of the plugin's own QML, opened from a launcher command, a keybind (<code>spectra:plugin:&lt;name&gt;:window</code>) or its popout (<code>plugin.openWindow()</code>). It reads the program's data and sends it messages like the other parts (<code>plugin.data</code>, <code>plugin.send()</code>). Spectra draws the frame (the header: glyph, title, the plugin's name, close); the plugin draws the body. Content: <b>disk-usage</b> with a bar per mount and its largest folders (a treemap strip and a list), made-up disks and sizes. Real scale: a 1320 × 820 piece of your screen, the 48 px bar on the left. <i>(Not 184's PW, the workspace symbols: these are window frames.)</i></p></div>
-<div class="decide"><b>To pick</b><span>The frame: <b>PW1</b> an ordinary app window (an xdg toplevel like Settings and Files: tiles or floats, Alt-Tab, rules; recommended), <b>PW2</b> a large centred overlay sheet over a dim scrim (Esc closes), <b>PW3</b> a drawer joined to the right screen edge. One per Spectra (the plugin doesn't choose), or a <code>[window] frame</code> hint the plugin may set and the user may override.</span></div>
+<div class="decide"><b>To pick</b><span>The frame: <b>PY1</b> an ordinary app window (an xdg toplevel like Settings and Files: tiles or floats, Alt-Tab, rules; recommended), <b>PY2</b> a large centred overlay sheet over a dim scrim (Esc closes), <b>PY3</b> a drawer joined to the right screen edge. One per Spectra (the plugin doesn't choose), or a <code>[window] frame</code> hint the plugin may set and the user may override.</span></div>
 
-<div class="q"><h2>PW · The frame around a plugin's window</h2>
-<div class="var">${PW1}<div class="vnote"><div class="id"><b>PW1</b><span>An app window</span><span class="rec">recommended</span></div>
+<div class="q"><h2>PY · The frame around a plugin's window</h2>
+<div class="var">${PY1}<div class="vnote"><div class="id"><b>PY1</b><span>An app window</span><span class="rec">recommended</span></div>
 <p><b>AppWindow, like Settings, Files and Home:</b> a real toplevel Hyprland manages (float or tile, <code>memory</code> keeps where it was left, Alt-Tab, workspaces, your window rules). The header is PanelFrame's: glyph on primaryContainer, title 24, a line with the plugin's name; on Hyprland no window buttons (179 WC1), on KDE/GNOME WindowControls.</p>
 <p><b>Lifetime:</b> created on first open, hidden (not destroyed) on close, so reopening is instant and keeps its scroll; a plugin restart destroys it. The program gets <code>{"type":"window","open":true|false}</code> so it can read <code>du</code> only while you look.</p>
 <p><b>Config:</b> <code>[plugins.&lt;name&gt;.window] mode = "float" | "tile"</code>, <code>size = [1000, 660]</code> (default from plugin.toml).</p>
 <p style="color:var(--grn)"><b style="color:var(--grn)">+</b> Behaves like every other window; a long-lived tool (disk usage, a log viewer) can sit beside your work; no new surface type.</p>
 <p style="color:var(--red)"><b style="color:var(--red)">−</b> Quickshell has one app id per process: every plugin window is class <code>spectra</code>, told apart by title only (<code>disk-usage · Disk usage</code>); rules by title are brittle.</p></div></div>
 
-<div class="var">${PW2}<div class="vnote"><div class="id"><b>PW2</b><span>A centred overlay sheet</span></div>
+<div class="var">${PY2}<div class="vnote"><div class="id"><b>PY2</b><span>A centred overlay sheet</span></div>
 <p><b>A layer-shell overlay</b> on the focused monitor, 1040 × 680 (the Settings card's size), radiusLarge, over a dim scrim; Esc or a click on the scrim closes; keyboard grabbed while open (as the launcher).</p>
 <p><b>For quick looks:</b> open, read, close. Like the share picker and the welcome.</p>
 <p style="color:var(--grn)"><b style="color:var(--grn)">+</b> Feels part of the shell, not an app; no window-rule trouble; always on top, centred.</p>
 <p style="color:var(--red)"><b style="color:var(--red)">−</b> Blocks everything while open (no copy from a terminal beside it); one at a time; can't be moved or tiled; Alt-Tab doesn't know it.</p></div></div>
 
-<div class="var">${PW3}<div class="vnote"><div class="id"><b>PW3</b><span>A drawer at the screen edge</span></div>
+<div class="var">${PY3}<div class="vnote"><div class="id"><b>PY3</b><span>A drawer at the screen edge</span></div>
 <p><b>A layer surface joined to the right edge</b> (the Home drawer's shape, 480 wide, full height less the margins), slides in over the windows, no scrim; Esc or the keybind again closes; focus only while the pointer is in it.</p>
 <p><b>Narrow:</b> the plugin's layout must stack (the disks above, the folders below).</p>
 <p style="color:var(--grn)"><b style="color:var(--grn)">+</b> Glanceable beside your work, a natural "panel" for status-like plugins; shell-like.</p>
@@ -199,7 +199,7 @@ Row {
 <i>// from the popout: plugin.openWindow()</i></pre></div>
 <div><div class="sh" style="font:500 15px Rubik">Config and keybind</div><pre><i># your config.toml (optional)</i>
 [plugins.disk-usage.window]
-mode = "float"               <i># float | tile (PW1)</i>
+mode = "float"               <i># float | tile (PY1)</i>
 size = [1200, 760]
 
 <i>-- hyprland.lua</i>

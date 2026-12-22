@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A plugin's settings (185): PS1 list + detail, PS2 cards, PS3 a sub-page per plugin (recommended); ED1 read-only (recommended), ED2 live values</title>
+<title>A plugin's settings (185): PZ1 list + detail, PZ2 cards, PZ3 a sub-page per plugin (recommended); PT1 read-only (recommended), PT2 live values</title>
 <!-- Static HTML: open it in any browser. The Settings window (178, SE2 rail) at real scale 1040 x 680, rail 248. Sizes from Look.qml: control sm 32 / md 40 / lg 48,
      radiusSmall 12 / Normal 17 / Large 25, space xs 4 / sm 8 / md 12 / lg 16 / xl 24; type caption 11 / label 12 / body 13 / title 15 / headline 24. Catppuccin Macchiato. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
@@ -158,7 +158,7 @@ const VPN_ROWS=(ro=true,compact=false)=>`<div class="srows">
 const setHdr=`<div class="sec">${ic("lock",13,DIM)}Set in your config<span class="sp"></span><i>plugins.vpn-switch.settings · from plugin.toml</i></div>`;
 const PLUGS=[["donut_large","disk-usage","program + look",running],["commit","git-repos","program",running],["vpn_lock","vpn-switch","program",running],["schedule","world-clock","look · own page",running],["mail","mail","[[bar.custom]]",stopped]];
 
-/* PS1: list + detail */
+/* PZ1: list + detail */
 const ps1=`<div class="win">${rail()}<div class="pane">
  <div class="head"><div class="g">${ic("extension",24,PRI)}</div><div class="tt"><h3>Plugins</h3><p>From your config. Settings are set in <code>config.toml</code> or Nix; this page shows them and checks them.</p></div></div>
  <div class="body" style="flex-direction:row;gap:16px;padding-top:16px">
@@ -169,7 +169,7 @@ const ps1=`<div class="win">${rail()}<div class="pane">
    ${setHdr}${VPN_ROWS(true,true)}
   </div></div></div></div>`;
 
-/* PS2: expandable cards */
+/* PZ2: expandable cards */
 const card=(g,n,sub,chipsH,open="")=>`<div class="pc"><div class="pr">${ic(g,22,IDLE,0)}<div class="two"><b>${n}</b><span>${sub}</span></div>${chipsH}${ic(open?"expand_less":"expand_more",20,DIM)}</div>${open}</div>`;
 const ps2=`<div class="win">${rail()}<div class="pane">
  <div class="head"><div class="g">${ic("extension",24,PRI)}</div><div class="tt"><h3>Plugins</h3><p>From your config. Settings are set in <code>config.toml</code> or Nix; this page shows them and checks them.</p></div></div>
@@ -180,7 +180,7 @@ const ps2=`<div class="win">${rail()}<div class="pane">
   ${card("schedule","world-clock","look · 0.2.0 · Nix",`<span class="chip">bar · widget · page</span>${running}`)}
  </div></div></div>`;
 
-/* PS3: a sub-page per plugin */
+/* PZ3: a sub-page per plugin */
 const subs=PLUGS.map(([g,n,k,s])=>`<div class="rs sub ${n==="vpn-switch"?"subon":""}">${n}${s.includes("err")?`<span class="dot" style="background:var(--red)"></span>`:""}</div>`).join("");
 const ps3=`<div class="win">${rail(subs)}<div class="pane">
  <div class="crumbs">${ic("arrow_back",18,IDLE)}<span>Plugins</span>${ic("chevron_right",16,DIM)}<b>vpn-switch</b></div>
@@ -211,10 +211,10 @@ const own=`<div class="win">${rail(PLUGS.map(([g,n])=>`<div class="rs sub ${n===
  </div></div></div>`;
 
 const ED=`<div style="display:flex;flex-direction:column;gap:16px;width:560px">
- <div class="sh" style="font:500 15px Rubik">ED1 · read-only, as every config row today <span class="rec" style="margin-left:8px">recommended</span></div>
+ <div class="sh" style="font:500 15px Rubik">PT1 · read-only, as every config row today <span class="rec" style="margin-left:8px">recommended</span></div>
  <div class="srows">${sr("Notify","A notification on connect and drop","notify",sw(true))}${sr("Connect time","The fake wait","connect_seconds",rng("1.0","s",0,10,10))}</div>
  <div class="cap2"><b>Dimmed controls, a lock, Copy</b> copies the option (home-manager's <code>programs.spectra.plugins.vpn-switch.settings.notify</code> with a Nix config, else the TOML key). A value out of range shows red with the reason; the plugin gets the default.</div>
- <div class="sh" style="font:500 15px Rubik">ED2 · editable where the plugin allows it (<code>live = true</code>)</div>
+ <div class="sh" style="font:500 15px Rubik">PT2 · editable where the plugin allows it (<code>live = true</code>)</div>
  <div class="srows">${sr("Notify","A notification on connect and drop · <b style='color:var(--yel);font-weight:500'>changed here</b>","notify",sw(false)+`<span class="btn" style="height:26px;font-size:11px;padding:0 10px">Reset</span>`,false)}${sr("Connect time","The fake wait","connect_seconds",rng("1.0","s",0,10,10))}</div>
  <div class="cap2"><b>A runtime value, not config:</b> kept in <code>$XDG_STATE_HOME/spectra/plugins/vpn-switch/settings.json</code>, over the config's value until Reset; the program gets a <code>settings</code> message. Like Wi-Fi's switch or the display layout (182): state, not config.toml.</div>
 </div>`;
@@ -226,22 +226,22 @@ const bad=`<div style="display:flex;flex-direction:column;gap:12px;width:560px">
 </div>`;
 
 document.getElementById("board").innerHTML=`
-<div class="intro"><h1>A plugin's settings in Settings › Plugins (185 · PS)</h1>
+<div class="intro"><h1>A plugin's settings in Settings › Plugins (185 · PZ)</h1>
 <p>A plugin <b>declares its settings in plugin.toml</b> (<code>[settings.&lt;key&gt;]</code>: type, default, description, and for numbers min/max, for choices the list); Spectra <b>generates</b> a section from it: the values from <code>[plugins.&lt;name&gt;.settings]</code> (else the default), checked, read-only like every config row (178's CF rows: a lock, the value, Copy). Docs and the Nix option types come from the same schema. Optionally the plugin's own <code>Settings.qml</code> under the rows. The Settings window (178, SE2 rail) at real scale, 1040 × 680; vpn-switch's settings (its <code>connections</code>, <code>connect_seconds</code> as built; <code>backend</code>, <code>notify</code>, <code>off_text</code> made up to show each type).</p></div>
-<div class="decide"><b>To pick</b><span>The layout: <b>PS1</b> a plugin list and a detail beside it, <b>PS2</b> today's cards, a card opens to its health and settings, <b>PS3</b> a sub-page per plugin (rows under Plugins in the rail; recommended). And editing: <b>ED1</b> read-only (recommended) or <b>ED2</b> editable runtime values where the plugin marks them <code>live</code>.</span></div>
+<div class="decide"><b>To pick</b><span>The layout: <b>PZ1</b> a plugin list and a detail beside it, <b>PZ2</b> today's cards, a card opens to its health and settings, <b>PZ3</b> a sub-page per plugin (rows under Plugins in the rail; recommended). And editing: <b>PT1</b> read-only (recommended) or <b>PT2</b> editable runtime values where the plugin marks them <code>live</code>.</span></div>
 
-<div class="q"><h2>PS · Where a plugin's settings go</h2>
-<div class="var">${ps1}<div class="vnote"><div class="id"><b>PS1</b><span>List and detail</span></div>
+<div class="q"><h2>PZ · Where a plugin's settings go</h2>
+<div class="var">${ps1}<div class="vnote"><div class="id"><b>PZ1</b><span>List and detail</span></div>
 <p><b>A list of plugins on the left of the page</b> (glyph, name, what it has, a red dot when stopped), the selected one's detail beside: name, version, api, source, status, one health line with Restart and Open log, then its generated rows.</p>
 <p class="plus"><b>+</b> Switch plugins in one click; the whole page is "plugins".</p>
 <p class="flaw"><b>−</b> A third column after the rail: the detail is ~490 px, rows get cramped (the range and the choice barely fit), the description is cut; an own QML page has little room.</p></div></div>
 
-<div class="var">${ps2}<div class="vnote"><div class="id"><b>PS2</b><span>Expandable cards</span></div>
+<div class="var">${ps2}<div class="vnote"><div class="id"><b>PZ2</b><span>Expandable cards</span></div>
 <p><b>Today's page grows:</b> a card per plugin as built (184), opening it shows the health line and the generated rows inside the card. A failed plugin opens by itself.</p>
 <p class="plus"><b>+</b> The smallest change; everything on one scrolling page; Settings search can open the card at the row.</p>
 <p class="flaw"><b>−</b> A plugin with 10 settings makes a very long card; two open cards push each other; an own QML page inside a card is awkward (nested scrolling, its height).</p></div></div>
 
-<div class="var">${ps3}<div class="vnote"><div class="id"><b>PS3</b><span>A sub-page per plugin</span><span class="rec">recommended</span></div>
+<div class="var">${ps3}<div class="vnote"><div class="id"><b>PZ3</b><span>A sub-page per plugin</span><span class="rec">recommended</span></div>
 <p><b>Plugins stays the overview</b> (today's cards, collapsed, each a link); every plugin also gets a rail row under Plugins and its <b>own page</b>: a back crumb, its header (glyph, name, version, api, description, source, status), the health line, its settings rows at full width, where it is placed (bar entry, launcher commands, widget), and its own <code>Settings.qml</code> last.</p>
 <p class="plus"><b>+</b> Room for every row type and an own page; search jumps straight to "vpn-switch › Connect time"; the same page shape as Wi-Fi or Displays; a plugin feels like a part of Spectra.</p>
 <p class="flaw"><b>−</b> The rail grows by one row per plugin (collapsed under Plugins unless a plugin page is open; capped with "+3 more"); a plugin without settings gets a near-empty page (then the row only links to the card).</p></div></div>
@@ -276,7 +276,7 @@ description = "How it connects"
 type    = "bool"
 default = true
 description = "A notification on connect and drop"
-live    = true                  <i># ED2 only: editable in Settings</i>
+live    = true                  <i># PT2 only: editable in Settings</i>
 
 [settings.off_text]
 type    = "string"

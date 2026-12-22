@@ -1072,7 +1072,7 @@
       "w": 2200,
       "h": 4200,
       "page": "plugins",
-      "title": "Plugin commands in the launcher (185): PL1 mixed with apps, PL2 a section per plugin, PL3 in the commands mode > (recommended); a … pick list; plugin.toml [[commands]]"
+      "title": "Plugin commands in the launcher (185): PX1 mixed with apps, PX2 a section per plugin, PX3 in the commands mode > (recommended); a … pick list; plugin.toml [[commands]]"
     },
     "PluginWindow.dc.html": {
       "x": 4600,
@@ -1080,7 +1080,7 @@
       "w": 2200,
       "h": 3450,
       "page": "plugins",
-      "title": "A plugin window (185): PW1 app window (recommended), PW2 centred overlay sheet, PW3 edge drawer; disk-usage as content; [look] window"
+      "title": "A plugin window (185): PY1 app window (recommended), PY2 centred overlay sheet, PY3 edge drawer; disk-usage as content; [look] window"
     },
     "PluginSettings.dc.html": {
       "x": 6900,
@@ -1088,7 +1088,7 @@
       "w": 2200,
       "h": 4150,
       "page": "plugins",
-      "title": "A plugin settings section (185): PS1 list + detail, PS2 cards, PS3 a sub-page per plugin (recommended); ED1 read-only (recommended), ED2 live values; [settings.<key>] schema"
+      "title": "A plugin settings section (185): PZ1 list + detail, PZ2 cards, PZ3 a sub-page per plugin (recommended); PT1 read-only (recommended), PT2 live values; [settings.<key>] schema"
     }
   },
   "createdOnFiles": {
