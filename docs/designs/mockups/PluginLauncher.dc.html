@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plugin commands in the launcher (185): PL1 mixed, PL2 sections, PL3 in ">" (recommended)</title>
+<!-- Static HTML: open it in any browser. Real (logical) scale from Look.qml: launcher 600 + padding 16, rows 56, icon 36, radiusLarge 25, field 48;
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24; type caption 11 / label 12 / body 13 / title 15. Catppuccin Macchiato. Made-up apps, repos, VPN names. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--sec:#3b4261;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+pre{margin:0;font:400 12px/1.5 ui-monospace,monospace;color:var(--tx);background:var(--crust);border-radius:12px;padding:12px 14px;white-space:pre}
+pre i{font-style:normal;color:var(--tx3)} pre b{font-weight:400;color:var(--pri)}
+.board{width:2200px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.q>h3{margin:8px 0 0;font:500 20px Rubik;color:var(--tx)}
+.q>h3 em{font-style:normal;color:var(--pri);margin-right:8px}
+.q>h3 span{color:var(--tx2);font-weight:400;font-size:14px;margin-left:8px}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2080px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)} .cfg b{color:var(--pri)}
+.states{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.st{display:flex;flex-direction:column;gap:10px}
+.st .sh{font:500 15px Rubik;color:var(--tx)}
+.st .sh span{font:400 13px Rubik;color:var(--tx2);margin-left:6px}
+.cap2{font:400 13px/1.5 Rubik;color:var(--tx3);max-width:680px}
+.cap2 b{color:var(--tx2);font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font:500 11px Rubik;background:var(--hi2);color:var(--tx2);flex:none;white-space:nowrap}
+.chip.ok{background:rgba(166,218,149,.16);color:var(--grn)}
+.chip.err{background:var(--errc);color:var(--red)}
+.chip.on{background:var(--pri);color:var(--crust)}
+.btn{height:32px;border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:500 13px Rubik;background:var(--hi2);color:var(--tx);flex:none}
+.btn.p{background:var(--pri);color:var(--crust)}
+.code{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.code>div{display:flex;flex-direction:column;gap:8px}
+.q>h3 .rec{color:var(--crust);font-size:13px;margin-left:12px;font-weight:500}
+/* launcher, your config: bottom drawer (LP1), tint (LS1): 600 content + 16 padding, rows 56 (icon 36), gap 4, field 48 pill at the bottom,
+   drawer radius 25 (radiusLarge), fillets 17, row radius 17 (radiusInside(25)) */
+.scene{position:relative;border-radius:14px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;width:660px;padding-top:40px;
+  background:linear-gradient(160deg,#363a4f 0%,#2a2d42 45%,#1b1d2b 100%)}
+.scene .tag{position:absolute;left:14px;top:12px;font:500 12px Rubik;color:var(--tx2);background:rgba(24,25,38,.6);padding:4px 10px;border-radius:99px}
+.drawer{position:relative;width:632px;background:var(--cont);border-radius:25px 25px 0 0;padding:16px;display:flex;flex-direction:column;gap:4px}
+.drawer::before,.drawer::after{content:"";position:absolute;bottom:0;width:17px;height:17px}
+.drawer::before{left:-17px;background:radial-gradient(circle at 0 0,transparent 17px,var(--cont) 17.5px)}
+.drawer::after{right:-17px;background:radial-gradient(circle at 100% 0,transparent 17px,var(--cont) 17.5px)}
+.lrow{height:56px;border-radius:17px;display:flex;align-items:center;gap:12px;padding:0 12px;flex:none}
+.lrow.sel{background:var(--hov)}
+.lrow .ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;font:500 15px Rubik;color:var(--crust)}
+.lrow .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lrow .n{font:500 15px Rubik}
+.lrow .d{font:400 12px Rubik;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.lrow .d .src{color:var(--tx2);display:inline-flex;align-items:center;gap:3px}
+.lstate{font:500 12px Rubik;border-radius:99px;padding:4px 10px;background:var(--hi);color:var(--tx2);flex:none}
+.lstate.on{background:var(--pri);color:var(--crust)}
+.kbd{font:500 11px Rubik;color:var(--tx2);border:1px solid var(--hi2);border-radius:6px;padding:2px 6px;flex:none}
+.sect{font:500 12px Rubik;color:var(--tx2);padding:8px 12px 2px;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.sect .sp{flex:1} .sect i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--tx3);font-weight:400}
+.field{margin-top:8px;height:48px;border-radius:99px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;flex:none;font-size:15px}
+.field .fq{flex:1}.field .ph{color:var(--tx3)}.field .pre{color:var(--pri);font-weight:500}
+.caret{display:inline-block;width:2px;height:18px;background:var(--pri);vertical-align:-3px;margin-left:1px}
+.crumb{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 6px;border-radius:99px;background:var(--sec);font:500 13px Rubik;color:var(--tx);flex:none}
+.hintrow{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;font:400 12px Rubik;color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",IDLE="var(--tx2)",DIM="var(--tx3)";
+const notes=a=>`<div class="notes">${a.map(x=>`<div>${x}</div>`).join("")}</div>`;
+const st=(title,sub,body,cap)=>`<div class="st"><div class="sh">${title}<span>${sub}</span></div>${body}<div class="cap2">${cap}</div></div>`;
+// made-up app icons: a tinted square with a letter
+const APPS={Console:["#a6da95","terminal"],Contacts:["#f5a97f","C"],Connect:["#8aadf4","link"],"Disk Usage Analyzer":["#eed49f","pie_chart"],Disks:["#8bd5ca","hard_drive"],Files:["#8aadf4","folder"]};
+const appIc=n=>{const [c,g]=APPS[n];return `<div class="ic" style="background:${c}">${g.length>3?ic(g,22,"var(--crust)"):g}</div>`};
+const cmdIc=g=>`<div class="ic" style="background:var(--sec)">${ic(g,22,"var(--tx)")}</div>`;
+const src=p=>`<span class="src">${ic("extension",13,IDLE)}${p}</span>`;
+const row=(lead,name,desc,trail="",sel=false)=>`<div class="lrow ${sel?"sel":""}">${lead}<div class="tx"><span class="n">${name}</span><span class="d">${desc}</span></div>${trail}</div>`;
+const app=(n,d,sel)=>row(appIc(n),n,d,"",sel);
+const field=(q,pre="")=>`<div class="field">${ic("search",20,IDLE)}<span class="fq">${pre?`<span class="pre">${pre}</span>`:""}${q}<span class="caret"></span></span></div>`;
+const scene=(tag,inner)=>`<div class="scene"><span class="tag">${tag}</span><div class="drawer">${inner}</div></div>`;
+const ON=`<span class="lstate on">on</span>`;
+
+/* PL1: mixed */
+const PL1=[
+ st("Typing “con”","ranked with the apps",scene("PL1 · mixed",
+  app("Console","Terminal",true)+
+  row(cmdIc("vpn_lock"),"Connect Work",`${src("vpn-switch")} · switch the VPN to Work`)+
+  app("Contacts","Address book")+
+  row(cmdIc("vpn_lock"),"Connect Home",`${src("vpn-switch")} · connected`,ON)+
+  row(cmdIc("vpn_lock"),"Connect Mullvad SE",`${src("vpn-switch")} · switch the VPN to Mullvad SE`)+
+  app("Connect","Phones and tablets")+field("con")),
+  `<b>One list, one ranking</b> (name, then words, then keywords, as the apps). A plugin row is a command row (glyph tile on secondaryContainer) whose second line starts with <b>the plugin's name</b>. The connected one carries its state chip ("on"), as built-in commands do.`),
+ st("Typing “disk”","",scene("PL1 · mixed",
+  app("Disk Usage Analyzer","Check folder sizes and available disk space",true)+
+  row(cmdIc("hard_drive"),"Open disk usage",`${src("disk-usage")} · opens its window`,`<span class="kbd">Super D</span>`)+
+  app("Disks","Manage drives and media")+field("disk")),
+  `<b>Found where you look:</b> "disk" brings the plugin beside the apps that do the same. A command with a keybind shows it at the end (from Hyprland's binds, as the built-in ones).`),
+ st("Typing “>”","the built-in commands mode",scene("PL1 · mixed",
+  `<div class="sect">Commands</div>`+
+  row(cmdIc("lock"),"Lock","Lock the session")+
+  row(cmdIc("bedtime"),"Sleep","Suspend")+
+  row(cmdIc("screenshot_region"),"Screenshot","An area, a window or a screen")+
+  row(cmdIc("vpn_lock"),"Connect Work",`${src("vpn-switch")}`)+field("","&gt;")),
+  `<b>Also in ">"</b> after the built-ins, so the commands mode lists every action. A plugin with many commands (one per VPN connection) fills app searches fast: capped at 3 per plugin per search.`)
+];
+
+/* PL2: a section */
+const PL2=[
+ st("Typing “con”","apps first, then a section per plugin",scene("PL2 · sections",
+  `<div class="sect">Apps</div>`+
+  app("Console","Terminal",true)+app("Contacts","Address book")+app("Connect","Phones and tablets")+
+  `<div class="sect">${ic("extension",14,IDLE)}vpn-switch<span class="sp"></span><i>3 commands</i></div>`+
+  row(cmdIc("vpn_lock"),"Connect Work","Switch the VPN to Work")+
+  row(cmdIc("vpn_lock"),"Connect Home","Connected",ON)+field("con")),
+  `<b>Apps keep the top</b>; each plugin with a hit gets its own section under them, headed by its glyph and name (the source hint is the header, the rows stay clean). Sections show 2 rows, Tab jumps from section to section.`),
+ st("Typing “disk”","",scene("PL2 · sections",
+  `<div class="sect">Apps</div>`+
+  app("Disk Usage Analyzer","Check folder sizes and available disk space",true)+app("Disks","Manage drives and media")+
+  `<div class="sect">${ic("extension",14,IDLE)}disk-usage</div>`+
+  row(cmdIc("hard_drive"),"Open disk usage","Opens its window",`<span class="kbd">Super D</span>`)+field("disk")),
+  `<b>Predictable order:</b> a plugin never pushes an app down; the first Enter is still the best app. A plugin command can't be the top hit: two keys (↓, Enter) for it, or its keybind.`),
+ st("Typing “vpn”","the plugin's name matches",scene("PL2 · sections",
+  `<div class="sect">${ic("extension",14,IDLE)}vpn-switch<span class="sp"></span><i>4 commands</i></div>`+
+  row(cmdIc("vpn_lock"),"Connect Home","Connected",ON,true)+
+  row(cmdIc("vpn_lock"),"Connect Work","Switch the VPN to Work")+
+  row(cmdIc("vpn_lock"),"Connect Mullvad SE","Switch the VPN to Mullvad SE")+
+  row(cmdIc("vpn_key_off"),"Disconnect","Turn the VPN off")+field("vpn")),
+  `<b>The plugin's name finds all its commands</b> (no app matches "vpn": the section is the whole list).`)
+];
+
+/* PL3: in the commands mode only */
+const PL3=[
+ st("Typing “>”","the commands mode",scene("PL3 · in “>”",
+  row(cmdIc("lock"),"Lock","Lock the session",``,true)+
+  row(cmdIc("bedtime"),"Sleep","Suspend")+
+  row(cmdIc("screenshot_region"),"Screenshot","An area, a window or a screen")+
+  row(cmdIc("vpn_lock"),"Connect Work","Switch the VPN to Work",`<span class="chip">${ic("extension",13,IDLE)}vpn-switch</span>`)+
+  row(cmdIc("hard_drive"),"Open disk usage","Opens its window",`<span class="kbd">Super D</span><span class="chip">${ic("extension",13,IDLE)}disk-usage</span>`)+
+  row(cmdIc("commit"),"Open dirty repo…","Pick a repo with work not committed or not pushed",`<span class="chip">${ic("extension",13,IDLE)}git-repos</span>`)+
+  field("","&gt;")),
+  `<b>Plugin commands join the built-in ones</b> behind ">" (LX1's prefix, your pick): the apps search stays only apps. The source is a chip at the end: the plugin's name.`),
+ st("Typing “>con”","",scene("PL3 · in “>”",
+  row(cmdIc("vpn_lock"),"Connect Work","Switch the VPN to Work",`<span class="chip">${ic("extension",13,IDLE)}vpn-switch</span>`,true)+
+  row(cmdIc("vpn_lock"),"Connect Home","Connected",`${ON}<span class="chip">${ic("extension",13,IDLE)}vpn-switch</span>`)+
+  row(cmdIc("vpn_lock"),"Connect Mullvad SE","Switch the VPN to Mullvad SE",`<span class="chip">${ic("extension",13,IDLE)}vpn-switch</span>`)+
+  row(cmdIc("link"),"Connect a device","Connect: pair a phone",``)+
+  field("con","&gt;")),
+  `<b>Same ranking as the built-ins</b>; the plugin's name is a keyword too (">vpn" lists vpn-switch's).`),
+ st("Typing “con”","the apps search",scene("PL3 · in “>”",
+  app("Console","Terminal",true)+app("Contacts","Address book")+app("Connect","Phones and tablets")+
+  `<div class="hintrow">${ic("keyboard_command_key",16,DIM)}3 commands match · type <code>&gt;con</code> or press Tab</div>`+field("con")),
+  `<b>Not lost:</b> when commands match, one quiet hint line under the apps says how many; Tab moves the search into ">" (keeps the text). Without matches no line.`)
+];
+
+/* a command with a choice: the same in every variant */
+const pick=[
+ st("Enter on “Open dirty repo…”","the program lists the rows",scene("all variants",
+  row(`<div class="ic" style="background:var(--hi)">${ic("folder",22,IDLE)}</div>`,"shell","~/code/shell · 3 changed, 2 not pushed","",true)+
+  row(`<div class="ic" style="background:var(--hi)">${ic("folder",22,IDLE)}</div>`,"kit","~/code/kit · 1 not pushed")+
+  row(`<div class="ic" style="background:var(--hi)">${ic("folder",22,IDLE)}</div>`,"dotfiles","~/code/dotfiles · 5 changed")+
+  `<div class="field"><span class="crumb">${ic("commit",16,PRI)}Open dirty repo</span><span class="fq"><span class="ph">Filter repos</span><span class="caret"></span></span><span class="kbd">Esc back</span></div>`),
+  `<b>A "…" command asks the program for rows</b> (its <code>rows</code> command, or a <code>rows</code> message to a running program); the field gets a chip with the command, typing filters, Enter picks (the row's <code>exec</code>, or <code>pick {id}</code> to the program), Esc goes back. The rows are the popout's <code>menu</code> rows, so a program writes them once.`),
+ st("Running","after Enter",scene("all variants",
+  row(cmdIc("vpn_lock"),"Connect Work","Connecting…",`<span class="lstate">${ic("progress_activity",14,PRI)}</span>`,true)+
+  field("work","&gt;")),
+  `<b>A command that doesn't open anything closes the launcher</b> at once (as built-in ones); the VPN entry in the bar shows "connecting". A failing command: one line in the plugin's log, no popup (184's PE2 rule); this row state only shows if the launcher stays open (a command with <code>keep_open = true</code>).`)
+];
+
+document.getElementById("board").innerHTML=`
+<div class="intro"><h1>Plugin commands in the launcher (185 · PL)</h1>
+<p>A plugin lists <b>actions</b>: fixed in <code>plugin.toml</code> (<code>[[commands]]</code>) or sent by its program (a <code>commands</code> message, e.g. one per VPN connection). Picking one sends the program a message, runs a shell line, or opens the plugin's window; every action also has a keybind, <code>hl.dsp.global("spectra:plugin:&lt;name&gt;:&lt;id&gt;")</code>. Your launcher at real scale: the bottom drawer (LP1), tint (LS1), rows 56, the field at the bottom; made-up apps, repos and VPN names. The examples: <b>vpn-switch</b> "Connect Work", <b>disk-usage</b> "Open disk usage", <b>git-repos</b> "Open dirty repo…".</p></div>
+<div class="decide"><b>To pick</b><span>Where plugin commands show: <b>PL1</b> mixed with the apps, <b>PL2</b> a section per plugin under the apps, <b>PL3</b> only in the commands mode ">" (with a hint line in the apps search; recommended). The "…" pick list and the keybinds are the same in all three.</span></div>
+
+<div class="q"><h2>PL · Where plugin commands appear</h2>
+<h3><em>PL1</em>Mixed with the apps <span>one list, the plugin's name in the second line</span></h3><div class="states">${PL1.join("")}</div>
+${notes([`<span class="plus"><b>+</b> Most discoverable: "disk" finds the plugin where you already look; no new keys.</span>`,`<span class="flaw"><b>−</b> A plugin can push your apps down (vpn-switch puts three rows in "con"); needs a per-plugin cap and the ranking to favour apps on ties; muddles LX1's "apps search is apps".</span>`,`<span class="cfg"><b>Config:</b> <code>[launcher] plugin_commands = "mixed"</code>; per plugin <code>[plugins.&lt;name&gt;] launcher = false</code> hides its commands.</span>`])}
+
+<h3><em>PL2</em>A section per plugin <span>apps first, then a headed group per plugin</span></h3><div class="states">${PL2.join("")}</div>
+${notes([`<span class="plus"><b>+</b> Apps never move; the header says where a row comes from, no chip per row; searching the plugin's name lists all of it.</span>`,`<span class="flaw"><b>−</b> Headers cost rows in an 8-row drawer; a plugin hit is never the first Enter; one more list shape for the launcher (sections exist nowhere else in it).</span>`,`<span class="cfg"><b>Config:</b> <code>[launcher] plugin_commands = "sections"</code>, at most 2 rows per section (Tab jumps).</span>`])}
+
+<h3><em>PL3</em>In the commands mode ">" <span class="rec">recommended</span> <span>with the built-ins; a hint in the apps search</span></h3><div class="states">${PL3.join("")}</div>
+${notes([`<span class="plus"><b>+</b> Fits what you picked (LX1: commands behind ">"); apps search unchanged; the chip names the plugin; the fewest new parts (commands already rank, show state and keybinds).</span>`,`<span class="flaw"><b>−</b> One extra key (">" or Tab) to reach them; the hint line is the only discovery from the apps search; a plugin with 20 actions crowds ">" (cap the empty ">" list to 3 per plugin, all on a match).</span>`,`<span class="cfg"><b>Config:</b> the default; <code>[launcher] plugin_hint = false</code> drops the hint line.</span>`])}
+</div>
+
+<div class="q"><h2>Every variant · a command with a choice, and a running one</h2>
+<div class="states">${pick.join("")}</div></div>
+
+<div class="q"><h2>plugin.toml · proposal <span>fixed commands, commands from the program, the keybind</span></h2>
+<div class="code">
+<div><div class="sh" style="font:500 15px Rubik">Fixed, in plugin.toml</div><pre><i># id: [a-z0-9-], unique in the plugin; also the keybind's last part</i>
+[[commands]]
+id          = "open"
+name        = "Open disk usage"
+description = "Opens its window"
+icon        = "hard_drive"          <i># a Material Symbols name</i>
+keywords    = ["df", "space", "storage"]
+open        = "window"              <i># the plugin's [look] window</i>
+
+[[commands]]
+id    = "open-dirty"
+name  = "Open dirty repo…"
+icon  = "commit"
+rows  = "./git-repos menu"          <i># a pick list: the menu rows</i>
+
+[[commands]]
+id    = "refresh"
+name  = "Refresh dirty repos"
+exec  = "./git-repos status --now"  <i># a shell line, in the folder</i>
+
+<i># exactly one of: send (a message to the program),</i>
+<i># exec, open = "window" | "popout", rows</i></pre></div>
+<div><div class="sh" style="font:500 15px Rubik">From a running program (protocol 1.2)</div><pre><i>// program → Spectra: replaces its program commands</i>
+{"type":"commands","commands":[
+  {"id":"connect-home","name":"Connect Home",
+   "icon":"vpn_lock","state":"on",
+   "description":"Connected"},
+  {"id":"connect-work","name":"Connect Work",
+   "icon":"vpn_lock","keywords":["vpn"]},
+  {"id":"off","name":"Disconnect","icon":"vpn_key_off"}]}
+
+<i>// Spectra → program, on a pick or the keybind</i>
+{"type":"command","id":"connect-work"}
+
+<i># an interval program: plugin.toml only;</i>
+<i># send = {...} runs it with SPECTRA_MESSAGE</i>
+[[commands]]
+id   = "connect-work"
+name = "Connect Work"
+send = { connect = "Work" }</pre></div>
+<div><div class="sh" style="font:500 15px Rubik">The keybind (Lua config)</div><pre>hl.bind("SUPER + D",
+  hl.dsp.global("spectra:plugin:disk-usage:open"))
+hl.bind("SUPER + SHIFT + V",
+  hl.dsp.global("spectra:plugin:vpn-switch:connect-work"))
+
+<i>-- test</i>
+<i>-- hyprctl dispatch 'hl.dsp.global("spectra:plugin:disk-usage:open")'</i>
+
+<i># CLI, without Hyprland</i>
+spectra plugin run disk-usage open</pre>
+<div class="cap2"><b>A program's command</b> has a keybind only while the program has announced it (a pick before then is logged and dropped). The launcher hides a plugin's commands while it is stopped. During a share a <code>private</code> plugin's command names stay (they are yours), its <code>description</code> hides.</div></div>
+</div></div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A plugin's settings (185): PS1 list + detail, PS2 cards, PS3 a sub-page per plugin (recommended); ED1 read-only (recommended), ED2 live values</title>
+<!-- Static HTML: open it in any browser. The Settings window (178, SE2 rail) at real scale 1040 x 680, rail 248. Sizes from Look.qml: control sm 32 / md 40 / lg 48,
+     radiusSmall 12 / Normal 17 / Large 25, space xs 4 / sm 8 / md 12 / lg 16 / xl 24; type caption 11 / label 12 / body 13 / title 15 / headline 24. Catppuccin Macchiato. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--sec:#3b4261;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+pre{margin:0;font:400 12px/1.5 ui-monospace,monospace;color:var(--tx);background:var(--crust);border-radius:12px;padding:12px 14px;white-space:pre}
+pre i{font-style:normal;color:var(--tx3)} pre b{font-weight:400;color:var(--pri)}
+.board{width:2200px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.q>h3{margin:8px 0 0;font:500 20px Rubik;color:var(--tx)}
+.q>h3 em{font-style:normal;color:var(--pri);margin-right:8px}
+.q>h3 span{color:var(--tx2);font-weight:400;font-size:14px;margin-left:8px}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2080px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)} .cfg b{color:var(--pri)}
+.states{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.st{display:flex;flex-direction:column;gap:10px}
+.st .sh{font:500 15px Rubik;color:var(--tx)}
+.st .sh span{font:400 13px Rubik;color:var(--tx2);margin-left:6px}
+.cap2{font:400 13px/1.5 Rubik;color:var(--tx3);max-width:680px}
+.cap2 b{color:var(--tx2);font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font:500 11px Rubik;background:var(--hi2);color:var(--tx2);flex:none;white-space:nowrap}
+.chip.ok{background:rgba(166,218,149,.16);color:var(--grn)}
+.chip.err{background:var(--errc);color:var(--red)}
+.chip.on{background:var(--pri);color:var(--crust)}
+.btn{height:32px;border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:500 13px Rubik;background:var(--hi2);color:var(--tx);flex:none}
+.btn.p{background:var(--pri);color:var(--crust)}
+.code{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.code>div{display:flex;flex-direction:column;gap:8px}
+.q>h3 .rec{color:var(--crust);font-size:13px;margin-left:12px;font-weight:500}
+.var{display:grid;grid-template-columns:1040px 1fr;gap:36px;align-items:start}
+.vnote{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.vnote .id{display:flex;align-items:center;gap:10px}
+.vnote .id b{font:500 26px Rubik;color:var(--pri)}
+.vnote .id span{font:500 18px Rubik}
+.vnote .id .rec{margin-left:0}
+.vnote p{margin:0;font:400 14px/1.6 Rubik;color:var(--tx2)}
+.vnote p b{color:var(--tx);font-weight:500}
+.vnote p.plus{color:var(--grn)} .vnote p.flaw{color:var(--red)}
+/* settings window (178), 1040 x 680 */
+.win{background:var(--cont);border-radius:12px;box-shadow:0 0 0 2px var(--pri),0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex;flex:none;position:relative;width:1040px;height:680px}
+.rail{width:248px;flex:none;background:var(--surf);display:flex;flex-direction:column;padding:20px 12px 16px}
+.rail .rh{font:500 15px Rubik;padding:4px 12px 14px;display:flex;align-items:center;gap:8px}
+.search{height:40px;border-radius:99px;background:var(--cont);display:flex;align-items:center;gap:8px;padding:0 14px;font:400 13px Rubik;color:var(--tx3);margin:0 0 12px}
+.rs{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:12px;font:400 13px Rubik;color:var(--tx2)}
+.rs.on{background:var(--pric);color:var(--tx);font-weight:500}
+.rs.sub{height:30px;padding-left:40px;font-size:12px}
+.rs.subon{background:var(--hi);color:var(--tx)}
+.rgrp{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:12px 12px 4px}
+.dot{width:8px;height:8px;border-radius:99px;flex:none;margin-left:auto}
+.pane{display:flex;flex-direction:column;flex:1;min-width:0}
+.head{display:flex;gap:16px;align-items:flex-start;padding:24px 32px 0;flex:none}
+.head .g{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.head .tt{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.head h3{margin:0;font:500 24px/1.2 Rubik;display:flex;align-items:center;gap:10px}
+.head h3 small{font:400 13px Rubik;color:var(--tx3)}
+.head p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2)}
+.crumbs{display:flex;align-items:center;gap:6px;padding:16px 32px 0;font:400 13px Rubik;color:var(--tx2)}
+.crumbs b{font-weight:500;color:var(--tx)}
+.body{flex:1;min-height:0;overflow:hidden;padding:12px 32px 16px;display:flex;flex-direction:column;gap:8px}
+.sec{font:500 11px Rubik;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:8px 4px 2px;display:flex;align-items:center;gap:6px}
+.sec .sp{flex:1} .sec i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400}
+.pc{background:var(--hi);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.pr{display:flex;align-items:center;gap:12px;min-height:36px}
+.pr .two{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pr .two b{font:500 13px Rubik}
+.pr .two span{font:400 11px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.health{display:flex;align-items:center;gap:10px;background:var(--surf);border-radius:12px;padding:8px 8px 8px 12px;font:400 12px Rubik;color:var(--tx2)}
+.health .sp{flex:1}
+.health .btn{height:28px;padding:0 10px;font-size:12px}
+/* generated setting rows */
+.srows{background:var(--surf);border-radius:12px;padding:2px 0}
+.sr{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px}
+.sr+.sr{border-top:1px solid var(--hi)}
+.sr .l{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.sr .l b{font:500 13px Rubik}
+.sr .l span{font:400 11px Rubik;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .l code{font-size:11px;background:none;padding:0;color:var(--tx3)}
+.sr .v{display:flex;align-items:center;gap:6px;flex:none}
+.sw{width:40px;height:24px;border-radius:99px;position:relative;flex:none}
+.sw.on{background:var(--pri)} .sw.off{background:var(--hi2)}
+.sw::after{content:"";position:absolute;top:4px;width:16px;height:16px;border-radius:99px}
+.sw.on::after{right:4px;background:var(--crust)} .sw.off::after{left:4px;background:var(--tx3)}
+.ro .sw,.ro .seg,.ro .rng,.ro .lchip,.ro .sval{opacity:.75}
+.seg{display:flex;background:var(--hi);border-radius:99px;padding:2px;gap:2px}
+.seg span{height:24px;padding:0 10px;border-radius:99px;display:flex;align-items:center;font:500 11px Rubik;color:var(--tx2)}
+.seg span.on{background:var(--sec);color:var(--tx)}
+.rng{display:flex;align-items:center;gap:8px;font:500 12px Rubik}
+.rng .t{width:110px;height:4px;border-radius:99px;background:var(--hi2);position:relative}
+.rng .t>div{height:100%;border-radius:99px;background:var(--pri)}
+.rng .t>i{position:absolute;top:-6px;width:4px;height:16px;border-radius:2px;background:var(--pri)}
+.rng small{font:400 10px Rubik;color:var(--tx3)}
+.lchip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:var(--hi);font:500 11px Rubik;color:var(--tx)}
+.sval{height:28px;border-radius:99px;background:var(--hi);padding:0 12px;display:flex;align-items:center;font:400 12px ui-monospace,monospace}
+.lock{color:var(--tx3)}
+.copy{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none}
+.dash{border:1.5px dashed var(--hi2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font:400 12px/1.5 Rubik;color:var(--tx3)}
+.dash b{color:var(--tx2);font-weight:500}
+.foot{height:48px;flex:none;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 24px;font:400 12px Rubik;color:var(--tx3)}
+/* list + detail */
+.plist{width:220px;flex:none;display:flex;flex-direction:column;gap:2px}
+.pl{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;border-radius:12px}
+.pl.on{background:var(--hi)}
+.pl .two{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.pl .two b{font:500 13px Rubik}
+.pl .two span{font:400 11px Rubik;color:var(--tx2)}
+.mini{width:420px}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",IDLE="var(--tx2)",DIM="var(--tx3)",RED="var(--red)",GRN="var(--grn)";
+const notes=a=>`<div class="notes">${a.map(x=>`<div>${x}</div>`).join("")}</div>`;
+const RAIL=[["Connections",[["wifi","Wi-Fi"],["bluetooth","Bluetooth"],["devices","Devices"],["monitor","Displays"]]],["Security",[["fingerprint","Fingerprints"],["key","Passwords"]]],["Accounts",[["grid_view","Overview"]]],["System",[["extension","Plugins","err"]]]];
+const rail=(subs=null)=>`<div class="rail"><div class="rh">${ic("settings",20,IDLE)}Settings</div><div class="search">${ic("search",18,DIM)}Search settings</div>
+ ${RAIL.map(([g,rows])=>`<div class="rgrp">${g}</div>`+rows.map(([gl,t,s])=>`<div class="rs ${t==="Plugins"&&!subs?"on":""}">${ic(gl,18,t==="Plugins"?PRI:DIM,t==="Plugins"?1:0)}${t}${s?`<span class="dot" style="background:var(--red)"></span>`:""}</div>`+(t==="Plugins"&&subs?subs:"")).join("")).join("")}</div>`;
+const running=`<span class="chip ok">${ic("check",14,GRN)}Running</span>`;
+const stopped=`<span class="chip err">${ic("error",14,RED)}Stopped</span>`;
+const health=(extra="")=>`<div class="health">${ic("memory",16,DIM)}<span>Program <code>./vpn-switch</code> · running · since 13:02 · 0 restarts</span><span class="sp"></span>${extra}<span class="btn">${ic("restart_alt",16,"var(--tx)")}Restart</span><span class="btn">${ic("description",16,"var(--tx)")}Open log</span></div>`;
+const copy=`<span class="copy">${ic("content_copy",16,DIM,0)}</span>`;
+// a generated row: label, description, key, value control
+const sr=(label,desc,key,v,ro=true)=>`<div class="sr ${ro?"ro":""}"><div class="l"><b>${label}</b><span>${desc?desc+" · ":""}<code>${key}</code></span></div><div class="v">${v}</div>${ro?copy:""}</div>`;
+const sw=on=>`<span class="sw ${on?"on":"off"}"></span>`;
+const seg=(opts,on)=>`<span class="seg">${opts.map(o=>`<span class="${o===on?"on":""}">${o}</span>`).join("")}</span>`;
+const rng=(val,unit,min,max,pct)=>`<span class="rng"><small>${min}</small><span class="t"><div style="width:${pct}%"></div><i style="left:calc(${pct}% - 2px)"></i></span><small>${max}</small>${val} ${unit}</span>`;
+const chips=a=>a.map(x=>`<span class="lchip">${x}</span>`).join("");
+const sval=s=>`<span class="sval">${s}</span>`;
+const VPN_ROWS=(ro=true,compact=false)=>`<div class="srows">
+ ${sr("Connections","The VPN connections to switch between","connections",chips(["Home","Work","Mullvad SE"]),ro)}
+ ${sr("Connect time","The fake wait (min 0, max 10)","connect_seconds",rng("1.0","s",0,10,10),ro)}
+ ${sr("Backend","How it connects","backend",seg(["dummy","nmcli","wg-quick","mullvad"],"dummy"),ro)}
+ ${sr("Notify","A notification on connect and drop","notify",sw(true),ro)}
+ ${compact?"":sr("Off text","What the bar shows with no VPN up","off_text",sval('"off"'),ro)}
+</div>`;
+const setHdr=`<div class="sec">${ic("lock",13,DIM)}Set in your config<span class="sp"></span><i>plugins.vpn-switch.settings · from plugin.toml</i></div>`;
+const PLUGS=[["donut_large","disk-usage","program + look",running],["commit","git-repos","program",running],["vpn_lock","vpn-switch","program",running],["schedule","world-clock","look · own page",running],["mail","mail","[[bar.custom]]",stopped]];
+
+/* PS1: list + detail */
+const ps1=`<div class="win">${rail()}<div class="pane">
+ <div class="head"><div class="g">${ic("extension",24,PRI)}</div><div class="tt"><h3>Plugins</h3><p>From your config. Settings are set in <code>config.toml</code> or Nix; this page shows them and checks them.</p></div></div>
+ <div class="body" style="flex-direction:row;gap:16px;padding-top:16px">
+  <div class="plist">${PLUGS.map(([g,n,k,s])=>`<div class="pl ${n==="vpn-switch"?"on":""}">${ic(g,20,n==="vpn-switch"?PRI:IDLE,0)}<div class="two"><b>${n}</b><span>${k}</span></div>${s.includes("err")?`<span class="dot" style="background:var(--red)"></span>`:""}</div>`).join("")}</div>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+   <div class="pr"><div class="two"><b style="font-size:15px">vpn-switch <span style="font:400 12px Rubik;color:var(--tx3)">0.3.0 · api 1.2</span></b><span>A dummy VPN switch · ~/code/plugins/vpn-switch</span></div>${running}</div>
+   ${health().replace("Program <code>./vpn-switch</code> · running · since 13:02 · 0 restarts","since 13:02")}
+   ${setHdr}${VPN_ROWS(true,true)}
+  </div></div></div></div>`;
+
+/* PS2: expandable cards */
+const card=(g,n,sub,chipsH,open="")=>`<div class="pc"><div class="pr">${ic(g,22,IDLE,0)}<div class="two"><b>${n}</b><span>${sub}</span></div>${chipsH}${ic(open?"expand_less":"expand_more",20,DIM)}</div>${open}</div>`;
+const ps2=`<div class="win">${rail()}<div class="pane">
+ <div class="head"><div class="g">${ic("extension",24,PRI)}</div><div class="tt"><h3>Plugins</h3><p>From your config. Settings are set in <code>config.toml</code> or Nix; this page shows them and checks them.</p></div></div>
+ <div class="body">
+  ${card("donut_large","disk-usage","program + look · 0.1.0 · Nix",`<span class="chip">bar · window</span>${running}`)}
+  ${card("vpn_lock","vpn-switch","program · 0.3.0 · ~/code/plugins/vpn-switch",`<span class="chip">bar · 3 commands</span>${running}`,
+    health().replace(" · running","")+setHdr+VPN_ROWS(true,true))}
+  ${card("schedule","world-clock","look · 0.2.0 · Nix",`<span class="chip">bar · widget · page</span>${running}`)}
+ </div></div></div>`;
+
+/* PS3: a sub-page per plugin */
+const subs=PLUGS.map(([g,n,k,s])=>`<div class="rs sub ${n==="vpn-switch"?"subon":""}">${n}${s.includes("err")?`<span class="dot" style="background:var(--red)"></span>`:""}</div>`).join("");
+const ps3=`<div class="win">${rail(subs)}<div class="pane">
+ <div class="crumbs">${ic("arrow_back",18,IDLE)}<span>Plugins</span>${ic("chevron_right",16,DIM)}<b>vpn-switch</b></div>
+ <div class="head" style="padding-top:12px"><div class="g">${ic("vpn_lock",24,PRI)}</div><div class="tt"><h3>vpn-switch <small>0.3.0 · api 1.2</small></h3><p>A dummy VPN switch: proves a plugin can switch VPNs · ~/code/plugins/vpn-switch</p></div>${running}</div>
+ <div class="body">
+  ${health()}
+  ${setHdr}${VPN_ROWS(true)}
+  <div class="sec">Places</div>
+  <div class="health" style="gap:8px">${ic("view_sidebar",16,DIM)}<span>Bar: <code>plugin:vpn-switch</code> · launcher: 3 commands (Connect Home, Connect Work, Disconnect)</span></div>
+ </div></div></div>`;
+
+/* its own page + editing */
+const own=`<div class="win">${rail(PLUGS.map(([g,n])=>`<div class="rs sub ${n==="world-clock"?"subon":""}">${n}</div>`).join(""))}<div class="pane">
+ <div class="crumbs">${ic("arrow_back",18,IDLE)}<span>Plugins</span>${ic("chevron_right",16,DIM)}<b>world-clock</b></div>
+ <div class="head" style="padding-top:12px"><div class="g">${ic("schedule",24,PRI)}</div><div class="tt"><h3>world-clock <small>0.2.0 · api 1</small></h3><p>The time in other time zones: the bar, a popout and a widget · Nix</p></div>${running}</div>
+ <div class="body">
+  <div class="sec">${ic("lock",13,DIM)}Set in your config<span class="sp"></span><i>generated from plugin.toml</i></div>
+  <div class="srows">
+   ${sr("Zones","The zones, in order","zones",`<span class="lchip">TYO</span><span class="lchip">NYC</span><span class="lchip">LON</span>`)}
+   ${sr("24-hour clock","Made up, to show a switch","hour24",sw(true))}
+  </div>
+  <div class="sec">${ic("extension",13,DIM)}From world-clock<span class="sp"></span><i>its Settings.qml</i></div>
+  <div class="dash" style="height:250px;position:relative;overflow:hidden">
+   <b>The plugin's own page, under the generated rows</b>
+   <div style="display:flex;gap:10px">${[["Tokyo","Asia/Tokyo","22:40","+8 h"],["New York","America/New_York","08:40","−6 h"],["London","Europe/London","13:40","±0"]].map(([a,b,c,d])=>`<div style="flex:1;background:var(--surf);border-radius:17px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font:500 28px Rubik;color:var(--tx)">${c}</span><span style="font:500 13px Rubik;color:var(--tx)">${a}</span><span style="font:400 11px Rubik;color:var(--tx2)">${b} · ${d}</span></div>`).join("")}</div>
+   <span>Read-only too: <code>plugin.settings</code>, <code>Spectra.look</code>, <code>Spectra.theme</code>; no setter. A page for what rows can't show (a preview, a map, a test button), never a second config.</span>
+  </div>
+ </div></div></div>`;
+
+const ED=`<div style="display:flex;flex-direction:column;gap:16px;width:560px">
+ <div class="sh" style="font:500 15px Rubik">ED1 · read-only, as every config row today <span class="rec" style="margin-left:8px">recommended</span></div>
+ <div class="srows">${sr("Notify","A notification on connect and drop","notify",sw(true))}${sr("Connect time","The fake wait","connect_seconds",rng("1.0","s",0,10,10))}</div>
+ <div class="cap2"><b>Dimmed controls, a lock, Copy</b> copies the option (home-manager's <code>programs.spectra.plugins.vpn-switch.settings.notify</code> with a Nix config, else the TOML key). A value out of range shows red with the reason; the plugin gets the default.</div>
+ <div class="sh" style="font:500 15px Rubik">ED2 · editable where the plugin allows it (<code>live = true</code>)</div>
+ <div class="srows">${sr("Notify","A notification on connect and drop · <b style='color:var(--yel);font-weight:500'>changed here</b>","notify",sw(false)+`<span class="btn" style="height:26px;font-size:11px;padding:0 10px">Reset</span>`,false)}${sr("Connect time","The fake wait","connect_seconds",rng("1.0","s",0,10,10))}</div>
+ <div class="cap2"><b>A runtime value, not config:</b> kept in <code>$XDG_STATE_HOME/spectra/plugins/vpn-switch/settings.json</code>, over the config's value until Reset; the program gets a <code>settings</code> message. Like Wi-Fi's switch or the display layout (182): state, not config.toml.</div>
+</div>`;
+
+const bad=`<div style="display:flex;flex-direction:column;gap:12px;width:560px">
+ <div class="sh" style="font:500 15px Rubik">A bad value</div>
+ <div class="srows">${sr("Connect time","<span style='color:var(--red)'>45 is over the max (10): using the default 1</span>","connect_seconds",rng("45","s",0,10,100))}${sr("Backend",`<span style='color:var(--red)'>"openvpn" isn't one of dummy, nmcli, wg-quick, mullvad</span>`,"backend",seg(["dummy","nmcli","wg-quick","mullvad"],"dummy"))}</div>
+ <div class="cap2"><b>Checked by Spectra, not the plugin:</b> at load (and <code>spectra plugin check</code>, which the Nix module runs, so a Nix config fails the build). The plugin gets the default for that key; the rail's dot turns red; no notification.</div>
+</div>`;
+
+document.getElementById("board").innerHTML=`
+<div class="intro"><h1>A plugin's settings in Settings › Plugins (185 · PS)</h1>
+<p>A plugin <b>declares its settings in plugin.toml</b> (<code>[settings.&lt;key&gt;]</code>: type, default, description, and for numbers min/max, for choices the list); Spectra <b>generates</b> a section from it: the values from <code>[plugins.&lt;name&gt;.settings]</code> (else the default), checked, read-only like every config row (178's CF rows: a lock, the value, Copy). Docs and the Nix option types come from the same schema. Optionally the plugin's own <code>Settings.qml</code> under the rows. The Settings window (178, SE2 rail) at real scale, 1040 × 680; vpn-switch's settings (its <code>connections</code>, <code>connect_seconds</code> as built; <code>backend</code>, <code>notify</code>, <code>off_text</code> made up to show each type).</p></div>
+<div class="decide"><b>To pick</b><span>The layout: <b>PS1</b> a plugin list and a detail beside it, <b>PS2</b> today's cards, a card opens to its health and settings, <b>PS3</b> a sub-page per plugin (rows under Plugins in the rail; recommended). And editing: <b>ED1</b> read-only (recommended) or <b>ED2</b> editable runtime values where the plugin marks them <code>live</code>.</span></div>
+
+<div class="q"><h2>PS · Where a plugin's settings go</h2>
+<div class="var">${ps1}<div class="vnote"><div class="id"><b>PS1</b><span>List and detail</span></div>
+<p><b>A list of plugins on the left of the page</b> (glyph, name, what it has, a red dot when stopped), the selected one's detail beside: name, version, api, source, status, one health line with Restart and Open log, then its generated rows.</p>
+<p class="plus"><b>+</b> Switch plugins in one click; the whole page is "plugins".</p>
+<p class="flaw"><b>−</b> A third column after the rail: the detail is ~490 px, rows get cramped (the range and the choice barely fit), the description is cut; an own QML page has little room.</p></div></div>
+
+<div class="var">${ps2}<div class="vnote"><div class="id"><b>PS2</b><span>Expandable cards</span></div>
+<p><b>Today's page grows:</b> a card per plugin as built (184), opening it shows the health line and the generated rows inside the card. A failed plugin opens by itself.</p>
+<p class="plus"><b>+</b> The smallest change; everything on one scrolling page; Settings search can open the card at the row.</p>
+<p class="flaw"><b>−</b> A plugin with 10 settings makes a very long card; two open cards push each other; an own QML page inside a card is awkward (nested scrolling, its height).</p></div></div>
+
+<div class="var">${ps3}<div class="vnote"><div class="id"><b>PS3</b><span>A sub-page per plugin</span><span class="rec">recommended</span></div>
+<p><b>Plugins stays the overview</b> (today's cards, collapsed, each a link); every plugin also gets a rail row under Plugins and its <b>own page</b>: a back crumb, its header (glyph, name, version, api, description, source, status), the health line, its settings rows at full width, where it is placed (bar entry, launcher commands, widget), and its own <code>Settings.qml</code> last.</p>
+<p class="plus"><b>+</b> Room for every row type and an own page; search jumps straight to "vpn-switch › Connect time"; the same page shape as Wi-Fi or Displays; a plugin feels like a part of Spectra.</p>
+<p class="flaw"><b>−</b> The rail grows by one row per plugin (collapsed under Plugins unless a plugin page is open; capped with "+3 more"); a plugin without settings gets a near-empty page (then the row only links to the card).</p></div></div>
+</div>
+
+<div class="q"><h2>Every variant · its own page, editing, a bad value</h2>
+<div class="states">${own}<div style="display:flex;flex-direction:column;gap:32px">${ED}${bad}</div></div></div>
+
+<div class="q"><h2>plugin.toml · proposal <span>the settings schema; the values stay in your config</span></h2>
+<div class="code">
+<div><div class="sh" style="font:500 15px Rubik">plugin.toml (vpn-switch)</div><pre><i># one table per key; type is required</i>
+[settings.connections]
+type        = "list"            <i># of strings by default</i>
+default     = ["Home", "Work", "Mullvad SE"]
+description = "The VPN connections to switch between"
+
+[settings.connect_seconds]
+type        = "number"          <i># integer = true for whole numbers</i>
+default     = 1.0
+min         = 0
+max         = 10
+unit        = "s"
+description = "The fake wait"
+
+[settings.backend]
+type        = "choice"
+choices     = ["dummy", "nmcli", "wg-quick", "mullvad"]
+default     = "dummy"
+description = "How it connects"
+
+[settings.notify]
+type    = "bool"
+default = true
+description = "A notification on connect and drop"
+live    = true                  <i># ED2 only: editable in Settings</i>
+
+[settings.off_text]
+type    = "string"
+default = "off"
+max_length = 5                  <i># the bar is 48 wide</i>
+description = "What the bar shows with no VPN up"</pre></div>
+<div><div class="sh" style="font:500 15px Rubik">A list of tables (world-clock), an own page</div><pre>[settings.zones]
+type        = "list"
+description = "The zones, in order"
+default     = [{ label = "UTC", short = "UTC", tz = "UTC" }]
+
+[settings.zones.fields]          <i># each item a table</i>
+label = { type = "string" }
+short = { type = "string", max_length = 4 }
+tz    = { type = "string", description = "An IANA zone" }
+
+[look]
+bar      = "Bar.qml"
+widget   = "Widget.qml"
+settings = "Settings.qml"        <i># its own page, under the rows</i>
+
+<i># types: bool, number (min, max, unit, integer),</i>
+<i># string (max_length, pattern), choice (choices),</i>
+<i># list (of strings, or fields = {...}). A key not</i>
+<i># declared is passed on and listed "not declared";</i>
+<i># no [settings] at all: the rows show the raw values.</i></pre></div>
+<div><div class="sh" style="font:500 15px Rubik">What it generates</div><pre><i># Nix: typed options, checked at eval</i>
+programs.spectra.plugins.vpn-switch.settings = {
+  connect_seconds = 2;       <i># types.numbers.between 0 10</i>
+  backend = "nmcli";         <i># types.enum [ ... ]</i>
+};
+
+<i># docs: the plugin's README section and</i>
+$ spectra plugin docs vpn-switch
+| key             | type   | default | |
+| connections     | list   | ["Home", …] | The VPN … |
+| connect_seconds | number 0–10 s | 1 | The fake … |
+
+<i># the program sees the same, defaults filled in</i>
+{"type":"welcome","settings":{"connections":[…],
+  "connect_seconds":2,"backend":"nmcli",
+  "notify":true,"off_text":"off"}}</pre>
+<div class="cap2"><b>Defaults filled in by Spectra:</b> the program and the look get every declared key, so a plugin needs no default logic of its own. In <code>config.toml</code> the values stay in <code>[plugins.&lt;name&gt;.settings]</code> (184); <code>plugin.toml</code>'s <code>[settings.&lt;key&gt;]</code> only describes them.</div></div>
+</div></div>`;
+</script>
+</body>
+</html>

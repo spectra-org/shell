@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A plugin window (185): PW1 app window (recommended), PW2 centred overlay sheet, PW3 edge drawer</title>
+<!-- Static HTML: open it in any browser. Real (logical) scale from Look.qml: bar 48, control sm 32 / lg 48, radiusSmall 12 / Normal 17 / Large 25,
+     space xs 4 / sm 8 / md 12 / lg 16 / xl 24; type caption 11 / label 12 / body 13 / title 15 / headline 24. Catppuccin Macchiato. Made-up disks and folders. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+:root{--crust:#181926;--cont:#1e2030;--surf:#24273a;--hi:#363a4f;--hi2:#494d64;--tx:#cad3f5;--tx2:#a5adcb;--tx3:#6e738d;
+  --pri:#8aadf4;--pric:#424f72;--sec:#3b4261;--yel:#eed49f;--red:#ed8796;--errc:#604456;--grn:#a6da95;--pch:#f5a97f;--mve:#c6a0f6;--tea:#8bd5ca;--hov:rgba(202,211,245,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surf);font-family:Rubik,sans-serif;color:var(--tx)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block;vertical-align:middle}
+code{font:400 12px ui-monospace,monospace;color:var(--tx);background:var(--hi);border-radius:6px;padding:1px 6px}
+pre{margin:0;font:400 12px/1.5 ui-monospace,monospace;color:var(--tx);background:var(--crust);border-radius:12px;padding:12px 14px;white-space:pre}
+pre i{font-style:normal;color:var(--tx3)} pre b{font-weight:400;color:var(--pri)}
+.board{width:2200px;padding:48px 60px 72px;display:flex;flex-direction:column;gap:44px}
+.intro h1{margin:0 0 8px;font-size:28px;font-weight:500}
+.intro p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.intro b{font-weight:500;color:var(--tx)}
+.decide{border:2px solid var(--yel);border-radius:17px;padding:18px 24px;background:var(--cont);display:flex;flex-direction:column;gap:8px;max-width:1900px}
+.decide>b{font:500 17px Rubik;color:var(--yel)}
+.decide>span{font:400 15px/1.6 Rubik;color:var(--tx)}
+.q{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--hi2);padding-top:32px}
+.q>h2{margin:0;font-size:24px;font-weight:500;color:var(--yel)}
+.q>h2 span{color:var(--tx2);font-weight:400;font-size:16px;margin-left:10px}
+.rec{font:500 13px Rubik;color:var(--crust);background:var(--grn);border-radius:99px;padding:3px 10px;margin-left:12px;vertical-align:middle}
+.q>p{margin:0;font-size:15px;line-height:1.55;color:var(--tx2);max-width:1900px}
+.q>p b{color:var(--tx);font-weight:500}
+.q>h3{margin:8px 0 0;font:500 20px Rubik;color:var(--tx)}
+.q>h3 em{font-style:normal;color:var(--pri);margin-right:8px}
+.q>h3 span{color:var(--tx2);font-weight:400;font-size:14px;margin-left:8px}
+.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 40px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:2080px}
+.notes b{color:var(--tx);font-weight:500}
+.plus b{color:var(--grn)} .flaw b{color:var(--red)} .cfg b{color:var(--pri)}
+.states{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.st{display:flex;flex-direction:column;gap:10px}
+.st .sh{font:500 15px Rubik;color:var(--tx)}
+.st .sh span{font:400 13px Rubik;color:var(--tx2);margin-left:6px}
+.cap2{font:400 13px/1.5 Rubik;color:var(--tx3);max-width:680px}
+.cap2 b{color:var(--tx2);font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font:500 11px Rubik;background:var(--hi2);color:var(--tx2);flex:none;white-space:nowrap}
+.chip.ok{background:rgba(166,218,149,.16);color:var(--grn)}
+.chip.err{background:var(--errc);color:var(--red)}
+.chip.on{background:var(--pri);color:var(--crust)}
+.btn{height:32px;border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:500 13px Rubik;background:var(--hi2);color:var(--tx);flex:none}
+.btn.p{background:var(--pri);color:var(--crust)}
+.code{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.code>div{display:flex;flex-direction:column;gap:8px}
+.q>h3 .rec{color:var(--crust);font-size:13px;margin-left:12px;font-weight:500}
+/* a screen part: 1320 x 820 at real scale, your bar on the left (48, filled) */
+.var{display:grid;grid-template-columns:1320px 1fr;gap:32px;align-items:start}
+.vnote{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.vnote .id{display:flex;align-items:center;gap:10px}
+.vnote .id b{font:500 26px Rubik;color:var(--pri)}
+.vnote .id span{font:500 18px Rubik}
+.vnote .id .rec{margin-left:0}
+.vnote p{margin:0;font:400 14px/1.6 Rubik;color:var(--tx2)}
+.vnote p b{color:var(--tx);font-weight:500}
+.screen{position:relative;width:1320px;height:820px;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#3b4261 0%,#2a2d42 40%,#1b1d2b 100%)}
+.screen .bar{position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--cont);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:12px}
+.screen .bar .p{width:32px;border-radius:99px;background:var(--hi);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px}
+.screen .bar .s{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.screen .bar .clk{margin-top:auto;font:500 15px/1.15 Rubik;text-align:center}
+.screen .tag{position:absolute;right:14px;top:12px;font:500 12px Rubik;color:var(--tx2);background:rgba(24,25,38,.6);padding:4px 10px;border-radius:99px;z-index:5}
+.otherwin{position:absolute;background:var(--surf);border-radius:12px;box-shadow:0 0 0 2px var(--hi2);opacity:.8}
+.otherwin .tb{height:36px;border-bottom:1px solid var(--hi);display:flex;align-items:center;padding:0 14px;font:400 12px Rubik;color:var(--tx3)}
+/* the plugin's frame */
+.pwin{position:absolute;background:var(--cont);overflow:hidden;display:flex;flex-direction:column}
+.pwin.app{border-radius:12px;box-shadow:0 0 0 2px var(--pri),0 18px 50px rgba(0,0,0,.45)}
+.pwin.sheet{border-radius:25px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.pwin.drawer{border-radius:25px 0 0 25px}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+.fil{position:absolute;right:0;width:25px;height:25px}
+.phead{display:flex;gap:16px;align-items:center;padding:20px 24px 12px;flex:none}
+.phead .g{width:48px;height:48px;border-radius:99px;background:var(--pric);display:flex;align-items:center;justify-content:center;flex:none}
+.phead .tt{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.phead h3{margin:0;font:500 24px/1.2 Rubik}
+.phead p{margin:0;font:400 13px/1.5 Rubik;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.ibtn{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none}
+.ibtn.f{background:var(--hi)}
+.pbody{flex:1;min-height:0;padding:4px 24px 20px;display:flex;gap:24px}
+.pbody.col{flex-direction:column;gap:16px}
+.card{background:var(--surf);border-radius:17px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h4{margin:0;font:500 15px Rubik;display:flex;align-items:center;gap:8px}
+.card h4 .sp{flex:1} .card h4 i{font-style:normal;font:400 12px Rubik;color:var(--tx3)}
+.mnt{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px}
+.mnt.sel{background:var(--hi)}
+.mnt .top{display:flex;align-items:center;gap:10px;font:500 13px Rubik}
+.mnt .top .nm{flex:1;display:flex;flex-direction:column;gap:1px}
+.mnt .top .nm span{font:400 11px Rubik;color:var(--tx2)}
+.mnt .top .v{font:400 12px Rubik;color:var(--tx2)}
+.track{height:8px;border-radius:99px;background:var(--hi2);overflow:hidden}
+.track>div{height:100%;border-radius:99px}
+.tmap{display:flex;gap:4px;height:120px}
+.tmap>div{border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;justify-content:flex-end;font:500 12px Rubik;color:var(--crust);min-width:0;overflow:hidden}
+.tmap>div span{font:400 11px Rubik;opacity:.8}
+.frow{display:flex;align-items:center;gap:12px;height:32px;padding:0 8px;border-radius:12px;font:400 13px Rubik}
+.frow .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.frow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .mini{width:120px;height:6px;border-radius:99px;background:var(--hi2);overflow:hidden;flex:none}
+.frow .mini>div{height:100%;background:var(--pri)}
+.frow .v{width:64px;text-align:right;color:var(--tx2);font-size:12px;flex:none}
+.pfoot{height:48px;flex:none;border-top:1px solid var(--hi);display:flex;align-items:center;gap:8px;padding:0 24px;font:400 12px Rubik;color:var(--tx3)}
+.pfoot .sp{flex:1}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const ic=(n,s=20,c="var(--tx2)",f=1)=>`<span class="ms" style="font-size:${s}px;color:${c};font-variation-settings:'FILL' ${f},'wght' 400,'GRAD' 0,'opsz' ${s<20?20:24}">${n}</span>`;
+const PRI="var(--pri)",IDLE="var(--tx2)",DIM="var(--tx3)";
+const notes=a=>`<div class="notes">${a.map(x=>`<div>${x}</div>`).join("")}</div>`;
+const bar=`<div class="bar"><div class="p">${[1,2,3].map(i=>`<div class="s" style="${i===2?"background:var(--pri);border-radius:99px":""}"><span style="font:500 13px Rubik;color:${i===2?"var(--crust)":"var(--tx)"}">${i}</span></div>`).join("")}</div>
+ <div class="p"><div class="s">${ic("donut_large",20,PRI)}</div></div><div class="p"><div class="s">${ic("signal_wifi_4_bar",20,PRI)}</div><div class="s">${ic("battery_5_bar",20)}</div></div><div class="clk">13<br>40</div></div>`;
+// made-up disks: [mount, device, used, size, pct, colour]
+const MOUNTS=[["/","nvme0n1p3 · btrfs","1.1 TB","1.8 TB",62,"var(--pri)"],["/mnt/games","sda1 · ext4","3.3 TB","4.0 TB",82,"var(--yel)"],["/mnt/backup","sdb1 · ext4","1.8 TB","1.9 TB",94,"var(--red)"],["/boot","nvme0n1p1 · vfat","210 MB","1.0 GB",21,"var(--pri)"]];
+const FOLDERS=[["~/Games","640 GB",100,"var(--pri)"],["/nix/store","182 GB",28,"var(--mve)"],["~/Videos","96 GB",15,"var(--tea)"],["~/.cache","42 GB",7,"var(--pch)"],["~/code","18 GB",3,"var(--grn)"],["other","124 GB",19,"var(--hi2)"]];
+const mounts=(sel=0)=>MOUNTS.map(([m,d,u,s,p,c],i)=>`<div class="mnt ${i===sel?"sel":""}"><div class="top">${ic(i===2?"backup":i===3?"settings_power":"hard_drive",20,i===sel?PRI:IDLE)}<div class="nm">${m}<span>${d}</span></div><span class="v">${u} of ${s} · ${p}%</span></div><div class="track"><div style="width:${p}%;background:${c}"></div></div></div>`).join("");
+const tmap=(h=120)=>`<div class="tmap" style="height:${h}px">${FOLDERS.map(([n,v,p,c])=>`<div style="flex:${p};background:${c};${c==="var(--hi2)"?"color:var(--tx)":""}">${p>16?`${n}<span>${v}</span>`:""}</div>`).join("")}</div>`;
+const folderRows=n=>FOLDERS.slice(0,n).map(([n,v,p,c])=>`<div class="frow"><span class="sw" style="background:${c}"></span><span class="nm">${n}</span><span class="mini"><div style="width:${p}%"></div></span><span class="v">${v}</span></div>`).join("");
+const folders=folderRows(6);
+const head=(close,extra="")=>`<div class="phead"><div class="g">${ic("donut_large",24,PRI)}</div><div class="tt"><h3>Disk usage</h3><p>${ic("extension",14,DIM)}disk-usage · 4 disks · read 13:40</p></div>${extra}<span class="ibtn f">${ic("refresh",20,"var(--tx)")}</span>${close?`<span class="ibtn f">${ic("close",20,"var(--tx)")}</span>`:""}</div>`;
+const twoCol=`<div class="pbody"><div class="card" style="width:400px;flex:none"><h4>${ic("storage",18,PRI)}Disks<span class="sp"></span><i>click: open in Files</i></h4>${mounts()}</div>
+ <div class="card" style="flex:1"><h4>${ic("folder",18,PRI)}Largest folders on /<span class="sp"></span><i>du, 40 s ago</i></h4>${tmap()}${folders}</div></div>`;
+const foot=`<div class="pfoot">${ic("info",16,DIM)}The plugin's own QML (Window.qml), its data from its program<span class="sp"></span><span class="btn">${ic("folder_open",18,"var(--tx)")}Open in Files</span></div>`;
+
+const PW1=`<div class="screen"><span class="tag">PW1 · an app window, floating (Hyprland's border)</span>${bar}
+ <div class="otherwin" style="left:80px;top:40px;width:560px;height:420px"><div class="tb">kitty · another window</div></div>
+ <div class="pwin app" style="left:240px;top:90px;width:1000px;height:660px">${head(false)}${twoCol}${foot}</div></div>`;
+
+const PW2=`<div class="screen"><span class="tag">PW2 · a centred overlay sheet</span>${bar}
+ <div class="otherwin" style="left:80px;top:40px;width:560px;height:420px"><div class="tb">kitty · another window</div></div>
+ <div class="scrim"></div>
+ <div class="pwin sheet" style="left:164px;top:70px;width:1040px;height:680px">${head(true,`<span class="chip">Esc</span>`)}${twoCol}${foot}</div></div>`;
+
+const PW3=`<div class="screen"><span class="tag" style="right:auto;left:62px">PW3 · a drawer at the right edge</span>${bar}
+ <div class="otherwin" style="left:80px;top:40px;width:720px;height:740px"><div class="tb">kitty · another window (stays, the drawer overlaps)</div></div>
+ <div class="fil" style="top:-1px;background:radial-gradient(circle at 0 0,transparent 25px,var(--cont) 25.5px)"></div><div class="fil" style="top:796px;background:radial-gradient(circle at 0 100%,transparent 25px,var(--cont) 25.5px)"></div>
+ <div class="pwin drawer" style="right:0;top:24px;width:480px;height:772px">${head(true)}
+  <div class="pbody col"><div class="card">${mounts()}</div><div class="card"><h4>${ic("folder",18,PRI)}Largest on /</h4>${tmap(56)}${folderRows(4)}</div></div></div></div>`;
+
+document.getElementById("board").innerHTML=`
+<div class="intro"><h1>A plugin window (185 · PW)</h1>
+<p>A new look part, <code>[look] window = "Window.qml"</code>: a whole window of the plugin's own QML, opened from a launcher command, a keybind (<code>spectra:plugin:&lt;name&gt;:window</code>) or its popout (<code>plugin.openWindow()</code>). It reads the program's data and sends it messages like the other parts (<code>plugin.data</code>, <code>plugin.send()</code>). Spectra draws the frame (the header: glyph, title, the plugin's name, close); the plugin draws the body. Content: <b>disk-usage</b> with a bar per mount and its largest folders (a treemap strip and a list), made-up disks and sizes. Real scale: a 1320 × 820 piece of your screen, the 48 px bar on the left. <i>(Not 184's PW, the workspace symbols: these are window frames.)</i></p></div>
+<div class="decide"><b>To pick</b><span>The frame: <b>PW1</b> an ordinary app window (an xdg toplevel like Settings and Files: tiles or floats, Alt-Tab, rules; recommended), <b>PW2</b> a large centred overlay sheet over a dim scrim (Esc closes), <b>PW3</b> a drawer joined to the right screen edge. One per Spectra (the plugin doesn't choose), or a <code>[window] frame</code> hint the plugin may set and the user may override.</span></div>
+
+<div class="q"><h2>PW · The frame around a plugin's window</h2>
+<div class="var">${PW1}<div class="vnote"><div class="id"><b>PW1</b><span>An app window</span><span class="rec">recommended</span></div>
+<p><b>AppWindow, like Settings, Files and Home:</b> a real toplevel Hyprland manages (float or tile, <code>memory</code> keeps where it was left, Alt-Tab, workspaces, your window rules). The header is PanelFrame's: glyph on primaryContainer, title 24, a line with the plugin's name; on Hyprland no window buttons (179 WC1), on KDE/GNOME WindowControls.</p>
+<p><b>Lifetime:</b> created on first open, hidden (not destroyed) on close, so reopening is instant and keeps its scroll; a plugin restart destroys it. The program gets <code>{"type":"window","open":true|false}</code> so it can read <code>du</code> only while you look.</p>
+<p><b>Config:</b> <code>[plugins.&lt;name&gt;.window] mode = "float" | "tile"</code>, <code>size = [1000, 660]</code> (default from plugin.toml).</p>
+<p style="color:var(--grn)"><b style="color:var(--grn)">+</b> Behaves like every other window; a long-lived tool (disk usage, a log viewer) can sit beside your work; no new surface type.</p>
+<p style="color:var(--red)"><b style="color:var(--red)">−</b> Quickshell has one app id per process: every plugin window is class <code>spectra</code>, told apart by title only (<code>disk-usage · Disk usage</code>); rules by title are brittle.</p></div></div>
+
+<div class="var">${PW2}<div class="vnote"><div class="id"><b>PW2</b><span>A centred overlay sheet</span></div>
+<p><b>A layer-shell overlay</b> on the focused monitor, 1040 × 680 (the Settings card's size), radiusLarge, over a dim scrim; Esc or a click on the scrim closes; keyboard grabbed while open (as the launcher).</p>
+<p><b>For quick looks:</b> open, read, close. Like the share picker and the welcome.</p>
+<p style="color:var(--grn)"><b style="color:var(--grn)">+</b> Feels part of the shell, not an app; no window-rule trouble; always on top, centred.</p>
+<p style="color:var(--red)"><b style="color:var(--red)">−</b> Blocks everything while open (no copy from a terminal beside it); one at a time; can't be moved or tiled; Alt-Tab doesn't know it.</p></div></div>
+
+<div class="var">${PW3}<div class="vnote"><div class="id"><b>PW3</b><span>A drawer at the screen edge</span></div>
+<p><b>A layer surface joined to the right edge</b> (the Home drawer's shape, 480 wide, full height less the margins), slides in over the windows, no scrim; Esc or the keybind again closes; focus only while the pointer is in it.</p>
+<p><b>Narrow:</b> the plugin's layout must stack (the disks above, the folders below).</p>
+<p style="color:var(--grn)"><b style="color:var(--grn)">+</b> Glanceable beside your work, a natural "panel" for status-like plugins; shell-like.</p>
+<p style="color:var(--red)"><b style="color:var(--red)">−</b> One width for every plugin; covers the right part of the work; a second edge drawer (Home's) competes for the same edge; a plugin can't be wide (a treemap, a table).</p></div></div>
+</div>
+
+<div class="q"><h2>plugin.toml · proposal <span>the window part, its size, how it opens</span></h2>
+<div class="code">
+<div><div class="sh" style="font:500 15px Rubik">plugin.toml</div><pre>[look]
+bar    = "Bar.qml"
+popout = "Popout.qml"
+window = "Window.qml"        <i># new: a whole window</i>
+
+[window]                     <i># optional; Spectra draws the frame</i>
+title = "Disk usage"         <i># default: the plugin's name</i>
+icon  = "donut_large"
+size  = [1000, 660]          <i># preferred; minimum 480 x 360</i>
+
+[[commands]]                 <i># a launcher row (the keybind exists anyway)</i>
+id   = "window"
+name = "Open disk usage"
+open = "window"</pre></div>
+<div><div class="sh" style="font:500 15px Rubik">Window.qml (the body only)</div><pre>import QtQuick
+import Spectra
+
+Row {
+    property var plugin      <i>// as the other parts</i>
+
+    spacing: Spectra.look.space.xl
+    Disks { mounts: plugin.data?.mounts ?? []
+            onPicked: m => plugin.send({ open: m.path }) }
+    Folders { list: plugin.data?.largest ?? [] }
+}
+<i>// plugin.windowOpen   (read) shown now</i>
+<i>// plugin.openWindow() / closeWindow()</i>
+<i>// from the popout: plugin.openWindow()</i></pre></div>
+<div><div class="sh" style="font:500 15px Rubik">Config and keybind</div><pre><i># your config.toml (optional)</i>
+[plugins.disk-usage.window]
+mode = "float"               <i># float | tile (PW1)</i>
+size = [1200, 760]
+
+<i>-- hyprland.lua</i>
+hl.bind("SUPER + D",
+  hl.dsp.global("spectra:plugin:disk-usage:window"))
+
+<i># program side: told when it shows</i>
+{"type":"window","open":true}</pre>
+<div class="cap2"><b>While sharing</b> a <code>private</code> plugin's window is covered like the apps' (the body hidden, the frame says "Hidden while sharing"). The window id <code>window</code> is reserved: every plugin with a window gets the keybind without a <code>[[commands]]</code> line.</div></div>
+</div></div>`;
+</script>
+</body>
+</html>

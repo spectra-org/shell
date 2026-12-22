@@ -203,6 +203,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 182 | [Display settings: an nwg-displays-like page (DS1), tried live with a 15 s way back (CF1), kept in Spectra's state; profiles per monitor set, windows rescued on unplug (per-monitor workspaces: into the same slot), Super+P (QP1); domain behind ports](182-display-settings.md) | accepted |
 | 183 | [Desktop widgets: steady placement (a moved widget stays while free, no pushing, 500 ms settle after a drag, one slide per change), an expanded calendar that lets go (no grab while only expanded)](183-widgets-steady.md) | accepted (fix of a second user's reports, 2026-12-21) |
 | 184 | [Plugins: command modules (Waybar-like) first, then QML plugins in fixed slots (bar item, popout, widget), process plugins later; the active workspace's windows built in](184-plugins.md) | accepted: PG3, PW1, PE2 + Settings, one notification; tier 3 over stdio (docs/plugins/protocol.md); the tiers superseded 2026-12-22 by one kind of plugin: a program, a look or both |
+| 185 | [Plugin places: launcher commands (PL), a plugin window (PW), a settings section from a declared schema (PS, ED)](185-plugin-places.md) | proposed (mockups PluginLauncher, PluginWindow, PluginSettings; recommended PL3, PW1, PS3, ED1) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

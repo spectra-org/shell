@@ -1065,6 +1065,30 @@
       "h": 4760,
       "page": "plugins",
       "title": "Plugins (184): VPN command module PG1 glyph, PG2 glyph + label, PG3 + popout (recommended); active workspace windows PW1 symbols, PW2 focused on a plate (recommended), PW3 app icons; Settings › Plugins; a failing plugin PE1 dimmed + dot (recommended), PE2 silent"
+    },
+    "PluginLauncher.dc.html": {
+      "x": 2300,
+      "y": 0,
+      "w": 2200,
+      "h": 4200,
+      "page": "plugins",
+      "title": "Plugin commands in the launcher (185): PL1 mixed with apps, PL2 a section per plugin, PL3 in the commands mode > (recommended); a … pick list; plugin.toml [[commands]]"
+    },
+    "PluginWindow.dc.html": {
+      "x": 4600,
+      "y": 0,
+      "w": 2200,
+      "h": 3450,
+      "page": "plugins",
+      "title": "A plugin window (185): PW1 app window (recommended), PW2 centred overlay sheet, PW3 edge drawer; disk-usage as content; [look] window"
+    },
+    "PluginSettings.dc.html": {
+      "x": 6900,
+      "y": 0,
+      "w": 2200,
+      "h": 4150,
+      "page": "plugins",
+      "title": "A plugin settings section (185): PS1 list + detail, PS2 cards, PS3 a sub-page per plugin (recommended); ED1 read-only (recommended), ED2 live values; [settings.<key>] schema"
     }
   },
   "createdOnFiles": {
@@ -1278,7 +1302,10 @@
     "FilesWindowControls.dc.html",
     "SettingsAccounts.dc.html",
     "DisplaySettings.dc.html",
-    "Plugins.dc.html"
+    "Plugins.dc.html",
+    "PluginLauncher.dc.html",
+    "PluginWindow.dc.html",
+    "PluginSettings.dc.html"
   ],
   "pages": [
     {

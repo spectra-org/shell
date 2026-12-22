@@ -120,3 +120,5 @@ A plugin placed nowhere is loaded but shown as "Off" in Settings; a `plugin:`/`c
 
 **Flaws (2026-12-22):** three program modes are still three things to explain (`stream` only for Waybar scripts); `[[bar.custom]]` takes `on_demand` and `env`, which matter little there; a look reading `data` must mind privacy itself (`private` hides only Spectra's own drawing); a shell line for a running program means quoting paths with spaces.
 **Open (2026-12-22):** drop `stream` once a running program may print plain values without `hello`; a Rust/Python helper library for programs; settings changes without a restart (`settings` message).
+
+**Places, 2026-12-22 (you: "yes queue them, mockups first"):** launcher commands, a plugin window and a settings section, proposed in [185](185-plugin-places.md); they take the place of the "settings page" and "launcher source" slots above.
