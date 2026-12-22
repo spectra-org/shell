@@ -204,6 +204,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 183 | [Desktop widgets: steady placement (a moved widget stays while free, no pushing, 500 ms settle after a drag, one slide per change), an expanded calendar that lets go (no grab while only expanded)](183-widgets-steady.md) | accepted (fix of a second user's reports, 2026-12-21) |
 | 184 | [Plugins: command modules (Waybar-like) first, then QML plugins in fixed slots (bar item, popout, widget), process plugins later; the active workspace's windows built in](184-plugins.md) | done: PG3, PW1, PE2 + Settings, one notification; tier 3 over stdio (docs/plugins/protocol.md); the tiers superseded 2026-12-22 by one kind of plugin: a program, a look or both |
 | 185 | [Plugin places: launcher commands (PX), a plugin window (PY), a settings section from a declared schema (PZ, PT)](185-plugin-places.md) | done: PX3, PY1, PZ1, PT1 (labels were PL, PW, PS, ED) |
+| 186 | [Shared DAV code: `spectra-dav` in the kit (transport, discovery, writes, the fake server), CalDAV and CardDAV on it](186-shared-dav.md) | accepted (phase 1 built on kit `dav`, calendar `dav`) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
