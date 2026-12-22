@@ -75,27 +75,6 @@ Page {
             color: Theme.error
         }
 
-        // The page's first picture: the three in the bar, world-clock's
-        // widget at its place.
-        SceneCase {
-            label: "desk"
-            crop: ({
-                    x: 0,
-                    y: 0,
-                    w: 1920,
-                    h: 1080
-                })
-
-            SceneDesk {
-                id: full
-                bar: page.bar
-                dock: false
-                overlay: WidgetCard {
-                    desk: full
-                }
-            }
-        }
-
         Grid {
             columns: 2
             spacing: Look.space.xl

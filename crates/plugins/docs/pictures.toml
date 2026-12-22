@@ -2,8 +2,7 @@
 # repo), rendered by the gallery from their real folders and the daemon's
 # real state (PluginExamplesClose, GALLERY_PLUGINS). One [[example]] per
 # example folder, its pictures in order (`label`: the chip of each when it
-# has more than one).
-showcase = "PluginExamplesClose--desk"
+# has more than one). No showcase: the examples' pictures come first.
 
 [[example]]
 name = "git-repos"
