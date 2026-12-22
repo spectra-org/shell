@@ -128,7 +128,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 107 | [Nix and home-manager first-class: typed options generated from the Rust config](107-nix-first-class.md) | done |
 | 108 | [Updates take effect: stale services and app windows are replaced](108-stale-builds.md) | done (addendum 2026-11-24: switch stopped the music, on music-switch) |
 | 109 | [Build speed: one build for build and test, less debug info, mold, one Nix build](109-build-speed.md) | done (round 2, crane: merged 2026-11-24) |
-| 110 | [Dev tooling: flake-parts, direnv, treefmt, prek hooks, Forgejo CI](110-dev-tooling.md) | done |
+| 110 | [Dev tooling: flake-parts, direnv, treefmt, prek hooks, Forgejo CI](110-dev-tooling.md) | done; addendum 2's format files superseded by addendum 3 |
 | 111 | [Keyring: never prompt on a read; wait for the unlock](111-keyring-wait.md) | done |
 | 112 | [Refactor: 079 in phases, starting with the service kit](112-refactor.md) | phases 1–4 done, later accepted; continued in 118 |
 | 113 | [Accounts steps: keys, focus and auto-advance](113-accounts-flow-keys.md) | done |
