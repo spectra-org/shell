@@ -9966,10 +9966,10 @@ null or integer between 30 and 86400 (both inclusive)
 
 
 
-QML and process plugins, each written as ` [plugins.<name>] ` in config\.toml and
-placed with a ` plugin:<name> ` bar entry\. Command modules (a script in the bar,
-like Waybar’s ` custom `) are ` programs.spectra.shell.settings.bar.custom `, placed
-with a ` custom:<name> ` entry\.
+Plugins (a program, a look of QML files, or both), each written as
+` [plugins.<name>] ` in config\.toml and placed with a ` plugin:<name> ` bar entry\.
+A small one defined in config\.toml (a command in the bar, like Waybar’s
+` custom `) is ` programs.spectra.shell.settings.bar.custom `\.
 
 
 
@@ -9991,7 +9991,7 @@ attribute set of (submodule)
 ```nix
 {
   ws-windows = { src = ./plugins/ws-windows; settings.max = 5; };
-  vpn = { package = pkgs.my-vpn-plugin; on_demand = true; };
+  disk-usage = { package = plugins.packages.${pkgs.system}.disk-usage; };
 }
 
 ```
@@ -10029,7 +10029,7 @@ true
 
 
 
-A process plugin as a package: its main program (` meta.mainProgram `) becomes ` exec `\.
+The plugin as a package whose output is its folder (with ` plugin.toml `), e\.g\. the examples repo’s ` packages.<system>.disk-usage `; instead of ` src `\.
 
 
 
@@ -10053,7 +10053,7 @@ null
 
 
 
-The process plugin’s arguments\.
+Words added to its program’s command (each quoted for the shell)\.
 
 
 
@@ -10077,7 +10077,7 @@ list of string
 
 
 
-Added to the process plugin’s environment\.
+Added to its program’s environment\.
 
 
 
@@ -10101,7 +10101,7 @@ attribute set of string
 
 
 
-A process plugin’s program, run without a shell; wins over ` package ` and the folder’s ` plugin.toml `\.
+Its program’s command (` sh -c `), over the folder’s ` [program] exec `; without a folder, a program in ` running ` mode\.
 
 
 
@@ -10133,7 +10133,7 @@ null
 
 
 
-Start the process plugin only while a ` plugin:<name> ` bar entry places it\.
+Start a ` running ` program only while a ` plugin:<name> ` bar entry places it\.
 
 
 
@@ -10157,7 +10157,7 @@ false
 
 
 
-The plugin’s own settings, handed to it as ` plugin.settings ` (QML) or in ` welcome ` (process)\.
+The plugin’s own settings: ` plugin.settings ` in its look; its program gets them in ` welcome ` (running) and as JSON in ` SPECTRA_SETTINGS `\.
 
 
 
@@ -10229,7 +10229,7 @@ false
 
 
 
-A QML plugin’s desktop widget place (` position `, ` monitor `, ` follow `, ` size `); null: no widget\.
+Where its look’s desktop widget goes (` position `, ` monitor `, ` follow `, ` size `); null: no widget\.
 
 
 

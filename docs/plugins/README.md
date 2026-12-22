@@ -1,18 +1,18 @@
 # Plugins
 
-Your own entries in the bar, with a popout and a desktop widget, next to Spectra's own. The docs site's [Plugins](https://spectra-org.github.io/configure/plugins/) page shows the first three sections below: keep them short and plain; details go in "More on using plugins" and the per-kind guides.
+Your own entries in the bar, with a popout and a desktop widget, next to Spectra's own. The docs site's [Plugins](https://spectra-org.github.io/configure/plugins/) page shows the first three sections below: keep them short and plain; details go in "More on using plugins" and the guides.
 
 ## What plugins are
-A plugin adds your own entry to the bar. There are three kinds.
+A plugin adds your own entry to the bar. It is a folder with a `plugin.toml` and one or both of two parts.
 
-### Command module
-A command whose output Spectra shows in the bar. Good for a number or a status.
+### A program
+Any command or program, in any language. It gives the data: the entry's text and icon, popup rows, notifications. Spectra draws them in its own style.
 
-### QML plugin
-A folder of QML files that draws its own bar entry, popup and desktop widget. Good for your own look.
+### A look
+QML files that draw the entry, popup or widget your own way.
 
-### Process plugin
-A program that keeps running and talks to Spectra. Good for things that change by themselves.
+### Both
+The program gives the data, the look draws it and sends the program messages.
 
 ## Using a plugin
 Add it to the bar, and Spectra runs it.
@@ -31,28 +31,30 @@ entries = ["workspaces", "plugin:world-clock", "clock"]
 Spectra restarts it a few times, then stops it and tells you. The rest of the shell keeps running. Settings › Plugins shows its log and a Restart button.
 
 ## Making a plugin
-Start from the smallest plugin of its kind. The guides go step by step.
+Start from the smallest one. The guides go step by step.
 
-### The smallest of each kind
+### The smallest ones
 
-#### Command module
-Add this to your config. Guide: [command modules](command.md).
+#### A program
+A folder with this one file. Guide: [the program](program.md).
 
-[disk.toml](../examples/plugins/disk.toml)
+[free-space/plugin.toml](../examples/plugins/free-space/plugin.toml)
 
-#### QML plugin
-A folder with these two files. Guide: [QML plugins](qml.md).
+#### A look
+A folder with these two files. Guide: [the look](look.md).
 
 [window-count/plugin.toml](../examples/plugins/window-count/plugin.toml)
 
 [window-count/Bar.qml](../examples/plugins/window-count/Bar.qml)
 
-#### Process plugin
-A program in any language that reads and prints lines of JSON. Guide: [process plugins](process.md).
+#### Both
+The program counts, the look draws the count and sends a click.
+
+[counter/plugin.toml](../examples/plugins/counter/plugin.toml)
 
 [counter/counter](../examples/plugins/counter/counter)
 
-[counter/plugin.toml](../examples/plugins/counter/plugin.toml)
+[counter/Bar.qml](../examples/plugins/counter/Bar.qml)
 
 ### Try it
 1. `spectra plugin check <folder>` finds mistakes first.
@@ -60,22 +62,24 @@ A program in any language that reads and prints lines of JSON. Guide: [process p
 3. `spectra plugin restart <name>` loads your changes.
 
 ## More on using plugins
-- **Where they come from:** a folder in `~/.config/spectra/plugins/<name>/` is found by itself; elsewhere, name it with `[plugins.<name>] src = "…"`. A process plugin can also be a program: `[plugins.<name>] exec = "…"`. A command module is a `[[bar.custom]]` table, placed with `custom:<name>`.
-- **Names:** letters, digits, `-` and `_` (a QML plugin's folder: lowercase letters, digits and `-`), unique across the three kinds.
-- **Settings:** `[plugins.<name>.settings]` goes to the plugin as it is; `enable = false` turns it off. A QML plugin's widget is placed by `[plugins.<name>.widget]`.
-- **Nix:** `programs.spectra.plugins.<name> = { src = ./world-clock; settings = { … }; };`, or `package = pkgs.my-plugin;` for a process plugin; the switch runs `spectra plugin check`, so a broken plugin fails the build. Command modules: `programs.spectra.shell.settings.bar.custom`.
-- **Health:** Off (not placed), Starting, Running, Backing off (restarts after 1, 5, 10, 30, 60 s), Stopped (five failures or a QML error) or Incompatible. A stop hides its entry, sends one notification and puts a red dot on Settings › Plugins. Logs: `~/.local/state/spectra/plugins/<name>.log`.
+- **Where they come from:** a folder in `~/.config/spectra/plugins/<name>/` is found by itself; elsewhere, name it with `[plugins.<name>] src = "…"`. A program without a folder: `[plugins.<name>] exec = "…"` (a running program).
+- **In config.toml alone:** a `[[bar.custom]]` table is a small plugin with a program: `name` plus the fields of `[program]` ([disk.toml](../examples/plugins/disk.toml)). Place it with `plugin:<name>` (`custom:<name>` works too).
+- **Names:** letters, digits, `-` and `_` (a folder's: lowercase letters, digits and `-`), unique across folders and `[[bar.custom]]`.
+- **Settings:** `[plugins.<name>.settings]` goes to the plugin as it is (the look's `plugin.settings`, the program's `welcome` and `SPECTRA_SETTINGS`); `enable = false` turns it off. A look's widget is placed by `[plugins.<name>.widget]`.
+- **Nix:** `programs.spectra.plugins.<name> = { src = ./world-clock; settings = { … }; };`, or `package = …;` for a plugin packaged as its folder (the examples repo's `packages.<system>.<name>`); the switch runs `spectra plugin check`, so a broken plugin fails the build. `[[bar.custom]]`: `programs.spectra.shell.settings.bar.custom`.
+- **Health:** Off (not placed), Starting, Running, Backing off (restarts after 1, 5, 10, 30, 60 s), Stopped (five failures or a QML error) or Incompatible. A stop hides its entry, sends one notification and puts a red dot on Settings › Plugins. A look that fails stops its program too, until a restart. Logs: `~/.local/state/spectra/plugins/<name>.log`.
 - **Trying one on a copy of your config:** stop yours (`systemctl --user stop spectra.service`), then `SPECTRA_CONFIG=<the copy> spectra shell`. The [examples repo](https://github.com/spectra-org/plugins)'s `tools/try` does that with its examples.
 
 ## The examples
-- **[`git-repos`](https://github.com/spectra-org/plugins/tree/master/git-repos)** (command module, Python): how many git repos under a folder have uncommitted or unpushed work; the popout lists them, a pick opens a terminal there.
-- **[`world-clock`](https://github.com/spectra-org/plugins/tree/master/world-clock)** (QML plugin, all three slots): the time in other time zones in the bar, a popout and a desktop widget.
-- **[`vpn-switch`](https://github.com/spectra-org/plugins/tree/master/vpn-switch)** (process plugin, Python, a dummy): switches between VPN connections with a menu, a busy state and notifications, without connecting anything.
-- **[`ws-windows`](../examples/plugins/ws-windows)** (QML plugin, in this repo): the windows on the shown workspace, a glyph each.
-- The smallest of each kind, above: [`disk.toml`](../examples/plugins/disk.toml), [`window-count`](../examples/plugins/window-count), [`counter`](../examples/plugins/counter); `nix flake check` runs `spectra plugin check` on them.
+- **[`git-repos`](https://github.com/spectra-org/plugins/tree/master/git-repos)** (a program, run every 30 s, Python): how many git repos under a folder have uncommitted or unpushed work; the popout lists them, a pick opens a terminal there.
+- **[`vpn-switch`](https://github.com/spectra-org/plugins/tree/master/vpn-switch)** (a running program, Python, a dummy): switches between VPN connections with a menu, a busy state and notifications, without connecting anything.
+- **[`world-clock`](https://github.com/spectra-org/plugins/tree/master/world-clock)** (a look: bar, popout and widget): the time in other time zones.
+- **[`disk-usage`](https://github.com/spectra-org/plugins/tree/master/disk-usage)** (both: a running Python program and a look): the fullest disk as a ring in the bar, a bar per disk in the popout; a click on a disk asks the program to open it.
+- **[`ws-windows`](../examples/plugins/ws-windows)** (a look, in this repo): the windows on the shown workspace, a glyph each.
+- The smallest ones, above: [`free-space`](../examples/plugins/free-space), [`window-count`](../examples/plugins/window-count), [`counter`](../examples/plugins/counter); `nix flake check` runs `spectra plugin check` on them.
 
-The first three live in [spectra-org/plugins](https://github.com/spectra-org/plugins): a folder each (the plugin, a README, an `example.toml`, a Nix package; the flake has them as `packages.<system>.<name>`). The docs site shows them with pictures, their config and their code: [Plugins](https://spectra-org.github.io/configure/plugins/). Three sh scripts in this repo serve the live checks, NetworkManager VPNs both ways: [`vpn-ctl.sh`](../examples/vpn-ctl.sh) (a command module) and [`vpn-plugin.sh`](../examples/vpn-plugin.sh) (a process plugin built on it, with the helper [`spectra-plugin.sh`](../examples/spectra-plugin.sh)). They switch real connections: try them only against a fake `nmcli`.
+The first four live in [spectra-org/plugins](https://github.com/spectra-org/plugins): a folder each (the plugin, a README, an `example.toml`, a Nix package of the folder; the flake has them as `packages.<system>.<name>`). The docs site shows them with pictures, their config and their code: [Plugins](https://spectra-org.github.io/configure/plugins/). Three sh scripts in this repo serve the live checks, NetworkManager VPNs both ways: [`vpn-ctl.sh`](../examples/vpn-ctl.sh) (an interval or stream program) and [`vpn-plugin.sh`](../examples/vpn-plugin.sh) (a running program built on it, with the helper [`spectra-plugin.sh`](../examples/spectra-plugin.sh)). They switch real connections: try them only against a fake `nmcli`.
 
 ## Reference
-- [Command modules](command.md), [QML plugins](qml.md), [process plugins](process.md) and their [protocol](protocol.md).
+- [The program](program.md) (modes, the line format, the fields of `[program]` and `[[bar.custom]]`), [the look](look.md) (slots, the `Spectra` and `plugin` objects) and a running program's [protocol](protocol.md).
 - The daemon side (the `plugin` op, `state.plugins`): [protocol.md](../protocol.md). How it is built: [crates/plugins](../../crates/plugins/README.md). Why it looks like this: [decision 184](../decisions/184-plugins.md).

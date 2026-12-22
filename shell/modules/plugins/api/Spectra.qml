@@ -11,7 +11,7 @@ import "../../sharing"
 // The api plugins' looks see (184), version 1: `import Spectra`. Read-only
 // data and a few helpers; the per-instance part is the `plugin` object
 // each slot's root gets (PluginContext.qml). Additions inside api 1 are
-// fine; renames and removals need api 2 (docs/plugins/qml.md). The comment
+// fine; renames and removals need api 2 (docs/plugins/look.md). The comment
 // above each member is its reference (tools/plugin-api, the docs site).
 Singleton {
     id: root

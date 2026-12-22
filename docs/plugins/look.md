@@ -1,6 +1,6 @@
-# QML plugins
+# A plugin's look
 
-A QML plugin is a folder of QML files that Spectra loads into the bar, a bar popout or a desktop widget. It runs inside the shell, so it looks like the rest of the shell and costs no extra process. Overview of the three kinds: [README.md](README.md).
+A plugin's look is its QML files, which Spectra loads into the bar, a bar popout or a desktop widget. It runs inside the shell, so it looks like the rest of the shell and costs no extra process. A plugin with a [program](program.md) too reads that program's data and sends it messages (below). Overview: [README.md](README.md).
 
 ## In five steps
 A plugin that shows how many windows are open, and lists them in its popout.
@@ -10,9 +10,8 @@ A plugin that shows how many windows are open, and lists them in its popout.
    name = "window-count"     # the folder's name: lowercase letters, digits, -
    version = "0.1.0"
    api = "1"                 # the API it was written for
-   kind = "qml"
 
-   [slots]                   # the file of each slot it fills
+   [look]                    # the file of each slot it fills
    bar = "Bar.qml"
    popout = "Popout.qml"
    ```
@@ -80,9 +79,9 @@ A plugin that shows how many windows are open, and lists them in its popout.
    }
    ```
 4. **Check and place it:** `spectra plugin check ~/.config/spectra/plugins/window-count`, then `"plugin:window-count"` in `[bar] entries`. Save: the pill shows up; a click opens the popout.
-5. **Change and reload:** edit a file, then `spectra plugin restart window-count`. A QML error stops the plugin with the file and line in `spectra plugin list` and Settings › Plugins.
+5. **Change and reload:** edit a file, then `spectra plugin restart window-count`. A QML error stops the plugin (its program too) with the file and line in `spectra plugin list` and Settings › Plugins.
 
-Complete ones:
+Complete ones (and a look with a program: [Reading the program](#reading-the-program)):
 - **[`world-clock`](https://github.com/spectra-org/plugins/tree/master/world-clock)** (in the [examples repo](https://github.com/spectra-org/plugins)): all three slots, its settings (a list of zones), a shared non-visual helper (`Zones.qml`) used by every slot, `plugin.run` to ask `date` for the zones' offsets (Qt's JavaScript has no time zone database).
 - **[`ws-windows`](../examples/plugins/ws-windows)** (in this repo): the windows on this monitor's workspace as glyphs, with a popout and a widget.
 
@@ -100,13 +99,13 @@ name = "world-clock"    # the folder's name
 version = "0.1.0"
 description = "The time in other time zones"   # optional
 api = "1"               # "1" or "1.x"
-kind = "qml"
-[slots]                 # at least one; a popout needs a bar slot
+[look]                  # the slots it fills; a popout needs a bar slot
+# [program] as well: docs/plugins/program.md
 bar = "Bar.qml"
 popout = "Popout.qml"
 widget = "Widget.qml"
 ```
-An api this Spectra does not have (2, or 1.x above its 1.0) is shown as "Incompatible" and not loaded.
+An api this Spectra does not have (2, or 1.x above its 1.1) is shown as "Incompatible" and not loaded.
 
 ## Turning it on
 Put the folder in `~/.config/spectra/plugins/<name>/`, or name it anywhere:
@@ -125,7 +124,7 @@ monitor = "DP-1"             # empty: the first monitor
 ```
 Nix: `programs.spectra.plugins.world-clock = { src = ./world-clock; settings.zones = [ … ]; widget.position = "top-right"; };` (the bar entry goes in `programs.spectra.shell.settings.bar.entries`). The module checks the folder at build time, so a broken plugin fails the switch, not the shell.
 
-A plugin that is not placed (no `plugin:<name>` entry, no widget table) is Off and never loaded. `enable = false` turns it off without removing it.
+A look that is not placed (no `plugin:<name>` entry, no widget table) is Off and never loaded. `enable = false` turns it off without removing it.
 
 The slots: **bar** sits in the bar like any entry (the bar is vertical: keep it `look.barPillWidth` wide); **popout** opens beside the bar entry on `plugin.openPopout()` (the shell draws the panel around it); **widget** is a desktop card at `[plugins.<name>.widget]`'s place (the shell draws the card). Each slot is its own instance: state that more slots need goes in a helper each one creates (world-clock's `Zones.qml`) or comes from a command.
 
@@ -142,8 +141,8 @@ Item {
     // ...
 }
 ```
-`Spectra` (one for all plugins, API 1.0):
-- `api`: "1.0".
+`Spectra` (one for all plugins, API 1.1):
+- `api`: "1.1".
 - `workspaces`: `[{id, name, monitor, active, focused, special}]`.
 - `windows`: `[{id, class, icon, workspace, focused, floating, fullscreen}]`: the class and a Material Symbols glyph, never the title.
 - `activeWorkspace(monitor)`, `windowsOn(workspaceId)`.
@@ -153,10 +152,26 @@ Item {
 
 `plugin` (this plugin in this slot):
 - `name`, `slot` ("bar", "popout", "widget"), `monitor` (the connector the slot is on), `settings`.
+- `value` (api 1.1): its program's latest value (`{text, icon, tooltip, state, ...}`), null without one; `running`: the program runs and has sent one.
+- `data` (api 1.1): the `data` of that value, anything the program sends for the look; `onDataChanged` follows each change.
+- `send(data)` (api 1.1): sends `data` (any JSON value) to its program.
 - `run(cmd, done)`: runs a command in the daemon and calls `done(code, lines, error)` once it exits (30 s at most, 1000 lines). `cmd` is an argv array (`["nmcli", "-t", "device"]`) or a string for `sh -c`.
 - `stream(cmd, onLine, onExit)`: calls `onLine(line)` per line until it exits; returns an object with `stop()`. It stops when the slot goes away.
 - `log(text)`: a line in the plugin's log (`~/.local/state/spectra/plugins/<name>.log`, Settings › Plugins › Open log). The commands' stderr and exit codes land there too.
 - `openPopout()`, `closePopout()`: the bar slot opens its popout.
+
+## Reading the program
+With `[program]` in `plugin.toml` as well, the program gives the data and the look draws it. The program puts anything in a value's `data` (a `state` message's, or an interval line's); the look reads it as `plugin.data`, and `plugin.send(x)` sends `x` back: a running program gets `{"type": "message", "data": x}`, an interval one runs at once with `SPECTRA_MESSAGE=x`. The smallest: [counter](../examples/plugins/counter) (its program counts, its `Bar.qml` draws the count and sends `1` on a click):
+```qml
+Text {
+    text: root.plugin.data?.count ?? "…"
+}
+MouseArea {
+    anchors.fill: parent
+    onClicked: root.plugin.send(1)
+}
+```
+A complete one: **[`disk-usage`](https://github.com/spectra-org/plugins/tree/master/disk-usage)** (a ring of the fullest disk in the bar, a bar per disk in the popout; a click on a disk sends the program `{"open": "/home"}`). Without a bar slot, a plugin with a program gets Spectra's standard entry and popout, and its look only the widget. Mind privacy yourself: while `Spectra.sharing.on`, hide what you would not show on a share.
 
 ## Imports, and what the check refuses
 Plugins import Qt's modules, `Quickshell` and `Spectra`, and their own files by relative path. Refused at load: `Quickshell.Hyprland`, `Quickshell.Services.Mpris`, `Quickshell.Services.Notifications`, `Quickshell.Io`, Spectra's internal `qs.*` modules and paths that leave the folder. They reach the compositor, players, notifications and files directly, bypassing Spectra's privacy rules (no window titles, no track titles while sharing). `unsafe_imports = true` in `[plugins.<name>]` allows them.

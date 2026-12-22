@@ -1,7 +1,7 @@
-# The smallest command module: free space on /, in the bar every minute.
-# Goes into ~/.config/spectra/config.toml.
+# A small plugin in config.toml alone ([[bar.custom]]): free space on /,
+# in the bar every minute. Goes into ~/.config/spectra/config.toml.
 [bar]
-entries = ["workspaces", "spacer", "custom:disk", "clock"]
+entries = ["workspaces", "spacer", "plugin:disk", "clock"]
 
 [[bar.custom]]
 name = "disk"

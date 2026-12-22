@@ -9,9 +9,13 @@ name = "git-repos"
 shot = ["PluginExamplesClose--git-repos"]
 
 [[example]]
+name = "vpn-switch"
+shot = ["PluginExamplesClose--vpn-switch"]
+
+[[example]]
 name = "world-clock"
 shot = ["PluginExamplesClose--world-clock"]
 
 [[example]]
-name = "vpn-switch"
-shot = ["PluginExamplesClose--vpn-switch"]
+name = "disk-usage"
+shot = ["PluginExamplesClose--disk-usage"]
