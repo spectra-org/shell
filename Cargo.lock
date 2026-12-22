@@ -538,7 +538,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1308,7 +1308,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2143,7 +2143,7 @@ dependencies = [
 [[package]]
 name = "spectra-theming-core"
 version = "0.5.5"
-source = "git+https://github.com/spectra-org/theming?branch=master#8ae2903fdc323f8f17061db7711e6277a144c641"
+source = "git+https://github.com/spectra-org/theming?branch=master#0469671b7a7a33cbb6fedb455aac18c037618b49"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2268,7 +2268,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
