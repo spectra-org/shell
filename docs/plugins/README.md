@@ -24,7 +24,7 @@ Add it to the bar, and Spectra runs it.
 
 ```toml
 [bar]
-entries = ["workspaces", "spacer", "plugin:world-clock", "clock"]
+entries = ["workspaces", "plugin:world-clock", "clock"]
 ```
 
 ### If one breaks
