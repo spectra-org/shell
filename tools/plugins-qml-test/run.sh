@@ -108,7 +108,7 @@ check "the caller loads" '.list[] | select(.name == "caller") | .health == "runn
 check "a syntax error stops it with the file and line" '.list[] | select(.name == "syntax") | .health == "stopped" and (.reason | test("^bar: Bar.qml:[0-9]+"))'
 check "Settings' dot" '.failing'
 log=$XDG_STATE_HOME/spectra/plugins/caller.log
-for want in "api 1.0" "ran 0 hi there" "line a" "line b"; do
+for want in "api 1.1" "ran 0 hi there" "line a" "line b"; do
     if grep -qF "$want" "$log"; then echo "ok:   caller.log: $want"; else
         echo "FAIL: caller.log lacks \"$want\"" >&2
         fail=1
