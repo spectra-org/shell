@@ -1,4 +1,4 @@
-# The smallest QML plugin (docs/plugins/README.md): how many windows are open.
+# The smallest QML plugin: how many windows are open.
 name = "window-count"
 version = "0.1.0"
 api = "1"

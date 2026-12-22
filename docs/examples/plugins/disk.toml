@@ -1,5 +1,5 @@
-# The smallest command module (docs/plugins/README.md): free space on /, in
-# the bar every minute. Goes into ~/.config/spectra/config.toml.
+# The smallest command module: free space on /, in the bar every minute.
+# Goes into ~/.config/spectra/config.toml.
 [bar]
 entries = ["workspaces", "spacer", "custom:disk", "clock"]
 

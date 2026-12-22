@@ -1,4 +1,4 @@
-# The smallest process plugin (docs/plugins/README.md): a counter.
+# The smallest process plugin: a counter.
 name = "counter"
 version = "0.1.0"
 api = "1"
