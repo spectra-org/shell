@@ -9,7 +9,8 @@ QtObject {
 
     // The plugin's name (`[plugins.<name>]`).
     property string name: ""
-    // This instance's slot: `"bar"`, `"popout"` or `"widget"`.
+    // This instance's slot: `"bar"`, `"popout"`, `"widget"`, `"window"`
+    // or `"settings"`.
     property string slot: ""
     // The connector of the screen this instance is on (`"DP-1"`).
     property string monitor: ""
@@ -83,5 +84,15 @@ QtObject {
     function closePopout(): void {
         if (popout)
             popout.close();
+    }
+    // Its window shows (a `window` look part; api 1.2).
+    readonly property bool windowOpen: PluginPlaces.windowOpen(name)
+    // Opens the plugin's window (`[look] window`), or raises it.
+    function openWindow(): void {
+        PluginPlaces.openWindow(name);
+    }
+    // Closes it.
+    function closeWindow(): void {
+        PluginPlaces.closeWindow(name);
     }
 }

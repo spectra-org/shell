@@ -29,6 +29,17 @@ Item {
         return root.mapToItem(null, 0, root.height / 2).y;
     }
 
+    // A command or keybind opens it on the focused screen's bar (185).
+    Connections {
+        target: PluginPlaces
+        enabled: root.popouts !== null && root.hasPopout
+        function onPopoutAskChanged(): void {
+            const a = PluginPlaces.popoutAsk;
+            if (a && a.name === root.name && a.screen === root.monitor)
+                slot.popout.open();
+        }
+    }
+
     PluginSlot {
         id: slot
         name: root.name

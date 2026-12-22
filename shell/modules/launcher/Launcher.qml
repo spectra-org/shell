@@ -229,9 +229,17 @@ Singleton {
     }
 
     // Command rows as list rows (ids prefixed so they never meet an app's);
-    // the extra ones after Spectra's own.
+    // the extra ones after Spectra's own, then the plugins' (185).
     function commandRows(q) {
-        return toRows(Modes.rankCommands(LauncherCommands.commands.concat(root.extra), q));
+        return toRows(Modes.rankCommands(LauncherCommands.commands.concat(root.extra), q)).concat(LauncherPlugins.rows(q));
+    }
+
+    // The apps search's hint (185 PX3): "3 commands match · type >con or Tab".
+    readonly property int commandMatches: mode === "apps" && query.trim() !== "" && !LauncherPlugins.pick ? Modes.rankCommands(LauncherCommands.commands.concat(root.extra, LauncherPlugins.commands), query).length : 0
+    readonly property string hint: commandMatches === 0 ? "" : commandMatches + (commandMatches === 1 ? " command matches" : " commands match") + " · type " + prefix + query.trim() + " or Tab"
+    // Tab with a hint: the search moves into the commands mode.
+    function intoCommands(): void {
+        query = prefix + query;
     }
 
     // The extra rows for a search in the apps mode (none for an empty one).
@@ -252,6 +260,8 @@ Singleton {
 
     // The rows for the current mode. Apps carry no `kind`.
     readonly property var results: {
+        if (LauncherPlugins.pick)
+            return LauncherPlugins.pickResults(query);
         switch (mode) {
         case "commands":
             return commandRows(rest);
@@ -272,7 +282,16 @@ Singleton {
     function activate(row) {
         switch (row?.kind) {
         case "command":
-            LauncherCommands.activate(row.cmd);
+            if (row.cmd.plugin === undefined)
+                LauncherCommands.activate(row.cmd);
+            else if (LauncherPlugins.activate(row.cmd, query))
+                query = "";
+            else
+                hide();
+            break;
+        case "pick":
+            LauncherPlugins.choose(row.row);
+            hide();
             break;
         case "calc":
             if (row.value !== null) {
@@ -305,6 +324,7 @@ Singleton {
         wait.stop();
         LauncherCommands.cancel();
         LauncherWallpapers.leave();
+        LauncherPlugins.pick = null;
         open = false;
         query = "";
     }

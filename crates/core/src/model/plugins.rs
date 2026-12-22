@@ -64,6 +64,11 @@ pub struct PluginStatus {
     /// Its settings, declared (`plugin.toml` `[settings]`) or not, as rows.
     #[serde(default)]
     pub settings: Vec<crate::model::SettingRow>,
+    /// `plugin.toml`'s version and description (empty for `[[bar.custom]]`).
+    #[serde(default)]
+    pub version: String,
+    #[serde(default)]
+    pub description: String,
 }
 
 /// A command module line's `state`.

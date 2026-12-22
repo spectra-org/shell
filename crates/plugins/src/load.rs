@@ -108,6 +108,8 @@ pub fn read(name: &str, e: &PluginEntry, entries: &HashSet<String>, log_dir: &Pa
     status.look = m.as_ref().is_some_and(|m| !m.look.is_empty());
     if let Some(m) = &m {
         status.api = Some(m.api.clone());
+        status.version = m.version.clone();
+        status.description = m.description.clone();
         out.api = parse_api(&m.api);
         if !m.look.is_empty() {
             status.slots = m.look.keys().cloned().collect();

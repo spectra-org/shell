@@ -16,6 +16,9 @@ import "../blocks"
 //   filledPick: selected in the filled look (content on secondaryContainer)
 //   favourite:  the app has a heart
 //   pending, leftS, fraction: this row counts down, seconds left, 1 → 0
+// A plugin's command (185) ends in a chip with the plugin's name (and its
+// state when on); a pick list's row ("pick") is a glyph tile, a check when
+// it is the current choice.
 ListRow {
     id: root
 
@@ -29,7 +32,11 @@ ListRow {
     readonly property string kind: row?.kind ?? "app"
     readonly property var cmd: row?.cmd ?? null
     readonly property bool guarded: cmd?.guarded === true
-    readonly property string state: kind === "command" ? LauncherCommands.state(cmd?.id ?? "") : ""
+    readonly property string plugin: cmd?.plugin ?? ""
+    readonly property string state: kind !== "command" ? "" : plugin !== "" ? ({
+            on: "On",
+            busy: "…"
+        })[cmd.state] ?? "" : LauncherCommands.state(cmd?.id ?? "")
     readonly property color fgMain: pending ? Theme.onErrorContainer : (filledPick ? Theme.onSecondaryContainer : Theme.onSurface)
     readonly property color fgSub: pending ? Theme.onErrorContainer : (filledPick ? Theme.onSecondaryContainer : Theme.outline)
 
@@ -80,7 +87,7 @@ ListRow {
 
         // A glyph tile: commands, the calculator.
         Rectangle {
-            visible: root.kind === "command" || root.kind === "calc"
+            visible: root.kind === "command" || root.kind === "calc" || root.kind === "pick"
             anchors.fill: parent
             radius: Look.radiusSmall
             color: root.pending ? Theme.error : root.kind === "calc" ? Theme.primary : root.guarded ? Theme.errorContainer : Theme.secondaryContainer
@@ -130,6 +137,20 @@ ListRow {
             filled: true
             size: Look.launcherHeartSize
             color: Theme.primary
+        }
+        Icon {
+            visible: root.kind === "pick" && root.row?.checked === true
+            anchors.verticalCenter: parent.verticalCenter
+            name: "check"
+            size: Look.icon.md
+            color: Theme.primary
+        }
+        Chip {
+            visible: root.plugin !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            kind: "outline"
+            icon: "extension"
+            text: root.plugin
         }
         Chip {
             visible: root.state !== ""

@@ -54,6 +54,9 @@ Item {
     property var screens: WallpaperSets.screens
     property bool saving: WallpaperSets.saving
 
+    property string hint: Launcher.hint
+    readonly property bool picking: LauncherPlugins.pick !== null
+    readonly property int hintHeight: hint !== "" && !walls && !empty ? Look.space.xl : 0
     readonly property bool walls: mode === "wallpapers"
     readonly property int rowHeight: Look.launcherRowHeight
     readonly property int gap: Look.space.md
@@ -117,7 +120,7 @@ Item {
 
     implicitWidth: Look.launcherWidth
     // The save sheet needs room: the box grows to hold it.
-    implicitHeight: walls ? Math.max(input.height + gap + wallMode.implicitHeight, saving ? sheet.height + 2 * Look.space.md : 0) : input.height + gap + (empty ? Look.launcherEmptyHeight : list.height)
+    implicitHeight: walls ? Math.max(input.height + gap + wallMode.implicitHeight, saving ? sheet.height + 2 * Look.space.md : 0) : input.height + gap + (empty ? Look.launcherEmptyHeight : list.height + hintHeight)
 
     // Clicks between the rows stay in the launcher.
     MouseArea {
@@ -128,12 +131,12 @@ Item {
         id: input
         y: box.fieldAtBottom ? box.height - height : 0
         width: parent.width
-        icon: ({
+        icon: box.picking ? LauncherPlugins.pick.icon : ({
                 commands: "terminal",
                 wallpapers: "wallpaper",
                 calc: "calculate"
             })[box.mode] ?? "search"
-        placeholder: "Search apps · \"" + Launcher.prefix + "\" for commands"
+        placeholder: box.picking ? LauncherPlugins.pick.name + " · type to filter, Esc back" : "Search apps · \"" + Launcher.prefix + "\" for commands"
         ring: false
         focus: true
         text: Launcher.query
@@ -156,7 +159,9 @@ Item {
             const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
             let step = 0;
             if (event.key === Qt.Key_Escape) {
-                if (LauncherCommands.pendingId !== "")
+                if (box.picking)
+                    Launcher.query = LauncherPlugins.back();
+                else if (LauncherCommands.pendingId !== "")
                     LauncherCommands.cancel();
                 else
                     Launcher.hide();
@@ -168,6 +173,8 @@ Item {
                 step = 1;
             } else if (event.key === Qt.Key_Backtab) {
                 step = -1;
+            } else if (event.key === Qt.Key_Tab && box.hint !== "") {
+                Launcher.intoCommands();
             } else if (event.key === Qt.Key_Tab) {
                 step = 1;
             } else {
@@ -286,6 +293,26 @@ Item {
                 box.select(index);
                 Launcher.activate(modelData);
             }
+        }
+    }
+
+    // The apps search's hint (185 PX3): commands match too.
+    Row {
+        visible: box.hintHeight > 0
+        x: Look.space.md
+        y: list.y + list.height + (box.hintHeight - height) / 2
+        spacing: Look.space.sm
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: "keyboard_command_key"
+            size: Look.icon.sm
+            color: Theme.outline
+        }
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            role: "bodySmall"
+            color: Theme.outline
+            text: box.hint
         }
     }
 

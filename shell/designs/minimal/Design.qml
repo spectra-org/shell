@@ -464,6 +464,9 @@ Item {
 
     // The phone's launcher rows (170).
     ConnectLauncherLink {}
+    // Plugins' commands and windows (185).
+    PluginLauncherLink {}
+    PluginWindows {}
 
     // The polkit agent (172): its dialog only while a request is open and
     // the screen is not locked (the module cancels requests while locked).
