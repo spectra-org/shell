@@ -138,7 +138,7 @@ fn checks_refuse_with_a_reason() {
     let new = plugin(d.path(), "new", "1.4", &[("Bar.qml", BAR)]);
     let r = register("new", &new, &on, &logs);
     assert_eq!(r.status.health, Health::Incompatible);
-    assert_eq!(r.status.reason, "needs api 1.4; this Spectra has 1.1");
+    assert_eq!(r.status.reason, "needs api 1.4; this Spectra has 1.2");
     let gone = PluginEntry {
         src: Some(d.path().join("nope").display().to_string()),
         ..Default::default()

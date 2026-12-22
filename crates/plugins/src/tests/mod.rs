@@ -1,6 +1,7 @@
 //! The loop against the fake spawner, on virtual time.
 
 pub(crate) mod fake;
+mod places;
 mod process;
 
 use std::collections::HashSet;

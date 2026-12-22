@@ -3,6 +3,7 @@
 
 pub mod adapters;
 pub mod command;
+pub mod commands;
 pub mod config;
 pub mod feature;
 pub mod health;

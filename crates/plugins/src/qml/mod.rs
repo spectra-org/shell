@@ -11,7 +11,7 @@ pub mod lint;
 
 use std::path::{Component, Path};
 
-use spectra_core::model::QmlPlugin;
+use spectra_core::model::{PluginWindow, QmlPlugin};
 
 use crate::config::PluginEntry;
 use crate::manifest::{Manifest, Problem};
@@ -55,6 +55,23 @@ pub fn check(m: &Manifest, dir: &Path, e: &PluginEntry, rev: u32) -> Result<QmlP
         settings: serde_json::to_value(&e.settings).unwrap_or_default(),
         widget: e.widget.clone(),
         rev,
+        window: m.look.contains_key("window").then(|| {
+            let prefs = e.window.clone().unwrap_or_default();
+            PluginWindow {
+                title: if m.window.title.is_empty() {
+                    m.name.clone()
+                } else {
+                    m.window.title.clone()
+                },
+                icon: if m.window.icon.is_empty() {
+                    "extension".into()
+                } else {
+                    m.window.icon.clone()
+                },
+                size: prefs.size.or(m.window.size),
+                mode: prefs.mode,
+            }
+        }),
     })
 }
 

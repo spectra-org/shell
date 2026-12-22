@@ -127,6 +127,9 @@ pub struct PluginsInfo {
     /// Every running plugin's launcher commands, in config order (185).
     #[serde(default)]
     pub commands: Vec<crate::model::PluginCommand>,
+    /// The latest command for the shell to carry out.
+    #[serde(default)]
+    pub ask: Option<crate::model::PluginAsk>,
 }
 
 crate::part!(PluginsInfo = "plugins");
@@ -162,6 +165,11 @@ pub enum PluginOp {
     LogLine,
     /// A look's `send(message)`: `text` (JSON) goes to its program.
     Send,
+    /// Run its launcher command `text` (the id): the launcher, a keybind,
+    /// `spectra plugin run`.
+    Command,
+    /// Its window was shown (`text` "open") or closed ("closed").
+    Window,
 }
 
 impl PluginOp {
@@ -195,6 +203,9 @@ pub struct QmlPlugin {
     pub widget: Option<PluginWidget>,
     /// Bumped by a restart: the shell loads it anew.
     pub rev: u32,
+    /// Its window (a `window` slot), title, icon, size and mode.
+    #[serde(default)]
+    pub window: Option<crate::model::PluginWindow>,
 }
 
 /// A QML plugin's desktop widget: the placement every widget has (056).

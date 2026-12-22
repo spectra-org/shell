@@ -3,7 +3,9 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use spectra_core::model::{Health, ModuleView, PluginStatus, PluginsInfo};
+use spectra_core::model::{
+    CommandAction, Health, ModuleView, PluginAsk, PluginCommand, PluginStatus, PluginsInfo,
+};
 
 use crate::health::Report;
 
@@ -33,6 +35,10 @@ pub struct Registry {
     told: HashSet<String>,
     /// Its look failed: its program's reports wait for a restart.
     held: HashSet<String>,
+    /// `[[commands]]` by plugin, and what its running program announced.
+    fixed: HashMap<String, Vec<PluginCommand>>,
+    announced: HashMap<String, Vec<PluginCommand>>,
+    ask: Option<PluginAsk>,
 }
 
 impl Registry {
@@ -86,6 +92,9 @@ impl Registry {
                 if p.health != health {
                     p.since = Some(now);
                 }
+                if health != Health::Running {
+                    self.announced.remove(name);
+                }
                 // A warning stays while it keeps running.
                 if !(health == Health::Running && p.health == Health::Running) {
                     p.reason = reason;
@@ -112,6 +121,9 @@ impl Registry {
                     }
                     _ => {}
                 }
+            }
+            Report::Commands(c) => {
+                self.announced.insert(name.to_string(), c);
             }
             Report::Warning(w) => p.reason = w.unwrap_or_else(|| settings_warning(p)),
             Report::Value(mut v) => {
@@ -149,8 +161,47 @@ impl Registry {
                 .map(|(n, v)| (n.clone(), v.clone()))
                 .collect(),
             failing: self.list.iter().any(|p| p.health.failed()),
+            commands: self
+                .list
+                .iter()
+                .filter(|p| p.health == Health::Running)
+                .flat_map(|p| {
+                    let fixed = self.fixed.get(&p.name).into_iter().flatten();
+                    fixed.chain(self.announced.get(&p.name).into_iter().flatten())
+                })
+                .cloned()
+                .collect(),
+            ask: self.ask.clone(),
             ..Default::default()
         }
+    }
+
+    /// A plugin's `[[commands]]` (set when it is registered).
+    pub fn set_commands(&mut self, name: &str, c: Vec<PluginCommand>) {
+        self.fixed.insert(name.to_string(), c);
+        self.announced.remove(name);
+    }
+
+    /// A running plugin's command by id, fixed or announced.
+    pub fn command(&self, name: &str, id: &str) -> Option<&PluginCommand> {
+        let running = self.get(name).is_some_and(|p| p.health == Health::Running);
+        let all = self
+            .fixed
+            .get(name)
+            .into_iter()
+            .chain(self.announced.get(name));
+        all.flatten().find(|c| c.id == id).filter(|_| running)
+    }
+
+    /// Asks the shell to carry out a command (a window, popout, pick list).
+    pub fn ask(&mut self, plugin: &str, command: &str, action: CommandAction) {
+        let seq = self.ask.as_ref().map_or(1, |a| a.seq + 1);
+        self.ask = Some(PluginAsk {
+            seq,
+            plugin: plugin.to_string(),
+            command: command.to_string(),
+            action,
+        });
     }
 }
 
@@ -176,6 +227,34 @@ fn settings_warning(p: &PluginStatus) -> String {
 mod tests {
     use super::*;
     use spectra_core::model::MenuRow;
+
+    #[test]
+    fn lists_the_commands_of_running_plugins() {
+        let mut r = Registry::default();
+        r.add(PluginStatus {
+            name: "vpn".into(),
+            ..Default::default()
+        });
+        let cmd = |id: &str| PluginCommand {
+            plugin: "vpn".into(),
+            id: id.into(),
+            name: id.into(),
+            ..Default::default()
+        };
+        r.set_commands("vpn", vec![cmd("off")]);
+        r.apply("vpn", Report::Commands(vec![cmd("connect-home")]), 1);
+        assert!(r.info().commands.is_empty(), "not running yet");
+        r.apply("vpn", Report::health(Health::Running, ""), 2);
+        r.apply("vpn", Report::Commands(vec![cmd("connect-home")]), 3);
+        let ids: Vec<_> = r.info().commands.iter().map(|c| c.id.clone()).collect();
+        assert_eq!(ids, ["off", "connect-home"]);
+        assert!(r.command("vpn", "connect-home").is_some());
+        r.apply("vpn", Report::health(Health::BackingOff, "exit 1"), 4);
+        assert!(r.info().commands.is_empty() && r.command("vpn", "off").is_none());
+        r.ask("vpn", "off", CommandAction::Window);
+        r.ask("vpn", "off", CommandAction::Window);
+        assert_eq!(r.info().ask.unwrap().seq, 2);
+    }
 
     #[test]
     fn a_refused_setting_is_a_warning_while_it_runs() {

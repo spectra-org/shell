@@ -641,12 +641,17 @@ let
     src = o.opt { type = t.str; description = "Its folder (with `plugin.toml`); default\n`$XDG_CONFIG_HOME/spectra/plugins/<name>`."; rust = null; };
     unsafe_imports = o.opt { type = t.bool; description = "Let it import what the lint refuses (`Quickshell.Hyprland`,\n`Quickshell.Services.Mpris`, `Quickshell.Services.Notifications`,\n`Quickshell.Io`): a guardrail against accidents, not a sandbox."; rust = false; };
     widget = o.opt { type = d.PluginWidget; description = "Its desktop widget's place (a plugin with a `widget` slot shows one\nonly with this table)."; rust = null; };
+    window = o.opt { type = d.PluginWindowPrefs; description = "Its window (a look's `window`): `mode`, `size`."; rust = null; };
   }; };
   d.PluginWidget = t.submodule { options = {
     follow = o.opt { type = d.Follow; description = "Moves away when windows cover its spot.\n\n- `covered`: A window overlaps the widget's area on that monitor's workspace.\n- `busy`: Any window on that monitor's workspace.\n- `off`: It stays put."; rust = "covered"; };
     monitor = o.opt { type = t.str; description = "The connector, e.g. `DP-1` (no role or `desc:` selector yet);\nempty: the first monitor."; rust = ""; };
     position = o.opt { type = d.Position; description = "Its corner (or `center`)."; rust = null; };
     size = o.opt { type = t.ints.u32; description = "The card's width in px (default 320)."; rust = null; };
+  }; };
+  d.PluginWindowPrefs = t.submodule { options = {
+    mode = o.opt { type = d.WindowMode3; description = "`float` (default) or `tile`."; rust = "float"; };
+    size = o.opt { type = (t.listOf t.ints.u32); description = "Its size, `[w, h]`, over the plugin's own (at least 480 × 360)."; rust = null; };
   }; };
   d.PodcastOrder = t.enum [ "oldest" "newest" ];
   d.Podcasts = t.submodule { options = {
@@ -918,6 +923,7 @@ let
   }; };
   d.WindowMode = t.enum [ "float" "tile" "rules" ];
   d.WindowMode2 = t.enum [ "float" "tile" "rules" ];
+  d.WindowMode3 = t.enum [ "float" "tile" ];
   d.WindowPlace = t.enum [ "float" "tile" "rules" ];
   d.WindowShares = t.enum [ "same" "relaxed" ];
   d.WindowView = t.enum [ "day" "month" "agenda" "week" ];

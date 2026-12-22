@@ -1,4 +1,4 @@
-//! `spectra plugin list | restart <name> | check <dir> | schema` (184).
+//! `spectra plugin list | restart <name> | run <name> <id> | check <dir> | schema` (184, 185).
 
 use std::path::Path;
 
@@ -16,6 +16,9 @@ pub enum PluginCmd {
     },
     /// Start a plugin again now, its tries reset.
     Restart { name: String },
+    /// Run one of a plugin's launcher commands (as its keybind
+    /// `spectra:plugin:<name>:<id>` does).
+    Run { name: String, id: String },
     /// Check a QML plugin folder without a daemon: its plugin.toml, slot
     /// files and the import lint (the Nix check runs this).
     Check {
@@ -41,6 +44,13 @@ pub async fn run(path: &Path, cmd: PluginCmd) -> anyhow::Result<()> {
             settings,
         } => check(&dir, unsafe_imports, settings.as_deref()),
         PluginCmd::Schema => schema(),
+        PluginCmd::Run { name, id } => {
+            send(
+                path,
+                serde_json::json!({"type":"plugin","op":"command","name":name,"text":id}),
+            )
+            .await
+        }
         PluginCmd::Restart { name } => {
             send(
                 path,

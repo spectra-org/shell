@@ -99,6 +99,8 @@ pub fn run(bus: Bus, mut s: Setup) -> impl Future<Output = anyhow::Result<()>> {
                             live.restart(&mut reg, &s.plugins, &s.placed, &name, sharing);
                         }
                         PluginOp::Send => live.send(&name, text),
+                        PluginOp::Command => live.command(&mut reg, &name, text.as_deref().unwrap_or_default()),
+                        PluginOp::Window => live.window(&name, text.as_deref() == Some("open")),
                         PluginOp::Loaded | PluginOp::Failed | PluginOp::Stop | PluginOp::LogLine
                         | PluginOp::Run | PluginOp::Stream => {
                             live.host.op(op, &name, slot, text, id);

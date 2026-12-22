@@ -27,6 +27,8 @@ pub enum Report {
         rows: Vec<MenuRow>,
         execs: Vec<String>,
     },
+    /// A running program's launcher commands (its `commands` message).
+    Commands(Vec<spectra_core::model::PluginCommand>),
     /// A process plugin's `notify`, already rate limited by its runner.
     Notify { summary: String, body: String },
 }

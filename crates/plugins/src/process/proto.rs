@@ -9,7 +9,7 @@ use super::wire::{Button, Direction, Row, ToPlugin};
 use crate::command::line::{self, Line, Parsed};
 
 /// The api this Spectra speaks: major, minor.
-pub const API: (u32, u32) = (1, 1);
+pub const API: (u32, u32) = (1, 2);
 
 /// The api as `welcome` and `SPECTRA_PLUGIN_API` give it.
 pub fn api() -> String {
@@ -69,6 +69,8 @@ pub enum In {
         ok: bool,
         reason: String,
     },
+    /// Its launcher commands (the `commands` message, as sent).
+    Commands(Value),
     /// A type this Spectra doesn't know (a later minor): ignored.
     Unknown(String),
     /// Not a message: the reason, for the log.
@@ -136,6 +138,7 @@ pub fn parse(text: &str) -> In {
             ok: v.get("ok").and_then(Value::as_bool).unwrap_or(true),
             reason: str_of(&v, "reason"),
         },
+        "commands" => In::Commands(v),
         "" => In::Bad("no type".into()),
         other => In::Unknown(other.to_string()),
     }
@@ -157,6 +160,10 @@ pub enum Msg {
     Pick(String),
     /// A message from the plugin's look (`plugin.send`).
     Message(Value),
+    /// A launcher command picked (or its keybind).
+    Command(String),
+    /// Its window shown or closed.
+    Window(bool),
     Sharing(bool),
     Settings(Value),
     Stop,
@@ -187,6 +194,8 @@ impl Msg {
             Msg::Open => ToPlugin::Open,
             Msg::Pick(id) => ToPlugin::Pick { id: id.clone() },
             Msg::Message(data) => ToPlugin::Message { data: data.clone() },
+            Msg::Command(id) => ToPlugin::Command { id: id.clone() },
+            Msg::Window(open) => ToPlugin::Window { open: *open },
             Msg::Sharing(on) => ToPlugin::Sharing { on: *on },
             Msg::Settings(s) => ToPlugin::Settings {
                 settings: s.clone(),
@@ -209,7 +218,8 @@ mod tests {
         assert_eq!(parse_api(&json!("x")), None);
         assert_eq!(incompatible((1, 0)), None);
         assert_eq!(incompatible((1, 1)), None);
-        assert!(incompatible((1, 2)).unwrap().contains("needs api 1.2"));
+        assert_eq!(incompatible((1, 2)), None);
+        assert!(incompatible((1, 3)).unwrap().contains("needs api 1.3"));
         assert!(incompatible((2, 0)).is_some());
     }
 
@@ -265,7 +275,7 @@ mod tests {
         .line();
         let v: Value = serde_json::from_str(&w).unwrap();
         assert_eq!(v["type"], "welcome");
-        assert_eq!(v["api"], "1.1");
+        assert_eq!(v["api"], "1.2");
         assert_eq!(v["settings"]["max"], 5);
         assert_eq!(v["sharing"], true);
         assert_eq!(Msg::Pick("b".into()).line(), r#"{"type":"pick","id":"b"}"#);
@@ -356,7 +366,7 @@ mod tests {
     #[test]
     fn schema_has_both_directions() {
         let s = super::super::wire::schema();
-        assert_eq!(s["api"], "1.1");
+        assert_eq!(s["api"], "1.2");
         let text = s.to_string();
         for t in [
             "hello", "state", "menu", "notify", "health", "welcome", "pick", "message", "stop",

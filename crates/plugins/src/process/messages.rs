@@ -135,6 +135,12 @@ impl ProcRunner {
                 }
             }
             In::Log(t) => self.log.line(&t),
+            In::Commands(v) => self
+                .report
+                .send(Report::Commands(crate::commands::announced(
+                    self.report.name(),
+                    &v,
+                ))),
             In::Health { ok, reason } => self.report.send(Report::Warning((!ok).then_some(reason))),
             In::Bad(why) => self.log.line(&format!("line skipped, {why}: {text}")),
         }

@@ -1,6 +1,9 @@
 //! What the loop runs: every plugin's program (the command runner for
 //! `interval` and `stream`, the process runner for `running`) and the
 //! looks' host; registering, restarting, a look's failure and its messages.
+//! Launcher commands and the window: `places`.
+
+mod places;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -46,6 +49,7 @@ pub struct Live {
     spawner: Arc<dyn Spawner>,
     tx: UnboundedSender<(String, Report)>,
     log_dir: PathBuf,
+    places: HashMap<String, places::Places>,
 }
 
 impl Drop for Live {
@@ -72,6 +76,7 @@ impl Live {
             spawner,
             tx,
             log_dir,
+            places: HashMap::new(),
         }
     }
 
@@ -122,6 +127,16 @@ impl Live {
         let l = load::read(name, e, placed, &self.log_dir);
         reg.release(name);
         reg.add(l.status);
+        reg.set_commands(name, l.commands.iter().map(|c| c.view(name)).collect());
+        self.places.insert(
+            name.to_string(),
+            places::Places {
+                commands: l.commands,
+                dir: l.dir,
+                settings: l.settings,
+                log: l.log.clone(),
+            },
+        );
         let has_program = l.program.is_some();
         if let Some(q) = l.look {
             self.host

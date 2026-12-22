@@ -69,6 +69,8 @@ pub fn op(h: &Handle, reg: &Registry, op: PluginOp, name: &str, row: Option<usiz
         // Log: handled by the loop for every kind; the rest are QML plugins'.
         PluginOp::Log
         | PluginOp::Send
+        | PluginOp::Command
+        | PluginOp::Window
         | PluginOp::Loaded
         | PluginOp::Failed
         | PluginOp::Run

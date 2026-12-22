@@ -25,6 +25,11 @@ pub struct Loaded {
     pub api: Option<(u32, u32)>,
     /// Its look, to hand to the shell (enabled, placed, every check passed).
     pub look: Option<QmlPlugin>,
+    /// Its `[[commands]]`, its folder and checked settings (an `exec` command
+    /// runs there with them).
+    pub commands: Vec<crate::commands::CommandSpec>,
+    pub dir: PathBuf,
+    pub settings: serde_json::Value,
 }
 
 /// Placed: a `plugin:<name>` bar entry (drawn by its look's bar slot or
@@ -60,6 +65,9 @@ pub fn read(name: &str, e: &PluginEntry, entries: &HashSet<String>, log_dir: &Pa
         program: None,
         api: None,
         look: None,
+        commands: Vec::new(),
+        dir: dir.clone(),
+        settings: serde_json::Value::Null,
     };
     let fail = |mut out: Loaded, p: Problem| {
         out.log.line(&format!("not loaded: {}", p.reason));
@@ -87,11 +95,13 @@ pub fn read(name: &str, e: &PluginEntry, entries: &HashSet<String>, log_dir: &Pa
         out.log
             .line(&format!("settings: {why} (the default is used)"));
     }
+    out.settings = serde_json::to_value(&applied.values).unwrap_or_default();
     let e = &PluginEntry {
         settings: applied.values,
         ..e.clone()
     };
     out.status.settings = applied.rows;
+    out.commands = m.as_ref().map(|m| m.commands.clone()).unwrap_or_default();
     let prog = program::resolve(name, e, m.as_ref(), m.as_ref().map(|_| dir.as_path()));
     let status = &mut out.status;
     status.program = prog.as_ref().map(|p| p.cfg.mode);

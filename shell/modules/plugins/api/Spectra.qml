@@ -17,7 +17,7 @@ Singleton {
     id: root
 
     // The api this Spectra speaks.
-    readonly property string api: "1.1"
+    readonly property string api: "1.2"
     // Every workspace: `[{id, name, monitor, active, focused, special}]`.
     readonly property var workspaces: PluginData.workspaces
     // Every window: `[{id, class, icon, workspace, focused, floating,

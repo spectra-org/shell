@@ -90,6 +90,31 @@ pub enum FromPlugin {
         #[serde(default)]
         reason: String,
     },
+    /// Its launcher commands (api 1.2), replacing the ones it sent before:
+    /// rows in the launcher's `>` mode and keybinds
+    /// `spectra:plugin:<name>:<id>`. A pick comes back as `command`.
+    Commands {
+        /// In the order the launcher lists them.
+        commands: Vec<Command>,
+    },
+}
+
+/// One launcher command of a running program.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct Command {
+    /// Lowercase letters, digits and `-`; the keybind's last part.
+    pub id: String,
+    /// The launcher row's text.
+    pub name: String,
+    /// A second line under it.
+    pub description: String,
+    /// A Material Symbols name.
+    pub icon: String,
+    /// More words the search finds it by.
+    pub keywords: Vec<String>,
+    /// Shown at the row's end: `on`, `off` or `busy`.
+    pub state: String,
 }
 
 /// How the entry is drawn; `busy` spins its glyph.
@@ -126,7 +151,7 @@ pub struct Row {
 pub enum ToPlugin {
     /// The answer to `hello`: from here the plugin is Running.
     Welcome {
-        /// The api this Spectra speaks (`"1.1"`).
+        /// The api this Spectra speaks (`"1.2"`).
         api: String,
         /// The `[plugins.<name>.settings]` table.
         settings: Value,
@@ -159,6 +184,16 @@ pub enum ToPlugin {
     Settings {
         /// The new `[plugins.<name>.settings]` table.
         settings: Value,
+    },
+    /// One of its launcher commands was picked or its keybind pressed (api 1.2).
+    Command {
+        /// The command's `id`.
+        id: String,
+    },
+    /// Its window was shown (`open: true`) or closed (api 1.2).
+    Window {
+        /// Shown now.
+        open: bool,
     },
     /// The daemon stops or restarts the plugin: exit soon. After 1 s (at
     /// once on a restart) its process group gets SIGTERM.

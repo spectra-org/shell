@@ -9,10 +9,19 @@ use spectra_core::model::{CustomModule, Health};
 
 /// The plugin api this shell speaks: major 1, minors up to this one.
 pub const API_MAJOR: u32 = 1;
-pub const API_MINOR: u32 = 1;
+pub const API_MINOR: u32 = 2;
 
-/// The slots of api 1.
-pub const SLOTS: &[&str] = &["bar", "popout", "widget"];
+/// The slots of api 1: `window` and `settings` since 1.2.
+pub const SLOTS: &[&str] = &["bar", "popout", "widget", "window", "settings"];
+
+/// `[window]`: the plugin's say over its window (Spectra draws the frame).
+#[derive(Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct WindowSpec {
+    pub title: String,
+    pub icon: String,
+    pub size: Option<[u32; 2]>,
+}
 
 /// Why a plugin can't load: its health (`Stopped` or `Incompatible`) and
 /// the reason Settings shows.
@@ -58,6 +67,9 @@ struct Raw {
     look: BTreeMap<String, String>,
     #[serde(default)]
     settings: crate::settings::Schema,
+    #[serde(default)]
+    commands: Vec<crate::commands::CommandSpec>,
+    window: Option<WindowSpec>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -73,6 +85,10 @@ pub struct Manifest {
     pub look: BTreeMap<String, String>,
     /// `[settings.<key>]`: the settings it declares (185).
     pub settings: crate::settings::Schema,
+    /// `[[commands]]`: its launcher commands.
+    pub commands: Vec<crate::commands::CommandSpec>,
+    /// `[window]`.
+    pub window: WindowSpec,
 }
 
 /// `(major, minor)` of an api string; `1` is `1.0`.
@@ -140,12 +156,28 @@ impl Manifest {
         }
         if let Some(s) = raw.look.keys().find(|s| !SLOTS.contains(&s.as_str())) {
             return Err(Problem::incompatible(format!(
-                "look.{s} is not in api {API_MAJOR}.{API_MINOR} (bar, popout, widget)"
+                "look.{s} is not in api {API_MAJOR}.{API_MINOR} ({})",
+                SLOTS.join(", ")
             )));
         }
         if raw.look.contains_key("popout") && !raw.look.contains_key("bar") {
             return Err(Problem::stopped("a popout opens from a bar slot: add one"));
         }
+        if raw.window.is_some() && !raw.look.contains_key("window") {
+            return Err(Problem::stopped(
+                "plugin.toml: [window] needs [look] window",
+            ));
+        }
+        let slots: Vec<&str> = raw.look.keys().map(String::as_str).collect();
+        let parts = crate::commands::Parts {
+            program: raw.program.is_some(),
+            menu: raw.program.as_ref().is_some_and(|p| {
+                p.menu.is_some() || p.mode == spectra_core::model::CustomMode::Running
+            }),
+            slots: &slots,
+        };
+        crate::commands::validate(&raw.commands, &parts)
+            .map_err(|e| Problem::stopped(format!("plugin.toml: {e}")))?;
         crate::settings::validate(&raw.settings)
             .map_err(|e| Problem::stopped(format!("plugin.toml: {e}")))?;
         let program = match raw.program {
@@ -170,6 +202,8 @@ impl Manifest {
             program,
             look: raw.look,
             settings: raw.settings,
+            commands: raw.commands,
+            window: raw.window.unwrap_or_default(),
         })
     }
 }
@@ -219,7 +253,7 @@ mod tests {
         let p = |api: &str| Manifest::parse(&GOOD.replace("\"1\"", api), "ws").unwrap_err();
         let two = p("\"2\"");
         assert_eq!(two.health, Health::Incompatible);
-        assert_eq!(two.reason, "needs api 2; this Spectra has 1.1");
+        assert_eq!(two.reason, "needs api 2; this Spectra has 1.2");
         assert_eq!(p("\"1.9\"").health, Health::Incompatible);
         assert_eq!(p("\"one\"").health, Health::Stopped);
     }

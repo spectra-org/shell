@@ -65,3 +65,51 @@ pub struct PluginCommand {
     /// A running program's command: `on`, `off`, `busy` (empty: none).
     pub state: String,
 }
+
+/// How a plugin's window sits: floating (default) or tiled.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum WindowMode {
+    #[default]
+    Float,
+    Tile,
+}
+
+/// A plugin's window (`[look] window`, `[window]` in `plugin.toml`, the
+/// config's `[plugins.<name>.window]` over it): an app window like
+/// Settings; Spectra draws the frame.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PluginWindow {
+    /// Default: the plugin's name.
+    pub title: String,
+    /// A Material Symbols name (default `extension`).
+    pub icon: String,
+    /// Its preferred size, `[w, h]` (at least 480 × 360).
+    pub size: Option<[u32; 2]>,
+    pub mode: WindowMode,
+}
+
+/// `[plugins.<name>.window]`: the config's say over a plugin's window.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct PluginWindowPrefs {
+    /// `float` (default) or `tile`.
+    pub mode: WindowMode,
+    /// Its size, `[w, h]`, over the plugin's own (at least 480 × 360).
+    pub size: Option<[u32; 2]>,
+}
+
+/// The daemon asks the shell to carry out a command it can't (open a
+/// window, a popout or a pick list): a keybind or `spectra plugin run`.
+/// `seq` grows with each ask.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PluginAsk {
+    pub seq: u64,
+    pub plugin: String,
+    pub command: String,
+    pub action: CommandAction,
+}

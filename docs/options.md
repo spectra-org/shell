@@ -10157,7 +10157,7 @@ false
 
 
 
-The plugin’s own settings: ` plugin.settings ` in its look; its program gets them in ` welcome ` (running) and as JSON in ` SPECTRA_SETTINGS `\.
+The plugin’s own settings: ` plugin.settings ` in its look; its program gets them in ` welcome ` (running) and as JSON in ` SPECTRA_SETTINGS `\. Checked against the settings its ` plugin.toml ` declares (a refused value fails the build); the declared defaults fill in the rest\.
 
 
 
@@ -22097,6 +22097,69 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.window
+
+
+
+Its window (a look’s ` window `): ` mode `, ` size `\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.window\.mode
+
+
+
+` float ` (default) or ` tile `\.
+
+
+
+*Type:*
+null or one of “float”, “tile”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "float" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.plugins\.\<name>\.window\.size
+
+
+
+Its size, ` [w, h] `, over the plugin’s own (at least 480 × 360)\.
+
+
+
+*Type:*
+null or (list of 32 bit unsigned integer; between 0 and 4294967295 (both inclusive))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.polkit
 
 
@@ -22165,8 +22228,6 @@ null or one of “collapsed”, “open”
 
 
 ## programs\.spectra\.shell\.settings\.power
-
-
 
 ` [power] `: the laptop battery and the power profile\.
 
@@ -22252,6 +22313,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.power\.critical
+
+
 
 Percent at or under which the battery is critical: another
 notification, the bar entry in error (0-100, under ` low `; 0 = none)\.
@@ -24337,8 +24400,6 @@ null or one of “covered”, “busy”, “off”
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.follow_monitors
 
-
-
 Monitors (roles, ports or ` desc: `) it may move to, in order; empty:
 home, then every monitor left to right\.
 
@@ -24408,6 +24469,8 @@ null or one of “hero”, “tiles”, “minimal”
 
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.monitor
+
+
 
 Its home monitor: a role (` main `, ` secondary `, ` left-of-main ` …), a
 ` model: `/` serial: `/` make: `/` desc: ` spec or a connector\. A default:
@@ -26929,8 +26992,6 @@ null or one of “none”, “hint”, “picker”, “passwords”
 
 ## programs\.spectra\.vault\.settings\.autofill\.hint_key
 
-
-
 The key shown on the bubble’s first row\. Unset: the key bound to
 ` spectra:passwords_fill `, read from Hyprland (a Lua bind needs
 ` description = "spectra:passwords_fill" ` in its options)\. A value
@@ -27006,6 +27067,8 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.autofill\.show
+
+
 
 When the bubble shows\.
 

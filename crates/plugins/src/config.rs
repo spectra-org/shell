@@ -36,6 +36,8 @@ pub struct PluginEntry {
     /// places it (default: it runs while enabled, placed or not, e.g. one
     /// that only notifies).
     pub on_demand: bool,
+    /// Its window (a look's `window`): `mode`, `size`.
+    pub window: Option<spectra_core::model::PluginWindowPrefs>,
 }
 
 impl Default for PluginEntry {
@@ -50,6 +52,7 @@ impl Default for PluginEntry {
             args: Vec::new(),
             env: BTreeMap::new(),
             on_demand: false,
+            window: None,
         }
     }
 }
