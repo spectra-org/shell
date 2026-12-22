@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # The example plugins' state for the gallery (the docs site's Plugins page):
-# runs the real daemon on a config that places them, with the command
-# module and the process plugin running for real, opens both popouts and
-# picks the process plugin's first connection, then writes
-# state.plugins as the shell would get it to <out>/state.json.
+# runs the real daemon on a config that places them, with their programs
+# running for real, opens the two menus and picks vpn-switch's first
+# connection, sends disk-usage's program a message as its look does, then
+# writes state.plugins as the shell would get it to <out>/state.json.
 #   tools/gallery/plugin-examples.sh <out> <spectra> <config.toml>
 # Isolated: run in the Nix build sandbox (plugin-examples.nix) or inside
 # tools/sandbox. Its own HOME (git repos made up here: ~/Projects for
 # git-repos), runtime dir, a private D-Bus with no services and a fake
-# Hyprland (socat, empty answers); every process it starts is stopped.
+# Hyprland (socat, empty answers), a made-up `df` (disk-usage: the same
+# disks on every machine) and an `xdg-open` that only notes its argument;
+# every process it starts is stopped.
 set -euo pipefail
 
 out=${1:?usage: plugin-examples.sh <out> <spectra> <config.toml>}
@@ -54,6 +56,24 @@ changed website 3
 ahead dotfiles 2
 changed thesis 1
 ahead thesis 1
+
+# disk-usage's disks (df -B1 --output=fstype,size,used,target), and the
+# file manager it asks for.
+mkdir -p "$rt/bin"
+cat >"$rt/bin/df" <<'EOF'
+#!/bin/sh
+cat <<'DF'
+Type        1B-blocks          Used Mounted on
+btrfs    999653638144  612010573824 /
+vfat       1071644672     283115520 /boot
+tmpfs     16777216000      41943040 /tmp
+ext4    3999688294400 3653348540416 /mnt/media
+btrfs    999653638144  612010573824 /home
+DF
+EOF
+printf '#!/bin/sh\necho "$1" >>"%s"\n' "$rt/opened" >"$rt/bin/xdg-open"
+chmod +x "$rt/bin/df" "$rt/bin/xdg-open"
+export PATH=$rt/bin:$PATH
 
 # A fake Hyprland: the daemon needs one.
 mkdir -p "$rt/hypr/$HYPRLAND_INSTANCE_SIGNATURE"
@@ -116,14 +136,23 @@ until_state() {
     exit 1
 }
 
-until_state '.modules["git-repos"].text != null and .modules["vpn-switch"].text != null and .qml["world-clock"] != null'
+until_state '.modules["git-repos"].text != null and .modules["vpn-switch"].text != null and .qml["world-clock"] != null and (.modules["disk-usage"].data.mounts | length) == 3'
 send '{"type":"plugin","op":"menu","name":"git-repos"}'
 until_state '(.modules["git-repos"].rows | length) > 0'
 send '{"type":"plugin","op":"menu","name":"vpn-switch"}'
 until_state '(.modules["vpn-switch"].rows | length) > 0'
 send '{"type":"plugin","op":"pick","name":"vpn-switch","row":0}'
 until_state '.modules["vpn-switch"].state == "on" and any(.modules["vpn-switch"].rows[]; .checked)'
-# A QML plugin is Running once the shell reports it loaded: there is no
+send '{"type":"plugin","op":"send","name":"disk-usage","text":"{\"open\":\"/mnt/media\"}"}'
+for _ in $(seq 50); do
+    [ -s "$rt/opened" ] && break
+    sleep 0.1
+done
+[ "$(cat "$rt/opened" 2>/dev/null)" = /mnt/media ] || {
+    echo "plugin-examples: disk-usage never opened /mnt/media" >&2
+    exit 1
+}
+# A look alone is Running once the shell reports it loaded: there is no
 # shell here, so the picture says what a loaded one says.
 plugins | jq '.list |= map(if .look and .program == null then .health = "running" | .reason = "" else . end)' >"$out/state.json"
 grep -E "plugins|panicked" "$rt/daemon.log" | sed 's/^/daemon: /' >&2 || true

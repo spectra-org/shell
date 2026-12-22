@@ -5,14 +5,14 @@ import "../shell/designs/minimal/plugins"
 import "../shell/modules/plugins"
 
 // The example plugins (the plugins repo: git-repos, world-clock,
-// vpn-switch) on the hero desk, close up like SceneTrayClose (the docs
-// site's Plugins page): their entries before the clock, one popout open
-// beside its entry per picture, and world-clock's widget at its place.
-// The state is what the real daemon made of them (PluginExamples, from
-// $GALLERY_PLUGINS: the command module and the process plugin ran, the
-// VPN's first connection picked); world-clock is loaded from its folder,
-// asks `date` here and reads the gallery's clock (Spectra.now). 16:9,
-// grabbed 1280 px wide (SceneCase crop).
+// vpn-switch, disk-usage) on the hero desk, close up like SceneTrayClose
+// (the docs site's Plugins page): their entries before the clock, one
+// popout open beside its entry per picture, and world-clock's widget at
+// its place. The state is what the real daemon made of them
+// (PluginExamples, from $GALLERY_PLUGINS: their programs ran, the VPN's
+// first connection picked, disk-usage read a made-up df); the looks load
+// from their folders, world-clock asks `date` here and reads the gallery's
+// clock (Spectra.now). 16:9, grabbed 1280 px wide (SceneCase crop).
 Page {
     id: page
 
@@ -24,7 +24,7 @@ Page {
     Component.onDestruction: Plugins.localRun = null
 
     readonly property var bar: ({
-            entries: ["workspaces", "spacer", "weather", "custom:git-repos", "plugin:world-clock", "plugin:vpn-switch", "clock", "audio", "modes"]
+            entries: ["workspaces", "spacer", "weather", "plugin:git-repos", "plugin:world-clock", "plugin:vpn-switch", "plugin:disk-usage", "clock", "audio", "modes"]
         })
     // The lower part of the bar down to its end, where the entries sit, with
     // the desktop beside it.
@@ -92,7 +92,7 @@ Page {
             Popout {
                 label: "world-clock"
                 crop: page.crop
-                anchorY: 860
+                anchorY: 793
                 body: Component {
                     PluginPopout {
                         name: "world-clock"
@@ -120,9 +120,20 @@ Page {
                 }
             }
             Popout {
+                label: "disk-usage"
+                crop: page.crop
+                anchorY: 941
+                body: Component {
+                    PluginPopout {
+                        name: "disk-usage"
+                        monitor: "DP-1"
+                    }
+                }
+            }
+            Popout {
                 label: "vpn-switch"
                 crop: page.crop
-                anchorY: 900
+                anchorY: 866
                 body: Component {
                     CustomMenu {
                         name: "vpn-switch"
