@@ -538,7 +538,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1308,7 +1308,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1595,7 +1595,7 @@ dependencies = [
 [[package]]
 name = "spectra-accounts"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 dependencies = [
  "serde",
  "serde_json",
@@ -1642,7 +1642,7 @@ dependencies = [
 [[package]]
 name = "spectra-build"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 
 [[package]]
 name = "spectra-calendar-client"
@@ -1659,7 +1659,7 @@ dependencies = [
 [[package]]
 name = "spectra-calendar-core"
 version = "0.4.1"
-source = "git+https://github.com/spectra-org/calendar?branch=master#8204310ecb9b0a7397468991258278ddb7c91480"
+source = "git+https://github.com/spectra-org/calendar?branch=master#aef5493cd03bc063babd2e6ad2d928da9141132e"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1713,7 +1713,7 @@ dependencies = [
 [[package]]
 name = "spectra-connect-core"
 version = "0.1.0"
-source = "git+https://github.com/spectra-org/connect?branch=master#3984e9a0ba62562c2910f9e8cc4f919dda08eb01"
+source = "git+https://github.com/spectra-org/connect?branch=master#9a9cf28749f7cc280ea521ceb0433b5239b4c54a"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1743,7 +1743,7 @@ dependencies = [
 [[package]]
 name = "spectra-files-core"
 version = "0.2.0"
-source = "git+https://github.com/spectra-org/files?branch=master#c457c7557f8cbb62eb95774491f55d27a755aafb"
+source = "git+https://github.com/spectra-org/files?branch=master#2c37902c3e11a9f66b061a094220896feb046434"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1804,7 +1804,7 @@ dependencies = [
 [[package]]
 name = "spectra-home-core"
 version = "0.3.3"
-source = "git+https://github.com/spectra-org/home?branch=master#ecfd28802b59c2b204b9235c3d8efcf1018f3928"
+source = "git+https://github.com/spectra-org/home?branch=master#98936730eb8febe687c6b8246e70bf857d122d83"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1854,7 +1854,7 @@ dependencies = [
 [[package]]
 name = "spectra-lint"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 
 [[package]]
 name = "spectra-lock"
@@ -1873,7 +1873,7 @@ dependencies = [
 [[package]]
 name = "spectra-macros"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 
 [[package]]
 name = "spectra-media"
@@ -1913,7 +1913,7 @@ dependencies = [
 [[package]]
 name = "spectra-music-core"
 version = "0.4.3"
-source = "git+https://github.com/spectra-org/music?branch=master#39809ee2f22f24a427498075ed40adb2db553696"
+source = "git+https://github.com/spectra-org/music?branch=master#67a60fefbfd66cb5be23ec240e025145fa679087"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1940,7 +1940,7 @@ dependencies = [
 [[package]]
 name = "spectra-nextcloud-core"
 version = "0.1.0"
-source = "git+https://github.com/spectra-org/nextcloud?branch=master#b2c814eeeecff160b1c68396441a3e806046303d"
+source = "git+https://github.com/spectra-org/nextcloud?branch=master#b0660a88cb759a91f281d5883e40bb112b2f0cce"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2007,7 +2007,7 @@ dependencies = [
 [[package]]
 name = "spectra-qsapp"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 dependencies = [
  "anyhow",
  "rustix",
@@ -2033,7 +2033,7 @@ dependencies = [
 [[package]]
 name = "spectra-rt"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 dependencies = [
  "event-listener",
  "parking",
@@ -2059,7 +2059,7 @@ dependencies = [
 [[package]]
 name = "spectra-secret"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 dependencies = [
  "oo7",
  "spectra-rt",
@@ -2069,7 +2069,7 @@ dependencies = [
 [[package]]
 name = "spectra-servicekit"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 dependencies = [
  "anyhow",
  "rustix",
@@ -2133,7 +2133,7 @@ dependencies = [
 [[package]]
 name = "spectra-theme-file"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
+source = "git+https://github.com/spectra-org/kit?branch=master#b55a074e82e243a641f162354a0c6709a942e2c4"
 dependencies = [
  "schemars",
  "serde",
@@ -2169,7 +2169,7 @@ dependencies = [
 [[package]]
 name = "spectra-vault-core"
 version = "0.4.5"
-source = "git+https://github.com/spectra-org/vault?branch=master#22af725df2c942b0be9b55362da0f73400d88e99"
+source = "git+https://github.com/spectra-org/vault?branch=master#41f60b23aba87973b89c2e80d79f1cbc430328be"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2268,7 +2268,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
