@@ -5,12 +5,14 @@ import "../shell/designs/minimal/plugins"
 import "../shell/modules/plugins"
 
 // The example plugins (the plugins repo: git-repos, world-clock,
-// vpn-switch) in the bar of the hero desk, close up (the docs site's
-// Plugins page): each with its popout open, and world-clock's widget. The
-// state is what the real daemon made of them (PluginExamples, from
+// vpn-switch) on the hero desk, close up like SceneTrayClose (the docs
+// site's Plugins page): their entries before the clock, one popout open
+// beside its entry per picture, and world-clock's widget at its place.
+// The state is what the real daemon made of them (PluginExamples, from
 // $GALLERY_PLUGINS: the command module and the process plugin ran, the
-// VPN's first connection picked); world-clock is loaded from its folder
-// and asks `date` here. 16:9, grabbed 1280 px wide (SceneCase crop).
+// VPN's first connection picked); world-clock is loaded from its folder,
+// asks `date` here and reads the gallery's clock (Spectra.now). 16:9,
+// grabbed 1280 px wide (SceneCase crop).
 Page {
     id: page
 
@@ -22,15 +24,35 @@ Page {
     Component.onDestruction: Plugins.localRun = null
 
     readonly property var bar: ({
-            entries: ["workspaces", "custom:git-repos", "plugin:world-clock", "plugin:vpn-switch", "spacer", "clock", "audio", "modes"]
+            entries: ["workspaces", "spacer", "weather", "custom:git-repos", "plugin:world-clock", "plugin:vpn-switch", "clock", "audio", "modes"]
         })
-    // The top of the desk: the workspaces, then the examples.
+    // The lower part of the bar down to its end, where the entries sit, with
+    // the desktop beside it.
     readonly property var crop: ({
             x: 0,
-            y: 150,
-            w: 640,
-            h: 360
+            y: 664,
+            w: 736,
+            h: 414
         })
+
+    component Popout: SceneCase {
+        id: cell
+        property int anchorY: 0
+        property Component body
+
+        SceneDesk {
+            id: desk
+            bar: page.bar
+            overlay: BarPopoutBody {
+                x: desk.barReserve
+                width: desk.width - desk.barReserve
+                height: desk.height
+                shown: PluginExamples.ready
+                anchorY: cell.anchorY
+                content: cell.body
+            }
+        }
+    }
 
     Column {
         spacing: Look.space.xl
@@ -45,51 +67,30 @@ Page {
             columns: 2
             spacing: Look.space.xl
 
-            SceneCase {
+            Popout {
                 label: "git-repos"
                 crop: page.crop
-
-                SceneDesk {
-                    id: d1
-                    bar: page.bar
-                    overlay: BarPopoutBody {
-                        x: d1.barReserve
-                        width: d1.width - d1.barReserve
-                        height: d1.height
-                        shown: PluginExamples.ready
-                        anchorY: 300
-                        content: Component {
-                            CustomMenu {
-                                name: "git-repos"
-                            }
-                        }
+                anchorY: 812
+                body: Component {
+                    CustomMenu {
+                        name: "git-repos"
                     }
                 }
             }
-            SceneCase {
+            Popout {
                 label: "world-clock"
                 crop: page.crop
-
-                SceneDesk {
-                    id: d2
-                    bar: page.bar
-                    overlay: BarPopoutBody {
-                        x: d2.barReserve
-                        width: d2.width - d2.barReserve
-                        height: d2.height
-                        shown: PluginExamples.ready
-                        anchorY: 380
-                        content: Component {
-                            PluginPopout {
-                                name: "world-clock"
-                                monitor: "DP-1"
-                            }
-                        }
+                anchorY: 860
+                body: Component {
+                    PluginPopout {
+                        name: "world-clock"
+                        monitor: "DP-1"
                     }
                 }
             }
             SceneCase {
                 label: "world-clock-widget"
+                // The top right of a desk without the widget dock.
                 crop: ({
                         x: 1280,
                         y: 0,
@@ -98,38 +99,28 @@ Page {
                     })
 
                 SceneDesk {
-                    id: d3
+                    id: wd
                     bar: page.bar
                     dock: false
-                    // [plugins.world-clock.widget] position = "top-right"
+                    // [plugins.world-clock.widget] position = "top-right": the
+                    // work area's corner, as PluginWidget places it.
                     overlay: PluginCard {
                         visible: PluginExamples.ready
-                        x: d3.areaX + d3.areaW - width - Look.space.lg
-                        y: d3.areaY + Look.space.lg
+                        x: wd.areaX + wd.areaW - width
+                        y: wd.areaY
                         width: PluginExamples.state?.qml?.["world-clock"]?.widget?.size ?? 320
                         name: "world-clock"
                         monitor: "DP-1"
                     }
                 }
             }
-            SceneCase {
+            Popout {
                 label: "vpn-switch"
                 crop: page.crop
-
-                SceneDesk {
-                    id: d4
-                    bar: page.bar
-                    overlay: BarPopoutBody {
-                        x: d4.barReserve
-                        width: d4.width - d4.barReserve
-                        height: d4.height
-                        shown: PluginExamples.ready
-                        anchorY: 375
-                        content: Component {
-                            CustomMenu {
-                                name: "vpn-switch"
-                            }
-                        }
+                anchorY: 900
+                body: Component {
+                    CustomMenu {
+                        name: "vpn-switch"
                     }
                 }
             }

@@ -5,6 +5,7 @@ import QtQuick
 import "../../../core"
 import "../../../designs/minimal"
 import ".."
+import "../../bar"
 import "../../sharing"
 
 // The api QML plugins see (184), version 1: `import Spectra`. Read-only
@@ -22,6 +23,9 @@ Singleton {
     // Every window: `[{id, class, icon, workspace, focused, floating,
     // fullscreen}]`; `icon` a Material Symbols name. Never a title.
     readonly property var windows: PluginData.windows
+    // The time as the bar's clock shows it: a Date, updated every minute
+    // (every second while a bar format shows seconds).
+    readonly property var now: Clock.date
     // The active modes (`"gaming"`, `"sharing"`, …).
     readonly property var modes: Daemon.state?.modes ?? []
     // `{on, hides}`: a screen share is on, and what it hides. Hide your

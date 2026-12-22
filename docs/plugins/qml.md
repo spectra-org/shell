@@ -147,6 +147,7 @@ Item {
 - `workspaces`: `[{id, name, monitor, active, focused, special}]`.
 - `windows`: `[{id, class, icon, workspace, focused, floating, fullscreen}]`: the class and a Material Symbols glyph, never the title.
 - `activeWorkspace(monitor)`, `windowsOn(workspaceId)`.
+- `now`: the time as the bar's clock shows it (a `Date`, updated every minute): use it instead of your own timer.
 - `modes` (the daemon's modes, e.g. `modes.gaming`), `sharing` (`{on, hides}`: hide private things while `on`).
 - `theme`: the colour roles (`theme.primary`, `theme.surfaceContainerHigh`, ...); `look`: the size and spacing scale (`look.space.xs`, `look.barIconSize`, `look.radiusNormal`, `look.type.body.size`, `look.fontFamily`, ...). Use these, never colour literals or pixel sizes, so a plugin follows the theme and the style.
 
