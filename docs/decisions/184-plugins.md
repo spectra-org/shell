@@ -1,5 +1,5 @@
 # 184 Plugins: command modules first, then QML plugins in fixed slots
-Status: accepted (2026-12-21); the three tiers superseded by one kind of plugin, a program, a look or both (2026-12-22, last section) · Source: a second user's asks (relayed by you, 2026-12-21) + you ("this all is ideal usecase for getting this project to be more modular (maybe plugins or whatever), our apps already extend the shell. maybe similar could any user add their own stuff?") + inferred (the tiers, slots, API, config and the picks below)
+Status: done (merged 2026-12-22, accepted 2026-12-21); the three tiers superseded by one kind of plugin, a program, a look or both (2026-12-22, last section) · Source: a second user's asks (relayed by you, 2026-12-21) + you ("this all is ideal usecase for getting this project to be more modular (maybe plugins or whatever), our apps already extend the shell. maybe similar could any user add their own stuff?") + inferred (the tiers, slots, API, config and the picks below)
 
 **Asks:** (a) "some more custom 'what clients are open on the current workspace', and only show the opened workspace" in the bar; (b) "a vpn thing where he can cycle through the different configs".
 

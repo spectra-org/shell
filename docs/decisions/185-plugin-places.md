@@ -1,5 +1,5 @@
 # 185 Plugin places: launcher commands, a plugin window, a settings section
-Status: accepted (2026-12-22: PX3, PY1, PZ1, PT1) · Source: you (the three places, 2026-12-22: "yes queue them, mockups first"; the picks and "small questions: your answers right") + inferred (the shapes and names)
+Status: done (merged 2026-12-22; accepted 2026-12-22: PX3, PY1, PZ1, PT1) · Source: you (the three places, 2026-12-22: "yes queue them, mockups first"; the picks and "small questions: your answers right") + inferred (the shapes and names)
 
 **Follows 184** (one kind of plugin: a folder with `plugin.toml`, a `[program]`, a `[look]` or both). 184 parked "the settings page and launcher slots" as later; you asked for them now, plus a window.
 
