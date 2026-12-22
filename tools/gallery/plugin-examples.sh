@@ -73,7 +73,13 @@ DF
 EOF
 printf '#!/bin/sh\necho "$1" >>"%s"\n' "$rt/opened" >"$rt/bin/xdg-open"
 chmod +x "$rt/bin/df" "$rt/bin/xdg-open"
-export PATH=$rt/bin:$PATH
+# Through the plugin's env: the packaged spectra puts its own coreutils
+# first in its children's PATH.
+if grep -q '^\[plugins\.disk-usage\]' "$cfg"; then
+    cp "$cfg" "$rt/config.toml"
+    printf '\n[plugins.disk-usage.env]\nPATH = "%s"\n' "$rt/bin:$PATH" >>"$rt/config.toml"
+    export SPECTRA_CONFIG=$rt/config.toml
+fi
 
 # A fake Hyprland: the daemon needs one.
 mkdir -p "$rt/hypr/$HYPRLAND_INSTANCE_SIGNATURE"
