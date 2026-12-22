@@ -8,7 +8,7 @@ import ".."
 import "../../bar"
 import "../../sharing"
 
-// The api QML plugins see (184), version 1: `import Spectra`. Read-only
+// The api plugins' looks see (184), version 1: `import Spectra`. Read-only
 // data and a few helpers; the per-instance part is the `plugin` object
 // each slot's root gets (PluginContext.qml). Additions inside api 1 are
 // fine; renames and removals need api 2 (docs/plugins/qml.md). The comment
@@ -17,7 +17,7 @@ Singleton {
     id: root
 
     // The api this Spectra speaks.
-    readonly property string api: "1.0"
+    readonly property string api: "1.1"
     // Every workspace: `[{id, name, monitor, active, focused, special}]`.
     readonly property var workspaces: PluginData.workspaces
     // Every window: `[{id, class, icon, workspace, focused, floating,

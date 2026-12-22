@@ -1,0 +1,9 @@
+# The smallest plugin with a program: free space on /, every minute.
+name = "free-space"
+version = "0.1.0"
+api = "1"
+
+[program]
+exec = "df -h --output=avail / | tail -n 1 | tr -d ' '"
+interval = 60
+icon = "hard_drive"

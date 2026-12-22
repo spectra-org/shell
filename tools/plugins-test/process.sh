@@ -118,7 +118,7 @@ sendw() { (
 ) | socat - UNIX-CONNECT:"$SPECTRA_SOCKET" >/dev/null 2>&1 || true; }
 op() { sendw "{\"type\":\"plugin\",\"op\":\"$1\",\"name\":\"vpn\"${2:+,\"row\":$2}}"; }
 
-until_state "($(p vpn) | .health == \"running\" and .kind == \"process\") and .modules.vpn.text == \"off\" and (.modules.vpn.rows | length) == 3"
+until_state "($(p vpn) | .health == \"running\" and .program == \"running\") and .modules.vpn.text == \"off\" and (.modules.vpn.rows | length) == 3"
 echo "hello:   $(plugins | jq -c "{vpn: (.modules.vpn | {text, private, menu, rows: [.rows[].label]}), list: [.list[] | {name, health}]}")"
 op click
 until_state '.modules.vpn.text == "home" and .modules.vpn.rows[0].checked'

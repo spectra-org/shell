@@ -33,7 +33,7 @@ ln -s "$repo/shell" "$rt/cfg/shell"
 # Plugins beside the config: found without a [plugins.<name>] table.
 plugin() { # name, Bar.qml text
     mkdir -p "$rt/plugins/$1"
-    printf 'name = "%s"\nversion = "0.1.0"\napi = "1"\nkind = "qml"\n[slots]\nbar = "Bar.qml"\n' "$1" >"$rt/plugins/$1/plugin.toml"
+    printf 'name = "%s"\nversion = "0.1.0"\napi = "1"\n[look]\nbar = "Bar.qml"\n' "$1" >"$rt/plugins/$1/plugin.toml"
     printf '%s\n' "$2" >"$rt/plugins/$1/Bar.qml"
 }
 plugin caller 'import QtQuick

@@ -9,11 +9,11 @@ use spectra_core::model::{Health, PluginCall, PluginOp, QmlPlugin};
 use spectra_core::rt::JoinHandle;
 use spectra_core::rt::sync::mpsc::UnboundedSender;
 
-use super::manifest::{Manifest, Problem};
 use super::{calls, check};
 use crate::config::PluginEntry;
 use crate::health::Report;
 use crate::log::PluginLog;
+use crate::manifest::{Manifest, Problem};
 use crate::ports::spawn::Spawner;
 
 /// A `stream`s a plugin may keep open at once.
@@ -23,6 +23,8 @@ const MAX_LOG: usize = 1000;
 
 struct Plugin {
     entry: PluginEntry,
+    /// It has a program: that one's health is the plugin's while it loads.
+    program: bool,
     view: QmlPlugin,
     log: PluginLog,
     /// Slots that failed and why, until a restart.
@@ -67,11 +69,19 @@ impl Host {
         }
     }
 
-    pub fn add(&mut self, name: &str, entry: PluginEntry, view: QmlPlugin, log: PluginLog) {
+    pub fn add(
+        &mut self,
+        name: &str,
+        entry: PluginEntry,
+        view: QmlPlugin,
+        log: PluginLog,
+        program: bool,
+    ) {
         self.plugins.insert(
             name.to_string(),
             Plugin {
                 entry,
+                program,
                 view,
                 log,
                 failed: BTreeMap::new(),
@@ -113,7 +123,7 @@ impl Host {
         match op {
             PluginOp::Loaded => {
                 p.log.line(&format!("loaded into {slot}"));
-                if p.failed.is_empty() {
+                if p.failed.is_empty() && !p.program {
                     self.report(name, Report::health(Health::Running, ""));
                 }
             }

@@ -44,7 +44,7 @@
             # The sample plugins pass `spectra plugin check` (what programs.spectra.plugins runs on each src),
             # the guide's smallest ones included (docs/plugins/README.md shows them).
             plugin-check = pkgs.runCommand "plugin-check" {nativeBuildInputs = [pkgs.python3];} ''
-                for p in ws-windows window-count counter; do
+                for p in ws-windows window-count counter free-space; do
                   cp -r ${../../docs/examples/plugins}/$p $p && chmod -R u+w $p && patchShebangs $p >/dev/null
                   ${config.packages.default}/bin/spectra plugin check $p
                 done

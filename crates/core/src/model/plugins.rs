@@ -1,25 +1,11 @@
-//! `state.plugins` (184): every plugin the config names, its health, and the
-//! command modules' values. One registry for every tier: command modules
-//! (tier 1), QML plugins (tier 2) and process plugins (tier 3) report here.
+//! `state.plugins` (184): every plugin the config names, its health, and
+//! its program's values. One kind of plugin: a program, a look, or both.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-/// What a plugin is.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum PluginKind {
-    /// `[[bar.custom]]`: a command the daemon runs (tier 1).
-    #[default]
-    Command,
-    /// A QML folder loaded into the shell (tier 2).
-    Qml,
-    /// A service with its own socket (tier 3).
-    Process,
-}
-
-/// A plugin's health, the same for every tier.
+/// A plugin's health, the same for every plugin.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Health {
@@ -48,14 +34,17 @@ impl Health {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct PluginStatus {
     pub name: String,
-    pub kind: PluginKind,
+    /// Its program's mode (`interval`, `running`, `stream`); `None`: no program.
+    pub program: Option<crate::model::CustomMode>,
+    /// It has a look (QML files) of its own.
+    pub look: bool,
     /// Where it comes from: `config.toml [[bar.custom]]`, a folder, a store path.
     pub source: String,
     /// What it runs (`vpn-ctl status · stream`, `every 60 s`).
     pub detail: String,
     /// The slots it fills (`bar`, `popout`, `widget`).
     pub slots: Vec<String>,
-    /// The api it asks for (tiers 2 and 3).
+    /// The api it asks for (`plugin.toml`, a running program's `hello`).
     pub api: Option<String>,
     /// A bar entry (or another slot) places it.
     pub placed: bool,
@@ -95,7 +84,7 @@ pub struct MenuRow {
     pub checked: bool,
 }
 
-/// A command module's value, as the bar draws it.
+/// A program's value, as the bar draws it (and the look reads it).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ModuleView {
     pub text: String,
@@ -114,6 +103,9 @@ pub struct ModuleView {
     pub menu: bool,
     /// The menu's rows from its last run.
     pub rows: Vec<MenuRow>,
+    /// The value's `data`: anything, for the plugin's look (`plugin.data`).
+    #[serde(default)]
+    pub data: serde_json::Value,
 }
 
 /// `state.plugins`.
@@ -121,12 +113,12 @@ pub struct ModuleView {
 pub struct PluginsInfo {
     /// Every plugin in config order.
     pub list: Vec<PluginStatus>,
-    /// The command modules the bar shows now (running, with a value), by
+    /// The programs' values the bar shows now (running, with a value), by
     /// name: a failed one is absent, so its entry hides (184 PE2).
     pub modules: BTreeMap<String, ModuleView>,
     /// Some plugin stopped or is incompatible (Settings' dot).
     pub failing: bool,
-    /// The QML plugins the shell loads, by name (tier 2).
+    /// The plugins' looks the shell loads, by name.
     #[serde(default)]
     pub qml: BTreeMap<String, QmlPlugin>,
 }
@@ -162,6 +154,8 @@ pub enum PluginOp {
     Stop,
     /// A QML plugin's `log(text)`: a line in its log.
     LogLine,
+    /// A look's `send(message)`: `text` (JSON) goes to its program.
+    Send,
 }
 
 impl PluginOp {

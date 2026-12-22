@@ -15,6 +15,14 @@ QtObject {
     property string monitor: ""
     // The `[plugins.<name>.settings]` table.
     property var settings: ({})
+    // Its program's latest value (`{text, icon, tooltip, state, ...}`),
+    // null while it has none (no program, not running yet, failed).
+    readonly property var value: Plugins.module(name)
+    // The `data` of its program's latest value: anything the program sends
+    // for the look (null without one). `onDataChanged` follows each change.
+    readonly property var data: value?.data ?? null
+    // Its program runs and has sent a value.
+    readonly property bool running: value !== null
     // Internal: {open(), close()} from the design; null: no popout here.
     property var popout: null
     // Internal: the streams this instance opened (stopped when it unloads).
@@ -54,6 +62,12 @@ QtObject {
         for (const id of streams)
             Plugins.stop(name, id);
         streams = [];
+    }
+    // Sends `data` (any JSON value) to its program: a running one gets
+    // `{"type": "message", "data": …}`, an interval one runs at once with it
+    // in `SPECTRA_MESSAGE`.
+    function send(data: var): void {
+        Plugins.send(name, data);
     }
     // A line in the plugin's log (`~/.local/state/spectra/plugins/<name>.log`).
     function log(text: var): void {

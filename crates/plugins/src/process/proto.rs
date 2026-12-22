@@ -9,7 +9,7 @@ use super::wire::{Button, Direction, Row, ToPlugin};
 use crate::command::line::{self, Line, Parsed};
 
 /// The api this Spectra speaks: major, minor.
-pub const API: (u32, u32) = (1, 0);
+pub const API: (u32, u32) = (1, 1);
 
 /// The api as `welcome` and `SPECTRA_PLUGIN_API` give it.
 pub fn api() -> String {
@@ -155,6 +155,8 @@ pub enum Msg {
     /// Its popout opened: a chance to send a fresh `menu`.
     Open,
     Pick(String),
+    /// A message from the plugin's look (`plugin.send`).
+    Message(Value),
     Sharing(bool),
     Settings(Value),
     Stop,
@@ -184,6 +186,7 @@ impl Msg {
             },
             Msg::Open => ToPlugin::Open,
             Msg::Pick(id) => ToPlugin::Pick { id: id.clone() },
+            Msg::Message(data) => ToPlugin::Message { data: data.clone() },
             Msg::Sharing(on) => ToPlugin::Sharing { on: *on },
             Msg::Settings(s) => ToPlugin::Settings {
                 settings: s.clone(),
@@ -205,7 +208,8 @@ mod tests {
         assert_eq!(parse_api(&json!("1.2")), Some((1, 2)));
         assert_eq!(parse_api(&json!("x")), None);
         assert_eq!(incompatible((1, 0)), None);
-        assert!(incompatible((1, 1)).unwrap().contains("needs api 1.1"));
+        assert_eq!(incompatible((1, 1)), None);
+        assert!(incompatible((1, 2)).unwrap().contains("needs api 1.2"));
         assert!(incompatible((2, 0)).is_some());
     }
 
@@ -261,10 +265,14 @@ mod tests {
         .line();
         let v: Value = serde_json::from_str(&w).unwrap();
         assert_eq!(v["type"], "welcome");
-        assert_eq!(v["api"], "1.0");
+        assert_eq!(v["api"], "1.1");
         assert_eq!(v["settings"]["max"], 5);
         assert_eq!(v["sharing"], true);
         assert_eq!(Msg::Pick("b".into()).line(), r#"{"type":"pick","id":"b"}"#);
+        assert_eq!(
+            Msg::Message(json!({"open": "/"})).line(),
+            r#"{"type":"message","data":{"open":"/"}}"#
+        );
         assert_eq!(
             Msg::Click("middle").line(),
             r#"{"type":"click","button":"middle"}"#
@@ -298,6 +306,7 @@ mod tests {
             class: vec![],
             percentage: Some(40),
             private: true,
+            data: serde_json::json!({"mounts": 2}),
         }) else {
             panic!()
         };
@@ -306,6 +315,7 @@ mod tests {
             ("Home", Some(40), true)
         );
         assert_eq!(l.state, spectra_core::model::ModuleState::Busy);
+        assert_eq!(l.data["mounts"], 2);
         let In::Menu { rows, ids } = line(FromPlugin::Menu {
             rows: vec![Row {
                 id: "a".into(),
@@ -346,10 +356,10 @@ mod tests {
     #[test]
     fn schema_has_both_directions() {
         let s = super::super::wire::schema();
-        assert_eq!(s["api"], "1.0");
+        assert_eq!(s["api"], "1.1");
         let text = s.to_string();
         for t in [
-            "hello", "state", "menu", "notify", "health", "welcome", "pick", "stop",
+            "hello", "state", "menu", "notify", "health", "welcome", "pick", "message", "stop",
         ] {
             assert!(text.contains(&format!("\"{t}\"")), "{t}");
         }

@@ -54,6 +54,7 @@ impl ProcRunner {
             actions: s.actions.clone(),
             menu: s.menu,
             rows: Vec::new(),
+            data: l.data,
         }));
     }
 

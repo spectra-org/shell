@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A counter in the bar: a click adds one, the wheel counts up and down."""
+"""Counts what its look sends; the look draws the count."""
 import json
 import sys
 
@@ -8,19 +8,17 @@ def send(**message):
     print(json.dumps(message), flush=True)  # unflushed lines never arrive
 
 
-send(type="hello", name="counter", version="0.1.0", api="1")
+send(type="hello", name="counter", version="0.1.0", api="1.1")
 count = 0
 for line in sys.stdin:
     message = json.loads(line)
     kind = message.get("type")
     if kind == "welcome":
         count = message["settings"].get("start", 0)
-    elif kind == "click":
-        count += 1
-    elif kind == "scroll":
-        count += 1 if message["direction"] == "up" else -1
+    elif kind == "message":  # from the look: plugin.send(1)
+        count += message["data"]
     elif kind == "stop":
         break
     else:
         continue  # newer Spectras may send more types
-    send(type="state", text=str(count), icon="exposure_plus_1")
+    send(type="state", text=str(count), data={"count": count})

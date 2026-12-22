@@ -378,9 +378,9 @@ let
     audio = o.opt { type = d.BarAudio; description = "`[bar.audio]`: the audio entry and its popout."; rust = { click = "next-output"; icons = { }; look = "ring"; max = 1.0; middle_click = "mute"; popout = { enable = true; open = "hover"; sections = [ "outputs" "volume" "inputs" "mic" ]; }; right_click = "popout"; scroll = "volume"; skip = [ ]; skip_inputs = [ ]; step = 0.05; }; };
     clock = o.opt { type = d.BarClock; description = "`[bar.clock]`: the clock entry."; rust = { format = "hh\nmm"; }; };
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
-    custom = o.opt { type = (t.listOf d.CustomModule); description = "`[[bar.custom]]`: command modules (like Waybar's `custom`), each\nplaced by a `custom:<name>` entry."; rust = [ ]; };
+    custom = o.opt { type = (t.listOf d.CustomModule); description = "`[[bar.custom]]`: small plugins defined here, a program each (like\nWaybar's `custom` modules), placed by a `plugin:<name>` or\n`custom:<name>` entry."; rust = [ ]; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `custom:<name>` (a `[[bar.custom]]`), `plugin:<name>` (a `[plugins.<name>]`, QML or process), `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `plugin:<name>` (a `[plugins.<name>]` or a `[[bar.custom]]`; `custom:<name>` names a `[[bar.custom]]` too), `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     nextcloud = o.opt { type = d.BarNextcloud; description = "`[bar.nextcloud]`: the Nextcloud entry (folder sync, its popout)."; rust = { show = "active"; }; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
@@ -410,15 +410,17 @@ let
     icon = o.opt { type = t.str; description = "A Material Symbols glyph name for the row."; rust = "terminal"; };
     name = o.req { type = t.str; description = "The row's title (not empty)."; };
   }; };
-  d.CustomMode = t.enum [ "interval" "stream" ];
+  d.CustomMode = t.enum [ "interval" "stream" "running" ];
   d.CustomModule = t.submodule { options = {
-    exec = o.opt { type = t.str; description = "The command (`sh -c`). Each line it prints is one value: JSON\n`{\"text\", \"icon\", \"tooltip\", \"state\"}` (`state`: on, off, busy, warn,\nerror; Waybar's `alt`, `class` and `percentage` are read too), or plain\ntext. An optional first line `{\"version\":1}` names the format."; rust = ""; };
+    env = o.opt { type = (t.attrsOf t.str); description = "Added to its environment."; rust = { }; };
+    exec = o.opt { type = t.str; description = "The command (`sh -c`; a plugin folder's runs in that folder). Each\nline it prints is one value: JSON `{\"text\", \"icon\", \"tooltip\",\n\"state\", \"data\"}` (`state`: on, off, busy, warn, error; `data`:\nanything, for the plugin's look; Waybar's `alt`, `class` and\n`percentage` are read too), or plain text. In `running` mode its\nlines are the protocol's messages instead."; rust = ""; };
     icon = o.opt { type = t.str; description = "The glyph (a Material Symbols name) when a line names none."; rust = "extension"; };
     interval = o.opt { type = (t.ints.between 1 86400); description = "Seconds between runs in `interval` mode (1-86400, default 5)."; rust = 5; };
     menu = o.opt { type = t.str; description = "A command printing the popout's rows, one JSON line each:\n`{\"label\", \"sub\", \"icon\", \"checked\", \"exec\"}`; a row's `exec` runs\nwhen it is picked."; rust = null; };
-    mode = o.opt { type = d.CustomMode; description = "`interval` (default) or `stream`.\n\n- `interval`: Run `exec` every `interval` seconds; its last line is the value.\n- `stream`: Run `exec` once and keep it running; every line is a new value."; rust = "interval"; };
-    name = o.opt { type = t.str; description = "Its name: the bar entry `custom:<name>` and its log\n`$XDG_STATE_HOME/spectra/plugins/<name>.log`. Letters, digits, `-`\nand `_`."; rust = ""; };
+    mode = o.opt { type = d.CustomMode; description = "`interval` (default), `running` or `stream`.\n\n- `interval`: Run `exec` every `interval` seconds; its last line is the value.\n- `stream`: Run `exec` once and keep it running; every line is a new value (Waybar's continuous scripts); nothing is sent to it.\n- `running`: Run `exec` once and keep it running; it talks JSON lines with Spectra on its stdin and stdout (docs/plugins/protocol.md)."; rust = "interval"; };
+    name = o.opt { type = t.str; description = "Its name (`[[bar.custom]]` only): the bar entry `plugin:<name>` (or\n`custom:<name>`) and its log `$XDG_STATE_HOME/spectra/plugins/<name>.log`.\nLetters, digits, `-` and `_`."; rust = ""; };
     on_click = o.opt { type = t.str; description = "A command run on a left click (without `menu`; with it a click opens\nthe popout)."; rust = null; };
+    on_demand = o.opt { type = t.bool; description = "A plugin folder's `running` program: start it only while an entry\nplaces the plugin (default: while it is enabled, e.g. one that only\nnotifies). A `[[bar.custom]]` always waits for its entry."; rust = false; };
     on_middle_click = o.opt { type = t.str; description = "A command run on a middle click."; rust = null; };
     on_right_click = o.opt { type = t.str; description = "A command run on a right click."; rust = null; };
     on_scroll_down = o.opt { type = t.str; description = "A command run on scrolling down over the entry."; rust = null; };
@@ -630,12 +632,12 @@ let
   d.Place5 = t.enum [ "float" "dock" ];
   d.Player = t.enum [ "follow" "prefer" ];
   d.PluginEntry = t.submodule { options = {
-    args = o.opt { type = (t.listOf t.str); description = "Its arguments."; rust = [ ]; };
+    args = o.opt { type = (t.listOf t.str); description = "Words added to `exec` (each quoted for the shell)."; rust = [ ]; };
     enable = o.opt { type = t.bool; description = "Load it (default true)."; rust = true; };
-    env = o.opt { type = (t.attrsOf t.str); description = "Added to its environment."; rust = { }; };
-    exec = o.opt { type = t.str; description = "A process plugin's program, run without a shell; wins\nover the folder's `plugin.toml` `[process] exec`. A relative path is\ntaken from the plugin's folder."; rust = null; };
-    on_demand = o.opt { type = t.bool; description = "Start it only while a `plugin:<name>` bar entry places it (default:\nit runs while enabled, placed or not, e.g. one that only notifies)."; rust = false; };
-    settings = o.opt { type = (t.attrsOf t.anything); description = "Its own settings: `plugin.settings` in QML, `settings` in a process\nplugin's `welcome`."; rust = { }; };
+    env = o.opt { type = (t.attrsOf t.str); description = "Added to its program's environment."; rust = { }; };
+    exec = o.opt { type = t.str; description = "Its program's command (`sh -c`), over the folder's `[program] exec`;\nwithout a folder, a program in `running` mode."; rust = null; };
+    on_demand = o.opt { type = t.bool; description = "Start a `running` program only while a `plugin:<name>` bar entry\nplaces it (default: it runs while enabled, placed or not, e.g. one\nthat only notifies)."; rust = false; };
+    settings = o.opt { type = (t.attrsOf t.anything); description = "Its own settings: `plugin.settings` in its look; its program gets\nthem in `welcome` (running) and as JSON in `SPECTRA_SETTINGS`."; rust = { }; };
     src = o.opt { type = t.str; description = "Its folder (with `plugin.toml`); default\n`$XDG_CONFIG_HOME/spectra/plugins/<name>`."; rust = null; };
     unsafe_imports = o.opt { type = t.bool; description = "Let it import what the lint refuses (`Quickshell.Hyprland`,\n`Quickshell.Services.Mpris`, `Quickshell.Services.Notifications`,\n`Quickshell.Io`): a guardrail against accidents, not a sandbox."; rust = false; };
     widget = o.opt { type = d.PluginWidget; description = "Its desktop widget's place (a plugin with a `widget` slot shows one\nonly with this table)."; rust = null; };
@@ -946,7 +948,7 @@ in
   music = o.opt { type = d.Config22; description = "`[music]`: the music app; music.toml wins when it exists."; };
   notifications = o.opt { type = d.Config6; description = "`[notifications]`: the notification server, popups and history."; };
   osd = o.opt { type = d.Config15; description = "`[osd]`: the volume, brightness and mic OSD."; };
-  plugins = o.opt { type = (t.attrsOf d.PluginEntry); description = "`[plugins.<name>]`: QML and process plugins; command modules are\n`[[bar.custom]]`."; };
+  plugins = o.opt { type = (t.attrsOf d.PluginEntry); description = "`[plugins.<name>]`: plugins (a program, a look or both) and their\nsettings; small ones defined in config.toml are `[[bar.custom]]`."; };
   polkit = o.opt { type = d.Polkit; description = "`[polkit]`: the shell as the session's polkit agent."; };
   power = o.opt { type = d.Config13; description = "`[power]`: the laptop battery and the power profile."; };
   privacy = o.opt { type = d.Privacy4; description = "`[privacy]`: what a screen share hides (130)."; rust = { share = { hide = [ "notifications" "music" "calendar" "wallpaper" "lock" "passwords" ]; hide_for_window = [ "passwords" ]; live = [ "notifications" "music" "calendar" "wallpaper" ]; window_shares = "same"; }; }; };

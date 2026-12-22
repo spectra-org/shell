@@ -1,9 +1,8 @@
-# The popout check's QML plugin: its bar slot opens its popout by itself.
+# The popout check's look: its bar slot opens its popout by itself.
 name = "pop"
 version = "0.1.0"
 api = "1"
-kind = "qml"
 
-[slots]
+[look]
 bar = "Bar.qml"
 popout = "Popout.qml"

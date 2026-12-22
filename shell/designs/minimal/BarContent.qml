@@ -189,10 +189,10 @@ Surface {
                         return nextcloud;
                     if (modelData.startsWith("custom:"))
                         return custom;
-                    // plugin:<name>: a process plugin draws like a command
-                    // module, a QML one loads its bar slot.
+                    // plugin:<name>: its look's bar slot, else its
+                    // program's value in the standard entry.
                     if (modelData.startsWith("plugin:"))
-                        return Plugins.kind(modelData.slice(7)) === "process" ? custom : plugin;
+                        return Plugins.ownBar(modelData.slice(7)) ? plugin : custom;
                     return spacer;
                 }
 

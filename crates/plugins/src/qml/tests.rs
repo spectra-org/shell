@@ -7,15 +7,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use spectra_core::bus::{Bus, Event};
-use spectra_core::model::{
-    Health, PluginCall, PluginKind, PluginOp, PluginOut, PluginsInfo, ReplyTo,
-};
+use spectra_core::model::{Health, PluginCall, PluginOp, PluginOut, PluginsInfo, ReplyTo};
 use spectra_core::protocol::{ClientMsg, ServerMsg};
 use spectra_core::rt::sync::mpsc;
 use spectra_core::rt::time::timeout;
 
-use super::register;
 use crate::config::{PluginEntry, Plugins};
+use crate::load::read as register;
 use crate::run::{Setup, run};
 use crate::tests::fake::{Fake, Step, err, exit, out};
 
@@ -33,7 +31,7 @@ fn plugin(root: &Path, name: &str, api: &str, files: &[(&str, &str)]) -> PluginE
         .collect();
     std::fs::write(
         dir.join("plugin.toml"),
-        format!("name = \"{name}\"\nversion = \"0.2.0\"\napi = \"{api}\"\nkind = \"qml\"\n[slots]\n{slots}"),
+        format!("name = \"{name}\"\nversion = \"0.2.0\"\napi = \"{api}\"\n[look]\n{slots}"),
     )
     .unwrap();
     for (f, text) in files {
@@ -60,17 +58,17 @@ fn a_placed_plugin_is_handed_to_the_shell() {
     );
     let r = register("ws", &e, &placed(&["plugin:ws"]), &d.path().join("logs"));
     assert_eq!(r.status.health, Health::Starting);
-    assert_eq!(r.status.kind, PluginKind::Qml);
+    assert!(r.status.look && r.status.program.is_none());
     assert_eq!(r.status.slots, ["bar", "popout"]);
     assert_eq!(r.status.api.as_deref(), Some("1"));
     assert_eq!(r.status.detail, "v0.2.0");
     assert!(r.status.placed);
-    let q = r.qml.unwrap();
+    let q = r.look.unwrap();
     assert!(q.slots["bar"].ends_with("/ws/Bar.qml"));
     assert_eq!(q.rev, 0);
     // Placed nowhere, or off: registered, not loaded.
     let off = register("ws", &e, &placed(&[]), &d.path().join("logs"));
-    assert_eq!((off.status.health, off.qml.is_none()), (Health::Off, true));
+    assert_eq!((off.status.health, off.look.is_none()), (Health::Off, true));
     let disabled = PluginEntry {
         enable: false,
         ..e.clone()
@@ -99,14 +97,17 @@ fn a_widget_is_placed_by_its_table() {
     e.widget = Some(Default::default());
     let r = register("clock", &e, &placed(&[]), &logs);
     assert_eq!(r.status.health, Health::Starting);
-    assert!(r.qml.unwrap().widget.is_some());
+    assert!(r.look.unwrap().widget.is_some());
     let r = register(
         "clock",
         &PluginEntry { widget: None, ..e },
         &placed(&["plugin:clock"]),
         &logs,
     );
-    assert_eq!(r.status.reason, "placed in the bar, but it has no bar slot");
+    assert_eq!(
+        r.status.reason,
+        "placed in the bar, but it has no bar slot and no program"
+    );
 }
 
 #[test]
@@ -126,18 +127,18 @@ fn checks_refuse_with_a_reason() {
         r.status.reason,
         "refused: Bar.qml:2: imports Quickshell.Io (unsafe_imports = true allows it)"
     );
-    assert!(r.qml.is_none());
+    assert!(r.look.is_none());
     let std = std::fs::read_to_string(logs.join("io.log")).unwrap();
     assert!(std.contains("not loaded: refused"), "{std}");
     let unsafe_ok = PluginEntry {
         unsafe_imports: true,
         ..io
     };
-    assert!(register("io", &unsafe_ok, &on, &logs).qml.is_some());
+    assert!(register("io", &unsafe_ok, &on, &logs).look.is_some());
     let new = plugin(d.path(), "new", "1.4", &[("Bar.qml", BAR)]);
     let r = register("new", &new, &on, &logs);
     assert_eq!(r.status.health, Health::Incompatible);
-    assert_eq!(r.status.reason, "needs api 1.4; this Spectra has 1.0");
+    assert_eq!(r.status.reason, "needs api 1.4; this Spectra has 1.1");
     let gone = PluginEntry {
         src: Some(d.path().join("nope").display().to_string()),
         ..Default::default()
@@ -151,12 +152,12 @@ fn checks_refuse_with_a_reason() {
     let nofile = plugin(d.path(), "nofile", "1", &[("Bar.qml", BAR)]);
     std::fs::remove_file(d.path().join("nofile/Bar.qml")).unwrap();
     let r = register("nofile", &nofile, &on, &logs);
-    assert_eq!(r.status.reason, "slots.bar: no file Bar.qml");
+    assert_eq!(r.status.reason, "look.bar: no file Bar.qml");
     let proc = d.path().join("svc");
     std::fs::create_dir_all(&proc).unwrap();
     std::fs::write(
         proc.join("plugin.toml"),
-        "name = \"svc\"\nversion = \"1\"\napi = 1\nkind = \"process\"\n",
+        "name = \"svc\"\nversion = \"1\"\napi = 1\n[program]\nexec = \"./svc\"\nmode = \"running\"\n",
     )
     .unwrap();
     let e = PluginEntry {
@@ -164,8 +165,15 @@ fn checks_refuse_with_a_reason() {
         ..Default::default()
     };
     let r = register("svc", &e, &on, &logs);
-    assert_eq!(r.status.kind, PluginKind::Process);
-    assert!(r.qml.is_none());
+    assert_eq!(
+        r.status.program,
+        Some(spectra_core::model::CustomMode::Running)
+    );
+    assert!(r.look.is_none() && !r.status.look);
+    assert_eq!(
+        r.program.unwrap().line("./svc"),
+        format!("cd {} && ./svc", proc.display())
+    );
 }
 
 #[test]
@@ -174,13 +182,13 @@ fn slot_files_stay_in_the_folder() {
     let e = plugin(d.path(), "ws", "1", &[("Bar.qml", BAR)]);
     std::fs::write(
         d.path().join("ws/plugin.toml"),
-        "name = \"ws\"\nversion = \"1\"\napi = 1\nkind = \"qml\"\n[slots]\nbar = \"../x/Bar.qml\"\n",
+        "name = \"ws\"\nversion = \"1\"\napi = 1\n[look]\nbar = \"../x/Bar.qml\"\n",
     )
     .unwrap();
     let r = register("ws", &e, &placed(&["plugin:ws"]), &d.path().join("logs"));
     assert_eq!(
         r.status.reason,
-        "slots.bar: \"../x/Bar.qml\" must be a .qml file in the folder"
+        "look.bar: \"../x/Bar.qml\" must be a .qml file in the folder"
     );
 }
 

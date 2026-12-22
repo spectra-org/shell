@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use spectra_core::bus::Event;
-use spectra_core::model::{Health, PluginKind, PluginOp};
+use spectra_core::model::{CustomMode, Health, PluginOp};
 use spectra_core::rt::time::timeout;
 
 use super::fake::{Fake, Step, err, exit, out};
@@ -65,7 +65,7 @@ async fn handshake_state_click_and_menu_round_trips() {
     let p = h
         .until(|p| p.modules.get("vpn").is_some_and(|m| m.text == "home"))
         .await;
-    assert_eq!(p.list[0].kind, PluginKind::Process);
+    assert_eq!(p.list[0].program, Some(CustomMode::Running));
     assert_eq!(p.list[0].health, Health::Running);
     let m = &p.modules["vpn"];
     assert!(m.private && !m.menu);
@@ -223,46 +223,121 @@ async fn on_demand_waits_for_its_entry() {
     h.until(|p| p.list[0].health == Health::Running).await;
 }
 
-#[spectra_core::rt::test(paused)]
-async fn a_folder_with_kind_process_starts_beside_a_qml_one() {
-    let d = tempfile::tempdir().unwrap();
-    let svc = d.path().join("svc");
-    std::fs::create_dir_all(&svc).unwrap();
-    std::fs::write(
-        svc.join("plugin.toml"),
-        "name = \"svc\"\nversion = \"1\"\napi = \"1.0\"\nkind = \"process\"\n[process]\nexec = \"vpnd\"\n",
-    )
-    .unwrap();
-    let ws = d.path().join("ws");
-    std::fs::create_dir_all(&ws).unwrap();
-    std::fs::write(
-        ws.join("plugin.toml"),
-        "name = \"ws\"\nversion = \"1\"\napi = \"1.0\"\nkind = \"qml\"\n[slots]\nbar = \"Bar.qml\"\n",
-    )
-    .unwrap();
-    std::fs::write(ws.join("Bar.qml"), "import QtQuick\nItem {}\n").unwrap();
-    let entry = |dir: &std::path::Path| PluginEntry {
+fn folder(root: &std::path::Path, name: &str, toml: &str) -> (String, PluginEntry) {
+    let dir = root.join(name);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("plugin.toml"), toml).unwrap();
+    std::fs::write(dir.join("Bar.qml"), "import QtQuick\nItem {}\n").unwrap();
+    let e = PluginEntry {
         src: Some(dir.display().to_string()),
         ..Default::default()
     };
-    let p: Plugins = [("svc".into(), entry(&svc)), ("ws".into(), entry(&ws))].into();
+    (name.to_string(), e)
+}
+
+#[spectra_core::rt::test(paused)]
+async fn a_program_a_look_and_both() {
+    let d = tempfile::tempdir().unwrap();
+    let head = |n: &str| format!("name = \"{n}\"\nversion = \"1\"\napi = \"1.1\"\n");
+    let prog = "[program]\nexec = \"vpnd\"\nmode = \"running\"\n";
+    let look = "[look]\nbar = \"Bar.qml\"\n";
+    let p: Plugins = [
+        folder(d.path(), "svc", &(head("svc") + prog)),
+        folder(d.path(), "ws", &(head("ws") + look)),
+        folder(d.path(), "disk", &(head("disk") + prog + look)),
+    ]
+    .into();
     let f = Fake::default();
-    f.script("vpnd", vec![out(HELLO)]);
-    let mut h = start_with(f, Vec::new(), p, &["plugin:svc", "plugin:ws"]);
-    let p = h
-        .until(|p| {
-            p.list.len() == 2
-                && p.list
-                    .iter()
-                    .any(|s| s.name == "svc" && s.health == Health::Running)
-        })
-        .await;
-    let kind = |n: &str| p.list.iter().find(|s| s.name == n).unwrap().kind;
-    assert_eq!(kind("svc"), PluginKind::Process);
-    assert_eq!(kind("ws"), PluginKind::Qml);
-    assert!(
-        p.qml.contains_key("ws") && !p.qml.contains_key("svc"),
-        "{p:?}"
+    let at = |n: &str| format!("cd {} && vpnd", d.path().join(n).display());
+    f.script(&at("svc"), vec![out(HELLO)]);
+    f.script(
+        &at("disk"),
+        vec![
+            out(HELLO),
+            Step::Await("welcome".into()),
+            out(r#"{"type":"state","text":"81%","data":{"mounts":[{"path":"/","used":81}]}}"#),
+            Step::Await(r#""type":"message""#.into()),
+            out(r#"{"type":"log","text":"opened"}"#),
+        ],
     );
-    assert_eq!(h.fake.starts("vpnd"), 1);
+    let placed = ["plugin:svc", "plugin:ws", "plugin:disk"];
+    let mut h = start_with(f, Vec::new(), p, &placed);
+    let p = h
+        .until(|p| p.modules.get("disk").is_some_and(|m| !m.data.is_null()))
+        .await;
+    let s = |n: &str| p.list.iter().find(|s| s.name == n).unwrap().clone();
+    assert_eq!(
+        (s("svc").program, s("svc").look),
+        (Some(CustomMode::Running), false)
+    );
+    assert_eq!((s("ws").program, s("ws").look), (None, true));
+    assert_eq!(
+        (s("disk").program, s("disk").look),
+        (Some(CustomMode::Running), true)
+    );
+    assert!(p.qml.contains_key("ws") && p.qml.contains_key("disk") && !p.qml.contains_key("svc"));
+    assert_eq!(p.modules["disk"].data["mounts"][0]["used"], 81);
+    // The look loaded: the program's health stays the plugin's.
+    h.bus
+        .publish(Event::Client(spectra_core::protocol::ClientMsg::Plugin {
+            op: PluginOp::Loaded,
+            name: "disk".into(),
+            row: None,
+            slot: Some("bar".into()),
+            text: None,
+            id: None,
+            argv: vec![],
+        }));
+    h.bus
+        .publish(Event::Client(spectra_core::protocol::ClientMsg::Plugin {
+            op: PluginOp::Send,
+            name: "disk".into(),
+            row: None,
+            slot: None,
+            text: Some(r#"{"open":"/"}"#.into()),
+            id: None,
+            argv: vec![],
+        }));
+    sent_until(&h, r#"{"type":"message","data":{"open":"/"}}"#).await;
+    assert_eq!(h.fake.starts(&at("svc")), 1);
+}
+
+#[spectra_core::rt::test(paused)]
+async fn a_failed_look_stops_its_program_until_a_restart() {
+    let d = tempfile::tempdir().unwrap();
+    let toml = "name = \"disk\"\nversion = \"1\"\napi = 1\n[program]\nexec = \"vpnd\"\nmode = \"running\"\n[look]\nbar = \"Bar.qml\"\n";
+    let p: Plugins = [folder(d.path(), "disk", toml)].into();
+    let f = Fake::default();
+    let at = format!("cd {} && vpnd", d.path().join("disk").display());
+    f.script(
+        &at,
+        vec![
+            out(HELLO),
+            Step::Await("welcome".into()),
+            out(r#"{"type":"state","text":"1"}"#),
+        ],
+    );
+    let mut h = start_with(f, Vec::new(), p, &["plugin:disk"]);
+    h.until(|p| p.list[0].health == Health::Running && p.modules.contains_key("disk"))
+        .await;
+    let ask = |op: PluginOp, text: Option<&str>| {
+        Event::Client(spectra_core::protocol::ClientMsg::Plugin {
+            op,
+            name: "disk".into(),
+            row: None,
+            slot: Some("bar".into()),
+            text: text.map(String::from),
+            id: None,
+            argv: vec![],
+        })
+    };
+    h.bus
+        .publish(ask(PluginOp::Failed, Some("Bar.qml:1:1: oops")));
+    let p = h.until(|p| p.list[0].health == Health::Stopped).await;
+    assert!(!p.modules.contains_key("disk"), "the entry hides");
+    sent_until(&h, r#""type":"stop""#).await;
+    h.bus.publish(ask(PluginOp::Restart, None));
+    h.until(|p| p.list[0].health == Health::Running && p.modules.contains_key("disk"))
+        .await;
+    assert_eq!(h.fake.starts(&at), 2);
 }

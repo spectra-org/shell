@@ -1,8 +1,11 @@
-# The smallest process plugin: a counter.
+# A program and a look together: the program counts, the look draws it.
 name = "counter"
 version = "0.1.0"
-api = "1"
-kind = "process"
+api = "1.1"
 
-[process]
+[program]
 exec = "./counter"
+mode = "running"
+
+[look]
+bar = "Bar.qml"

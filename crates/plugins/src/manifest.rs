@@ -1,14 +1,15 @@
-//! `plugin.toml`: a plugin folder's name, version, api, kind and slots.
+//! `plugin.toml`: a plugin folder's name, version, api and its two parts,
+//! `[program]` (what runs) and `[look]` (its QML files), at least one.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde::Deserialize;
-use spectra_core::model::Health;
+use spectra_core::model::{CustomModule, Health};
 
 /// The plugin api this shell speaks: major 1, minors up to this one.
 pub const API_MAJOR: u32 = 1;
-pub const API_MINOR: u32 = 0;
+pub const API_MINOR: u32 = 1;
 
 /// The slots of api 1.
 pub const SLOTS: &[&str] = &["bar", "popout", "widget"];
@@ -52,17 +53,9 @@ struct Raw {
     #[serde(default)]
     description: String,
     api: ApiField,
-    kind: String,
+    program: Option<CustomModule>,
     #[serde(default)]
-    slots: BTreeMap<String, String>,
-}
-
-/// What a plugin is.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Kind {
-    Qml,
-    /// Tier 3: a service with its own socket.
-    Process,
+    look: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -72,9 +65,10 @@ pub struct Manifest {
     pub description: String,
     /// As written (`1`, `1.2`).
     pub api: String,
-    pub kind: Kind,
-    /// Slot -> its entry file, relative to the folder.
-    pub slots: BTreeMap<String, String>,
+    /// `[program]`: what runs (its `name` is the plugin's).
+    pub program: Option<CustomModule>,
+    /// `[look]`: slot -> its QML file, relative to the folder; empty: no look.
+    pub look: BTreeMap<String, String>,
 }
 
 /// `(major, minor)` of an api string; `1` is `1.0`.
@@ -89,8 +83,6 @@ pub fn parse_api(s: &str) -> Option<(u32, u32)> {
 }
 
 /// The plugin may load: same major, a minor this shell has.
-// API_MINOR is 0 for now; the check is for the minors to come.
-#[allow(clippy::absurd_extreme_comparisons)]
 pub fn api_fits(major: u32, minor: u32) -> bool {
     major == API_MAJOR && minor <= API_MINOR
 }
@@ -110,8 +102,13 @@ impl Manifest {
     }
 
     pub fn parse(text: &str, name: &str) -> Result<Manifest, Problem> {
-        let raw: Raw = toml::from_str(text)
-            .map_err(|e| Problem::stopped(format!("plugin.toml: {}", e.message())))?;
+        let raw: Raw = toml::from_str(text).map_err(|e| {
+            let mut why = format!("plugin.toml: {}", e.message());
+            if ["`kind`", "`slots`", "`process`"].iter().any(|k| why.contains(k)) {
+                why += " ([program] and [look] replace kind, [slots] and [process]: docs/plugins/README.md)";
+            }
+            Problem::stopped(why)
+        })?;
         if raw.name != name {
             return Err(Problem::stopped(format!(
                 "plugin.toml names {:?}, the config {name:?}",
@@ -132,31 +129,40 @@ impl Manifest {
                 "needs api {api}; this Spectra has {API_MAJOR}.{API_MINOR}"
             )));
         }
-        let kind = match raw.kind.as_str() {
-            "qml" => Kind::Qml,
-            "process" => Kind::Process,
-            k => return Err(Problem::incompatible(format!("unknown kind {k:?}"))),
-        };
-        if kind == Kind::Qml {
-            if raw.slots.is_empty() {
-                return Err(Problem::stopped("plugin.toml: no slots"));
-            }
-            if let Some(s) = raw.slots.keys().find(|s| !SLOTS.contains(&s.as_str())) {
-                return Err(Problem::incompatible(format!(
-                    "slot {s:?} is not in api {API_MAJOR}.{API_MINOR} (bar, popout, widget)"
-                )));
-            }
-            if raw.slots.contains_key("popout") && !raw.slots.contains_key("bar") {
-                return Err(Problem::stopped("a popout opens from a bar slot: add one"));
-            }
+        if raw.program.is_none() && raw.look.is_empty() {
+            return Err(Problem::stopped(
+                "plugin.toml: neither [program] nor [look]: a plugin needs one",
+            ));
         }
+        if let Some(s) = raw.look.keys().find(|s| !SLOTS.contains(&s.as_str())) {
+            return Err(Problem::incompatible(format!(
+                "look.{s} is not in api {API_MAJOR}.{API_MINOR} (bar, popout, widget)"
+            )));
+        }
+        if raw.look.contains_key("popout") && !raw.look.contains_key("bar") {
+            return Err(Problem::stopped("a popout opens from a bar slot: add one"));
+        }
+        let program = match raw.program {
+            Some(mut p) => {
+                if !p.name.is_empty() {
+                    return Err(Problem::stopped(
+                        "plugin.toml: [program] has no name (the plugin's is used)",
+                    ));
+                }
+                p.name = raw.name.clone();
+                p.validate_program()
+                    .map_err(|e| Problem::stopped(format!("[program]: {e}")))?;
+                Some(p)
+            }
+            None => None,
+        };
         Ok(Manifest {
             name: raw.name,
             version: raw.version,
             description: raw.description,
             api,
-            kind,
-            slots: raw.slots,
+            program,
+            look: raw.look,
         })
     }
 }
@@ -164,20 +170,35 @@ impl Manifest {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use spectra_core::model::CustomMode;
 
-    const GOOD: &str = "name = \"ws\"\nversion = \"0.1.0\"\napi = \"1\"\nkind = \"qml\"\n\
-                        [slots]\nbar = \"Bar.qml\"\npopout = \"Popout.qml\"\n";
+    const GOOD: &str = "name = \"ws\"\nversion = \"0.1.0\"\napi = \"1\"\n\
+                        [look]\nbar = \"Bar.qml\"\npopout = \"Popout.qml\"\n";
 
     #[test]
-    fn reads_a_qml_manifest() {
+    fn reads_a_look() {
         let m = Manifest::parse(GOOD, "ws").unwrap();
-        assert_eq!(m.kind, Kind::Qml);
         assert_eq!(m.api, "1");
-        assert_eq!(m.slots["bar"], "Bar.qml");
+        assert_eq!(m.look["bar"], "Bar.qml");
+        assert!(m.program.is_none());
         let int = GOOD.replace("api = \"1\"", "api = 1");
         assert_eq!(Manifest::parse(&int, "ws").unwrap().api, "1");
-        let proc = "name = \"p\"\nversion = \"1\"\napi = \"1.0\"\nkind = \"process\"\n";
-        assert_eq!(Manifest::parse(proc, "p").unwrap().kind, Kind::Process);
+    }
+
+    #[test]
+    fn reads_a_program_and_both() {
+        let prog = "name = \"p\"\nversion = \"1\"\napi = \"1.1\"\n\
+                    [program]\nexec = \"./p\"\nmode = \"running\"\n";
+        let m = Manifest::parse(prog, "p").unwrap();
+        let p = m.program.unwrap();
+        assert_eq!((p.name.as_str(), p.mode), ("p", CustomMode::Running));
+        assert!(m.look.is_empty());
+        let both = format!("{prog}[look]\nbar = \"Bar.qml\"\n");
+        let m = Manifest::parse(&both, "p").unwrap();
+        assert!(m.program.is_some() && m.look.contains_key("bar"));
+        let every = "name = \"g\"\nversion = \"1\"\napi = 1\n[program]\nexec = \"./g status\"\ninterval = 30\nmenu = \"./g menu\"\n";
+        let p = Manifest::parse(every, "g").unwrap().program.unwrap();
+        assert_eq!((p.mode, p.interval), (CustomMode::Interval, 30));
     }
 
     #[test]
@@ -185,13 +206,13 @@ mod tests {
         assert_eq!(parse_api("1"), Some((1, 0)));
         assert_eq!(parse_api("1.2"), Some((1, 2)));
         assert_eq!(parse_api("x"), None);
-        assert!(api_fits(1, 0));
+        assert!(api_fits(1, 0) && api_fits(1, 1));
         assert!(!api_fits(1, API_MINOR + 1), "a newer minor");
         assert!(!api_fits(2, 0));
         let p = |api: &str| Manifest::parse(&GOOD.replace("\"1\"", api), "ws").unwrap_err();
         let two = p("\"2\"");
         assert_eq!(two.health, Health::Incompatible);
-        assert_eq!(two.reason, "needs api 2; this Spectra has 1.0");
+        assert_eq!(two.reason, "needs api 2; this Spectra has 1.1");
         assert_eq!(p("\"1.9\"").health, Health::Incompatible);
         assert_eq!(p("\"one\"").health, Health::Stopped);
     }
@@ -206,21 +227,30 @@ mod tests {
                 .contains("names \"ws\"")
         );
         assert!(e("name = \"ws\"").reason.starts_with("plugin.toml:"));
-        assert!(
-            e(&GOOD.replace("kind", "kinds"))
-                .reason
-                .starts_with("plugin.toml:")
-        );
-        assert_eq!(
-            e(&GOOD.replace("\"qml\"", "\"lua\"")).health,
-            Health::Incompatible
-        );
         let launcher = GOOD.replace("bar = ", "launcher = ");
         assert_eq!(e(&launcher).health, Health::Incompatible);
-        let nobar = "name = \"ws\"\nversion = \"1\"\napi = 1\nkind = \"qml\"\n[slots]\npopout = \"P.qml\"\n";
+        let nobar = "name = \"ws\"\nversion = \"1\"\napi = 1\n[look]\npopout = \"P.qml\"\n";
         assert!(e(nobar).reason.contains("bar slot"));
-        let none = "name = \"ws\"\nversion = \"1\"\napi = 1\nkind = \"qml\"\n";
-        assert!(e(none).reason.contains("no slots"));
+        let none = "name = \"ws\"\nversion = \"1\"\napi = 1\n";
+        assert!(e(none).reason.contains("neither [program] nor [look]"));
+        let empty = "name = \"ws\"\nversion = \"1\"\napi = 1\n[program]\nexec = \" \"\n";
+        assert!(e(empty).reason.contains("exec is empty"));
+        let named =
+            "name = \"ws\"\nversion = \"1\"\napi = 1\n[program]\nname = \"x\"\nexec = \"y\"\n";
+        assert!(e(named).reason.contains("has no name"));
+    }
+
+    #[test]
+    fn the_old_kinds_say_what_replaced_them() {
+        let old =
+            "name = \"ws\"\nversion = \"1\"\napi = 1\nkind = \"qml\"\n[slots]\nbar = \"Bar.qml\"\n";
+        let e = Manifest::parse(old, "ws").unwrap_err();
+        assert_eq!(e.health, Health::Stopped);
+        assert!(
+            e.reason.contains("[program] and [look] replace kind"),
+            "{}",
+            e.reason
+        );
     }
 
     #[test]

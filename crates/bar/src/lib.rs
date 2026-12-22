@@ -27,7 +27,7 @@ pub struct Config {
     pub position: BarPosition,
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
-    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `custom:<name>` (a `[[bar.custom]]`), `plugin:<name>` (a `[plugins.<name>]`, QML or process), `status` (Wi-Fi, Bluetooth and battery in one
+    /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `plugin:<name>` (a `[plugins.<name>]` or a `[[bar.custom]]`; `custom:<name>` names a `[[bar.custom]]` too), `status` (Wi-Fi, Bluetooth and battery in one
     /// pill), `wifi`, `bluetooth`; unknown ones are left out.
     pub entries: Vec<String>,
     /// `[bar.workspaces]`: the workspace indicator.
@@ -47,8 +47,9 @@ pub struct Config {
     /// `[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies.
     pub monitors: Vec<Override>,
     // Not part of `Bar`: the plugins feature runs them.
-    /// `[[bar.custom]]`: command modules (like Waybar's `custom`), each
-    /// placed by a `custom:<name>` entry.
+    /// `[[bar.custom]]`: small plugins defined here, a program each (like
+    /// Waybar's `custom` modules), placed by a `plugin:<name>` or
+    /// `custom:<name>` entry.
     pub custom: Vec<spectra_core::model::CustomModule>,
     /// The `[plugins.<name>]` names (the daemon's config loader sets them),
     /// placed by a `plugin:<name>` entry.
@@ -287,9 +288,13 @@ impl Config {
         }
     }
 
-    /// The `custom:<name>` and `plugin:<name>` entries that name something.
+    /// The `custom:<name>` and `plugin:<name>` entries that name something
+    /// (a `[[bar.custom]]` is a plugin too: both name it).
     fn custom_names(&self) -> HashSet<String> {
-        let custom = self.custom.iter().map(|c| format!("custom:{}", c.name));
+        let custom = self
+            .custom
+            .iter()
+            .flat_map(|c| [format!("custom:{}", c.name), format!("plugin:{}", c.name)]);
         let plugins = self.plugins.iter().map(|n| format!("plugin:{n}"));
         custom.chain(plugins).collect()
     }
@@ -460,6 +465,12 @@ mod tests {
         );
         c.validate().unwrap();
         assert!(c.placed().contains("custom:vpn"));
+        let mut both =
+            cfg("entries = [\"plugin:vpn\"]\n[[custom]]\nname = \"vpn\"\nexec = \"x\"\n");
+        assert!(
+            both.drop_unknown_entries().is_empty(),
+            "plugin: names a [[bar.custom]]"
+        );
         let mut p = cfg("entries = [\"plugin:vpnd\", \"plugin:nope\", \"custom:vpnd\"]\n");
         p.plugins = vec!["vpnd".into()];
         assert_eq!(

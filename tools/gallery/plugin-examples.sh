@@ -125,5 +125,5 @@ send '{"type":"plugin","op":"pick","name":"vpn-switch","row":0}'
 until_state '.modules["vpn-switch"].state == "on" and any(.modules["vpn-switch"].rows[]; .checked)'
 # A QML plugin is Running once the shell reports it loaded: there is no
 # shell here, so the picture says what a loaded one says.
-plugins | jq '.list |= map(if .kind == "qml" then .health = "running" | .reason = "" else . end)' >"$out/state.json"
+plugins | jq '.list |= map(if .look and .program == null then .health = "running" | .reason = "" else . end)' >"$out/state.json"
 grep -E "plugins|panicked" "$rt/daemon.log" | sed 's/^/daemon: /' >&2 || true

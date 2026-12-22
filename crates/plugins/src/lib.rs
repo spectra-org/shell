@@ -1,14 +1,18 @@
-//! Plugins (184): one registry and health model for every tier, and tier
-//! 1, command modules. Extension points for tiers 2 and 3: AGENTS.md.
+//! Plugins (184): one kind of plugin, a program, a look or both; one
+//! registry and health model. Extension points: AGENTS.md.
 
 pub mod adapters;
 pub mod command;
 pub mod config;
 pub mod feature;
 pub mod health;
+pub mod live;
+pub mod load;
 pub mod log;
+pub mod manifest;
 pub mod ports;
 pub mod process;
+pub mod program;
 pub mod qml;
 pub mod registry;
 pub mod run;

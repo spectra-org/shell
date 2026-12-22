@@ -97,11 +97,10 @@ impl ProcRunner {
         notes: &mut VecDeque<Instant>,
     ) -> End {
         let mut env = self.launch.env.clone();
-        env.push(("SPECTRA_PLUGIN".into(), self.report.name().to_string()));
         env.push(("SPECTRA_PLUGIN_API".into(), proto::api()));
         let mut p = match self.spawner.program(&self.launch.argv, &env) {
             Ok(p) => p,
-            Err(e) => return End::Failed(format!("can't start {}: {e}", self.launch.argv[0])),
+            Err(e) => return End::Failed(format!("can't start: {e}")),
         };
         let hello_by = Instant::now() + HELLO_TIMEOUT;
         let mut s = Session::default();

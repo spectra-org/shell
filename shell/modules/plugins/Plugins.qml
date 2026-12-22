@@ -6,13 +6,16 @@ import "../../core"
 
 // Plugins' data (184): state.plugins from the daemon. Data only.
 //   info: {list, modules, failing, qml}; list: every plugin with its health
-//   module(name): a command module's value while the bar shows it (null:
+//   module(name): a program's value while the bar shows it (null:
 //       hidden: not running, failed, or no value yet)
 //   sharing: a share is on (private modules hide their text)
 //   label(m): the entry's short label (alt first), "" while private and sharing
 //   act(op, name, row): click, right_click, middle_click, scroll_up,
 //       scroll_down, menu, pick (row), restart, log
-// QML plugins (tier 2):
+//   ownBar(name): its look draws its bar entry (else its program's value
+//       is drawn in the standard style)
+//   send(name, data): a look's message to its program
+// Looks:
 //   qml(name): what the shell loads ({dir, slots, settings, widget, rev}) or null
 //   widgets: the names of QML plugins with a placed desktop widget
 //   report(name, slot, rev, error): a slot loaded ("") or failed, once per rev
@@ -64,9 +67,17 @@ Singleton {
         Daemon.send(msg);
     }
 
-    // A plugin's kind (`command`, `qml`, `process`), "" while unknown.
-    function kind(name: string): string {
-        return (info.list ?? []).find(p => p.name === name)?.kind ?? "";
+    function ownBar(name: string): bool {
+        const p = (info.list ?? []).find(p => p.name === name);
+        return (p?.look ?? false) && (p?.slots ?? []).includes("bar");
+    }
+    function send(name: string, data: var): void {
+        Daemon.send({
+            type: "plugin",
+            op: "send",
+            name: name,
+            text: JSON.stringify(data === undefined ? null : data)
+        });
     }
     function qml(name: string): var {
         return info.qml?.[name] ?? null;

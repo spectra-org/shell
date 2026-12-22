@@ -1,0 +1,12 @@
+# The popout check's plugin with a program and a look: the look shows the
+# program's data and sends it a message on a click.
+name = "both"
+version = "0.1.0"
+api = "1.1"
+
+[program]
+exec = "./both.sh"
+mode = "running"
+
+[look]
+bar = "Bar.qml"

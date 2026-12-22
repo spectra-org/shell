@@ -1,6 +1,6 @@
-//! A client's ask on a command module: a click, the menu, a menu row.
-//! Each runs on its own task; the module then runs again (`Refresh`) so the
-//! bar follows at once.
+//! A client's ask on an `interval` or `stream` program: a click, the menu,
+//! a menu row. Each runs on its own task; the program then runs again
+//! (`Refresh`) so the bar follows at once.
 
 use std::sync::Arc;
 
@@ -9,11 +9,13 @@ use spectra_core::model::PluginOp;
 use crate::command::runner::Control;
 use crate::command::{menu as rows, oneshot};
 use crate::health::{Report, Reporter};
+use crate::live::Module;
+use crate::log::PluginLog;
 use crate::ports::spawn::Spawner;
-use crate::run::Module;
+use crate::program::Program;
 
 fn command(m: &Module, op: PluginOp) -> Option<String> {
-    let c = &m.cfg;
+    let c = &m.prog.cfg;
     match op {
         PluginOp::Click => c.on_click.clone(),
         PluginOp::RightClick => c.on_right_click.clone(),
@@ -27,21 +29,17 @@ fn command(m: &Module, op: PluginOp) -> Option<String> {
 
 pub fn click(spawner: Arc<dyn Spawner>, m: &Module, op: PluginOp) {
     let Some(cmd) = command(m, op) else { return };
-    let (name, log, ctl) = (m.cfg.name.clone(), m.log.clone(), m.ctl.clone());
+    let (prog, log, ctl) = (m.prog.clone(), m.log.clone(), m.ctl.clone());
     let what = op.click_name().unwrap_or("click");
     spectra_core::rt::spawn(async move {
-        let _ = oneshot::run(&spawner, &name, what, &cmd, &log).await;
+        let _ = oneshot::run(&spawner, &prog, what, &cmd, &log).await;
         let _ = ctl.send(Control::Refresh);
     });
 }
 
-async fn load_menu(
-    spawner: &Arc<dyn Spawner>,
-    m: (&str, &str, &crate::log::PluginLog),
-    report: &Reporter,
-) {
-    let (name, cmd, log) = m;
-    if let Ok(out) = oneshot::run(spawner, name, "menu", cmd, log).await {
+async fn load_menu(spawner: &Arc<dyn Spawner>, prog: &Program, log: &PluginLog, report: &Reporter) {
+    let Some(cmd) = &prog.cfg.menu else { return };
+    if let Ok(out) = oneshot::run(spawner, prog, "menu", cmd, log).await {
         let (rows, execs, bad) = rows::parse(&out);
         for b in bad {
             log.line(&b);
@@ -51,28 +49,21 @@ async fn load_menu(
 }
 
 pub fn menu(spawner: Arc<dyn Spawner>, m: &Module, report: Reporter) {
-    let Some(cmd) = m.cfg.menu.clone() else {
+    if m.prog.cfg.menu.is_none() {
         return;
-    };
-    let (name, log) = (m.cfg.name.clone(), m.log.clone());
+    }
+    let (prog, log) = (m.prog.clone(), m.log.clone());
     spectra_core::rt::spawn(async move {
-        load_menu(&spawner, (&name, &cmd, &log), &report).await;
+        load_menu(&spawner, &prog, &log, &report).await;
     });
 }
 
-/// A menu row's command, then the module and its menu again.
+/// A menu row's command, then the program and its menu again.
 pub fn pick(spawner: Arc<dyn Spawner>, m: &Module, report: Reporter, exec: String) {
-    let (name, log, ctl, menu) = (
-        m.cfg.name.clone(),
-        m.log.clone(),
-        m.ctl.clone(),
-        m.cfg.menu.clone(),
-    );
+    let (prog, log, ctl) = (m.prog.clone(), m.log.clone(), m.ctl.clone());
     spectra_core::rt::spawn(async move {
-        let _ = oneshot::run(&spawner, &name, "menu row", &exec, &log).await;
+        let _ = oneshot::run(&spawner, &prog, "menu row", &exec, &log).await;
         let _ = ctl.send(Control::Refresh);
-        if let Some(cmd) = menu {
-            load_menu(&spawner, (&name, &cmd, &log), &report).await;
-        }
+        load_menu(&spawner, &prog, &log, &report).await;
     });
 }

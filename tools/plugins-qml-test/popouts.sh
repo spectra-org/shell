@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Bar popouts open (184): the whole shell on a headless sway (tools/sandbox,
-# a fake Hyprland) with a plugin of each tier placed, driven by sway's
-# virtual pointer. A QML plugin's popout through `plugin.openPopout()`
-# (popout-plugin/), a command module's menu by a click and a pick of its
-# row, a process plugin's menu by a click and a pick that changes its text.
+# Plugins in the bar (184): the whole shell on a headless sway (tools/sandbox,
+# a fake Hyprland) with each combination placed, driven by sway's virtual
+# pointer. A look alone: its popout through `plugin.openPopout()`
+# (popout-plugin/); an interval program (a [[bar.custom]] placed as
+# plugin:cm): its menu by a click and a pick of its row; a running
+# program: its menu by a click and a pick that changes its text; a program
+# with a look (both-plugin/): the look shows the program's data and a click
+# sends the program a message, whose answer the look shows.
 # Screenshots of each step go to the output dir: look at them.
 #   nix develop -c tools/plugins-qml-test/popouts.sh <outdir>   (a built
 #   spectra: SPECTRA_BIN, else $CARGO_TARGET_DIR/debug/spectra, else target/debug/spectra)
@@ -34,7 +37,7 @@ cat >>"$cfg" <<TOML
 [welcome]
 enable = false
 [bar]
-entries = ["plugin:pop", "custom:cm", "plugin:pp", "spacer", "clock"]
+entries = ["plugin:pop", "plugin:cm", "plugin:pp", "plugin:both", "spacer", "clock"]
 [[bar.custom]]
 name = "cm"
 exec = "echo cm"
@@ -43,6 +46,8 @@ menu = "echo 'menu ran' >&2; echo '{\"label\":\"Pick me\",\"exec\":\"echo picked
 src = "$here/popout-plugin"
 [plugins.pp]
 exec = "$here/menu-plugin.sh"
+[plugins.both]
+src = "$here/both-plugin"
 TOML
 
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_CONFIG=$cfg \
@@ -75,25 +80,34 @@ wait_for() { # what, file, text: up to 15 s
     fail=1
 }
 
-wait_for "the QML plugin's popout loaded" "$logs/pop.log" "popout shown on HEADLESS-1"
+wait_for "the look's popout loaded" "$logs/pop.log" "popout shown on HEADLESS-1"
+wait_for "the program's data reached its look" "$logs/both.log" 'data {"label":"d0"}'
 sleep 1
-shot 1-qml-popout
+shot 1-look-popout
 
-# The entries from the top of the 48 px bar: pop (the QML plugin) at 18,
-# cm at 68, pp at 138; a popout's first row at y 82.
+# The entries from the top of the 48 px bar: pop (the look) at 18,
+# cm at 68, pp at 138, both at BOTH_Y; a popout's first row at y 82.
 click 24 68
-wait_for "a click on the command module opens its menu" "$logs/cm.log" "menu ran"
+wait_for "a click on the interval program opens its menu" "$logs/cm.log" "menu ran"
 sleep 1
-shot 2-command-menu
+shot 2-interval-menu
 click 127 82
 wait_for "picking its row runs the row's exec" "$logs/cm.log" "picked"
 
 click 24 138
-wait_for "a click on the process plugin opens its popout" "$logs/pp.log" "opened"
+wait_for "a click on the running program opens its popout" "$logs/pp.log" "opened"
 sleep 1
-shot 3-process-menu
+shot 3-running-menu
 click 127 152
-wait_for "picking its row reaches the plugin" "$logs/pp.log" "picked"
+wait_for "picking its row reaches the program" "$logs/pp.log" "picked"
 sleep 1
-shot 4-process-picked
+shot 4-running-picked
+
+# Away from the open popout first: a click outside closes it.
+click 1000 600
+click 24 "${BOTH_Y:-188}"
+wait_for "a click on the look sends its program a message" "$logs/both.log" 'got {"type":"message","data":{"click":"left"}}'
+wait_for "the program's answer reached the look" "$logs/both.log" 'data {"label":"d1"}'
+sleep 1
+shot 5-both-answered
 exit $fail

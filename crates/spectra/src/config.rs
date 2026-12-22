@@ -90,8 +90,8 @@ pub struct Config {
     pub rules: Vec<spectra_rules::model::Raw<spectra_rules::model::Rule>>,
     /// `[privacy]`: what a screen share hides (130).
     pub privacy: spectra_rules::model::Privacy,
-    /// `[plugins.<name>]`: QML and process plugins; command modules are
-    /// `[[bar.custom]]`.
+    /// `[plugins.<name>]`: plugins (a program, a look or both) and their
+    /// settings; small ones defined in config.toml are `[[bar.custom]]`.
     pub plugins: spectra_plugins::Plugins,
     /// What was left out of the file while loading it, for the log
     /// and `config_warnings` in the state.

@@ -153,9 +153,13 @@ impl Spawner for Fake {
         Ok(self.start(cmd))
     }
 
-    /// Scripted under its argv joined by spaces.
+    /// Scripted under its shell line (`sh -c <line>`), else its argv
+    /// joined by spaces.
     fn program(&self, argv: &[String], _env: &[(String, String)]) -> io::Result<Box<dyn Proc>> {
-        Ok(self.start(&argv.join(" ")))
+        match argv {
+            [sh, c, line] if sh == "sh" && c == "-c" => Ok(self.start(line)),
+            _ => Ok(self.start(&argv.join(" "))),
+        }
     }
 
     fn detached(&self, argv: &[String]) -> io::Result<()> {

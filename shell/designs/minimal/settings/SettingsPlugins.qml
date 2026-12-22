@@ -35,7 +35,7 @@ Item {
     function statusWord(p: var): string {
         switch (p.health) {
         case "running":
-            return p.kind === "qml" ? "Loaded" : "Running";
+            return p.program ? "Running" : "Loaded";
         case "starting":
             return "Starting";
         case "backing_off":
@@ -51,8 +51,10 @@ Item {
     function statusIcon(p: var): string {
         return p.health === "running" ? "check" : failed(p) ? (p.health === "stopped" ? "close" : "block") : p.health === "backing_off" ? "restart_alt" : "radio_button_unchecked";
     }
+    // What it has: a program (and its mode), a look, or both.
     function kindWord(p: var): string {
-        return p.kind === "command" ? "Command module" : p.kind === "process" ? "Process plugin" : "QML plugin";
+        const prog = p.program ? "Program" + (p.program === "interval" ? "" : " (" + p.program + ")") : "";
+        return prog && p.look ? prog + " and look" : prog || "Look";
     }
     function private_(p: var): bool {
         return Plugins.sharing && (info.modules?.[p.name]?.private ?? true);
@@ -101,7 +103,7 @@ Item {
                     spacing: Look.space.md
 
                     Icon {
-                        name: card.p.kind === "command" ? "terminal" : "extension"
+                        name: card.p.look ? "extension" : "terminal"
                         size: Look.icon.md
                         color: Theme.onSurfaceVariant
                     }
@@ -222,7 +224,7 @@ Item {
                         icon: "restart_alt"
                         text: "Restart"
                         // A process plugin runs unplaced unless it is on demand (off).
-                        enabled: card.p.placed || (card.p.kind === "process" && card.p.health !== "off")
+                        enabled: card.p.placed || (card.p.program === "running" && card.p.health !== "off")
                         onClicked: Plugins.act("restart", card.p.name)
                     }
                     Button {

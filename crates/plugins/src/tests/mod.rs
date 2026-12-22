@@ -281,3 +281,34 @@ async fn unplaced_newer_format_and_the_notice_buttons() {
     assert_eq!(d[0][0], "xdg-open");
     assert!(d[0][1].ends_with("plugins/vpn.log"));
 }
+
+#[spectra_core::rt::test(paused)]
+async fn an_inline_one_placed_as_plugin_runs_again_on_a_look_message() {
+    let f = Fake::default();
+    f.script(
+        "status",
+        vec![out(r#"{"text":"1","data":{"n":1}}"#), exit(0)],
+    );
+    let mut h = start(f, vec![vpn(CustomMode::Interval)], &["plugin:vpn"]);
+    let p = h
+        .until(|p| p.modules.get("vpn").is_some_and(|m| m.data["n"] == 1))
+        .await;
+    assert!(p.list[0].placed && !p.list[0].look);
+    assert_eq!(h.fake.starts("status"), 1);
+    h.bus.publish(Event::Client(ClientMsg::Plugin {
+        op: PluginOp::Send,
+        name: "vpn".into(),
+        row: None,
+        slot: None,
+        text: Some(r#"{"open":"/"}"#.into()),
+        id: None,
+        argv: vec![],
+    }));
+    timeout(Duration::from_secs(2), async {
+        while h.fake.starts("status") < 2 {
+            spectra_core::rt::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("a message runs it again before its interval");
+}

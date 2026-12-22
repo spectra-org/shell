@@ -11172,8 +11172,9 @@ null or one of “all”, “round”, “square”
 
 
 
-` [[bar.custom]] `: command modules (like Waybar’s ` custom `), each
-placed by a ` custom:<name> ` entry\.
+` [[bar.custom]] `: small plugins defined here, a program each (like
+Waybar’s ` custom ` modules), placed by a ` plugin:<name> ` or
+` custom:<name> ` entry\.
 
 
 
@@ -11190,14 +11191,36 @@ null or (list of (submodule))
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.env
+
+
+
+Added to its environment\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.exec
 
 
 
-The command (` sh -c `)\. Each line it prints is one value: JSON
-` {"text", "icon", "tooltip", "state"} ` (` state `: on, off, busy, warn,
-error; Waybar’s ` alt `, ` class ` and ` percentage ` are read too), or plain
-text\. An optional first line ` {"version":1} ` names the format\.
+The command (` sh -c `; a plugin folder’s runs in that folder)\. Each
+line it prints is one value: JSON ` {"text", "icon", "tooltip", "state", "data"} ` (` state `: on, off, busy, warn, error; ` data `:
+anything, for the plugin’s look; Waybar’s ` alt `, ` class ` and
+` percentage ` are read too), or plain text\. In ` running ` mode its
+lines are the protocol’s messages instead\.
 
 
 
@@ -11283,15 +11306,16 @@ null or string
 
 
 
-` interval ` (default) or ` stream `\.
+` interval ` (default), ` running ` or ` stream `\.
 
  - ` interval `: Run ` exec ` every ` interval ` seconds; its last line is the value\.
- - ` stream `: Run ` exec ` once and keep it running; every line is a new value\.
+ - ` stream `: Run ` exec ` once and keep it running; every line is a new value (Waybar’s continuous scripts); nothing is sent to it\.
+ - ` running `: Run ` exec ` once and keep it running; it talks JSON lines with Spectra on its stdin and stdout (docs/plugins/protocol\.md)\.
 
 
 
 *Type:*
-null or one of “interval”, “stream”
+null or one of “interval”, “stream”, “running”
 
 
 
@@ -11307,9 +11331,9 @@ null or one of “interval”, “stream”
 
 
 
-Its name: the bar entry ` custom:<name> ` and its log
-` $XDG_STATE_HOME/spectra/plugins/<name>.log `\. Letters, digits, ` - `
-and ` _ `\.
+Its name (` [[bar.custom]] ` only): the bar entry ` plugin:<name> ` (or
+` custom:<name> `) and its log ` $XDG_STATE_HOME/spectra/plugins/<name>.log `\.
+Letters, digits, ` - ` and ` _ `\.
 
 
 
@@ -11342,6 +11366,29 @@ null or string
 
 *Default:*
 ` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_demand
+
+
+
+A plugin folder’s ` running ` program: start it only while an entry
+places the plugin (default: while it is enabled, e\.g\. one that only
+notifies)\. A ` [[bar.custom]] ` always waits for its entry\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` false `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -11392,8 +11439,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_scroll_down
 
-
-
 A command run on scrolling down over the entry\.
 
 
@@ -11434,6 +11479,8 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.private
 
+
+
 Hide the text, the tooltip and the menu’s labels while sharing (the
 glyph stays)\.
 
@@ -11457,7 +11504,7 @@ null or boolean
 
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
-` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` custom:<name> ` (a ` [[bar.custom]] `), ` plugin:<name> ` (a ` [plugins.<name>] `, QML or process), ` status ` (Wi-Fi, Bluetooth and battery in one
+` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` plugin:<name> ` (a ` [plugins.<name>] ` or a ` [[bar.custom]] `; ` custom:<name> ` names a ` [[bar.custom]] ` too), ` status ` (Wi-Fi, Bluetooth and battery in one
 pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
 
 
@@ -13562,8 +13609,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special\.place
 
-
-
 Where special workspaces sit: their own pill under the workspaces,
 at the end of the workspace pill, or over the workspaces while one is open\.
 
@@ -13605,6 +13650,8 @@ null or one of “all”, “open”
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special\.when
+
+
 
 When special workspaces show at all: only while one is open on the
 bar’s monitor (like Caelestia), or always\.
@@ -15726,8 +15773,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.gaming\.overlay
 
-
-
 ` [gaming.overlay] `, ` [gaming.clips] `, ` [gaming.mixer] `\.
 
 
@@ -15768,6 +15813,8 @@ null or one of “panel”, “strip”, “card”
 
 
 ## programs\.spectra\.shell\.settings\.gaming\.overlay\.strip_edge
+
+
 
 The strip’s edge of the game’s monitor\.
 
@@ -17886,8 +17933,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.lock\.animation
 
-
-
 Animate lock and unlock\.
 
 
@@ -17930,6 +17975,8 @@ null or one of “blur”, “push”
 
 
 ## programs\.spectra\.shell\.settings\.lock\.at_start
+
+
 
 Lock once at session start\.
 
@@ -19519,6 +19566,8 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.music\.enable
 
+
+
 Turns music on (the service, the app, the shell’s music parts)\. Default:
 on in music\.toml (the app’s own file), off as ` [music] ` in config\.toml\.
 
@@ -20051,8 +20100,6 @@ null or one of “hide”, “quit”
 
 
 ## programs\.spectra\.shell\.settings\.music\.cover_cache_mb
-
-
 
 The cover cache’s size limit in MB, 20-100000\.
 
@@ -21746,8 +21793,8 @@ null or one of “auto”, “vertical”, “horizontal”
 
 
 
-` [plugins.<name>] `: QML and process plugins; command modules are
-` [[bar.custom]] `\.
+` [plugins.<name>] `: plugins (a program, a look or both) and their
+settings; small ones defined in config\.toml are ` [[bar.custom]] `\.
 
 
 
@@ -21789,7 +21836,7 @@ null or boolean
 
 
 
-Its arguments\.
+Words added to ` exec ` (each quoted for the shell)\.
 
 
 
@@ -21810,7 +21857,7 @@ null or (list of string)
 
 
 
-Added to its environment\.
+Added to its program’s environment\.
 
 
 
@@ -21831,9 +21878,8 @@ null or (attribute set of string)
 
 
 
-A process plugin’s program, run without a shell; wins
-over the folder’s ` plugin.toml ` ` [process] exec `\. A relative path is
-taken from the plugin’s folder\.
+Its program’s command (` sh -c `), over the folder’s ` [program] exec `;
+without a folder, a program in ` running ` mode\.
 
 
 
@@ -21854,8 +21900,9 @@ null or string
 
 
 
-Start it only while a ` plugin:<name> ` bar entry places it (default:
-it runs while enabled, placed or not, e\.g\. one that only notifies)\.
+Start a ` running ` program only while a ` plugin:<name> ` bar entry
+places it (default: it runs while enabled, placed or not, e\.g\. one
+that only notifies)\.
 
 
 
@@ -21876,8 +21923,8 @@ null or boolean
 
 
 
-Its own settings: ` plugin.settings ` in QML, ` settings ` in a process
-plugin’s ` welcome `\.
+Its own settings: ` plugin.settings ` in its look; its program gets
+them in ` welcome ` (running) and as JSON in ` SPECTRA_SETTINGS `\.
 
 
 
@@ -22206,8 +22253,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.power\.critical
 
-
-
 Percent at or under which the battery is critical: another
 notification, the bar entry in error (0-100, under ` low `; 0 = none)\.
 
@@ -22227,6 +22272,8 @@ null or integer between 0 and 100 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.power\.low
+
+
 
 Percent at or under which the battery is low: a notification once
 per discharge, the bar entry in peach (1-100)\.
@@ -24362,8 +24409,6 @@ null or one of “hero”, “tiles”, “minimal”
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.monitor
 
-
-
 Its home monitor: a role (` main `, ` secondary `, ` left-of-main ` …), a
 ` model: `/` serial: `/` make: `/` desc: ` spec or a connector\. A default:
 “Show on” (right-click) is remembered\.
@@ -24405,6 +24450,8 @@ null or one of “float”, “dock”
 
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.position
+
+
 
 Widget corner on a monitor (media, weather)\.
 
@@ -26960,8 +27007,6 @@ null or boolean
 
 ## programs\.spectra\.vault\.settings\.autofill\.show
 
-
-
 When the bubble shows\.
 
  - ` focus `: On every login field that gets the focus\.
@@ -27004,6 +27049,8 @@ null or boolean
 
 
 ## programs\.spectra\.vault\.settings\.autofill\.suggest
+
+
 
 Where that suggestion shows: a banner on the account’s page in the
 Passwords app until answered (` app `), or once as a line in the next

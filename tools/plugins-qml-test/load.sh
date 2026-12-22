@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# A shell load with a plugin of each tier placed (184: a command module, a QML
-# plugin, a process plugin): inside tools/sandbox a
-# headless sway (no Xwayland), a fake Hyprland on socat and `spectra shell`
-# (the daemon and this tree's shell, QML_IMPORT_PATH set by it) with the
-# sample QML plugin in the bar and as a widget, a command module and a process
-# plugin beside it. Fails on a QML error in the log or unless all three run.
+# A shell load with every combination of a plugin placed (184): inside
+# tools/sandbox a headless sway (no Xwayland), a fake Hyprland on socat and
+# `spectra shell` (the daemon and this tree's shell, QML_IMPORT_PATH set by
+# it) with a look alone (the sample, in the bar and as a widget), an
+# interval program (docs' free-space, and a [[bar.custom]]), a running
+# program and a program with a look (docs' counter). Fails on a QML error in
+# the log or unless all of them run.
 #   nix develop -c tools/plugins-qml-test/load.sh [seconds]   (a built spectra:
 #   SPECTRA_BIN, else $CARGO_TARGET_DIR/debug/spectra, else target/debug/spectra)
 set -euo pipefail
@@ -26,7 +27,7 @@ start_sway "$rt" || exit 1
 sig=pl-fake
 start_fake_hyprland "$rt" "$sig"
 
-# A process plugin: hello, one value, then it waits on its stdin.
+# A running program: hello, one value, then it waits on its stdin.
 cat >"$rt/pp.sh" <<'SH'
 #!/bin/sh
 echo '{"type":"hello","name":"pp","version":"0.1","api":"1.0"}'
@@ -39,7 +40,7 @@ cfg=$rt/config.toml
 cp "$SPECTRA_CONFIG" "$cfg"
 cat >>"$cfg" <<TOML
 [bar]
-entries = ["workspaces", "plugin:ws-windows", "spacer", "custom:cm", "plugin:pp", "clock"]
+entries = ["workspaces", "plugin:ws-windows", "spacer", "custom:cm", "plugin:pp", "plugin:free-space", "plugin:counter", "clock"]
 [[bar.custom]]
 name = "cm"
 exec = "echo cm"
@@ -49,6 +50,11 @@ src = "$repo/docs/examples/plugins/ws-windows"
 position = "top-right"
 [plugins.pp]
 exec = "$rt/pp.sh"
+[plugins.free-space]
+src = "$repo/docs/examples/plugins/free-space"
+[plugins.counter]
+src = "$repo/docs/examples/plugins/counter"
+settings = { start = 3 }
 TOML
 
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_CONFIG=$cfg \
@@ -58,8 +64,8 @@ sleep "$secs"
 
 fail=0
 state=$("$bin" plugin list --json 2>/dev/null || echo '{}')
-for p in ws-windows cm pp; do
-    echo "$p: $(jq -c --arg p "$p" '.list[] | select(.name == $p) | {kind, health, reason, slots}' <<<"$state")"
+for p in ws-windows cm pp free-space counter; do
+    echo "$p: $(jq -c --arg p "$p" '.list[] | select(.name == $p) | {program, look, health, reason, slots}' <<<"$state")"
     jq -e --arg p "$p" '.list[] | select(.name == $p) | .health == "running"' <<<"$state" >/dev/null || {
         echo "plugins-qml-load: FAIL $p is not running" >&2
         fail=1
@@ -77,5 +83,5 @@ grep -q 'Configuration Loaded' <<<"$log" || {
     grep -v 'ServerNotFoundError\|GlobalShortcut' <<<"$log" | tail -30 >&2
     fail=1
 }
-[ $fail = 0 ] && echo "plugins-qml-load: ok (the shell and a plugin of each tier loaded, no QML errors in ${secs} s)"
+[ $fail = 0 ] && echo "plugins-qml-load: ok (the shell and every combination of a plugin loaded, no QML errors in ${secs} s)"
 exit $fail

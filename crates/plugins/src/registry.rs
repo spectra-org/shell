@@ -31,6 +31,8 @@ pub struct Registry {
     execs: HashMap<String, Vec<String>>,
     /// Stopped and told; cleared when it starts again.
     told: HashSet<String>,
+    /// Its look failed: its program's reports wait for a restart.
+    held: HashSet<String>,
 }
 
 impl Registry {
@@ -40,6 +42,16 @@ impl Registry {
             Some(p) => *p = s,
             None => self.list.push(s),
         }
+    }
+
+    /// Holds a plugin whose look failed: only failures apply until `release`.
+    pub fn hold(&mut self, name: &str) {
+        self.held.insert(name.to_string());
+        self.values.remove(name);
+    }
+
+    pub fn release(&mut self, name: &str) {
+        self.held.remove(name);
     }
 
     pub fn get(&self, name: &str) -> Option<&PluginStatus> {
@@ -58,6 +70,11 @@ impl Registry {
     /// Applies a report; `now`: unix seconds. Unknown names are ignored.
     pub fn apply(&mut self, name: &str, r: Report, now: u64) -> Option<Effect> {
         let p = self.list.iter_mut().find(|p| p.name == name)?;
+        if self.held.contains(name)
+            && !matches!(&r, Report::Health { health, .. } if health.failed())
+        {
+            return None;
+        }
         match r {
             Report::Health {
                 health,

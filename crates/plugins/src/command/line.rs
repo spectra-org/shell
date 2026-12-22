@@ -17,6 +17,8 @@ pub struct Line {
     pub state: ModuleState,
     pub class: Vec<String>,
     pub percentage: Option<u8>,
+    /// Anything, for the plugin's look (`plugin.data`).
+    pub data: serde_json::Value,
 }
 
 #[derive(Debug, PartialEq)]
@@ -51,6 +53,8 @@ struct Raw {
     state: Option<String>,
     class: Option<Class>,
     percentage: Option<f64>,
+    #[serde(default)]
+    data: serde_json::Value,
 }
 
 pub fn parse(line: &str) -> Parsed {
@@ -76,6 +80,7 @@ pub fn parse(line: &str) -> Parsed {
     if let Some(v) = raw.version
         && raw.text.is_empty()
         && raw.alt.is_empty()
+        && raw.data.is_null()
     {
         return Parsed::Version(v);
     }
@@ -95,6 +100,7 @@ pub fn parse(line: &str) -> Parsed {
         state,
         class,
         percentage: raw.percentage.map(|p| p.clamp(0.0, 100.0).round() as u8),
+        data: raw.data,
     })
 }
 
@@ -128,6 +134,8 @@ mod tests {
             ("home", "vpn_lock", "WireGuard")
         );
         assert_eq!(v.state, ModuleState::Busy);
+        let v = value(r#"{"text":"81%","data":{"mounts":[{"path":"/","used":81}]}}"#);
+        assert_eq!(v.data["mounts"][0]["used"], 81);
     }
 
     #[test]

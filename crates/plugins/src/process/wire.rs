@@ -56,6 +56,10 @@ pub enum FromPlugin {
         /// a screen share is on.
         #[serde(default)]
         private: bool,
+        /// Anything, for the plugin's look: its QML reads it as
+        /// `plugin.data` (api 1.1).
+        #[serde(default, skip_serializing_if = "Value::is_null")]
+        data: Value,
     },
     /// The popout's rows: send it whenever they change, or on `open`. The
     /// first one makes a left click open the popout.
@@ -122,7 +126,7 @@ pub struct Row {
 pub enum ToPlugin {
     /// The answer to `hello`: from here the plugin is Running.
     Welcome {
-        /// The api this Spectra speaks (`"1.0"`).
+        /// The api this Spectra speaks (`"1.1"`).
         api: String,
         /// The `[plugins.<name>.settings]` table.
         settings: Value,
@@ -139,6 +143,11 @@ pub enum ToPlugin {
     Pick {
         /// The row's `id`.
         id: String,
+    },
+    /// The plugin's look sent this (`plugin.send(data)` in its QML; api 1.1).
+    Message {
+        /// What the look sent: any JSON value.
+        data: Value,
     },
     /// A screen share started or ended.
     Sharing {

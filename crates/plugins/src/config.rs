@@ -1,5 +1,5 @@
-//! `[plugins.<name>]`: a QML plugin's or a process plugin's entry (tiers 2
-//! and 3). Command modules are `[[bar.custom]]` (`spectra_core::model::CustomModule`).
+//! `[plugins.<name>]`: a plugin's folder and settings. Small plugins
+//! defined in config.toml are `[[bar.custom]]` (`spectra_core::model::CustomModule`).
 
 use std::collections::BTreeMap;
 
@@ -21,20 +21,20 @@ pub struct PluginEntry {
     /// Its desktop widget's place (a plugin with a `widget` slot shows one
     /// only with this table).
     pub widget: Option<spectra_core::model::PluginWidget>,
-    /// Its own settings: `plugin.settings` in QML, `settings` in a process
-    /// plugin's `welcome`.
+    /// Its own settings: `plugin.settings` in its look; its program gets
+    /// them in `welcome` (running) and as JSON in `SPECTRA_SETTINGS`.
     #[schemars(with = "BTreeMap<String, serde_json::Value>")]
     pub settings: BTreeMap<String, serde_json::Value>,
-    /// A process plugin's program, run without a shell; wins
-    /// over the folder's `plugin.toml` `[process] exec`. A relative path is
-    /// taken from the plugin's folder.
+    /// Its program's command (`sh -c`), over the folder's `[program] exec`;
+    /// without a folder, a program in `running` mode.
     pub exec: Option<String>,
-    /// Its arguments.
+    /// Words added to `exec` (each quoted for the shell).
     pub args: Vec<String>,
-    /// Added to its environment.
+    /// Added to its program's environment.
     pub env: BTreeMap<String, String>,
-    /// Start it only while a `plugin:<name>` bar entry places it (default:
-    /// it runs while enabled, placed or not, e.g. one that only notifies).
+    /// Start a `running` program only while a `plugin:<name>` bar entry
+    /// places it (default: it runs while enabled, placed or not, e.g. one
+    /// that only notifies).
     pub on_demand: bool,
 }
 

@@ -1,8 +1,7 @@
-# The smallest QML plugin: how many windows are open.
+# The smallest plugin with a look: how many windows are open.
 name = "window-count"
 version = "0.1.0"
 api = "1"
-kind = "qml"
 
-[slots]
+[look]
 bar = "Bar.qml"

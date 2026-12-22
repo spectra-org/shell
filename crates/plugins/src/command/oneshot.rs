@@ -9,6 +9,7 @@ use spectra_core::rt::time::timeout;
 
 use crate::log::PluginLog;
 use crate::ports::spawn::{Out, Spawner};
+use crate::program::Program;
 
 /// The longest a click's or the menu's command may take.
 pub const TIMEOUT: Duration = Duration::from_secs(30);
@@ -16,15 +17,15 @@ pub const TIMEOUT: Duration = Duration::from_secs(30);
 /// Its stdout lines, or why it failed (also in the log).
 pub async fn run(
     spawner: &Arc<dyn Spawner>,
-    name: &str,
+    prog: &Program,
     what: &str,
     cmd: &str,
     log: &PluginLog,
 ) -> Result<Vec<String>, String> {
-    let env = [("SPECTRA_PLUGIN".to_string(), name.to_string())];
+    let env = prog.env();
     let r = async {
         let mut p = spawner
-            .shell(cmd, &env)
+            .shell(&prog.line(cmd), &env)
             .map_err(|e| format!("can't start: {e}"))?;
         let mut out = Vec::new();
         loop {

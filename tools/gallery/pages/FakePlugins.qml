@@ -56,10 +56,12 @@ QtObject {
                 }))
         };
     }
-    function status(name, kind, source, detail, health, more) {
+    // has: its program's mode, or "look" for a look alone.
+    function status(name, has, source, detail, health, more) {
         return Object.assign({
             name: name,
-            kind: kind,
+            program: has === "look" ? null : has,
+            look: has === "look",
             source: source,
             detail: detail,
             slots: ["bar"],
@@ -75,22 +77,22 @@ QtObject {
             tail: []
         }, more ?? {});
     }
-    // The failed QML plugin first: Settings' first screen shows it open.
-    readonly property var list: [status("vpn", "command", "config.toml [[bar.custom]]", "vpn-ctl status --json --follow · stream", "running"), status("broken", "qml", "~/.config/spectra/plugins/broken", "v0.1.0", "stopped", {
+    // The failed look first: Settings' first screen shows it open.
+    readonly property var list: [status("vpn", "stream", "config.toml [[bar.custom]]", "vpn-ctl status --json --follow · stream", "running"), status("broken", "look", "~/.config/spectra/plugins/broken", "v0.1.0", "stopped", {
             api: "1",
             reason: "bar: Bar.qml:2:1: module \"NoSuchModule\" is not installed",
             tail: ["13:20:31 loading v0.1.0 (api 1)", "13:20:32 failed in bar: Bar.qml:2:1: module \"NoSuchModule\" is not installed"]
-        }), status("ws-windows", "qml", "~/.config/spectra/plugins/ws-windows", "v1.0.0", "running", {
+        }), status("ws-windows", "look", "~/.config/spectra/plugins/ws-windows", "v1.0.0", "running", {
             slots: ["bar", "popout", "widget"],
             api: "1"
-        }), status("mail", "command", "config.toml [[bar.custom]]", "notmuch count tag:unread · every 60 s", "stopped", {
+        }), status("mail", "interval", "config.toml [[bar.custom]]", "notmuch count tag:unread · every 60 s", "stopped", {
             reason: "stopped (exit 127): sh: line 1: notmuch: command not found · gave up after 5 tries",
             tries: 5,
             tail: ["13:20:34 sh: line 1: notmuch: command not found", "13:20:34 stopped (exit 127): sh: line 1: notmuch: command not found", "13:20:34 restart in 60 s (5/5)", "13:21:34 sh: line 1: notmuch: command not found", "13:21:34 giving up"]
-        }), status("radar", "qml", "/nix/store/…-radar", "v2.0.0", "incompatible", {
+        }), status("radar", "look", "/nix/store/…-radar", "v2.0.0", "incompatible", {
             api: "2",
-            reason: "needs api 2; this Spectra has 1.0"
-        }), status("nm-watch", "process", "config.toml [plugins]", "/nix/store/…-nm-watch/bin/nm-watch", "backing_off", {
+            reason: "needs api 2; this Spectra has 1.1"
+        }), status("nm-watch", "running", "config.toml [plugins]", "/nix/store/…-nm-watch/bin/nm-watch", "backing_off", {
             api: "1.0",
             reason: "stopped (exit 1): nmcli: NetworkManager is not running",
             tries: 2,
