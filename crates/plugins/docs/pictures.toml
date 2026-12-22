@@ -1,22 +1,15 @@
-# The docs site's pictures of plugins: the example plugins (the plugins
-# repo), rendered by the gallery from their real folders and the daemon's
-# real state (PluginExamplesClose, GALLERY_PLUGINS). One [[example]] per
-# example folder, its picture (the site shows the first as the
-# example's card).
+# The docs site's pictures of plugins: world-clock's popout (from the
+# example plugins of the plugins repo, rendered by the gallery from their
+# real folders and the daemon's real state: PluginExamplesClose,
+# GALLERY_PLUGINS) at the top of the page. One [[example]] per example
+# folder the page lists.
+showcase = "PluginExamplesClose--world-clock"
 
 [[example]]
 name = "git-repos"
-shot = ["PluginExamplesClose--git-repos"]
-caption = [
-  "The count in the bar; the popout lists the repos with what is open.",
-]
 
 [[example]]
 name = "world-clock"
-shot = ["PluginExamplesClose--world-clock"]
-caption = ["The first zone in the bar, every zone in the popout."]
 
 [[example]]
 name = "vpn-switch"
-shot = ["PluginExamplesClose--vpn-switch"]
-caption = ["Connected to the first connection, picked in the popout."]
