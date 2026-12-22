@@ -52,7 +52,7 @@ t: let
                 settings.max = 5;
             };
             plugins.vpnd = {
-                package = pkgs.hello;
+                exec = "${pkgs.hello}/bin/hello";
                 on_demand = true;
             };
             shell.settings.bar = {
