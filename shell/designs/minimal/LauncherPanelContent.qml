@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import Quickshell
 import QtQuick
 import "../../core"
 import "../../modules/launcher"
@@ -8,14 +7,13 @@ import "../../modules/wallpaper"
 import "blocks"
 import "launcher"
 import "wallpaper"
-import "motion"
 
 // App launcher (051, after Caelestia's launcher; Caelestia shell,
-// GPL-3.0): a search field and a list of rows (LauncherRow: apps,
+// GPL-3.0): a search field and a list of rows (LauncherList of LauncherRow: apps,
 // commands, the calculator, wallpapers), at most Look.launcherMaxRows and
 // never taller than `maxHeight`. The selection slides between rows (tint: a
 // light onSurface tint; filled: a secondaryContainer pill); rows move as
-// the results change; no results: a large symbol, a line and a hint. The
+// the results change; no results: LauncherEmpty; the commands hint: LauncherHint. The
 // wallpaper mode (095, 128) is the wallpaper picker
 // (LauncherWallpaperMode: chips, Pictures | Sets, the strips) in place of
 // the rows, its save sheet (SaveSetSheet) over the dimmed box. No
@@ -204,147 +202,38 @@ Item {
         target: box.target
     }
 
-    StyledListView {
+    LauncherList {
         id: list
         y: box.fieldAtBottom ? 0 : input.height + box.gap
         width: parent.width
-        readonly property int rows: Math.min(count, box.maxRows)
-        height: rows * box.rowHeight + Math.max(0, rows - 1) * spacing
         visible: !box.walls && !box.empty
-        spacing: Look.space.xs
-        clip: true
-        interactive: count > box.maxRows
-        boundsBehavior: Flickable.StopAtBounds
-        // Rows keyed by id: a changed list keeps the rows it still has (no
-        // flicker) instead of rebuilding them all.
-        model: ScriptModel {
-            values: box.walls ? [] : box.results
-            objectProp: "id"
-        }
-        // The selection is the row at `box.current`. Set, not bound: ListView
-        // moves its current row along with a moved app when the list
-        // reorders, so it is set again after every change.
-        Component.onCompleted: currentIndex = box.current
-        onCountChanged: Qt.callLater(() => list.currentIndex = box.current)
-        Connections {
-            target: box
-            function onResultsChanged() {
-                Qt.callLater(() => list.currentIndex = box.current);
-            }
-            function onCurrentChanged() {
-                list.currentIndex = box.current;
-            }
-        }
-
-        // The selection slides (Caelestia's highlight) and the view keeps it
-        // in range; on key repeat it jumps.
-        highlightFollowsCurrentItem: false
-        highlightRangeMode: ListView.ApplyRange
-        preferredHighlightBegin: 0
-        preferredHighlightEnd: height
-        highlight: Rectangle {
-            y: list.currentItem?.y ?? 0
-            width: list.width
-            height: box.rowHeight
-            radius: Look.launcherRowRadius
-            color: box.look === "filled" ? Theme.secondaryContainer : Theme.onSurface
-            opacity: box.look === "filled" ? 1 : Look.stateLayer.hover
-
-            Behavior on y {
-                enabled: !box.repeating
-                SpatialAnim {}
-            }
-        }
-
-        // Rows move into place (Caelestia's list motion) but don't fade (you:
-        // fading "looks weird"); new and removed rows come and go at once.
-        move: Transition {
-            SpatialAnim {
-                property: "y"
-            }
-        }
-        addDisplaced: Transition {
-            SmallAnim {
-                property: "y"
-            }
-        }
-        displaced: Transition {
-            SpatialAnim {
-                property: "y"
-            }
-        }
-
-        delegate: LauncherRow {
-            id: item
-            required property var modelData
-            required property int index
-
-            readonly property bool chosen: index === box.current
-
-            row: modelData
-            width: ListView.view.width
-            height: box.rowHeight
-            filledPick: chosen && box.look === "filled"
-            favourite: box.favourites?.has(modelData?.id) ?? false
-            pending: modelData?.cmd !== undefined && modelData.cmd.id === box.pendingId
-            leftS: box.leftS
-            fraction: box.fraction
-            onClicked: {
-                box.select(index);
-                Launcher.activate(modelData);
-            }
+        results: box.walls ? [] : box.results
+        current: box.current
+        maxRows: box.maxRows
+        rowHeight: box.rowHeight
+        look: box.look
+        repeating: box.repeating
+        favourites: box.favourites
+        pendingId: box.pendingId
+        leftS: box.leftS
+        fraction: box.fraction
+        onPicked: (index, row) => {
+            box.select(index);
+            Launcher.activate(row);
         }
     }
 
-    // The apps search's hint (185 PX3): commands match too.
-    Row {
+    LauncherHint {
         visible: box.hintHeight > 0
         x: Look.space.md
         y: list.y + list.height + (box.hintHeight - height) / 2
-        spacing: Look.space.sm
-        Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            name: "keyboard_command_key"
-            size: Look.icon.sm
-            color: Theme.outline
-        }
-        Label {
-            anchors.verticalCenter: parent.verticalCenter
-            role: "bodySmall"
-            color: Theme.outline
-            text: box.hint
-        }
+        text: box.hint
     }
 
-    // No results (Caelestia's empty state).
-    Column {
-        id: emptyState
+    LauncherEmpty {
         anchors.horizontalCenter: parent.horizontalCenter
         y: (box.fieldAtBottom ? 0 : input.height + box.gap) + (Look.launcherEmptyHeight - height) / 2
-        spacing: Look.space.sm
-        scale: box.empty && !box.walls ? 1 : 0.5
-        visible: box.empty && !box.walls
-        Behavior on scale {
-            SpatialAnim {}
-        }
-
-        Icon {
-            anchors.horizontalCenter: parent.horizontalCenter
-            name: "manage_search"
-            size: Look.launcherEmptyIcon
-            color: Theme.onSurfaceVariant
-        }
-        Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            role: "title"
-            text: "No results"
-        }
-        Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            role: "bodySmall"
-            color: Theme.onSurfaceVariant
-            text: "Try searching for something else"
-        }
+        empty: box.empty && !box.walls
     }
 
     // WSAVE2: the save sheet over the dimmed box, its foot on the box's.

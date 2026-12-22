@@ -1,3 +1,6 @@
 LauncherRow LauncherRow.qml
 LauncherTargets LauncherTargets.qml
 LauncherWallpaperMode LauncherWallpaperMode.qml
+LauncherList LauncherList.qml
+LauncherEmpty LauncherEmpty.qml
+LauncherHint LauncherHint.qml

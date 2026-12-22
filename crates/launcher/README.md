@@ -18,6 +18,6 @@ The launcher module: the daemon side of the app launcher (SUPER + SPACE, `spectr
 - `src/lib.rs`: the run loop, counts load/save; `src/config.rs`: `[launcher]`, `[launcher.power]`, `[[launcher.commands]]`.
 - `src/counts.rs`: launch counts; `src/tap.rs`: the SUPER tap; `src/commands/`: registry, power, runner; `src/calc/`: lexer, parser, evaluator.
 - `src/feature.rs`: `LauncherFeature` (registers `launcher.power`); `src/action.rs`: that action.
-- `shell/modules/launcher/`: data (Launcher, LauncherCommands, LauncherWallpapers, SuperTap, modes.js, fzf.js vendored).
-- `shell/designs/minimal/launcher/`, `Launcher*.qml`: the visuals.
+- `shell/modules/launcher/`: data (Launcher, LauncherCommands, LauncherWallpapers, LauncherPlugins, SuperTap, modes.js, fzf.js vendored; `apps/` the installed apps and their ranking, `calc/` the calculator).
+- `shell/designs/minimal/launcher/` (LauncherList, LauncherRow, LauncherEmpty, LauncherHint, LauncherWallpaperMode, LauncherTargets), `Launcher*.qml`: the visuals.
 - `tools/launcher-test/`: bindings, modes, calculator e2e; gallery pages Launcher, LauncherPlaces, LauncherPlaces2, LauncherModes, LauncherScreen.

@@ -6,12 +6,14 @@ import Quickshell.Io
 import QtQuick
 import "../../core"
 import "../wallpaper"
-import "fzf.js" as Fzf
+import "apps"
+import "calc"
 import "modes.js" as Modes
 
-// App launcher state and ranking (035), and its modes (095): apps (with an
-// inline calculator row), commands ("<prefix>"), wallpapers
-// ("<prefix>wall "), the calculator ("="). Data only, no visuals.
+// App launcher state (035) and its modes (095): apps (with an inline
+// calculator row), commands ("<prefix>"), wallpapers ("<prefix>wall "),
+// the calculator ("="). Data only, no visuals. The apps and their ranking:
+// apps/; the calculator: calc/.
 Singleton {
     id: root
 
@@ -52,38 +54,22 @@ Singleton {
     }
     onQueryChanged: {
         LauncherCommands.cancel();
-        askCalc();
+        calculator.ask(query, prefix);
     }
 
-    // The calculator (095): the daemon evaluates the search; a reply counts
-    // only for the search it was asked for.
-    property var calc: ({
-            expr: "",
-            value: null,
-            error: null
-        })
-    readonly property string calcExpr: mode === "calc" ? rest : (mode === "apps" ? query : "")
+    LauncherCalc {
+        id: calculator
+        query: root.query
+        prefix: root.prefix
+        mode: root.mode
+        rest: root.rest
+    }
+    readonly property var calcRow: calculator.row
 
-    // Called from onQueryChanged: parses the query itself. The bindings that
-    // hang off `query` (parsed, mode, calcExpr) may not have caught up yet
-    // in that handler, and reading them asked for the previous search: the
-    // result came one keystroke late and never matched (the live bug).
-    function askCalc(): void {
-        const p = Modes.parse(query, prefix);
-        const expr = (p.mode === "calc" ? p.rest : (p.mode === "apps" ? query : "")).trim();
-        if (expr === "" && p.mode !== "calc") {
-            calc = {
-                expr: "",
-                value: null,
-                error: null
-            };
-            return;
-        }
-        Daemon.send({
-            type: "calc",
-            expr: expr,
-            force: p.mode === "calc"
-        });
+    LauncherApps {
+        id: appList
+        hidden: root.info.hidden
+        counts: root.info.counts
     }
 
     Connections {
@@ -92,39 +78,12 @@ Singleton {
             if (msg.type === "launcher") {
                 root.info = Object.assign({}, root.defaults, msg);
                 root.known = true;
-            } else if (msg.type === "calc" && msg.expr === root.calcExpr.trim())
-                root.calc = {
-                    expr: msg.expr,
-                    value: msg.value ?? null,
-                    error: msg.error ?? null
-                };
+            }
         }
         function onReset() {
             root.info = root.defaults;
             root.known = false;
         }
-    }
-
-    readonly property var calcRow: {
-        if (calc.expr !== calcExpr.trim())
-            return null;
-        if (calc.value !== null)
-            return {
-                kind: "calc",
-                id: "calc:" + calc.value,
-                name: "= " + calc.value,
-                description: calc.expr,
-                value: calc.value
-            };
-        if (mode === "calc")
-            return {
-                kind: "calc",
-                id: "calc:error",
-                name: calc.error ?? "Type an expression",
-                description: calc.expr,
-                value: null
-            };
-        return null;
     }
 
     // Look, placement and favourites from the daemon (051), checked.
@@ -146,87 +105,11 @@ Singleton {
         onTriggered: root.waited = true
     }
 
-    // Installed, non-hidden apps. Counts for uninstalled apps are never seen.
-    readonly property var appsLive: {
-        const hidden = new Set(root.info.hidden);
-        return DesktopEntries.applications.values.filter(e => !hidden.has(e.id));
-    }
-    // appsLive once it has settled: Quickshell rescans the desktop entries
-    // now and then and rebuilds the list one entry at a time, which would
-    // otherwise rebuild the results (and reset the launcher) many times.
-    // The apps are plain copies (id, name, comment, genericName, icon): a
-    // rescan deletes the desktop entry objects and makes new ones, and rows
-    // holding the old ones would read null. launch() finds the live entry by
-    // id. A rescan that changes nothing leaves `apps` as it is.
-    property var apps: []
-    property string appsKey: ""
-    onAppsLiveChanged: settle.restart()
-
-    Timer {
-        id: settle
-        interval: 200
-        onTriggered: {
-            const copies = root.appsLive.filter(e => e).map(e => ({
-                        id: e.id,
-                        name: e.name ?? "",
-                        comment: e.comment ?? "",
-                        genericName: e.genericName ?? "",
-                        keywords: e.keywords ?? [],
-                        icon: e.icon ?? ""
-                    }));
-            const key = JSON.stringify(copies);
-            if (key !== root.appsKey) {
-                root.appsKey = key;
-                root.apps = copies;
-            }
-        }
-    }
-
-    function entry(id) {
-        return DesktopEntries.applications.values.find(e => e && e.id === id) ?? null;
-    }
-
-    // Rebuilt only when the app list changes, not on every keystroke.
-    readonly property var finder: new Fzf.Finder(apps, {
-        selector: e => e.name ?? ""
-    })
-
     // Commands other modules add (the phone's, 170), set by the design: rows
     // like the daemon's with an `extra` payload, carried out through
     // extraActivated() (a module never imports another).
     property var extra: []
     signal extraActivated(var cmd)
-
-    // `more`: rows placed after the apps whose name matched (the extra ones).
-    function rank(q, more) {
-        const counts = root.info.counts;
-        const count = e => counts[e.id] ?? 0;
-        const name = e => e.name ?? "";
-        if (q.trim() === "") {
-            return apps.slice().sort((a, b) => count(b) - count(a) || name(a).localeCompare(name(b)));
-        }
-        // Plain matches before fuzzy ones: the name starts with the query,
-        // then a word in it does, then it contains the query; letters merely
-        // in order ("fir" in "Age of EmpIRes") come last.
-        const needle = q.trim().toLowerCase();
-        const tier = e => {
-            const n = name(e).toLowerCase();
-            if (n.startsWith(needle))
-                return 0;
-            if (n.split(/[^\p{L}\p{N}]+/u).some(w => w.startsWith(needle)))
-                return 1;
-            return n.includes(needle) ? 2 : 3;
-        };
-        const named = finder.find(q.trim()).map(r => ({
-                    item: r.item,
-                    score: r.score,
-                    tier: tier(r.item)
-                })).sort((a, b) => a.tier - b.tier || b.score - a.score || count(b.item) - count(a.item) || name(a.item).length - name(b.item).length || name(a.item).localeCompare(name(b.item))).map(r => r.item);
-        // Apps whose name did not match come after every name match, ranked by
-        // their keywords, generic name and comment (141).
-        const hit = new Set(named.map(e => e.id));
-        return named.concat(more ?? [], Modes.rankByText(apps.filter(e => !hit.has(e.id)), q, count));
-    }
 
     // Command rows as list rows (ids prefixed so they never meet an app's);
     // the extra ones after Spectra's own, then the plugins' (185).
@@ -273,7 +156,7 @@ Singleton {
             return calcRow ? [calcRow] : [];
         default:
             {
-                const apps = rank(query, extraRows(query));
+                const apps = appList.rank(query, extraRows(query));
                 return calcRow ? [calcRow, ...apps] : apps;
             }
         }
@@ -339,7 +222,7 @@ Singleton {
 
     // `app`: an app copy (or anything with the desktop id as `id`).
     function launch(app) {
-        const entry = root.entry(app?.id ?? "");
+        const entry = appList.entry(app?.id ?? "");
         if (!entry) {
             console.warn("launcher: app gone: " + (app?.id ?? ""));
             hide();
