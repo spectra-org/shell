@@ -38,3 +38,6 @@
 /shell/modules/windows
 /tools/accounts-keys-test/music
 /tools/accounts-keys-test/vault
+# the editor's qmlls: written by the dev shell
+/.qmlls.ini
+/.qmlls/

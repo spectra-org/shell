@@ -10,6 +10,9 @@
         hooks = config.pre-commit.settings;
         rustEnv = import ../rust-env.nix {inherit pkgs;};
         fonts = config.packages.fonts or inputs'.kit.packages.fonts;
+        # The editor's qmlls runs outside this shell: .qmlls.ini (git-ignored) gives it Qt's and Quickshell's QML,
+        # and `import Spectra` (plugins) through .qmlls/Spectra, a link to the plugin api.
+        qmlImports = "${pkgs.qt6.qtdeclarative}/lib/qt-6/qml:${pkgs.quickshell}/lib/qt-6/qml";
     in {
         devShells.default = pkgs.mkShell (rustEnv.env
             // {
@@ -34,6 +37,9 @@
                     if [ -f links.txt ] && ! tools/kit-link 2>/dev/null; then
                       echo "QML from the other Spectra repos is not linked: tools/workspace clone, then tools/kit-link" >&2
                     fi
+                    (cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" && mkdir -p .qmlls &&
+                      ln -sfn ../shell/modules/plugins/api .qmlls/Spectra &&
+                      printf '[General]\nimportPaths=%s:%s/.qmlls\nno-cmake-calls=true\n' "${qmlImports}" "$PWD" >.qmlls.ini)
                     ${hooks.installationScript}
                 '';
             });
