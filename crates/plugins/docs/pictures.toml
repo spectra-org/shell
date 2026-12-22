@@ -1,8 +1,8 @@
 # The docs site's pictures of plugins: the example plugins (the plugins
 # repo), rendered by the gallery from their real folders and the daemon's
 # real state (PluginExamplesClose, GALLERY_PLUGINS). One [[example]] per
-# example folder, its pictures in order (`label`: the chip of each when it
-# has more than one). No showcase: the examples' pictures come first.
+# example folder, its picture (the site shows the first as the
+# example's card).
 
 [[example]]
 name = "git-repos"
@@ -13,15 +13,8 @@ caption = [
 
 [[example]]
 name = "world-clock"
-shot = [
-  "PluginExamplesClose--world-clock",
-  "PluginExamplesClose--world-clock-widget",
-]
-label = ["Popout", "Widget"]
-caption = [
-  "The first zone in the bar, every zone in the popout.",
-  "The widget slot on the desktop, at the work area's top right.",
-]
+shot = ["PluginExamplesClose--world-clock"]
+caption = ["The first zone in the bar, every zone in the popout."]
 
 [[example]]
 name = "vpn-switch"

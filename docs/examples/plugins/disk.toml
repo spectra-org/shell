@@ -1,0 +1,10 @@
+# The smallest command module (docs/plugins/README.md): free space on /, in
+# the bar every minute. Goes into ~/.config/spectra/config.toml.
+[bar]
+entries = ["workspaces", "spacer", "custom:disk", "clock"]
+
+[[bar.custom]]
+name = "disk"
+exec = "df -h --output=avail / | tail -n 1 | tr -d ' '"
+interval = 60
+icon = "hard_drive"

@@ -57,6 +57,12 @@
 in {
     flake.lib.docs = {
         fragments = fragmentsIn ../../crates;
+        # The plugin guide: the Plugins page shows the first sections of
+        # plugins/README.md, with the small plugins it links (examples/plugins).
+        plugins = {
+            root = ../../docs;
+            page = "plugins/README.md";
+        };
         colours = ../../crates/core/schemes;
         version = (lib.importTOML ../../crates/spectra/Cargo.toml).package.version;
         # The gallery renders the shell with the kit's and the apps' QML linked in.

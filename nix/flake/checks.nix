@@ -41,9 +41,13 @@
                     bash ${../../tools/shell-load/run.sh} ${config.packages.default.spectra-shell-files} 10
                     touch $out
                 '';
-            # The sample QML plugin passes `spectra plugin check` (what programs.spectra.plugins runs on each src).
-            plugin-check = pkgs.runCommand "plugin-check" {} ''
-                ${config.packages.default}/bin/spectra plugin check ${../../docs/examples/plugins/ws-windows}
+            # The sample plugins pass `spectra plugin check` (what programs.spectra.plugins runs on each src),
+            # the guide's smallest ones included (docs/plugins/README.md shows them).
+            plugin-check = pkgs.runCommand "plugin-check" {nativeBuildInputs = [pkgs.python3];} ''
+                for p in ws-windows window-count counter; do
+                  cp -r ${../../docs/examples/plugins}/$p $p && chmod -R u+w $p && patchShebangs $p >/dev/null
+                  ${config.packages.default}/bin/spectra plugin check $p
+                done
                 touch $out
             '';
             # Runs of blank lines are squeezed: the renderer emits extra ones on some
