@@ -35,6 +35,18 @@ Page {
             h: 414
         })
 
+    // world-clock's widget at `position = "top-right"`: the work area's
+    // corner, as PluginWidget places it.
+    component WidgetCard: PluginCard {
+        required property var desk
+        visible: PluginExamples.ready
+        x: desk.areaX + desk.areaW - width
+        y: desk.areaY
+        width: 320
+        name: "world-clock"
+        monitor: "DP-1"
+    }
+
     component Popout: SceneCase {
         id: cell
         property int anchorY: 0
@@ -61,6 +73,27 @@ Page {
             visible: !PluginExamples.ready
             text: "no example plugins: set GALLERY_PLUGINS (tools/gallery/plugin-examples.sh)"
             color: Theme.error
+        }
+
+        // The page's first picture: the three in the bar, world-clock's
+        // widget at its place.
+        SceneCase {
+            label: "desk"
+            crop: ({
+                    x: 0,
+                    y: 0,
+                    w: 1920,
+                    h: 1080
+                })
+
+            SceneDesk {
+                id: full
+                bar: page.bar
+                dock: false
+                overlay: WidgetCard {
+                    desk: full
+                }
+            }
         }
 
         Grid {
@@ -102,15 +135,8 @@ Page {
                     id: wd
                     bar: page.bar
                     dock: false
-                    // [plugins.world-clock.widget] position = "top-right": the
-                    // work area's corner, as PluginWidget places it.
-                    overlay: PluginCard {
-                        visible: PluginExamples.ready
-                        x: wd.areaX + wd.areaW - width
-                        y: wd.areaY
-                        width: PluginExamples.state?.qml?.["world-clock"]?.widget?.size ?? 320
-                        name: "world-clock"
-                        monitor: "DP-1"
+                    overlay: WidgetCard {
+                        desk: wd
                     }
                 }
             }

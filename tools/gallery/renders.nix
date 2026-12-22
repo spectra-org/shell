@@ -37,7 +37,9 @@ in
         pkgs.runCommand "gallery-renders" ({
                 nativeBuildInputs = with pkgs; [bash coreutils gnugrep gnused iproute2 quickshell xvfb];
                 LANG = "C.UTF-8";
-                # world-clock asks `date` for its zones' offsets.
+                # world-clock asks `date` for its zones' offsets; UTC is the
+                # pictures' local zone (London in winter shows the bar's time).
+                TZ = "UTC";
                 TZDIR = "${pkgs.tzdata}/share/zoneinfo";
                 FONTCONFIG_FILE = pkgs.makeFontsConf {fontDirectories = [fonts];};
                 # Qt's GLX client finds Mesa's software renderer here (no /run/opengl-driver).
