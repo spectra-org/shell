@@ -21836,7 +21836,8 @@ null or boolean
 
 
 
-Words added to ` exec ` (each quoted for the shell)\.
+Words added to ` exec ` (each quoted for the shell; a leading ` ~/ ` is
+still the home)\.
 
 
 

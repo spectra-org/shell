@@ -21,8 +21,19 @@ pub struct Program {
     pub source: String,
 }
 
-/// One word for `sh`: quoted unless plainly safe.
+/// One word for `sh`: quoted unless plainly safe; a leading `~` or `~/`
+/// stays unquoted so the shell expands it, as typed in a terminal.
 pub fn sh_word(w: &str) -> String {
+    if w == "~" {
+        return w.to_string();
+    }
+    if let Some(rest) = w.strip_prefix("~/") {
+        return if rest.is_empty() {
+            w.to_string()
+        } else {
+            format!("~/{}", sh_word(rest))
+        };
+    }
     let plain = !w.is_empty()
         && w.chars()
             .all(|c| c.is_ascii_alphanumeric() || "/._-+=:,@%".contains(c));
@@ -154,6 +165,18 @@ mod tests {
         };
         let p = resolve("p", &e, Some(&m), Some(Path::new("/s/p"))).unwrap();
         assert_eq!(p.cfg.exec, r"/nix/store/x/bin/p --follow 'it'\''s'");
+        let home = PluginEntry {
+            exec: Some("~/bin/p".into()),
+            args: vec![
+                "~".into(),
+                "~/notes".into(),
+                "~/my notes".into(),
+                "a~/b".into(),
+            ],
+            ..Default::default()
+        };
+        let h = resolve("h", &home, None, None).unwrap();
+        assert_eq!(h.cfg.exec, r"~/bin/p ~ ~/notes ~/'my notes' 'a~/b'");
         assert!(p.cfg.on_demand && p.cfg.mode == CustomMode::Running);
         assert_eq!(p.source, "config.toml [plugins]");
         let alone = resolve("q", &e, None, None).unwrap();

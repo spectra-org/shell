@@ -237,6 +237,25 @@ mod tests {
     }
 
     #[spectra_core::rt::test]
+    async fn the_home_expands_in_a_line_and_its_args() {
+        let e = crate::config::PluginEntry {
+            exec: Some("echo ~/x".into()),
+            args: vec!["~/my notes".into(), "~".into()],
+            ..Default::default()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let p = crate::program::resolve("p", &e, None, Some(dir.path())).unwrap();
+        let mut c = ShellSpawner::default()
+            .shell(&p.line(&p.cfg.exec), &[])
+            .unwrap();
+        let home = std::env::var("HOME").unwrap();
+        assert_eq!(
+            c.next().await,
+            Out::Stdout(format!("{home}/x {home}/my notes {home}"))
+        );
+    }
+
+    #[spectra_core::rt::test]
     async fn the_reaper_kills_what_still_runs() {
         let s = ShellSpawner::default();
         let argv: Vec<String> = ["sh", "-c", "echo $$; exec sleep 30"]

@@ -120,12 +120,13 @@ fn format(info: &PluginsInfo) -> String {
 }
 
 /// A program named by a path (`./x`, `/x`: the line's first word) must be
-/// there and executable; a bare name is looked up in PATH when it starts.
+/// there and executable; a bare name (PATH) or a `~/` path (the home, which
+/// a Nix build has not) is looked up when it starts.
 fn program_runs(dir: &Path, line: &str) -> anyhow::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     let first = line.split_whitespace().next().unwrap_or_default();
     let first = first.trim_matches(|c| c == '\'' || c == '"');
-    if !first.contains('/') {
+    if !first.contains('/') || first.starts_with('~') {
         return Ok(());
     }
     let path = dir.join(first);
@@ -265,6 +266,13 @@ mod tests {
         std::fs::write(
             &toml,
             "name = \"vpn\"\nversion = \"1\"\napi = 1\n[program]\nexec = \"df -h\"\n",
+        )
+        .unwrap();
+        check(d.path(), false, None).unwrap();
+        // The home's, not the folder's: like a PATH name, found when it starts.
+        std::fs::write(
+            &toml,
+            "name = \"vpn\"\nversion = \"1\"\napi = 1\n[program]\nexec = \"~/bin/vpn --x\"\n",
         )
         .unwrap();
         check(d.path(), false, None).unwrap();

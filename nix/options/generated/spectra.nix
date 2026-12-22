@@ -632,7 +632,7 @@ let
   d.Place5 = t.enum [ "float" "dock" ];
   d.Player = t.enum [ "follow" "prefer" ];
   d.PluginEntry = t.submodule { options = {
-    args = o.opt { type = (t.listOf t.str); description = "Words added to `exec` (each quoted for the shell)."; rust = [ ]; };
+    args = o.opt { type = (t.listOf t.str); description = "Words added to `exec` (each quoted for the shell; a leading `~/` is\nstill the home)."; rust = [ ]; };
     enable = o.opt { type = t.bool; description = "Load it (default true)."; rust = true; };
     env = o.opt { type = (t.attrsOf t.str); description = "Added to its program's environment."; rust = { }; };
     exec = o.opt { type = t.str; description = "Its program's command (`sh -c`), over the folder's `[program] exec`;\nwithout a folder, a program in `running` mode."; rust = null; };

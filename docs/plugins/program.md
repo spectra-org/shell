@@ -59,7 +59,7 @@ A small plugin needs no folder: a `[[bar.custom]]` table is one with a program, 
 | `env` | | added to its environment |
 | `on_demand` | false | `running` in a folder: start it only while an entry places the plugin (without it, it runs while enabled, e.g. one that only notifies). A `[[bar.custom]]` always waits for its entry |
 
-After a click, scroll or pick, an interval program runs again at once, so the entry shows the new state. The click commands run detached; their output goes to the log. `[plugins.<name>]` may set `exec`, `args` (words added to it, quoted), `env` and `on_demand` over the folder's.
+After a click, scroll or pick, an interval program runs again at once, so the entry shows the new state. The click commands run detached; their output goes to the log. `[plugins.<name>]` may set `exec`, `args` (words added to it, quoted; a leading `~/` is still the home), `env` and `on_demand` over the folder's.
 
 ### A value (an interval or stream line)
 Plain text (the entry's text), or JSON:

@@ -28,7 +28,8 @@ pub struct PluginEntry {
     /// Its program's command (`sh -c`), over the folder's `[program] exec`;
     /// without a folder, a program in `running` mode.
     pub exec: Option<String>,
-    /// Words added to `exec` (each quoted for the shell).
+    /// Words added to `exec` (each quoted for the shell; a leading `~/` is
+    /// still the home).
     pub args: Vec<String>,
     /// Added to its program's environment.
     pub env: BTreeMap<String, String>,
