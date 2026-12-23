@@ -18,6 +18,7 @@ import "blocks"
 //   entries: the entry names (LockView)
 //   input:   this monitor takes the password
 //   dashOpen: the dashboard is out
+//   dashAnimated: false: it is out or in at once
 //   (read) small: below `[look] compact_below` (LockClockGroup)
 //   (read) mover: what LockMotion moves (the left group)
 Item {
@@ -26,6 +27,7 @@ Item {
     property var entries: []
     property bool input: true
     property bool dashOpen: true
+    property bool dashAnimated: true
     readonly property bool small: left.small
     // The gallery's stand-ins (LockEntry.fakes).
     property var fakes: null
@@ -57,6 +59,7 @@ Item {
         anchors.right: parent.right
         fullWidth: Math.round(root.dashWidth * root.fit)
         level: "low"
+        animated: root.dashAnimated
         shown: root.input && root.dashOpen && root.dashNames.length > 0
 
         // The cards at their own size, scaled to the drawer.

@@ -6,12 +6,13 @@ import "../shell/modules/lock"
 import "../shell/modules/wallpaper"
 
 // The Lock page with a fingerprint reader (171, FL1 + KR1), one picture per
-// state of the finger's conversation (PAM's, never run here): waiting,
+// state of the finger's conversation (PAM's, never run here): starting
+// (no prompt yet after a second, e.g. a wake), waiting,
 // reading, a no-match with two tries left, no reader yet (retrying), too many
 // tries, and the keyring step after a finger. The daemon says a reader is
 // there; the page sets what PAM would have said, as LockError sets the
 // password's message.
-//   (states) waiting, reading, no-match, retrying, locked-out, keyring
+//   (states) starting, waiting, reading, no-match, retrying, locked-out, keyring
 Page {
     margin: 0
 
@@ -24,6 +25,7 @@ Page {
             }
         })
     readonly property var galleryStates: ({
+            "starting": reader,
             "waiting": reader,
             "reading": reader,
             "no-match": reader,
@@ -46,6 +48,7 @@ Page {
             Lock.buffer = "hunter";
         } else {
             Lock.finger.status = s;
+            Lock.finger.slow = s === "starting";
             // One try used of three.
             Lock.finger.baseMatches = s === "no-match" ? -1 : 0;
         }

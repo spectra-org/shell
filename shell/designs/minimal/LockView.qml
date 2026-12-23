@@ -34,7 +34,10 @@ Item {
     // The surface (LockSurface, LockPreview) is transparent while this is
     // true; it starts true for a fresh lock from the desktop, so even the
     // first frame is transparent.
-    property bool seeThrough: Lock.locked && !Lock.unlocking && Lock.animate && Lock.lockFrom === "desktop" && Date.now() - Lock.lockedAt < 1000
+    property bool seeThrough: Lock.locked && !Lock.unlocking && Lock.animate && !Lock.atOnce && Lock.lockFrom === "desktop" && Date.now() - Lock.lockedAt < 1000
+    // In its lock-in (Lock reports the lock only once no view is).
+    readonly property bool lockingIn: waiting || motion.runningIn
+    onLockingInChanged: Lock.settle.note()
 
     // The opaque base (scheme colours are opaque #rrggbb).
     readonly property color opaqueBase: Theme.scrim
@@ -75,6 +78,7 @@ Item {
     // snapshot follows the screen while waiting (onScreenNameChanged).
     Component.onCompleted: {
         forceActiveFocus();
+        Lock.settle.add(view);
         dbg("view created (input " + input + ", seeThrough " + seeThrough + ", look " + Lock.animationLook + ")");
         if (!Lock.locked) {
             // Not a lock (the gallery): at rest.
@@ -86,7 +90,10 @@ Item {
         else
             startLockIn(true);
     }
-    Component.onDestruction: dbg("view destroyed")
+    Component.onDestruction: {
+        Lock.settle.remove(view);
+        dbg("view destroyed");
+    }
 
     function dbg(what) {
         LockDebug.log(view.screenName, what);
@@ -166,8 +173,9 @@ Item {
         // A fresh lock-in animates only within 1 s of lock(). Later (a monitor
         // reconnecting while locked, e.g. DisplayPort deep sleep) or with
         // lockedAt 0 (state back after a reload, or keepLocked) it shows at
-        // once instead of fading in again.
-        if (!Lock.animate || (fresh && Date.now() - Lock.lockedAt >= 1000)) {
+        // once instead of fading in again. At once (a sleep is coming, the
+        // session start): whole from the first frame.
+        if (!Lock.animate || Lock.atOnce || (fresh && Date.now() - Lock.lockedAt >= 1000)) {
             dbg("lock-in: shown at once");
             showFull();
             return;
@@ -212,7 +220,6 @@ Item {
             return;
         if (desk.url !== "" && !desk.ready && startCap.running)
             return;
-        waiting = false;
         startCap.stop();
         logged = 0;
         // Again here: the surface learns its own screen (so `input`) and its
@@ -222,6 +229,8 @@ Item {
         dbgState("lock-in motion starts");
         dashOpen = true;
         motion.playIn();
+        // After the motion runs: `lockingIn` never drops in between.
+        waiting = false;
     }
 
     function startLockOut() {
@@ -322,6 +331,14 @@ Item {
 
         function onRelocked() {
             view.startLockIn(false);
+        }
+
+        // A sleep comes during the lock-in: whole now, so the wake shows it so.
+        function onAtOnceChanged() {
+            if (Lock.atOnce && Lock.locked && !Lock.unlocking && view.lockingIn) {
+                view.dbg("at once: the lock-in ends here");
+                view.showFull();
+            }
         }
     }
 
@@ -459,6 +476,8 @@ Item {
             entries: view.entries
             input: view.input
             dashOpen: view.dashOpen
+            // At once: the drawer is out from the first frame; the unlock slides it.
+            dashAnimated: !(Lock.atOnce && !Lock.unlocking)
             fakes: view.fakes
         }
     }

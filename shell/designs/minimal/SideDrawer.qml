@@ -12,6 +12,7 @@ import "motion"
 //   edge:      "right" (default)
 //  "left"
 //   shown:     open (animates)
+//   animated:  false: open and close at once (default true)
 //   fullWidth: the panel's width when open
 //   level:     surface level of the fill (Look.surfaceColor, default "low")
 //   (read) box: the drawn panel
@@ -22,6 +23,7 @@ Item {
 
     property string edge: "right"
     property bool shown: false
+    property bool animated: true
     property real fullWidth: Look.statsWidth
     property string level: "low"
     default property alias content: slotItem.data
@@ -38,11 +40,23 @@ Item {
     property real _progress: 0
     onShownChanged: {
         (shown ? shrink : grow).stop();
-        (shown ? grow : shrink).start();
+        if (animated)
+            (shown ? grow : shrink).start();
+        else
+            _progress = shown ? 1 : 0;
+    }
+    onAnimatedChanged: {
+        if (!animated) {
+            grow.stop();
+            shrink.stop();
+            _progress = shown ? 1 : 0;
+        }
     }
     Component.onCompleted: {
-        if (shown)
+        if (shown && animated)
             grow.start();
+        else if (shown)
+            _progress = 1;
     }
     SpatialAnim {
         id: grow

@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pam
 import QtQuick
 import "../../core"
+import "defaults.js" as Defaults
 
 // Lockscreen state. Data only, no visuals. The design draws a
 // WlSessionLock while `locked` (or overlay windows in preview).
@@ -21,22 +22,33 @@ Singleton {
         property bool locked: false
         // Focused monitor when the lock started; "" when unknown.
         property string focusedName: ""
+        // The start lock: looked for once per qs process; taken by the shell.
+        property bool startChecked: false
+        property bool startLock: false
 
-        onLoaded: root.restored = true
+        onLoaded: {
+            if (!startChecked) {
+                startChecked = true;
+                root.lockAtStart();
+            }
+            root.restored = true;
+        }
     }
 
     readonly property bool locked: persist.locked
     readonly property string focusedName: persist.focusedName
-    // False until the persisted state is back after a (re)load; the design
-    // holds the session lock on its own until then.
+    // False until the persisted state is back (the design holds the lock until then).
     property bool restored: false
     // Set by the design: the compositor confirmed the session lock.
     property bool confirmed: false
-    // What the daemon is told: a real lock counts only once confirmed, and
-    // the unlock hold (`unlocking`) already counts as unlocked, so a daemon
-    // request (before-sleep lock, idle, `spectra lock`) reaches the shell and
-    // relocks through `requested` below.
-    readonly property bool reported: preview !== "" ? (locked && !unlocking) : (locked && confirmed && !unlocking)
+    // What the daemon is told: a real lock once confirmed and settled (no
+    // lock-in left: a sleep waits for the whole lock); the unlock hold already
+    // counts as unlocked, so a request (sleep, idle, CLI) relocks via `requested`.
+    readonly property bool reported: preview !== "" ? (locked && !unlocking) : (locked && confirmed && !unlocking && settle.settled)
+
+    // Whole at once, no lock-in: the daemon (sleep, session start) or our own start lock.
+    readonly property bool atOnce: Daemon.state?.lock_at_once === true || persist.startLock
+    readonly property LockSettle settle: LockSettle {}
 
     // SPECTRA_LOCK_PREVIEW: "" (real lock), "1" (no PAM) or "pam" (real PAM).
     readonly property string preview: {
@@ -55,33 +67,7 @@ Singleton {
     property bool waking: false
 
     // Equal to LockInfo::default(), used without a daemon.
-    readonly property var defaultInfo: ({
-            enable: true,
-            default: {
-                entries: ["clock", "date", "password"],
-                background: "wallpaper",
-                color: "#000000",
-                blur: 32
-            },
-            monitors: {},
-            input: "main",
-            input_monitors: [],
-            pam_dir: null,
-            animation: true,
-            lock_from: "desktop",
-            unlock_to: "desktop",
-            animation_look: "blur",
-            layout: "split",
-            widgets: "cards",
-            privacy: {
-                media: "full",
-                weather: "full",
-                calendar: "full",
-                notifications: "glance",
-                battery: "full"
-            },
-            upower: true
-        })
+    readonly property var defaultInfo: Defaults.info
     readonly property var info: Daemon.state?.lock ?? defaultInfo
 
     // The finger (171): the daemon says whether a reader with an enrolled
@@ -161,6 +147,17 @@ Singleton {
         }
     }
 
+    // `at_start` from the cache, before the session lock exists: qs shows the lock first.
+    function lockAtStart() {
+        if (preview !== "" || info.at_start !== true || !info.enable || !start.wanted())
+            return;
+        LockDebug.begin("lock at start (shell)");
+        persist.startLock = true;
+        engage();
+    }
+
+    readonly property LockStart start: LockStart {}
+
     function lock() {
         // Ignores info.enable and preview on purpose: already locked, fail closed like keepLocked(). lockedAt stays, so a relock never fades from the desktop.
         if (locked && unlocking) {
@@ -169,6 +166,7 @@ Singleton {
             busy = false;
             unlocking = false;
             unlockTimer.stop();
+            settle.start();
             buffer = "";
             message = "";
             startFinger();
@@ -180,7 +178,7 @@ Singleton {
         LockDebug.begin("lock requested");
         // Desktop snapshots (experimental, SPECTRA_LOCK_SNAPSHOT=1) come
         // first: they can't be taken under the lock (at most LockShots.capMs).
-        if (animate && lockFrom === "desktop" && LockShots.wanted)
+        if (animate && !atOnce && lockFrom === "desktop" && LockShots.wanted)
             LockShots.start(engage);
         else
             engage();
@@ -191,6 +189,7 @@ Singleton {
             return;
         persist.focusedName = Hyprland.focusedMonitor?.name ?? "";
         lockedAt = Date.now();
+        settle.start();
         buffer = "";
         message = "";
         LockDebug.log("", "Lock.locked = true (the design creates the lock)");
@@ -269,6 +268,7 @@ Singleton {
         buffer = "";
         LockDebug.log("", "released: Lock.locked = false");
         persist.locked = false;
+        persist.startLock = false;
         LockShots.clear();
     }
 

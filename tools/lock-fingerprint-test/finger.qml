@@ -72,6 +72,7 @@ ShellRoot {
                 use("hang");
             }], [() => f.running && f.status === "waiting", () => {
                 ok("a hung conversation waits", f.running && f.status === "waiting");
+                ok("starting before its prompt", seen.lastIndexOf("starting") >= 0 && seen.lastIndexOf("starting") < seen.lastIndexOf("waiting"));
                 f.fingerPresent = true;
                 ok("a finger on the reader: reading", f.status === "reading");
                 f.noMatches = f.noMatches + 1;

@@ -8,8 +8,8 @@ import QtQuick
 // MaxTries, "locked-out" until the next lock or wake) and ends after 30 s
 // without a finger (Error after a prompt: started again, at most `restMax`
 // times in a row, then it rests until poke()). An Error before any prompt
-// means no reader, no finger or a busy device: tried `failMax` times with a
-// doubling pause ("retrying"), then "unavailable" until the next lock, wake
+// means no reader, no finger or a busy device (a reader not resumed yet after
+// a wake): tried `failMax` times with a doubling pause from 250 ms ("retrying"), then "unavailable" until the next lock, wake
 // or `rearm`. Every start waits for a timer, so nothing loops. Aborted the
 // moment it is not wanted.
 // Pattern after Caelestia's lock (modules/lock/Pam.qml, GPL-3.0).
@@ -33,6 +33,7 @@ Scope {
     property int rearm: 0
 
     // "off" (not asked for), "idle" (resting, or between conversations),
+    // "starting" (a conversation started, no prompt yet; `slow` after 1 s),
     // "waiting" (the reader waits for a finger), "reading" (a finger is on
     // it), "no-match" (a try used; still waiting), "retry" (an unusable
     // scan: fprintd's hint in `message`), "locked-out" (no tries left: the
@@ -40,6 +41,9 @@ Scope {
     // answered; trying again after a pause) or "unavailable" (no reader or
     // finger after all).
     property string status: "off"
+    // Still "starting" after `slowAfter` ms (the slot then says so).
+    property bool slow: false
+    property int slowAfter: 1000
     // fprintd's own text for the last prompt or hint.
     property string message: ""
     // Tries left in this conversation (pam_fprintd's max-tries).
@@ -48,12 +52,13 @@ Scope {
 
     signal matched
 
-    // A reader re-plugged by a resume can take seconds to come back: the
-    // pauses double up to `failPauseMax` (about 30 s in all).
-    readonly property int failMax: 6
+    // A resumed reader is mostly back within a second, a re-plugged one can
+    // take seconds: the pauses double from 250 ms up to `failPauseMax`
+    // (about 30 s in all).
+    readonly property int failMax: 8
     readonly property int restMax: 10
     // Pauses before a new conversation (ms); the probe shortens them.
-    property int failPause: 1000
+    property int failPause: 250
     property int failPauseMax: 16000
     property int restartPause: 500
     // A conversation with no prompt after `promptWait` ms, or still running
@@ -150,6 +155,9 @@ Scope {
             return;
         prompted = false;
         baseMatches = noMatches;
+        // A retry keeps its text until the reader answers.
+        if (status !== "retrying")
+            status = "starting";
         pam.configDirectory = configDirectory;
         if (!pam.start()) {
             giveUp("unavailable");
@@ -163,6 +171,15 @@ Scope {
         blocked = s;
         message = "";
         sync();
+    }
+
+    onStatusChanged: if (status !== "starting")
+        slow = false
+
+    Timer {
+        interval: root.slowAfter
+        running: root.status === "starting"
+        onTriggered: root.slow = true
     }
 
     Timer {
@@ -238,11 +255,14 @@ Scope {
         } else if (result === PamResult.Error && prompted) {
             // No finger within the timeout (or the reader went away).
             timeouts++;
-            status = "idle";
-            if (timeouts >= restMax)
+            if (timeouts >= restMax) {
+                status = "idle";
                 resting = true;
-            else
+            } else {
+                // Straight on: the glyph stays.
+                status = "starting";
                 later(restartPause);
+            }
         } else {
             fails++;
             if (fails >= failMax) {

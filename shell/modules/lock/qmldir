@@ -3,3 +3,5 @@ singleton LockShots LockShots.qml
 singleton LockDebug LockDebug.qml
 LockFingerprint LockFingerprint.qml
 LockKeyring LockKeyring.qml
+LockSettle LockSettle.qml
+LockStart LockStart.qml
