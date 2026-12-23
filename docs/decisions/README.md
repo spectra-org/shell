@@ -208,6 +208,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 187 | [App icons: one template per app, in the app; theming finds it](187-app-icon-templates.md) | accepted (built on branches `icon-templates`; the template path amended on `icon-path`, 2026-12-23) |
 | 188 | [Shared file chooser: `spectra-portal` in the kit (the FileChooser client, the fake portal), Connect and Mail on it](188-shared-portal.md) | accepted (built on kit `portal`, connect `portal`, mail `portal`) |
 | 189 | [German and English: a kit `Tr` lookup over JSON catalogs, English text as key, Rust sends keys](189-i18n.md) | proposed (low priority) |
+| 191 | [Live theming for search.nixos.org: the Catppuccin `nixos-search` style plus Spectra's leftovers rules, like Proton Mail (116)](191-nixos-search-theming.md) | accepted (built on theming `nixos-search`) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
