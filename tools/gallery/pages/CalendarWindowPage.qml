@@ -28,6 +28,13 @@ Page {
     property string label: ""
     property int winW: 1440
     property int winH: 900
+    property bool max: false
+    property bool own: false
+    readonly property var galleryWindow: own ? ({
+            ownControls: true,
+            frameless: true,
+            maximized: page.max
+        }) : null
 
     readonly property var ev: select === "" ? null : Calendar.events.find(e => e.title === select) ?? null
 
