@@ -628,7 +628,7 @@
 {"d":"Named openers, yazi's `[opener]` (`edit`, `open`, `reveal`, `play`, `extract`); a name set here replaces the default's list.","f":"files","k":"opener","t":"map","v":{}},
 {"d":"Where a picker opens when the app names no folder: the folder you last picked in from the same app (`app`: its portal id, else its window class; an app seen first opens where any app last picked), from any app (`shared`), or home (`off`). Kept in Files' state (`picks.json`).","f":"files","k":"picker.remember","t":"enum","v":"app"},
 {"d":"","f":"files","k":"places.bookmarks","t":"list","v":[]},
-{"d":"The NEXTCLOUD section (174): the shared Nextcloud account to browse over WebDAV and the synced folders, while the Nextcloud sync service runs.","f":"files","k":"places.nextcloud","t":"bool","v":true},
+{"d":"The NEXTCLOUD section: the shared Nextcloud account to browse over WebDAV and the synced folders, while the Nextcloud sync service runs.","f":"files","k":"places.nextcloud","t":"bool","v":true},
 {"d":"How many recent servers Network lists (`g n` suggests them all).","f":"files","k":"places.recent_max","t":"num","v":5},
 {"d":"Your servers: pinned first under Network.","f":"files","k":"places.servers","t":"list","v":[]},
 {"d":"`Host` entries of `~/.ssh/config` (read only, `Include` followed).","f":"files","k":"places.ssh_hosts","t":"enum","v":"suggest"},

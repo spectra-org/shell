@@ -94,7 +94,7 @@ let
   }; };
   d.Places = t.submodule { options = {
     bookmarks = o.opt { type = (t.listOf d.Bookmark); rust = [ ]; };
-    nextcloud = o.opt { type = t.bool; description = "The NEXTCLOUD section (174): the shared Nextcloud account to browse\nover WebDAV and the synced folders, while the Nextcloud sync service\nruns."; rust = true; };
+    nextcloud = o.opt { type = t.bool; description = "The NEXTCLOUD section: the shared Nextcloud account to browse\nover WebDAV and the synced folders, while the Nextcloud sync service\nruns."; rust = true; };
     recent_max = o.opt { type = (t.ints.between 0 50); description = "How many recent servers Network lists (`g n` suggests them all)."; rust = 5; };
     servers = o.opt { type = (t.listOf d.Server); description = "Your servers: pinned first under Network."; rust = [ ]; };
     ssh_hosts = o.opt { type = d.SshHosts; description = "`Host` entries of `~/.ssh/config` (read only, `Include` followed).\n\n- `suggest`: In Connect to server's suggestions (`g n`) only.\n- `places`: Also listed under Network in Places.\n- `off`: Not read."; rust = "suggest"; };
