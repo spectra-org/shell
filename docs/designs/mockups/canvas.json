@@ -1089,6 +1089,14 @@
       "h": 4150,
       "page": "plugins",
       "title": "A plugin settings section (185): PZ1 list + detail, PZ2 cards, PZ3 a sub-page per plugin (recommended); PT1 read-only (recommended), PT2 live values; [settings.<key>] schema"
+    },
+    "AppIcons3.dc.html": {
+      "h": 3330,
+      "page": "appicons2",
+      "title": "Nextcloud and Connect app icons (187 Open): NI1 cloud + sync loop (recommended), NI2 cloud + up/down, NI3 three rings; CI1 phone + signal (recommended), CI2 laptop + phone, CI3 phone + notification; 128/48/32/16 px beside the seven app icons, Macchiato and Gruvbox Light; awaiting pick",
+      "w": 1280,
+      "x": 3040,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -1268,6 +1276,7 @@
     "FilesDateGroups.dc.html",
     "FilesPicker.dc.html",
     "FilesIcon.dc.html",
+    "AppIcons3.dc.html",
     "CalendarRedesignWidget.dc.html",
     "CalendarRedesignDock.dc.html",
     "CalendarRedesignApp.dc.html",

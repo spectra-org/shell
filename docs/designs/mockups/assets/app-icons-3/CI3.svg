@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Spectra Connect CI3: a phone with a notification on a rounded tile; its colours are slots (installIcon). -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="{{icon-tile}}"/>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="none" stroke="{{icon-rim}}" stroke-width="2"/>
+  <g transform="translate(64 64) scale(0.64) translate(-64 -64)">
+    <path fill-rule="evenodd" d="M44 14 H76 A16 16 0 0 1 92 30 V98 A16 16 0 0 1 76 114 H44 A16 16 0 0 1 28 98 V30 A16 16 0 0 1 44 14 Z M44 52 H72 A5 5 0 0 1 72 62 H44 A5 5 0 0 1 44 52 Z M44 72 H60 A5 5 0 0 1 60 82 H44 A5 5 0 0 1 44 72 Z" fill="{{icon-ink}}"/>
+    <circle cx="94" cy="28" r="18" fill="{{icon-accent}}" stroke="{{icon-tile}}" stroke-width="8"/>
+  </g>
+</svg>
