@@ -251,6 +251,10 @@ async fn wait(s: u64) {
     spectra_core::rt::time::sleep(Duration::from_secs(s)).await;
 }
 
+async fn pause(d: Duration) {
+    spectra_core::rt::time::sleep(d).await;
+}
+
 // Going to sleep stops the reader before fprintd suspends it; the wake
 // gives it back.
 #[spectra_core::rt::test(paused)]
@@ -313,10 +317,10 @@ async fn a_wake_asks_again_until_the_reader_is_back() {
     let got = drain(&mut rx).await;
     assert_eq!(got.last().unwrap().reader, FingerprintReader::Unavailable);
     assert!(!got.last().unwrap().sleeping);
-    wait(RETRY[0].as_secs()).await;
+    pause(RETRY[0]).await;
     drain(&mut rx).await;
     assert_eq!(calls.load(Ordering::SeqCst), 4);
-    wait(RETRY[1].as_secs()).await;
+    pause(RETRY[1]).await;
     let got = drain(&mut rx).await;
     let last = got.last().unwrap();
     assert_eq!(last.reader, FingerprintReader::Available);
@@ -340,7 +344,7 @@ async fn the_asking_after_a_wake_ends() {
     locked(&bus, &mut rx).await;
     f.sleep.send(true).await.unwrap();
     f.sleep.send(false).await.unwrap();
-    wait(RETRY.iter().map(|d| d.as_secs()).sum::<u64>() + 120).await;
+    pause(RETRY.iter().sum::<Duration>() + Duration::from_secs(120)).await;
     drain(&mut rx).await;
     assert_eq!(calls.load(Ordering::SeqCst), 2 + 1 + RETRY.len());
 }
@@ -389,7 +393,7 @@ async fn a_reader_missing_at_a_lock_is_asked_again() {
     bus.publish(Event::LockChanged(true));
     let got = drain(&mut rx).await;
     assert_eq!(got.last().unwrap().reader, FingerprintReader::Unavailable);
-    wait(RETRY[0].as_secs()).await;
+    pause(RETRY[0]).await;
     let got = drain(&mut rx).await;
     assert_eq!(got.last().unwrap().reader, FingerprintReader::Available);
     assert_eq!(got.last().unwrap().rearm, 1);
@@ -437,7 +441,7 @@ async fn a_lost_reader_is_asked_again() {
     f.readings.send(Reading::Lost).await.unwrap();
     let got = drain(&mut rx).await;
     assert_eq!(got.last().unwrap().reader, FingerprintReader::Unavailable);
-    wait(RETRY[0].as_secs()).await;
+    pause(RETRY[0]).await;
     let got = drain(&mut rx).await;
     assert_eq!(got.last().unwrap().reader, FingerprintReader::Available);
     assert_eq!(got.last().unwrap().rearm, 1);
@@ -569,4 +573,13 @@ async fn a_no_match_with_the_screens_off_wakes_them() {
     drain(&mut rx).await;
     f.readings.send(Reading::NoMatch).await.unwrap();
     assert_eq!(wakes(&mut rx).await, 0, "screens on");
+}
+
+// After a wake the reader is asked for again quickly: fprintd resumes it
+// within a second or so, and the finger should be ready about then.
+#[test]
+fn a_wake_asks_again_quickly() {
+    assert!(RETRY[0] <= Duration::from_millis(250), "{RETRY:?}");
+    assert!(RETRY[..3].iter().sum::<Duration>() <= Duration::from_secs(2));
+    assert!(RETRY.iter().sum::<Duration>() >= Duration::from_secs(30));
 }

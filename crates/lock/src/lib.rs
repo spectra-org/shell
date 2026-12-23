@@ -187,9 +187,26 @@ pub fn run_probed(
         // Marker to write once the lock is confirmed: a restart before
         // that must request the lock again.
         let mut pending_marker: Option<PathBuf> = None;
-        if cfg.enable && cfg.at_start && !cfg.at_start_marker.as_ref().is_some_and(|m| m.exists()) {
+        // At once: from the at-start request until the first unlock, and while a
+        // sleep is coming.
+        let mut starting = false;
+        let mut sleeping = false;
+        let mut at_once = false;
+        let show_at_once = |at_once: &mut bool, next: bool| {
+            if *at_once != next {
+                *at_once = next;
+                bus.publish(Event::slice(spectra_core::model::LockAtOnce(next)));
+            }
+        };
+        if cfg.enable
+            && cfg.at_start
+            && cfg.first_start
+            && !cfg.at_start_marker.as_ref().is_some_and(|m| m.exists())
+        {
             request(&mut want, locked);
             pending_marker = cfg.at_start_marker.clone();
+            starting = true;
+            show_at_once(&mut at_once, true);
         }
 
         loop {
@@ -227,6 +244,10 @@ pub fn run_probed(
                             continue;
                         }
                         locked = l;
+                        if !l {
+                            starting = false;
+                            show_at_once(&mut at_once, sleeping);
+                        }
                         if l && let Some(m) = pending_marker.take() {
                             write_marker(&m);
                         }
@@ -258,15 +279,19 @@ pub fn run_probed(
                     match s {
                         None => signals = None,
                         Some(_) if !hold_sleep => {}
-                        Some(true) if locked => send_cmd(SleepCmd::Release).await,
-                        Some(true) => {
-                            request(&mut want, locked);
-                            deadline =
-                                Some(Instant::now() + Duration::from_millis(cfg.sleep_wait_ms));
-                        }
-                        Some(false) => {
-                            deadline = None;
-                            send_cmd(SleepCmd::Inhibit).await;
+                        Some(going) => {
+                            sleeping = going;
+                            show_at_once(&mut at_once, starting || going);
+                            if !going {
+                                deadline = None;
+                                send_cmd(SleepCmd::Inhibit).await;
+                            } else if locked {
+                                send_cmd(SleepCmd::Release).await;
+                            } else {
+                                request(&mut want, locked);
+                                deadline =
+                                    Some(Instant::now() + Duration::from_millis(cfg.sleep_wait_ms));
+                            }
                         }
                     }
                     continue;

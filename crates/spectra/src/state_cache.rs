@@ -1,8 +1,8 @@
 //! The state cache: the parts of the state the shell needs to draw the
 //! desktop (wallpapers, bar, dock, look, theme, monitor roles, the media and
-//! weather widgets' settings), written to `$XDG_STATE_HOME/spectra/
-//! state-cache.json` whenever they change. The shell shows it until the
-//! daemon answers, so the first frame has the wallpaper and the bar even
+//! weather widgets' settings, the lock's config for `at_start`), written to
+//! `$XDG_STATE_HOME/spectra/state-cache.json` whenever they change. The
+//! shell shows it until the daemon answers, so the first frame has the wallpaper and the bar even
 //! with no daemon yet (tools/dev --watch) or between two daemons. Nothing
 //! private: no notifications, track, window, game or calendar data.
 
@@ -12,7 +12,7 @@ use std::time::Duration;
 use serde_json::{Map, Value};
 use spectra_core::bus::Bus;
 use spectra_core::model::{
-    BarInfo, DockInfo, LookInfo, MediaInfo, ThemeInfo, WallpaperMap, WeatherInfo,
+    BarInfo, DockInfo, LockInfo, LookInfo, MediaInfo, ThemeInfo, WallpaperMap, WeatherInfo,
 };
 use spectra_core::protocol::State;
 use spectra_core::rt::sync::broadcast::error::RecvError;
@@ -25,8 +25,9 @@ pub const VERSION: u32 = 1;
 pub const DEBOUNCE: Duration = Duration::from_millis(500);
 
 /// The parts the file holds, unchanged, besides `version` and `roles`.
-const PARTS: [&str; 7] = [
+const PARTS: [&str; 8] = [
     WallpaperMap::KEY,
+    LockInfo::KEY,
     BarInfo::KEY,
     DockInfo::KEY,
     LookInfo::KEY,

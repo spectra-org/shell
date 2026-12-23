@@ -1,7 +1,7 @@
 use super::*;
 use spectra_core::model::{
-    LockBatteryLook, LockFade, LockLayout, LockMotion, LockPrivacy, LockRequest, LockView,
-    LockWidgets, Snapshot,
+    LockAtOnce, LockBatteryLook, LockFade, LockLayout, LockMotion, LockPrivacy, LockRequest,
+    LockView, LockWidgets, Snapshot,
 };
 use spectra_core::rt::sync::broadcast;
 use std::path::PathBuf;
@@ -30,7 +30,8 @@ fn config_defaults() {
     assert!(c.on_lock.is_empty());
     assert!(c.on_unlock.is_empty());
     assert!(c.before_sleep);
-    assert_eq!(c.sleep_wait_ms, 2000);
+    assert_eq!(c.sleep_wait_ms, 4000);
+    assert!(c.first_start);
     assert!(c.monitors.is_empty());
     assert!(c.animation);
     assert_eq!(c.lock_from, LockFade::Desktop);
@@ -221,7 +222,10 @@ async fn drain(rx: &mut broadcast::Receiver<Event>) -> Vec<Event> {
     while let Ok(Ok(ev)) =
         spectra_core::rt::time::timeout(Duration::from_millis(100), rx.recv()).await
     {
-        if ev.part::<LockRequest>().is_some() || ev.part::<LockInfo>().is_some() {
+        if ev.part::<LockRequest>().is_some()
+            || ev.part::<LockInfo>().is_some()
+            || ev.part::<LockAtOnce>().is_some()
+        {
             out.push(ev);
         }
     }
@@ -395,7 +399,7 @@ async fn sleep_times_out() {
     settle().await;
     sig.send(true).await.unwrap();
     assert!(next_wanted(&mut rx).await);
-    spectra_core::rt::time::advance(Duration::from_millis(1999)).await;
+    spectra_core::rt::time::advance(Duration::from_millis(3999)).await;
     settle().await;
     assert!(cmds.try_recv().is_err(), "no Release before sleep_wait_ms");
     spectra_core::rt::time::advance(Duration::from_millis(1)).await;
@@ -629,4 +633,84 @@ fn fingerprint_key() {
     );
     assert!(toml::from_str::<Config>("fingerprint = \"on\"").is_err());
     assert!(toml::from_str::<Config>("fingerprint = true").is_err());
+}
+
+fn at_once(evs: &[Event]) -> Vec<bool> {
+    evs.iter()
+        .filter_map(|e| e.part::<LockAtOnce>().map(|w| w.0))
+        .collect()
+}
+
+// A lock for a sleep shows whole at once until the wake.
+#[spectra_core::rt::test(paused)]
+async fn sleep_lock_is_at_once_until_the_wake() {
+    let (sleep, sig, mut cmds) = fake_sleep();
+    let (bus, mut rx) = start(cfg(""), Some(sleep));
+    settle().await;
+    assert!(at_once(&drain(&mut rx).await).is_empty(), "off at start");
+    sig.send(true).await.unwrap();
+    let got = drain(&mut rx).await;
+    assert_eq!(at_once(&got), vec![true], "{got:?}");
+    assert_eq!(wanted(&got), vec![true]);
+    bus.publish(Event::LockChanged(true));
+    assert_eq!(cmds.recv().await, Some(SleepCmd::Release));
+    sig.send(false).await.unwrap();
+    assert_eq!(at_once(&drain(&mut rx).await), vec![false]);
+}
+
+// Already locked (the lock-in done): sleep goes at once, and a lock still
+// in its lock-in is told to show whole.
+#[spectra_core::rt::test(paused)]
+async fn sleep_while_locked_is_at_once_too() {
+    let (sleep, sig, mut cmds) = fake_sleep();
+    let (bus, mut rx) = start(cfg(""), Some(sleep));
+    settle().await;
+    bus.publish(Event::LockChanged(true));
+    drain(&mut rx).await;
+    sig.send(true).await.unwrap();
+    settle().await;
+    assert_eq!(cmds.try_recv().ok(), Some(SleepCmd::Release));
+    assert_eq!(at_once(&drain(&mut rx).await), vec![true]);
+}
+
+#[spectra_core::rt::test(paused)]
+async fn at_start_is_at_once_until_unlocked() {
+    let (bus, mut rx) = start(cfg("at_start = true"), None);
+    let got = drain(&mut rx).await;
+    assert_eq!(wanted(&got), vec![true]);
+    assert_eq!(at_once(&got), vec![true]);
+    let info = got.iter().find_map(|e| e.part::<LockInfo>()).unwrap();
+    assert!(info.at_start);
+    bus.publish(Event::LockChanged(true));
+    assert!(at_once(&drain(&mut rx).await).is_empty());
+    bus.publish(Event::LockChanged(false));
+    assert_eq!(at_once(&drain(&mut rx).await), vec![false]);
+    bus.publish(Event::LockRequest);
+    assert_eq!(at_once(&drain(&mut rx).await), Vec::<bool>::new());
+}
+
+// A config reload never locks, but the shell still learns `at_start` (its
+// own lock at its next start comes from the state cache).
+#[spectra_core::rt::test(paused)]
+async fn reload_keeps_at_start_in_the_info_without_locking() {
+    let mut c = cfg("at_start = true");
+    c.first_start = false;
+    let (_bus, mut rx) = start(c, None);
+    let got = drain(&mut rx).await;
+    assert!(wanted(&got).is_empty());
+    assert!(at_once(&got).is_empty());
+    assert!(
+        got.iter()
+            .find_map(|e| e.part::<LockInfo>())
+            .unwrap()
+            .at_start
+    );
+    let (_bus, mut rx) = start(cfg("at_start = true\nenable = false"), None);
+    let got = drain(&mut rx).await;
+    assert!(
+        !got.iter()
+            .find_map(|e| e.part::<LockInfo>())
+            .unwrap()
+            .at_start
+    );
 }

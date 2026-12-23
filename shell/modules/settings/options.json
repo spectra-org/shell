@@ -215,7 +215,7 @@
 {"d":"Commands (argv lists) run in order once unlocked, each capped at 10 s.","f":"spectra","k":"lock.on_unlock","t":"list","v":[]},
 {"d":"Folder with the PAM files (absolute path); unset: the ones shipped with the shell.","f":"spectra","k":"lock.pam_dir","t":"str","v":null},
 {"d":"Privacy per entry, merged over the defaults.","f":"spectra","k":"lock.privacy","t":"map","v":{}},
-{"d":"How long sleep waits for the lock, in ms (0-4500, default 2000).","f":"spectra","k":"lock.sleep_wait_ms","t":"num","v":2000},
+{"d":"How long sleep waits for the whole lock, in ms (0-4500, default 4000).","f":"spectra","k":"lock.sleep_wait_ms","t":"num","v":4000},
 {"d":"What the lock fades in from and the unlock fades out to.","f":"spectra","k":"lock.unlock_to","t":"enum","v":"desktop"},
 {"d":"How entries are drawn: `cards` (default) or `chips`.","f":"spectra","k":"lock.widgets","t":"enum","v":"cards"},
 {"d":"`density = \"auto\"`: compact while every screen is smaller than this (logical px, `\"<width>x<height>\"`; smaller in either side counts).","f":"spectra","k":"look.compact_below","t":"str","v":"1600x1000"},

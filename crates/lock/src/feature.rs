@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use spectra_core::bus::Event;
 use spectra_core::feature::{Ctx, Feature, Task};
-use spectra_core::model::{FingerprintMode, LockFingerprint, LockInfo, LockRequest};
+use spectra_core::model::{FingerprintMode, LockAtOnce, LockFingerprint, LockInfo, LockRequest};
 use spectra_core::reactions::{NoParams, Registry};
 use spectra_core::rt::time::timeout;
 
@@ -20,7 +20,7 @@ impl Feature for LockFeature {
         "lock"
     }
 
-    spectra_core::parts!(LockInfo, LockRequest, LockFingerprint);
+    spectra_core::parts!(LockInfo, LockRequest, LockAtOnce, LockFingerprint);
 
     fn reactions(&self) -> Registry {
         Registry::new()
@@ -42,9 +42,9 @@ impl Feature for LockFeature {
     fn start(self: Box<Self>, ctx: &Ctx) -> anyhow::Result<Vec<Task>> {
         let mut cfg = self.0;
         // Only the daemon's start may lock, never a config reload.
-        cfg.at_start &= ctx.first;
+        cfg.first_start = ctx.first;
         let upower = upower_probe(&cfg);
-        if cfg.enable && cfg.at_start {
+        if cfg.enable && cfg.at_start && cfg.first_start {
             let runtime = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
             let instance = std::env::var("HYPRLAND_INSTANCE_SIGNATURE").ok();
             cfg.at_start_marker = at_start_marker(runtime.as_deref(), instance.as_deref());

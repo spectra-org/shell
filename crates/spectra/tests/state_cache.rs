@@ -96,6 +96,7 @@ async fn keeps_only_the_look() {
         [
             "bar",
             "dock",
+            "lock",
             "look",
             "media",
             "roles",
@@ -106,4 +107,26 @@ async fn keeps_only_the_look() {
         ]
     );
     assert!(!v.to_string().contains("secret"));
+}
+
+// The lock's config (with `at_start`) is there, so the shell can lock at
+// its start before the daemon answers; the request is not.
+#[spectra_core::rt::test(paused)]
+async fn keeps_the_lock_config() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("state-cache.json");
+    let bus = Bus::new();
+    spectra_core::rt::spawn(state_cache::run(bus.clone(), path.clone()));
+    bus.publish(defaults());
+    bus.publish(Event::slice(spectra_core::model::LockInfo {
+        at_start: true,
+        ..Default::default()
+    }));
+    bus.publish(Event::slice(spectra_core::model::LockAtOnce(true)));
+    bus.publish(Event::slice(BarInfo::default()));
+    bus.publish(wallpaper("/w/a.jpg"));
+    settle().await;
+    let v = read(&path).unwrap();
+    assert_eq!(v["lock"]["at_start"], true);
+    assert!(v.get("lock_at_once").is_none());
 }

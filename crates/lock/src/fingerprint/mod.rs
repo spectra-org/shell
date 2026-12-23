@@ -90,9 +90,11 @@ pub async fn watches() -> Watches {
 
 /// The pauses between asking again for a reader that was there and is
 /// missing (after a wake, a restart of fprintd or a lost reader): a
-/// re-plugged USB reader can take seconds to come back; then it rests
-/// until the next lock or wake.
-pub const RETRY: [Duration; 5] = [
+/// resumed reader is usually back within a second, a re-plugged USB one can
+/// take seconds (about 30 s in all); then it rests until the next lock or wake.
+pub const RETRY: [Duration; 7] = [
+    Duration::from_millis(250),
+    Duration::from_millis(500),
     Duration::from_secs(1),
     Duration::from_secs(2),
     Duration::from_secs(4),

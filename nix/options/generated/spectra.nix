@@ -197,7 +197,7 @@ let
     on_unlock = o.opt { type = (t.listOf (t.listOf t.str)); description = "Commands (argv lists) run in order once unlocked, each capped at 10 s."; rust = [ ]; };
     pam_dir = o.opt { type = t.str; description = "Folder with the PAM files (absolute path); unset: the ones shipped with the shell."; rust = null; };
     privacy = o.opt { type = (t.attrsOf d.LockPrivacy); description = "Privacy per entry, merged over the defaults."; rust = { }; };
-    sleep_wait_ms = o.opt { type = t.ints.unsigned; description = "How long sleep waits for the lock, in ms (0-4500, default 2000)."; rust = 2000; };
+    sleep_wait_ms = o.opt { type = t.ints.unsigned; description = "How long sleep waits for the whole lock, in ms (0-4500, default 4000)."; rust = 4000; };
     unlock_to = o.opt { type = d.LockFade; description = "What the lock fades in from and the unlock fades out to."; rust = "desktop"; };
     widgets = o.opt { type = d.LockWidgets; description = "How entries are drawn: `cards` (default) or `chips`."; rust = "cards"; };
   }; };

@@ -55,5 +55,6 @@ pub fn lock_info(cfg: &Config, monitors: &[Monitor], roles: &Roles) -> LockInfo 
         },
         battery: cfg.battery,
         upower: cfg.upower,
+        at_start: cfg.enable && cfg.at_start,
     }
 }

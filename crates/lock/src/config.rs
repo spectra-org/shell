@@ -73,12 +73,17 @@ pub struct Config {
     pub on_unlock: Vec<Vec<String>>,
     /// Lock before the machine sleeps (holds a logind delay inhibitor).
     pub before_sleep: bool,
-    /// How long sleep waits for the lock, in ms (0-4500, default 2000).
+    /// How long sleep waits for the whole lock, in ms (0-4500, default 4000).
     pub sleep_wait_ms: u64,
     /// UPower is on the system bus, set by the probe (not a config key).
     #[serde(skip)]
     #[schemars(skip)]
     pub upower: bool,
+    /// This is the daemon's first start (not a config reload): only then
+    /// may `at_start` lock. Set by the caller (not a config key).
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub first_start: bool,
     /// `[[lock.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies.
     pub monitors: Vec<Override>,
 }
@@ -110,8 +115,9 @@ impl Default for Config {
             on_lock: Vec::new(),
             on_unlock: Vec::new(),
             before_sleep: true,
-            sleep_wait_ms: 2000,
+            sleep_wait_ms: 4000,
             upower: i.upower,
+            first_start: true,
             monitors: Vec::new(),
         }
     }

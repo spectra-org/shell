@@ -18655,7 +18655,7 @@ null or (attribute set of (one of “hidden”, “glance”, “full”))
 
 
 
-How long sleep waits for the lock, in ms (0-4500, default 2000)\.
+How long sleep waits for the whole lock, in ms (0-4500, default 4000)\.
 
 
 
@@ -18665,7 +18665,7 @@ null or (unsigned integer, meaning >=0)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` 2000 `)
+` null ` (unset: Spectra’s default, ` 4000 `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)

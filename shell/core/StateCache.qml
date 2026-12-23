@@ -13,7 +13,7 @@ Scope {
     id: root
 
     // The fields a state keeps while the daemon is away.
-    readonly property var keys: ["wallpaper", "bar", "dock", "look", "theme", "roles", "media", "weather"]
+    readonly property var keys: ["wallpaper", "bar", "dock", "look", "theme", "roles", "media", "weather", "lock"]
 
     // {wallpaper, bar, ..., cached: true} from the file, or null.
     readonly property var data: {

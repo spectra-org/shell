@@ -148,6 +148,10 @@ pub struct LockInfo {
     /// phone, and the shell never starts its UPower service.
     #[serde(default = "upower_default")]
     pub upower: bool,
+    /// `[lock] at_start` as configured: the shell locks at its own first
+    /// start from the state cache, before the daemon answers.
+    #[serde(default)]
+    pub at_start: bool,
 }
 
 fn upower_default() -> bool {
@@ -173,6 +177,7 @@ impl Default for LockInfo {
             privacy: lock_privacy_defaults(),
             battery: LockBattery::default(),
             upower: true,
+            at_start: false,
         }
     }
 }
@@ -185,6 +190,14 @@ crate::part!(LockInfo = "lock");
 pub struct LockRequest(pub bool);
 
 crate::part!(LockRequest = "lock_request");
+
+/// The lock (asked for or up) shows whole at once, without its lock-in: a
+/// sleep is coming, or the session just started.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(transparent)]
+pub struct LockAtOnce(pub bool);
+
+crate::part!(LockAtOnce = "lock_at_once");
 
 /// `[lock] fingerprint`: whether the lock also asks for a finger.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
