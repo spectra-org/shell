@@ -407,11 +407,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798052252,
-        "narHash": "sha256-+ST0XxZMvVxV8H8Rlf0FzV1EMSq/gmkEwK1osKbzASE=",
+        "lastModified": 1798061869,
+        "narHash": "sha256-918cAdpyjtYLOMdtxAwdHFBLqoES6v5tlEWlYjr8bxs=",
         "ref": "master",
-        "rev": "054df2c9b8cbc863670f57055c37c5377646a548",
-        "revCount": 23,
+        "rev": "e15a55185357615c7e7f5c893549a2f4e898dc5a",
+        "revCount": 24,
         "type": "git",
         "url": "https://github.com/spectra-org/theming"
       },

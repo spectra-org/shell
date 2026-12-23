@@ -1,5 +1,5 @@
 # 191 Live theming for search.nixos.org: the `nixos-search` style, plus the leftovers
-Status: accepted (you, 2026-12-23; built on theming `nixos-search`) · Source: you ("id like another page to be live themed like we did with protonmail, search.nixos.org would be nice") + inferred (the leftovers rules)
+Status: done (you, 2026-12-23) · Source: you ("id like another page to be live themed like we did with protonmail, search.nixos.org would be nice") + inferred (the leftovers rules)
 
 **Decision:** the same way as Proton Mail (116, the `zen-web` target): list the style, `programs.spectra.theming.settings.web.styles = [ "proton" "nixos-search" ];` (`web.styles` is the dotfiles' `themedSites`), with `apps = [ "zen" "zen-web" ]` as before.
 - **The style is Catppuccin's** `nixos-search` (already in the pinned userstyles): it sets the site's CSS variables from the 26 Catppuccin names that Spectra makes from the theme, both schemes, live on every theme change like any `zen-web` style.
