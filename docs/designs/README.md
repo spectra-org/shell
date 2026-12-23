@@ -4,7 +4,7 @@
 The mockups were made on a claude.ai "Design" canvas (private to the original account). This folder is the shared copy: `mockups/*.dc.html` are the boards, `mockups/canvas.json` is the index (pages, board titles, order).
 
 ## Reading a board
-Each `.dc.html` is plain HTML at real pixel scale (1440 px wide boards) in the Catppuccin Macchiato palette, plus a small script (`class Component … renderVals()`) that holds the variant data, titles and notes. The `<sc-for>`/`<sc-if>` tags are the canvas' templating and `./support.js` is the canvas runtime (not included), so a plain browser shows the static parts only; the variant titles and notes in `renderVals()` are the readable spec. To see them rendered, publish the folder as a new Design canvas, or rebuild a board as static HTML.
+Each `.dc.html` is plain HTML at real pixel scale (1440 px wide boards) in the Catppuccin Macchiato palette, plus a small script (`class Component … renderVals()`) that holds the variant data, titles and notes. The `<sc-for>`/`<sc-if>` tags are the canvas' templating and `./support.js` is the canvas runtime (not included), so a plain browser would show the static parts only. `mockups/support.js` is a small stand-in for that runtime (it runs `renderVals()` and expands the templating), so any browser renders the boards: open the `.dc.html` file. The variant titles and notes in `renderVals()` stay the readable spec.
 
 Some early boards (Directions, Details, More) still use Caelestia's Material colours (`#131317`, `#bac3ff`, …); the shell itself now uses the real Catppuccin palette (047).
 
