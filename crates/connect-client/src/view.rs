@@ -157,6 +157,7 @@ mod tests {
         let mut state = ConnectState {
             available: true,
             order_set: false,
+            decorations: String::new(),
             devices: vec![
                 dev("a", "Alpha tab", true),
                 dev("w", "Work laptop", true),

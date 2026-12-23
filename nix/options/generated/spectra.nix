@@ -291,7 +291,7 @@ let
     autoplay = o.opt { type = d.Autoplay; description = "`[music.autoplay]`."; };
     close = o.opt { type = d.CloseMode; description = "Closing the app window: hide (default) or quit."; rust = "hide"; };
     cover_cache_mb = o.opt { type = (t.ints.between 20 100000); description = "The cover cache's size limit in MB, 20-100000."; rust = 500; };
-    decorations = o.opt { type = d.Decorations; description = "With place = \"window\": the desktop's title bar or the window's own\nbuttons."; rust = "auto"; };
+    decorations = o.opt { type = d.Decorations2; description = "With place = \"window\": the desktop's title bar or the window's own\nbuttons."; rust = "auto"; };
     enable = o.opt { type = t.bool; description = "Turns music on (the service, the app, the shell's music parts). Default:\non in music.toml (the app's own file), off as `[music]` in config.toml."; rust = false; };
     explicit = o.opt { type = d.Explicit; description = "Explicit podcasts, episodes and books: `hide` (default) or `show`."; rust = "hide"; };
     home = o.opt { type = (t.listOf d.Shelf); description = "Home's shelves (`[[music.layout.home]]` wins when set)."; rust = [ "recent" "newest" "starred" "random" ]; };
@@ -334,6 +334,7 @@ let
     enable = o.opt { type = t.bool; description = "Use the connect app (on where it is installed unless set)."; rust = false; };
     menu = o.opt { type = d.Menu; description = "`[menu]`: Spectra's connect menu (the bar entry's popout)."; rust = { away = "show"; max_rows = 6; }; };
     sms = o.opt { type = d.Sms; description = "`[sms]`: the conversations."; rust = { messages = 30; }; };
+    window = o.opt { type = d.Window; description = "`[window]`: the window."; rust = { decorations = "auto"; }; };
   }; };
   d.Config3 = t.submodule { options = {
     comms = o.opt { type = t.str; description = "The monitor for calls and screen shares: a monitor spec or a role\n(`secondary`, `left-of-main`, `right-of-main`, `leftmost`,\n`rightmost`); none by default."; rust = null; };
@@ -434,6 +435,8 @@ let
   }; };
   d.Decorations = t.enum [ "auto" "app" "system" "none" ];
   d.Decorations2 = t.enum [ "auto" "app" "system" "none" ];
+  d.Decorations3 = t.enum [ "auto" "app" "system" "none" ];
+  d.Decorations4 = t.enum [ "auto" "app" "system" "none" ];
   d.Discs = t.enum [ "headers" "compact" ];
   d.Dock = t.submodule { options = {
     open = o.opt { type = d.DockOpen; description = "An opened retracting dock: \"reserve\" (default) takes its column back,\nthe windows make room; \"overlay\" slides over the windows."; rust = "reserve"; };
@@ -916,14 +919,18 @@ let
     view = o.opt { type = d.View; description = "The widget's starting view (`auto` is agenda too);\n`days` is a week strip with today's list, only reachable here."; rust = "agenda"; };
   }; };
   d.WidgetLook = t.enum [ "compact" "full" ];
+  d.Window = t.submodule { options = {
+    decorations = o.opt { type = d.Decorations3; description = "The window's title bar and buttons (`auto`: its own buttons on a\nfloating desktop, none on a tiling one).\n\n- `auto`: The window's own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river).\n- `app`: Always the window's own buttons (no desktop title bar).\n- `system`: The desktop's title bar.\n- `none`: Neither (the header still moves the window, the edges resize)."; rust = "auto"; };
+  }; };
   d.WindowConfig = t.submodule { options = {
     close = o.opt { type = d.Close; description = "Closing hides the window (the process stays) or ends the app."; rust = "hide"; };
+    decorations = o.opt { type = d.Decorations; description = "The window's title bar and buttons: `auto` is its own minimize,\nmaximize and close in the header on a floating desktop (KDE, GNOME)\nand nothing on a tiling one (Hyprland, sway, niri, river); `app`\nalways its own buttons (no desktop title bar); `system` the\ndesktop's title bar; `none` neither (the header still moves the\nwindow, the edges resize)."; rust = "auto"; };
     sidebar = o.opt { type = t.bool; description = "Whether the window opens with its sidebar the first time (then it\nremembers)."; rust = true; };
     view = o.opt { type = d.WindowView; description = "The view the window opens with the first time (then it remembers).\n\n- `day`\n- `month`\n- `agenda`\n- `week`: The Year view was dropped (161); a config that still names it opens Week."; rust = "week"; };
     window = o.opt { type = d.WindowPlace; description = "How the window is placed: opened about 1760x1040 so Hyprland floats\nand centres it, left to Hyprland (tiled), or to the user's rules."; rust = "float"; };
   }; };
   d.WindowConfig2 = t.submodule { options = {
-    decorations = o.opt { type = d.Decorations2; description = "The title bar and buttons: `auto` is the windows' own minimize,\nmaximize and close on a floating desktop (KDE, GNOME) and none on\na tiling one.\n\n- `auto`: The window's own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river).\n- `app`: Always the window's own buttons (no desktop title bar).\n- `system`: The desktop's title bar.\n- `none`: Neither (the header still moves the window, the edges resize)."; rust = "auto"; };
+    decorations = o.opt { type = d.Decorations4; description = "The title bar and buttons: `auto` is the windows' own minimize,\nmaximize and close on a floating desktop (KDE, GNOME) and none on\na tiling one.\n\n- `auto`: The window's own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river).\n- `app`: Always the window's own buttons (no desktop title bar).\n- `system`: The desktop's title bar.\n- `none`: Neither (the header still moves the window, the edges resize)."; rust = "auto"; };
   }; };
   d.WindowMode = t.enum [ "float" "tile" "rules" ];
   d.WindowMode2 = t.enum [ "float" "tile" "rules" ];
@@ -941,7 +948,7 @@ in
   calendar = o.opt { type = d.Config21; description = "`[calendar]`: the calendar app; calendar.toml wins when it exists."; };
   clock = o.opt { type = d.Config19; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
   compat = o.opt { type = d.Compat; description = "`[compat]`: switches for working with other shells' setups."; };
-  connect = o.opt { type = d.Config24; description = "`[connect]`: the connect app (170); validated here, the connect service\nand the daemon's connect client read it (or connect.toml)."; rust = { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; }; };
+  connect = o.opt { type = d.Config24; description = "`[connect]`: the connect app (170); validated here, the connect service\nand the daemon's connect client read it (or connect.toml)."; rust = { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; window = { decorations = "auto"; }; }; };
   displays = o.opt { type = d.Config4; description = "`[displays]`: the Displays page, profiles per set of monitors and the\nwindow rescue (182)."; };
   dock = o.opt { type = d.Dock; description = "`[dock]`: settings for every dock."; };
   fingerprint = o.opt { type = d.Config11; description = "`[fingerprint]`: the window to add and remove fingers (fprintd)."; };

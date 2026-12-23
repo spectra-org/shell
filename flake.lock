@@ -25,11 +25,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798025287,
-        "narHash": "sha256-AvY5k4xTKJts6zssL146IEg+fm14uygPViW80DyWe74=",
+        "lastModified": 1798045624,
+        "narHash": "sha256-obUUMW9AeSRjE+spjHTtZfqDhbuc8NsCN3EHDChlOzg=",
         "ref": "master",
-        "rev": "daac8f71aae809d4d6f5a18c6df10f27a6e36a1e",
-        "revCount": 41,
+        "rev": "2e61f517c44adff1524b717ef0a7516e1ecc4161",
+        "revCount": 43,
         "type": "git",
         "url": "https://github.com/spectra-org/calendar"
       },
@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798025333,
-        "narHash": "sha256-gUW6m8trLCc1ReeHGFTo2S2yITO4C38GQ1J7jLAMmuw=",
+        "lastModified": 1798045528,
+        "narHash": "sha256-88K2FUvZa7eXgZyGME7YzBfdmK1N8CUsjtU09jOhijo=",
         "ref": "master",
-        "rev": "f65ca638e0819f7adbc3c903ef3357988288c35a",
-        "revCount": 39,
+        "rev": "67f1179edd8e30205025d597aefa9208403f79eb",
+        "revCount": 42,
         "type": "git",
         "url": "https://github.com/spectra-org/connect"
       },
@@ -255,11 +255,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798024879,
-        "narHash": "sha256-+S6jllvgPvY3IsBi028i0M9b2Hg+ePdqp1sL4j7eYhs=",
+        "lastModified": 1798041723,
+        "narHash": "sha256-9Cs9q9NKdENv9rsu3XU06WrOIS4jMHylQK+UveqfJBM=",
         "ref": "master",
-        "rev": "5d5e519ede6165454cc7d7d32a0efde5a4daad0b",
-        "revCount": 51,
+        "rev": "62c83ca8cd71b33a71b7957c3cb20eec59bbcf37",
+        "revCount": 52,
         "type": "git",
         "url": "https://github.com/spectra-org/kit"
       },
@@ -466,11 +466,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798030438,
-        "narHash": "sha256-h/PkUwTTYKKYlyatxhFmf9PsoNsgttZ6Y6TMi62RhzM=",
+        "lastModified": 1798045526,
+        "narHash": "sha256-7eLEP65nNqXVwEdcEJYsIIkd0kmngpZm8yoUqhmoUpY=",
         "ref": "master",
-        "rev": "086c64b0547b01c5da8b49e20d13c26b3047db29",
-        "revCount": 35,
+        "rev": "8c109c3eba94e80ffe0ef08473fe56bf1bdea8e1",
+        "revCount": 37,
         "type": "git",
         "url": "https://github.com/spectra-org/vault"
       },

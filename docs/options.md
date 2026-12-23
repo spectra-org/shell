@@ -1105,6 +1105,32 @@ null or one of “hide”, “quit”
 
 
 
+## programs\.spectra\.calendar\.settings\.window\.decorations
+
+
+
+The window’s title bar and buttons: ` auto ` is its own minimize,
+maximize and close in the header on a floating desktop (KDE, GNOME)
+and nothing on a tiling one (Hyprland, sway, niri, river); ` app `
+always its own buttons (no desktop title bar); ` system ` the
+desktop’s title bar; ` none ` neither (the header still moves the
+window, the edges resize)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [calendar: nix/home](https://github.com/spectra-org/calendar/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.calendar\.settings\.window\.sidebar
 
 
@@ -1489,6 +1515,49 @@ null or integer between 1 and 500 (both inclusive)
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.window
+
+
+
+` [window] `: the window\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { decorations = "auto"; } `)
+
+*Declared by:*
+ - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
+
+
+
+## programs\.spectra\.connect\.settings\.window\.decorations
+
+
+
+The window’s title bar and buttons (` auto `: its own buttons on a
+floating desktop, none on a tiling one)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
 
 *Declared by:*
  - [connect: nix/home](https://github.com/spectra-org/connect/blob/master/nix/home)
@@ -2258,8 +2327,6 @@ list of string
 
 ## programs\.spectra\.files\.settings\.keymap\.confirm\.prepend_keymap\.\*\.run
 
-
-
 The commands, as yazi’s (` arrow next `, ` cd ~/Projects `); ` noop `
 unbinds a default\.
 
@@ -2324,6 +2391,8 @@ null or (list of (submodule))
 
 
 ## programs\.spectra\.files\.settings\.keymap\.help\.append_keymap\.\*\.desc
+
+
 
 Shown in help and in the which popup\.
 
@@ -4529,8 +4598,6 @@ null or one of “none”, “mtime”, “btime”, “extension”, “alphabe
 
 ## programs\.spectra\.files\.settings\.mgr\.sort_dir_first
 
-
-
 Folders before files\.
 
 
@@ -4591,6 +4658,8 @@ null or boolean
 
 
 ## programs\.spectra\.files\.settings\.modes
+
+
 
 ` [modes] `: what a screen share shows\.
 
@@ -6749,8 +6818,6 @@ null or one of “shown”, “hidden”
 
 ## programs\.spectra\.home\.settings\.modes\.sharing
 
-
-
 While a screen share is on\.
 
 
@@ -6811,6 +6878,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.home\.settings\.overview\.place
+
+
 
 Where the home overview opens: an app window, a big panel over the
 desktop, or a drawer out of the right edge\.
@@ -9002,8 +9071,6 @@ null or one of “cover”, “full”, “strip”
 
 ## programs\.spectra\.music\.settings\.lyrics\.offset_ms
 
-
-
 Shifts every line: positive shows lines earlier (as LRC’s ` [offset:] `)\.
 
 
@@ -9064,6 +9131,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.music\.settings\.modes\.sharing
+
+
 
 What a screen share shows of the own player\.
 
@@ -11374,8 +11443,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_demand
 
-
-
 A plugin folder’s ` running ` program: start it only while an entry
 places the plugin (default: while it is enabled, e\.g\. one that only
 notifies)\. A ` [[bar.custom]] ` always waits for its entry\.
@@ -11438,6 +11505,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_scroll_down
+
+
 
 A command run on scrolling down over the entry\.
 
@@ -13543,8 +13612,6 @@ null or integer between 1 and 30 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special
 
-
-
 Special workspaces in the bar: where, which, and what the open one
 shows\. ` icons ` maps a bare name (no ` special: `) to a Material Symbol; the
 shell has built-in ones and falls back to the first letter\.
@@ -13608,6 +13675,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special\.place
+
+
 
 Where special workspaces sit: their own pill under the workspaces,
 at the end of the workspace pill, or over the workspaces while one is open\.
@@ -14736,6 +14805,32 @@ null or one of “hide”, “quit”
 
 
 
+## programs\.spectra\.shell\.settings\.calendar\.window\.decorations
+
+
+
+The window’s title bar and buttons: ` auto ` is its own minimize,
+maximize and close in the header on a floating desktop (KDE, GNOME)
+and nothing on a tiling one (Hyprland, sway, niri, river); ` app `
+always its own buttons (no desktop title bar); ` system ` the
+desktop’s title bar; ` none ` neither (the header still moves the
+window, the edges resize)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.calendar\.window\.sidebar
 
 
@@ -15067,7 +15162,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; } `)
+` null ` (unset: Spectra’s default, ` { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; window = { decorations = "auto"; }; } `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -15266,6 +15361,54 @@ null or integer between 1 and 500 (both inclusive)
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` 30 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.window
+
+
+
+` [window] `: the window\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { decorations = "auto"; } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.connect\.window\.decorations
+
+
+
+The window’s title bar and buttons (` auto `: its own buttons on a
+floating desktop, none on a tiling one)\.
+
+ - ` auto `: The window’s own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river)\.
+ - ` app `: Always the window’s own buttons (no desktop title bar)\.
+ - ` system `: The desktop’s title bar\.
+ - ` none `: Neither (the header still moves the window, the edges resize)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -15646,8 +15789,6 @@ null or integer between 5 and 300 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.gaming\.dock
 
-
-
 A dock on the stats panel’s edge: slide out for it, or stay beside it\.
 
 
@@ -15772,6 +15913,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.gaming\.overlay
+
+
 
 ` [gaming.overlay] `, ` [gaming.clips] `, ` [gaming.mixer] `\.
 
@@ -17779,8 +17922,6 @@ null or integer between 50 and 2000 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.launcher\.super_tap\.when
 
-
-
 When a tap toggles the launcher\.
 
  - ` off `
@@ -17932,6 +18073,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.lock\.animation
+
+
 
 Animate lock and unlock\.
 
@@ -19966,8 +20109,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.audio_rate
 
-
-
 The output sample rate in Hz: 0 (default) follows each file (joins
 within an album are bit-exact, PipeWire resamples; a rate change
 between tracks reopens the output, about 20 ms of silence); a fixed
@@ -20100,6 +20241,8 @@ null or one of “hide”, “quit”
 
 
 ## programs\.spectra\.shell\.settings\.music\.cover_cache_mb
+
+
 
 The cover cache’s size limit in MB, 20-100000\.
 
@@ -22100,8 +22243,6 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.window
 
-
-
 Its window (a look’s ` window `): ` mode `, ` size `\.
 
 
@@ -22229,6 +22370,8 @@ null or one of “collapsed”, “open”
 
 
 ## programs\.spectra\.shell\.settings\.power
+
+
 
 ` [power] `: the laptop battery and the power profile\.
 
@@ -24268,8 +24411,6 @@ null or value “open-meteo” (singular enum)
 
 ## programs\.spectra\.shell\.settings\.weather\.refresh_min
 
-
-
 Minutes between fetches, 15-360\.
 
 
@@ -24400,6 +24541,8 @@ null or one of “covered”, “busy”, “off”
 
 
 ## programs\.spectra\.shell\.settings\.weather\.widget\.follow_monitors
+
+
 
 Monitors (roles, ports or ` desc: `) it may move to, in order; empty:
 home, then every monitor left to right\.
@@ -26875,8 +27018,6 @@ null or (list of (submodule))
 
 ## programs\.spectra\.vault\.settings\.accounts\.\*\.email
 
-
-
 The account’s email\.
 
 
@@ -26943,6 +27084,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.vault\.settings\.autofill\.enable
+
+
 
 Autofill at the focused field\. Off by default: it needs the
 session’s accessibility on (every app then exposes its fields)\.
@@ -28126,6 +28269,33 @@ null or one of “hide”, “quit”
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` "hide" `)
+
+*Declared by:*
+ - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)
+
+
+
+## programs\.spectra\.vault\.settings\.window\.decorations
+
+
+
+The window’s title bar and buttons (` auto `: its own buttons on a
+floating desktop, none on a tiling one)\.
+
+ - ` auto `: The window’s own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river)\.
+ - ` app `: Always the window’s own buttons (no desktop title bar)\.
+ - ` system `: The desktop’s title bar\.
+ - ` none `: Neither (the header still moves the window, the edges resize)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
 
 *Declared by:*
  - [vault: nix/home](https://github.com/spectra-org/vault/blob/master/nix/home)

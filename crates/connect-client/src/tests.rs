@@ -57,6 +57,7 @@ fn phone(reachable: bool, charge: u8) -> ConnectState {
     ConnectState {
         available: true,
         order_set: false,
+        decorations: String::new(),
         devices: vec![Device {
             id: "p1".into(),
             name: "Pixel 8".into(),
