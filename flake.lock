@@ -255,11 +255,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798023965,
-        "narHash": "sha256-FJHid845NqAyPjcJRzdlMhDd8AU74qhWxoQZlePHW2M=",
+        "lastModified": 1798024879,
+        "narHash": "sha256-+S6jllvgPvY3IsBi028i0M9b2Hg+ePdqp1sL4j7eYhs=",
         "ref": "master",
-        "rev": "541ebeaa9d74851a87c6c98085e7b7471104cfac",
-        "revCount": 50,
+        "rev": "5d5e519ede6165454cc7d7d32a0efde5a4daad0b",
+        "revCount": 51,
         "type": "git",
         "url": "https://github.com/spectra-org/kit"
       },
@@ -333,11 +333,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797958626,
-        "narHash": "sha256-aY7pU3cV8bEbBCPfcpPx+dR8LIK/7xV6KbrEEPJfNQo=",
+        "lastModified": 1798030238,
+        "narHash": "sha256-e+wgqkac0MgCYbK0NLICBxSZaX4LGas6SFgnADWBuhM=",
         "ref": "master",
-        "rev": "c1e6a3bc7a7df4b5f92f2ea5ed40d34ed12b06b6",
-        "revCount": 37,
+        "rev": "5fb03efd352a54d77bb7000f851448b24530fe5d",
+        "revCount": 40,
         "type": "git",
         "url": "https://github.com/spectra-org/nextcloud"
       },
@@ -466,11 +466,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797984759,
-        "narHash": "sha256-oJzL2cZIWqlWMG28o69ZgpR06HAc9OiSRz0bdmix/ao=",
+        "lastModified": 1798030438,
+        "narHash": "sha256-h/PkUwTTYKKYlyatxhFmf9PsoNsgttZ6Y6TMi62RhzM=",
         "ref": "master",
-        "rev": "1d731e14ba05558c6116b6edd1c3b6aa3a4b70ea",
-        "revCount": 31,
+        "rev": "086c64b0547b01c5da8b49e20d13c26b3047db29",
+        "revCount": 35,
         "type": "git",
         "url": "https://github.com/spectra-org/vault"
       },
