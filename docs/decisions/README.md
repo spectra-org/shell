@@ -142,7 +142,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 121 | [Runtime choices: the home area and the fill key's hint](121-runtime-home-area-fill-key.md) | done |
 | 122 | [Scheme from several wallpapers](122-multi-wallpaper-scheme.md) | done (default `wallpapers = "main"`; "all" an option) |
 | 123 | [Own screen-share picker (xdph custom picker)](123-share-picker.md) | done (SP1) |
-| 124 | [App icons in the theme's colours](124-themed-app-icons.md) | done (IC1a default, IC1b option) |
+| 124 | [App icons in the theme's colours](124-themed-app-icons.md) | done (IC1a default, IC1b option); the fixed icon list superseded by 187 |
 | 125 | [Refactor round 3: fewer lines, features own their parts, units stand alone](125-refactor-round-3.md) | done (round 3: −1144 lines without Markdown; branches refactor-3, -3b, -3c, -3d) |
 | 126 | [Keeping it maintainable: the unit map, per-unit notes, tiers, stricter design alternatives](126-maintainable.md) | accepted (1–4 built; the variant rule accepted, nothing parked yet) |
 | 127 | [Reactions: rules, triggers, actions, user modes](127-reactions-rules.md) | accepted; phases 1, 3 and parts of 2 and 4 built on `reactions` |
@@ -205,6 +205,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 184 | [Plugins: command modules (Waybar-like) first, then QML plugins in fixed slots (bar item, popout, widget), process plugins later; the active workspace's windows built in](184-plugins.md) | done: PG3, PW1, PE2 + Settings, one notification; tier 3 over stdio (docs/plugins/protocol.md); the tiers superseded 2026-12-22 by one kind of plugin: a program, a look or both |
 | 185 | [Plugin places: launcher commands (PX), a plugin window (PY), a settings section from a declared schema (PZ, PT)](185-plugin-places.md) | done: PX3, PY1, PZ1, PT1 (labels were PL, PW, PS, ED) |
 | 186 | [Shared DAV code: `spectra-dav` in the kit (transport, discovery, writes, the fake server), CalDAV and CardDAV on it](186-shared-dav.md) | accepted (phase 1 built on kit `dav`, calendar `dav`) |
+| 187 | [App icons: one template per app, in the app; theming finds it](187-app-icon-templates.md) | accepted (built on branches `icon-templates`) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
