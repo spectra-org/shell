@@ -79,6 +79,7 @@ fn service_state() -> NextcloudState {
         account: Some(account),
         signin: None,
         folders: vec![docs, pics, vids, folder("Music", PairState::Error)],
+        decorations: String::new(),
     }
 }
 

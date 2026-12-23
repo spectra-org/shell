@@ -333,11 +333,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798032572,
-        "narHash": "sha256-7NoOLYComSwlAvZiOlvYE9rvlJA7OpoOrVlToi2DziM=",
+        "lastModified": 1798045464,
+        "narHash": "sha256-zRThZ98XhE5m8yLb1lcsHjdAKWlE+elReUyrCTuipMY=",
         "ref": "master",
-        "rev": "e5339be87fd92093ca2de98226a2c13b9979fba1",
-        "revCount": 41,
+        "rev": "2dafba659a0ad3ba51cb9ee9db5f87da224b18a6",
+        "revCount": 43,
         "type": "git",
         "url": "https://github.com/spectra-org/nextcloud"
       },
