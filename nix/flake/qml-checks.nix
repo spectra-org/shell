@@ -44,7 +44,7 @@
             lib.genAttrs plain (n: qmlTest n "")
             // {
                 # keys and shell only: e2e needs the daemon, lag an X server.
-                launcher-test = qmlTest "launcher-test" "${src}/shell keys shell";
+                launcher-test = qmlTest "launcher-test" "${src}/shell keys reopen shell";
                 edge-test = qmlTest "edge-test" "${src}/shell";
                 welcome-ui-test = qmlTest "welcome-ui-test" "${src}/shell";
                 # Stand-in PAM modules only (never pam_fprintd); pgrep checks the abort.

@@ -3,6 +3,8 @@
 # session or system bus: nothing is run, set or copied for real):
 #   keys.qml   master's key bindings in apps mode (051) still do what they
 #              did; the wallpaper mode's keys (Pictures and Sets tabs)
+#   reopen.qml opening again starts at the top, first row selected, with no
+#              slide from where it was left (rows, filtered, calc, plugins)
 #   shell.qml  modes.js, then a keyboard probe of the modes: wallpaper strip
 #              and monitor chips, the countdown, the calculator rows
 #   e2e.qml    the calculator and the commands through the real daemon
@@ -21,7 +23,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 tree=$(cd "${1:-$repo/shell}" && pwd)
 shift || true
-tests=("${@:-keys shell e2e}")
+tests=("${@:-keys reopen shell e2e}")
 qs=${QS:-$(command -v qs || true)}
 [ -n "$qs" ] || {
     echo "run.sh: qs not found (run in nix develop or set QS)" >&2
@@ -107,6 +109,7 @@ status=0
 for t in ${tests[*]}; do
     case $t in
     keys) out=$(run_qs keys.qml KEYS) ;;
+    reopen) out=$(run_qs reopen.qml REOPEN) ;;
     shell) out=$(run_qs shell.qml LAUNCHER) ;;
     e2e)
         start_daemon || {
@@ -133,7 +136,7 @@ for t in ${tests[*]}; do
         ;;
     esac
     echo "$out"
-    if ! grep -qE "(KEYS|LAUNCHER|LAUNCHER E2E|LAG) OK" <<<"$out"; then
+    if ! grep -qE "(KEYS|REOPEN|LAUNCHER|LAUNCHER E2E|LAG) OK" <<<"$out"; then
         status=1
         [ "$t" = e2e ] && {
             echo "daemon log:"

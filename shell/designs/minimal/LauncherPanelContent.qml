@@ -100,6 +100,7 @@ Item {
     function _opened(): void {
         repeating = false;
         select(0);
+        list.reset();
         input.forceActiveFocus();
     }
     onShownChanged: {
