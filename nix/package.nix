@@ -69,7 +69,7 @@ stdenvNoCC.mkDerivation {
         # The apps it bundles; one left out (null) is off unless found on PATH.
         wrapProgram $out/bin/spectra --set-default SPECTRA_QS ${quickshell}/bin/qs \
           ${lib.optionalString (spectra-music != null) "--set-default SPECTRA_MUSIC ${spectra-music}/bin/spectra-music --set-default SPECTRA_MUSIC_SHELL_DIR ${spectra-music}/share/spectra-music/shell"} \
-          ${lib.optionalString (spectra-calendar != null) "--set-default SPECTRA_CALENDAR ${spectra-calendar}/bin/spectra-calendar"} \
+          ${lib.optionalString (spectra-calendar != null) "--set-default SPECTRA_CALENDAR ${spectra-calendar}/bin/spectra-calendar --set-default SPECTRA_CALENDAR_SHELL_DIR ${spectra-calendar}/share/spectra-calendar/shell"} \
           ${lib.optionalString (spectra-home != null) "--set-default SPECTRA_HOME ${spectra-home}/bin/spectra-home"} \
           ${lib.optionalString (spectra-vault != null) "--set-default SPECTRA_VAULT ${spectra-vault}/bin/spectra-vault"} \
           --prefix PATH : ${lib.makeBinPath [

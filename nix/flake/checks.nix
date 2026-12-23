@@ -24,6 +24,17 @@
             package-spectra-workspace = config.packages.spectra-workspace;
             package-spectra-shell-files = config.packages.spectra-shell-files;
             package-docs = config.packages.docs;
+            # AppLink starts an app from SPECTRA_<APP>_SHELL_DIR/<app>-app.qml (else from a path
+            # the package does not have): the wrapper must name a dir that holds the entry.
+            package-app-entries = pkgs.runCommand "package-app-entries" {} ''
+                for app in music calendar; do
+                  var=SPECTRA_$(echo $app | tr a-z A-Z)_SHELL_DIR
+                  dir=$(grep "^export $var=" ${config.packages.default}/bin/spectra | sed "s/.*-'\(.*\)'}\$/\1/")
+                  [ -n "$dir" ] || { echo "$app: the spectra wrapper sets no $var" >&2; exit 1; }
+                  [ -f "$dir/$app-app.qml" ] || { echo "$app: $dir/$app-app.qml is missing" >&2; exit 1; }
+                done
+                touch $out
+            '';
             hm-module = import ../tests/hm-module {inherit pkgs;};
             theming-stylix = import ../tests/theming-stylix.nix {inherit pkgs;};
             # A home-manager switch while music plays, in a NixOS VM (the full module's music unit).
