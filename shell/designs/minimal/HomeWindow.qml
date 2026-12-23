@@ -18,14 +18,14 @@ AppWindow {
     open: Home.overviewOpen
     mode: Home.overviewWindow
     memory: Paths.stateDir + "/home-window.json"
+    decorations: Daemon.state?.window?.decorations ?? "auto"
     escCloses: false
     preferred: Qt.size(HomeLook.windowSize.w, HomeLook.windowSize.h)
     minimum: Qt.size(720, 480)
     onCloseRequested: Home.closeOverview()
 
-    HomeOverview {
+    HomeWindowContent {
         anchors.fill: parent
-        place: "window"
         focus: true
         onCloseRequested: Home.closeOverview()
     }

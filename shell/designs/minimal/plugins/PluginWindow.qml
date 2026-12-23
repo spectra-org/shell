@@ -17,6 +17,7 @@ AppWindow {
 
     title: spec?.title || name
     open: PluginPlaces.windowOpen(name)
+    decorations: Daemon.state?.window?.decorations ?? "auto"
     mode: spec?.mode === "tile" ? "tile" : "float"
     preferred: size ? Qt.size(Math.max(480, size[0]), Math.max(360, size[1])) : Qt.size(1000, 660)
     minimum: Qt.size(480, 360)

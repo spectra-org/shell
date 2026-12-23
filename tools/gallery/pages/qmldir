@@ -42,6 +42,8 @@ ConnectPopout ConnectPopout.qml
 LockBatteryPage LockBatteryPage.qml
 singleton FakeAccounts FakeAccounts.qml
 MusicWindowControls 1.0 MusicWindowControls.qml
+HomeWindowControls 1.0 HomeWindowControls.qml
+PluginWindowControls 1.0 PluginWindowControls.qml
 singleton FakeDisplays FakeDisplays.qml
 DisplaysSettings DisplaysSettings.qml
 DisplaysPrompts DisplaysPrompts.qml

@@ -60,6 +60,16 @@ Surface {
         }
     }
 
+    // The header's empty space moves the window when the desktop draws no title bar; the window's own buttons at its end.
+    WindowDragArea {
+        width: root.width
+        height: head.y + head.height + Look.space.lg
+    }
+    WindowControls {
+        x: root.width - Look.space.xl - width
+        y: head.y + (head.height - height) / 2
+    }
+
     Item {
         id: body
         anchors.fill: parent

@@ -92,6 +92,7 @@ HomeWidget HomeWidget.qml
 HomePanel HomePanel.qml
 HomeDrawer HomeDrawer.qml
 HomeWindow HomeWindow.qml
+HomeWindowContent HomeWindowContent.qml
 VaultHost VaultHost.qml
 HomeHost HomeHost.qml
 LookDensity LookDensity.qml
