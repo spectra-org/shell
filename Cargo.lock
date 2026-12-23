@@ -538,7 +538,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1308,7 +1308,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1659,7 +1659,7 @@ dependencies = [
 [[package]]
 name = "spectra-calendar-core"
 version = "0.4.1"
-source = "git+https://github.com/spectra-org/calendar?branch=master#77a7d3b0e9408302913485256b653ad43c3093cf"
+source = "git+https://github.com/spectra-org/calendar?branch=master#daac8f71aae809d4d6f5a18c6df10f27a6e36a1e"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1804,7 +1804,7 @@ dependencies = [
 [[package]]
 name = "spectra-home-core"
 version = "0.3.3"
-source = "git+https://github.com/spectra-org/home?branch=master#08f3e5a6462aeb47afe9ef20dc0e513c907475ca"
+source = "git+https://github.com/spectra-org/home?branch=master#e711d9a933ce7f14440676f88867a02eab2423e3"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1913,7 +1913,7 @@ dependencies = [
 [[package]]
 name = "spectra-music-core"
 version = "0.4.3"
-source = "git+https://github.com/spectra-org/music?branch=master#662681085351d4fecf3585c96a075168d15a48f2"
+source = "git+https://github.com/spectra-org/music?branch=master#5fe2b2216818583fc447deddb8eba80b57c821dd"
 dependencies = [
  "anyhow",
  "schemars",
@@ -1940,7 +1940,7 @@ dependencies = [
 [[package]]
 name = "spectra-nextcloud-core"
 version = "0.1.0"
-source = "git+https://github.com/spectra-org/nextcloud?branch=master#5fb03efd352a54d77bb7000f851448b24530fe5d"
+source = "git+https://github.com/spectra-org/nextcloud?branch=master#e5339be87fd92093ca2de98226a2c13b9979fba1"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2268,7 +2268,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
