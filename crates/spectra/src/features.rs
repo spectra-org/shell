@@ -7,7 +7,7 @@ use std::time::Duration;
 use spectra_capture::CaptureFeature;
 use spectra_core::bus::{Bus, Event};
 use spectra_core::feature::{Ctx, Dirs, Feature, Task};
-use spectra_core::model::{AppsInfo, CompatInfo, DockInfo, PolkitInfo, SettingsOpen};
+use spectra_core::model::{AppsInfo, CompatInfo, DockInfo, PolkitInfo, SettingsOpen, WindowInfo};
 use spectra_launcher::commands::power::PowerAvail;
 use spectra_launcher::commands::{Features, runner::SpawnRunner};
 
@@ -82,6 +82,9 @@ pub fn list(cfg: Config) -> anyhow::Result<Vec<Box<dyn Feature>>> {
         polkit: PolkitInfo {
             enable: cfg.polkit.enable,
             details: cfg.polkit.details,
+        },
+        window: WindowInfo {
+            decorations: cfg.window.decorations,
         },
         apps: cfg.apps,
         warnings: cfg.warnings,
@@ -197,6 +200,7 @@ struct CoreFeature {
     dock: DockInfo,
     compat: CompatInfo,
     polkit: PolkitInfo,
+    window: WindowInfo,
     apps: AppsInfo,
     warnings: Vec<String>,
     set: toml::Table,
@@ -207,7 +211,14 @@ impl Feature for CoreFeature {
         "core"
     }
 
-    spectra_core::parts!(CompatInfo, DockInfo, PolkitInfo, AppsInfo, SettingsOpen);
+    spectra_core::parts!(
+        CompatInfo,
+        DockInfo,
+        PolkitInfo,
+        WindowInfo,
+        AppsInfo,
+        SettingsOpen
+    );
 
     fn reactions(&self) -> spectra_core::reactions::Registry {
         spectra_core::reactions::Registry::new().setting(
@@ -228,6 +239,7 @@ impl Feature for CoreFeature {
             bus.publish(Event::slice(self.compat));
             bus.publish(Event::slice(self.dock));
             bus.publish(Event::slice(self.polkit));
+            bus.publish(Event::slice(self.window));
             bus.publish(Event::slice(self.apps));
             bus.publish(Event::ConfigWarnings(self.warnings));
             std::future::pending().await

@@ -41,6 +41,7 @@ mod wallpaper;
 mod weather;
 mod welcome;
 mod widget;
+mod window;
 
 pub use apps::*;
 pub use audio::*;
@@ -81,3 +82,4 @@ pub use wallpaper::*;
 pub use weather::*;
 pub use welcome::*;
 pub use widget::*;
+pub use window::*;

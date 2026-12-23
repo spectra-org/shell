@@ -78,6 +78,8 @@ pub struct Config {
     pub polkit: Polkit,
     /// `[shell]`: how the shell's Quickshell process renders.
     pub shell: crate::shell::env::ShellConfig,
+    /// `[window]`: the shell's own app windows (home, settings, welcome, plugins).
+    pub window: WindowConfig,
     /// `[reactions]`: which shipped modes are in use (127).
     pub reactions: spectra_rules::model::Reactions,
     /// `[modes.<name>]`: your own modes, and changes to a preset's keys (127).
@@ -103,6 +105,16 @@ pub struct Config {
     /// The keys the file sets, as written (Settings' read-only rows, 178).
     #[serde(skip)]
     pub set: toml::Table,
+}
+
+/// `[window]`: the title bar and buttons of the shell's own app windows.
+#[derive(Default, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct WindowConfig {
+    /// The title bar and buttons: `auto` is the windows' own minimize,
+    /// maximize and close on a floating desktop (KDE, GNOME) and none on
+    /// a tiling one.
+    pub decorations: spectra_core::model::Decorations,
 }
 
 /// `[compat]`: switches for working with other shells' setups. Too small

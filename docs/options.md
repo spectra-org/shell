@@ -24750,6 +24750,55 @@ null or integer between 0 and 1440 (both inclusive)
 
 
 
+## programs\.spectra\.shell\.settings\.window
+
+
+
+` [window] `: the shell’s own app windows (home, settings, welcome, plugins)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.window\.decorations
+
+
+
+The title bar and buttons: ` auto ` is the windows’ own minimize,
+maximize and close on a floating desktop (KDE, GNOME) and none on
+a tiling one\.
+
+ - ` auto `: The window’s own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river)\.
+ - ` app `: Always the window’s own buttons (no desktop title bar)\.
+ - ` system `: The desktop’s title bar\.
+ - ` none `: Neither (the header still moves the window, the edges resize)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.theming\.enable
 
 
@@ -26895,8 +26944,6 @@ null or (submodule)
 
 ## programs\.spectra\.vault\.settings\.autofill\.enable
 
-
-
 Autofill at the focused field\. Off by default: it needs the
 session’s accessibility on (every app then exposes its fields)\.
 Off, nothing of it runs: no accessibility listener, the switch is
@@ -26992,6 +27039,8 @@ null or one of “none”, “hint”, “picker”, “passwords”
 
 
 ## programs\.spectra\.vault\.settings\.autofill\.hint_key
+
+
 
 The key shown on the bubble’s first row\. Unset: the key bound to
 ` spectra:passwords_fill `, read from Hyprland (a Lua bind needs

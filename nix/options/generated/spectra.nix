@@ -433,6 +433,7 @@ let
     show = o.opt { type = (t.listOf t.str); description = "Dashboards HA hides from its sidebar, listed anyway (url path or\ntitle, any case)."; rust = [ ]; };
   }; };
   d.Decorations = t.enum [ "auto" "app" "system" "none" ];
+  d.Decorations2 = t.enum [ "auto" "app" "system" "none" ];
   d.Discs = t.enum [ "headers" "compact" ];
   d.Dock = t.submodule { options = {
     open = o.opt { type = d.DockOpen; description = "An opened retracting dock: \"reserve\" (default) takes its column back,\nthe windows make room; \"overlay\" slides over the windows."; rust = "reserve"; };
@@ -921,6 +922,9 @@ let
     view = o.opt { type = d.WindowView; description = "The view the window opens with the first time (then it remembers).\n\n- `day`\n- `month`\n- `agenda`\n- `week`: The Year view was dropped (161); a config that still names it opens Week."; rust = "week"; };
     window = o.opt { type = d.WindowPlace; description = "How the window is placed: opened about 1760x1040 so Hyprland floats\nand centres it, left to Hyprland (tiled), or to the user's rules."; rust = "float"; };
   }; };
+  d.WindowConfig2 = t.submodule { options = {
+    decorations = o.opt { type = d.Decorations2; description = "The title bar and buttons: `auto` is the windows' own minimize,\nmaximize and close on a floating desktop (KDE, GNOME) and none on\na tiling one.\n\n- `auto`: The window's own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river).\n- `app`: Always the window's own buttons (no desktop title bar).\n- `system`: The desktop's title bar.\n- `none`: Neither (the header still moves the window, the edges resize)."; rust = "auto"; };
+  }; };
   d.WindowMode = t.enum [ "float" "tile" "rules" ];
   d.WindowMode2 = t.enum [ "float" "tile" "rules" ];
   d.WindowMode3 = t.enum [ "float" "tile" ];
@@ -970,4 +974,5 @@ in
   wallpaper = o.opt { type = d.Config9; description = "`[wallpaper]`: wallpapers per monitor, picker, modes, rotation."; };
   weather = o.opt { type = d.Config18; description = "`[weather]`: weather from Open-Meteo, its widget and entries."; };
   welcome = o.opt { type = d.Config20; description = "`[welcome]`: the welcome on the first login."; };
+  window = o.opt { type = d.WindowConfig2; description = "`[window]`: the shell's own app windows (home, settings, welcome, plugins)."; };
 }
