@@ -112,8 +112,15 @@ Page {
         }, more ?? {});
     }
     readonly property var base: st(null)
+    // wifi-controls: the window without the desktop's title bar, its own buttons (179 WC1).
+    readonly property var galleryWindow: Cells.variant === "wifi-controls" ? ({
+            ownControls: true,
+            frameless: true,
+            maximized: false
+        }) : null
     readonly property var galleryStates: ({
             "wifi": base,
+            "wifi-controls": base,
             "wifi-off": base,
             "wifi-sharing": st(null, {
                 modes: ["sharing"]

@@ -33,6 +33,8 @@ Surface {
     readonly property alias pageItem: pageLoader.item
     readonly property alias railItem: railLoader.item
     readonly property real band: flick.height
+    // What the header leaves free for the window's own buttons.
+    readonly property real controlsReserve: windowed && controls.shown ? controls.width : 0
 
     property alias backShown: actionRow.backShown
     property alias backEnabled: actionRow.backEnabled
@@ -80,6 +82,17 @@ Surface {
             width: parent.width
             height: PanelLook.header
 
+            // Moves the window where the desktop draws no title bar; the buttons at the header's end.
+            WindowDragArea {
+                anchors.fill: parent
+            }
+            WindowControls {
+                id: controls
+                visible: root.windowed && shown
+                x: parent.width - Look.space.md - width
+                y: Look.space.xl + (Look.control.lg - height) / 2
+            }
+
             Rectangle {
                 id: glyph
                 x: Look.space.xxl
@@ -100,7 +113,7 @@ Surface {
                 id: headSwitch
                 visible: root.switchShown
                 anchors.right: parent.right
-                anchors.rightMargin: Look.space.xxl
+                anchors.rightMargin: Look.space.xxl + root.controlsReserve
                 y: glyph.y + (glyph.height - height) / 2
                 checked: root.switchOn
                 accessibleName: root.title
@@ -110,7 +123,7 @@ Surface {
                 anchors.left: glyph.right
                 anchors.leftMargin: Look.space.lg
                 anchors.right: root.switchShown ? headSwitch.left : parent.right
-                anchors.rightMargin: root.switchShown ? Look.space.lg : Look.space.xxl
+                anchors.rightMargin: root.switchShown ? Look.space.lg : Look.space.xxl + root.controlsReserve
                 y: Look.space.xl
                 spacing: Look.space.xs
 

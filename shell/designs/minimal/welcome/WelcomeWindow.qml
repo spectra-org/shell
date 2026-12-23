@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../core"
 import "../../../modules/welcome"
 import ".."
 import "../panels"
@@ -17,6 +18,7 @@ AppWindow {
     open: false
 
     title: "Spectra Welcome"
+    decorations: Daemon.state?.window?.decorations ?? "auto"
     mode: "float"
     preferred: PanelLook.card
     minimum: Qt.size(720, 480)

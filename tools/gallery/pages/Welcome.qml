@@ -90,8 +90,15 @@ Page {
             })
         };
     }
+    // wifi-controls: the window without the desktop's title bar, its own buttons (179 WC1).
+    readonly property var galleryWindow: Cells.variant === "wifi-controls" ? ({
+            ownControls: true,
+            frameless: true,
+            maximized: false
+        }) : null
     readonly property var galleryStates: ({
             "hello": st({}),
+            "wifi-controls": st({}),
             "wifi": st({}),
             "wifi-password": st({}),
             "wifi-error": st({}),
