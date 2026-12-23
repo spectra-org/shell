@@ -206,6 +206,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 185 | [Plugin places: launcher commands (PX), a plugin window (PY), a settings section from a declared schema (PZ, PT)](185-plugin-places.md) | done: PX3, PY1, PZ1, PT1 (labels were PL, PW, PS, ED) |
 | 186 | [Shared DAV code: `spectra-dav` in the kit (transport, discovery, writes, the fake server), CalDAV and CardDAV on it](186-shared-dav.md) | accepted (phase 1 built on kit `dav`, calendar `dav`) |
 | 187 | [App icons: one template per app, in the app; theming finds it](187-app-icon-templates.md) | accepted (built on branches `icon-templates`) |
+| 188 | [Shared file chooser: `spectra-portal` in the kit (the FileChooser client, the fake portal), Connect and Mail on it](188-shared-portal.md) | accepted (built on kit `portal`, connect `portal`, mail `portal`) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
