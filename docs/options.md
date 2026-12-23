@@ -10031,6 +10031,49 @@ null or integer between 30 and 86400 (both inclusive)
 
 
 
+## programs\.spectra\.nextcloud\.settings\.window
+
+
+
+` [window] `: the Nextcloud window\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { decorations = "auto"; } `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
+## programs\.spectra\.nextcloud\.settings\.window\.decorations
+
+
+
+The window’s title bar and buttons (` auto `: its own buttons on a
+floating desktop, none on a tiling one)\.
+
+
+
+*Type:*
+null or one of “auto”, “app”, “system”, “none”
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` "auto" `)
+
+*Declared by:*
+ - [nextcloud: nix/home](https://github.com/spectra-org/nextcloud/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.plugins
 
 
@@ -11398,8 +11441,6 @@ null or one of “interval”, “stream”, “running”
 
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.name
 
-
-
 Its name (` [[bar.custom]] ` only): the bar entry ` plugin:<name> ` (or
 ` custom:<name> `) and its log ` $XDG_STATE_HOME/spectra/plugins/<name>.log `\.
 Letters, digits, ` - ` and ` _ `\.
@@ -11442,6 +11483,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.bar\.custom\.\*\.on_demand
+
+
 
 A plugin folder’s ` running ` program: start it only while an entry
 places the plugin (default: while it is enabled, e\.g\. one that only
@@ -13568,8 +13611,6 @@ null or one of “all”, “active”
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.per_monitor
 
-
-
 Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the
 workspaces on the bar’s monitor by name instead\.
 
@@ -13611,6 +13652,8 @@ null or integer between 1 and 30 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.special
+
+
 
 Special workspaces in the bar: where, which, and what the open one
 shows\. ` icons ` maps a bare name (no ` special: `) to a Material Symbol; the
@@ -15726,8 +15769,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.gaming\.clips\.enable
 
-
-
 Keep a replay buffer of the game’s monitor while a game session lives\.
 
 
@@ -15788,6 +15829,8 @@ null or integer between 5 and 300 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.gaming\.dock
+
+
 
 A dock on the stats panel’s edge: slide out for it, or stay beside it\.
 
@@ -17881,8 +17924,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.launcher\.super_tap
 
-
-
 SUPER pressed and released alone toggles the launcher\.
 
 
@@ -17922,6 +17963,8 @@ null or integer between 50 and 2000 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.super_tap\.when
+
+
 
 When a tap toggles the launcher\.
 
@@ -20073,8 +20116,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.url
 
-
-
 The server’s base address (the one the web UI has), https\.
 
 
@@ -20109,6 +20150,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.audio_rate
+
+
 
 The output sample rate in Hz: 0 (default) follows each file (joins
 within an album are bit-exact, PipeWire resamples; a rate change
@@ -22202,8 +22245,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.position
 
-
-
 Its corner (or ` center `)\.
 
 
@@ -22243,6 +22284,8 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.window
+
+
 
 Its window (a look’s ` window `): ` mode `, ` size `\.
 
@@ -24370,8 +24413,6 @@ null or (attribute set of (one of “normal”, “hidden”))
 
 ## programs\.spectra\.shell\.settings\.weather\.name
 
-
-
 The shown place name (e\.g\. for coordinates)\.
 
 
@@ -24411,6 +24452,8 @@ null or value “open-meteo” (singular enum)
 
 
 ## programs\.spectra\.shell\.settings\.weather\.refresh_min
+
+
 
 Minutes between fetches, 15-360\.
 
@@ -26939,8 +26982,6 @@ true
 
 ## programs\.spectra\.vault\.settings
 
-
-
 Written to ~/\.config/spectra/vault\.toml\. Typed: every key of the file,
 generated from Spectra’s config types (see the options below)\. Unset
 keys keep Spectra’s default and are left out of the file; when
@@ -27018,6 +27059,8 @@ null or (list of (submodule))
 
 
 ## programs\.spectra\.vault\.settings\.accounts\.\*\.email
+
+
 
 The account’s email\.
 

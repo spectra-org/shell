@@ -10,6 +10,7 @@ let
     server = o.req { type = t.str; description = "The server's address, `https://cloud.example.org`."; };
     user = o.req { type = t.str; description = "The login name."; };
   }; };
+  d.Decorations = t.enum [ "auto" "app" "system" "none" ];
   d.Folder = t.submodule { options = {
     local = o.opt { type = t.str; description = "The local folder (`~/Documents`)."; rust = ""; };
     paused = o.opt { type = t.bool; description = "Not synced until resumed (`spectra-nextcloud resume`)."; rust = false; };
@@ -24,9 +25,13 @@ let
     hidden = o.opt { type = t.bool; description = "Sync hidden files (dotfiles; nextcloudcmd `-h`)."; rust = false; };
     poll_secs = o.opt { type = (t.ints.between 30 86400); description = "A run per folder this often even without changes (server changes when\nthe server has no notify_push)."; rust = 300; };
   }; };
+  d.Window = t.submodule { options = {
+    decorations = o.opt { type = d.Decorations; description = "The window's title bar and buttons (`auto`: its own buttons on a\nfloating desktop, none on a tiling one).\n\n- `auto`: The window's own minimize, maximize and close in its header on a floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland, sway, niri, river).\n- `app`: Always the window's own buttons (no desktop title bar).\n- `system`: The desktop's title bar.\n- `none`: Neither (the header still moves the window, the edges resize)."; rust = "auto"; };
+  }; };
 in
 {
   account = o.opt { type = d.Account; description = "`[account]`: the shared Nextcloud account, declared by the config (106's\nmanaged accounts: locked in the app). Without it the account is signed in\nfrom the app's window (Login Flow v2)."; rust = null; };
   enable = o.opt { type = t.bool; description = "Use the Nextcloud app (on where it is installed unless set)."; rust = true; };
   sync = o.opt { type = d.Sync; description = "`[sync]`: folder sync with nextcloudcmd."; rust = { debounce_secs = 3; enable = true; exclude = [ ]; folders = [ ]; hidden = false; poll_secs = 300; }; };
+  window = o.opt { type = d.Window; description = "`[window]`: the Nextcloud window."; rust = { decorations = "auto"; }; };
 }

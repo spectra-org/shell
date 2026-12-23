@@ -661,5 +661,6 @@
 {"d":"Never synced, either way (Nextcloud's exclude syntax): a name or glob anywhere (`*.tmp`, `.~lock.*`); with a `/`, a path from the folder's root (`Build/`, `cache/*.bin`); a trailing `/` matches folders only.","f":"nextcloud","k":"sync.exclude","t":"list","v":[]},
 {"d":"","f":"nextcloud","k":"sync.folders","t":"list","v":[]},
 {"d":"Sync hidden files (dotfiles; nextcloudcmd `-h`).","f":"nextcloud","k":"sync.hidden","t":"bool","v":false},
-{"d":"A run per folder this often even without changes (server changes when the server has no notify_push).","f":"nextcloud","k":"sync.poll_secs","t":"num","v":300}
+{"d":"A run per folder this often even without changes (server changes when the server has no notify_push).","f":"nextcloud","k":"sync.poll_secs","t":"num","v":300},
+{"d":"The window's title bar and buttons (`auto`: its own buttons on a floating desktop, none on a tiling one).","f":"nextcloud","k":"window.decorations","t":"enum","v":"auto"}
 ]}
