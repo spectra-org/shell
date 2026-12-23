@@ -405,7 +405,7 @@ let
     thumbnails = o.opt { type = t.bool; description = "A thumbnail cache for the picker strip; off: the strip decodes the\npictures itself."; rust = true; };
   }; };
   d.CustomCommand = t.submodule { options = {
-    command = o.req { type = (t.listOf t.str); description = "The argv to run (not empty)."; };
+    command = o.req { type = (t.listOf t.str); description = "The argv to run (not empty); a leading `~` or `~/` in a word is the\nhome, as in a shell."; };
     dangerous = o.opt { type = t.bool; description = "Counts down first, like the guarded power rows."; rust = false; };
     description = o.opt { type = t.str; description = "The row's second line."; rust = ""; };
     icon = o.opt { type = t.str; description = "A Material Symbols glyph name for the row."; rust = "terminal"; };
@@ -682,7 +682,7 @@ let
       reboot = o.opt { type = (t.listOf t.str); };
       shutdown = o.opt { type = (t.listOf t.str); };
       suspend = o.opt { type = (t.listOf t.str); };
-    }; }); description = "An argv per action instead of the default."; };
+    }; }); description = "An argv per action instead of the default (a leading `~/` is the home)."; };
     confirm = o.opt { type = (t.listOf d.PowerAction); description = "Rows that count down first."; };
     countdown_s = o.opt { type = (t.ints.between 1 30); description = "The countdown, 1-30 s."; rust = 5; };
   }; };

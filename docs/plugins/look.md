@@ -155,7 +155,7 @@ Item {
 - `value` (api 1.1): its program's latest value (`{text, icon, tooltip, state, ...}`), null without one; `running`: the program runs and has sent one.
 - `data` (api 1.1): the `data` of that value, anything the program sends for the look; `onDataChanged` follows each change.
 - `send(data)` (api 1.1): sends `data` (any JSON value) to its program.
-- `run(cmd, done)`: runs a command in the daemon and calls `done(code, lines, error)` once it exits (30 s at most, 1000 lines). `cmd` is an argv array (`["nmcli", "-t", "device"]`) or a string for `sh -c`.
+- `run(cmd, done)`: runs a command in the daemon and calls `done(code, lines, error)` once it exits (30 s at most, 1000 lines). `cmd` is an argv array (`["nmcli", "-t", "device"]`) (a leading `~/` in a word is the home) or a string for `sh -c`.
 - `stream(cmd, onLine, onExit)`: calls `onLine(line)` per line until it exits; returns an object with `stop()`. It stops when the slot goes away.
 - `log(text)`: a line in the plugin's log (`~/.local/state/spectra/plugins/<name>.log`, Settings › Plugins › Open log). The commands' stderr and exit codes land there too.
 - `openPopout()`, `closePopout()`: the bar slot opens its popout.

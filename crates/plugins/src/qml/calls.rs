@@ -17,12 +17,10 @@ pub const RUN_TIMEOUT: Duration = Duration::from_secs(30);
 /// The lines a `run` keeps (the rest are dropped, and said so in the log).
 pub const RUN_LINES: usize = 1000;
 
-/// `argv` as one `sh -c` line, each word quoted.
+/// `argv` as one `sh -c` line, each word quoted (a leading `~/` stays the
+/// home).
 pub fn quote(argv: &[String]) -> String {
-    let words: Vec<String> = argv
-        .iter()
-        .map(|a| format!("'{}'", a.replace('\'', r"'\''")))
-        .collect();
+    let words: Vec<String> = argv.iter().map(|a| crate::program::sh_word(a)).collect();
     format!("exec {}", words.join(" "))
 }
 
@@ -142,6 +140,17 @@ mod tests {
     #[test]
     fn quotes_every_word() {
         let q = quote(&["nmcli".into(), "-t".into(), "it's; rm -rf ~".into()]);
-        assert_eq!(q, r"exec 'nmcli' '-t' 'it'\''s; rm -rf ~'");
+        assert_eq!(q, r"exec nmcli -t 'it'\''s; rm -rf ~'");
+    }
+
+    #[test]
+    fn a_leading_tilde_stays_for_the_shell() {
+        let q = quote(&[
+            "~/bin/x".into(),
+            "~".into(),
+            "a~/b".into(),
+            "~/my notes".into(),
+        ]);
+        assert_eq!(q, r"exec ~/bin/x ~ 'a~/b' ~/'my notes'");
     }
 }

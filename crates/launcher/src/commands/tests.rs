@@ -1,7 +1,7 @@
 use spectra_core::model::LauncherCommandKind;
 
 use super::power::{PowerAction, PowerAvail};
-use super::{Features, argv, registry};
+use super::{Features, argv, home_words, registry};
 use crate::config::Config;
 
 fn ids(cfg: &Config, f: Features, a: PowerAvail) -> Vec<String> {
@@ -190,6 +190,63 @@ command = ["hyprpicker", "-a"]
     assert_eq!(argv(&cfg, a, "custom.1").unwrap(), ["hyprpicker", "-a"]);
     assert_eq!(argv(&cfg, a, "custom.2"), None);
     assert_eq!(argv(&cfg, a, "custom.x"), None);
+}
+
+fn words(w: &[&str]) -> Vec<String> {
+    w.iter().map(|s| s.to_string()).collect()
+}
+
+#[test]
+fn a_leading_tilde_is_the_home() {
+    let got = home_words(
+        words(&["~/bin/x", "~", "~/", "a~/b", "~user/x", "--f=~/y", "~x"]),
+        Some("/home/u"),
+    );
+    assert_eq!(
+        got,
+        [
+            "/home/u/bin/x",
+            "/home/u",
+            "/home/u/",
+            "a~/b",
+            "~user/x",
+            "--f=~/y",
+            "~x"
+        ]
+    );
+    // No home known: left as typed.
+    assert_eq!(home_words(words(&["~/x"]), None), ["~/x"]);
+    assert_eq!(home_words(words(&["~/x"]), Some("")), ["~/x"]);
+}
+
+#[test]
+fn rows_and_power_commands_run_from_the_home() {
+    let cfg: Config = toml::from_str(
+        r#"
+[[commands]]
+name = "Mine"
+command = ["~/bin/mine", "~/notes"]
+
+[power.commands]
+shutdown = ["~/bin/off"]
+"#,
+    )
+    .unwrap();
+    cfg.validate().unwrap();
+    let Ok(h) = std::env::var("HOME") else { return };
+    let a = PowerAvail::default();
+    assert_eq!(
+        argv(&cfg, a, "custom.0").unwrap(),
+        [format!("{h}/bin/mine"), format!("{h}/notes")]
+    );
+    assert_eq!(
+        argv(&cfg, a, "power.shutdown").unwrap(),
+        [format!("{h}/bin/off")]
+    );
+    assert_eq!(
+        crate::action::argv(&cfg, a, PowerAction::Shutdown).unwrap(),
+        [format!("{h}/bin/off")]
+    );
 }
 
 #[test]

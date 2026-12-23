@@ -58,7 +58,7 @@ pub struct PowerConfig {
     /// The countdown, 1-30 s.
     #[schemars(range(min = 1, max = 30))]
     pub countdown_s: u32,
-    /// An argv per action instead of the default.
+    /// An argv per action instead of the default (a leading `~/` is the home).
     pub commands: BTreeMap<PowerAction, Vec<String>>,
 }
 
@@ -86,7 +86,8 @@ pub struct CustomCommand {
     /// A Material Symbols glyph name for the row.
     #[serde(default = "default_icon")]
     pub icon: String,
-    /// The argv to run (not empty).
+    /// The argv to run (not empty); a leading `~` or `~/` in a word is the
+    /// home, as in a shell.
     pub command: Vec<String>,
     /// Counts down first, like the guarded power rows.
     #[serde(default)]

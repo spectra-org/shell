@@ -332,11 +332,11 @@ async fn load_reports_become_health() {
 async fn run_and_stream_answer_the_caller() {
     let f = Fake::default();
     f.script(
-        "exec 'hyprctl' 'version'",
+        "exec hyprctl version",
         vec![out("v1"), err("warn"), out("v2"), exit(3)],
     );
     f.script(
-        "exec 'tail' '-f'",
+        "exec tail -f",
         vec![
             out("a"),
             Step::Sleep(Duration::from_secs(1)),
@@ -377,7 +377,7 @@ async fn run_and_stream_answer_the_caller() {
         timeout(Duration::from_secs(30), s.recv()).await.is_err(),
         "stopped: no \"c\""
     );
-    assert_eq!(h.fake.starts("exec 'tail' '-f'"), 1);
+    assert_eq!(h.fake.starts("exec tail -f"), 1);
     let log = std::fs::read_to_string(h.dir.path().join("logs/ws.log")).unwrap();
     assert!(
         log.contains("warn") && log.contains("hyprctl: exit 3"),

@@ -17422,7 +17422,8 @@ null or (list of (submodule))
 
 
 
-The argv to run (not empty)\.
+The argv to run (not empty); a leading ` ~ ` or ` ~/ ` in a word is the
+home, as in a shell\.
 
 
 
@@ -17651,7 +17652,7 @@ null or (list of (one of “lock”, “suspend”, “hibernate”, “logout�
 
 
 
-An argv per action instead of the default\.
+An argv per action instead of the default (a leading ` ~/ ` is the home)\.
 
 
 

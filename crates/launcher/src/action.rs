@@ -18,6 +18,7 @@ pub fn argv(cfg: &Config, avail: PowerAvail, a: PowerAction) -> Result<Vec<Strin
         .get(&a)
         .cloned()
         .or_else(|| a.default_command())
+        .map(crate::commands::home_words_env)
         .ok_or_else(|| format!("{} is the shell's, not a rule's", a.key()))
 }
 

@@ -32,8 +32,29 @@ pub fn argv(cfg: &Config, avail: PowerAvail, id: &str) -> Option<Vec<String>> {
             .commands
             .get(&a)
             .cloned()
-            .or_else(|| a.default_command());
+            .or_else(|| a.default_command())
+            .map(home_words_env);
     }
     let i: usize = id.strip_prefix("custom.")?.parse().ok()?;
-    cfg.commands.get(i).map(|c| c.command.clone())
+    cfg.commands
+        .get(i)
+        .map(|c| home_words_env(c.command.clone()))
+}
+
+/// `argv` with a leading `~` or `~/` of a word as the home, as a shell
+/// would expand it (the daemon runs argv without one). `~user` stays.
+pub fn home_words(argv: Vec<String>, home: Option<&str>) -> Vec<String> {
+    let Some(h) = home.filter(|h| !h.is_empty()) else {
+        return argv;
+    };
+    argv.into_iter()
+        .map(|w| match w.strip_prefix('~') {
+            Some(rest) if rest.is_empty() || rest.starts_with('/') => format!("{h}{rest}"),
+            _ => w,
+        })
+        .collect()
+}
+
+pub(crate) fn home_words_env(argv: Vec<String>) -> Vec<String> {
+    home_words(argv, std::env::var("HOME").ok().as_deref())
 }
