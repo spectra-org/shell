@@ -77,7 +77,7 @@ ShellRoot {
             }], [() => f.status === "unavailable", () => {
                 ok("no module: unavailable", f.status === "unavailable" && !f.running);
                 use("stuck");
-            }], [() => f.status === "unavailable", () => {
+            }, 30000], [() => f.status === "unavailable", () => {
                 ok("a conversation stuck before its prompt is aborted, then unavailable", f.status === "unavailable" && !f.running && f.fails === f.failMax);
                 use("timeout");
             }, 40000], [() => f.resting, () => {

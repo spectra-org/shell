@@ -18381,6 +18381,29 @@ null or one of “auto”, “off”
 
 
 
+## programs\.spectra\.shell\.settings\.lock\.fingerprint_fresh_ms
+
+
+
+A finger match this soon (ms, 0-10000) after the reader first asks,
+after a lock or a wake, is ignored and the reader asked again: a reader
+in the power button keeps the press that woke the machine\. 0: off\.
+
+
+
+*Type:*
+null or integer between 0 and 10000 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` 1500 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.lock\.input
 
 
@@ -20094,8 +20117,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.separate_libraries
 
-
-
 Audiobookshelf libraries (names or ids) kept apart: their own
 sidebar entry and page, left out of the merged pages and Home\.
 
@@ -20115,6 +20136,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.url
+
+
 
 The server’s base address (the one the web UI has), https\.
 
@@ -22223,8 +22246,6 @@ null or one of “covered”, “busy”, “off”
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.monitor
 
-
-
 The connector, e\.g\. ` DP-1 ` (no role or ` desc: ` selector yet);
 empty: the first monitor\.
 
@@ -22244,6 +22265,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.position
+
+
 
 Its corner (or ` center `)\.
 
@@ -24391,8 +24414,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.weather\.modes
 
-
-
 Per mode (` gaming `, ` sharing `, ` locked ` or one of ` [modes.<name>] `):
 ` "normal" ` or ` "hidden" `\.
 
@@ -24412,6 +24433,8 @@ null or (attribute set of (one of “normal”, “hidden”))
 
 
 ## programs\.spectra\.shell\.settings\.weather\.name
+
+
 
 The shown place name (e\.g\. for coordinates)\.
 
@@ -26947,8 +26970,6 @@ TOML value
 
 ## programs\.spectra\.vault\.passkeys\.enable
 
-
-
 Whether to enable the vault’s passkeys (` [passkeys] enable = true ` in vault\.toml)\. Also
 needs the NixOS side (` programs.spectra.vault.passkeys.enable ` and
 ` programs.spectra.users `): the helper that gives each user one virtual
@@ -26981,6 +27002,8 @@ true
 
 
 ## programs\.spectra\.vault\.settings
+
+
 
 Written to ~/\.config/spectra/vault\.toml\. Typed: every key of the file,
 generated from Spectra’s config types (see the options below)\. Unset

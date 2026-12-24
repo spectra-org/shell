@@ -152,6 +152,14 @@ pub struct LockInfo {
     /// start from the state cache, before the daemon answers.
     #[serde(default)]
     pub at_start: bool,
+    /// `[lock] fingerprint_fresh_ms`: a finger match this soon after the
+    /// reader first asks (after a lock or a wake) is ignored.
+    #[serde(default = "fresh_default")]
+    pub fingerprint_fresh_ms: u32,
+}
+
+fn fresh_default() -> u32 {
+    1500
 }
 
 fn upower_default() -> bool {
@@ -178,6 +186,7 @@ impl Default for LockInfo {
             battery: LockBattery::default(),
             upower: true,
             at_start: false,
+            fingerprint_fresh_ms: 1500,
         }
     }
 }

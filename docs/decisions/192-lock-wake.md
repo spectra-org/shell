@@ -23,6 +23,7 @@ Status: accepted · Source: you (2026-12-23, the laptop) + inferred (the fixes)
 - Unlocking before the daemon ever connected (seconds-fast typing on a slow boot) gets the daemon's pending at-start request once more: one more password.
 - `on_lock` commands and the marker come after the lock-in now (~0.6 s later).
 - The 3 s settle cap: a view that never reports its lock-in done still reports `locked` then.
-- The faster finger re-arm let a power-button reader's kept wake press unlock right after a hibernate (you, 2026-12-24): 193 drops a match that quick.
+- The faster finger re-arm let a power-button reader's kept wake press unlock right after a hibernate (you, 2026-12-24: "yes i woke it with the power button, reader is in it"): 193 drops a match that quick (`[lock] fingerprint_fresh_ms`).
+- `locked` flapped off/on/off at every unlock (you, your journal: `rules: mode locked` on/off within a second), so `on_lock` ran again: fixed in 193.
 
 **Open:** whether an at-once lock should fade its wallpaper in when the decode is late (now it pops in over the opaque base).

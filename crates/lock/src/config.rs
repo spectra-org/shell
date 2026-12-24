@@ -51,6 +51,11 @@ pub struct Config {
     /// `auto`: a finger unlocks too, when fprintd has a reader and you an
     /// enrolled finger (PAM file `spectra-lock-fingerprint`); `off`: password only.
     pub fingerprint: FingerprintMode,
+    /// A finger match this soon (ms, 0-10000) after the reader first asks,
+    /// after a lock or a wake, is ignored and the reader asked again: a reader
+    /// in the power button keeps the press that woke the machine. 0: off.
+    #[schemars(range(max = 10000))]
+    pub fingerprint_fresh_ms: u32,
     /// Animate lock and unlock.
     pub animation: bool,
     pub lock_from: LockFade,
@@ -103,6 +108,7 @@ impl Default for Config {
             input: i.input,
             pam_dir: i.pam_dir,
             fingerprint: FingerprintMode::Auto,
+            fingerprint_fresh_ms: i.fingerprint_fresh_ms,
             animation: i.animation,
             lock_from: i.lock_from,
             unlock_to: i.unlock_to,
@@ -218,6 +224,12 @@ fn validate_inner(cfg: &Config) -> anyhow::Result<()> {
                 "privacy: {k:?} takes no privacy level (media, weather, calendar, notifications, battery)"
             );
         }
+    }
+    if cfg.fingerprint_fresh_ms > 10000 {
+        bail!(
+            "fingerprint_fresh_ms must be 0-10000, got {}",
+            cfg.fingerprint_fresh_ms
+        );
     }
     if cfg.sleep_wait_ms > 4500 {
         bail!("sleep_wait_ms must be 0-4500, got {}", cfg.sleep_wait_ms);

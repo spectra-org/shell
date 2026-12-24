@@ -207,6 +207,7 @@
 {"d":"Lock on request (CLI, shortcut, idle, sleep); off: requests are ignored and no sleep inhibitor is held.","f":"spectra","k":"lock.enable","t":"bool","v":true},
 {"d":"What the lockscreen shows, in order: `clock`, `date`, `password`, then the cards top to bottom (steady first: `weather`, `battery`, `media`, `calendar`, `notifications`); unknown ones are left out.","f":"spectra","k":"lock.entries","t":"list","v":["clock","date","password"]},
 {"d":"`auto`: a finger unlocks too, when fprintd has a reader and you an enrolled finger (PAM file `spectra-lock-fingerprint`); `off`: password only.","f":"spectra","k":"lock.fingerprint","t":"enum","v":"auto"},
+{"d":"A finger match this soon (ms, 0-10000) after the reader first asks, after a lock or a wake, is ignored and the reader asked again: a reader in the power button keeps the press that woke the machine. 0: off.","f":"spectra","k":"lock.fingerprint_fresh_ms","t":"num","v":1500},
 {"d":"Where the password field goes: `main` (default), `focused`, `all`, or a monitor spec (role, port, `desc:`).","f":"spectra","k":"lock.input","t":"str","v":"main"},
 {"d":"`split` (clock and field left, cards on the right edge), the only layout.","f":"spectra","k":"lock.layout","t":"enum","v":"split"},
 {"d":"What the lock fades in from and the unlock fades out to.","f":"spectra","k":"lock.lock_from","t":"enum","v":"desktop"},

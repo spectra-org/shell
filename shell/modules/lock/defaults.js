@@ -27,5 +27,6 @@ var info = {
         battery: "full"
     },
     upower: true,
-    at_start: false
+    at_start: false,
+    fingerprint_fresh_ms: 1500
 };

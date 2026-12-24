@@ -747,3 +747,18 @@ async fn long_sleep_and_reconnect_never_drop_the_lock() {
         "nothing asked of a locked shell: {got:?}"
     );
 }
+
+// A finger match this soon after the reader's first prompt (a lock, a wake)
+// is dropped: a power-button reader keeps the waking press.
+#[test]
+fn fingerprint_fresh_ms_key() {
+    assert_eq!(cfg("").fingerprint_fresh_ms, 1500);
+    assert_eq!(LockInfo::default().fingerprint_fresh_ms, 1500);
+    let c = cfg("fingerprint_fresh_ms = 0");
+    c.validate().unwrap();
+    assert_eq!(
+        resolve::lock_info(&c, &[], &Roles::default()).fingerprint_fresh_ms,
+        0
+    );
+    assert!(err("fingerprint_fresh_ms = 10001").contains("fingerprint_fresh_ms"));
+}
