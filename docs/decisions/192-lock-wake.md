@@ -1,5 +1,5 @@
 # 192 The lock at boot and after a wake: there at once, whole
-Status: accepted · Source: you (2026-12-23, the laptop) + inferred (the fixes)
+Status: done (you, 2026-12-24: "wokrs") · Source: you (2026-12-23, the laptop) + inferred (the fixes)
 
 **Reports (you):** "id prefer it if the lockscreen was already visible when the computer boots (and the lock is started on boot per option) … i just see the normal desktop with the shell first and then after that it starts the lock animation"; "when bringing the laptop screen back up i see the lock screens sidebar but the rest is just clear, and after a second it loads in the clock + login field. also the fingerprint seems to need a few seconds … same happens out of hibernate".
 

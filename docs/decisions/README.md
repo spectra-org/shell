@@ -1,4 +1,4 @@
-| 193 | [The lock's finger counts only a fresh touch after a lock or a wake (a power-button reader's kept press after a hibernate)](193-lock-fresh-finger.md) | accepted |
+| 193 | [The lock's finger counts only a fresh touch after a lock or a wake (a power-button reader's kept press after a hibernate)](193-lock-fresh-finger.md) | done |
 # Decisions
 
 One decision per file. Short. If it needs more than a screen, split it.
@@ -210,7 +210,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 188 | [Shared file chooser: `spectra-portal` in the kit (the FileChooser client, the fake portal), Connect and Mail on it](188-shared-portal.md) | accepted (built on kit `portal`, connect `portal`, mail `portal`) |
 | 189 | [German and English: a kit `Tr` lookup over JSON catalogs, English text as key, Rust sends keys](189-i18n.md) | proposed (low priority) |
 | 191 | [Live theming for search.nixos.org: the Catppuccin `nixos-search` style plus Spectra's leftovers rules, like Proton Mail (116)](191-nixos-search-theming.md) | done |
-| 192 | [The lock at boot and after a wake: there at once, whole (the shell locks first from the state cache, `lock_at_once` for sleep and start, `locked` after the lock-in, faster finger re-arm)](192-lock-wake.md) | accepted |
+| 192 | [The lock at boot and after a wake: there at once, whole (the shell locks first from the state cache, `lock_at_once` for sleep and start, `locked` after the lock-in, faster finger re-arm)](192-lock-wake.md) | done |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

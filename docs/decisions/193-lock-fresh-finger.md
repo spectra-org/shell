@@ -1,5 +1,5 @@
 # 193 The lock's finger counts only a fresh touch after a lock or a wake
-Status: accepted · Source: you (2026-12-24, the laptop: "after hibernate the lock screen just closed itself on waking it up again"; "yes i woke it with the power button, reader is in it") + inferred (the window, its default)
+Status: done (you, 2026-12-24: "wokrs") · Source: you (2026-12-24, the laptop: "after hibernate the lock screen just closed itself on waking it up again"; "yes i woke it with the power button, reader is in it") + inferred (the window, its default)
 
 **Report:** on the ThinkPad E14 Gen 7 (lid: suspend-then-hibernate, `HibernateDelaySec = 2h`, fprintd on, an enrolled finger), the lock closed by itself after a resume from hibernate; after a plain suspend (lid open) it stayed.
 
