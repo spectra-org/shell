@@ -65,8 +65,7 @@ Singleton {
     // Per submit: waiting for the daemon's `keyring_ready` before PAM runs.
     property bool waking: false
 
-    // Equal to LockInfo::default(), used without a daemon.
-    readonly property var defaultInfo: Defaults.info
+    readonly property var defaultInfo: Defaults.info // LockInfo::default(), without a daemon
     readonly property var info: Daemon.state?.lock ?? defaultInfo
 
     // The finger (171): the daemon says whether a reader with an enrolled
@@ -96,6 +95,7 @@ Singleton {
         // Stopped before fprintd suspends the reader.
         asleep: root.lidClosed || root.fingerInfo?.sleeping === true
         rearm: root.fingerInfo?.rearm ?? 0
+        freshAfter: root.info.fingerprint_fresh_ms ?? 1500
         fingerPresent: root.fingerInfo?.finger_present === true
         noMatches: root.fingerInfo?.no_matches ?? 0
         onMatched: root.fingerUnlock()
@@ -254,9 +254,9 @@ Singleton {
     function finishUnlock() {
         if (!unlocking)
             return;
-        unlocking = false;
         unlockTimer.stop();
-        release();
+        release(); // first: `reported` never reads locked in between
+        unlocking = false;
     }
 
     function release() {
@@ -296,9 +296,9 @@ Singleton {
         if (!locked || preview !== "")
             return;
         console.warn("spectra: session lock ended by the compositor");
-        unlocking = false;
         unlockTimer.stop();
         release();
+        unlocking = false;
         Daemon.send({
             type: "lock_failed"
         });

@@ -16,9 +16,17 @@ ShellRoot {
     property int failures: 0
     property var win: null
     property int step: 0
+    property var reports: []
+
+    Connections {
+        target: Lock
+        function onReportedChanged() {
+            shell.reports = shell.reports.concat([Lock.reported]);
+        }
+    }
 
     function ok(name, cond) {
-        console.log("LOCKCLOSED " + (cond ? "pass " : "FAIL ") + name + (cond ? "" : " (locked " + Lock.locked + ", unlocking " + Lock.unlocking + ")"));
+        console.log("LOCKCLOSED " + (cond ? "pass " : "FAIL ") + name + (cond ? "" : " (locked " + Lock.locked + ", unlocking " + Lock.unlocking + ", reports " + JSON.stringify(reports) + ")"));
         if (!cond)
             failures += 1;
     }
@@ -74,6 +82,7 @@ ShellRoot {
                     sleeping: true
                 }
             });
+            Lock.confirmed = true;
             Lock.lock();
             win = viewComp.createObject(shell);
             win.visible = true;
@@ -102,6 +111,7 @@ ShellRoot {
             Lock.lockAtStart();
             Lock.lock();
             ok("the start lock and a repeated request keep it locked", held());
+            ok("the finger's fresh window from the config", Lock.finger.freshAfter === 1500);
             break;
         case 4:
             // Long enough for the unlock (2 s) and settle (3 s) timers, had one run.
@@ -111,6 +121,11 @@ ShellRoot {
             ok("seconds later still locked", held());
             ok("still whole", whole(win.view));
             ok("nothing started an unlock", Lock.unlockedBy === "");
+            ok("reported locked", Lock.reported);
+            reports = [];
+            Lock.unlock();
+            Lock.finishUnlock();
+            ok("an unlock reports one edge, no locked in between", JSON.stringify(reports) === "[false]" && !Lock.locked);
             console.log(failures === 0 ? "LOCKCLOSED OK" : "LOCKCLOSED FAILED " + failures);
             Lock.release();
             Qt.quit();
