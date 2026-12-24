@@ -1,3 +1,4 @@
+| 193 | [The lock's finger counts only a fresh touch after a lock or a wake (a power-button reader's kept press after a hibernate)](193-lock-fresh-finger.md) | accepted |
 # Decisions
 
 One decision per file. Short. If it needs more than a screen, split it.
