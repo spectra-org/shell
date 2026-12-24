@@ -13,6 +13,7 @@ ShellRoot {
     property var seen: []
     property int matches: 0
     property int step: 0
+    property double usedAt: 0
 
     function ok(name, cond) {
         n++;
@@ -28,6 +29,7 @@ ShellRoot {
         f.configDirectory = base + "/" + name;
         seen = [];
         matches = 0;
+        usedAt = Date.now();
         f.reset();
         f.wanted = true;
     }
@@ -45,8 +47,22 @@ ShellRoot {
     //  what to check and do then]
     readonly property var steps: [[() => true, () => {
                 ok("not wanted: off", f.status === "off" && !f.running);
+                // A power-button reader matches the press that woke the machine at once.
                 use("match");
-            }], [() => matches === 1, () => {
+            }], [() => false, () => {
+                ok("a match right after the first prompt is dropped", matches === 0 && f.dropped > 0);
+                ok("dropped: it waits on, no try or failure counted", f.blocked === "" && f.fails === 0 && f.timeouts === 0 && f.status !== "unavailable");
+            }, 1000], [() => matches === 1, () => {
+                ok("after freshAfter a match counts", matches === 1 && Date.now() - usedAt >= f.freshAfter);
+                f.asleep = true;
+                f.asleep = false;
+                root.usedAt = Date.now();
+                root.matches = 0;
+            }, 4000], [() => false, () => {
+                ok("a wake arms it again", matches === 0);
+                f.freshAfter = 0;
+                use("match");
+            }, 800], [() => matches === 1, () => {
                 ok("a match is reported once", matches === 1);
                 ok("the prompt showed as waiting", seen.includes("waiting"));
                 ok("no conversation after a match", !f.running);

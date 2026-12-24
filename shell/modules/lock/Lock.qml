@@ -7,8 +7,7 @@ import QtQuick
 import "../../core"
 import "defaults.js" as Defaults
 
-// Lockscreen state. Data only, no visuals. The design draws a
-// WlSessionLock while `locked` (or overlay windows in preview).
+// Lockscreen state, data only: the design draws a WlSessionLock while `locked` (overlay windows in preview).
 Singleton {
     id: root
 
@@ -100,6 +99,7 @@ Singleton {
         fingerPresent: root.fingerInfo?.finger_present === true
         noMatches: root.fingerInfo?.no_matches ?? 0
         onMatched: root.fingerUnlock()
+        onDroppedMatch: LockDebug.log("", "fingerprint match right after the lock or a wake: dropped, asking again")
     }
     readonly property string pamDirectory: info.pam_dir ?? (Quickshell.shellDir + "/assets/pam.d")
 

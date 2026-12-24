@@ -18,6 +18,7 @@ Read the root AGENTS.md first; this file adds the rules for lock. Tier: stable.
 - `spectra lock --wait` retries up to 60 s while the daemon is down, then errors and sends nothing; the daemon keeps a request until the shell locks.
 - UPower probe: absent sets `upower: false` (the battery card then shows only the phone and never touches UPower); a failing or hung bus counts as present (Quickshell would log "Could not start UPower" otherwise, 099).
 - Desktop snapshots are experimental (`SPECTRA_LOCK_SNAPSHOT=1`); the lock starts transparent over the live desktop.
+- A finger match within 1.5 s of the first prompt after a lock or wake is dropped (193, power-button readers); probes that permit at once set `freshAfter: 0`.
 - `locked` waits for every lock view's lock-in (`LockSettle`, 3 s cap): a sleep holds until then; `on_lock` runs ~0.6 s after the lock-in starts.
 - Timing log: `[lock] debug = true` or `SPECTRA_LOCK_DEBUG=1` writes `<state>/lock-debug.log` (the one before: `.1`).
 - Startup line for Hyprland: `spectra lock --wait || hyprctl dispatch 'hl.dsp.global("spectra:lock")'` (the shortcut locks in the shell without the daemon).

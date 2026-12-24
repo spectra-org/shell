@@ -67,6 +67,15 @@ Scope {
     // as a failure.
     property int promptWait: 10000
     property int talkWait: 45000
+    // A match within `freshAfter` ms of the reader's first prompt after a
+    // lock, a wake or a re-arm is dropped and the reader asked again: a reader
+    // in the power button keeps the press that woke the machine and matches it
+    // at once (a resume from hibernate needs that press). `firstPromptAt`: -1
+    // off, 0 armed until the first prompt, else that prompt's time.
+    property int freshAfter: 1500
+    property double firstPromptAt: -1
+    property int dropped: 0
+    signal droppedMatch
 
     property int fails: 0
     property int timeouts: 0
@@ -96,6 +105,7 @@ Scope {
 
     // A new lock: every limit starts over.
     function reset() {
+        firstPromptAt = 0;
         fails = 0;
         timeouts = 0;
         resting = false;
@@ -220,6 +230,8 @@ Scope {
             watchdog.interval = root.talkWait;
             watchdog.restart();
             root.prompted = true;
+            if (root.firstPromptAt === 0)
+                root.firstPromptAt = Date.now();
             root.fails = 0;
             if (pam.messageIsError) {
                 // The daemon's no-match count tells a no-match from a hint;
@@ -247,6 +259,16 @@ Scope {
             return;
         holdTimer.stop();
         if (result === PamResult.Success) {
+            if (firstPromptAt >= 0 && (firstPromptAt === 0 || Date.now() - firstPromptAt < freshAfter)) {
+                if (firstPromptAt === 0)
+                    firstPromptAt = Date.now();
+                dropped++;
+                droppedMatch();
+                status = "starting";
+                message = "";
+                later(restartPause);
+                return;
+            }
             status = "idle";
             message = "";
             matched();

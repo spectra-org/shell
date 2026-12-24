@@ -714,3 +714,36 @@ async fn reload_keeps_at_start_in_the_info_without_locking() {
             .at_start
     );
 }
+
+// Fail closed across a long sleep (suspend-then-hibernate): a lock that was
+// not confirmed in time is still asked for after the wake and a shell
+// reconnect (its `locked: false`); a confirmed one is never taken back.
+#[spectra_core::rt::test(paused)]
+async fn long_sleep_and_reconnect_never_drop_the_lock() {
+    let (sleep, sig, mut cmds) = fake_sleep();
+    let (bus, mut rx) = start(cfg(""), Some(sleep));
+    settle().await;
+    sig.send(true).await.unwrap();
+    assert!(next_wanted(&mut rx).await);
+    spectra_core::rt::time::advance(Duration::from_millis(4000)).await;
+    assert_eq!(cmds.recv().await, Some(SleepCmd::Release));
+    spectra_core::rt::time::advance(Duration::from_secs(2 * 3600)).await;
+    sig.send(false).await.unwrap();
+    assert_eq!(cmds.recv().await, Some(SleepCmd::Inhibit));
+    bus.publish(Event::LockChanged(false));
+    let got = drain(&mut rx).await;
+    assert!(wanted(&got).is_empty(), "request kept: {got:?}");
+    // Now the shell locks, sleeps again, wakes and reconnects.
+    bus.publish(Event::LockChanged(true));
+    assert!(!next_wanted(&mut rx).await);
+    sig.send(true).await.unwrap();
+    assert_eq!(cmds.recv().await, Some(SleepCmd::Release));
+    spectra_core::rt::time::advance(Duration::from_secs(2 * 3600)).await;
+    sig.send(false).await.unwrap();
+    assert_eq!(cmds.recv().await, Some(SleepCmd::Inhibit));
+    let got = drain(&mut rx).await;
+    assert!(
+        wanted(&got).is_empty(),
+        "nothing asked of a locked shell: {got:?}"
+    );
+}
