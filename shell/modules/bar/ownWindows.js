@@ -23,7 +23,8 @@ const byTitle = {
     "Spectra Music": "music_note",
     "Spectra Home": "home",
     "Spectra Calendar": "calendar_month",
-    "Spectra Settings": "settings"
+    "Spectra Settings": "settings",
+    "Spectra Welcome": "waving_hand"
 };
 
 // Any other window of the shell's process.
