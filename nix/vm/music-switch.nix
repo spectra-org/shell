@@ -128,37 +128,43 @@ in
                 assert a["playing"] and a["position"] > 2, a
                 assert main_pid() == a["pid"], (main_pid(), a)
 
-            with subtest("the switch: sd-switch's reload, then the daemon's and the shell's"):
-                sh("ln -sfn /etc/spectra-test/b.service ~/.config/systemd/user/spectra-music.service"
-                   " && systemctl --user daemon-reload && systemctl --user reload spectra-music")
-                sh("systemctl --user reload-or-restart spectra-music")
-                sh("systemctl --user reload-or-restart spectra-music")
-                machine.wait_until_succeeds(
-                    "runuser -u alice -- env XDG_RUNTIME_DIR=/run/user/1000 music-client state"
-                    " | grep -q spectra-music-b", timeout=30)
-                # Settle: a stray extra hand-over would show by now.
-                time.sleep(4)
+            try:
+                with subtest("the switch: sd-switch's reload, then the daemon's and the shell's"):
+                    sh("ln -sfn /etc/spectra-test/b.service ~/.config/systemd/user/spectra-music.service"
+                       " && systemctl --user daemon-reload && systemctl --user reload spectra-music")
+                    sh("systemctl --user reload-or-restart spectra-music")
+                    sh("systemctl --user reload-or-restart spectra-music")
+                    machine.wait_until_succeeds(
+                        "runuser -u alice -- env XDG_RUNTIME_DIR=/run/user/1000 music-client state"
+                        " | grep -q spectra-music-b", timeout=30)
+                    # Settle: a stray extra hand-over would show by now.
+                    time.sleep(4)
 
-            with subtest("B plays on as the unit's own main process"):
-                b = state_until(lambda s: s["playing"] and (s["index"], s["position"]) > (a["index"], a["position"] + 4))
-                print(a, b)
-                assert b["playing"], b
-                assert (b["index"], b["position"]) > (a["index"], a["position"] + 4), (a, b)
-                assert main_pid() == b["pid"], (main_pid(), b)
-                assert sh("systemctl --user is-active spectra-music").strip() == "active"
-                journal = sh("journalctl --user -u spectra-music --no-pager")
-                print(journal)
-                assert "not our child" not in journal, "systemd took B as an alien main process"
-                log = sh("cat ~/.local/state/spectra/music/service.log")
-                print(log)
-                handed = journal.count("handing over to a new service") + log.count("handing over to a new service")
-                assert handed == 1, f"{handed} hand-overs"
+                with subtest("B plays on as the unit's own main process"):
+                    b = state_until(lambda s: s["playing"] and (s["index"], s["position"]) > (a["index"], a["position"] + 4))
+                    print(a, b)
+                    assert b["playing"], b
+                    assert (b["index"], b["position"]) > (a["index"], a["position"] + 4), (a, b)
+                    assert main_pid() == b["pid"], (main_pid(), b)
+                    assert sh("systemctl --user is-active spectra-music").strip() == "active"
+                    journal = sh("journalctl --user -u spectra-music --no-pager")
+                    print(journal)
+                    assert "not our child" not in journal, "systemd took B as an alien main process"
+                    log = sh("cat ~/.local/state/spectra/music/service.log")
+                    print(log)
+                    handed = journal.count("handing over to a new service") + log.count("handing over to a new service")
+                    assert handed == 1, f"{handed} hand-overs"
 
-            with subtest("a stop lets B save and quit"):
-                sh("systemctl --user stop spectra-music")
-                journal = sh("journalctl --user -u spectra-music --no-pager")
-                assert "SIGKILL" not in journal, journal
-                log = sh("cat ~/.local/state/spectra/music/service.log")
-                assert "music: stopping" in log, log
+                with subtest("a stop lets B save and quit"):
+                    sh("systemctl --user stop spectra-music")
+                    journal = sh("journalctl --user -u spectra-music --no-pager")
+                    assert "SIGKILL" not in journal, journal
+                    log = sh("cat ~/.local/state/spectra/music/service.log")
+                    assert "music: stopping" in log, log
+            except Exception:
+                # Services started by a hand-over log here, not to the journal.
+                print(sh("cat ~/.local/state/spectra/music/service.log;"
+                         " journalctl --user -u spectra-music --no-pager"))
+                raise
         '';
     }
