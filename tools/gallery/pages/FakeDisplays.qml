@@ -19,7 +19,8 @@ QtObject {
         const now = Object.assign({
             output: conn,
             enabled: true,
-            mode: mode(w, h, hz),
+            // Hyprland reads the running rate with more decimals than its mode list.
+            mode: mode(w, h, hz + 0.002),
             x: x,
             y: 0,
             scale: 1,

@@ -57,8 +57,13 @@ Singleton {
         draft = Draft.edit(draft, conn, field, value);
     }
 
-    property int _snapSeq: 0
+    // Seeded from the clock: a snap answer left in the daemon's state from an
+    // earlier shell never matches this one's numbers.
+    property int _snapSeq: Math.floor(Date.now() / 1000) % 1000000000
+    property int _snapTaken: -1
+    property string _snapMoved: ""
     function drop(conn: string, x: int, y: int): void {
+        _snapMoved = conn;
         draft = Draft.edit(Draft.edit(draft, conn, "x", Math.round(x)), conn, "y", Math.round(y));
         _snapSeq += 1;
         Daemon.send({
@@ -69,10 +74,23 @@ Singleton {
         });
     }
     readonly property var _snapped: info.snapped ?? null
-    on_SnappedChanged: if (_snapped && _snapped.seq === _snapSeq)
-        draft = _snapped.outputs
+    // The answer once (every later state carries it again), and only the
+    // moved monitor's place: edits made meanwhile stay.
+    on_SnappedChanged: {
+        if (!_snapped || _snapped.seq !== _snapSeq || _snapTaken === _snapSeq)
+            return;
+        _snapTaken = _snapSeq;
+        const m = _snapped.outputs.find(s => s.output === _snapMoved);
+        if (m)
+            draft = Draft.edit(Draft.edit(draft, m.output, "x", m.x), m.output, "y", m.y);
+    }
 
+    // What Apply sent, back in the draft when the try is reverted (what ran
+    // during it is gone again), so the edits can be fixed and tried again.
+    property var _tried: null
+    property var _during: null
     function apply(): void {
+        _tried = draft;
         Daemon.send({
             type: "displays_apply",
             outputs: draft
@@ -89,6 +107,7 @@ Singleton {
         });
     }
     function preset(kind: string, conn: var): void {
+        _tried = null;
         Daemon.send({
             type: "displays_preset",
             preset: kind,
@@ -117,14 +136,32 @@ Singleton {
         Quickshell.clipboardText = what === "nix" ? info.export_nix ?? "" : what === "line" ? info.include_line ?? "" : info.export_lua ?? "";
     }
 
-    // The countdown, from the daemon's seconds, restarted per try.
+    // The countdown, from the daemon's seconds, restarted per try (not per
+    // state message). A try shows what runs in the draft (Hyprland may snap
+    // the scale or read VRR back as on/off, which would leave a change that
+    // never goes away); its end brings back a reverted Apply's edits.
     property int secondsLeft: 0
+    property int _trySeq: -1
     onTryingChanged: {
+        const seq = trying?.seq ?? -1;
+        if (seq === _trySeq)
+            return;
+        _trySeq = seq;
         secondsLeft = trying?.seconds ?? 0;
-        if (trying)
+        if (trying) {
             _tick.restart();
-        else
-            _tick.stop();
+            reset();
+            _during = draft;
+            return;
+        }
+        _tick.stop();
+        const reverted = _during !== null && Draft.changes(_during, outputs) > 0;
+        const back = reverted ? _tried : null;
+        _tried = null;
+        _during = null;
+        reset();
+        if (back && back.length === draft.length && back.every(s => draft.some(d => d.output === s.output)))
+            draft = back;
     }
     readonly property Timer _tick: Timer {
         interval: 1000

@@ -7,6 +7,8 @@
 //   changes(draft, outputs): how many fields differ from what runs
 //   logical(s): [w, h] on the desktop (rotated, scaled)
 //   modes(output): the sizes, biggest first; rates(output, w, h): refreshes
+//   nearest(rates, hz): the listed rate within 0.5 Hz of hz, else hz (Hyprland
+//   reads the running rate with more decimals than its mode list)
 //   options(outputs): the picker's tiles
 
 const FIELDS = ["enabled", "x", "y", "scale", "transform", "mirror", "vrr", "ten_bit"];
@@ -70,6 +72,17 @@ function modes(output) {
 function rates(output, w, h) {
     const r = (output?.modes ?? []).filter(m => m.width === w && m.height === h).map(m => m.refresh);
     return r.sort((a, b) => b - a);
+}
+
+function nearest(rates, hz) {
+    let best = hz;
+    let gap = 0.5;
+    for (const r of rates)
+        if (Math.abs(r - hz) < gap) {
+            gap = Math.abs(r - hz);
+            best = r;
+        }
+    return best;
 }
 
 // A monitor's short name: the built-in panel, else its model, else the port.

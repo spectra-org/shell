@@ -55,7 +55,6 @@ Row {
         height: picture.height
         radius: Look.radiusNormal
         color: Theme.surfaceContainerHigh
-        z: picture.children.some(r => r.raised === true) ? 1 : 0
 
         Column {
             id: picture
@@ -96,7 +95,8 @@ Row {
                                 text: Math.round(r) + " Hz",
                                 value: r
                             }))
-                    value: root.s.mode.refresh
+                    value: Draft.nearest(Draft.rates(root.out, root.s.mode.width, root.s.mode.height), root.s.mode.refresh)
+                    none: Math.round(root.s.mode.refresh) + " Hz"
                     onPicked: v => root.set("mode", Object.assign({}, root.s.mode, {
                             refresh: v
                         }))

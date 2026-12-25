@@ -15,9 +15,6 @@ Item {
 
     width: parent?.width ?? 0
     height: Look.control.lg - Look.space.xs
-    // Over the rows below while its drop-down is open.
-    readonly property bool raised: slot.children.some(c => c.open === true)
-    z: raised ? 10 : 0
 
     Column {
         anchors.left: parent.left

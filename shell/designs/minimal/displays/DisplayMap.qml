@@ -153,6 +153,8 @@ Rectangle {
                 preventStealing: true
                 property point start
                 onPressed: mouse => {
+                    // A typed position goes to the monitor it was typed for first.
+                    root.forceActiveFocus();
                     Displays.selected = box.modelData.output;
                     start = Qt.point(mouse.x, mouse.y);
                 }
