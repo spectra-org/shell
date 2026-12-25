@@ -1,5 +1,5 @@
 | 193 | [The lock's finger counts only a fresh touch after a lock or a wake (a power-button reader's kept press after a hibernate)](193-lock-fresh-finger.md) | done |
-| 194 | [A cursor theme in the scheme's colours, live (CU2 recolour in theming, `hyprctl setcursor` + dconf; CK1-CK3)](194-cursor-theme.md) | proposed |
+| 194 | [A cursor theme in the scheme's colours, live (CU2 recolour in theming, `hyprctl setcursor` + dconf; CK1-CK3)](194-cursor-theme.md) | accepted (CU2, CK1, Catppuccin shapes); built on theming `cursor-theme`, live test pending |
 # Decisions
 
 One decision per file. Short. If it needs more than a screen, split it.

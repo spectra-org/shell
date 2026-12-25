@@ -1,5 +1,5 @@
 # 194 A cursor theme in the scheme's colours, live
-Status: proposed (nothing built; a feasibility spike only) · Source: you ("mouse cursor custom theme live") + inferred (that it means colours from the theme, applied without relogin; everything below)
+Status: accepted (you, 2026-12-25: CU2 "Scheme colours", CK1, "keep catppuccin shapes"); built on theming `cursor-theme`, live test pending · Source: you ("mouse cursor custom theme live"; the picks above) + inferred (the rest)
 
 **Today:** Spectra has no cursor code (only the demo recorder picks one). Your cursor is Stylix's (`catppuccin-macchiato-dark-cursors`, 24): fixed, whatever the wallpaper or light/dark. Your `execOnce` passes `stylix.cursor.package.name` to `hyprctl setcursor`, which is `catppuccin-cursors-2.0.0`, not a theme (`stylix.cursor.name` is). Fix that whatever is picked here.
 
@@ -43,7 +43,16 @@ Status: proposed (nothing built; a feasibility spike only) · Source: you ("mous
 - Alternating names means `$XCURSOR_THEME` (the link) and the live setting (a slot) differ.
 - Your `hyprctl setcursor` line would override theming's at Hyprland's start: it has to go.
 
+**Picked (you, 2026-12-25):** CU2 (the scheme's colours, wallpaper schemes and light/dark included), CK1 (body the background, outline the text, spinner and help badge the accent), Catppuccin's shapes (catppuccin-cursors from nixpkgs via Stylix, GPL-2.0: credited in theming's THIRD_PARTY.md).
+
+**Built (theming, branch `cursor-theme`; inferred where not above):**
+- Target `cursor` (experimental, off unless in `apps`); `[cursor] source size fallback hyprctl`; Home Manager fills `source`, `size`, `fallback` from `stylix.cursor`.
+- Source: the theme's `cursors_scalable/` (SVGs + `metadata.json`, links as aliases), not its `.hlc` zips: no unzip needed. Colour map in `theming-core/src/cursor.rs`: every Catppuccin flavour's base/text/lavender/blue/red/maroon/peach/mauve/green → `base00`/`base05`/`primary`/`primary`/`base08`/`base08`/`base09`/`base0E`/`base0B` (inferred: the other badges keep their hue, so "no" stays red; only spinner and help follow the accent, as the mockup shows).
+- Output per slot: hyprcursor (stored zips, fixed date), XCursor at the size, 1.5× and 2× (resvg), the SVGs (`cursors_scalable`), aliases as links. Rendered only when source, size or the used colours change, never during the picker's preview.
+- Measured (catppuccin-macchiato-dark, 46 shapes, 2.7 MiB): building 7 ms (release, 4 threads; 200 ms debug); a whole pass with the writes 80-100 ms on tmpfs, about 0.5 s on the SSD (one fsync per file, ~350 files). libhyprcursor 0.1.14 loads the result by slot name and through the `spectra-cursor` link (aliases, 12-frame `wait`); xcur2png (libXcursor's format) reads every XCursor file.
+- Apply: `hyprctl setcursor spectra-cursor-<slot> <size>`, again at serve's start; dconf `cursor-theme` in `dconf::KEYS` (owner `cursor` in the manifest), also put back after a Home Manager switch (HM's gtk module writes Stylix's name there). Off/revert: setcursor the fallback, then dconf's prior, then the files.
+- Home Manager: links `~/.local/share/icons/spectra-cursor{,-a,-b}` to theming's dir, `XCURSOR_THEME`/`HYPRCURSOR_THEME` = `spectra-cursor` (over Stylix's, next login).
+
 **Open:**
-1. Colours from the scheme (CU2), or only light/dark (CU1)?
-2. CK1, CK2 or CK3?
-3. Keep the Catppuccin/Volantes shapes, or another source theme (needs SVG sources)?
+1. Live: a real Hyprland's `setcursor` with the slots, GTK 3/4 switching on the dconf name, the Flatpak/portal path (Spectra's settings portal does not carry `cursor-theme`).
+2. After `off` the env's `spectra-cursor` link dangles: apps started then get the default X cursor until `on` or a relogin.
