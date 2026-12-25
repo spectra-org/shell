@@ -28,11 +28,11 @@ Page {
     // Spectra's own windows, through the real AppSymbols: 1 a terminal
     // (no desktop entry here), 2 the music app (own app id) and the home
     // overview (class spectra + title), 3 a calendar window and another
-    // spectra window.
+    // spectra window, 4 the music and settings windows of the shell.
     function own(id, title) {
         return AppSymbols.symbolForWindow(id, title);
     }
-    readonly property var ownSlots: [slot(1, [own("kitty", "")]), slot(2, [own("spectra-music", "Spectra Music"), own("spectra", "Spectra Home")]), slot(3, [own("spectra", "Spectra Calendar"), own("spectra", "Something else")]), slot(4, [own("spectra", "Spectra Music")])]
+    readonly property var ownSlots: [slot(1, [own("kitty", "")]), slot(2, [own("spectra-music", "Spectra Music"), own("spectra", "Spectra Home")]), slot(3, [own("spectra", "Spectra Calendar"), own("spectra", "Something else")]), slot(4, [own("spectra", "Spectra Music"), own("spectra", "Spectra Settings")])]
 
     // The mockup's four workspaces: windows on 1, 2 (active) and 4.
     readonly property var shortSlots: [slot(1, []), slot(2, ["language"]), slot(3, []),
@@ -206,7 +206,7 @@ Page {
 
             Label {
                 role: "caption"
-                text: "own windows (102): terminal · music, home · calendar, spectra · music (shell)"
+                text: "own windows (102): terminal · music, home · calendar, spectra · music, settings (shell)"
             }
 
             Surface {

@@ -22,7 +22,8 @@ const byAppId = {
 const byTitle = {
     "Spectra Music": "music_note",
     "Spectra Home": "home",
-    "Spectra Calendar": "calendar_month"
+    "Spectra Calendar": "calendar_month",
+    "Spectra Settings": "settings"
 };
 
 // Any other window of the shell's process.

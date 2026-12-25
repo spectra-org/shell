@@ -26,7 +26,8 @@ ShellRoot {
         eq("shell: music", W.symbol("spectra", "Spectra Music"), "music_note");
         eq("shell: home", W.symbol("spectra", "Spectra Home"), "home");
         eq("shell: calendar", W.symbol("spectra", "Spectra Calendar"), "calendar_month");
-        eq("shell: other title", W.symbol("spectra", "Spectra Settings"), "looks");
+        eq("shell: settings", W.symbol("spectra", "Spectra Settings"), "settings");
+        eq("shell: other title", W.symbol("spectra", "Something else"), "looks");
         eq("shell: no title", W.symbol("spectra", ""), "looks");
         eq("shell: not exact", W.symbol("spectra", "spectra music"), "looks");
         eq("shell: prefix only", W.symbol("spectra", "Spectra Music - x"), "looks");
