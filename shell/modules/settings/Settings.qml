@@ -25,11 +25,15 @@ import "search.js" as Search
 //   optionRow(hit): one option's read-only row (an inline result)
 //   pick(id): open a rail row or a result
 //   show(page), close(), toggle(), goTo(id), words(id)
+//   windowRaise, windowToggle: asked while open (the window answers: it
+//               comes here; focused, toggle closes it)
 //   request(page): open it through the daemon (the bar's foot rows)
 Singleton {
     id: root
 
     property bool open: false
+    signal windowRaise
+    signal windowToggle
     property string page: "wifi"
     property var apps: ({})
     property string query: ""
@@ -91,7 +95,10 @@ Singleton {
             goTo(id);
         else
             goTo(page);
-        open = true;
+        if (open)
+            windowRaise();
+        else
+            open = true;
     }
     // The way `spectra settings [page]` opens it: the daemon bumps
     // state.settings.open (null: the page last open).
@@ -109,7 +116,7 @@ Singleton {
     }
     function toggle(): void {
         if (open)
-            close();
+            windowToggle();
         else
             show(null);
     }

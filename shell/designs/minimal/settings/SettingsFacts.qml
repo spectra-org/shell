@@ -60,7 +60,7 @@ QtObject {
             if (show)
                 Settings.show("fingerprints");
             else
-                Settings.close();
+                Settings.toggle();
         }
     }
 }

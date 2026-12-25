@@ -10,6 +10,8 @@ Status: done (accepted you, 2026-12-11; S1–S9 and the AC2 + AS1 accounts built
 - **Config-owned values** show as read-only rows (lock, value, Nix option name, Copy); TOML key without home-manager. Option names come from the generated options, never typed in QML.
 - Entry: launcher row "Settings" (and one per page except Fingerprints), `spectra settings [page]`.
 
+**Window (you, 2026-12-25: "settings window should behave like all the other windows (remember how it opens floating/not floating...)"; details inferred):** the apps' window behaviour (082 WindowMemory, the kit's AppWindow `memory`): it reopens per monitor as left, floating at its size and position or tiled; float 1040 × 680 is only the first open. Asked again while open it comes to the current workspace; the toggle (spectra:settings, `spectra fingerprint`'s) closes it only while focused. The welcome (173) remembers and raises the same way. No `[window]` float/tile/rules key for either (the apps have one; add if wanted).
+
 **Flaws:**
 - AE puts account passwords into the shell's process, and "Fill from vault" checks the requesting window's app id: the vault must accept the shell's Settings window for each app's accounts, or fill breaks there. The vault's own page cannot be embedded (its secrets stay in its processes): its row opens the vault.
 - Every app's account UI change now also needs a shell bump.

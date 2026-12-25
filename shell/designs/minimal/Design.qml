@@ -483,11 +483,8 @@ Item {
     AppAccountsHost {}
     WelcomeHost {}
 
-    // Settings (178): made while open; referencing Settings here makes its
-    // shortcut and `spectra settings` work from load.
+    // Settings (178): referencing Settings here makes its shortcut and
+    // `spectra settings` work from load.
     SettingsFacts {}
-    LazyLoader {
-        active: Settings.open
-        SettingsWindow {}
-    }
+    SettingsHost {}
 }

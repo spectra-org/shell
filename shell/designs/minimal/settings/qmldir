@@ -1,4 +1,5 @@
 SettingsFacts 1.0 SettingsFacts.qml
+SettingsHost 1.0 SettingsHost.qml
 SettingsWindow 1.0 SettingsWindow.qml
 SettingsView 1.0 SettingsView.qml
 SettingsRail 1.0 SettingsRail.qml

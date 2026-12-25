@@ -18,6 +18,7 @@ import "steps.js" as Steps
 //   open, screenName, appOpen (a step's own window is out: the welcome
 //               steps aside until that step is done or the window closes)
 //   piece:      the shell's own window of the step is open (bound in)
+//   windowRaise: asked again while open (the window comes here)
 //   show(), close() (Esc), next(), back(), skip(), skipAll(), finish(),
 //   act() (the step's button), copy(text), recheck()
 Singleton {
@@ -33,6 +34,8 @@ Singleton {
             checking: false,
             signed_in: false
         })
+    signal windowRaise
+
     readonly property var info: Daemon.state?.welcome ?? defaultInfo
 
     // Bound in by the design: null while the piece isn't there.
@@ -143,6 +146,7 @@ Singleton {
     function show(): void {
         if (open) {
             comeBack();
+            windowRaise();
             return;
         }
         if (opening)
