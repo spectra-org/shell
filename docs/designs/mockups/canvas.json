@@ -1097,6 +1097,14 @@
       "w": 1280,
       "x": 3040,
       "y": 0
+    },
+    "CursorTheme.dc.html": {
+      "h": 1250,
+      "page": "cursortheme",
+      "title": "Cursor colours from the theme: CK1 to CK3",
+      "w": 1440,
+      "x": 0,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -1314,7 +1322,8 @@
     "Plugins.dc.html",
     "PluginLauncher.dc.html",
     "PluginWindow.dc.html",
-    "PluginSettings.dc.html"
+    "PluginSettings.dc.html",
+    "CursorTheme.dc.html"
   ],
   "pages": [
     {
@@ -1580,6 +1589,10 @@
     {
       "id": "plugins",
       "name": "Plugins"
+    },
+    {
+      "id": "cursortheme",
+      "name": "Cursor theme"
     }
   ],
   "title": "spectra look options"
