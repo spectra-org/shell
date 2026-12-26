@@ -2,7 +2,7 @@
 Read the root AGENTS.md first; this file adds the rules for the spectra binary (daemon + CLI). Tier: stable.
 
 ## Rules
-- `src/features.rs` is the one list of features in start order and the only place that names them all. A new feature: its crate's `src/feature.rs` plus one line there. A new kit or own binary instead: its README and a line in `tests/units.rs` (`KITS` or `OWN_BINARIES`), which checks all three.
+- `src/features.rs` is the one list of features in start order and the only place that names them all. `src/nodes.rs` (196) is the router's setup: the node dirs, the contracts (`spectra-contracts`) and the daemon nodes this binary links (a new Rust node: its factory, one line there); the server starts the router and hands v2 lines to it (`server/dispatch.rs`). A new feature: its crate's `src/feature.rs` plus one line there. A new kit or own binary instead: its README and a line in `tests/units.rs` (`KITS` or `OWN_BINARIES`), which checks all three.
 - CLI: `src/cli.rs` holds the commands and their dispatch, `src/cli/` one file per command group; a new command goes in its group file.
 - `src/schema/` (107): the config files' JSON Schema from the Rust config types and the Nix options made from it (`spectra config schema|nix|check`).
 - Config types (107): every config crate (and the apps' core crates) depends on `schemars`; a config type derives `schemars::JsonSchema` (doc comments become the option docs; a range `validate()` checks also goes in `#[schemars(range(min = .., max = ..))]`). After a change run `tools/nix-options/gen` (rewrites `nix/options/generated/*.nix` and `docs/options.md`; `tests/nix_options.rs` and `nix flake check` fail until you do) and commit both. New generated files: `git add -N` first.

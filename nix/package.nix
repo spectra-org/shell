@@ -43,7 +43,7 @@ stdenvNoCC.mkDerivation {
 
     src = lib.fileset.toSource {
         root = ../.;
-        fileset = ../tools/mangohud;
+        fileset = lib.fileset.unions [../tools/mangohud ../nodes];
     };
 
     nativeBuildInputs = [makeWrapper];
@@ -60,6 +60,8 @@ stdenvNoCC.mkDerivation {
         mkdir -p $out/share/spectra
         cp -r ${spectra-shell-files} $out/share/spectra/shell
         chmod -R u+w $out/share/spectra/shell
+        # The router's nodes (196): their node.toml and QML.
+        cp -r nodes $out/share/spectra/nodes
         # FPS: Spectra's MangoHud settings and the launch-option wrapper.
         install -Dm644 tools/mangohud/MangoHud.conf $out/share/spectra/MangoHud.conf
         install -Dm755 tools/mangohud/spectra-mangohud $out/bin/spectra-mangohud

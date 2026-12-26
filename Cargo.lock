@@ -2039,7 +2039,9 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+ "spectra-contracts",
  "spectra-core",
+ "spectra-router",
  "toml",
  "zbus",
 ]

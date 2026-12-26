@@ -5,6 +5,7 @@
 mod bluez;
 pub mod config;
 pub mod feature;
+pub mod node;
 mod pairing;
 pub mod port;
 pub mod rfkill;

@@ -14,7 +14,7 @@ pub fn specs() -> Vec<Spec> {
 
 /// The `process = "daemon"` nodes this binary links, by name.
 pub fn factories() -> BTreeMap<String, Factory> {
-    BTreeMap::new()
+    BTreeMap::from([("radios".to_string(), spectra_radios::node::factory())])
 }
 
 /// `SPECTRA_NODES` (colon-separated dirs), then the package's

@@ -2,7 +2,7 @@
 Read the root AGENTS.md first; this file adds the rules for radios. Tier: experimental.
 
 ## Rules
-- A feature module: depends on `spectra-core` only among Spectra crates, plus `zbus` (the BlueZ agent), `rustix` (/dev/rfkill), anyhow, serde, schemars.
+- A feature module: depends on `spectra-core`, and for its `radios@1` node (196) `spectra-router` and `spectra-contracts`, only among Spectra crates, plus `zbus` (the BlueZ agent), `rustix` (/dev/rfkill), anyhow, serde, schemars.
 - Ports and adapters: the loop (`run.rs`, `pairing.rs`) knows only `port::Backend`; `system.rs` with `rfkill/` and `bluez/` is the adapter, the tests use a fake. Decisions go in the loop, never in the adapter.
 - Wi-Fi passwords never pass through here (166): the shell hands them to NetworkManager through Quickshell. Nothing about networks or devices is stored.
 - Never block the real radios in checks: `SPECTRA_RFKILL` moves /dev/rfkill (tools/sandbox points it at a missing path). Never pair, connect or power real Bluetooth devices: live checks point `DBUS_SYSTEM_BUS_ADDRESS` at a private dbus-daemon and serve `examples/fake-radios.rs` (it refuses to run without that variable).

@@ -1,0 +1,4 @@
+# radios@1 from rfkill; Rust, linked into the daemon (crates/radios/src/node.rs).
+name = "radios"
+provides = ["radios@1"]
+process = "daemon"

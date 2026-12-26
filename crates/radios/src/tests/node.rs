@@ -1,0 +1,61 @@
+//! The radios@1 node against the fake port, through a real router.
+
+use std::sync::{Arc, Mutex};
+
+use spectra_core::rt::sync::mpsc;
+use spectra_router::Factory;
+
+use super::{Calls, Fake, sw};
+use crate::port::{Kind, Update};
+
+fn fake(updates: Vec<Update>) -> (Factory, Arc<Mutex<Calls>>) {
+    let calls = Arc::new(Mutex::new(Calls::default()));
+    let c = calls.clone();
+    let f: Factory = Arc::new(move |h| {
+        let (feed, frx) = mpsc::unbounded_channel();
+        for u in &updates {
+            feed.send(u.clone()).unwrap();
+        }
+        // The feed stays open: a real watch never ends while rfkill is there.
+        std::mem::forget(feed);
+        let fake = Fake {
+            rx: Mutex::new(Some(frx)),
+            calls: c.clone(),
+            pair_end: Arc::new(Mutex::new(None)),
+            asks: Arc::new(Mutex::new(None)),
+        };
+        Box::pin(crate::node::run(h, Arc::new(fake)))
+    });
+    (f, calls)
+}
+
+fn radios() -> spectra_contracts::Entry {
+    spectra_contracts::all()
+        .into_iter()
+        .find(|e| e.spec.id.to_string() == "radios@1")
+        .unwrap()
+}
+
+#[spectra_core::rt::test]
+async fn passes_the_radios_suite() {
+    let (f, calls) = fake(vec![Update::Rfkill(Some(vec![
+        sw(0, Kind::Wlan, true),
+        sw(1, Kind::Bluetooth, false),
+    ]))]);
+    spectra_contracts::suite::check(&radios(), f).await.unwrap();
+    // The suite's sample `block` reaches rfkill.
+    assert_eq!(calls.lock().unwrap().blocks, [(Some(Kind::Wlan), false)]);
+}
+
+#[spectra_core::rt::test]
+async fn no_rfkill_is_a_valid_state_too() {
+    let (f, _) = fake(vec![Update::Rfkill(None)]);
+    spectra_contracts::suite::check(&radios(), f).await.unwrap();
+}
+
+#[test]
+fn switches_become_the_state() {
+    let s = crate::node::state(Some(&[sw(0, Kind::Wlan, true)]));
+    assert!(s.rfkill && s.wifi.present && s.wifi.soft && !s.bluetooth.present);
+    assert!(!crate::node::state(None).rfkill);
+}

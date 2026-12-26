@@ -261,3 +261,4 @@ async fn a_failure_shows_then_clears() {
     spectra_core::rt::time::advance(Duration::from_secs(7)).await;
     assert_eq!(last(&mut r.rx).await.unwrap().pairing, None);
 }
+mod node;

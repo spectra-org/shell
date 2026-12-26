@@ -1,0 +1,6 @@
+# network@1 over NetworkManager through Quickshell.Networking; QML, loaded
+# by the shell's qs.
+name = "network"
+provides = ["network@1"]
+needs = ["radios@1"]
+process = "qs"

@@ -312,7 +312,14 @@ Singleton {
             parser: SplitParser {
                 onRead: data => root.handle(data)
             }
-            onConnectedChanged: connected ? root.onUp() : root.onDown()
+            onConnectedChanged: {
+                if (connected) {
+                    root.sock = this;
+                    root.onUp();
+                } else {
+                    root.onDown();
+                }
+            }
             onError: root.onDown()
         }
 
