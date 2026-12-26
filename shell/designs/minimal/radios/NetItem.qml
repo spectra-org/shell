@@ -39,6 +39,12 @@ Item {
 
     implicitHeight: open ? card.implicitHeight : Look.control.sm
 
+    // Rows outlive their card (NetModel): a closed one forgets what was typed.
+    onOpenChanged: if (!open) {
+        field.text = "";
+        reveal = false;
+    }
+
     function focusField(): void {
         field.forceActiveFocus();
     }

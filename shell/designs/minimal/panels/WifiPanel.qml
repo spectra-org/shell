@@ -117,7 +117,10 @@ ColumnLayout {
 
     Repeater {
         id: rows
-        model: root.net.enabled ? root.net.networks : []
+        model: NetModel {
+            networks: root.net.enabled ? root.net.networks : []
+            held: root.opened !== ""
+        }
 
         NetItem {
             required property var modelData

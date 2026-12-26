@@ -71,7 +71,7 @@ ColumnLayout {
         bt: root.bt
         // The code needs room and the pointer may wander: keep it open.
         onPairStarted: if (root.popouts !== null)
-            root.popouts.pin("bluetooth", "bluetooth", null, root.popouts.anchorY)
+            root.popouts.keep()
     }
 
     SettingsLink {

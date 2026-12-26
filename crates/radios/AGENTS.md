@@ -10,6 +10,8 @@ Read the root AGENTS.md first; this file adds the rules for radios. Tier: experi
 - Config types derive `schemars::JsonSchema`; after a change run `tools/nix-options/gen`.
 
 ## Gotchas
+- A network list is redrawn from a new state on every scan: keep its rows keyed (`radios/NetModel.qml`), or a typed password and the keyboard are lost. `tools/wifi-ui-test` checks it.
+- `BarPopoutState.pin()` toggles; a card that wants to stay open calls `keep()`.
 - Airplane mode is a flag, not "everything blocked": it comes on when every rfkill switch is soft-blocked and goes off when none is; one radio turned back on (`radio_block`) leaves it on.
 - A typed passkey or legacy PIN (RequestPasskey, RequestPinCode) is refused: the popout has no field for it; those devices fail to pair (logged).
 - Declining the code sends `bluetooth_pair_reply` false, which also cancels the pairing (CancelPairing; an error there is ignored).

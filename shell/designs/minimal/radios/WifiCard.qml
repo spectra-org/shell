@@ -47,6 +47,15 @@ ColumnLayout {
     Component.onDestruction: if (popouts !== null)
         network.scan(false)
 
+    // The content outlives a closed popout: the opened row does not.
+    Connections {
+        target: root.popouts
+        function onShownChanged() {
+            if (!root.popouts.shown)
+                root.opened = "";
+        }
+    }
+
     // A failed password brings its card back.
     onNetChanged: {
         if (net.failed?.wrongPassword && opened !== net.failed.name)
@@ -107,7 +116,10 @@ ColumnLayout {
         interactive: contentHeight > height
         clip: true
         spacing: Look.space.xs
-        model: root.net.enabled ? root.net.networks : []
+        model: NetModel {
+            networks: root.net.enabled ? root.net.networks : []
+            held: root.opened !== ""
+        }
 
         delegate: NetItem {
             required property var modelData
@@ -124,7 +136,7 @@ ColumnLayout {
                 }
                 root.opened = modelData.name;
                 if (asks && root.popouts !== null) {
-                    root.popouts.pin("wifi", "wifi", null, root.popouts.anchorY);
+                    root.popouts.keep();
                     Qt.callLater(focusField);
                 }
             }

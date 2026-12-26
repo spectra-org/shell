@@ -78,6 +78,15 @@ QtObject {
         pinned = true;
     }
 
+    // The open popout turned out to need the keyboard or to stay: pinned,
+    // never closed (pin() again would toggle it shut).
+    function keep(): void {
+        if (!shown)
+            return;
+        _timer.stop();
+        pinned = true;
+    }
+
     function setPopoutHovered(on: bool): void {
         popoutHovered = on;
         if (on)
