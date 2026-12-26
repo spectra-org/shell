@@ -66,3 +66,8 @@ Status: proposed (draft for discussion) · Source: you (the DAG idea, "rewrite i
 - Commands only to contracts in the node's **`needs`**; the router refuses the rest.
 - Apps are **nodes**: own process, own config, run alone without the shell.
 - Pilot: **wifi**.
+- **Rust preferred**; anything with UI has a QML part. A node may have **both halves** in one folder with one node.toml (Rust half in the daemon, QML half in qs, the QML half a consumer of its own contract).
+- Wire: **JSON lines + schema checks** (the generated JSON Schema validates messages in dev builds, tests and CI); no binary (QML reads sockets as text).
+- Migration: **leaves first** (bluetooth, battery, audio, brightness + their bar items), then services, hosts last.
+- Designs may change **everything, new hosts included** (LCARS frames, side panels, default placements).
+- Open: **who draws a component** (A design draws all from data, B node draws itself with tokens, C design draws standard contracts and special items ship a replaceable visual; recommended C). Decided at the first special item (workspaces/tray); the wifi pilot needs only `indicator@1`.
