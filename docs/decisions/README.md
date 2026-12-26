@@ -1,5 +1,3 @@
-| 193 | [The lock's finger counts only a fresh touch after a lock or a wake (a power-button reader's kept press after a hibernate)](193-lock-fresh-finger.md) | done |
-| 194 | [A cursor theme in the scheme's colours, live (CU2 recolour in theming, `hyprctl setcursor` + dconf; CK1-CK3)](194-cursor-theme.md) | accepted (CU2, CK1, Catppuccin shapes); built on theming `cursor-theme`, live test pending |
 # Decisions
 
 One decision per file. Short. If it needs more than a screen, split it.
@@ -212,6 +210,9 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 189 | [German and English: a kit `Tr` lookup over JSON catalogs, English text as key, Rust sends keys](189-i18n.md) | proposed (low priority) |
 | 191 | [Live theming for search.nixos.org: the Catppuccin `nixos-search` style plus Spectra's leftovers rules, like Proton Mail (116)](191-nixos-search-theming.md) | done |
 | 192 | [The lock at boot and after a wake: there at once, whole (the shell locks first from the state cache, `lock_at_once` for sleep and start, `locked` after the lock-in, faster finger re-arm)](192-lock-wake.md) | done |
+| 193 | [The lock's finger counts only a fresh touch after a lock or a wake (a power-button reader's kept press after a hibernate)](193-lock-fresh-finger.md) | done |
+| 194 | [A cursor theme in the scheme's colours, live (CU2 recolour in theming, `hyprctl setcursor` + dconf; CK1-CK3)](194-cursor-theme.md) | accepted (CU2, CK1, Catppuccin shapes); built on theming `cursor-theme`, live test pending |
+| 195 | [Spectra as a graph of nodes over one router (backends, services, hosts, components; contracts; static Rust + own-process user nodes + QML), reached gradually](195-node-graph.md) | proposed (draft) |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
