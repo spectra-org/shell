@@ -8,9 +8,8 @@ use std::time::Duration;
 use spectra_core::rt::JoinHandle;
 use spectra_core::rt::time::Instant;
 
-use super::state::{Hub, Peer, ROUTER_NODE};
+use super::state::{Hub, Peer};
 use super::{NodeHandle, Req};
-use crate::contract::Kind;
 use crate::manifest::{Manifest, Process, Restart};
 use crate::outbox::Outbox;
 use crate::wire::Out;
@@ -81,42 +80,9 @@ pub fn backoff(n: u32) -> Duration {
 }
 
 impl Hub {
-    /// The `always` nodes and every provider they (transitively) need.
-    pub(super) fn wanted(&self) -> BTreeSet<String> {
-        let mut want: BTreeSet<String> = BTreeSet::new();
-        let mut todo: Vec<String> = self
-            .registry
-            .nodes
-            .values()
-            .filter(|m| m.always)
-            .map(|m| m.name.clone())
-            .collect();
-        while let Some(n) = todo.pop() {
-            if !want.insert(n.clone()) {
-                continue;
-            }
-            let Some(m) = self.registry.nodes.get(&n) else {
-                continue;
-            };
-            for c in &m.needs {
-                let providers: Vec<String> = match self.kind(c) {
-                    Kind::Single => self.chosen(c).into_iter().collect(),
-                    Kind::Many => self
-                        .registry
-                        .providers(c)
-                        .iter()
-                        .map(|p| p.to_string())
-                        .collect(),
-                };
-                todo.extend(providers.into_iter().filter(|p| p != ROUTER_NODE));
-            }
-        }
-        want
-    }
-
     /// Starts what is wanted and stops the rest.
     pub(super) fn apply(&mut self) {
-        let want = self.wanted();
+        let want = self.plan().wanted();
         let names: Vec<String> = self.registry.nodes.keys().cloned().collect();
         for n in names {
             let on = want.contains(&n);

@@ -11,6 +11,7 @@ pub mod fake;
 pub mod network;
 pub mod radios;
 pub mod suite;
+pub mod uses;
 
 /// One contract with what the generator and the fakes need.
 pub struct Entry {

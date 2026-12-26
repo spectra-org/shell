@@ -2,6 +2,7 @@
 //! file, and their tests run in parallel. Each file in tests/ is a module.
 
 mod daemon;
+mod graph;
 mod monitor_options;
 mod nix_options;
 mod qmldir;

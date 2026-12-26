@@ -11,13 +11,13 @@ use spectra_core::rt::time::Instant;
 use super::commands::Pending;
 use super::life::NodeRt;
 use super::{Factory, Req, Router, Setup};
-use crate::contract::{ContractId, Spec, config_spec};
+use crate::contract::{ContractId, Spec};
 use crate::manifest::{Process, Registry};
 use crate::outbox::Outbox;
+use crate::plan::spec_map;
 use crate::wire::{In, Out};
 
-/// The provider name config@1 is served under.
-pub const ROUTER_NODE: &str = "router";
+pub(super) use crate::plan::ROUTER_NODE;
 
 pub(super) struct Peer {
     pub outbox: Arc<Outbox>,
@@ -51,10 +51,7 @@ pub struct Hub {
 
 impl Hub {
     pub(super) fn new(setup: Setup, router: Router) -> Hub {
-        let mut specs: BTreeMap<_, _> =
-            setup.specs.into_iter().map(|s| (s.id.clone(), s)).collect();
-        let cfg = config_spec();
-        specs.insert(cfg.id.clone(), cfg);
+        let specs = spec_map(setup.specs);
         let nodes = setup
             .registry
             .nodes

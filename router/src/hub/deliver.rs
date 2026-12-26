@@ -4,28 +4,27 @@
 
 use serde_json::{Map, Value};
 
-use super::state::{Hub, ROUTER_NODE, Sub};
+use super::state::{Hub, Sub};
 use crate::contract::{ContractId, Kind};
 use crate::patch;
+use crate::plan::Plan;
 use crate::wire::Out;
 
 impl Hub {
-    pub(super) fn kind(&self, c: &ContractId) -> Kind {
-        self.specs.get(c).map_or(Kind::Single, |s| s.kind)
+    pub(super) fn plan(&self) -> Plan<'_> {
+        Plan {
+            registry: &self.registry,
+            specs: &self.specs,
+            config: &self.config,
+        }
     }
 
-    /// The provider a `single` contract uses: the one `[router] providers`
-    /// picks, else the first by name.
+    pub(super) fn kind(&self, c: &ContractId) -> Kind {
+        self.plan().kind(c)
+    }
+
     pub(super) fn chosen(&self, c: &ContractId) -> Option<String> {
-        if c.name() == "config" && c.major() == 1 {
-            return Some(ROUTER_NODE.into());
-        }
-        let all = self.registry.providers(c);
-        let pick = self.config["router"]["providers"][c.to_string()].as_str();
-        match pick {
-            Some(p) => all.contains(&p).then(|| p.to_string()),
-            None => all.first().map(|p| p.to_string()),
-        }
+        self.plan().chosen(c)
     }
 
     /// What a consumer of `c` sees, or why it is absent.

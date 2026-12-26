@@ -12,8 +12,8 @@ Router v2 (decisions 195, 196): the hub every node talks to. Nodes register, pub
 - **Checks:** in debug builds (and tests) every state, command and event is validated against the contract's JSON Schema (`src/check.rs`); a bad state is refused and the provider gets an `error`.
 - **Lifecycle:** wanted = the `always` nodes plus, transitively, the providers of what they need. Daemon nodes are started from the factories the daemon links (`crates/spectra/src/nodes.rs`), own nodes are spawned (`SPECTRA_NODE=<name>`, killed with the router), qs nodes are started by the qs host (`host` → `start {node, path}` / `stop`). A failed node follows `restart`; `failed` lasts until a config reload.
 - **config@1:** the router's own `single`, scoped contract: each node sees its own section of config.toml.
-- **Graph:** `graph` returns nodes, contracts (providers, chosen, consumers, live) and absent needs; `spectra graph [--json]`, `spectra graph watch <contract>`.
+- **Graph:** `graph` returns nodes, contracts (providers, chosen, consumers, live) and absent needs; `spectra graph [--json]`, `spectra graph watch <contract>`. The same report without a running router is `plan::graph(registry, specs)`; `plan::problems` is what the graph check refuses (contracts/README.md).
 
 ## Files
-- `src/contract.rs` (ids, `Spec`, the `Contract` trait), `src/manifest.rs` (node.toml, `Registry`, node dirs), `src/wire.rs` (messages), `src/patch.rs`, `src/check.rs`, `src/outbox.rs`, `src/graph.rs` (the report and its text).
+- `src/contract.rs` (ids, `Spec`, the `Contract` trait), `src/manifest.rs` (node.toml, `Registry`, node dirs), `src/wire.rs` (messages), `src/patch.rs`, `src/check.rs`, `src/outbox.rs`, `src/graph.rs` (the report and its text), `src/plan.rs` (who provides, who is wanted, the static graph and its problems; the hub uses the same rules).
 - `src/hub/`: `mod.rs` (`Router`, `Conn`, `NodeHandle`), `state.rs` (the loop, peers), `deliver.rs` (snapshots, patches, absent), `commands.rs`, `life.rs` (lifecycle), `report.rs` (the graph), `tests.rs`.

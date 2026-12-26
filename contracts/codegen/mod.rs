@@ -2,11 +2,14 @@
 //! the typed QML and the docs. `tests/generated.rs` checks them;
 //! `tools/contracts/gen` (SPECTRA_BLESS=1) writes them.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+use spectra_router::Registry;
 
 use crate::Entry;
 
 pub mod docs;
+pub mod graph;
 pub mod qml;
 
 /// `contracts/<name>/schema.json`: what the router validates against.
@@ -56,5 +59,10 @@ pub fn files() -> Vec<(PathBuf, String)> {
         IMPORT.into(),
     ));
     out.push(("docs/contracts/README.md".into(), docs::index(&all)));
+    let nodes = Path::new(env!("CARGO_MANIFEST_DIR")).join("../nodes");
+    out.push((
+        "docs/contracts/graph.md".into(),
+        graph::page(&Registry::load(&[nodes])),
+    ));
     out
 }
