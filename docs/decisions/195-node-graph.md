@@ -9,13 +9,13 @@ Status: proposed (draft for discussion) · Source: you (the DAG idea, "rewrite i
 - **Host/surface:** offers slots that take contracts (the bar takes `indicator` items, the launcher `list` providers, the OSD `level`s).
 - **Component (glue):** has several parents, e.g. wifi backend + bar. Only needed when a generic contract can't express it; most pairings are automatic (any `indicator` fits any slot that takes one).
 
-**Contracts** are the real API: one schema (WIT or a Rust protocol crate with generated Rust/QML/JSON types), versioned, each with a privacy class (what may cross a process edge; 009, the music, vault and Nextcloud rules become contract rules, not conventions).
+**Contracts** are the real API: one schema (WIT or a Rust protocol crate with generated Rust/QML/JSON types), versioned. A node manifest is only `name`, `provides`, `needs`. What data may leave a process (009, the music, vault and Nextcloud rules) is simply what a contract carries: `compositor@1` has no titles.
 
 **Layers (from today's functionality, inferred):** router → backends (compositor, surfaces, audio, media, network, bluetooth, radios, power, brightness, auth, keyring, notify-server, tray, polkit, portal, system, weather, capture, clock, scopes) → services (detect, modes, privacy, theme, monitors, notifications, idle policy, accounts) → app domains (music, calendar, home, vault, files, connect, nextcloud, mail, contacts) → hosts (bar + popouts, launcher, popups, history, OSD, lock, widget layer/docks, overlays, window host, background). Host contracts: `indicator`, `rows`, `level`, `card`, `page`, `window`.
 
 **Quickshell stays (you: "id like to not remake what quickshell already implements"):** its NetworkManager, BlueZ, PipeWire, tray, MPRIS, PAM and polkit become thin QML **adapter nodes** publishing our contracts; nothing else sees Quickshell, so a Rust backend could replace one later. They exist while qs runs, so the router spans processes (daemon, qs, apps) from the start.
 
-**Privacy (you: events, each component handles or ignores them, plus a central switch per group):** a privacy service node sends situation events (sharing, locked; more later) with the groups active per your config (`music = off` → never hidden); each component decides (hide, "busy", ignore). A component declares the groups it shows; a check (like today's gallery `privateTexts`) fails when it draws private data in a situation that hides its group.
+**Privacy is one node like any other (you: "its just one thing / backend that the apps/components can use"):** a service node providing `privacy@1`: situation events (sharing, locked; more later) and the groups your config hides (`music = off` → never hidden). A component that cares needs `privacy@1` and decides itself (hide, "busy", ignore); the rest never know it exists. Nothing in the router or the manifests is about privacy.
 
 **Repos (you: "not too many repos right now", one per node "in the end"):** a few grouped repos first (e.g. hardware, desktop, session, one per app); a node moves out once its contract is stable enough that its repo never needs a change.
 
