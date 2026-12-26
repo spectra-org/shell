@@ -55,7 +55,7 @@ scenario() {
 # Settings › Wi-Fi: the Neighbour-5G row sits at +363,+235 of the window.
 settings_wifi() {
     local at wx wy before
-    for _ in $(seq 50); do
+    for _ in $(seq 100); do
         at=$(hc clients -j | python3 -c '
 import json, sys
 for c in json.load(sys.stdin):
