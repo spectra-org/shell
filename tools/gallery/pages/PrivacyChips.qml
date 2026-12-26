@@ -4,6 +4,7 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/privacy"
 import "../shell/modules/bar"
+import "fakeItems.js" as Items
 
 // The privacy entry (049 PC2, docs/designs/mockups/PrivacyChips2): bars with
 // the "privacy" entry in the board's six states (idle with show = "always",
@@ -95,17 +96,14 @@ Page {
                                 }
                             })
                             monitorName: "DP-1"
-                            sinkReady: true
-                            volume: 0.54
-                            muted: false
-                            audioOutputs: [
+                            indicators: Items.indicators(true, 0.54, false, [
                                 {
                                     id: 1,
                                     kind: "speaker",
                                     label: "Speakers",
                                     active: true
                                 }
-                            ]
+                            ], null)
                             workspaceSlots: Fake.workspaceSlots
                             workspaceSpecial: ""
                             modes: c.modelData.modes ?? []
