@@ -2,7 +2,7 @@
 kind = "node"
 tier = "experimental"
 what = "network@1 from NetworkManager through Quickshell.Networking: a QML adapter node in the shell's qs."
-decisions = [166, 196]
+decisions = [166, 196, 197]
 live = [
   "tools/sandbox with SPECTRA_NODES=<repo>/nodes: spectra shell (SPECTRA_LOCK_PREVIEW=1), then spectra graph shows network running and network@1 live",
 ]

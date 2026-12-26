@@ -15,6 +15,9 @@ QtObject {
     // Set by the generated type: the state while absent, the fakes.
     property var empty: ({})
     property var scenarios: ({})
+    // A `many` contract: the state is {<node>: <its state>} (a scenario shows
+    // as the node "fake") and commands name their provider.
+    property bool many: false
 
     // Set by Router.
     property var live: null
@@ -23,7 +26,10 @@ QtObject {
 
     property var fakeState: null
     readonly property var pinned: Router.pinned[contract] ?? null
-    readonly property var state: pinned ?? (fake !== "" ? (fakeState ?? scenarios[fake]?.state ?? empty) : (live ?? empty))
+    readonly property var fakeView: fakeState ?? scenarios[fake]?.state ?? empty
+    readonly property var state: pinned ?? (fake !== "" ? (many ? {
+                fake: fakeView
+            } : fakeView) : (live ?? (many ? {} : empty)))
 
     // An event: (name, data). The generated type turns it into its signals.
     signal received(string name, var data)
@@ -33,10 +39,10 @@ QtObject {
     onFakeChanged: fakeState = null
 
     // Runs a command; a Promise of {ok, value, error} that never rejects.
-    function call(name: string, args: var): var {
+    function call(name: string, args: var, to: var): var {
         const p = pinned !== null ? Promise.resolve({
             ok: true
-        }) : fake !== "" ? fakeCall(name) : Router.command(node, contract, name, args);
+        }) : fake !== "" ? fakeCall(name) : Router.command(node, contract, name, args, to ?? "");
         p.then(r => {
             if (!r.ok)
                 root.failed(name, r.error ?? "");
@@ -47,7 +53,7 @@ QtObject {
     function fakeCall(name: string): var {
         const r = scenarios[fake]?.on?.[name] ?? {};
         if (r.patch) {
-            const s = JSON.parse(JSON.stringify(state));
+            const s = JSON.parse(JSON.stringify(fakeView));
             Router.merge(s, r.patch);
             fakeState = s;
         }

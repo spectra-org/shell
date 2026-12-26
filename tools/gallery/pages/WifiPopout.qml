@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/radios"
+import "../nodes/network" as NetworkNode
 
 // The Wi-Fi popout (166 NW3, 177 RA2) in every state of the mockup's board:
 // connected, scanning, a password, connecting, a wrong password, a saved
@@ -28,7 +29,7 @@ Page {
                 bt: FakeRadios.bt(modelData[4] ?? "main")
                 airplane: modelData[5] ?? false
                 card: Component {
-                    WifiCard {
+                    NetworkNode.Popout {
                         net: f.net
                         airplane: f.airplane
                         airplaneAvailable: true

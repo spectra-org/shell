@@ -29,7 +29,7 @@
                 sources = inputs.nixpkgs.lib.genAttrs (import ../qml-apps.nix) (n: inputs.${n});
             } (lib.fileset.toSource {
                 root = ../..;
-                fileset = lib.fileset.unions ([../../tools/lib ../../tools/launcher-test ../../tools/edge-test ../../tools/welcome-ui-test ../../tools/lock-fingerprint-test ../../shell ../../links.txt] ++ map (n: ../../tools + "/${n}") plain);
+                fileset = lib.fileset.unions ([../../tools/lib ../../tools/launcher-test ../../tools/edge-test ../../tools/welcome-ui-test ../../tools/lock-fingerprint-test ../../shell ../../nodes ../../links.txt] ++ map (n: ../../tools + "/${n}") plain);
             });
         qmlTest = name: args:
             pkgs.runCommand name {

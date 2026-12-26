@@ -2,6 +2,8 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../nodes/audio" as AudioNode
+import "fakeItems.js" as Items
 
 // The audio popout with fake outputs and inputs (no PipeWire): the
 // bar edge with the audio entry and the popout beside it. Cases: all
@@ -152,16 +154,13 @@ Page {
                         level: Look.barLevel
                         radius: Look.barFloating ? Look.radiusFull : 0
 
-                        BarAudio {
+                        BarIndicator {
                             id: entry
                             anchors.left: parent.left
                             anchors.right: parent.right
                             y: parent.height - 120
                             cfg: c.cfg
-                            sinkReady: true
-                            volume: c.modelData.volume
-                            muted: c.modelData.muted
-                            outputs: c.modelData.outputs
+                            item: Items.audioItem(true, c.modelData.volume, c.modelData.muted, c.modelData.outputs)
                         }
                     }
 
@@ -174,16 +173,9 @@ Page {
                         pinned: c.modelData.pinned ?? false
                         anchorY: bar.y + entry.y + entry.height / 2
                         content: Component {
-                            BarAudioMenu {
+                            AudioNode.Mixer {
                                 cfg: c.cfg
-                                sinkReady: true
-                                volume: c.modelData.volume
-                                muted: c.modelData.muted
-                                sourceReady: c.modelData.inputs.length > 0
-                                micVolume: c.modelData.mic
-                                micMuted: c.modelData.micMuted
-                                outputs: c.modelData.outputs
-                                inputs: c.modelData.inputs
+                                shown: Items.mixerState(c.modelData.volume, c.modelData.muted, c.modelData.outputs, c.modelData.inputs, c.modelData.mic, c.modelData.micMuted)
                             }
                         }
                     }

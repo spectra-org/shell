@@ -1,0 +1,2 @@
+module Spectra.Contracts
+import qs.shell.contracts auto

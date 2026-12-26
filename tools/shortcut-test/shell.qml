@@ -3,7 +3,7 @@ import QtQuick
 import "keys.js" as K
 
 // Tests for the volume keys. Run with run.sh (it copies
-// shell/modules/audio/keys.js next to this file). Prints "SHORTCUTS OK <n>"
+// nodes/audio/keys.js next to this file). Prints "SHORTCUTS OK <n>"
 // or "SHORTCUTS FAIL ..." lines, then quits.
 ShellRoot {
     Component.onCompleted: {

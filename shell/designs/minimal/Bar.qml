@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../core"
 import "../../modules/launcher"
 import "../../modules/dock"
 import "../../modules/phone"
@@ -100,7 +101,7 @@ PanelWindow {
         controller: barPopouts
         barWindow: bar
         atRight: bar.atRight
-        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "audio" ? audioMenu : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "battery" ? batteryCard : barPopouts.kind === "wifi" ? wifiCard : barPopouts.kind === "bluetooth" ? bluetoothCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
+        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "battery" ? batteryCard : barPopouts.kind === "bluetooth" ? bluetoothCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -145,14 +146,37 @@ PanelWindow {
         }
     }
 
-    // The status pill's Wi-Fi and Bluetooth popouts (also the lone entries').
+    // An indicator's popout, the file its node ships (`data`: {node, id,
+    // popout}), with the bar's table for the item: Wi-Fi's is the status
+    // pill's.
+    function itemCfg(id: string): var {
+        return bar.cfg[id] ?? (id === "wifi" ? bar.cfg.status : null) ?? null;
+    }
     Component {
-        id: wifiCard
-        WifiCard {
-            cfg: bar.cfg.status ?? null
-            popouts: barPopouts
+        id: indicatorPopout
+        Loader {
+            id: nodePopout
+            readonly property real naturalWidth: item?.naturalWidth ?? implicitWidth
+            // Reloads only when another item's popout takes the place.
+            readonly property string what: {
+                const d = barPopouts.data ?? {};
+                return JSON.stringify([d.node ?? "", d.id ?? "", d.popout ?? ""]);
+            }
+            onWhatChanged: load()
+            Component.onCompleted: load()
+            function load(): void {
+                const [node, id, popout] = JSON.parse(what);
+                if (barPopouts.kind !== "indicator" || popout === "")
+                    return;
+                setSource(Router.nodeFile(node, popout), {
+                    cfg: bar.itemCfg(id),
+                    popouts: barPopouts
+                });
+            }
         }
     }
+
+    // The status pill's Bluetooth popout (also the lone entry's).
     Component {
         id: bluetoothCard
         BluetoothCard {
@@ -215,13 +239,6 @@ PanelWindow {
     Component {
         id: homeMenu
         HomePopoutContent {}
-    }
-
-    Component {
-        id: audioMenu
-        BarAudioMenu {
-            cfg: bar.cfg.audio
-        }
     }
 
     Component {

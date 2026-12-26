@@ -3,7 +3,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick
-import "../audio"
+import "../../contracts" as Contracts
 import "../media/streams.js" as Streams
 import "gamestreams.js" as G
 
@@ -77,14 +77,15 @@ Singleton {
             n.audio.muted = mute;
     }
 
-    // The mic: the default source (Audio).
-    readonly property bool micReady: Audio.sourceReady
-    readonly property real micVolume: Audio.micVolume
-    readonly property bool micMuted: Audio.micMuted
+    // The mic: the default source (audio@1).
+    readonly property Contracts.Audio audio: Contracts.Audio {}
+    readonly property bool micReady: audio.state.input?.ready ?? false
+    readonly property real micVolume: micReady ? audio.state.input.volume : 0
+    readonly property bool micMuted: micReady && audio.state.input.muted
     function setMic(v) {
-        Audio.setMicVolume(v);
+        audio.setVolume(true, Math.max(0, Math.min(1, v)));
     }
     function toggleMic() {
-        Audio.toggleMicMute();
+        audio.setMuted(true, !micMuted);
     }
 }

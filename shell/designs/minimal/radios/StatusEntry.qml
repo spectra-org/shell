@@ -1,6 +1,7 @@
 import QtQuick
 import ".."
 import "../../../contracts" as Contracts
+import "../indicators.js" as Indicators
 import "../../../modules/bluetooth"
 import "../../../modules/power"
 import "../../../modules/radios"
@@ -18,7 +19,8 @@ import "glyphs.js" as G
 //   pill:     draw the pill (false: the lone `wifi` / `bluetooth` entries)
 //   grouped:  in the bar's status group, whose pill pads it (no own padding)
 //   popouts:  the bar's BarPopoutState (null: none, e.g. the gallery)
-//   net, bt, airplane, power: shown instead of the live ones (gallery)
+//   indicators: indicator@1's state (the Wi-Fi item; default: live)
+//   bt, airplane, power: shown instead of the live ones (gallery)
 Item {
     id: root
 
@@ -26,19 +28,22 @@ Item {
     property bool pill: true
     property bool grouped: false
     property var popouts: null
-    property var net: network.state
+    property var indicators: live.state
     property var bt: Bt.view
     property bool airplane: Radios.airplane
     property var power: Power.info
 
-    readonly property var wifiLook: net.present ? G.wifi(net) : null
+    readonly property var wifi: Indicators.find(indicators, "wifi")
     readonly property var btLook: G.bluetooth(bt)
     readonly property bool hasBattery: power?.present ?? false
-    readonly property var shown: G.shown(icons, net, bt, hasBattery)
+    // A string, so the slots are rebuilt only when they change, not on every
+    // Wi-Fi patch (a rebuilt slot under the pointer would close its popout).
+    readonly property string shownKey: G.shown(icons, wifi !== null, bt, hasBattery).join(",")
+    readonly property var shown: shownKey === "" ? [] : shownKey.split(",")
     readonly property bool empty: shown.length === 0
 
-    Contracts.Network {
-        id: network
+    Contracts.Indicator {
+        id: live
     }
 
     implicitWidth: Look.barPillWidth
@@ -64,13 +69,11 @@ Item {
 
     Component {
         id: wifiSlot
-        RadioSlot {
-            kind: "wifi"
+        BarIndicator {
+            item: root.wifi
+            cfg: null
             popouts: root.popouts
-            glyph: root.wifiLook?.glyph ?? ""
-            tone: root.wifiLook?.tone ?? "quiet"
-            pulse: root.wifiLook?.pulse ?? false
-            label: G.wifiLabel(root.net, root.airplane)
+            plain: true
         }
     }
     Component {

@@ -3,6 +3,7 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
+import "fakeItems.js" as Items
 
 // The end of a wired desktop's bar: status without Wi-Fi
 // (`status.icons = ["bluetooth", "battery"]`) and no battery, so the pill
@@ -47,18 +48,15 @@ Page {
                         }
                     })
                     monitorName: "DP-1"
-                    sinkReady: true
-                    volume: 0.54
-                    audioOutputs: [
+                    indicators: Items.indicators(true, 0.54, false, [
                         {
                             id: 1,
                             kind: "speaker",
                             label: "Speakers",
                             active: true
                         }
-                    ]
+                    ], FakeRadios.net("eth"))
                     statusFake: ({
-                            net: FakeRadios.net("eth"),
                             bt: c.modelData === "bluetooth-on" ? FakeRadios.bt("main") : Object.assign({}, FakeRadios.bt("off"), {
                                 present: false
                             }),

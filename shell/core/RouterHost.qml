@@ -11,6 +11,8 @@ QtObject {
     function load(node: string, path: string): void {
         if (node === router.shellNode)
             return;
+        if (path !== "")
+            router.paths[node] = path;
         if (router.loaded[node]) {
             router.register(node);
             return;

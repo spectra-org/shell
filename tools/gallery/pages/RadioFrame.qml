@@ -3,6 +3,7 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/radios"
+import "fakeItems.js" as Items
 
 // A popout at real scale beside a stub of the bar with the status pill
 // (gallery): `card` is the popout's content component; `net`, `bt`,
@@ -44,7 +45,7 @@ Column {
                 id: entry
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Look.space.xl
-                net: root.net
+                indicators: Items.wifi(root.net, root.airplane)
                 bt: root.bt
                 airplane: root.airplane
                 power: FakeRadios.power

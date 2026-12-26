@@ -1,6 +1,7 @@
-# network@1 over NetworkManager through Quickshell.Networking; QML, loaded
+# network@1 over NetworkManager through Quickshell.Networking, plus the bar's
+# Wi-Fi item (indicator@1) and its popout; QML, loaded
 # by the shell's qs.
 name = "network"
-provides = ["network@1"]
+provides = ["network@1", "indicator@1"]
 needs = ["radios@1"]
 process = "qs"

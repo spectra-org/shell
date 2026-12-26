@@ -2,8 +2,9 @@
 # The router with its first nodes (196) in a real shell: inside tools/sandbox
 # a headless sway, a fake Hyprland, a private system bus with fake-radios
 # (fake NetworkManager), and `spectra shell` with this tree's nodes. Fails
-# unless `spectra graph` shows the network node running in qs and network@1
-# and radios@1 live, or on a QML error in the log (the bar's status entry and
+# unless `spectra graph` shows the network and audio nodes running in qs, network@1,
+# radios@1, audio@1 and indicator@1 live and commands reach both nodes, or on a
+# QML error in the log (the bar's status and audio entries and
 # the Wi-Fi settings page are on screen), or if a password a QML node sends
 # to network@1 shows up on the daemon's socket.
 #   nix develop -c tools/router-test/load.sh [seconds]   (a built spectra and
@@ -58,7 +59,7 @@ sleep 1
 mkdir -p "$rt/nodes/probe"
 cat >"$rt/nodes/probe/node.toml" <<TOML
 name = "probe"
-needs = ["network@1"]
+needs = ["network@1", "audio@1", "indicator@1"]
 process = "own"
 always = true
 exec = ["$rt/nodes/probe/probe.sh"]
@@ -73,6 +74,10 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
     echo '{"type":"command","node":"probe","contract":"network@1","id":1,"name":"scan","args":{"on":true}}'
     echo '{"type":"command","node":"probe","contract":"network@1","id":2,"name":"forget","args":{"name":"nope"}}'
     echo '{"type":"command","node":"probe","contract":"radios@1","id":3,"name":"block","args":{"radio":"wifi","blocked":true}}'
+    echo '{"type":"subscribe","node":"probe","contract":"indicator@1"}'
+    echo '{"type":"command","node":"probe","contract":"audio@1","id":4,"name":"set_volume","args":{"input":false,"volume":0.5}}'
+    echo '{"type":"command","node":"probe","contract":"indicator@1","id":5,"to":"audio","name":"act","args":{"id":"audio","action":"bogus","dir":0,"choice":""}}'
+    echo '{"type":"command","node":"probe","contract":"indicator@1","id":6,"to":"audio","name":"act","args":{"id":"audio","action":"mute","dir":0,"choice":""}}'
     sleep 600
 } | socat - UNIX-CONNECT:"\$SPECTRA_SOCKET" >"$rt/probe.out"
 SH
@@ -100,6 +105,18 @@ Network {
         sent = true;
         connect("Neighbour-5G", "$psk").then(r => console.warn("probeqml: connect " + r.ok));
     }
+    // The popouts the nodes ship load in this qs (Spectra.Design resolves).
+    Component.onCompleted: {
+        for (const f of ["audio/Mixer.qml", "network/Popout.qml"]) {
+            const c = Qt.createComponent("file://$repo/nodes/" + f, Component.PreferSynchronous);
+            const o = c.status === Component.Ready ? c.createObject(null, {
+                cfg: {}
+            }) : null;
+            console.warn("probeqml: popout " + f + " " + (o ? "ok" : c.errorString()));
+            if (o)
+                o.destroy();
+        }
+    }
 }
 QML
 cat >"$rt/qs" <<SH
@@ -110,7 +127,7 @@ chmod +x "$rt/qs"
 socat -v UNIX-LISTEN:"$rt/tap.sock",fork UNIX-CONNECT:"$SPECTRA_SOCKET" 2>"$rt/tap.log" &
 
 # The bar's status entry and the Wi-Fi settings page: the consumers of network@1.
-printf '\n[bar]\nentries = ["workspaces", "spacer", "status"]\n' >>"$SPECTRA_CONFIG"
+printf '\n[bar]\nentries = ["workspaces", "spacer", "status", "audio"]\n' >>"$SPECTRA_CONFIG"
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_NODES=$repo/nodes:$rt/nodes \
     HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$rt/qs" --shell-dir "$repo/shell" \
     >"$rt/shell.log" 2>&1 &
@@ -131,6 +148,9 @@ check '.nodes[] | select(.name == "network") | .status == "running"' "the networ
 check '.nodes[] | select(.name == "shell") | .status == "running"' "the shell node is not registered"
 check '.contracts[] | select(.id == "network@1") | .live' "network@1 is not live"
 check '.contracts[] | select(.id == "radios@1") | .live' "radios@1 is not live"
+check '.nodes[] | select(.name == "audio") | .status == "running"' "the audio node is not running"
+check '.contracts[] | select(.id == "audio@1") | .live' "audio@1 is not live"
+check '.contracts[] | select(.id == "indicator@1") | .live' "indicator@1 is not live"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
@@ -144,6 +164,19 @@ probe '"type":"result","id":1,"ok":true'
 probe '"id":2,"ok":false,"error":"no network nope"'
 probe '"id":3,"ok":false,"error":"radios@1 is not in probe'"'"'s needs"'
 probe '"scanning":true'
+# audio@1 and indicator@1 reach the audio node (no PipeWire here: no output).
+probe '"id":4,"ok":false,"error":"no output"'
+probe '"id":5,"ok":false,"error":"no action bogus"'
+probe '"type":"result","id":6,"ok":true'
+probe '"icon":"no_sound"'
+probe '"id":"wifi"'
+for f in audio/Mixer.qml network/Popout.qml; do
+    grep -q "probeqml: popout $f ok" "$rt/shell.log" || {
+        echo "router-load: FAIL the popout $f does not load" >&2
+        fail=1
+    }
+done
+echo "indicator@1: $(timeout 2 "$bin" graph watch indicator@1 | head -1 | jq -c '[.state[].items[] | {id, icon, tone}]' || true)"
 grep -q '"name":"connect".*"args_held":true' "$rt/tap.log" || {
     echo "router-load: FAIL no held connect command went through the tap" >&2
     fail=1

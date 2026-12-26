@@ -3,7 +3,7 @@ Read the root AGENTS.md first; this file adds the rules for the network node. Ti
 
 ## Rules
 - Only this node imports Quickshell.Networking; every consumer uses `Network {}` (`shell/contracts/`).
-- QML imports: `Spectra.Contracts` only for Spectra types (never a relative path into shell/: a file:// copy would make second singletons).
+- QML imports: `Spectra.Contracts` (and `Spectra.Design` in the popout) only for Spectra types (never a relative path into shell/: a file:// copy would make second singletons).
 - The password goes from the `connect` command straight to NetworkManager (connectWithPsk): never to the daemon, a file, a log or the state.
 - Never touch the real NetworkManager in checks: tools/sandbox with a private system bus and `fake-radios` (crates/radios/examples), as in docs/running.md (radios).
 

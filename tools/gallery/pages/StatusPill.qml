@@ -3,6 +3,7 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/radios"
+import "fakeItems.js" as Items
 
 // The bar's status pill (166 NW3, 177 RA2: an off radio stays, dimmed) in every state of the mockup's bar
 // board, then the lone `wifi` and `bluetooth` entries and a desktop with
@@ -89,7 +90,7 @@ Page {
                         StatusEntry {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: Look.space.lg
-                            net: s.modelData.net
+                            indicators: Items.wifi(s.modelData.net, s.modelData.airplane ?? false)
                             bt: s.modelData.bt
                             airplane: s.modelData.airplane ?? false
                             power: FakeRadios.power
@@ -141,9 +142,9 @@ Page {
                             y: Look.space.lg
                             icons: e.modelData.icons
                             pill: !!e.modelData.desktop
-                            net: e.modelData.desktop ? Object.assign(FakeRadios.net("none"), {
+                            indicators: Items.wifi(e.modelData.desktop ? Object.assign(FakeRadios.net("none"), {
                                 present: false
-                            }) : FakeRadios.net("connected")
+                            }) : FakeRadios.net("connected"))
                             bt: e.modelData.desktop ? Object.assign(FakeRadios.bt("main"), {
                                 present: false
                             }) : FakeRadios.bt("main")

@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "audio@1 and the bar's audio item (indicator@1) from PipeWire through Quickshell.Services.Pipewire, with the mixer popout: a QML adapter node in the shell's qs."
+decisions = [52, 197]
+live = [
+  "nix develop -c tools/router-test/load.sh: the audio node runs, audio@1 and indicator@1 live, set_volume answers",
+]

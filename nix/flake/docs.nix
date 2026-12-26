@@ -83,7 +83,7 @@ in {
                         sources = inputs.nixpkgs.lib.genAttrs (import ../qml-apps.nix) (n: inputs.${n});
                     } (lib.fileset.toSource {
                         root = ../..;
-                        fileset = lib.fileset.unions [../../tools/gallery ../../tools/lib ../../shell ../../links.txt];
+                        fileset = lib.fileset.unions [../../tools/gallery ../../tools/lib ../../shell ../../nodes ../../links.txt];
                     });
             };
     };

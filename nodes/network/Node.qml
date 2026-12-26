@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Networking
 import QtQuick
 import Spectra.Contracts
+import "item.js" as Item
 
 // network@1 from NetworkManager through Quickshell.Networking (166 NW3).
 // The password goes from `connect` straight to NetworkManager
@@ -16,6 +17,14 @@ NetworkProvider {
         node: "network"
     }
     readonly property bool softBlocked: root.radios.state?.wifi?.soft ?? false
+
+    // The bar's Wi-Fi item; its only action, the popout, is the host's.
+    readonly property IndicatorProvider indicator: IndicatorProvider {
+        node: "network"
+        state: ({
+                items: Item.items(root.state, root.radios.state?.airplane ?? root.softBlocked)
+            })
+    }
 
     readonly property var wifiDevice: {
         const ds = Networking.devices?.values ?? [];

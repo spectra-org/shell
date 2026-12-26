@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "../../modules/osd"
-import "../../modules/audio"
 
 // OSD, one per screen: OsdPanelContent in its look; the drawer
 // look in an EdgeDrawer. The window is the content plus room for its
@@ -23,7 +22,7 @@ PanelWindow {
     // Entries this screen can show right now, in config order, joined. A
     // string, so it only changes when the content does (the daemon pushes a
     // new state object on every brightness write).
-    readonly property string rowsKey: (Osd.info.entries ?? []).filter(e => e === "volume" ? Audio.sinkReady : e === "mic" ? Audio.sourceReady : e === "brightness" ? (Osd.brightness[panel.screenName] !== undefined || Osd.brightness[Osd.brightnessTarget] !== undefined) : e === "keyboard" ? Osd.kbd.max > 0 : false).join(",")
+    readonly property string rowsKey: (Osd.info.entries ?? []).filter(e => e === "volume" ? Osd.sinkReady : e === "mic" ? Osd.sourceReady : e === "brightness" ? (Osd.brightness[panel.screenName] !== undefined || Osd.brightness[Osd.brightnessTarget] !== undefined) : e === "keyboard" ? Osd.kbd.max > 0 : false).join(",")
     // The Repeater's model: reassigned only when rowsKey changes, so the
     // sliders aren't rebuilt mid-drag.
     property var rows: []

@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick
 import "../../core"
-import "../audio"
 import "mic.js" as Mic
 
 // The privacy entry's data (049): who records the microphone, the mic
@@ -31,9 +30,11 @@ Singleton {
     // Input streams (apps recording) and the links into them; both need
     // tracking: an untracked link group reports "unlinked", not its state.
     readonly property var inStreams: Pipewire.nodes.values.filter(n => n.isStream && n.type === PwNodeType.AudioInStream)
+    // The input devices: the block mutes each of them.
+    readonly property var sources: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSource)
     readonly property var _inLinks: Pipewire.linkGroups.values.filter(g => g.target && root.inStreams.includes(g.target))
     PwObjectTracker {
-        objects: root.inStreams.concat(root._inLinks, Audio.sources)
+        objects: root.inStreams.concat(root._inLinks, root.sources)
     }
 
     // Recording means an active link into the stream. Only paused links: it
@@ -65,7 +66,7 @@ Singleton {
     readonly property bool cameraInUse: cameraApps.length > 0
 
     function _live() {
-        return Audio.sources.filter(s => s && s.ready && s.audio);
+        return root.sources.filter(s => s && s.ready && s.audio);
     }
 
     function blockMic(): void {

@@ -1,0 +1,5 @@
+module Spectra.Design
+import qs.shell.core auto
+import qs.shell.designs.minimal auto
+import qs.shell.designs.minimal.blocks auto
+import qs.shell.designs.minimal.radios auto

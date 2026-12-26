@@ -7,7 +7,8 @@ BarWsSpecials BarWsSpecials.qml
 BarTray BarTray.qml
 TrayIconImage TrayIconImage.qml
 BarClock BarClock.qml
-BarAudio BarAudio.qml
+BarIndicator BarIndicator.qml
+BarIndicatorChoices BarIndicatorChoices.qml
 BarModes BarModes.qml
 Background Background.qml
 LockView LockView.qml
@@ -76,7 +77,6 @@ BarTrayMenu BarTrayMenu.qml
 BarTrayFooter BarTrayFooter.qml
 LauncherFrame LauncherFrame.qml
 JoinedShape JoinedShape.qml
-BarAudioMenu BarAudioMenu.qml
 SelectionRing SelectionRing.qml
 SideDrawer SideDrawer.qml
 CalendarWidget CalendarWidget.qml

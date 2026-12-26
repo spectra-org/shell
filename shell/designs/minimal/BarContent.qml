@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../core"
-import "../../modules/audio"
 import "../../modules/bluetooth"
 import "../../contracts" as Contracts
 import "../../modules/power"
@@ -12,6 +11,7 @@ import "../../modules/plugins"
 import "../../modules/privacy"
 import "../../modules/sharing"
 import "../../modules/bar/statusGroup.js" as Group
+import "indicators.js" as Indicators
 import "battery"
 import "radios"
 import "blocks"
@@ -28,9 +28,8 @@ import "plugins"
 //   cfg:         the resolved Bar JSON for this screen
 //   monitorName: this screen's name (workspaces)
 //   popouts:     the bar's BarPopoutState (null: no popouts, e.g. gallery)
-//   sinkReady, volume, muted: the audio entry's values (default: live)
-//   audioOutputs: the audio entry's outputs shown instead of the live ones
-//                 (null = live; BarAudio)
+//   indicators:  indicator@1's state shown instead of the live one ({<node>:
+//                {items}}; null = live), e.g. by the gallery
 //   trayItems:   tray items shown instead of the live ones (null = live)
 //   workspaceSlots, workspaceSpecial: shown instead of the live workspaces
 //                when set (null = live), e.g. by the gallery
@@ -44,10 +43,8 @@ Surface {
     required property var cfg
     property string monitorName: ""
     property var popouts: null
-    property bool sinkReady: Audio.sinkReady
-    property real volume: Audio.volume
-    property bool muted: Audio.muted
-    property var audioOutputs: null
+    property var indicators: null
+    readonly property var shownIndicators: indicators ?? indicator.state
     property var workspaceSlots: null
     property var workspaceSpecial: null
     // Shared workspaces ({ids, specials}) and their mark shown instead of the
@@ -58,7 +55,7 @@ Surface {
     // The privacy entry's {micApps, micBlocked, cameraApps, shareShown} shown instead of
     // the live ones (null = live; gallery).
     property var privacyFake: null
-    // The status pill's {net, bt, airplane, power} shown instead of the live
+    // The status pill's {bt, airplane, power} shown instead of the live
     // ones (null = live; gallery).
     property var statusFake: null
     property var modes: Daemon.state?.modes ?? []
@@ -102,8 +99,8 @@ Surface {
         return Group.groups(body.cfg.entries ?? [], shown);
     }
 
-    Contracts.Network {
-        id: network
+    Contracts.Indicator {
+        id: indicator
     }
 
     JoinedShape {
@@ -172,7 +169,7 @@ Surface {
                     if (modelData === "clock")
                         return clock;
                     if (modelData === "audio")
-                        return audio;
+                        return indicatorEntry;
                     if (modelData === "modes")
                         return modes;
                     if (modelData === "weather")
@@ -197,6 +194,9 @@ Surface {
                     // program's value in the standard entry.
                     if (modelData.startsWith("plugin:"))
                         return Plugins.ownBar(modelData.slice(7)) ? plugin : custom;
+                    // Any other item an indicator provider publishes.
+                    if (Indicators.find(body.shownIndicators, modelData) !== null)
+                        return indicatorEntry;
                     return spacer;
                 }
 
@@ -231,15 +231,24 @@ Surface {
                     }
                 }
                 Component {
-                    id: audio
-                    BarAudio {
-                        cfg: body.cfg.audio
-                        popouts: body.popouts
-                        sinkReady: body.sinkReady
-                        volume: body.volume
-                        muted: body.muted
-                        outputs: body.audioOutputs
-                        plain: slot.place.grouped
+                    id: indicatorEntry
+                    // Empty (no layout space) until its provider publishes it.
+                    Item {
+                        readonly property var it: Indicators.find(body.shownIndicators, slot.modelData)
+                        readonly property bool empty: it === null
+                        implicitHeight: shown.item?.implicitHeight ?? 0
+
+                        Loader {
+                            id: shown
+                            width: parent.width
+                            active: parent.it !== null
+                            sourceComponent: BarIndicator {
+                                item: shown.parent.it
+                                cfg: body.cfg[slot.modelData] ?? null
+                                popouts: body.popouts
+                                plain: slot.place.grouped
+                            }
+                        }
                     }
                 }
                 Component {
@@ -282,7 +291,7 @@ Surface {
                         pill: slot.modelData === "status" && !slot.place.grouped
                         grouped: slot.place.grouped
                         popouts: body.popouts
-                        net: body.statusFake?.net ?? network.state
+                        indicators: body.shownIndicators
                         bt: body.statusFake?.bt ?? Bt.view
                         airplane: body.statusFake?.airplane ?? Radios.airplane
                         power: body.statusFake?.power ?? Power.info

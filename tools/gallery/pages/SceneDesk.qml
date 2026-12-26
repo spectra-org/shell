@@ -3,6 +3,7 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
+import "fakeItems.js" as Items
 import "../shell/modules/calendar"
 import "../shell/modules/music"
 import "../shell/modules/sharing"
@@ -118,19 +119,16 @@ Item {
         height: parent.height - 2 * Look.barMargin
         cfg: desk.barCfg
         monitorName: "DP-1"
-        sinkReady: true
-        volume: desk.volume
-        muted: desk.muted
-        trayItems: desk.trayItems
-        privacyFake: desk.privacyFake
-        audioOutputs: [
+        indicators: Items.indicators(true, desk.volume, desk.muted, [
             {
                 id: 1,
                 kind: "speaker",
                 label: "Speakers",
                 active: true
             }
-        ]
+        ], null)
+        trayItems: desk.trayItems
+        privacyFake: desk.privacyFake
         workspaceSlots: Fake.workspaceSlots
         workspaceSpecial: desk.workspaceSpecial
         // Hyprland's workspaces as the fake slots, all on this monitor.

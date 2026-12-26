@@ -3,6 +3,7 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
+import "fakeItems.js" as Items
 
 // The bar body at a short screen height, with workspaces, weather, clock,
 // volume and a mode (no tray items: the tray needs D-Bus). Four cases on a
@@ -73,10 +74,7 @@ Page {
                             entries: ["workspaces", "spacer", "tray", "weather", "clock", "audio", "modes"]
                         })
                         monitorName: "DP-1"
-                        sinkReady: true
-                        volume: 0.54
-                        muted: false
-                        audioOutputs: [
+                        indicators: Items.indicators(true, 0.54, false, [
                             {
                                 id: 1,
                                 kind: "speaker",
@@ -89,7 +87,7 @@ Page {
                                 label: "Headset",
                                 active: false
                             }
-                        ]
+                        ], null)
                         workspaceSlots: Fake.workspaceSlots
                         workspaceSpecial: ""
                     }

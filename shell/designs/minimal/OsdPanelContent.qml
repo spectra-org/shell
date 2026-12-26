@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../core"
 import "../../modules/osd"
-import "../../modules/audio"
 import "blocks"
 import "osd"
 
@@ -48,10 +47,10 @@ Item {
     property bool vertical: true
     property bool active: false
     property bool numbers: false
-    property real volume: Audio.volume
-    property bool muted: Audio.muted
-    property real micVolume: Audio.micVolume
-    property bool micMuted: Audio.micMuted
+    property real volume: Osd.volume
+    property bool muted: Osd.muted
+    property real micVolume: Osd.micVolume
+    property bool micMuted: Osd.micMuted
     property string target: Osd.brightness[Osd.brightnessTarget] !== undefined ? Osd.brightnessTarget : monitor
     property int brightness: Osd.brightness[target] ?? 0
     property bool named: Osd.brightnessNamed
@@ -171,9 +170,9 @@ Item {
 
                 function set(v: real): void {
                     if (isVolume) {
-                        Audio.setVolume(v);
+                        Osd.setVolume(false, v);
                     } else if (isMic) {
-                        Audio.setMicVolume(v);
+                        Osd.setVolume(true, v);
                     } else if (isKbd) {
                         Osd.setKbd(Math.round(v * panel.kbd.max));
                     } else {
@@ -183,9 +182,9 @@ Item {
                 }
                 function step(dir: int): void {
                     if (isVolume) {
-                        Audio.changeVolume(dir * 0.05, Math.max(1, Audio.volume));
+                        Osd.changeVolume(false, dir * 0.05, Math.max(1, Osd.volume));
                     } else if (isMic) {
-                        Audio.setMicVolume(Audio.micVolume + dir * 0.05);
+                        Osd.changeVolume(true, dir * 0.05, 1);
                     } else if (isKbd) {
                         Osd.stepKbd(dir);
                     } else {
@@ -197,9 +196,9 @@ Item {
                 }
                 function toggle(): void {
                     if (isVolume)
-                        Audio.toggleMute();
+                        Osd.toggleMute(false);
                     else if (isMic)
-                        Audio.toggleMicMute();
+                        Osd.toggleMute(true);
                 }
 
                 implicitWidth: view.item?.width ?? 0

@@ -12,7 +12,7 @@ qs=${QS:-$(command -v qs || true)}
 rt=$(mktemp -d "${TMPDIR:-/tmp}/spectra-shortcuts.XXXXXX")
 trap 'rm -r "$rt"' EXIT
 mkdir "$rt/cfg"
-cp "$here/shell.qml" "$here/../../shell/modules/audio/keys.js" "$rt/cfg/"
+cp "$here/shell.qml" "$here/../../nodes/audio/keys.js" "$rt/cfg/"
 log=$(env -i HOME="$HOME" PATH="$PATH" XDG_RUNTIME_DIR="$rt" QT_QPA_PLATFORM=offscreen \
     timeout 30 "$qs" -p "$rt/cfg/shell.qml" 2>&1) || true
 grep -E "SHORTCUTS|ERROR|TypeError|ReferenceError|SyntaxError" <<<"$log" | sed 's/.*SHORTCUTS/SHORTCUTS/'

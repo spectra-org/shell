@@ -3,6 +3,7 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
+import "fakeItems.js" as Items
 
 // The end of a laptop's bar as whole entries draw it: clock, then the
 // status group (one pill: Wi-Fi, Bluetooth, battery, audio, nextcloud
@@ -72,10 +73,7 @@ Page {
                         entries: ["spacer", "clock", "status", "audio", "nextcloud", "connect"]
                     })
                     monitorName: "eDP-1"
-                    sinkReady: true
-                    volume: 0.54
-                    muted: c.modelData.muted
-                    audioOutputs: [
+                    indicators: Items.indicators(true, 0.54, c.modelData.muted, [
                         {
                             id: 1,
                             kind: c.modelData.kind,
@@ -88,9 +86,8 @@ Page {
                             label: "Speakers",
                             active: false
                         }
-                    ]
+                    ], FakeRadios.net("connected"))
                     statusFake: ({
-                            net: FakeRadios.net("connected"),
                             bt: FakeRadios.bt("main"),
                             airplane: false,
                             power: FakeRadios.power

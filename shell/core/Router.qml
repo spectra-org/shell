@@ -25,6 +25,8 @@ Singleton {
     property var registered: ({})
     // node -> its loaded root object (nodes this host started).
     property var loaded: ({})
+    // node -> its QML file, as the router named it in `start`.
+    property var paths: ({})
     // "node|contract" -> [ContractClient] and its last state.
     property var clients: ({})
     property var states: ({})
@@ -42,6 +44,15 @@ Singleton {
     function start(): void {
         running = true;
         factory.active = true;
+    }
+
+    // A file a node ships (a popout), relative to its folder: where the
+    // router started it from, else the first SPECTRA_NODES dir, else the
+    // package's nodes beside the shell.
+    function nodeFile(node: string, rel: string): string {
+        const p = paths[node];
+        const dir = p ? p.slice(0, p.lastIndexOf("/")) : ((Quickshell.env("SPECTRA_NODES") || "").split(":")[0] || Quickshell.shellDir + "/../nodes") + "/" + node;
+        return "file://" + dir + "/" + rel;
     }
 
     function key(node: string, contract: string): string {
@@ -156,7 +167,8 @@ Singleton {
             delete providers[k];
     }
 
-    function command(node: string, contract: string, name: string, args: var): var {
+    // `to`: the provider of a `many` contract (else "").
+    function command(node: string, contract: string, name: string, args: var, to: string): var {
         return new Promise(resolve => {
             if (!connected)
                 return resolve({
@@ -173,6 +185,8 @@ Singleton {
                 name: name,
                 args: args
             };
+            if (to)
+                kept[id].to = to;
             // Without the args: the router checks the needs and says where
             // the command goes.
             send(Object.assign({}, kept[id], {

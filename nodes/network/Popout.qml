@@ -2,21 +2,19 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import ".."
-import "../../../core"
-import "../../../modules/bluetooth"
-import "../../../contracts" as Contracts
-import "../../../modules/radios"
-import "../blocks"
+import Spectra.Contracts
+import Spectra.Design
 
-// The Wi-Fi popout (166 NW3, 177 RA2), inside BarPopout: the airplane block, the
+// The Wi-Fi popout the network node ships (166 NW3, 177 RA2); the bar's
+// popout host loads it: the airplane block, the
 // Wi-Fi switch, the current network (connected, connecting with a sweep,
 // limited with the sign-in button, wired, or none), then the networks:
 // saved in range first, then by signal; a click opens a row (NetItem).
 // NetworkManager scans while it is open. Opening a password card pins
 // the popout, so it takes the keyboard. A foot row opens Settings › Wi-Fi.
 //   net:      the Wi-Fi state (default: network@1's state)
-//   airplane, airplaneAvailable, btOn: shown instead of the live ones (gallery)
+//   airplane, airplaneAvailable, btOn: shown instead of radios@1's (gallery;
+//             btOn: Bluetooth present and not blocked)
 //   cfg:      the bar's [bar.status] (portal_url)
 //   popouts:  the bar's BarPopoutState (null: the gallery)
 //   opened, typed, reveal: a row opened with typed text (gallery)
@@ -24,9 +22,9 @@ ColumnLayout {
     id: root
 
     property var net: network.state
-    property bool airplane: Radios.airplane
-    property bool airplaneAvailable: Radios.available
-    property bool btOn: Bt.view.enabled
+    property bool airplane: radios.state.airplane ?? false
+    property bool airplaneAvailable: radios.state.rfkill ?? false
+    property bool btOn: (radios.state.bluetooth?.present ?? false) && !(radios.state.bluetooth?.soft ?? false)
     property var cfg: null
     property var popouts: null
     property string opened: ""
@@ -38,8 +36,11 @@ ColumnLayout {
 
     spacing: Look.space.xs
 
-    Contracts.Network {
+    Network {
         id: network
+    }
+    Radios {
+        id: radios
     }
 
     Component.onCompleted: if (popouts !== null)

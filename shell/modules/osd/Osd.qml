@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import "../../core"
-import "../audio"
+import "../../contracts" as Contracts
 import "../bar"
 
 // On-screen display state. Data only, no visuals. Pops up on a change
@@ -300,10 +300,32 @@ Singleton {
         return [snap, changed && !quietNow(root[quietField])];
     }
 
+    // audio@1: the default output and input, for the designs and the keys.
+    readonly property Contracts.Audio audio: Contracts.Audio {}
+    readonly property bool sinkReady: audio.state.output?.ready ?? false
+    readonly property int sinkId: audio.state.defaultSink ?? -1
+    readonly property real volume: sinkReady ? audio.state.output.volume : 0
+    readonly property bool muted: sinkReady && audio.state.output.muted
+    readonly property bool sourceReady: audio.state.input?.ready ?? false
+    readonly property int sourceId: audio.state.defaultSource ?? -1
+    readonly property real micVolume: sourceReady ? audio.state.input.volume : 0
+    readonly property bool micMuted: sourceReady && audio.state.input.muted
+
+    // Clamped to [0, 1] (the OSD's rings and sliders).
+    function setVolume(input: bool, v: real): void {
+        audio.setVolume(input, Math.max(0, Math.min(1, v)));
+    }
+    function changeVolume(input: bool, delta: real, max: real): void {
+        audio.changeVolume(input, delta, max, false);
+    }
+    function toggleMute(input: bool): void {
+        audio.setMuted(input, !(input ? micMuted : muted));
+    }
+
     function check() {
-        const sink = diffNode(Audio.sinkReady, Audio.sinkId, Audio.volume, Audio.muted, lastSink, "sinkQuietUntil");
+        const sink = diffNode(sinkReady, sinkId, volume, muted, lastSink, "sinkQuietUntil");
         lastSink = sink[0];
-        const source = diffNode(Audio.sourceReady, Audio.sourceId, Audio.micVolume, Audio.micMuted, lastSource, "sourceQuietUntil");
+        const source = diffNode(sourceReady, sourceId, micVolume, micMuted, lastSource, "sourceQuietUntil");
         lastSource = source[0];
 
         const now = Date.now();
@@ -345,30 +367,9 @@ Singleton {
     }
 
     Connections {
-        target: Audio
+        target: root.audio
 
-        function onSinkReadyChanged() {
-            root.queueCheck();
-        }
-        function onSinkIdChanged() {
-            root.queueCheck();
-        }
-        function onVolumeChanged() {
-            root.queueCheck();
-        }
-        function onMutedChanged() {
-            root.queueCheck();
-        }
-        function onSourceReadyChanged() {
-            root.queueCheck();
-        }
-        function onSourceIdChanged() {
-            root.queueCheck();
-        }
-        function onMicVolumeChanged() {
-            root.queueCheck();
-        }
-        function onMicMutedChanged() {
+        function onStateChanged() {
             root.queueCheck();
         }
     }
@@ -434,7 +435,8 @@ Singleton {
     // can't move (at 0 or max). No daemon needed (the built-in bar default).
     function stepVolume(dir) {
         const a = BarConfig.forScreen(Hyprland.focusedMonitor?.name ?? "").audio ?? {};
-        Audio.stepVolume(dir, a.step ?? 0.05, a.max ?? 1);
+        const step = Number(a.step) > 0 ? Number(a.step) : 0.05;
+        audio.changeVolume(false, dir * step, a.max ?? 1, true);
         if (has("volume"))
             show("volume");
     }
@@ -458,7 +460,7 @@ Singleton {
         name: "volume_mute"
         description: "Mute or unmute the output"
         onPressed: {
-            Audio.toggleMute();
+            root.toggleMute(false);
             if (root.has("volume"))
                 root.show("volume");
         }
@@ -469,7 +471,7 @@ Singleton {
         name: "mic_mute"
         description: "Mute or unmute the microphone"
         onPressed: {
-            Audio.toggleMicMute();
+            root.toggleMute(true);
             if (root.has("mic"))
                 root.show("mic");
         }

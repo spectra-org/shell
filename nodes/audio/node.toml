@@ -1,0 +1,8 @@
+# audio@1 over PipeWire through Quickshell.Services.Pipewire, plus the bar's
+# audio item (indicator@1) and its mixer popout; QML, loaded by the shell's qs.
+name = "audio"
+provides = ["audio@1", "indicator@1"]
+needs = ["config@1"]
+# The bar item's settings stay where they are: [bar.audio].
+config = "bar.audio"
+process = "qs"
