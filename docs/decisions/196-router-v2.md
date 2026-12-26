@@ -43,9 +43,21 @@ restart = "never"       # never (default) | once | backoff
 - Codegen to QML is new tooling (typed objects from JSON Schema); its shape decides how pleasant every later node is.
 - A node that needs a design's host (the bar) is still placed by today's bar config until hosts move.
 
+**Settled while building steps 1–3 (inferred, 2026-12-26; overrule any):**
+- **One qs connection for all QML nodes:** the shell's qs opens one v2 connection (`shell/core/Router.qml`), says `router` (no v1 pushes on it) and `host` (it starts the qs nodes), and registers every QML node on it; each message names its node. One connection, one reconnect, one place that loads node files. A node that crashes qs takes the others with it (they share the process anyway).
+- **Commands return a Promise** of `{ok, value, error}` that never rejects (fire-and-forget calls stay safe; no unhandled rejections); the object also emits `failed(command, error)`. Provider side: a signal per command `<name>Requested(args…, reply)`, answered with `fail(reply, error)`, or `hold(reply)` then `ok(reply, value)`; unanswered means ok.
+- **QML API:** consumer `Network { id: net }` → `net.state` (the provider's state, `empty` while absent), `net.absent`, `net.reason`, camelCase functions per command, a signal per event, `fake: "<scenario>"` for the gallery and probes; `node` defaults to `shell`. Provider `NetworkProvider { node; state }` binds the whole state; it goes out once per event-loop turn and the router forwards only the diff.
+- **QML nodes import `Spectra.Contracts`** (`shell/contracts/import`, on `QML_IMPORT_PATH`, re-importing `qs.contracts`) as plugins import `Spectra`: a relative `file://` import would load second copies of the types and of the `Router` singleton.
+- **The node dirs:** `SPECTRA_NODES` (colon-separated; tools/dev sets the repo's `nodes/`), then the package's `share/spectra/nodes` beside the binary (the package copies `nodes/` there); the first dir wins a name, so a user's node replaces a shipped one. The later Nix list (`spectra.nodes = [ … ]`) builds such a dir.
+- **The shell's modules are one node, `shell`** (`nodes/shell`, `always`, needs `network@1` and `radios@1`) until each becomes a node: they need an identity for the needs check, and it is the root that starts what they use.
+- **Patches:** objects merge, everything else replaces, `null` is a value (keys are never removed); unlike RFC 7386, which would delete keys on null.
+- **`[router] providers`** picks a `single` contract's provider (else the first by name); a picked node that is missing means absent, not a fallback.
+- **`radios@1` reads rfkill itself** through the radios feature's port (a second read-only watch) rather than bridging `state.radios`: the bus does not replay, so a need-driven node started later would miss the last value. Airplane mode stays the feature's; it is not in `radios@1` yet.
+- **Schema checks** are a small validator for what schemars writes (`router/src/check.rs`), not a JSON Schema crate.
+
 **Open:**
-- How a QML half registers (one qs connection for all QML nodes, or one per node).
+- **The Wi-Fi password now passes through the daemon** (`network@1 connect`, qs → daemon → qs): only in memory, never logged or stored, but 166 said "never to the daemon". Options: accept it; or deliver commands qs-locally when the provider sits on the same connection (the router would still check needs but not see the args). Your call.
 - The `many` contract's first user (likely `indicator@1` for the bar, next after wifi).
-- The exact generated QML API (property names, how commands return their result: a promise-like object or a callback).
-- Where `spectra graph` reads static node.toml files from in an installed build.
+- A daemon node can only be started by this binary (factories in `crates/spectra/src/nodes.rs`); a `process = "daemon"` node.toml without one is `failed` ("not linked").
+- `own` nodes: spawned with `SPECTRA_NODE`, killed with the router; no sandboxing, and any local client may register as any non-daemon node (the socket is the user's own, as v1).
 - Supersedes nothing yet; 017 (IPC) gains v2 beside v1.
