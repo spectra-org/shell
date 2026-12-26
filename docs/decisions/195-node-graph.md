@@ -75,4 +75,6 @@ Status: proposed (draft for discussion) · Source: you (the DAG idea, "rewrite i
 - Where a node runs: **node.toml `process = "daemon" | "own"`** (linked in, Rust; or its own process, any language), for yours and users' alike. (Replaces the earlier "user nodes in their own process".)
 - Fakes: **each contract ships a fake provider** with named scenarios (`connected`, `no-wifi`, `wrong-password`) for tests, gallery and VM checks; replaces the central FakeServices.qml.
 - Tests (inferred, you asked for a recommendation): a **graph check** in CI (cycles, unknown contracts, needs without provider, commands outside needs), **contract suites** every provider passes, **nodes in isolation** against fakes, the **gallery per scenario**.
-- Open: folder and repo layout; designs (how a design provides hosts; who draws).
+- Layout: **one repo for now** (router, contracts, nodes as folders in the shell repo: `router/`, `contracts/`, `nodes/<name>/`); the goal later (you): contracts in their own repo, then router, then node groups (hardware, desktop, session), each split once stable.
+- Designs: **D1, a design is a bundle of host nodes** (its hosts plus the drawing of the standard contracts); the layout config puts components into its slots.
+- Open: layout across designs (likely: each design ships a default layout, your config overrides per design; you: LCARS is too far from minimal to judge now); who draws (C recommended). Both wait for a second design; hosts move last.
