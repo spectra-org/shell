@@ -1,5 +1,5 @@
 # 196 Router v2: nodes, contracts and node.toml, with wifi as the pilot
-Status: proposed · Source: you (every choice below, the discussion of 2026-12-26 recorded in 195) + inferred (names, shapes, the steps)
+Status: accepted (you, 2026-12-26: "go, build 196 with agents") · Source: you (every choice below, the discussion of 2026-12-26 recorded in 195) + inferred (names, shapes, the steps)
 
 **Decision:** the first step of 195. The daemon gets a **router** beside today's protocol v1: nodes register, publish contract state, subscribe and send commands. **Wifi** is the first node, in its two halves (a Quickshell adapter and its consumers); everything else stays on v1 until it moves, leaves first. All of it lives in the shell repo for now (`router/`, `contracts/`, `nodes/`).
 
