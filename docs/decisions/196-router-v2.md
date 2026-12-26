@@ -32,7 +32,7 @@ restart = "never"       # never (default) | once | backoff
 - Fakes: `connected`, `no-wifi`, `disabled`, `scanning`, `wrong-password`; the gallery and probes use them instead of `Wifi.fake`.
 - `spectra graph` (nodes, edges, providers, absent needs) and `spectra graph watch network@1`; the CI **graph check** (no cycles, no unknown contracts, no need without a provider, no command outside needs); the docs graph generated from node.toml files.
 
-**Steps (each its own branch and check):** 1 router core + protocol + `spectra graph`, with Rust tests; 2 the contract crate, codegen (schema, QML, docs), fakes, suites; 3 `radios@1` and `network@1`, the adapter node; 4 the consumers move, `Wifi.qml` goes; 5 graph check and docs graph in `nix flake check`. v1 stays untouched throughout.
+**Steps (each its own branch and check):** 1 router core + protocol + `spectra graph`, with Rust tests; 2 the contract crate, codegen (schema, QML, docs), fakes, suites; 3 `radios@1` and `network@1`, the adapter node; 4 the consumers move, `Wifi.qml` goes; 5 graph check and docs graph in `nix flake check`. v1 stays untouched throughout. **All five are done** on branch `router-v2` (2026-12-26); not yet tried live.
 
 **Why:** the smallest real slice that proves every part of 195: a QML adapter over Quickshell, a Rust node, a `single` contract, commands with results, `absent`, fakes, codegen, and three kinds of consumer.
 
@@ -54,6 +54,12 @@ restart = "never"       # never (default) | once | backoff
 - **`[router] providers`** picks a `single` contract's provider (else the first by name); a picked node that is missing means absent, not a fallback.
 - **`radios@1` reads rfkill itself** through the radios feature's port (a second read-only watch) rather than bridging `state.radios`: the bus does not replay, so a need-driven node started later would miss the last value. Airplane mode stays the feature's; it is not in `radios@1` yet.
 - **Schema checks** are a small validator for what schemars writes (`router/src/check.rs`), not a JSON Schema crate.
+
+**Settled while building steps 4 and 5 (inferred, 2026-12-26; overrule any):**
+- **Gallery and probes pin a state** (`Router.pinned`): the panels own their `Network {}`, so a page cannot set `fake` on them; pinned, commands change nothing, as with the old `Wifi.fake`.
+- **More fakes:** `weak`, `connecting`, `limited`, `eth`, `offline` (on, not connected), `forget`, `air`.
+- **The graph check is a Rust test** in the `workspace-tests` flake check, not a check of its own (it needs the daemon's factory list). "Commands outside needs" is checked as far as QML text says: a `Network {}` or `NetworkProvider {}` its node.toml does not declare.
+- **Before the first snapshot wifi is absent** (no glyph, no welcome step): the node starts with the shell, then publishes.
 
 **Open:**
 - **The Wi-Fi password now passes through the daemon** (`network@1 connect`, qs → daemon → qs): only in memory, never logged or stored, but 166 said "never to the daemon". Options: accept it; or deliver commands qs-locally when the provider sits on the same connection (the router would still check needs but not see the args). Your call.
