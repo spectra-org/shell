@@ -10,8 +10,8 @@ ContractClient {
     id: root
 
     contract: "radios@1"
-    empty: ({"bluetooth":{"hard":false,"present":false,"soft":false},"rfkill":false,"wifi":{"hard":false,"present":false,"soft":false}})
-    scenarios: ({"airplane":{"on":{"block":{"event":null,"patch":{"wifi":{"soft":false}},"result":null}},"state":{"bluetooth":{"hard":false,"present":true,"soft":true},"rfkill":true,"wifi":{"hard":false,"present":true,"soft":true}}},"on":{"on":{},"state":{"bluetooth":{"hard":false,"present":true,"soft":false},"rfkill":true,"wifi":{"hard":false,"present":true,"soft":false}}}})
+    empty: ({"airplane":false,"bluetooth":{"hard":false,"present":false,"soft":false},"rfkill":false,"wifi":{"hard":false,"present":false,"soft":false}})
+    scenarios: ({"airplane":{"on":{"block":{"event":null,"patch":{"wifi":{"soft":false}},"result":null}},"state":{"airplane":true,"bluetooth":{"hard":false,"present":true,"soft":true},"rfkill":true,"wifi":{"hard":false,"present":true,"soft":true}}},"on":{"on":{},"state":{"airplane":false,"bluetooth":{"hard":false,"present":true,"soft":false},"rfkill":true,"wifi":{"hard":false,"present":true,"soft":false}}}})
 
     // Soft-block (or unblock) every switch of one radio.
     function block(radio: string, blocked: bool): var {

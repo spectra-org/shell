@@ -11,6 +11,7 @@ The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lif
 
 | field | type | |
 |---|---|---|
+| `airplane` | boolean | Airplane mode: on once every radio is soft-blocked, off once none is; in between it stays (one radio turned back on during a flight). |
 | `bluetooth` | Radio | All switches of one kind of radio. |
 | `rfkill` | boolean | /dev/rfkill is readable (else every radio reads as absent). |
 | `wifi` | Radio | All switches of one kind of radio. |

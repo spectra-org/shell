@@ -79,6 +79,11 @@
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
+      "airplane": {
+        "default": false,
+        "description": "Airplane mode: on once every radio is soft-blocked, off once none is;\nin between it stays (one radio turned back on during a flight).",
+        "type": "boolean"
+      },
       "bluetooth": {
         "$ref": "#/$defs/Radio"
       },

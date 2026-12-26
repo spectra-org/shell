@@ -22,6 +22,10 @@ pub struct State {
     pub rfkill: bool,
     pub wifi: Radio,
     pub bluetooth: Radio,
+    /// Airplane mode: on once every radio is soft-blocked, off once none is;
+    /// in between it stays (one radio turned back on during a flight).
+    #[serde(default)]
+    pub airplane: bool,
 }
 
 /// All switches of one kind of radio.

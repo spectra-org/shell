@@ -1,6 +1,7 @@
 //! `radios@1` (196) as a daemon node: the rfkill switches through the same
 //! port as the feature (`port::Backend`), Wi-Fi's or Bluetooth's block
-//! lifted or set on command. Airplane mode stays the feature's (`state.radios`).
+//! lifted or set on command; airplane mode by the feature's rule
+//! (`run::apply`), read-only here.
 
 use std::sync::Arc;
 
@@ -27,13 +28,15 @@ fn radio(b: RadioBlock) -> Radio {
     }
 }
 
-/// The contract's state from rfkill's switches (`None`: no /dev/rfkill).
-pub fn state(list: Option<&[Switch]>) -> State {
+/// The contract's state from rfkill's switches (`None`: no /dev/rfkill);
+/// `was`: airplane mode before, which stays while some radios are blocked.
+pub fn state(list: Option<&[Switch]>, was: bool) -> State {
     match list {
         Some(l) => State {
             rfkill: true,
             wifi: radio(rfkill::block_of(l, Kind::Wlan)),
             bluetooth: radio(rfkill::block_of(l, Kind::Bluetooth)),
+            airplane: rfkill::all_soft(l) || (was && !rfkill::none_soft(l)),
         },
         None => State::default(),
     }
@@ -43,11 +46,14 @@ pub async fn run(h: NodeHandle, backend: Arc<dyn Backend>) -> anyhow::Result<()>
     let (tx, mut rx) = mpsc::unbounded_channel();
     let watch = Aborts(spectra_core::rt::spawn(backend.watch(tx)));
     let mut watching = true;
+    let mut airplane = false;
     loop {
         spectra_core::select! {
             u = rx.recv(), if watching => match u {
                 Some(Update::Rfkill(list)) => {
-                    h.publish(ID, serde_json::to_value(state(list.as_deref()))?);
+                    let s = state(list.as_deref(), airplane);
+                    airplane = s.airplane;
+                    h.publish(ID, serde_json::to_value(s)?);
                 }
                 Some(Update::Ask(_)) => {}
                 // No /dev/rfkill (or it broke): the last state stays.

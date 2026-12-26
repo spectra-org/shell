@@ -3,7 +3,8 @@
     "state": {
         "rfkill": true,
         "wifi": { "present": true, "soft": false, "hard": false },
-        "bluetooth": { "present": true, "soft": false, "hard": false }
+        "bluetooth": { "present": true, "soft": false, "hard": false },
+        "airplane": false
     },
     "on": {}
 }

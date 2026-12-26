@@ -55,7 +55,13 @@ async fn no_rfkill_is_a_valid_state_too() {
 
 #[test]
 fn switches_become_the_state() {
-    let s = crate::node::state(Some(&[sw(0, Kind::Wlan, true)]));
+    let s = crate::node::state(Some(&[sw(0, Kind::Wlan, true)]), false);
     assert!(s.rfkill && s.wifi.present && s.wifi.soft && !s.bluetooth.present);
-    assert!(!crate::node::state(None).rfkill);
+    assert!(s.airplane, "every radio blocked");
+    assert!(!crate::node::state(None, false).rfkill);
+    // One radio back on during a flight: airplane mode stays, all on ends it.
+    let half = [sw(0, Kind::Wlan, false), sw(1, Kind::Bluetooth, true)];
+    assert!(crate::node::state(Some(&half), true).airplane);
+    assert!(!crate::node::state(Some(&half), false).airplane);
+    assert!(!crate::node::state(Some(&[sw(0, Kind::Wlan, false)]), true).airplane);
 }
