@@ -1,0 +1,9 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "kit"
+tier = "experimental"
+what = "The contracts (196) as Rust + schemars: state, commands, events, kind; their fakes and provider suite; the generator of their JSON Schema, typed QML objects and docs."
+decisions = [195, 196]
+live = [
+  "nix develop -c cargo test -p spectra-contracts (the generated files in sync, every fake passes its suite)",
+  "tools/contracts/gen after changing a contract",
+]

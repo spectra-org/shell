@@ -1,0 +1,341 @@
+{
+  "about": "Wi-Fi and the wired link: the networks in range, the current one, connectivity; connect, forget, scan, Wi-Fi on and off.",
+  "command": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "description": "Wi-Fi on or off; on also lifts rfkill's Wi-Fi block (airplane mode stays).",
+        "properties": {
+          "args": {
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "set_enabled",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Scan while `on` (a panel is open).",
+        "properties": {
+          "args": {
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "scan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "A saved or open network; `psk` for a new secured one (empty\notherwise). The password goes to NetworkManager only.",
+        "properties": {
+          "args": {
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "psk": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "psk"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "connect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Leave a network.",
+        "properties": {
+          "args": {
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "disconnect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Forget a saved network.",
+        "properties": {
+          "args": {
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "forget",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Command"
+  },
+  "event": {
+    "$defs": {
+      "Failed": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "wrongPassword": {
+            "description": "It failed for the password (no secrets, an auth timeout).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "wrongPassword"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "description": "A connection failed (also set as `failed` in the state).",
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/Failed"
+          },
+          "name": {
+            "const": "connection_failed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "data"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Event"
+  },
+  "id": "network@1",
+  "kind": "single",
+  "state": {
+    "$defs": {
+      "Connectivity": {
+        "description": "NetworkManager's connectivity check.",
+        "oneOf": [
+          {
+            "enum": [
+              "full",
+              "limited",
+              "none",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "portal",
+            "description": "A captive portal wants a sign-in.",
+            "type": "string"
+          }
+        ]
+      },
+      "Failed": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "wrongPassword": {
+            "description": "It failed for the password (no secrets, an auth timeout).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "wrongPassword"
+        ],
+        "type": "object"
+      },
+      "Wifi": {
+        "description": "One Wi-Fi network (an SSID).",
+        "properties": {
+          "connecting": {
+            "type": "boolean"
+          },
+          "known": {
+            "description": "Saved in NetworkManager.",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "secure": {
+            "description": "Needs a password (not open or OWE).",
+            "type": "boolean"
+          },
+          "signal": {
+            "description": "0 to 1.",
+            "format": "double",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "signal",
+          "secure",
+          "known",
+          "connecting"
+        ],
+        "type": "object"
+      },
+      "Wired": {
+        "properties": {
+          "speed": {
+            "description": "Link speed in Mb/s (0: unknown).",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "speed"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Everything a Wi-Fi item, panel or page draws.",
+    "properties": {
+      "connectivity": {
+        "$ref": "#/$defs/Connectivity"
+      },
+      "current": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Wifi"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The network connected or connecting now."
+      },
+      "enabled": {
+        "description": "Wi-Fi is on: NetworkManager's switch, and no rfkill soft block.",
+        "type": "boolean"
+      },
+      "failed": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Failed"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The last failed connection; cleared by the next `connect`."
+      },
+      "hardware": {
+        "description": "No hardware switch or firmware blocks Wi-Fi.",
+        "type": "boolean"
+      },
+      "networks": {
+        "description": "Every other network: saved ones in range first, then by signal;\nsaved ones out of range (signal 0) last.",
+        "items": {
+          "$ref": "#/$defs/Wifi"
+        },
+        "type": "array"
+      },
+      "present": {
+        "description": "A Wi-Fi device exists.",
+        "type": "boolean"
+      },
+      "scanning": {
+        "description": "NetworkManager scans (while a panel is open).",
+        "type": "boolean"
+      },
+      "wired": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Wired"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The wired link, when one is connected."
+      }
+    },
+    "required": [
+      "present",
+      "enabled",
+      "hardware",
+      "connectivity",
+      "scanning",
+      "networks"
+    ],
+    "title": "State",
+    "type": "object"
+  }
+}

@@ -1,0 +1,9 @@
+{
+    "about": "Wi-Fi and Bluetooth present, neither blocked.",
+    "state": {
+        "rfkill": true,
+        "wifi": { "present": true, "soft": false, "hard": false },
+        "bluetooth": { "present": true, "soft": false, "hard": false }
+    },
+    "on": {}
+}

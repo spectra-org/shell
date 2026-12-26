@@ -1,0 +1,32 @@
+{
+    "about": "Not connected, scanning: two networks found so far.",
+    "state": {
+        "present": true,
+        "enabled": true,
+        "hardware": true,
+        "connectivity": "none",
+        "wired": null,
+        "scanning": true,
+        "current": null,
+        "networks": [
+            {
+                "name": "Pixel 8a hotspot",
+                "signal": 0.75,
+                "secure": true,
+                "known": true,
+                "connecting": false
+            },
+            {
+                "name": "Café Guest",
+                "signal": 0.5,
+                "secure": false,
+                "known": false,
+                "connecting": false
+            }
+        ],
+        "failed": null
+    },
+    "on": {
+        "scan": { "patch": { "scanning": false } }
+    }
+}

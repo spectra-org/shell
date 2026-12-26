@@ -11,6 +11,10 @@
                 "nix/options/generated/*"
                 "docs/options.md"
                 "shell/modules/settings/options.json"
+                # Generated (tools/contracts/gen).
+                "contracts/*/schema.json"
+                "shell/contracts/*"
+                "docs/contracts/*"
                 # The design canvas' own files, copied verbatim.
                 "docs/designs/mockups/*"
                 "*.lock"

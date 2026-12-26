@@ -9,7 +9,7 @@ use spectra_router::{Factory, Registry, Router, Setup, Spec};
 
 /// The contracts with a schema (the rest are only names in node.toml files).
 pub fn specs() -> Vec<Spec> {
-    Vec::new()
+    spectra_contracts::specs()
 }
 
 /// The `process = "daemon"` nodes this binary links, by name.

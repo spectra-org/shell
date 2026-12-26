@@ -10,8 +10,15 @@
 //@ pragma Env SPECTRA_THEME_SOURCE=spectra
 import Quickshell
 import QtQuick
+import "core"
+// Imported so Quickshell scans it: QML nodes import it as Spectra.Contracts
+// (qs.contracts), sharing the shell's types and Router.
+import "contracts" as Contracts
 
 ShellRoot {
+    // The router link (196): hosts the QML nodes, serves the contract objects.
+    Component.onCompleted: Router.start()
+
     // LazyLoader, not Loader: only a Reloadable passes a reload on to the
     // design, so reloadable objects (the session lock above all) take over
     // their old instances and singletons get their PersistentProperties back.

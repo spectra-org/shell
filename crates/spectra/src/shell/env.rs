@@ -70,9 +70,12 @@ pub fn renderer(config: Option<&Path>) -> Renderer {
 }
 
 /// `QML_IMPORT_PATH` for qs: the plugin api's folder (`import Spectra` in a
-/// QML plugin, 184) before whatever the user set.
+/// QML plugin, 184) and the contracts' (`import Spectra.Contracts` in a QML
+/// node, 196) before whatever the user set.
 pub fn import_path(shell_dir: &Path, existing: Option<&std::ffi::OsStr>) -> std::ffi::OsString {
     let mut p = shell_dir.join("modules/plugins/import").into_os_string();
+    p.push(":");
+    p.push(shell_dir.join("contracts/import"));
     if let Some(e) = existing.filter(|e| !e.is_empty()) {
         p.push(":");
         p.push(e);
@@ -126,14 +129,17 @@ mod tests {
     #[test]
     fn the_plugin_api_comes_first() {
         let d = Path::new("/s/shell");
-        assert_eq!(import_path(d, None), "/s/shell/modules/plugins/import");
+        assert_eq!(
+            import_path(d, None),
+            "/s/shell/modules/plugins/import:/s/shell/contracts/import"
+        );
         assert_eq!(
             import_path(d, Some("".as_ref())),
-            "/s/shell/modules/plugins/import"
+            "/s/shell/modules/plugins/import:/s/shell/contracts/import"
         );
         assert_eq!(
             import_path(d, Some("/x".as_ref())),
-            "/s/shell/modules/plugins/import:/x"
+            "/s/shell/modules/plugins/import:/s/shell/contracts/import:/x"
         );
     }
 }

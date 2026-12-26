@@ -1,0 +1,17 @@
+{
+    "about": "Wi-Fi switched off; turning it on lists the networks.",
+    "state": {
+        "present": true,
+        "enabled": false,
+        "hardware": true,
+        "connectivity": "none",
+        "wired": null,
+        "scanning": false,
+        "current": null,
+        "networks": [],
+        "failed": null
+    },
+    "on": {
+        "set_enabled": { "patch": { "enabled": true } }
+    }
+}

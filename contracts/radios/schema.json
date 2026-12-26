@@ -1,0 +1,101 @@
+{
+  "about": "The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lift or set one radio's block.",
+  "command": {
+    "$defs": {
+      "Which": {
+        "enum": [
+          "wifi",
+          "bluetooth"
+        ],
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "description": "Soft-block (or unblock) every switch of one radio.",
+        "properties": {
+          "args": {
+            "properties": {
+              "blocked": {
+                "type": "boolean"
+              },
+              "radio": {
+                "$ref": "#/$defs/Which"
+              }
+            },
+            "required": [
+              "radio",
+              "blocked"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "block",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Command"
+  },
+  "event": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "No commands or no events.",
+    "not": {},
+    "title": "Never"
+  },
+  "id": "radios@1",
+  "kind": "single",
+  "state": {
+    "$defs": {
+      "Radio": {
+        "description": "All switches of one kind of radio.",
+        "properties": {
+          "hard": {
+            "description": "Blocked by a hardware switch or the firmware: nothing here lifts it.",
+            "type": "boolean"
+          },
+          "present": {
+            "type": "boolean"
+          },
+          "soft": {
+            "description": "Blocked by software (airplane mode, `rfkill block`).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "present",
+          "soft",
+          "hard"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "bluetooth": {
+        "$ref": "#/$defs/Radio"
+      },
+      "rfkill": {
+        "description": "/dev/rfkill is readable (else every radio reads as absent).",
+        "type": "boolean"
+      },
+      "wifi": {
+        "$ref": "#/$defs/Radio"
+      }
+    },
+    "required": [
+      "rfkill",
+      "wifi",
+      "bluetooth"
+    ],
+    "title": "State",
+    "type": "object"
+  }
+}

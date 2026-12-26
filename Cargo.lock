@@ -1553,6 +1553,7 @@ dependencies = [
  "spectra-clock",
  "spectra-connect-client",
  "spectra-connect-core",
+ "spectra-contracts",
  "spectra-core",
  "spectra-files-core",
  "spectra-fingerprint",
@@ -1722,6 +1723,18 @@ dependencies = [
  "serde_json",
  "spectra-servicekit",
  "toml",
+]
+
+[[package]]
+name = "spectra-contracts"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "spectra-router",
 ]
 
 [[package]]

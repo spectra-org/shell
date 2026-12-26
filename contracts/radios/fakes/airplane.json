@@ -1,0 +1,11 @@
+{
+    "about": "Both radios soft-blocked (airplane mode); unblocking lifts Wi-Fi's block.",
+    "state": {
+        "rfkill": true,
+        "wifi": { "present": true, "soft": true, "hard": false },
+        "bluetooth": { "present": true, "soft": true, "hard": false }
+    },
+    "on": {
+        "block": { "patch": { "wifi": { "soft": false } } }
+    }
+}
