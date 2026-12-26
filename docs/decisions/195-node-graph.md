@@ -48,3 +48,21 @@ Status: proposed (draft for discussion) · Source: you (the DAG idea, "rewrite i
 - Can a user node be a parent (a backend others build on), or only a leaf.
 - The node, service and contract list for today's functionality (next step of this discussion).
 - Supersedes, once done: 023 (modular monolith), parts of 017 (IPC), 184 (plugins become nodes).
+
+**Router, agreed in discussion (you, 2026-12-26; becomes its own decision when written up):**
+- Contract = **state + commands**, state sent as patches (the router merges for slow consumers); rare one-off events inside the contract.
+- Types: **Rust + schemars**, JSON Schema, QML types and docs generated (as 107).
+- Providers: the **contract declares** `single` (one, picked by config) or `many` (all collected, tagged by node).
+- **One hub in the daemon**; qs→qs goes through it (<0.5 ms). Per-frame streams are not router traffic.
+- Commands get a **result** (ok/error, timeout); new data still comes as state.
+- A missing provider: the consumer sees `absent` and **degrades**, stays loaded.
+- Versions: **major in the name** (`network@2`), minors only add optional fields; a provider may offer two majors.
+- Manifest: **`node.toml`** per node (`name`, `provides`, `needs`, `always`, `restart`).
+- Config is a contract (`config@1`), from **one config.toml**; what must work without the shell (the apps) keeps its own file.
+- Start is **need-driven**: the layout (bar items, widgets, lock cards) makes the roots; headless nodes say `always = true`.
+- Debug: **`spectra graph`** (+ `watch <contract>`) and a **generated docs graph** from the node.toml files.
+- QML: **generated typed objects** (`net.state.ssid`, `net.connect(…)`); the generic item stays internal.
+- Crash: **per-node policy** in node.toml, default **`never`** (stays failed until a config reload).
+- Commands only to contracts in the node's **`needs`**; the router refuses the rest.
+- Apps are **nodes**: own process, own config, run alone without the shell.
+- Pilot: **wifi**.
