@@ -12,6 +12,7 @@ Read the root AGENTS.md first; this file adds the rules for radios. Tier: experi
 ## Gotchas
 - A network list is redrawn from a new state on every scan: keep its rows keyed (`radios/NetModel.qml`), or a typed password and the keyboard are lost. `tools/wifi-ui-test` checks it.
 - `BarPopoutState.pin()` toggles; a card that wants to stay open calls `keep()`.
+- The off-screen probes cannot see the compositor: a pinned popout whose focus grab starts in the same frame as its keyboard focus is cleared by Hyprland at once and closes. `tools/wifi-live-test/run.sh` drives the bar popout (hover- and click-opened) and Settings › Wi-Fi with a real pointer and keyboard on a nested Hyprland, up to the password reaching fake-radios.
 - Airplane mode is a flag, not "everything blocked": it comes on when every rfkill switch is soft-blocked and goes off when none is; one radio turned back on (`radio_block`) leaves it on.
 - A typed passkey or legacy PIN (RequestPasskey, RequestPinCode) is refused: the popout has no field for it; those devices fail to pair (logged).
 - Declining the code sends `bluetooth_pair_reply` false, which also cancels the pairing (CancelPairing; an error there is ignored).
@@ -19,5 +20,5 @@ Read the root AGENTS.md first; this file adds the rules for radios. Tier: experi
 ## Live test
 1. `nix develop -c cargo test -p spectra-radios`.
 2. In `tools/sandbox`: `dbus-daemon --config-file=<no servicedir> --print-address`, export `DBUS_SYSTEM_BUS_ADDRESS`, run `fake-radios`, the daemon and the shell; `spectra status` shows `state.radios`; the Bluetooth popout's "Pair" on the K380 shows 482 915, Pair finishes it.
-3. `nix develop -c tools/gallery/render.sh <out> filled StatusPill,WifiPopout,BluetoothPopout`.
+. After touching the bar popout, its focus grab or the Wi-Fi cards: `nix develop -c tools/wifi-live-test/run.sh /tmp/claude-$UID/<dir>` (a built spectra and fake-radios).
 Details: docs/running.md (radios).

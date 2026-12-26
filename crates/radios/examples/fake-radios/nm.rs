@@ -37,12 +37,23 @@ impl Manager {
     }
     fn add_and_activate_connection(
         &self,
-        _settings: HashMap<String, HashMap<String, OwnedVariant>>,
+        settings: HashMap<String, HashMap<String, OwnedVariant>>,
         _device: ObjectPath<'_>,
         _ap: ObjectPath<'_>,
     ) -> zbus::fdo::Result<(OwnedObjectPath, OwnedObjectPath)> {
-        // The secret is never printed, only that one came.
-        eprintln!("fake-radios: AddAndActivateConnection (a secret was given)");
+        // The secret is never printed: only that one came and, with
+        // FAKE_RADIOS_EXPECT_PSK set, whether it is that one.
+        let psk = settings
+            .get("802-11-wireless-security")
+            .and_then(|s| s.get("psk"))
+            .and_then(|v| String::try_from(v.try_clone().ok()?).ok());
+        let check = match (std::env::var("FAKE_RADIOS_EXPECT_PSK").ok(), psk) {
+            (Some(want), Some(got)) if want == got => ", it matches",
+            (Some(_), Some(_)) => ", it differs",
+            (_, None) => ", none in the settings",
+            (None, Some(_)) => "",
+        };
+        eprintln!("fake-radios: AddAndActivateConnection (a secret was given{check})");
         Err(zbus::fdo::Error::Failed("fake: no real network".into()))
     }
     fn activate_connection(
