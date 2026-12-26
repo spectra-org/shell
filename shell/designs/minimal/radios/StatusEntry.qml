@@ -1,7 +1,7 @@
 import QtQuick
 import ".."
+import "../../../contracts" as Contracts
 import "../../../modules/bluetooth"
-import "../../../modules/network"
 import "../../../modules/power"
 import "../../../modules/radios"
 import "../battery"
@@ -26,7 +26,7 @@ Item {
     property bool pill: true
     property bool grouped: false
     property var popouts: null
-    property var net: Wifi.view
+    property var net: network.state
     property var bt: Bt.view
     property bool airplane: Radios.airplane
     property var power: Power.info
@@ -36,6 +36,10 @@ Item {
     readonly property bool hasBattery: power?.present ?? false
     readonly property var shown: G.shown(icons, net, bt, hasBattery)
     readonly property bool empty: shown.length === 0
+
+    Contracts.Network {
+        id: network
+    }
 
     implicitWidth: Look.barPillWidth
     implicitHeight: body.implicitHeight

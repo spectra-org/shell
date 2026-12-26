@@ -2,24 +2,28 @@ import QtQuick
 import QtQuick.Layouts
 import ".."
 import "../../../core"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import "../blocks"
 import "glyphs.js" as G
 
 // The current network on a raised card: connected (bars, "Connected ·
 // 92 %"), connecting (a sweep), limited (the sign-in page's button), wired,
 // or none. Shared by the Wi-Fi popout and the Wi-Fi panel.
-//   net: the Wi-Fi state (Wifi.view's shape); cfg: [bar.status] (portal_url)
+//   net: the Wi-Fi state (network@1's state); cfg: [bar.status] (portal_url)
 //   hideNames: the network's name reads "Hidden while sharing"
 Rectangle {
     id: root
 
-    property var net: Wifi.view
+    property var net: network.state
     property var cfg: null
     property bool hideNames: false
 
     readonly property var cur: net.current
     readonly property bool limited: cur !== null && !cur.connecting && (net.connectivity === "limited" || net.connectivity === "portal")
+
+    Contracts.Network {
+        id: network
+    }
 
     implicitHeight: current.implicitHeight + 2 * Look.space.sm
     radius: Look.radiusSmall
@@ -90,7 +94,7 @@ Rectangle {
                 size: "sm"
                 icon: root.cur?.connecting ? "close" : "link_off"
                 accessibleName: root.cur?.connecting ? "Cancel" : "Disconnect"
-                onClicked: Wifi.disconnect(root.cur.name)
+                onClicked: network.disconnect(root.cur.name)
             }
         }
         Sweep {
@@ -104,7 +108,7 @@ Rectangle {
             size: "sm"
             icon: "open_in_new"
             text: "Open the sign-in page"
-            onClicked: Wifi.openPortal(root.cfg?.portal_url ?? "http://neverssl.com")
+            onClicked: AppScope.openUrl(root.cfg?.portal_url ?? "http://neverssl.com")
         }
     }
 }

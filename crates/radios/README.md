@@ -1,6 +1,6 @@
 # spectra-radios
 
-The radios module (166 AP1, BT1): airplane mode over rfkill and Bluetooth pairing through Spectra's own BlueZ agent, published as `state.radios`. Wi-Fi and Bluetooth themselves (networks, devices, connect, forget, power, discovery) are the shell's, through Quickshell's `Networking` and `Bluetooth` (`shell/modules/network`, `shell/modules/bluetooth`). On by default; quiet without /dev/rfkill.
+The radios module (166 AP1, BT1): airplane mode over rfkill and Bluetooth pairing through Spectra's own BlueZ agent, published as `state.radios`. Wi-Fi and Bluetooth themselves (networks, devices, connect, forget, power, discovery) are the shell's, through Quickshell's `Networking` and `Bluetooth` (`nodes/network`, `shell/modules/bluetooth`). On by default; quiet without /dev/rfkill.
 
 ## How it works now
 - rfkill: /dev/rfkill (`SPECTRA_RFKILL` moves it) is read for every switch and its changes; `state.radios.wifi` and `.bluetooth` carry `present`, `soft` (blocked by software) and `hard` (a switch or the firmware). Without it `rfkill` is false and airplane mode is left out.

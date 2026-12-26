@@ -69,3 +69,10 @@ Each gets one result (ok or an error).
 - `disabled`: Wi-Fi switched off; turning it on lists the networks.
 - `scanning`: Not connected, scanning: two networks found so far.
 - `wrong-password`: Connected at home; joining Neighbour-5G failed for its password. Any connect fails the same way.
+- `weak`: Connected at home with a weak signal.
+- `connecting`: Joining Neighbour-5G.
+- `limited`: On a café network behind a captive portal.
+- `eth`: A wired link at 1 Gb/s; Wi-Fi on, not connected.
+- `offline`: Wi-Fi on, not connected; three networks nearby.
+- `forget`: Connected at home; forgetting Office-WLAN removes it.
+- `air`: Off by airplane mode's rfkill block.

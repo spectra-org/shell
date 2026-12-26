@@ -113,4 +113,11 @@ pub const FAKES: &[(&str, &str)] = &[
     ("disabled", include_str!("fakes/disabled.json")),
     ("scanning", include_str!("fakes/scanning.json")),
     ("wrong-password", include_str!("fakes/wrong-password.json")),
+    ("weak", include_str!("fakes/weak.json")),
+    ("connecting", include_str!("fakes/connecting.json")),
+    ("limited", include_str!("fakes/limited.json")),
+    ("eth", include_str!("fakes/eth.json")),
+    ("offline", include_str!("fakes/offline.json")),
+    ("forget", include_str!("fakes/forget.json")),
+    ("air", include_str!("fakes/air.json")),
 ];

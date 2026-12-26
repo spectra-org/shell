@@ -1,7 +1,7 @@
 import QtQuick
 import "../../../core"
 import "../../../modules/bluetooth"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import "../../../modules/settings"
 import ".."
 import "../blocks"
@@ -22,6 +22,10 @@ FocusScope {
     readonly property var search: frame.railItem?.field ?? null
     readonly property var pageItem: frame.pageItem
     readonly property bool shown: Settings.open
+
+    Contracts.Network {
+        id: network
+    }
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier) && root.search) {
@@ -60,10 +64,10 @@ FocusScope {
             }
         }
         switchShown: Settings.page === "wifi" || Settings.page === "bluetooth" && Bt.view.present
-        switchOn: Settings.page === "wifi" ? Wifi.view.enabled : Bt.view.enabled
+        switchOn: Settings.page === "wifi" ? network.state.enabled : Bt.view.enabled
         onSwitched: {
             if (Settings.page === "wifi")
-                Wifi.setEnabled(!Wifi.view.enabled);
+                network.setEnabled(!network.state.enabled);
             else
                 Bt.setEnabled(!Bt.view.enabled);
         }

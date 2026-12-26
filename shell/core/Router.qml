@@ -15,6 +15,9 @@ Singleton {
     // The shell's own modules consume as this node until they are nodes.
     readonly property string shellNode: "shell"
     property bool running: false
+    // contract -> the state every client of it shows instead (gallery,
+    // probes): commands answer ok and change nothing. Assign, never mutate.
+    property var pinned: ({})
     property var sock: null
     readonly property bool connected: sock !== null && sock.connected
 
@@ -122,10 +125,14 @@ Singleton {
         const list = clients[k] ?? [];
         list.push(c);
         clients[k] = list;
+        // A panel opened later starts with what the others already have.
+        if (k in states) {
+            c.live = JSON.parse(JSON.stringify(states[k]));
+            c.absent = false;
+            c.reason = "";
+        }
         if (list.length === 1)
             subscribe(k);
-        else if (k in states)
-            c.live = states[k];
     }
 
     function removeClient(c: var): void {

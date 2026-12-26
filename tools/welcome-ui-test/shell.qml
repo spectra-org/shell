@@ -2,7 +2,6 @@ import Quickshell
 import QtQuick
 import "shell/core"
 import "shell/modules/welcome"
-import "shell/modules/network"
 import "shell/designs/minimal/welcome"
 
 // The welcome's steps and frame (173, WV1). The real Welcome module with its
@@ -194,7 +193,9 @@ ShellRoot {
                         fingers: []
                     }
                 });
-                Wifi.fake = Object.assign({}, root.noNet);
+                Router.pinned = {
+                    "network@1": root.noNet
+                };
                 Welcome.net = {
                     wired: false,
                     connected: false
@@ -290,7 +291,7 @@ ShellRoot {
             const p = root.places();
             eq("small: fills the window", [p.card[2], p.card[3]], [900, 560]);
             Welcome.close();
-            Wifi.fake = null;
+            Router.pinned = {};
             console.log(root.fails === 0 ? "WELCOME OK " + root.n : "WELCOME FAIL " + root.fails + " of " + root.n);
             Qt.quit();
         });

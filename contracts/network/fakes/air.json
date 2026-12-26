@@ -1,0 +1,21 @@
+{
+    "about": "Off by airplane mode's rfkill block.",
+    "state": {
+        "present": true,
+        "enabled": false,
+        "hardware": true,
+        "connectivity": "none",
+        "wired": null,
+        "scanning": false,
+        "current": null,
+        "networks": [],
+        "failed": null
+    },
+    "on": {
+        "set_enabled": {
+            "patch": {
+                "enabled": true
+            }
+        }
+    }
+}

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../../../core"
 import "../../../modules/bluetooth"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import "../../../modules/radios"
 import ".."
 import "../blocks"
@@ -24,7 +24,7 @@ ColumnLayout {
     property var bt: Bt.view
     property bool airplane: Radios.airplane
     property bool airplaneAvailable: Radios.available
-    property bool wifiOn: Wifi.view.enabled
+    property bool wifiOn: network.state.enabled
     property bool active: true
     property alias opened: devices.opened
     property bool hideNames: false
@@ -38,6 +38,10 @@ ColumnLayout {
     }
 
     spacing: Look.space.sm
+
+    Contracts.Network {
+        id: network
+    }
 
     // Only what this page turned on is turned off again.
     property bool searching: false

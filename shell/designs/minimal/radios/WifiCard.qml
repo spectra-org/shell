@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import ".."
 import "../../../core"
 import "../../../modules/bluetooth"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import "../../../modules/radios"
 import "../blocks"
 
@@ -15,7 +15,7 @@ import "../blocks"
 // saved in range first, then by signal; a click opens a row (NetItem).
 // NetworkManager scans while it is open. Opening a password card pins
 // the popout, so it takes the keyboard. A foot row opens Settings › Wi-Fi.
-//   net:      the Wi-Fi state (default: live, Wifi.view)
+//   net:      the Wi-Fi state (default: network@1's state)
 //   airplane, airplaneAvailable, btOn: shown instead of the live ones (gallery)
 //   cfg:      the bar's [bar.status] (portal_url)
 //   popouts:  the bar's BarPopoutState (null: the gallery)
@@ -23,7 +23,7 @@ import "../blocks"
 ColumnLayout {
     id: root
 
-    property var net: Wifi.view
+    property var net: network.state
     property bool airplane: Radios.airplane
     property bool airplaneAvailable: Radios.available
     property bool btOn: Bt.view.enabled
@@ -38,10 +38,14 @@ ColumnLayout {
 
     spacing: Look.space.xs
 
+    Contracts.Network {
+        id: network
+    }
+
     Component.onCompleted: if (popouts !== null)
-        Wifi.scan(true)
+        network.scan(true)
     Component.onDestruction: if (popouts !== null)
-        Wifi.scan(false)
+        network.scan(false)
 
     // A failed password brings its card back.
     onNetChanged: {
@@ -61,7 +65,7 @@ ColumnLayout {
         Layout.fillWidth: true
         title: "Wi-Fi"
         checked: root.net.enabled
-        onToggled: Wifi.setEnabled(!root.net.enabled)
+        onToggled: network.setEnabled(!root.net.enabled)
     }
 
     EmptyNote {
@@ -85,7 +89,7 @@ ColumnLayout {
         busyText: "Scanning…"
         glyph: "refresh"
         busy: root.net.scanning
-        onClicked: Wifi.scan(true)
+        onClicked: network.scan(true)
     }
     Sweep {
         visible: root.net.enabled && root.net.scanning
@@ -115,7 +119,7 @@ ColumnLayout {
             reveal: open && root.reveal
             onPicked: {
                 if (!modelData.secure && !modelData.known) {
-                    Wifi.connect(modelData.name, "");
+                    network.connect(modelData.name, "");
                     return;
                 }
                 root.opened = modelData.name;
@@ -125,12 +129,12 @@ ColumnLayout {
                 }
             }
             onConnect: psk => {
-                Wifi.connect(modelData.name, psk);
+                network.connect(modelData.name, psk);
                 if (!asks)
                     root.opened = "";
             }
             onForget: {
-                Wifi.forget(modelData.name);
+                network.forget(modelData.name);
                 root.opened = "";
             }
             onCancel: root.opened = ""

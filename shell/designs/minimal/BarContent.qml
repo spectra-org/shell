@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import "../../core"
 import "../../modules/audio"
 import "../../modules/bluetooth"
-import "../../modules/network"
+import "../../contracts" as Contracts
 import "../../modules/power"
 import "../../modules/radios"
 import "../../modules/plugins"
@@ -100,6 +100,10 @@ Surface {
         for (let i = 0; i < slots.count; i++)
             shown.push(slots.itemAt(i)?.visible ?? false);
         return Group.groups(body.cfg.entries ?? [], shown);
+    }
+
+    Contracts.Network {
+        id: network
     }
 
     JoinedShape {
@@ -278,7 +282,7 @@ Surface {
                         pill: slot.modelData === "status" && !slot.place.grouped
                         grouped: slot.place.grouped
                         popouts: body.popouts
-                        net: body.statusFake?.net ?? Wifi.view
+                        net: body.statusFake?.net ?? network.state
                         bt: body.statusFake?.bt ?? Bt.view
                         airplane: body.statusFake?.airplane ?? Radios.airplane
                         power: body.statusFake?.power ?? Power.info

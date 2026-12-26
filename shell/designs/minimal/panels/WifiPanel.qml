@@ -3,20 +3,20 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../../core"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import ".."
 import "../blocks"
 import "../radios"
 
 // Wi-Fi as a page of a PanelFrame (173 the welcome, 178 the settings
-// window), on the popout's model (Wifi) and pieces: the current network,
+// window), on network@1 with the popout's pieces: the current network,
 // the networks nearby (NetworkManager scans while `active`). An open or
 // saved network connects on a click; a new secured one opens its row with
 // the password field and a line that keeps its place (the note, or "Wrong
 // password"). The password goes from the field straight to NetworkManager.
 // The frame's main button is this page's while a row asks (Connect),
 // while connecting and while Wi-Fi is off; otherwise the host's.
-//   net: the Wi-Fi state (default: live, Wifi.view)
+//   net: the Wi-Fi state (default: network@1's state)
 //   active: shown (scans); full: the settings page (a saved network opens
 //   to Forget and Connect); opened, typed, reveal: an opened row (gallery)
 //   hideNames: network names hidden (Settings while sharing; the rows
@@ -25,7 +25,7 @@ import "../radios"
 ColumnLayout {
     id: root
 
-    property var net: Wifi.view
+    property var net: network.state
     property bool active: true
     property bool full: false
     property string opened: ""
@@ -44,7 +44,7 @@ ColumnLayout {
     readonly property bool mainEnabled: !connecting
     function main(): void {
         if (!net.enabled)
-            Wifi.setEnabled(true);
+            network.setEnabled(true);
         else if (asks)
             rowOf(opened)?.submit();
     }
@@ -64,12 +64,16 @@ ColumnLayout {
 
     spacing: Look.space.sm
 
+    Contracts.Network {
+        id: network
+    }
+
     // Only what this page turned on is turned off again.
     property bool scanning: false
     function scan(on: bool): void {
         if (on !== scanning) {
             scanning = on;
-            Wifi.scan(on);
+            network.scan(on);
         }
     }
     onActiveChanged: scan(active)
@@ -104,7 +108,7 @@ ColumnLayout {
         busyText: "Scanning…"
         glyph: "refresh"
         busy: root.net.scanning
-        onClicked: Wifi.scan(true)
+        onClicked: network.scan(true)
     }
     Sweep {
         visible: root.net.enabled && root.net.scanning
@@ -135,16 +139,16 @@ ColumnLayout {
                     root.opened = root.opened === modelData.name ? "" : modelData.name;
                 } else {
                     root.opened = "";
-                    Wifi.connect(modelData.name, "");
+                    network.connect(modelData.name, "");
                 }
             }
             onConnect: psk => {
-                Wifi.connect(modelData.name, psk);
+                network.connect(modelData.name, psk);
                 if (!asks)
                     root.opened = "";
             }
             onForget: {
-                Wifi.forget(modelData.name);
+                network.forget(modelData.name);
                 root.opened = "";
             }
             onCancel: root.opened = ""

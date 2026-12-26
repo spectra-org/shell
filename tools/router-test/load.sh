@@ -3,7 +3,8 @@
 # a headless sway, a fake Hyprland, a private system bus with fake-radios
 # (fake NetworkManager), and `spectra shell` with this tree's nodes. Fails
 # unless `spectra graph` shows the network node running in qs and network@1
-# and radios@1 live, or on a QML error in the log.
+# and radios@1 live, or on a QML error in the log (the bar's status entry and
+# the Wi-Fi settings page are on screen).
 #   nix develop -c tools/router-test/load.sh [seconds]   (a built spectra and
 #   fake-radios: SPECTRA_BIN / FAKE_RADIOS, else $CARGO_TARGET_DIR/debug/…)
 set -euo pipefail
@@ -76,10 +77,14 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
 SH
 chmod +x "$rt/nodes/probe/probe.sh"
 
+# The bar's status entry and the Wi-Fi settings page: the consumers of network@1.
+printf '\n[bar]\nentries = ["workspaces", "spacer", "status"]\n' >>"$SPECTRA_CONFIG"
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_NODES=$repo/nodes:$rt/nodes \
     HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$(command -v qs)" --shell-dir "$repo/shell" \
     >"$rt/shell.log" 2>&1 &
 sleep "$secs"
+"$bin" settings wifi
+sleep 2
 
 fail=0
 "$bin" graph || fail=1
@@ -108,7 +113,7 @@ probe '"id":2,"ok":false,"error":"no network nope"'
 probe '"id":3,"ok":false,"error":"radios@1 is not in probe'"'"'s needs"'
 probe '"scanning":true'
 log=$(sed 's/\x1b\[[0-9;]*m//g' "$rt/shell.log")
-bad=$(grep -E '\.qml:[0-9]+(:[0-9]+)?:|is not a type|is not installed|Type [^ ]+ unavailable|Failed to load|ReferenceError|TypeError|SyntaxError|router: ' <<<"$log" | grep -v 'fonts\|FontLoader' || true)
+bad=$(grep -E '\.(qml|js)(:[0-9]+(:[0-9]+)?:|\[[0-9]+:)|is not a type|is not installed|Type [^ ]+ unavailable|Failed to load|ReferenceError|TypeError|SyntaxError|router: ' <<<"$log" | grep -v 'fonts\|FontLoader' || true)
 if [ -n "$bad" ]; then
     echo "router-load: FAIL QML or router errors:" >&2
     printf '%s\n' "$bad" >&2

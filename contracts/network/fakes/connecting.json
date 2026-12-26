@@ -1,0 +1,56 @@
+{
+    "about": "Joining Neighbour-5G.",
+    "state": {
+        "present": true,
+        "enabled": true,
+        "hardware": true,
+        "connectivity": "full",
+        "wired": null,
+        "scanning": false,
+        "current": {
+            "name": "Neighbour-5G",
+            "signal": 0.75,
+            "secure": true,
+            "known": false,
+            "connecting": true
+        },
+        "networks": [
+            {
+                "name": "Home-5G",
+                "signal": 1,
+                "secure": true,
+                "known": true,
+                "connecting": false
+            },
+            {
+                "name": "Pixel 8a hotspot",
+                "signal": 0.75,
+                "secure": true,
+                "known": true,
+                "connecting": false
+            },
+            {
+                "name": "Café Guest",
+                "signal": 0.5,
+                "secure": false,
+                "known": false,
+                "connecting": false
+            },
+            {
+                "name": "Office-WLAN",
+                "signal": 0.25,
+                "secure": true,
+                "known": true,
+                "connecting": false
+            }
+        ],
+        "failed": null
+    },
+    "on": {
+        "disconnect": {
+            "patch": {
+                "current": null
+            }
+        }
+    }
+}

@@ -5,7 +5,6 @@ import "../shell/modules/welcome/steps.js" as Steps
 import "../shell/modules/vault"
 import "../shell/modules/music"
 import "../shell/modules/home"
-import "../shell/modules/network"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/welcome"
@@ -16,7 +15,7 @@ import "../shell/designs/minimal/panels"
 // the step rail) floating on a 1536 x 960 laptop screen, one picture per step. The daemon's
 // state.welcome (checks), the fingerprint part (a reader, an enroll), the
 // apps' services (no music account, the calendar's account from config,
-// home without a room) and the Wi-Fi (Wifi.fake) are fake input;
+// home without a room) and the Wi-Fi (network@1, pinned) are fake input;
 // WelcomeFacts and the module derive the steps. The welcome is opened and
 // walked to the step (Continue, or Skip where its goal is not reached), so
 // the rail marks are the module's own. Render with GALLERY_CELLS=1.
@@ -152,6 +151,12 @@ Page {
         return FakeRadios.net("eth");
     }
 
+    function pin(net: var): void {
+        Router.pinned = {
+            "network@1": net
+        };
+    }
+
     // After the previous state's page is gone (its onDestruction clears the fakes).
     Component.onCompleted: setup.start()
     Timer {
@@ -177,7 +182,7 @@ Page {
         faking = true;
         const v = Cells.variant;
         VaultLink.vault = vaultFake;
-        Wifi.fake = wifi(v);
+        pin(wifi(v));
         Music.fakeInfo = Object.assign(FakeMusic.info({
             place: "window",
             status: "no_account"
@@ -204,7 +209,7 @@ Page {
         if (v === "vault-open")
             Welcome.appOpen = true;
         if (v === "wifi-connected")
-            Wifi.fake = FakeRadios.net("connected");
+            pin(FakeRadios.net("connected"));
         if (v === "wifi-password" || v === "wifi-error")
             Qt.callLater(() => {
                 const p = view.page;
@@ -217,7 +222,7 @@ Page {
         faking = false;
         Welcome.close();
         VaultLink.vault = null;
-        Wifi.fake = null;
+        Router.pinned = {};
         Music.fakeInfo = null;
         Home.fake = null;
         Welcome.appOpen = false;

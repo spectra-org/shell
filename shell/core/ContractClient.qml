@@ -3,7 +3,8 @@ import QtQuick
 // A consumer of one contract through the router (196); the generated
 // `shell/contracts/<Name>.qml` adds the typed commands and events. With
 // `fake` set (a scenario name) it never talks to the router: the state,
-// the answers and the events come from that scenario.
+// the answers and the events come from that scenario. A pinned contract
+// (Router.pinned) is a fixed state for every client of it.
 QtObject {
     id: root
 
@@ -21,7 +22,8 @@ QtObject {
     property string reason: "not connected"
 
     property var fakeState: null
-    readonly property var state: fake !== "" ? (fakeState ?? scenarios[fake]?.state ?? empty) : (live ?? empty)
+    readonly property var pinned: Router.pinned[contract] ?? null
+    readonly property var state: pinned ?? (fake !== "" ? (fakeState ?? scenarios[fake]?.state ?? empty) : (live ?? empty))
 
     // An event: (name, data). The generated type turns it into its signals.
     signal received(string name, var data)
@@ -32,7 +34,9 @@ QtObject {
 
     // Runs a command; a Promise of {ok, value, error} that never rejects.
     function call(name: string, args: var): var {
-        const p = fake !== "" ? fakeCall(name) : Router.command(node, contract, name, args);
+        const p = pinned !== null ? Promise.resolve({
+            ok: true
+        }) : fake !== "" ? fakeCall(name) : Router.command(node, contract, name, args);
         p.then(r => {
             if (!r.ok)
                 root.failed(name, r.error ?? "");

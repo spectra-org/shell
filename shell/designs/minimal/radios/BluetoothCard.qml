@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import ".."
 import "../../../core"
 import "../../../modules/bluetooth"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import "../../../modules/radios"
 import "../blocks"
 
@@ -24,7 +24,7 @@ ColumnLayout {
     property var bt: Bt.view
     property bool airplane: Radios.airplane
     property bool airplaneAvailable: Radios.available
-    property bool wifiOn: Wifi.view.enabled
+    property bool wifiOn: network.state.enabled
     property var cfg: null
     property var popouts: null
     property alias opened: devices.opened
@@ -32,6 +32,10 @@ ColumnLayout {
     readonly property real naturalWidth: Look.barPopoutMaxWidth - 2 * Look.padding
 
     spacing: Look.space.xs
+
+    Contracts.Network {
+        id: network
+    }
 
     Component.onCompleted: if (popouts !== null && (cfg?.discover ?? true))
         Bt.discover(true)

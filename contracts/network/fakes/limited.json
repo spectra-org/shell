@@ -1,0 +1,49 @@
+{
+    "about": "On a café network behind a captive portal.",
+    "state": {
+        "present": true,
+        "enabled": true,
+        "hardware": true,
+        "connectivity": "portal",
+        "wired": null,
+        "scanning": false,
+        "current": {
+            "name": "Café Guest",
+            "signal": 1,
+            "secure": false,
+            "known": false,
+            "connecting": false
+        },
+        "networks": [
+            {
+                "name": "Home-5G",
+                "signal": 1,
+                "secure": true,
+                "known": true,
+                "connecting": false
+            },
+            {
+                "name": "Pixel 8a hotspot",
+                "signal": 0.75,
+                "secure": true,
+                "known": true,
+                "connecting": false
+            },
+            {
+                "name": "Neighbour-5G",
+                "signal": 0.75,
+                "secure": true,
+                "known": false,
+                "connecting": false
+            },
+            {
+                "name": "Office-WLAN",
+                "signal": 0.25,
+                "secure": true,
+                "known": true,
+                "connecting": false
+            }
+        ],
+        "failed": null
+    }
+}

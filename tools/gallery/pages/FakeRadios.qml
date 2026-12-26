@@ -1,101 +1,41 @@
 pragma Singleton
 
 import QtQuick
+import "../shell/contracts" as Contracts
 
 // Fake Wi-Fi, Bluetooth and battery states in the shape the radio designs
-// read (Wifi.view, Bt.view, state.power), from the LaptopNetwork mockup's
-// boards (166 NW3, BT1, AP1). Gallery only.
+// read (network@1, Bt.view, state.power), from the LaptopNetwork mockup's
+// boards (166 NW3, BT1, AP1). Wi-Fi is the contract's fakes. Gallery only.
 QtObject {
-    function n(name, signal, secure, known) {
-        return {
-            name: name,
-            signal: signal,
-            secure: secure,
-            known: known,
-            connecting: false
-        };
+    readonly property var contract: Contracts.Network {}
+    // A copy of a scenario's state (contracts/network/fakes).
+    function scenario(name) {
+        return JSON.parse(JSON.stringify(contract.scenarios[name].state));
     }
-    readonly property var home: n("Home-5G", 1, true, true)
-    readonly property var cafe: n("Café Guest", 0.5, false, false)
-    readonly property var neighbour: n("Neighbour-5G", 0.75, true, false)
-    readonly property var office: n("Office-WLAN", 0.25, true, true)
-    readonly property var pixel: n("Pixel 8a hotspot", 0.75, true, true)
-    readonly property var fritz: n("FRITZ!Box 7590 KL", 0.25, true, false)
+    readonly property var home: scenario("connected").current
+    readonly property var nearby: scenario("connected").networks
+    readonly property var pixel: nearby[0]
+    readonly property var cafe: nearby[1]
+    readonly property var neighbour: nearby[2]
+    readonly property var office: nearby[3]
+    readonly property var fritz: nearby[4]
 
     // st: connected | weak | scan | pw | connecting | wrong | forget |
     //     limited | eth | none | off | air
     function net(st) {
-        const base = {
-            present: true,
-            enabled: true,
-            hardware: true,
-            connectivity: "full",
-            wired: null,
-            scanning: false,
-            current: Object.assign({}, home),
-            networks: [pixel, cafe, neighbour, office, fritz],
-            failed: null
-        };
-        const set = o => Object.assign(base, o);
-        switch (st) {
-        case "weak":
-            return set({
-                current: Object.assign({}, home, {
-                    signal: 0.25
-                })
-            });
-        case "scan":
-            return set({
+        // The board "Scanning" is connected and still looking.
+        if (st === "scan")
+            return Object.assign(scenario("connected"), {
                 scanning: true,
                 networks: [pixel, cafe]
             });
-        case "connecting":
-            return set({
-                current: Object.assign({}, neighbour, {
-                    connecting: true
-                }),
-                networks: [home, pixel, cafe, office]
-            });
-        case "wrong":
-            return set({
-                failed: {
-                    name: "Neighbour-5G",
-                    wrongPassword: true
-                }
-            });
-        case "limited":
-            return set({
-                connectivity: "portal",
-                current: Object.assign({}, cafe, {
-                    signal: 1
-                }),
-                networks: [home, pixel, neighbour, office]
-            });
-        case "eth":
-            return set({
-                wired: {
-                    speed: 1000
-                },
-                current: null,
-                networks: [home, pixel, cafe, neighbour]
-            });
-        case "none":
-            return set({
-                current: null,
-                networks: [cafe, neighbour, fritz]
-            });
-        case "off":
-            return set({
-                enabled: false,
-                current: null
-            });
-        case "air":
-            return set({
-                enabled: false,
-                current: null
-            });
-        }
-        return base;
+        const names = {
+            pw: "connected",
+            wrong: "wrong-password",
+            none: "offline",
+            off: "disabled"
+        };
+        return scenario(names[st] ?? st);
     }
 
     function d(path, name, icon, connected, battery) {

@@ -6,7 +6,7 @@ import "../../../modules/music"
 import "../../../modules/calendar"
 import "../../../modules/home"
 import "../../../modules/fingerprint"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import "../../../modules/bluetooth"
 import "../../../modules/phone"
 
@@ -17,6 +17,9 @@ import "../../../modules/phone"
 // asks (`spectra fingerprint`, spectra:fingerprints) open or close the
 // window at Fingerprints; referencing it here makes those work from load.
 QtObject {
+    id: facts
+
+    readonly property var network: Contracts.Network {}
     property Binding apps: Binding {
         target: Settings
         property: "apps"
@@ -32,9 +35,9 @@ QtObject {
         target: Settings
         property: "sources"
         value: ({
-                networks: (Wifi.view.current ? [Object.assign({
+                networks: (facts.network.state.current ? [Object.assign({
                             current: true
-                        }, Wifi.view.current)] : []).concat(Wifi.view.networks ?? []),
+                        }, facts.network.state.current)] : []).concat(facts.network.state.networks ?? []),
                 bluetooth: (Bt.view.paired ?? []).map(d => Object.assign({
                         paired: true
                     }, d)).concat(Bt.view.found ?? []),

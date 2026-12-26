@@ -1,0 +1,36 @@
+{
+    "about": "Wi-Fi on, not connected; three networks nearby.",
+    "state": {
+        "present": true,
+        "enabled": true,
+        "hardware": true,
+        "connectivity": "none",
+        "wired": null,
+        "scanning": false,
+        "current": null,
+        "networks": [
+            {
+                "name": "Café Guest",
+                "signal": 0.5,
+                "secure": false,
+                "known": false,
+                "connecting": false
+            },
+            {
+                "name": "Neighbour-5G",
+                "signal": 0.75,
+                "secure": true,
+                "known": false,
+                "connecting": false
+            },
+            {
+                "name": "FRITZ!Box 7590 KL",
+                "signal": 0.25,
+                "secure": true,
+                "known": false,
+                "connecting": false
+            }
+        ],
+        "failed": null
+    }
+}

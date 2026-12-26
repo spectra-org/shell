@@ -5,7 +5,7 @@ import "../../../modules/vault"
 import "../../../modules/music"
 import "../../../modules/calendar"
 import "../../../modules/home"
-import "../../../modules/network"
+import "../../../contracts" as Contracts
 import "../../../modules/polkit"
 
 // Binds the other modules' facts into Welcome and carries out the steps
@@ -13,6 +13,9 @@ import "../../../modules/polkit"
 // page) and home's room. Only what the steps show: the vault signed in and
 // locked or not, never an account's name.
 Item {
+    Contracts.Network {
+        id: network
+    }
     Binding {
         target: Welcome
         property: "vault"
@@ -48,9 +51,9 @@ Item {
     Binding {
         target: Welcome
         property: "net"
-        value: Wifi.view.present ? {
-            wired: Wifi.view.wired !== null,
-            connected: Wifi.view.current !== null && !Wifi.view.current.connecting
+        value: network.state.present ? {
+            wired: network.state.wired !== null,
+            connected: network.state.current !== null && !network.state.current.connecting
         } : null
     }
     // Spectra's polkit sheet is up: the welcome is not mapped over it.
