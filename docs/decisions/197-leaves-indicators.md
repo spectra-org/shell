@@ -30,3 +30,21 @@ Each leaf: contract + fakes + suite (`tools/contracts/gen`), node, consumers mov
 - Indicator ordering and grouping in the bar (today's config order, or a `group` field).
 - Whether the OSD becomes a host with a `level@1` contract (later) or keeps reading `audio@1`/`brightness@1` directly (now).
 - Battery-less machines: `power@1` absent vs present with no batteries.
+
+**Audio, the 1st leaf: built** on `leaves` (2026-12-26), not yet tried live: `contracts/audio@1`, `contracts/indicator@1`, `nodes/audio` (adapter, bar item, mixer), wifi moved onto `indicator@1` with its popout in `nodes/network`, the bar, OSD, volume keys and the game overlay's mic on the contracts, `shell/modules/audio` gone. There are no settings audio parts to move. Gallery renders unchanged.
+
+**Settled while building audio (inferred, 2026-12-26; overrule any):**
+- **`indicator@1` items, refined:** besides the planned fields, `outline` (never fill the glyph: a TV), `busy` (pulses: Wi-Fi connecting), `level` (0–1 or null: the ring and line looks), `levelIcon` (the volume look's speaker by volume), `choices` (`{id, icon, outline, label, active}`: the outputs look) and a fifth tone `off` (a radio that is off, dimmed). `actions` are action names; `popout` and `none` are the host's, the rest go to the provider as `act {id, action, dir, choice}`. The provider's state is `{items}`.
+- **Looks stay the design's:** `[bar.audio] look`, the clicks, the wheel and the popout keys are read by the one delegate (`BarIndicator`, with `BarIndicatorChoices`); the bar's table for an item is `[bar.<id>]` (Wi-Fi: `[bar.status]`).
+- **Settings that shape an item come through config@1:** the audio node reads the top-level `[bar.audio]` (`skip`, `skip_inputs`, `icons`, `step`, `max`) via a new node.toml key, `config = "bar.audio"`. A monitor's own `[bar.monitors.<m>.audio]` no longer changes the item's outputs, symbols or the wheel's step (its look, clicks and mixer still follow it).
+- **`audio@1`:** `form` per device (from its hints; `icons` is the consumer's), `output`/`input` levels, streams with the app name only; commands `set_volume`, `change_volume` (relative, clamped, rounded: the keys, the wheel, slider steps), `set_muted`, `set_default`. No per-stream commands: today's mixer has no app rows.
+- **Popouts:** a node's popout file is loaded by the bar's host from the node's folder (`Router.nodeFile`: where the router started it, else `SPECTRA_NODES`, else the package's `nodes/`), imports `Spectra.Contracts` and a new `Spectra.Design` (the design's core, tokens, blocks and radio rows; the gallery has its own alias), and talks as the shell (so the shell node needs what popouts use; the graph check lets a node's files read the contracts it provides).
+- **`radios@1` gains `airplane`** (additive, the feature's rule: on when all radios are blocked, off when none), so the Wi-Fi popout needs no shell module; "Bluetooth on" in its airplane note is now present and not blocked.
+- **`many` in QML:** generated commands take the provider first (`act(node, …)`); the suite targets its provider.
+- **Stable rows:** every patch is a new state object, so lists are keyed: the mixer's devices by id and the Wi-Fi rows by name (`ScriptModel`, as the Wi-Fi fix on master: `NetModel`, `BarPopoutState.keep()`), the status pill's slots and the outputs look's choices rebuilt only when they change.
+
+**Flaws (audio):**
+- The volume keys and the OSD now need the daemon (the router); before, they worked from qs alone.
+- Until the audio node publishes, the bar's audio entry takes no space (before: `no_sound`).
+- Per-monitor `skip`/`icons`/`step`/`max` for the bar item are gone (above).
+- `Spectra.Design` re-exports design internals (the radio rows) to nodes; a second design will need its own.
