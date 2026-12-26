@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
+import "../../platform"
 
 // A bar popout's window: its own layer window on the bar's screen,
 // beside the bar (anchored to the same edge, full height; exclusiveZone 0
@@ -49,8 +49,8 @@ PanelWindow {
 
     readonly property bool grabbing: controller.shown && controller.pinned
 
-    HyprlandFocusGrab {
-        active: win.grabbing && win.up
+    FocusGrab {
+        want: win.grabbing && win.up
         windows: [win, win.barWindow]
         onCleared: win.controller.close()
     }
