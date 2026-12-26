@@ -1,0 +1,47 @@
+{
+    "about": "The headset is the default output and input.",
+    "state": {
+        "sinks": [
+            {
+                "id": 1,
+                "name": "alsa_output.pci-0000_00_1f.3.analog-stereo",
+                "label": "Speakers",
+                "form": "speaker"
+            },
+            {
+                "id": 2,
+                "name": "bluez_output.00_1B_66_00_00_01.1",
+                "label": "Headset",
+                "form": "headphones"
+            },
+            {
+                "id": 3,
+                "name": "alsa_output.pci-0000_01_00.1.hdmi-stereo",
+                "label": "GPU HDMI / DisplayPort 1 Output",
+                "form": "tv"
+            }
+        ],
+        "sources": [
+            {
+                "id": 4,
+                "name": "bluez_input.00_1B_66_00_00_01.0",
+                "label": "Headset microphone",
+                "form": "headphones"
+            },
+            {
+                "id": 5,
+                "name": "alsa_input.usb-webcam.analog-stereo",
+                "label": "Webcam",
+                "form": "speaker"
+            }
+        ],
+        "defaultSink": 2,
+        "defaultSource": 4,
+        "output": { "ready": true, "volume": 0.65, "muted": false },
+        "input": { "ready": true, "volume": 0.48, "muted": false },
+        "streams": []
+    },
+    "on": {
+        "set_default": { "patch": { "defaultSink": 1 } }
+    }
+}

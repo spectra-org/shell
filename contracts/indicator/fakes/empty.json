@@ -1,0 +1,5 @@
+{
+    "about": "A provider with nothing to show (no Wi-Fi card).",
+    "state": { "items": [] },
+    "on": {}
+}

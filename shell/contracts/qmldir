@@ -1,3 +1,8 @@
+Config Config.qml
+Audio Audio.qml
+AudioProvider AudioProvider.qml
+Indicator Indicator.qml
+IndicatorProvider IndicatorProvider.qml
 Network Network.qml
 NetworkProvider NetworkProvider.qml
 Radios Radios.qml

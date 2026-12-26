@@ -53,6 +53,7 @@ pub fn files() -> Vec<(PathBuf, String)> {
             docs::page(e),
         ));
     }
+    out.push(("shell/contracts/Config.qml".into(), qml::CONFIG.into()));
     out.push(("shell/contracts/qmldir".into(), qml::qmldir(&all)));
     out.push((
         "shell/contracts/import/Spectra/Contracts/qmldir".into(),

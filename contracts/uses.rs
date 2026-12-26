@@ -1,6 +1,7 @@
 //! What a node's QML asks of the router, as far as its text says: each
 //! consumer object (`Network {`) needs its contract, each provider object
-//! (`NetworkProvider {`) provides it.
+//! (`NetworkProvider {`) provides it. A node's own visuals (its popout, run
+//! in the bar as the shell) may read the contracts it provides.
 
 use spectra_router::Manifest;
 
@@ -21,7 +22,8 @@ pub fn problems(node: &Manifest, entries: &[Entry], file: &str, text: &str) -> V
     for e in entries {
         let provider = format!("{}Provider", e.qml);
         let code = || text.lines().filter(|l| !l.trim_start().starts_with("//"));
-        if code().any(|l| creates(l, e.qml)) && !node.needs.contains(&e.spec.id) {
+        let declared = node.needs.contains(&e.spec.id) || node.provides.contains(&e.spec.id);
+        if code().any(|l| creates(l, e.qml)) && !declared {
             out.push(format!(
                 "{}: {file} uses {} without needing {}",
                 node.name, e.qml, e.spec.id

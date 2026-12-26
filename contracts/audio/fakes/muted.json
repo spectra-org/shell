@@ -1,0 +1,35 @@
+{
+    "about": "The speakers and the microphone muted.",
+    "state": {
+        "sinks": [
+            {
+                "id": 1,
+                "name": "alsa_output.pci-0000_00_1f.3.analog-stereo",
+                "label": "Speakers",
+                "form": "speaker"
+            },
+            {
+                "id": 2,
+                "name": "bluez_output.00_1B_66_00_00_01.1",
+                "label": "Headset",
+                "form": "headphones"
+            }
+        ],
+        "sources": [
+            {
+                "id": 4,
+                "name": "bluez_input.00_1B_66_00_00_01.0",
+                "label": "Headset microphone",
+                "form": "headphones"
+            }
+        ],
+        "defaultSink": 1,
+        "defaultSource": 4,
+        "output": { "ready": true, "volume": 0.3, "muted": true },
+        "input": { "ready": true, "volume": 0.5, "muted": true },
+        "streams": []
+    },
+    "on": {
+        "set_muted": { "patch": { "output": { "muted": false } } }
+    }
+}

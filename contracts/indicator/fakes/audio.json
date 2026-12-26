@@ -1,0 +1,42 @@
+{
+    "about": "The audio item: speakers at 54 %, a headset to switch to.",
+    "state": {
+        "items": [
+            {
+                "id": "audio",
+                "icon": "speaker",
+                "outline": false,
+                "label": "54",
+                "tooltip": "Audio output Speakers, volume 54%",
+                "badge": "",
+                "tone": "active",
+                "busy": false,
+                "level": 0.54,
+                "levelIcon": "volume_up",
+                "choices": [
+                    {
+                        "id": "1",
+                        "icon": "speaker",
+                        "outline": false,
+                        "label": "Speakers",
+                        "active": true
+                    },
+                    {
+                        "id": "2",
+                        "icon": "headphones",
+                        "outline": false,
+                        "label": "Headset",
+                        "active": false
+                    }
+                ],
+                "popout": "Mixer.qml",
+                "actions": {
+                    "primary": "next-output",
+                    "secondary": "mute",
+                    "scroll": "volume"
+                }
+            }
+        ]
+    },
+    "on": {}
+}

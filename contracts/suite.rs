@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use serde_json::{Map, Value, json};
-use spectra_router::{Factory, In, Manifest, Out, Registry, Router, Setup, check, contract, patch};
+use spectra_router::{
+    Factory, In, Kind, Manifest, Out, Registry, Router, Setup, check, contract, patch,
+};
 
 use crate::Entry;
 
@@ -48,8 +50,11 @@ async fn run(router: &Router, entry: &Entry) -> Result<(), String> {
         node: Some("suite".into()),
         contract: spec.id.clone(),
     });
+    // A `many` contract shows `{<node>: <state>}`: the suite looks at its provider.
+    let many = spec.kind == Kind::Many;
     let mut state = loop {
         match next(&c).await? {
+            Out::Snapshot { state, .. } if many && state.get("provider").is_none() => {}
             Out::Snapshot { state, .. } => break state,
             Out::Absent { reason, .. } if reason.contains("failed") => {
                 return Err(format!("{}: provider failed: {reason}", spec.id));
@@ -57,7 +62,14 @@ async fn run(router: &Router, entry: &Entry) -> Result<(), String> {
             _ => {}
         }
     };
-    valid(&spec.state, &state, "first state")?;
+    let own = |s: &Value| {
+        if many {
+            s["provider"].clone()
+        } else {
+            s.clone()
+        }
+    };
+    valid(&spec.state, &own(&state), "first state")?;
     for (i, name) in spec.commands.iter().enumerate() {
         let args = sample_args(&spec.command, name);
         c.send(In::Command {
@@ -67,7 +79,7 @@ async fn run(router: &Router, entry: &Entry) -> Result<(), String> {
             id: i as u64,
             name: name.clone(),
             args,
-            to: None,
+            to: many.then(|| "provider".to_string()),
             timeout_ms: Some(WAIT.as_millis() as u64 / 2),
         });
         loop {
@@ -95,7 +107,7 @@ async fn run(router: &Router, entry: &Entry) -> Result<(), String> {
             }
         }
     }
-    valid(&spec.state, &state, "state after the commands")
+    valid(&spec.state, &own(&state), "state after the commands")
 }
 
 async fn next(c: &spectra_router::Conn) -> Result<Out, String> {

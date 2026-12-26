@@ -1,0 +1,16 @@
+{
+    "about": "No output or input (no server, or nothing plugged in).",
+    "state": {
+        "sinks": [],
+        "sources": [],
+        "defaultSink": null,
+        "defaultSource": null,
+        "output": { "ready": false, "volume": 0, "muted": false },
+        "input": { "ready": false, "volume": 0, "muted": false },
+        "streams": []
+    },
+    "on": {
+        "set_volume": { "result": { "ok": false, "error": "no output" } },
+        "set_default": { "result": { "ok": false, "error": "no device 0" } }
+    }
+}

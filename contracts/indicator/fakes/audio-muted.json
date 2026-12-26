@@ -1,0 +1,35 @@
+{
+    "about": "The audio item muted, one output.",
+    "state": {
+        "items": [
+            {
+                "id": "audio",
+                "icon": "volume_off",
+                "outline": false,
+                "label": "30",
+                "tooltip": "Audio output Speakers, muted",
+                "badge": "",
+                "tone": "urgent",
+                "busy": false,
+                "level": 0.3,
+                "levelIcon": "volume_off",
+                "choices": [
+                    {
+                        "id": "1",
+                        "icon": "volume_off",
+                        "outline": false,
+                        "label": "Speakers",
+                        "active": true
+                    }
+                ],
+                "popout": "Mixer.qml",
+                "actions": {
+                    "primary": "next-output",
+                    "secondary": "mute",
+                    "scroll": "volume"
+                }
+            }
+        ]
+    },
+    "on": {}
+}

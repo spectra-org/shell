@@ -1,0 +1,27 @@
+{
+    "about": "The Wi-Fi item: connected at full signal.",
+    "state": {
+        "items": [
+            {
+                "id": "wifi",
+                "icon": "signal_wifi_4_bar",
+                "outline": false,
+                "label": "",
+                "tooltip": "Wi-Fi, Home-5G 100 %",
+                "badge": "",
+                "tone": "active",
+                "busy": false,
+                "level": null,
+                "levelIcon": "",
+                "choices": [],
+                "popout": "Popout.qml",
+                "actions": {
+                    "primary": "popout",
+                    "secondary": "",
+                    "scroll": ""
+                }
+            }
+        ]
+    },
+    "on": {}
+}

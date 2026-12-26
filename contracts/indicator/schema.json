@@ -1,0 +1,233 @@
+{
+  "about": "The simple bar items: a glyph with its tone, label, level and choices, the popout its node ships, and the actions a click or the wheel runs.",
+  "command": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "description": "Runs `action` on item `id`: `dir` is the wheel's direction (1 up,\n-1 down, 0 for a click), `choice` a picked choice's id (else empty).",
+        "properties": {
+          "args": {
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "choice": {
+                "type": "string"
+              },
+              "dir": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "action",
+              "dir",
+              "choice"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "act",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Command"
+  },
+  "event": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "No commands or no events.",
+    "not": {},
+    "title": "Never"
+  },
+  "id": "indicator@1",
+  "kind": "many",
+  "state": {
+    "$defs": {
+      "Actions": {
+        "description": "Action names the provider runs (`act`); `popout` and `none` are the\nhost's own. Empty: none.",
+        "properties": {
+          "primary": {
+            "description": "A click.",
+            "type": "string"
+          },
+          "scroll": {
+            "description": "The wheel.",
+            "type": "string"
+          },
+          "secondary": {
+            "description": "A middle click.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "primary",
+          "secondary",
+          "scroll"
+        ],
+        "type": "object"
+      },
+      "Choice": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "outline": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "icon",
+          "outline",
+          "label",
+          "active"
+        ],
+        "type": "object"
+      },
+      "Item": {
+        "description": "One item; a bar names it by `id` in its entries.",
+        "properties": {
+          "actions": {
+            "$ref": "#/$defs/Actions",
+            "description": "The default actions; a bar's own config may name others."
+          },
+          "badge": {
+            "description": "A small mark on the glyph (a count); empty for none.",
+            "type": "string"
+          },
+          "busy": {
+            "description": "Something is under way (connecting): the glyph pulses.",
+            "type": "boolean"
+          },
+          "choices": {
+            "description": "What the item switches between (the outputs); one active.",
+            "items": {
+              "$ref": "#/$defs/Choice"
+            },
+            "type": "array"
+          },
+          "icon": {
+            "description": "A Material Symbols name.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "description": "A short value (a volume, a count); empty for none.",
+            "type": "string"
+          },
+          "level": {
+            "description": "A level from 0 to 1 a look may draw (a ring, a line); null for none.",
+            "format": "double",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "levelIcon": {
+            "description": "The glyph for a look that shows `label` as the value (a speaker by\nvolume); empty: `icon`.",
+            "type": "string"
+          },
+          "outline": {
+            "description": "Never draw the glyph filled (a filled one is a solid block).",
+            "type": "boolean"
+          },
+          "popout": {
+            "description": "The popout's QML file, relative to the providing node's folder;\nempty for none.",
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/$defs/Tone"
+          },
+          "tooltip": {
+            "description": "The accessible name: what the item says in words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "icon",
+          "outline",
+          "label",
+          "tooltip",
+          "badge",
+          "tone",
+          "busy",
+          "levelIcon",
+          "choices",
+          "popout",
+          "actions"
+        ],
+        "type": "object"
+      },
+      "Tone": {
+        "description": "How the glyph reads.",
+        "oneOf": [
+          {
+            "const": "normal",
+            "description": "Present, nothing to tell.",
+            "type": "string"
+          },
+          {
+            "const": "active",
+            "description": "On and in use (connected, playing).",
+            "type": "string"
+          },
+          {
+            "const": "warn",
+            "description": "Works, but not fully (a captive portal).",
+            "type": "string"
+          },
+          {
+            "const": "urgent",
+            "description": "Needs attention (muted).",
+            "type": "string"
+          },
+          {
+            "const": "off",
+            "description": "Switched off: dimmed, still there.",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "One provider's items.",
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/$defs/Item"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "title": "State",
+    "type": "object"
+  }
+}

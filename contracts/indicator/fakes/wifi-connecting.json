@@ -1,0 +1,27 @@
+{
+    "about": "The Wi-Fi item while it connects (pulses).",
+    "state": {
+        "items": [
+            {
+                "id": "wifi",
+                "icon": "network_wifi_3_bar",
+                "outline": false,
+                "label": "",
+                "tooltip": "Wi-Fi, Neighbour-5G 75 %",
+                "badge": "",
+                "tone": "active",
+                "busy": true,
+                "level": null,
+                "levelIcon": "",
+                "choices": [],
+                "popout": "Popout.qml",
+                "actions": {
+                    "primary": "popout",
+                    "secondary": "",
+                    "scroll": ""
+                }
+            }
+        ]
+    },
+    "on": {}
+}
