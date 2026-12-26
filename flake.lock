@@ -25,11 +25,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798052368,
-        "narHash": "sha256-LGvXO+3QGkcJe3L5BitXt/Hg72sZmpYxMx/z6whmnOE=",
+        "lastModified": 1798290717,
+        "narHash": "sha256-tuzeWGoG8CLIUbIEJf+krc4f/wN9lxA6Jjc8/CBuUpY=",
         "ref": "master",
-        "rev": "8a5fa813841f4725748b0a31dcb1ee3bc9ed36ae",
-        "revCount": 44,
+        "rev": "698d073eb2881c2c8c505b6b121548fee7a33944",
+        "revCount": 45,
         "type": "git",
         "url": "https://github.com/spectra-org/calendar"
       },

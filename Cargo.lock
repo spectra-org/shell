@@ -1659,7 +1659,7 @@ dependencies = [
 [[package]]
 name = "spectra-calendar-core"
 version = "0.4.1"
-source = "git+https://github.com/spectra-org/calendar?branch=master#8a5fa813841f4725748b0a31dcb1ee3bc9ed36ae"
+source = "git+https://github.com/spectra-org/calendar?branch=master#698d073eb2881c2c8c505b6b121548fee7a33944"
 dependencies = [
  "anyhow",
  "schemars",
