@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import Quickshell.Wayland
+import "../../core"
 import "../../modules/clock"
 import "../../modules/calendar"
 
@@ -28,13 +29,8 @@ DesktopWidget {
     maskItem: body.box
     WlrLayershell.namespace: "spectra-clock-widget"
 
-    SystemClock {
-        id: clock
-        enabled: widget.visible && BigClock.driftRange > 0
-        precision: SystemClock.Minutes
-    }
     // The calendar's stopped clock when set (gallery only), as the lock.
-    readonly property int minutes: Math.floor((Calendar.fixedNow ?? clock.date).getTime() / 60000)
+    readonly property int minutes: Math.floor((Calendar.fixedNow ?? WallClock.minute).getTime() / 60000)
 
     BigClockFace {
         id: body

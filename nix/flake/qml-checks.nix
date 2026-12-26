@@ -20,6 +20,7 @@
             "game-test"
             "drift-test"
             "connect-menu-test"
+            "wallclock-test"
         ];
         src =
             pkgs.callPackage ../linked.nix {

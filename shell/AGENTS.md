@@ -3,6 +3,7 @@ Read the root AGENTS.md first; this file adds the rules for the shell. Tier: sta
 
 ## Rules
 - `core/` and `modules/`: data only. `designs/<name>/`: all visuals. No visuals in a module, no daemon logic in a design.
+- The time on screen comes from `core/WallClock.qml` (`minute`, `second`), never `SystemClock` or a timer of your own aimed at the next minute: both show the old time after a sleep.
 - `core/Daemon.qml` handles `hello`, `state` and `error`; a module takes its own replies from `Daemon.message(msg)` (by `msg.type`) and drops them on `Daemon.reset()` (118).
 - A module never imports another module (shared ones aside); a design file never imports `Quickshell.Hyprland` (016; allow-list `tools/arch-allow.txt`, which may only shrink).
 - Consistency: one strict size/spacing/type scale ([`kit: qml/designs/minimal/Look.qml`](https://github.com/spectra-org/kit/blob/master/qml/designs/minimal/Look.qml)), Theme colour roles only, no colour literals in designs.

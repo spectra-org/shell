@@ -69,13 +69,8 @@ Loader {
             item.devices = f.batteries;
     }
 
-    SystemClock {
-        id: clock
-        enabled: entry.name === "clock" || entry.name === "date"
-        precision: SystemClock.Minutes
-    }
     // The calendar's stopped clock when set (gallery only), else the wall clock.
-    readonly property var now: Calendar.fixedNow ?? clock.date
+    readonly property var now: Calendar.fixedNow ?? WallClock.minute
 
     // Light clock, fixed-width digits (larger in the split layout).
     Component {
