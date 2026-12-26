@@ -71,3 +71,8 @@ Status: proposed (draft for discussion) · Source: you (the DAG idea, "rewrite i
 - Migration: **leaves first** (bluetooth, battery, audio, brightness + their bar items), then services, hosts last.
 - Designs may change **everything, new hosts included** (LCARS frames, side panels, default placements).
 - Open: **who draws a component** (A design draws all from data, B node draws itself with tokens, C design draws standard contracts and special items ship a replaceable visual; recommended C). Decided at the first special item (workspaces/tray); the wifi pilot needs only `indicator@1`.
+- **Your nodes and users' nodes are the same** (you: "ideally no difference at all"): same node.toml, API and build; yours are the reference to copy. Added by Nix, `spectra.nodes = [ ./my-node inputs.x ];`, your own through the same list. Only the router is special.
+- Where a node runs: **node.toml `process = "daemon" | "own"`** (linked in, Rust; or its own process, any language), for yours and users' alike. (Replaces the earlier "user nodes in their own process".)
+- Fakes: **each contract ships a fake provider** with named scenarios (`connected`, `no-wifi`, `wrong-password`) for tests, gallery and VM checks; replaces the central FakeServices.qml.
+- Tests (inferred, you asked for a recommendation): a **graph check** in CI (cycles, unknown contracts, needs without provider, commands outside needs), **contract suites** every provider passes, **nodes in isolation** against fakes, the **gallery per scenario**.
+- Open: folder and repo layout; designs (how a design provides hosts; who draws).
