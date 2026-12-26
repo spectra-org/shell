@@ -212,8 +212,8 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 192 | [The lock at boot and after a wake: there at once, whole (the shell locks first from the state cache, `lock_at_once` for sleep and start, `locked` after the lock-in, faster finger re-arm)](192-lock-wake.md) | done |
 | 193 | [The lock's finger counts only a fresh touch after a lock or a wake (a power-button reader's kept press after a hibernate)](193-lock-fresh-finger.md) | done |
 | 194 | [A cursor theme in the scheme's colours, live (CU2 recolour in theming, `hyprctl setcursor` + dconf; CK1-CK3)](194-cursor-theme.md) | accepted (CU2, CK1, Catppuccin shapes); built on theming `cursor-theme`, live test pending |
-| 195 | [Spectra as a graph of nodes over one router (backends, services, hosts, components; contracts; static Rust + own-process user nodes + QML), reached gradually](195-node-graph.md) | proposed (draft) |
-| 196 | [Router v2: nodes, contracts and node.toml beside protocol v1; wifi as the pilot (network@1 over Quickshell, radios@1 in Rust)](196-router-v2.md) | accepted (steps 1–3 built on `router-v2`) |
+| 195 | [Spectra as a graph of nodes over one router (backends, services, hosts, components; contracts; static Rust + own-process user nodes + QML), reached gradually](195-node-graph.md) | accepted (direction; first step 196 done) |
+| 196 | [Router v2: nodes, contracts and node.toml beside protocol v1; wifi as the pilot (network@1 over Quickshell, radios@1 in Rust)](196-router-v2.md) | done |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

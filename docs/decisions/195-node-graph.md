@@ -1,5 +1,5 @@
 # 195 Spectra as a graph of nodes (a DAG over one router), reached gradually
-Status: proposed (draft for discussion) · Source: you (the DAG idea, "rewrite it into this new style making it more repos", "smarter to gradually do it", users build components "in the same shape" and recompile) + inferred (the loading model, the contracts, the path)
+Status: accepted as the direction (you built its first step, 196); later steps get their own decisions · Source: you (the DAG idea, "rewrite it into this new style making it more repos", "smarter to gradually do it", users build components "in the same shape" and recompile) + inferred (the loading model, the contracts, the path)
 
 **Decision:** Spectra becomes a directed acyclic graph of **nodes** over one **router**. The router only routes events (up) and commands (down) and runs the nodes' lifecycle; every feature is a node that names its parents. We get there by wrapping today's features one at a time, never by a big-bang rewrite.
 
