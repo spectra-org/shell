@@ -158,6 +158,7 @@ async fn commands_go_only_to_needs_and_get_one_result() {
         id,
         name: name.into(),
         args,
+        args_held: false,
         to: None,
         timeout_ms: Some(100),
     };
@@ -197,6 +198,7 @@ async fn commands_go_only_to_needs_and_get_one_result() {
         id: 5,
         name: "scan".into(),
         args: Value::Null,
+        args_held: false,
         to: None,
         timeout_ms: None,
     });
@@ -386,4 +388,57 @@ async fn a_qs_host_is_told_what_to_start_and_stop() {
             node: "wifi".into()
         }
     );
+}
+
+/// Held args: a provider on the sender's own connection gets the command
+/// without them (the router never sees them); elsewhere the router asks.
+#[spectra_core::rt::test]
+async fn held_args_stay_with_a_provider_on_the_same_connection() {
+    let r = start(&[WIFI, BAR], BTreeMap::new(), json!({}));
+    let held = |id, args: Value, args_held| In::Command {
+        node: "bar".into(),
+        contract: net(),
+        id,
+        name: "set_enabled".into(),
+        args,
+        args_held,
+        to: None,
+        timeout_ms: None,
+    };
+    let obs = r.connect();
+    subscribe(&obs, None, "network@1");
+    assert!(matches!(recv(&obs).await, Out::Absent { .. }));
+    {
+        // One connection for both, as the shell's qs.
+        let qs = joined(&r, "wifi").await;
+        qs.send(In::Register { node: "bar".into() });
+        assert!(matches!(recv(&qs).await, Out::Registered { .. }));
+        publish(&qs, "wifi", json!({"enabled": false, "current": null}));
+        assert!(matches!(recv(&obs).await, Out::Snapshot { .. }));
+        qs.send(held(7, Value::Null, true));
+        let Out::Command { args, args_of, .. } = recv(&qs).await else {
+            panic!("a command")
+        };
+        assert_eq!((args, args_of), (Value::Null, Some(7)));
+        assert_eq!(
+            recv(&obs).await,
+            Out::Called {
+                contract: net(),
+                name: "set_enabled".into(),
+                from: "bar".into(),
+                to: "wifi".into(),
+            }
+        );
+    }
+    // Apart: asked for, then delivered as usual.
+    let wifi = joined(&r, "wifi").await;
+    publish(&wifi, "wifi", json!({"enabled": false, "current": null}));
+    let bar = joined(&r, "bar").await;
+    bar.send(held(8, Value::Null, true));
+    assert_eq!(recv(&bar).await, Out::SendArgs { id: 8 });
+    bar.send(held(8, json!({"on": true}), false));
+    let Out::Command { args, args_of, .. } = recv(&wifi).await else {
+        panic!("a command")
+    };
+    assert_eq!((args, args_of), (json!({"on": true}), None));
 }

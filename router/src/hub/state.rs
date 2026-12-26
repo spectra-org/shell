@@ -158,9 +158,12 @@ impl Hub {
                 id,
                 name,
                 args,
+                args_held,
                 to,
                 timeout_ms,
-            } => self.command(peer, &node, contract, id, name, args, to, timeout_ms),
+            } => self.command(
+                peer, &node, contract, id, name, args, args_held, to, timeout_ms,
+            ),
             In::Result { node, id, outcome } => self.result(peer, &node, id, outcome),
             In::Event {
                 node,

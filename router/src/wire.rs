@@ -70,7 +70,8 @@ pub enum In {
         patch: Value,
     },
     /// `id` is the sender's, unique on its connection; `to` names the
-    /// provider of a `many` contract.
+    /// provider of a `many` contract. `args_held`: the sender keeps the
+    /// args, which reach the router only if the provider is elsewhere.
     Command {
         node: String,
         contract: ContractId,
@@ -78,6 +79,8 @@ pub enum In {
         name: String,
         #[serde(default)]
         args: Value,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        args_held: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -140,6 +143,22 @@ pub enum Out {
         name: String,
         args: Value,
         from: String,
+        /// Sender and provider share this connection: `args` is null, they
+        /// are the ones the sender kept for its command of this id.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        args_of: Option<u64>,
+    },
+    /// To the sender of an `args_held` command whose provider is elsewhere:
+    /// send it again with its args.
+    SendArgs {
+        id: u64,
+    },
+    /// To a contract's observers: a command was sent (never with its args).
+    Called {
+        contract: ContractId,
+        name: String,
+        from: String,
+        to: String,
     },
     /// To the sender of a command: its `id`.
     Result {

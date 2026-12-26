@@ -61,6 +61,7 @@ async fn run(router: &Router, entry: &Entry) -> Result<(), String> {
     for (i, name) in spec.commands.iter().enumerate() {
         let args = sample_args(&spec.command, name);
         c.send(In::Command {
+            args_held: false,
             node: "suite".into(),
             contract: spec.id.clone(),
             id: i as u64,

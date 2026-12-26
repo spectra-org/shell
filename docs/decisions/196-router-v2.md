@@ -61,8 +61,9 @@ restart = "never"       # never (default) | once | backoff
 - **The graph check is a Rust test** in the `workspace-tests` flake check, not a check of its own (it needs the daemon's factory list). "Commands outside needs" is checked as far as QML text says: a `Network {}` or `NetworkProvider {}` its node.toml does not declare.
 - **Before the first snapshot wifi is absent** (no glyph, no welcome step): the node starts with the shell, then publishes.
 
+**Commands inside qs (you, 2026-12-26: "Deliver inside qs"):** when a command's consumer and provider both sit on the shared qs connection, its args never leave qs, so the Wi-Fi password never reaches the daemon (166). The daemon still learns that the command happened (contract, name, sender, provider) and checks `needs`: qs sends it without args (`args_held`), the router sends it back by reference (`args_of`) or asks for the args (`send_args`) when the provider is elsewhere. Asking costs a command to the daemon or another process one extra round trip; qs never has to know which provider was picked (docs/protocol.md, v2).
+
 **Open:**
-- **The Wi-Fi password now passes through the daemon** (`network@1 connect`, qs → daemon → qs): only in memory, never logged or stored, but 166 said "never to the daemon". Options: accept it; or deliver commands qs-locally when the provider sits on the same connection (the router would still check needs but not see the args). Your call.
 - The `many` contract's first user (likely `indicator@1` for the bar, next after wifi).
 - A daemon node can only be started by this binary (factories in `crates/spectra/src/nodes.rs`); a `process = "daemon"` node.toml without one is `failed` ("not linked").
 - `own` nodes: spawned with `SPECTRA_NODE`, killed with the router; no sandboxing, and any local client may register as any non-daemon node (the socket is the user's own, as v1).

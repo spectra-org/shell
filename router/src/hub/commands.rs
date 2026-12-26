@@ -28,6 +28,7 @@ impl Hub {
         id: u64,
         name: String,
         args: Value,
+        args_held: bool,
         to: Option<String>,
         timeout_ms: Option<u64>,
     ) {
@@ -57,7 +58,8 @@ impl Hub {
         if !spec.commands.contains(&name) {
             return answer(self, format!("{c} has no command {name}"));
         }
-        if cfg!(debug_assertions) {
+        // Held args are not here to check.
+        if cfg!(debug_assertions) && !args_held {
             let msg = if args.is_null() {
                 json!({"name": name})
             } else {
@@ -89,6 +91,25 @@ impl Hub {
             let why = self.view(&c).err().unwrap_or_else(|| "no provider".into());
             return answer(self, format!("{c} is absent: {why}"));
         };
+        let local = args_held && target == peer;
+        if args_held && !local {
+            return self.send(peer, Out::SendArgs { id });
+        }
+        for s in self
+            .subs
+            .iter()
+            .filter(|s| s.node.is_none() && s.contract == c)
+        {
+            self.send(
+                s.peer,
+                Out::Called {
+                    contract: c.clone(),
+                    name: name.clone(),
+                    from: node.into(),
+                    to: provider.clone(),
+                },
+            );
+        }
         let rid = self.next_id;
         self.next_id += 1;
         self.pending.insert(
@@ -108,8 +129,9 @@ impl Hub {
                 contract: c,
                 id: rid,
                 name,
-                args,
+                args: if local { Value::Null } else { args },
                 from: node.into(),
+                args_of: local.then_some(id),
             },
         );
     }

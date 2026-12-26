@@ -4,7 +4,8 @@
 # (fake NetworkManager), and `spectra shell` with this tree's nodes. Fails
 # unless `spectra graph` shows the network node running in qs and network@1
 # and radios@1 live, or on a QML error in the log (the bar's status entry and
-# the Wi-Fi settings page are on screen).
+# the Wi-Fi settings page are on screen), or if a password a QML node sends
+# to network@1 shows up on the daemon's socket.
 #   nix develop -c tools/router-test/load.sh [seconds]   (a built spectra and
 #   fake-radios: SPECTRA_BIN / FAKE_RADIOS, else $CARGO_TARGET_DIR/debug/…)
 set -euo pipefail
@@ -77,10 +78,41 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
 SH
 chmod +x "$rt/nodes/probe/probe.sh"
 
+# A QML node in the same qs as the network node joins a secured network: its
+# password must reach NetworkManager and never the daemon's socket. qs talks
+# to the daemon through a tap that records every byte.
+psk=sentinel-psk-4711
+mkdir -p "$rt/nodes/probeqml"
+cat >"$rt/nodes/probeqml/node.toml" <<TOML
+name = "probeqml"
+needs = ["network@1"]
+process = "qs"
+always = true
+TOML
+cat >"$rt/nodes/probeqml/Node.qml" <<QML
+import QtQuick
+import Spectra.Contracts
+
+Network {
+    property bool sent: false
+    node: "probeqml"
+    onStateChanged: if (!sent && state.networks.some(n => n.name === "Neighbour-5G")) {
+        sent = true;
+        connect("Neighbour-5G", "$psk").then(r => console.warn("probeqml: connect " + r.ok));
+    }
+}
+QML
+cat >"$rt/qs" <<SH
+#!/bin/sh
+SPECTRA_SOCKET=$rt/tap.sock exec $(command -v qs) "\$@"
+SH
+chmod +x "$rt/qs"
+socat -v UNIX-LISTEN:"$rt/tap.sock",fork UNIX-CONNECT:"$SPECTRA_SOCKET" 2>"$rt/tap.log" &
+
 # The bar's status entry and the Wi-Fi settings page: the consumers of network@1.
 printf '\n[bar]\nentries = ["workspaces", "spacer", "status"]\n' >>"$SPECTRA_CONFIG"
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_NODES=$repo/nodes:$rt/nodes \
-    HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$(command -v qs)" --shell-dir "$repo/shell" \
+    HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$rt/qs" --shell-dir "$repo/shell" \
     >"$rt/shell.log" 2>&1 &
 sleep "$secs"
 "$bin" settings wifi
@@ -112,6 +144,18 @@ probe '"type":"result","id":1,"ok":true'
 probe '"id":2,"ok":false,"error":"no network nope"'
 probe '"id":3,"ok":false,"error":"radios@1 is not in probe'"'"'s needs"'
 probe '"scanning":true'
+grep -q '"name":"connect".*"args_held":true' "$rt/tap.log" || {
+    echo "router-load: FAIL no held connect command went through the tap" >&2
+    fail=1
+}
+if grep -q "$psk" "$rt/tap.log" "$rt/shell.log"; then
+    echo "router-load: FAIL the password reached the daemon's socket or a log" >&2
+    fail=1
+fi
+grep -q "a secret was given" "$rt/fake.log" && grep -q "probeqml: connect true" "$rt/shell.log" || {
+    echo "router-load: FAIL the password did not reach NetworkManager" >&2
+    fail=1
+}
 log=$(sed 's/\x1b\[[0-9;]*m//g' "$rt/shell.log")
 bad=$(grep -E '\.(qml|js)(:[0-9]+(:[0-9]+)?:|\[[0-9]+:)|is not a type|is not installed|Type [^ ]+ unavailable|Failed to load|ReferenceError|TypeError|SyntaxError|router: ' <<<"$log" | grep -v 'fonts\|FontLoader' || true)
 if [ -n "$bad" ]; then

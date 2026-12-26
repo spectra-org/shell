@@ -11,7 +11,7 @@ Read the root AGENTS.md first; this file adds the rules for the contracts. Tier:
 ## Gotchas
 - The QML parameter order is the Rust field order (`required` in the schema); renaming or reordering fields changes the generated QML signatures.
 - State keys are never removed by patches: an optional field is `Option<T>` (null), never left out.
-- `network@1`'s `connect` carries the Wi-Fi password through the daemon's memory (not logged, not stored); see decision 196, Open.
+- A command's args stay inside qs when its provider is there too (`network@1 connect`'s password, 196); a result's `value` and `error` pass through the daemon, so never put a secret in them.
 
 ## Live test
 1. `nix develop -c cargo test -p spectra-contracts`.

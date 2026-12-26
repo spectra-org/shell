@@ -249,6 +249,7 @@ Client to router:
 {"type":"unsubscribe","node":"shell","contract":"network@1"}
 {"type":"publish","node":"network","contract":"network@1","patch":{"scanning":true}}
 {"type":"command","node":"shell","contract":"network@1","id":7,"name":"connect","args":{"name":"home","psk":""},"timeout_ms":10000}
+{"type":"command","node":"shell","contract":"network@1","id":8,"name":"connect","args_held":true}
 {"type":"result","node":"network","id":42,"ok":true}
 {"type":"result","node":"network","id":43,"ok":false,"error":"no such network"}
 {"type":"event","node":"network","contract":"network@1","name":"connection_failed","data":{"name":"home","wrongPassword":true}}
@@ -264,6 +265,9 @@ Router to client:
 {"type":"patch","node":"shell","contract":"network@1","patch":{"scanning":false}}
 {"type":"absent","node":"shell","contract":"network@1","reason":"network is not running"}
 {"type":"command","node":"network","contract":"network@1","id":42,"name":"connect","args":{…},"from":"shell"}
+{"type":"command","node":"network","contract":"network@1","id":43,"name":"connect","args":null,"from":"shell","args_of":8}
+{"type":"send_args","id":9}
+{"type":"called","contract":"network@1","name":"connect","from":"shell","to":"network"}
 {"type":"result","id":7,"ok":true}
 {"type":"event","node":"shell","contract":"network@1","name":"connection_failed","data":{…},"from":"network"}
 {"type":"start","node":"network","path":"/…/nodes/network/Node.qml"}
@@ -276,7 +280,9 @@ Router to client:
 - **State:** `publish` carries a patch: objects merge key by key, anything else (arrays, scalars, `null`) replaces; keys are never removed (`null` means "none"). A provider's first publish is its whole state. Subscribers get a `snapshot` (also again after `absent`), then `patch`es; patches queued for a slow client are merged. `single`: the state of the provider `[router] providers` picks (else the first by name); `many`: `{<node>: <state>}`, a provider that leaves becomes `null`.
 - **absent:** the contract has no provider now (not installed, not running, failed, not published yet); `reason` says which. Degrade and wait for the `snapshot`.
 - **Commands:** only to a contract in the sender's `needs` (else an error result). `id` is the sender's, unique on its connection; the router renumbers it for the provider. Each command gets exactly one `result`: the provider's, `<provider> stopped`, or a timeout (`timeout_ms`, default 10 s). New data still comes as state. A `many` contract's command names its provider (`to`).
-- **Checks:** in debug builds every published state, command and event is validated against the contract's JSON Schema (`contracts/<name>/schema.json`); a bad state is refused with an `error`.
+- **Args stay in qs (196):** when a command's consumer and provider share a connection, its args never cross the socket: a Wi-Fi password never reaches the daemon (166). The shell's qs sends every command without `args`, with `args_held: true`. The router checks `needs` and the command name as always and picks the provider. On the same connection it answers with the `command` itself, `args: null` and `args_of` (the sender's `id`), and the connection hands the provider the args it kept. Elsewhere it answers `send_args`, and the command is sent again with them. A provider's `value` and `error` do pass through the daemon: never put a secret there.
+- **Called:** observers of a contract get `called` (name, sender, provider) for each command the router delivers, never its args.
+- **Checks:** in debug builds every published state, command (held args excepted: they are not there) and event is validated against the contract's JSON Schema (`contracts/<name>/schema.json`); a bad state is refused with an `error`.
 - **Lifecycle:** `host` makes the connection the starter of `qs` nodes: it gets `start` (load `path`, then `register`) and `stop` (unregister, unload). `failed` reports a node that broke; its `restart` policy applies.
 - **config@1:** provided by the router itself: a node that subscribes gets its own section of config.toml (`{}` without one), again after every reload.
 
@@ -292,7 +298,7 @@ Router to client:
 
 ## Changes
 
-- v2 — router messages beside v1 (196)
+- v2 — router messages beside v1 (196), with `args_held` / `args_of` / `send_args` for commands that stay inside one connection, and `called` for observers
 - v1 — initial
 - v1 — additive: sharing (2a)
 - v1 — additive: roles (032)

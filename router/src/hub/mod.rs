@@ -165,6 +165,7 @@ impl NodeHandle {
                 id,
                 name: name.into(),
                 args,
+                args_held: false,
                 to: None,
                 timeout_ms: None,
             });

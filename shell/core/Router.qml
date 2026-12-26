@@ -32,6 +32,9 @@ Singleton {
     property var providers: ({})
     // Command id -> resolve; reply id -> {node, id}; held replies.
     property var pending: ({})
+    // Command id -> the command with its args, which stay here when its
+    // provider is in this qs too (a Wi-Fi password never reaches the daemon).
+    property var kept: ({})
     property var replies: ({})
     property var held: ({})
     property int nextId: 1
@@ -91,6 +94,7 @@ Singleton {
                 error: "the daemon went away"
             });
         pending = {};
+        kept = {};
         for (const k in clients)
             setAbsent(k, "the daemon went away");
     }
@@ -161,14 +165,20 @@ Singleton {
                 });
             const id = nextId++;
             pending[id] = resolve;
-            send({
+            kept[id] = {
                 type: "command",
                 node: node,
                 contract: contract,
                 id: id,
                 name: name,
                 args: args
-            });
+            };
+            // Without the args: the router checks the needs and says where
+            // the command goes.
+            send(Object.assign({}, kept[id], {
+                args: undefined,
+                args_held: true
+            }));
         });
     }
 
@@ -262,9 +272,14 @@ Singleton {
             for (const c of clients[k] ?? [])
                 c.received(m.name, m.data ?? {});
             break;
+        case "send_args":
+            if (kept[m.id])
+                send(kept[m.id]);
+            delete kept[m.id];
+            break;
         case "result":
-            pending[m.id]?.(m);
-            delete pending[m.id];
+            delete kept[m.id];
+            settle(m);
             break;
         case "command":
             runCommand(m);
@@ -287,8 +302,22 @@ Singleton {
         }
     }
 
+    // Never `pending[id]?.(m)`: V4 drops (or crashes on) an optional call of a
+    // Promise's resolve function, and the command's Promise never settles.
+    function settle(m: var): void {
+        const resolve = pending[m.id];
+        delete pending[m.id];
+        if (resolve)
+            resolve(m);
+    }
+
     function runCommand(m: var): void {
         const p = providers[key(m.node, m.contract)];
+        let args = m.args;
+        if (m.args_of !== undefined && m.args_of !== null) {
+            args = kept[m.args_of]?.args;
+            delete kept[m.args_of];
+        }
         const reply = nextId++;
         replies[reply] = {
             node: m.node,
@@ -296,7 +325,7 @@ Singleton {
         };
         if (!p)
             return answer(reply, false, null, m.node + " does not provide " + m.contract + " here");
-        p.command(m.name, m.args ?? {}, reply);
+        p.command(m.name, args ?? {}, reply);
         if (!held[reply])
             answer(reply, true, null, "");
     }

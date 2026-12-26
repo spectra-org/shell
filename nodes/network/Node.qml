@@ -5,7 +5,7 @@ import Spectra.Contracts
 
 // network@1 from NetworkManager through Quickshell.Networking (166 NW3).
 // The password goes from `connect` straight to NetworkManager
-// (connectWithPsk): never to a file, a log or the state.
+// (connectWithPsk): never to the daemon, a file, a log or the state.
 NetworkProvider {
     id: root
 

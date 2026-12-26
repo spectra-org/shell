@@ -8,7 +8,7 @@ use spectra_core::rt::io::{AsyncWriteExt, NextLine};
 
 #[derive(Subcommand)]
 pub enum GraphCmd {
-    /// Print one contract's snapshot, patches, events and absent as they
+    /// Print one contract's snapshot, patches, events, commands and absent as they
     /// come (JSON lines), until interrupted. Starts nothing: a contract
     /// nobody needs shows absent.
     Watch { contract: String },
