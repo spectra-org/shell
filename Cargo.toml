@@ -36,6 +36,7 @@ members = [
   "crates/wallpaper",
   "crates/weather",
   "crates/welcome",
+  "router",
 ]
 
 [workspace.package]

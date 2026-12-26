@@ -122,7 +122,10 @@ pub fn serve_gated(
     let (wall_tx, wall_rx) = watch::channel(Arc::new(WallpaperList::default()));
     // Seeded empty; the weather module publishes the real forecast.
     let (weather_tx, weather_rx) = watch::channel(Arc::new(WeatherForecast::default()));
+    let (router, hub) = crate::nodes::router();
     async move {
+        // The router's task (and its nodes) end with the server.
+        let _hub = Aborts(spectra_core::rt::spawn(hub));
         crate::startup::mark("serving");
         let mut seen = std::collections::HashSet::new();
         let mut snap = first;
@@ -136,6 +139,7 @@ pub fn serve_gated(
             spectra_core::select! {
                 ev = rx.recv() => match ev {
                     Ok(Event::ConfigReloaded) => {
+                        router.reload(crate::nodes::config_json());
                         fresh = Some(Fresh {
                             state: State {
                                 // Keeps rising, so clients still see each change.
@@ -218,6 +222,7 @@ pub fn serve_gated(
                         spectra_core::rt::spawn(client(
                             stream,
                             bus.clone(),
+                            router.connect(),
                             state_rx.clone(),
                             Feeds {
                                 hist_rx: hist_rx.clone(),
@@ -245,7 +250,22 @@ struct Feeds {
     weather_rx: watch::Receiver<Arc<WeatherForecast>>,
 }
 
-async fn client(stream: UnixStream, bus: Bus, mut state_rx: watch::Receiver<Snap>, feeds: Feeds) {
+/// Aborts its task when dropped.
+struct Aborts(spectra_core::rt::JoinHandle<()>);
+
+impl Drop for Aborts {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
+async fn client(
+    stream: UnixStream,
+    bus: Bus,
+    router: spectra_router::Conn,
+    mut state_rx: watch::Receiver<Snap>,
+    feeds: Feeds,
+) {
     let Feeds {
         hist_rx,
         launcher_rx,
@@ -256,8 +276,23 @@ async fn client(stream: UnixStream, bus: Bus, mut state_rx: watch::Receiver<Snap
     weather_rx.mark_unchanged();
     let (r, mut w) = (stream.clone(), stream);
     let (err_tx, mut err_rx) = spectra_core::rt::sync::mpsc::unbounded_channel::<ServerMsg>();
+    // v2 (196): the reader hands v2 lines to the router; once the client
+    // says `router`, it gets no v1 pushes.
+    let router = Arc::new(router);
+    let v2_only = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let only = || v2_only.load(std::sync::atomic::Ordering::Relaxed);
 
-    let reader = spectra_core::rt::spawn(dispatch::read(r, bus, err_tx, launcher_rx, hist_rx));
+    let reader = spectra_core::rt::spawn(dispatch::read(
+        r,
+        bus,
+        err_tx,
+        dispatch::V2 {
+            router: router.clone(),
+            only: v2_only.clone(),
+        },
+        launcher_rx,
+        hist_rx,
+    ));
 
     let hello = line(&ServerMsg::Hello {
         version: PROTOCOL_VERSION,
@@ -266,9 +301,11 @@ async fn client(stream: UnixStream, bus: Bus, mut state_rx: watch::Receiver<Snap
     let first = async {
         w.write_all(hello.as_bytes()).await.ok()?;
         let s = state_rx.wait_for(|s| s.ready).await.ok()?.clone();
-        w.write_all(line(&ServerMsg::State(s.state)).as_bytes())
-            .await
-            .ok()?;
+        if !only() {
+            w.write_all(line(&ServerMsg::State(s.state)).as_bytes())
+                .await
+                .ok()?;
+        }
         Some(s.generation)
     };
     if let Some(mut generation) = first.await {
@@ -278,6 +315,7 @@ async fn client(stream: UnixStream, bus: Bus, mut state_rx: watch::Receiver<Snap
                 c = state_rx.changed() => {
                     if c.is_err() { break; }
                     let s = state_rx.borrow_and_update().clone();
+                    if only() { continue; }
                     let state = line(&ServerMsg::State(s.state));
                     if s.generation != generation {
                         // A config reload: hello again, then the state.
@@ -290,13 +328,23 @@ async fn client(stream: UnixStream, bus: Bus, mut state_rx: watch::Receiver<Snap
                 c = wall_rx.changed() => {
                     if c.is_err() { break; }
                     let list = (**wall_rx.borrow_and_update()).clone();
+                    if only() { continue; }
                     line(&ServerMsg::Wallpapers(list))
                 }
                 c = weather_rx.changed() => {
                     if c.is_err() { break; }
                     let f = (**weather_rx.borrow_and_update()).clone();
+                    if only() { continue; }
                     line(&ServerMsg::Weather(f))
                 }
+                m = router.next() => match m {
+                    Some(out) => {
+                        let mut s = serde_json::to_string(&out).expect("serializable");
+                        s.push('\n');
+                        s
+                    }
+                    None => break,
+                },
                 m = err_rx.recv() => match m {
                     // Reply with the list as it is now, so it can't land
                     // after (and undo) a newer push.

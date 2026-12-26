@@ -234,6 +234,52 @@ In [[vault: docs/protocol.md](https://github.com/spectra-org/vault/blob/master/d
 
 The sync service's own protocol: in [nextcloud: docs/protocol.md](https://github.com/spectra-org/nextcloud/blob/master/docs/protocol.md). The daemon's side (174): `state.nextcloud` is `null` while the app is off or not installed, else `{"connected","sync","state","account","signed_in","signing_in","folders","paused","conflicts","errors","last_sync"}`: counts and states only (`state`: `idle`, `paused`, `pending`, `syncing`, `conflict`, `error`, `signin`), never folder or file names, paths, the server or the user (the shell's bar entry reads those from the service). Client `{"type":"nextcloud","op":"sign_in"}` opens the app's window (`spectra-nextcloud app open`), where the sign-in starts on the user's press; no reply.
 
+## Protocol v2 (196)
+
+The router (`router/`) speaks on the same socket, beside v1: JSON lines whose `type` is never a v1 one. A v1 client that sends none of them sees nothing of v2. Any connection may mix both; one that sends `{"type":"router"}` gets no more v1 pushes (`state`, `wallpapers`, `weather`; `hello` still comes first). Contracts are `name@major` (`network@1`); node names are those of the `node.toml` files.
+
+Client to router:
+
+```json
+{"type":"router"}
+{"type":"host","process":"qs"}
+{"type":"register","node":"network"}
+{"type":"unregister","node":"network"}
+{"type":"subscribe","node":"shell","contract":"network@1"}
+{"type":"unsubscribe","node":"shell","contract":"network@1"}
+{"type":"publish","node":"network","contract":"network@1","patch":{"scanning":true}}
+{"type":"command","node":"shell","contract":"network@1","id":7,"name":"connect","args":{"name":"home","psk":""},"timeout_ms":10000}
+{"type":"result","node":"network","id":42,"ok":true}
+{"type":"result","node":"network","id":43,"ok":false,"error":"no such network"}
+{"type":"event","node":"network","contract":"network@1","name":"connection_failed","data":{"name":"home","wrongPassword":true}}
+{"type":"failed","node":"network","error":"Node.qml: …"}
+{"type":"graph"}
+```
+
+Router to client:
+
+```json
+{"type":"registered","node":"network"}
+{"type":"snapshot","node":"shell","contract":"network@1","state":{…}}
+{"type":"patch","node":"shell","contract":"network@1","patch":{"scanning":false}}
+{"type":"absent","node":"shell","contract":"network@1","reason":"network is not running"}
+{"type":"command","node":"network","contract":"network@1","id":42,"name":"connect","args":{…},"from":"shell"}
+{"type":"result","id":7,"ok":true}
+{"type":"event","node":"shell","contract":"network@1","name":"connection_failed","data":{…},"from":"network"}
+{"type":"start","node":"network","path":"/…/nodes/network/Node.qml"}
+{"type":"stop","node":"network"}
+{"type":"graph","graph":{"nodes":[…],"contracts":[…],"absent":[…],"errors":[]}}
+{"type":"error","message":"…"}
+```
+
+- **One connection, many nodes:** a connection registers any number of nodes (the shell's qs registers all its QML nodes on one); every message names the node acting (`node`). A daemon node (`process = "daemon"`) cannot register over the socket. `subscribe` without `node` is an observer (`spectra graph watch`).
+- **State:** `publish` carries a patch: objects merge key by key, anything else (arrays, scalars, `null`) replaces; keys are never removed (`null` means "none"). A provider's first publish is its whole state. Subscribers get a `snapshot` (also again after `absent`), then `patch`es; patches queued for a slow client are merged. `single`: the state of the provider `[router] providers` picks (else the first by name); `many`: `{<node>: <state>}`, a provider that leaves becomes `null`.
+- **absent:** the contract has no provider now (not installed, not running, failed, not published yet); `reason` says which. Degrade and wait for the `snapshot`.
+- **Commands:** only to a contract in the sender's `needs` (else an error result). `id` is the sender's, unique on its connection; the router renumbers it for the provider. Each command gets exactly one `result`: the provider's, `<provider> stopped`, or a timeout (`timeout_ms`, default 10 s). New data still comes as state. A `many` contract's command names its provider (`to`).
+- **Checks:** in debug builds every published state, command and event is validated against the contract's JSON Schema (`contracts/<name>/schema.json`); a bad state is refused with an `error`.
+- **Lifecycle:** `host` makes the connection the starter of `qs` nodes: it gets `start` (load `path`, then `register`) and `stop` (unregister, unload). `failed` reports a node that broke; its `restart` policy applies.
+- **config@1:** provided by the router itself: a node that subscribes gets its own section of config.toml (`{}` without one), again after every reload.
+
 ## Semantics
 
 - Socket path: `SPECTRA_SOCKET`, else `$XDG_RUNTIME_DIR/spectra.sock` (no fallback).
@@ -246,6 +292,7 @@ The sync service's own protocol: in [nextcloud: docs/protocol.md](https://github
 
 ## Changes
 
+- v2 — router messages beside v1 (196)
 - v1 — initial
 - v1 — additive: sharing (2a)
 - v1 — additive: roles (032)

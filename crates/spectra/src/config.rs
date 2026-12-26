@@ -92,6 +92,9 @@ pub struct Config {
     pub rules: Vec<spectra_rules::model::Raw<spectra_rules::model::Rule>>,
     /// `[privacy]`: what a screen share hides (130).
     pub privacy: spectra_rules::model::Privacy,
+    /// `[router]`: the node router (196): which node provides each `single`
+    /// contract.
+    pub router: spectra_router::Config,
     /// `[plugins.<name>]`: plugins (a program, a look or both) and their
     /// settings; small ones defined in config.toml are `[[bar.custom]]`.
     pub plugins: spectra_plugins::Plugins,

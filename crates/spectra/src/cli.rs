@@ -17,6 +17,7 @@ mod daemon;
 mod displays;
 mod fingerprint;
 mod game;
+mod graph;
 mod monitors;
 mod notifications;
 mod plugins;
@@ -182,6 +183,14 @@ enum Cmd {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true, required = true)]
         cmd: Vec<String>,
     },
+    /// The router (196): nodes, contracts, providers and absent needs;
+    /// `watch <contract>` follows one contract.
+    Graph {
+        #[command(subcommand)]
+        cmd: Option<graph::GraphCmd>,
+        #[arg(long)]
+        json: bool,
+    },
     /// What a screen share hides (130): without a subcommand, what is
     /// hidden now and why; show/hide/reset change it for this share only.
     Privacy {
@@ -262,6 +271,7 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
         } => rules::explain(&path, name, json).await,
         Cmd::Rules { .. } => unreachable!("handled before the socket"),
         Cmd::Privacy { cmd, json } => privacy::run(&path, cmd, json).await,
+        Cmd::Graph { cmd, json } => graph::run(&path, cmd, json).await,
         Cmd::Plugin { cmd } => plugins::run(&path, cmd).await,
         Cmd::Settings { page } => {
             let msg = serde_json::json!({"type": "settings", "page": page});

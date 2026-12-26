@@ -4,6 +4,7 @@ pub mod daemon;
 pub mod debug_wakes;
 pub mod features;
 pub mod legacy;
+pub mod nodes;
 pub mod schema;
 pub mod server;
 pub mod settings;

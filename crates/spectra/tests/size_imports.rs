@@ -39,6 +39,8 @@ const SHARED_CRATES: &[&str] = &[
     "theme-file",
     "lint",
     "fprintd",
+    "router",
+    "contracts",
 ];
 
 #[test]

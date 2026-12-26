@@ -331,6 +331,7 @@
 {"d":"Off: `spectra record` does nothing.","f":"spectra","k":"record.enable","t":"bool","v":true},
 {"d":"More arguments for the recorder (after `-v no`, so not `-v`).","f":"spectra","k":"record.extra_args","t":"list","v":[]},
 {"d":"The recorder adapter; only `\"gpu-screen-recorder\"` so far.","f":"spectra","k":"record.recorder","t":"str","v":"gpu-screen-recorder"},
+{"d":"The provider of each `single` contract, by node name, e.g. `{ \"network@1\" = \"network\" }`. Unset: the only one (or the first by name).","f":"spectra","k":"router.providers","t":"map","v":{}},
 {"d":"`[[rules]]`: when a trigger fires and every condition holds, run the actions in order (127).","f":"spectra","k":"rules","t":"list","v":[]},
 {"d":"What happens after a shot, in order (one value or a list); without `editor`, a notification offers Edit and Save.","f":"spectra","k":"screenshot.after","t":"list","v":["clipboard"]},
 {"d":"Where shots are saved (`file`, the notification's Save, swappy's default folder); `~/` is expanded.","f":"spectra","k":"screenshot.dir","t":"str","v":"~/Pictures/Screenshots"},

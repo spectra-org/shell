@@ -22935,6 +22935,51 @@ null or string
 
 
 
+## programs\.spectra\.shell\.settings\.router
+
+
+
+` [router] `: the node router (196): which node provides each ` single `
+contract\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.router\.providers
+
+
+
+The provider of each ` single ` contract, by node name, e\.g\.
+` { "network@1" = "network" } `\. Unset: the only one (or the first by
+name)\.
+
+
+
+*Type:*
+null or (attribute set of string)
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` { } `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.rules
 
 
@@ -24371,8 +24416,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.weather\.ip_lookup
 
-
-
 ` "ip-api" ` (a lookup over plain http) or ` false ` (none)\.
 
 
@@ -24413,6 +24456,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.weather\.modes
+
+
 
 Per mode (` gaming `, ` sharing `, ` locked ` or one of ` [modes.<name>] `):
 ` "normal" ` or ` "hidden" `\.
@@ -26973,8 +27018,6 @@ pkgs.callPackage ./browser/nix/package.nix { }
 
 ## programs\.spectra\.vault\.browser\.extension
 
-
-
 The extension as an add-on package, for your browser profiles:
 ` programs.zen-browser.profiles.<p>.extensions.packages = [ config.programs.spectra.vault.browser.extension ]; `
 (or ` programs.firefox.profiles… `)\. Release Firefox and Zen load only a
@@ -27000,6 +27043,8 @@ the signed XPI (browser/signed), else the unsigned one
 
 
 ## programs\.spectra\.vault\.browser\.refreshProfiles\.enable
+
+
 
 After an update that changes the extension’s xpi, delete
 ` addonStartup.json.lz4 ` in the profiles that link it, so Zen/Firefox

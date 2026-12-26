@@ -1,0 +1,11 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "kit"
+tier = "experimental"
+what = "Router v2 (196): node registry from node.toml, contract state with snapshots and patches, commands with results, need-driven lifecycle, config@1, spectra graph."
+decisions = [195, 196]
+options = ["programs.spectra.shell.settings.router"]
+config = "config.toml [router]"
+live = [
+  "nix develop -c cargo test -p spectra-router",
+  "tools/sandbox with SPECTRA_NODES=<repo>/nodes: spectra daemon, then spectra graph lists the nodes and contracts",
+]

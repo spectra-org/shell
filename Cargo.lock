@@ -1576,6 +1576,7 @@ dependencies = [
  "spectra-plugins",
  "spectra-power",
  "spectra-radios",
+ "spectra-router",
  "spectra-rules",
  "spectra-secret",
  "spectra-share-picker",
@@ -2028,6 +2029,19 @@ dependencies = [
  "spectra-core",
  "toml",
  "zbus",
+]
+
+[[package]]
+name = "spectra-router"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-core",
+ "tempfile",
+ "toml",
 ]
 
 [[package]]

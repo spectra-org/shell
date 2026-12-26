@@ -7,6 +7,7 @@ mod nix_options;
 mod qmldir;
 mod reactions;
 mod reload;
+mod router;
 mod scroll_views;
 mod server;
 mod size_imports;

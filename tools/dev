@@ -73,7 +73,9 @@ case "${1:-}" in
     # A dev run spawns its services itself, even where the home-manager
     # module set SPECTRA_SERVICES=systemd.
     SPECTRA_SERVICES=spawn
-    export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_SERVICES
+    # The router's nodes (196) from this tree.
+    SPECTRA_NODES=${SPECTRA_NODES:-$repo/nodes}
+    export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_SERVICES SPECTRA_NODES
     export -p >"$dir/env"
     # qs, started again a second after it exits; stopped with this script.
     # Its pid goes to qs.pid (the sh below execs into env, sh, then qs).
@@ -135,5 +137,7 @@ PATH="$(tools_path):$PATH"
 eval "$("$repo/tools/dev-apps" env)"
 # A dev run spawns its services itself.
 SPECTRA_SERVICES=spawn
-export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_SERVICES
+# The router's nodes (196) from this tree.
+SPECTRA_NODES=${SPECTRA_NODES:-$repo/nodes}
+export PATH SPECTRA_MUSIC SPECTRA_CALENDAR SPECTRA_SERVICES SPECTRA_NODES
 exec "$repo/target/debug/spectra" shell --qs "$qs" --shell-dir "$repo/shell" "$@"

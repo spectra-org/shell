@@ -1,0 +1,19 @@
+# spectra-router
+
+Router v2 (decisions 195, 196): the hub every node talks to. Nodes register, publish contract state, subscribe and send commands; the router keeps each contract's last state, routes commands only to declared needs and starts and stops the nodes. It runs inside the daemon beside protocol v1 (`docs/protocol.md`, "Protocol v2").
+
+## How it works now
+- **Nodes:** a folder with a `node.toml` (`name`, `provides`, `needs`, `process` = `daemon` | `own` | `qs`, `always`, `restart` = `never` | `once` | `backoff`, `qml` for qs nodes (default `Node.qml`), `exec` for own ones). The registry reads `<dir>/<node>/node.toml` from `SPECTRA_NODES` (colon-separated) and then the package's `share/spectra/nodes`; the first dir wins a name, so a user's node replaces a shipped one of the same name.
+- **Contracts:** `name@major`. The daemon knows their schemas (`Spec`: kind `single` | `many`, state, commands, events; the typed side is `contracts/`). A contract only named in node.toml files is routed without checks.
+- **State:** a provider's first `publish` is its whole state, later ones patches (`src/patch.rs`: objects merge, everything else replaces; `null` is a value, keys are never removed). A subscriber gets a `snapshot`, then `patch`es; a slow one gets them merged (`src/outbox.rs`). `single`: the provider `[router] providers` picks, else the first by name; `many`: `{<node>: <state>}`, a leaving provider becomes `null`.
+- **Absent:** no provider installed, not running, failed or not published yet: subscribers get `absent` with the reason, then a `snapshot` once it is there.
+- **Commands:** only to contracts in the sender's `needs`; each gets one `result` (the provider's, `<provider> stopped`, or a timeout, 10 s unless `timeout_ms`). `many` contracts need `to`.
+- **Events:** from the (chosen) provider to every subscriber.
+- **Checks:** in debug builds (and tests) every state, command and event is validated against the contract's JSON Schema (`src/check.rs`); a bad state is refused and the provider gets an `error`.
+- **Lifecycle:** wanted = the `always` nodes plus, transitively, the providers of what they need. Daemon nodes are started from the factories the daemon links (`crates/spectra/src/nodes.rs`), own nodes are spawned (`SPECTRA_NODE=<name>`, killed with the router), qs nodes are started by the qs host (`host` → `start {node, path}` / `stop`). A failed node follows `restart`; `failed` lasts until a config reload.
+- **config@1:** the router's own `single`, scoped contract: each node sees its own section of config.toml.
+- **Graph:** `graph` returns nodes, contracts (providers, chosen, consumers, live) and absent needs; `spectra graph [--json]`, `spectra graph watch <contract>`.
+
+## Files
+- `src/contract.rs` (ids, `Spec`, the `Contract` trait), `src/manifest.rs` (node.toml, `Registry`, node dirs), `src/wire.rs` (messages), `src/patch.rs`, `src/check.rs`, `src/outbox.rs`, `src/graph.rs` (the report and its text).
+- `src/hub/`: `mod.rs` (`Router`, `Conn`, `NodeHandle`), `state.rs` (the loop, peers), `deliver.rs` (snapshots, patches, absent), `commands.rs`, `life.rs` (lifecycle), `report.rs` (the graph), `tests.rs`.

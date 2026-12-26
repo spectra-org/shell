@@ -31,6 +31,7 @@ pub(super) async fn read(
     r: UnixStream,
     bus: Bus,
     replies: UnboundedSender<ServerMsg>,
+    v2: V2,
     launcher: watch::Receiver<Arc<LauncherInfo>>,
     history: watch::Receiver<Option<Arc<Vec<Notif>>>>,
 ) {
@@ -46,6 +47,10 @@ pub(super) async fn read(
         spectra_core::rt::wakes::count_with(|| {
             format!("client {}", l.split('"').nth(3).unwrap_or("?"))
         });
+        if spectra_router::wire::is_v2(&l) {
+            v2.handle(&l, &replies);
+            continue;
+        }
         let reply = match serde_json::from_str::<ClientMsg>(&l) {
             Ok(ClientMsg::LauncherTap { event, fullscreen }) => {
                 let cfg = launcher.borrow().super_tap;
@@ -207,5 +212,30 @@ async fn fullscreen_now(hint: bool) -> bool {
     match spectra_core::rt::time::timeout(TAP_ASK, spectra_hyprland::fullscreen::focused()).await {
         Ok(Ok(on)) => on,
         _ => hint,
+    }
+}
+
+/// A connection's v2 side (196): its router link, and whether it asked
+/// for v2 only.
+pub(super) struct V2 {
+    pub router: Arc<spectra_router::Conn>,
+    pub only: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl V2 {
+    fn handle(&self, line: &str, replies: &UnboundedSender<ServerMsg>) {
+        match serde_json::from_str::<spectra_router::In>(line) {
+            Ok(m) => {
+                if m == spectra_router::In::Router {
+                    self.only.store(true, std::sync::atomic::Ordering::Relaxed);
+                }
+                self.router.send(m);
+            }
+            Err(e) => {
+                let _ = replies.send(ServerMsg::Error {
+                    message: format!("bad message: {e}"),
+                });
+            }
+        }
     }
 }

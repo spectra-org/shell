@@ -337,6 +337,9 @@ let
     sms = o.opt { type = d.Sms; description = "`[sms]`: the conversations."; rust = { messages = 30; }; };
     window = o.opt { type = d.Window; description = "`[window]`: the window."; rust = { decorations = "auto"; }; };
   }; };
+  d.Config25 = t.submodule { options = {
+    providers = o.opt { type = (t.attrsOf t.str); description = "The provider of each `single` contract, by node name, e.g.\n`{ \"network@1\" = \"network\" }`. Unset: the only one (or the first by\nname)."; rust = { }; };
+  }; };
   d.Config3 = t.submodule { options = {
     comms = o.opt { type = t.str; description = "The monitor for calls and screen shares: a monitor spec or a role\n(`secondary`, `left-of-main`, `right-of-main`, `leftmost`,\n`rightmost`); none by default."; rust = null; };
     layouts = o.opt { type = t.bool; description = "Dock and undock layouts: remember which workspaces were on which\nmonitor per set of connected monitors, and put them back when a\nknown set is plugged in again (a 3 s pill says so). Default: on\nonce a laptop panel (`eDP`, `LVDS`, `DSI`) was seen, so a desktop\nis untouched. `spectra monitors layouts` lists and forgets them."; rust = null; };
@@ -973,6 +976,7 @@ in
   radios = o.opt { type = d.Config14; description = "`[radios]`: airplane mode and Bluetooth pairing."; };
   reactions = o.opt { type = d.Reactions; description = "`[reactions]`: which shipped modes are in use (127)."; rust = { presets = [ "gaming" "sharing" "locked" ]; }; };
   record = o.opt { type = d.RecordConfig; description = "`[record]`: screen recording."; };
+  router = o.opt { type = d.Config25; description = "`[router]`: the node router (196): which node provides each `single`\ncontract."; };
   rules = o.opt { type = (t.listOf d.Rule2); description = "`[[rules]]`: when a trigger fires and every condition holds, run\nthe actions in order (127)."; rust = [ ]; };
   screenshot = o.opt { type = d.ScreenshotConfig; description = "`[screenshot]`: screenshots."; };
   sharing = o.opt { type = d.Sharing; description = "`[sharing]`: screen-share detection and its indicator."; };
