@@ -53,6 +53,10 @@ pub struct Manifest {
     /// is in the node's folder.
     #[serde(default)]
     pub exec: Vec<String>,
+    /// The part of config.toml config@1 shows this node, as a dotted path
+    /// (`bar.audio`); default: its own name.
+    #[serde(default)]
+    pub config: Option<String>,
     /// The node's folder (filled in when loaded).
     #[serde(skip_deserializing)]
     pub dir: PathBuf,

@@ -71,7 +71,14 @@ impl Hub {
     pub(super) fn scoped(&self, sub: &Sub, state: &Value) -> Option<Value> {
         let scoped = self.specs.get(&sub.contract).is_some_and(|s| s.scoped);
         match (&sub.node, scoped) {
-            (Some(n), true) => Some(state.get(n).cloned().unwrap_or(Value::Object(Map::new()))),
+            (Some(n), true) => {
+                let path = self.registry.nodes.get(n).and_then(|m| m.config.as_deref());
+                let found = path
+                    .unwrap_or(n)
+                    .split('.')
+                    .try_fold(state, |v, k| v.get(k));
+                Some(found.cloned().unwrap_or(Value::Object(Map::new())))
+            }
             _ => Some(state.clone()),
         }
     }

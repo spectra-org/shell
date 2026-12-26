@@ -278,6 +278,23 @@ async fn many_collects_by_node_and_config_is_scoped() {
     );
 }
 
+#[spectra_core::rt::test]
+async fn config_shows_the_section_node_toml_names() {
+    let audio = "name = \"audio\"\nneeds = [\"config@1\"]\nconfig = \"bar.audio\"\nprocess = \"qs\"\nalways = true";
+    let r = start(
+        &[audio],
+        BTreeMap::new(),
+        json!({"bar": {"audio": {"step": 0.1}}, "audio": {"no": 1}}),
+    );
+    let c = joined(&r, "audio").await;
+    subscribe(&c, Some("audio"), "config@1");
+    let m = recv(&c).await;
+    assert!(
+        matches!(&m, Out::Snapshot { state, .. } if *state == json!({"step": 0.1})),
+        "{m:?}"
+    );
+}
+
 fn counting(starts: Arc<AtomicU32>, fail: bool) -> Factory {
     Arc::new(move |h: NodeHandle| {
         starts.fetch_add(1, Ordering::SeqCst);
