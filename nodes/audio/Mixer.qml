@@ -16,11 +16,14 @@ import "item.js" as Item
 // out (the active one stays).
 //   cfg:     the bar's audio config
 //   shown:   an audio@1 state drawn instead of the live one (gallery)
+//   popouts: the bar's BarPopoutState (the host passes it to every node popout;
+//            the mixer needs none of it)
 Column {
     id: root
 
     required property var cfg
     property var shown: null
+    property var popouts: null
 
     readonly property Audio audio: Audio {}
     readonly property var st: shown ?? audio.state

@@ -50,7 +50,8 @@ pub struct Item {
     /// What the item switches between (the outputs); one active.
     pub choices: Vec<Choice>,
     /// The popout's QML file, relative to the providing node's folder;
-    /// empty for none.
+    /// empty for none. The bar loads it with `cfg` (its table for the item)
+    /// and `popouts` (its popout state, for keeping the popout open).
     pub popout: String,
     /// The default actions; a bar's own config may name others.
     pub actions: Actions,

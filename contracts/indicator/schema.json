@@ -156,7 +156,7 @@
             "type": "boolean"
           },
           "popout": {
-            "description": "The popout's QML file, relative to the providing node's folder;\nempty for none.",
+            "description": "The popout's QML file, relative to the providing node's folder;\nempty for none. The bar loads it with `cfg` (its table for the item)\nand `popouts` (its popout state, for keeping the popout open).",
             "type": "string"
           },
           "tone": {
