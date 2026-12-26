@@ -7,7 +7,6 @@ scroll shell/designs/minimal/wallpaper/SetStrip.qml as WallpaperStrip: one set p
 # size <file> <lines>: may not grow; split it, then lower or remove the line.
 
 # hyprland <design file>: imports Quickshell.Hyprland (016).
-hyprland shell/designs/minimal/BarPopout.qml
 hyprland shell/designs/minimal/DesktopWidget.qml
 hyprland shell/designs/minimal/FullscreenRemap.qml
 hyprland shell/designs/minimal/LauncherPanel.qml
