@@ -2,10 +2,10 @@ import Quickshell
 import QtQuick
 import "shell/core"
 import "shell/designs/minimal"
-import "shell/designs/minimal/radios"
+import "nodes/network" as NetworkNode
 import "shell/designs/minimal/panels"
 
-// The Wi-Fi popout and page on network@1: the real WifiCard, BarPopoutState
+// The Wi-Fi popout and page on network@1: the network node's Popout, BarPopoutState
 // and WifiPanel, the router's lines fed by hand over a stand-in socket
 // (run.sh). Prints "WIFI OK <n>" or "WIFI FAIL ..." lines, then quits.
 ShellRoot {
@@ -189,7 +189,7 @@ ShellRoot {
 
     Component {
         id: cardComponent
-        WifiCard {
+        NetworkNode.Popout {
             width: 360
             popouts: root.barPopouts
         }
