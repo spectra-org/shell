@@ -11,6 +11,14 @@ Status: proposed (draft for discussion) · Source: you (the DAG idea, "rewrite i
 
 **Contracts** are the real API: one schema (WIT or a Rust protocol crate with generated Rust/QML/JSON types), versioned, each with a privacy class (what may cross a process edge; 009, the music, vault and Nextcloud rules become contract rules, not conventions).
 
+**Layers (from today's functionality, inferred):** router → backends (compositor, surfaces, audio, media, network, bluetooth, radios, power, brightness, auth, keyring, notify-server, tray, polkit, portal, system, weather, capture, clock, scopes) → services (detect, modes, privacy, theme, monitors, notifications, idle policy, accounts) → app domains (music, calendar, home, vault, files, connect, nextcloud, mail, contacts) → hosts (bar + popouts, launcher, popups, history, OSD, lock, widget layer/docks, overlays, window host, background). Host contracts: `indicator`, `rows`, `level`, `card`, `page`, `window`.
+
+**Quickshell stays (you: "id like to not remake what quickshell already implements"):** its NetworkManager, BlueZ, PipeWire, tray, MPRIS, PAM and polkit become thin QML **adapter nodes** publishing our contracts; nothing else sees Quickshell, so a Rust backend could replace one later. They exist while qs runs, so the router spans processes (daemon, qs, apps) from the start.
+
+**Privacy (you: events, each component handles or ignores them, plus a central switch per group):** a privacy service node sends situation events (sharing, locked; more later) with the groups active per your config (`music = off` → never hidden); each component decides (hide, "busy", ignore). A component declares the groups it shows; a check (like today's gallery `privateTexts`) fails when it draws private data in a situation that hides its group.
+
+**Repos (you: "not too many repos right now", one per node "in the end"):** a few grouped repos first (e.g. hardware, desktop, session, one per app); a node moves out once its contract is stable enough that its repo never needs a change.
+
 **Loading (recommended, a hybrid):**
 - First-party Rust nodes: **linked statically**, Nix chooses the set and builds one binary ("recompile it"). Type-safe, fast, no ABI.
 - User and third-party nodes: **own process over the router protocol** (any language, a crash kills only that node; today's apps and program plugins already work so).
