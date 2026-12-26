@@ -294,11 +294,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798052291,
-        "narHash": "sha256-/Hgsr6wm0V7cGMjLrVyu7numnOHy25XUPT7OG8RAc4o=",
+        "lastModified": 1798240162,
+        "narHash": "sha256-oZSI9jcU4hN/f/kxN/1RCmz8MZmaGiXVNDpMf7azqZc=",
         "ref": "master",
-        "rev": "054c40ce40f3b1bc501adebd0076235533cc1cbf",
-        "revCount": 33,
+        "rev": "3dcc4e0c69d9fcc0aeaaa250c35511bf13f809f1",
+        "revCount": 34,
         "type": "git",
         "url": "https://github.com/spectra-org/music"
       },
@@ -407,11 +407,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798061869,
-        "narHash": "sha256-918cAdpyjtYLOMdtxAwdHFBLqoES6v5tlEWlYjr8bxs=",
+        "lastModified": 1798238746,
+        "narHash": "sha256-u9Q8RWyZoSxBlmzM13DsUHKdLLn8y4Zu6H6SUFikVig=",
         "ref": "master",
-        "rev": "e15a55185357615c7e7f5c893549a2f4e898dc5a",
-        "revCount": 24,
+        "rev": "48d695761ff0d28faf9ed89ec4aca7183fdf9d8d",
+        "revCount": 26,
         "type": "git",
         "url": "https://github.com/spectra-org/theming"
       },

@@ -538,7 +538,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1308,7 +1308,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1595,7 +1595,7 @@ dependencies = [
 [[package]]
 name = "spectra-accounts"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#62c83ca8cd71b33a71b7957c3cb20eec59bbcf37"
+source = "git+https://github.com/spectra-org/kit?branch=master#3cc624606f09d54311f0a2dfa02b21f4938072fe"
 dependencies = [
  "serde",
  "serde_json",
@@ -1913,7 +1913,7 @@ dependencies = [
 [[package]]
 name = "spectra-music-core"
 version = "0.4.3"
-source = "git+https://github.com/spectra-org/music?branch=master#054c40ce40f3b1bc501adebd0076235533cc1cbf"
+source = "git+https://github.com/spectra-org/music?branch=master#3dcc4e0c69d9fcc0aeaaa250c35511bf13f809f1"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2133,7 +2133,7 @@ dependencies = [
 [[package]]
 name = "spectra-theme-file"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#62c83ca8cd71b33a71b7957c3cb20eec59bbcf37"
+source = "git+https://github.com/spectra-org/kit?branch=master#3cc624606f09d54311f0a2dfa02b21f4938072fe"
 dependencies = [
  "schemars",
  "serde",
@@ -2143,7 +2143,7 @@ dependencies = [
 [[package]]
 name = "spectra-theming-core"
 version = "0.5.5"
-source = "git+https://github.com/spectra-org/theming?branch=master#054df2c9b8cbc863670f57055c37c5377646a548"
+source = "git+https://github.com/spectra-org/theming?branch=master#48d695761ff0d28faf9ed89ec4aca7183fdf9d8d"
 dependencies = [
  "anyhow",
  "schemars",
@@ -2268,7 +2268,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

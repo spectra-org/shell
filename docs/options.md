@@ -25100,12 +25100,17 @@ turned off\. ` kvantum ` (experimental): a Kvantum theme
 ` Spectra ` from the live colours in ` ~/.config/Kvantum/Spectra `,
 named in kvantum\.kvconfig (` qt.kvantum `); Qt apps take it at
 their start (Kvantum never re-reads)\. Other configs: one line
-each, in ` files.<target>.includeLine `\.
+each, in ` files.<target>.includeLine `\. ` cursor ` (experimental):
+Stylix’s cursor theme (` settings.cursor.source `, needs SVG
+cursors: catppuccin-cursors) in the live colours, applied at once
+(` hyprctl setcursor `, dconf’s ` cursor-theme `; X11 apps at their
+restart); ` XCURSOR_THEME ` and ` HYPRCURSOR_THEME ` name it (next
+login)\. Drop your own ` hyprctl setcursor ` at Hyprland’s start\.
 
 
 
 *Type:*
-list of (one of “kitty”, “btop”, “tmux”, “hyprland”, “vesktop”, “fish”, “nvim”, “starship”, “obsidian”, “gtk”, “zen”, “zen-web”, “vimium”, “signal”, “element”, “teams”, “prism”, “qutebrowser”, “icons”, “palette”, “dconf”, “kvantum”)
+list of (one of “kitty”, “btop”, “tmux”, “hyprland”, “vesktop”, “fish”, “nvim”, “starship”, “obsidian”, “gtk”, “zen”, “zen-web”, “vimium”, “signal”, “element”, “teams”, “prism”, “qutebrowser”, “icons”, “palette”, “dconf”, “kvantum”, “cursor”)
 
 
 
@@ -25492,6 +25497,117 @@ null or boolean
 
 
 
+## programs\.spectra\.theming\.settings\.cursor
+
+
+
+The cursor target (experimental): a cursor theme in the theme’s
+colours, applied live (Hyprland, dconf’s ` cursor-theme `)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [theming: nix/home](https://github.com/spectra-org/theming/blob/master/nix/home)
+
+
+
+## programs\.spectra\.theming\.settings\.cursor\.fallback
+
+
+
+The cursor theme Hyprland gets back at ` off ` and a revert (a name for
+` hyprctl setcursor `); none: Hyprland keeps theming’s until its
+restart\. Home Manager: Stylix’s cursor name\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [theming: nix/home](https://github.com/spectra-org/theming/blob/master/nix/home)
+
+
+
+## programs\.spectra\.theming\.settings\.cursor\.hyprctl
+
+
+
+The hyprctl command\. Default: ` hyprctl ` from PATH\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [theming: nix/home](https://github.com/spectra-org/theming/blob/master/nix/home)
+
+
+
+## programs\.spectra\.theming\.settings\.cursor\.size
+
+
+
+The cursor size in px (Hyprland’s; the XCursor files hold it, 1\.5×
+and 2×)\. Default 24; Home Manager: Stylix’s\.
+
+
+
+*Type:*
+null or integer between 8 and 256 (both inclusive)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [theming: nix/home](https://github.com/spectra-org/theming/blob/master/nix/home)
+
+
+
+## programs\.spectra\.theming\.settings\.cursor\.source
+
+
+
+The cursor theme to recolour: its folder, with SVG cursors in
+` cursors_scalable/ ` (catppuccin-cursors, any flavour)\. Needed by the
+` cursor ` target\. Home Manager: Stylix’s cursor\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [theming: nix/home](https://github.com/spectra-org/theming/blob/master/nix/home)
+
+
+
 ## programs\.spectra\.theming\.settings\.dconf
 
 
@@ -25845,7 +25961,7 @@ Targets by name\. Built-in: ` kitty `, ` btop `, ` tmux `, ` hyprland `,
 ` vesktop `, ` fish `, ` nvim `, ` starship `, ` obsidian `, ` gtk `, ` zen `,
 ` zen-web `, ` vimium `, ` icons `, ` palette ` (palette\.yaml and palette\.json, the
 base16 colours for other tools), ` kvantum ` (a Kvantum theme ` Spectra `,
-for Qt apps at their start), ` dconf ` (only the ones listed and enabled run; ` starship ` needs
+for Qt apps at their start), ` cursor ` (the ` cursor ` table), ` dconf ` (only the ones listed and enabled run; ` starship ` needs
 ` template `, your starship\.toml with ` palette = "spectra" `; ` zen-web `
 needs ` web `); any other name is your own and needs ` template ` and ` file `\.
 
@@ -26885,8 +27001,6 @@ the signed XPI (browser/signed), else the unsigned one
 
 ## programs\.spectra\.vault\.browser\.refreshProfiles\.enable
 
-
-
 After an update that changes the extension’s xpi, delete
 ` addonStartup.json.lz4 ` in the profiles that link it, so Zen/Firefox
 rescans: they compare the xpi’s mtime, which is 1 for every store
@@ -26969,6 +27083,8 @@ TOML value
 
 
 ## programs\.spectra\.vault\.passkeys\.enable
+
+
 
 Whether to enable the vault’s passkeys (` [passkeys] enable = true ` in vault\.toml)\. Also
 needs the NixOS side (` programs.spectra.vault.passkeys.enable ` and
