@@ -79,6 +79,8 @@ fn design_rules() -> design::Rules {
         minimal.clone(),
         minimal.join("blocks"),
         minimal.join("radios"),
+        minimal.join("battery"),
+        repo().join("shell/modules/power"),
     ] {
         extras.extend(type_names(&d));
     }

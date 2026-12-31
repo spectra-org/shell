@@ -71,7 +71,7 @@ ShellRoot {
         eq("bt without an adapter: gone", B.items(bt({
             present: false
         }), false), []);
-        eq("bt item: its popout", B.items(bt({}), false).map(i => [i.id, i.popout, i.actions.primary]), [["bluetooth", "Popout.qml", "popout"]]);
+        eq("bt item: its popout", B.items(bt({}), false).map(i => [i.id, i.popout, i.actions.primary]), [["bluetooth", "bluetooth-popout", "popout"]]);
         eq("bt device glyphs", ["audio-headphones", "input-keyboard", "phone", "audio-card", ""].map(G.device), ["headphones", "keyboard", "smartphone", "speaker", "bluetooth"]);
 
         eq("normal: every slot", G.shown(all, true, true, true), all);

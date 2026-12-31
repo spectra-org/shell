@@ -114,7 +114,7 @@ function batteryItem(b) {
         level: null,
         levelIcon: "",
         choices: [],
-        popout: "Popout.qml",
+        popout: "power-popout",
         actions: {
             primary: "popout",
             secondary: "",

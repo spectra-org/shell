@@ -15,6 +15,23 @@ var shipped = {
       "audio@1"
     ]
   },
+  "bluetooth-popout": {
+    "dir": "bluetooth",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "Popout.qml",
+    "fits": [
+      "popout"
+    ],
+    "node": "bluetooth",
+    "reads": [
+      "bluetooth@1",
+      "pairing@1",
+      "radios@1"
+    ]
+  },
   "clock": {
     "dir": "clock",
     "extras": [],
@@ -25,6 +42,21 @@ var shipped = {
     ],
     "node": "clock",
     "reads": []
+  },
+  "power-popout": {
+    "dir": "power",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "Popout.qml",
+    "fits": [
+      "popout"
+    ],
+    "node": "power",
+    "reads": [
+      "power@1"
+    ]
   },
   "wifi-popout": {
     "dir": "network",

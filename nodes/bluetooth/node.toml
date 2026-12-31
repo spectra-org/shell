@@ -5,3 +5,11 @@ provides = ["bluetooth@1", "indicator@1"]
 # Its popout asks pairing@1 (the daemon's agent).
 needs = ["pairing@1", "radios@1"]
 process = "qs"
+
+# The Bluetooth popout, built on minimal's radio rows (its extras).
+[[views]]
+id = "bluetooth-popout"
+file = "Popout.qml"
+reads = ["bluetooth@1", "pairing@1", "radios@1"]
+fits = ["popout"]
+extras = ["minimal"]

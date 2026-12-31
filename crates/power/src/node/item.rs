@@ -98,7 +98,7 @@ pub fn items(s: &State) -> Vec<Item> {
             Mark::None => Tone::Normal,
         },
         charge: mark,
-        popout: "Popout.qml".into(),
+        popout: "power-popout".into(),
         actions: Actions {
             primary: "popout".into(),
             secondary: String::new(),

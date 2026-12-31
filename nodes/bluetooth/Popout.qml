@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Spectra.Contracts
 import Spectra.Design
+import Spectra.Design.Minimal
 
 // The Bluetooth popout the bluetooth node ships (166 BT1, 177 RA2); the
 // bar's popout host loads it: the airplane block, the Bluetooth switch, its

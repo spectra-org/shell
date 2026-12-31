@@ -3,7 +3,7 @@ Read the root AGENTS.md first; this file adds the rules for the bluetooth node. 
 
 ## Rules
 - Only this node imports Quickshell.Bluetooth; every consumer uses `Bluetooth {}` and `Pairing {}` (`shell/contracts/`).
-- QML imports: `Spectra.Contracts` (and `Spectra.Design` in the popout) only for Spectra types (never a relative path into shell/).
+- QML imports: `Spectra.Contracts` (and `Spectra.Design` plus its extras `Spectra.Design.Minimal` in the popout, declared in node.toml) only for Spectra types (never a relative path into shell/).
 - `item.js` stays pure (tools/radios-test and the gallery use it).
 - Never touch the real BlueZ in checks: a private system bus with `fake-radios` (crates/radios/examples), as tools/bluetooth-live-test does.
 

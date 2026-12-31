@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Spectra.Contracts
 import Spectra.Design
+import Spectra.Design.Minimal
 
 // The battery popout (166 BP, PP1), inside BarPopout: the glyph, the
 // percent and what it means (time left or to full), a level bar, the power
