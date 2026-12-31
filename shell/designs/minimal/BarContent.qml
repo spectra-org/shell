@@ -7,6 +7,8 @@ import "../../contracts" as Contracts
 import "../../modules/plugins"
 import "../../modules/privacy"
 import "../../modules/sharing"
+import "../../platform"
+import "../../contracts/views.js" as Shipped
 import "../../modules/bar/statusGroup.js" as Group
 import "indicators.js" as Indicators
 import "radios"
@@ -96,6 +98,16 @@ Surface {
         id: indicator
     }
 
+    // The views the nodes ship (views@1; the shipped ones while the router
+    // is absent): an entry naming one that fits the bar loads it.
+    Contracts.Views {
+        id: views
+    }
+    function barView(id: string): bool {
+        const e = views.absent ? Shipped.shipped[id] : views.state.views?.[id];
+        return (e?.fits ?? []).indexOf("bar") >= 0;
+    }
+
     JoinedShape {
         visible: body.rounded
         x: body.atRight ? -Look.barFillet : 0
@@ -159,8 +171,6 @@ Surface {
                         return workspaces;
                     if (modelData === "tray" || modelData.startsWith("tray:"))
                         return tray;
-                    if (modelData === "clock")
-                        return clock;
                     if (modelData === "audio" || modelData === "battery")
                         return indicatorEntry;
                     if (modelData === "modes")
@@ -185,9 +195,12 @@ Surface {
                     // program's value in the standard entry.
                     if (modelData.startsWith("plugin:"))
                         return Plugins.ownBar(modelData.slice(7)) ? plugin : custom;
-                    // Any other item an indicator provider publishes.
+                    // Any other item an indicator provider publishes, then
+                    // any view a node ships for the bar (view@1: the clock).
                     if (Indicators.find(body.shownIndicators, modelData) !== null)
                         return indicatorEntry;
+                    if (body.barView(modelData))
+                        return viewEntry;
                     return spacer;
                 }
 
@@ -216,9 +229,12 @@ Surface {
                     }
                 }
                 Component {
-                    id: clock
-                    BarClock {
-                        cfg: body.cfg.clock
+                    id: viewEntry
+                    ViewSlot {
+                        view: slot.modelData
+                        slot: "bar"
+                        cfg: body.cfg[slot.modelData] ?? null
+                        popouts: body.popouts
                     }
                 }
                 Component {

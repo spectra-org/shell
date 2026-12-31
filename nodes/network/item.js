@@ -78,7 +78,7 @@ function items(net, airplane) {
             level: null,
             levelIcon: "",
             choices: [],
-            popout: "Popout.qml",
+            popout: "wifi-popout",
             actions: {
                 primary: "popout",
                 secondary: "",

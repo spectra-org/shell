@@ -50,7 +50,7 @@ The simple bar items: a glyph with its tone, label, level and choices, the popou
 | `level` | number or null | A level from 0 to 1 a look may draw (a ring, a line); null for none. |
 | `levelIcon` | string | The glyph for a look that shows `label` as the value (a speaker by volume); empty: `icon`. |
 | `outline` | boolean | Never draw the glyph filled (a filled one is a solid block). |
-| `popout` | string | The popout's QML file, relative to the providing node's folder; empty for none. The bar loads it with `cfg` (its table for the item) and `popouts` (its popout state, for keeping the popout open). |
+| `popout` | string | The popout: the id of a view the node ships (view@1, fits `popout`), or a QML file relative to its folder (ends in `.qml`); empty for none. The bar loads it with `cfg` (its table for the item) and `popouts` (its popout state, for keeping the popout open). |
 | `tone` | Tone | How the glyph reads. |
 | `tooltip` | string | The accessible name: what the item says in words. |
 

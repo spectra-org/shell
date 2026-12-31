@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../shell/platform"
 import "../shell/designs/minimal/plugins"
 
 // A command module in the bar (184 PG3), one picture per state of the
@@ -70,7 +71,9 @@ Page {
                             name: "vpn"
                             visible: !empty
                         }
-                        BarClock {
+                        ViewSlot {
+                            view: "clock"
+                            slot: "bar"
                             width: parent.width
                             cfg: ({
                                     format: "hh\nmm"

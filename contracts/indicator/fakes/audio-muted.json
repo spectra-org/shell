@@ -22,7 +22,7 @@
                         "active": true
                     }
                 ],
-                "popout": "Mixer.qml",
+                "popout": "audio-mixer",
                 "actions": {
                     "primary": "next-output",
                     "secondary": "mute",

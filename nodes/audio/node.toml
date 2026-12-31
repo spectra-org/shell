@@ -6,3 +6,9 @@ needs = ["config@1"]
 # The bar item's settings stay where they are: [bar.audio].
 config = "bar.audio"
 process = "qs"
+
+[[views]]
+id = "audio-mixer"
+file = "Mixer.qml"
+reads = ["audio@1"]
+fits = ["popout"]

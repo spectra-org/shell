@@ -18,11 +18,12 @@ mkdir "$rt/cfg"
 cp "$here/shell.qml" "$rt/cfg/"
 ln -s "$tree" "$rt/cfg/shell"
 ln -s "$repo/nodes" "$rt/cfg/nodes"
-# The node's popout imports Spectra.Contracts and Spectra.Design: here the
+# The node's popout imports Spectra.Contracts and Spectra.Design (.Minimal): here the
 # shell sits under shell/, so the aliases name qs.shell.*.
-mkdir -p "$rt/imports/Spectra/Contracts" "$rt/imports/Spectra/Design"
+mkdir -p "$rt/imports/Spectra/Contracts" "$rt/imports/Spectra/Design/Minimal"
 printf 'module Spectra.Contracts\nimport qs.shell.contracts auto\n' >"$rt/imports/Spectra/Contracts/qmldir"
 sed 's/ qs\./ qs.shell./' "$tree/designs/import/Spectra/Design/qmldir" >"$rt/imports/Spectra/Design/qmldir"
+sed 's/ qs\./ qs.shell./' "$tree/designs/import/Spectra/Design/Minimal/qmldir" >"$rt/imports/Spectra/Design/Minimal/qmldir"
 log=$(env -i HOME="$rt/home" PATH="$PATH" XDG_RUNTIME_DIR="$rt" XDG_STATE_HOME="$rt/state" \
     XDG_CACHE_HOME="$rt/cache" XDG_CONFIG_HOME="$rt/config" QT_QPA_PLATFORM=offscreen QML_IMPORT_PATH="$rt/imports" \
     SPECTRA_SOCKET="$rt/s" SPECTRA_FONT_DIR="$repo/shell/assets/fonts" \

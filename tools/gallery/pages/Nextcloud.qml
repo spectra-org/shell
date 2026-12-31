@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../shell/platform"
 import "../shell/designs/minimal/cloudsync"
 
 // The bar's Nextcloud entry (174 NB1) and its popout, one picture per
@@ -82,7 +83,9 @@ Page {
                     show: strip.show
                     visible: !empty
                 }
-                BarClock {
+                ViewSlot {
+                    view: "clock"
+                    slot: "bar"
                     width: parent.width
                     cfg: ({
                             format: "hh\nmm"

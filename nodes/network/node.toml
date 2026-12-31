@@ -5,3 +5,11 @@ name = "network"
 provides = ["network@1", "indicator@1"]
 needs = ["radios@1"]
 process = "qs"
+
+# The Wi-Fi popout, built on minimal's radio rows (its extras).
+[[views]]
+id = "wifi-popout"
+file = "Popout.qml"
+reads = ["network@1", "radios@1"]
+fits = ["popout"]
+extras = ["minimal"]

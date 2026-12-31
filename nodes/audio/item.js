@@ -104,7 +104,7 @@ function item(state, settings) {
                 active: d.id === def
             };
         }) : [],
-        popout: "Mixer.qml",
+        popout: "audio-mixer",
         actions: {
             primary: "next-output",
             secondary: "mute",

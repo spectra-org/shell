@@ -1,0 +1,9 @@
+# The bar's clock as a view (198): the first of the bar's specials to take
+# the path a user's node takes. Nothing to run; the time is the shell's.
+name = "clock"
+process = "none"
+
+[[views]]
+id = "clock"
+file = "Clock.qml"
+fits = ["bar"]

@@ -187,7 +187,7 @@
             "type": "boolean"
           },
           "popout": {
-            "description": "The popout's QML file, relative to the providing node's folder;\nempty for none. The bar loads it with `cfg` (its table for the item)\nand `popouts` (its popout state, for keeping the popout open).",
+            "description": "The popout: the id of a view the node ships (view@1, fits `popout`),\nor a QML file relative to its folder (ends in `.qml`); empty for none.\nThe bar loads it with `cfg` (its table for the item) and `popouts`\n(its popout state, for keeping the popout open).",
             "type": "string"
           },
           "tone": {

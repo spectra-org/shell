@@ -1,7 +1,6 @@
 module Spectra.Design
+# design@1 as minimal implements it (198): the stable view api, its list in
+# shell/designs/design@1.toml. Re-exports, so the singletons stay the shell's.
 import qs.core auto
 import qs.designs.minimal auto
 import qs.designs.minimal.blocks auto
-import qs.designs.minimal.radios auto
-import qs.designs.minimal.battery auto
-import qs.modules.power auto

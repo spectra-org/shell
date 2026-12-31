@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../shell/platform"
 import "../shell/designs/minimal/home"
 
 // The bar's home entry: chip today (the glyph alone: nothing
@@ -74,7 +75,9 @@ Page {
                                 width: parent.width
                                 info: c.modelData.info
                             }
-                            BarClock {
+                            ViewSlot {
+                                view: "clock"
+                                slot: "bar"
                                 width: parent.width
                                 cfg: ({
                                         format: "hh\nmm"

@@ -8,6 +8,7 @@ flowchart LR
     n_audio["audio"]
     n_bluetooth["bluetooth"]
     n_brightness["brightness"]
+    n_clock["clock"]
     n_network["network"]
     n_pairing["pairing"]
     n_power["power"]
@@ -22,6 +23,7 @@ flowchart LR
     c_pairing_1(["pairing@1"])
     c_power_1(["power@1"])
     c_radios_1(["radios@1"])
+    c_views_1(["views@1"])
     n_audio --> c_config_1
     c_audio_1 --> n_audio
     c_indicator_1 --> n_audio
@@ -46,6 +48,7 @@ flowchart LR
     n_shell --> c_pairing_1
     n_shell --> c_power_1
     n_shell --> c_radios_1
+    n_shell --> c_views_1
 ```
 
 | Node | Runs in | Provides | Needs | Starts |
@@ -53,8 +56,9 @@ flowchart LR
 | audio | qs | audio@1, indicator@1 | config@1 | when needed |
 | bluetooth | qs | bluetooth@1, indicator@1 | pairing@1, radios@1 | when needed |
 | brightness | the daemon | brightness@1 | - | when needed |
+| clock | nothing (views only) | - | - | never |
 | network | qs | network@1, indicator@1 | radios@1 | when needed |
 | pairing | the daemon | pairing@1 | - | when needed |
 | power | the daemon | power@1, indicator@1 | config@1 | when needed |
 | radios | the daemon | radios@1 | - | when needed |
-| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, network@1, pairing@1, power@1, radios@1 | always |
+| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, network@1, pairing@1, power@1, radios@1, views@1 | always |

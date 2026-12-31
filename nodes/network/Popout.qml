@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Spectra.Contracts
 import Spectra.Design
+import Spectra.Design.Minimal
 
 // The Wi-Fi popout the network node ships (166 NW3, 177 RA2); the bar's
 // popout host loads it: the airplane block, the

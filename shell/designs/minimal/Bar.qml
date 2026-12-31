@@ -6,6 +6,7 @@ import "../../modules/launcher"
 import "../../modules/dock"
 import "../../modules/phone"
 import "../../modules/sharing"
+import "../../platform"
 import "radios"
 import "home"
 import "phone"
@@ -145,7 +146,7 @@ PanelWindow {
         }
     }
 
-    // An indicator's popout, the file its node ships (`data`: {node, id,
+    // An indicator's popout, the view its node ships (`data`: {node, id,
     // popout}), with the bar's table for the item: Wi-Fi's and Bluetooth's
     // are the status pill's.
     function itemCfg(id: string): var {
@@ -153,25 +154,14 @@ PanelWindow {
     }
     Component {
         id: indicatorPopout
-        Loader {
-            id: nodePopout
+        ViewSlot {
             readonly property real naturalWidth: item?.naturalWidth ?? implicitWidth
-            // Reloads only when another item's popout takes the place.
-            readonly property string what: {
-                const d = barPopouts.data ?? {};
-                return JSON.stringify([d.node ?? "", d.id ?? "", d.popout ?? ""]);
-            }
-            onWhatChanged: load()
-            Component.onCompleted: load()
-            function load(): void {
-                const [node, id, popout] = JSON.parse(what);
-                if (barPopouts.kind !== "indicator" || popout === "")
-                    return;
-                setSource(Router.nodeFile(node, popout), {
-                    cfg: bar.itemCfg(id),
-                    popouts: barPopouts
-                });
-            }
+            readonly property var shows: barPopouts.kind === "indicator" ? (barPopouts.data ?? {}) : ({})
+            view: shows.popout ?? ""
+            node: shows.node ?? ""
+            slot: "popout"
+            cfg: bar.itemCfg(shows.id ?? "")
+            popouts: barPopouts
         }
     }
 

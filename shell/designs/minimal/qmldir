@@ -6,7 +6,6 @@ BarWsSlots BarWsSlots.qml
 BarWsSpecials BarWsSpecials.qml
 BarTray BarTray.qml
 TrayIconImage TrayIconImage.qml
-BarClock BarClock.qml
 BarIndicator BarIndicator.qml
 BarIndicatorChoices BarIndicatorChoices.qml
 BarModes BarModes.qml

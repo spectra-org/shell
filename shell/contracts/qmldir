@@ -1,4 +1,5 @@
 Config Config.qml
+Views Views.qml
 Audio Audio.qml
 AudioProvider AudioProvider.qml
 Bluetooth Bluetooth.qml

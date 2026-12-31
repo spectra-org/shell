@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../shell/platform"
 import "../shell/designs/minimal/phone"
 
 // The bar's connect entry, CE2 (`[connect.bar] look = "devices"`, 175): the
@@ -56,7 +57,9 @@ Page {
                                 width: parent.width
                                 info: page.main ? FakeConnect.main(c.modelData) : FakeConnect.info(c.modelData)
                             }
-                            BarClock {
+                            ViewSlot {
+                                view: "clock"
+                                slot: "bar"
                                 width: parent.width
                                 cfg: ({
                                         format: "hh\nmm"

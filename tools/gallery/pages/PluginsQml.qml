@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../shell/platform"
 import "../shell/designs/minimal/plugins"
 import "../shell/modules/plugins"
 
@@ -122,7 +123,9 @@ Page {
                             name: "broken"
                             monitor: "DP-1"
                         }
-                        BarClock {
+                        ViewSlot {
+                            view: "clock"
+                            slot: "bar"
                             width: parent.width
                             cfg: ({
                                     format: "hh\nmm"

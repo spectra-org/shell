@@ -52,9 +52,10 @@ pub struct Item {
     pub level_icon: String,
     /// What the item switches between (the outputs); one active.
     pub choices: Vec<Choice>,
-    /// The popout's QML file, relative to the providing node's folder;
-    /// empty for none. The bar loads it with `cfg` (its table for the item)
-    /// and `popouts` (its popout state, for keeping the popout open).
+    /// The popout: the id of a view the node ships (view@1, fits `popout`),
+    /// or a QML file relative to its folder (ends in `.qml`); empty for none.
+    /// The bar loads it with `cfg` (its table for the item) and `popouts`
+    /// (its popout state, for keeping the popout open).
     pub popout: String,
     /// The default actions; a bar's own config may name others.
     pub actions: Actions,
