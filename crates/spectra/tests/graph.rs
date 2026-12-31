@@ -2,8 +2,10 @@
 //! (no cycle, no unknown contract, every need provided, every daemon node
 //! linked), and no node's QML uses a contract it does not declare.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use spectra_contracts::design;
 use spectra_router::Registry;
 
 fn repo() -> PathBuf {
@@ -52,6 +54,67 @@ fn the_shipped_graph_is_sound() {
                 node, &entries, &name, &text,
             ));
         }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}
+
+/// The QML type names in `dir` (not below it).
+fn type_names(dir: &Path) -> BTreeSet<String> {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .flatten()
+        .filter_map(|e| {
+            let p = e.path();
+            (p.extension()? == "qml").then(|| p.file_stem()?.to_str().map(String::from))?
+        })
+        .collect()
+}
+
+fn design_rules() -> design::Rules {
+    let text = std::fs::read_to_string(repo().join("shell/designs/design@1.toml")).unwrap();
+    let api: design::Api = toml::from_str(&text).unwrap();
+    let minimal = repo().join("shell/designs/minimal");
+    let mut extras = BTreeSet::new();
+    for d in [
+        minimal.clone(),
+        minimal.join("blocks"),
+        minimal.join("radios"),
+    ] {
+        extras.extend(type_names(&d));
+    }
+    let mut internals = type_names(&repo().join("shell/core"));
+    let listed: BTreeSet<String> = api.tokens.iter().chain(&api.blocks).cloned().collect();
+    for t in &listed {
+        let found = extras.contains(t) || internals.contains(t);
+        assert!(found, "design@1's {t} is neither minimal's nor the shell's");
+    }
+    extras.retain(|t| !listed.contains(t));
+    internals.retain(|t| !listed.contains(t));
+    design::Rules {
+        api,
+        extras: [("minimal".to_string(), extras)].into(),
+        internals,
+    }
+}
+
+/// Every node's views keep to design@1 (198): its types, the node's own
+/// files, or the extras the view declares; never the shell's internals.
+#[test]
+fn views_keep_to_design_1() {
+    let registry = Registry::load(&[repo().join("nodes")]);
+    let rules = design_rules();
+    let mut problems = Vec::new();
+    for node in registry.nodes.values().filter(|n| !n.views.is_empty()) {
+        let mut paths = Vec::new();
+        qml_files(&node.dir, Path::new("/"), &mut paths);
+        let files: BTreeMap<String, String> = paths
+            .iter()
+            .filter_map(|p| {
+                let rel = p.strip_prefix(&node.dir).ok()?.display().to_string();
+                Some((rel, std::fs::read_to_string(p).ok()?))
+            })
+            .collect();
+        problems.extend(design::problems(node, &files, &rules));
     }
     assert!(problems.is_empty(), "{problems:#?}");
 }

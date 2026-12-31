@@ -10,6 +10,7 @@ pub mod audio;
 pub mod bluetooth;
 pub mod brightness;
 pub mod codegen;
+pub mod design;
 pub mod fake;
 pub mod indicator;
 pub mod network;

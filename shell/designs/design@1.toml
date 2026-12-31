@@ -1,0 +1,25 @@
+# design@1, the view API every design implements (198): what a node's view
+# may use from `import Spectra.Design`. A design's other types are its extras
+# (`Spectra.Design.<Name>`; a view declares them in node.toml). Adding a name
+# is a minor (version); renaming or reshaping one is design@2.
+version = "1.0"
+# The scales and the colour roles.
+tokens = ["Look", "Theme"]
+blocks = [
+  "Button",
+  "Card",
+  "Chip",
+  "Field",
+  "Icon",
+  "IconButton",
+  "Label",
+  "ListRow",
+  "Pill",
+  "Ring",
+  "Segmented",
+  "Slider",
+  "StyledFlickable",
+  "StyledListView",
+  "Surface",
+  "Switch",
+]
