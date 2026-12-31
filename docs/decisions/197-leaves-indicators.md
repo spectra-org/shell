@@ -29,7 +29,7 @@ Each leaf: contract + fakes + suite (`tools/contracts/gen`), node, consumers mov
 **Open:**
 - Indicator ordering and grouping in the bar (today's config order, or a `group` field).
 - Whether the OSD becomes a host with a `level@1` contract (later) or keeps reading `audio@1`/`brightness@1` directly (now).
-- Battery-less machines: `power@1` absent vs present with no batteries.
+- Battery-less machines: settled with the battery leaf (present, no batteries).
 
 **Audio, the 1st leaf: built** on `leaves` (2026-12-26), not yet tried live: `contracts/audio@1`, `contracts/indicator@1`, `nodes/audio` (adapter, bar item, mixer), wifi moved onto `indicator@1` with its popout in `nodes/network`, the bar, OSD, volume keys and the game overlay's mic on the contracts, `shell/modules/audio` gone. There are no settings audio parts to move. Gallery renders unchanged.
 
@@ -48,3 +48,18 @@ Each leaf: contract + fakes + suite (`tools/contracts/gen`), node, consumers mov
 - Until the audio node publishes, the bar's audio entry takes no space (before: `no_sound`).
 - Per-monitor `skip`/`icons`/`step`/`max` for the bar item are gone (above).
 - `Spectra.Design` re-exports design internals (the radio rows) to nodes; a second design will need its own.
+
+**Battery, the 2nd leaf: built** on `battery` (2026-12-31), not yet tried live: `contracts/power@1`, `nodes/power` (node.toml, popout), the node in `crates/power/src/node` (a Rust node linked into the daemon), the bar's battery item on `indicator@1`, the lock card on `power@1`, QML reads no UPower, the lock's UPower probe and `state.lock.upower` gone, client `power_profile` gone. Gallery renders unchanged.
+
+**Settled while building battery (inferred, 2026-12-31; overrule any):**
+- **Battery-less machines** (the open item): `power@1` is **present with no batteries** (`present` false, `batteries` empty, profiles as usual); no battery item. Absent stays for "no node".
+- **`power@1`:** the laptop's aggregate (UPower's DisplayDevice) as flat fields plus `batteries` (laptop and wireless peripherals: device kind, model, percent, charge, time) for the lock card; `low`/`critical` from `[power]` (config@1); commands `set_profile` and `act {action: suspend|hibernate|poweroff|reboot}` (logind, polkit may ask). Nothing in the shell sends `act` yet: the launcher keeps its own power commands.
+- **`indicator@1` gains `charge`** (`none`, `charging`, `low`, `critical`; optional): the five tones cannot say the battery's colours (charging primary, low peach, critical on a disc). The item has no `level`, and a level-less item on its own now takes a control-sized slot (the `output` look stays icon-sized).
+- **The daemon's consumers** (low and critical notices, rules, idle, stats, battery mode, the lid) keep reading the power feature's `state.power`: a feature cannot read a contract yet. The feature and the node each watch UPower through the same port.
+- **`[power] enable = false`** now also empties the lock card's laptop and peripherals (before: QML read UPower regardless).
+
+**Flaws (battery):**
+- Two UPower watchers in the daemon (feature and node) until features can consume contracts.
+- Any node that needs `power@1` can power off the machine; there is no per-command permission.
+- The glyph rule is written twice (Rust for the bar, QML for the popout and the lock).
+- A look chosen for the battery item (`ring`, `bar`) has no level to fill.
