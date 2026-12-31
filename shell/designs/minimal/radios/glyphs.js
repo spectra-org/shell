@@ -1,53 +1,40 @@
 .pragma library
 
 // The radios' glyphs (166 NW3, 177 RA2): Wi-Fi by signal in five steps
-// for the popout's rows (the bar's Wi-Fi item is the network node's,
-// nodes/network/item.js). A radio that is off keeps its slot, dimmed, so
-// its popout (and its switch) stays one hover away.
+// for the popout's rows, a glyph per Bluetooth device. The bar's items are
+// the nodes' (nodes/network/item.js, nodes/bluetooth/item.js).
 var BARS = ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "signal_wifi_4_bar"];
 
 function wifiBars(signal) {
     return BARS[Math.max(0, Math.min(4, Math.round(signal * 4)))];
 }
 
-// The bar's Bluetooth slot: null only without an adapter; off, dimmed.
-function bluetooth(bt) {
-    if (!bt.present)
-        return null;
-    if (!bt.enabled)
-        return {
-            glyph: "bluetooth_disabled",
-            tone: "quiet",
-            pulse: false
-        };
-    var on = bt.paired.some(function (d) {
-        return d.connected;
-    });
-    return {
-        glyph: on ? "bluetooth_connected" : "bluetooth",
-        tone: on ? "status" : "idle",
-        pulse: false
-    };
+// A Material Symbols glyph for BlueZ's icon name of a device.
+function device(icon) {
+    if (icon.indexOf("headphone") >= 0 || icon.indexOf("headset") >= 0)
+        return "headphones";
+    if (icon.indexOf("mouse") >= 0)
+        return "mouse";
+    if (icon.indexOf("keyboard") >= 0)
+        return "keyboard";
+    if (icon.indexOf("phone") >= 0)
+        return "smartphone";
+    if (icon.indexOf("audio") >= 0)
+        return "speaker";
+    if (icon.indexOf("gaming") >= 0 || icon.indexOf("joystick") >= 0)
+        return "sports_esports";
+    if (icon.indexOf("computer") >= 0)
+        return "computer";
+    return "bluetooth";
 }
 
 // The pill's slots in `icons` order: a glyph without its hardware (no
-// Wi-Fi card, no adapter, no battery) takes no space; `hasWifi`,
-// `hasBattery`: a node publishes that item.
-function shown(icons, hasWifi, bt, hasBattery) {
+// Wi-Fi card, no adapter, no battery) takes no space; `hasWifi`, `hasBt`,
+// `hasBattery`: the network, bluetooth and power nodes publish their items.
+function shown(icons, hasWifi, hasBt, hasBattery) {
     return icons.filter(function (i) {
-        return i === "wifi" ? hasWifi : i === "bluetooth" ? bluetooth(bt) !== null : i === "battery" ? hasBattery : false;
+        return i === "wifi" ? hasWifi : i === "bluetooth" ? hasBt : i === "battery" ? hasBattery : false;
     });
-}
-
-function bluetoothLabel(bt, airplane) {
-    if (!bt.enabled)
-        return airplane ? "Bluetooth, off by airplane mode" : "Bluetooth, off";
-    var on = bt.paired.filter(function (d) {
-        return d.connected;
-    });
-    return on.length > 0 ? "Bluetooth, " + on.map(function (d) {
-        return d.name + (d.battery >= 0 ? " " + d.battery + " %" : "");
-    }).join(", ") : "Bluetooth";
 }
 
 // The shared airplane block's subtitle: what it turned off, and which

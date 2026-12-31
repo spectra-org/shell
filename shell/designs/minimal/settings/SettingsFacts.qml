@@ -7,7 +7,6 @@ import "../../../modules/calendar"
 import "../../../modules/home"
 import "../../../modules/fingerprint"
 import "../../../contracts" as Contracts
-import "../../../modules/bluetooth"
 import "../../../modules/phone"
 
 // Binds which apps are present into Settings: each gets its account row;
@@ -20,6 +19,7 @@ QtObject {
     id: facts
 
     readonly property var network: Contracts.Network {}
+    readonly property var bluetooth: Contracts.Bluetooth {}
     property Binding apps: Binding {
         target: Settings
         property: "apps"
@@ -38,9 +38,9 @@ QtObject {
                 networks: (facts.network.state.current ? [Object.assign({
                             current: true
                         }, facts.network.state.current)] : []).concat(facts.network.state.networks ?? []),
-                bluetooth: (Bt.view.paired ?? []).map(d => Object.assign({
+                bluetooth: facts.bluetooth.state.paired.map(d => Object.assign({
                         paired: true
-                    }, d)).concat(Bt.view.found ?? []),
+                    }, d)).concat(facts.bluetooth.state.found),
                 devices: Connect.info.devices ?? [],
                 accounts: [].concat((Calendar.info?.accounts ?? []).map(a => ({
                             page: "calendar",

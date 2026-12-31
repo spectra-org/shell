@@ -54,13 +54,9 @@ Page {
                             label: "Speakers",
                             active: true
                         }
-                    ], FakeRadios.net("eth"))
-                    statusFake: ({
-                            bt: c.modelData === "bluetooth-on" ? FakeRadios.bt("main") : Object.assign({}, FakeRadios.bt("off"), {
-                                present: false
-                            }),
-                            airplane: false
-                        })
+                    ], FakeRadios.net("eth"), false, c.modelData === "bluetooth-on" ? FakeRadios.bt("main") : Object.assign({}, FakeRadios.bt("off"), {
+                        present: false
+                    }))
                 }
             }
         }

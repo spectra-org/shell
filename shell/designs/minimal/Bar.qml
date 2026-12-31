@@ -100,7 +100,7 @@ PanelWindow {
         controller: barPopouts
         barWindow: bar
         atRight: bar.atRight
-        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "bluetooth" ? bluetoothCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
+        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -146,10 +146,10 @@ PanelWindow {
     }
 
     // An indicator's popout, the file its node ships (`data`: {node, id,
-    // popout}), with the bar's table for the item: Wi-Fi's is the status
-    // pill's.
+    // popout}), with the bar's table for the item: Wi-Fi's and Bluetooth's
+    // are the status pill's.
     function itemCfg(id: string): var {
-        return bar.cfg[id] ?? (id === "wifi" ? bar.cfg.status : null) ?? null;
+        return bar.cfg[id] ?? (id === "wifi" || id === "bluetooth" ? bar.cfg.status : null) ?? null;
     }
     Component {
         id: indicatorPopout
@@ -172,15 +172,6 @@ PanelWindow {
                     popouts: barPopouts
                 });
             }
-        }
-    }
-
-    // The status pill's Bluetooth popout (also the lone entry's).
-    Component {
-        id: bluetoothCard
-        BluetoothCard {
-            cfg: bar.cfg.status ?? null
-            popouts: barPopouts
         }
     }
 

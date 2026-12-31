@@ -1,6 +1,7 @@
 .pragma library
 .import "../nodes/audio/item.js" as AudioItem
 .import "../nodes/network/item.js" as NetItem
+.import "../nodes/bluetooth/item.js" as BtItem
 
 // indicator@1 items for gallery pages, made by the nodes' own item code
 // from fake contract states (the nodes themselves need PipeWire and
@@ -41,9 +42,9 @@ function audioItem(ready, volume, muted, outputs) {
     }, AudioItem.item(audioState(ready, volume, muted, outputs), {}));
 }
 
-// indicator@1's whole state: the audio item, and the Wi-Fi item from a
-// network@1 state (null: none).
-function indicators(ready, volume, muted, outputs, net, airplane) {
+// indicator@1's whole state: the audio item, and the Wi-Fi and Bluetooth
+// items from network@1 and bluetooth@1 states (null: none).
+function indicators(ready, volume, muted, outputs, net, airplane, bt) {
     const s = {
         audio: {
             items: [AudioItem.item(audioState(ready, volume, muted, outputs), {})]
@@ -53,16 +54,26 @@ function indicators(ready, volume, muted, outputs, net, airplane) {
         s.network = {
             items: NetItem.items(net, airplane ?? false)
         };
+    if (bt)
+        s.bluetooth = {
+            items: BtItem.items(bt, airplane ?? false)
+        };
     return s;
 }
 
-// Only the Wi-Fi item (the status pill).
-function wifi(net, airplane) {
-    return {
+// Only the radios' items (the status pill): Wi-Fi, and Bluetooth from a
+// bluetooth@1 state (null: none).
+function wifi(net, airplane, bt) {
+    const s = {
         network: {
             items: NetItem.items(net, airplane ?? false)
         }
     };
+    if (bt)
+        s.bluetooth = {
+            items: BtItem.items(bt, airplane ?? false)
+        };
+    return s;
 }
 
 // The mixer's audio@1 state: outputs and inputs [{id, kind, label, active}],

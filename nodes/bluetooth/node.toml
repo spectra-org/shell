@@ -1,0 +1,7 @@
+# bluetooth@1 over BlueZ through Quickshell.Bluetooth, plus the bar's
+# Bluetooth item (indicator@1) and its popout; QML, loaded by the shell's qs.
+name = "bluetooth"
+provides = ["bluetooth@1", "indicator@1"]
+# Its popout asks pairing@1 (the daemon's agent).
+needs = ["pairing@1", "radios@1"]
+process = "qs"

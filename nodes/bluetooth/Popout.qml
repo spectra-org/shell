@@ -2,45 +2,52 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import ".."
-import "../../../core"
-import "../../../modules/bluetooth"
-import "../../../contracts" as Contracts
-import "../../../modules/radios"
-import "../blocks"
+import Spectra.Contracts
+import Spectra.Design
 
-// The Bluetooth popout (166 BT1, 177 RA2), inside BarPopout: the airplane block,
-// the Bluetooth switch, its devices (BluetoothDevices: paired, pair new),
-// a foot row into Settings › Bluetooth.
-// Discovery runs while it is open (`[bar.status] discover`).
-//   bt:       the Bluetooth state (default: live, Bt.view)
-//   airplane, airplaneAvailable, wifiOn: shown instead of the live ones (gallery)
+// The Bluetooth popout the bluetooth node ships (166 BT1, 177 RA2); the
+// bar's popout host loads it: the airplane block, the Bluetooth switch, its
+// devices (BluetoothDevices: paired, pair new), a foot row into Settings ›
+// Bluetooth. Discovery runs while it is open (`[bar.status] discover`).
+// Pairing pins the popout, so a PIN field takes the keyboard.
+//   bt:       bluetooth@1's state (default: live)
+//   current:  pairing@1's `pairing` (default: live)
+//   airplane, airplaneAvailable, wifiOn: shown instead of radios@1's
+//             (gallery; wifiOn: Wi-Fi present and not blocked)
 //   cfg:      the bar's [bar.status]
 //   popouts:  the bar's BarPopoutState (null: the gallery)
-//   opened:   a paired device's path opened (gallery)
+//   opened:   a paired device's path opened; typed: a PIN typed (gallery)
 ColumnLayout {
     id: root
 
-    property var bt: Bt.view
-    property bool airplane: Radios.airplane
-    property bool airplaneAvailable: Radios.available
-    property bool wifiOn: network.state.enabled
+    property var bt: bluetooth.state
+    property var current: pairs.state.pairing ?? null
+    property bool airplane: radios.state.airplane ?? false
+    property bool airplaneAvailable: radios.state.rfkill ?? false
+    property bool wifiOn: (radios.state.wifi?.present ?? false) && !(radios.state.wifi?.soft ?? false)
     property var cfg: null
     property var popouts: null
     property alias opened: devices.opened
+    property alias typed: devices.typed
 
     readonly property real naturalWidth: Look.barPopoutMaxWidth - 2 * Look.padding
 
     spacing: Look.space.xs
 
-    Contracts.Network {
-        id: network
+    Bluetooth {
+        id: bluetooth
+    }
+    Pairing {
+        id: pairs
+    }
+    Radios {
+        id: radios
     }
 
     Component.onCompleted: if (popouts !== null && (cfg?.discover ?? true))
-        Bt.discover(true)
+        bluetooth.discover(true)
     Component.onDestruction: if (popouts !== null)
-        Bt.discover(false)
+        bluetooth.discover(false)
 
     AirplaneRow {
         Layout.fillWidth: true
@@ -54,7 +61,7 @@ ColumnLayout {
         Layout.fillWidth: true
         title: "Bluetooth"
         checked: root.bt.enabled
-        onToggled: Bt.setEnabled(!root.bt.enabled)
+        onToggled: bluetooth.setEnabled(!root.bt.enabled)
     }
 
     EmptyNote {
@@ -69,6 +76,7 @@ ColumnLayout {
         visible: root.bt.enabled
         Layout.fillWidth: true
         bt: root.bt
+        current: root.current
         // The code needs room and the pointer may wander: keep it open.
         onPairStarted: if (root.popouts !== null)
             root.popouts.keep()

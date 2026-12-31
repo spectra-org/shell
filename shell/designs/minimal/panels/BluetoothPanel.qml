@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../core"
-import "../../../modules/bluetooth"
 import "../../../contracts" as Contracts
 import "../../../modules/radios"
 import ".."
@@ -9,11 +8,11 @@ import "../blocks"
 import "../radios"
 
 // Bluetooth as a page of a PanelFrame (178, Settings › Bluetooth), on the
-// popout's model (Bt) and pieces: the airplane block, then its devices
+// popout's contracts (bluetooth@1, pairing@1) and pieces: the airplane block, then its devices
 // (BluetoothDevices: paired, pair new with the agent's code). BlueZ
 // searches while `active`. The switch is the frame's header's; while
 // Bluetooth is off the main button turns it on.
-//   bt: the Bluetooth state (default: live, Bt.view)
+//   bt: bluetooth@1's state (default: live)
 //   airplane, airplaneAvailable, wifiOn: shown instead of the live ones (gallery)
 //   active: shown (searches); opened: a paired device opened (gallery)
 //   hideNames: device names hidden (Settings while sharing)
@@ -21,7 +20,7 @@ import "../radios"
 ColumnLayout {
     id: root
 
-    property var bt: Bt.view
+    property var bt: bluetooth.state
     property bool airplane: Radios.airplane
     property bool airplaneAvailable: Radios.available
     property bool wifiOn: network.state.enabled
@@ -34,7 +33,7 @@ ColumnLayout {
     readonly property string mainIcon: "bluetooth"
     readonly property bool mainEnabled: bt.present
     function main(): void {
-        Bt.setEnabled(true);
+        bluetooth.setEnabled(true);
     }
 
     spacing: Look.space.sm
@@ -42,13 +41,16 @@ ColumnLayout {
     Contracts.Network {
         id: network
     }
+    Contracts.Bluetooth {
+        id: bluetooth
+    }
 
     // Only what this page turned on is turned off again.
     property bool searching: false
     function search(on: bool): void {
         if (on !== searching) {
             searching = on;
-            Bt.discover(on);
+            bluetooth.discover(on);
         }
     }
     onActiveChanged: search(active && bt.enabled)

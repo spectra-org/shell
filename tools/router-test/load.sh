@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # The router with its first nodes (196) in a real shell: inside tools/sandbox
 # a headless sway, a fake Hyprland, a private system bus with fake-radios
-# (fake NetworkManager and logind) and fake-power (fake UPower and
+# (fake NetworkManager, logind and BlueZ) and fake-power (fake UPower and
 # power-profiles-daemon), and `spectra shell` with this tree's nodes. Fails
-# unless `spectra graph` shows the network and audio nodes running in qs and the
-# brightness node in the daemon (a fake keyboard backlight only), network@1,
-# radios@1, audio@1, power@1, brightness@1 and indicator@1 live and commands reach
-# the nodes (the power actions reach the fake logind only), or on a
+# unless `spectra graph` shows the network, audio and bluetooth nodes running in
+# qs and the brightness (a fake keyboard backlight only), power and pairing nodes
+# in the daemon, network@1, radios@1, audio@1, power@1, brightness@1,
+# bluetooth@1, pairing@1 and indicator@1 live and commands reach every node (the
+# power actions reach the fake logind only), or on a
 # QML error in the log (the bar's status and audio entries and
 # the Wi-Fi settings page are on screen), or if a password a QML node sends
 # to network@1 shows up on the daemon's socket.
@@ -78,7 +79,7 @@ sed -i '/^\[brightness\]$/{n;s/enable = false/enable = true/}' "$SPECTRA_CONFIG"
 mkdir -p "$rt/nodes/probe"
 cat >"$rt/nodes/probe/node.toml" <<TOML
 name = "probe"
-needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1"]
+needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1", "bluetooth@1", "pairing@1"]
 process = "own"
 always = true
 exec = ["$rt/nodes/probe/probe.sh"]
@@ -108,6 +109,11 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
     echo '{"type":"subscribe","node":"probe","contract":"brightness@1"}'
     echo '{"type":"command","node":"probe","contract":"brightness@1","id":10,"name":"step_keyboard","args":{"steps":1}}'
     echo '{"type":"command","node":"probe","contract":"brightness@1","id":11,"name":"key","args":{"focused":null,"steps":1}}'
+    echo '{"type":"subscribe","node":"probe","contract":"bluetooth@1"}'
+    echo '{"type":"command","node":"probe","contract":"bluetooth@1","id":12,"name":"discover","args":{"on":true}}'
+    echo '{"type":"command","node":"probe","contract":"bluetooth@1","id":13,"name":"connect","args":{"device":"/org/bluez/hci0/nope"}}'
+    echo '{"type":"command","node":"probe","contract":"pairing@1","id":14,"name":"pair","args":{"device":"/not/bluez"}}'
+    echo '{"type":"command","node":"probe","contract":"pairing@1","id":15,"name":"answer","args":{"accept":true,"pin":""}}'
     sleep 600
 } | socat - UNIX-CONNECT:"\$SPECTRA_SOCKET" >"$rt/probe.out"
 SH
@@ -137,7 +143,7 @@ Network {
     }
     // The popouts the nodes ship load in this qs (Spectra.Design resolves).
     Component.onCompleted: {
-        for (const f of ["audio/Mixer.qml", "network/Popout.qml", "power/Popout.qml"]) {
+        for (const f of ["audio/Mixer.qml", "network/Popout.qml", "power/Popout.qml", "bluetooth/Popout.qml"]) {
             const c = Qt.createComponent("file://$repo/nodes/" + f, Component.PreferSynchronous);
             const o = c.status === Component.Ready ? c.createObject(null, {
                 cfg: {}
@@ -186,6 +192,10 @@ check '.nodes[] | select(.name == "power") | .status == "running"' "the power no
 check '.contracts[] | select(.id == "power@1") | .live' "power@1 is not live"
 check '.nodes[] | select(.name == "brightness") | .status == "running"' "the brightness node is not running"
 check '.contracts[] | select(.id == "brightness@1") | .live' "brightness@1 is not live"
+check '.nodes[] | select(.name == "bluetooth") | .status == "running"' "the bluetooth node is not running"
+check '.nodes[] | select(.name == "pairing") | .status == "running"' "the pairing node is not running"
+check '.contracts[] | select(.id == "bluetooth@1") | .live' "bluetooth@1 is not live"
+check '.contracts[] | select(.id == "pairing@1") | .live' "pairing@1 is not live"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
@@ -227,7 +237,14 @@ grep -q "SetBrightness leds tpacpi::kbd_backlight 2" "$rt/fake.log" || {
     fail=1
 }
 echo "brightness@1: $(timeout 2 "$bin" graph watch brightness@1 | head -1 | jq -c .state || true)"
-for f in audio/Mixer.qml network/Popout.qml power/Popout.qml; do
+# bluetooth@1 reaches the QML node (the fake BlueZ), pairing@1 the daemon node.
+probe '"type":"result","id":12,"ok":true'
+probe '"id":13,"ok":false,"error":"no device /org/bluez/hci0/nope"'
+probe '"id":14,"ok":false,"error":"\\"/not/bluez\\" is not a BlueZ device"'
+probe '"id":15,"ok":false,"error":"no pairing"'
+probe '"id":"bluetooth"'
+probe '"name":"WH-1000 Headphones"'
+for f in audio/Mixer.qml network/Popout.qml power/Popout.qml bluetooth/Popout.qml; do
     grep -q "probeqml: popout $f ok" "$rt/shell.log" || {
         echo "router-load: FAIL the popout $f does not load" >&2
         fail=1

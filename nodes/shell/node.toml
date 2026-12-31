@@ -1,6 +1,15 @@
 # The shell's own QML modules as one consumer until they become nodes (196
 # step 4 on): what they need starts. qs registers it itself (shell/core/Router.qml).
 name = "shell"
-needs = ["audio@1", "brightness@1", "indicator@1", "network@1", "power@1", "radios@1"]
+needs = [
+  "audio@1",
+  "bluetooth@1",
+  "brightness@1",
+  "indicator@1",
+  "network@1",
+  "pairing@1",
+  "power@1",
+  "radios@1",
+]
 process = "qs"
 always = true

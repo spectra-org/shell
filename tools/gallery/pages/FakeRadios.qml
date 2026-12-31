@@ -4,8 +4,8 @@ import QtQuick
 import "../shell/contracts" as Contracts
 
 // Fake Wi-Fi, Bluetooth and battery states in the shape the radio designs
-// read (network@1, Bt.view, power@1), from the LaptopNetwork mockup's
-// boards (166 NW3, BT1, AP1). Wi-Fi is the contract's fakes. Gallery only.
+// read (network@1, bluetooth@1, pairing@1, power@1), from the LaptopNetwork mockup's
+// boards (166 NW3, BT1, AP1). Wi-Fi and Bluetooth are the contracts' fakes. Gallery only.
 QtObject {
     readonly property var contract: Contracts.Network {}
     // A copy of a scenario's state (contracts/network/fakes).
@@ -38,84 +38,59 @@ QtObject {
         return scenario(names[st] ?? st);
     }
 
-    function d(path, name, icon, connected, battery) {
-        return {
-            path: "/org/bluez/hci0/" + path,
-            name: name,
-            icon: icon,
-            connected: connected,
-            connecting: false,
-            battery: battery,
-            named: true
-        };
+    // Bluetooth: the contracts' fakes (contracts/bluetooth, contracts/pairing).
+    readonly property var btContract: Contracts.Bluetooth {}
+    readonly property var pairContract: Contracts.Pairing {}
+    function btScenario(name) {
+        return JSON.parse(JSON.stringify(btContract.scenarios[name].state));
     }
-    readonly property var phones: d("dev_1", "WH-1000 Headphones", "audio-headphones", true, 72)
-    readonly property var mouse: d("dev_2", "MX Anywhere Mouse", "input-mouse", true, 40)
-    readonly property var phone: d("dev_3", "Pixel 8a", "phone", false, -1)
-    readonly property var k380: d("dev_4", "K380 Keyboard", "input-keyboard", false, -1)
-    readonly property var jbl: d("dev_5", "JBL Flip 6", "audio-card", false, -1)
-    readonly property var unnamed: Object.assign(d("dev_6", "6A:12:44:0C:9E:01", "", false, -1), {
-        named: false
-    })
+    readonly property var btMain: btScenario("main")
+    readonly property var phones: btMain.paired[0]
+    readonly property var mouse: btMain.paired[1]
+    readonly property var phone: btMain.paired[2]
+    readonly property var k380: btMain.found[0]
+    readonly property var jbl: btMain.found[1]
+    readonly property var unnamed: btMain.found[2]
 
     // The names a share must not show (FakeServices.privateTexts).
     readonly property var privateTexts: [home, cafe, neighbour, office, pixel, fritz, phones, mouse, phone, k380, jbl, unnamed].map(x => x.name)
 
-    // st: main | idle | code | type | connecting | failed | off | air
+    // bluetooth@1's state. st: main | idle | code | type | pin | connecting
+    // | failed | off | air (the pairing's found devices for code, type,
+    // pin and failed; pair(st) is pairing@1's).
     function bt(st) {
-        const base = {
-            present: true,
-            enabled: true,
-            discovering: true,
-            paired: [phones, mouse, phone],
-            found: [k380, jbl, unnamed],
-            pairing: null
-        };
-        const pair = (dev, step, passkey) => ({
-                    path: dev.path,
-                    name: dev.name,
-                    icon: dev.icon,
-                    device: dev.path,
-                    step: step,
-                    passkey: passkey,
-                    error: step === "failed" ? "AuthenticationFailed" : null
-                });
         switch (st) {
         case "idle":
-            return Object.assign(base, {
-                paired: [phone],
-                discovering: false
-            });
+        case "connecting":
+            return btScenario(st);
         case "code":
-            return Object.assign(base, {
-                found: [jbl, k380],
-                pairing: pair(jbl, "confirm", 482915)
+            return Object.assign(btScenario("main"), {
+                found: [jbl, k380]
             });
         case "type":
-            return Object.assign(base, {
-                found: [k380],
-                pairing: pair(k380, "display", 731204)
-            });
+        case "pin":
         case "failed":
-            return Object.assign(base, {
-                found: [k380],
-                pairing: pair(k380, "failed", null)
-            });
-        case "connecting":
-            return Object.assign(base, {
-                paired: [Object.assign({}, phones, {
-                        connected: false,
-                        connecting: true
-                    }), mouse, phone],
+            return Object.assign(btScenario("main"), {
                 found: [k380]
             });
         case "off":
         case "air":
-            return Object.assign(base, {
+            return Object.assign(btScenario("main"), {
                 enabled: false
             });
         }
-        return base;
+        return btScenario("main");
+    }
+    // pairing@1's `pairing` for bt(st)'s boards, null without one.
+    function pair(st) {
+        const names = {
+            code: "confirm",
+            type: "display",
+            pin: "pin",
+            failed: "failed"
+        };
+        const n = names[st];
+        return n ? JSON.parse(JSON.stringify(pairContract.scenarios[n].state.pairing)) : null;
     }
 
     readonly property var power: ({

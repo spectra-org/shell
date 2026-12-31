@@ -3,9 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../core"
-import "../../modules/bluetooth"
 import "../../contracts" as Contracts
-import "../../modules/radios"
 import "../../modules/plugins"
 import "../../modules/privacy"
 import "../../modules/sharing"
@@ -53,9 +51,6 @@ Surface {
     // The privacy entry's {micApps, micBlocked, cameraApps, shareShown} shown instead of
     // the live ones (null = live; gallery).
     property var privacyFake: null
-    // The status pill's {bt, airplane} shown instead of the live
-    // ones (null = live; gallery).
-    property var statusFake: null
     property var modes: Daemon.state?.modes ?? []
     property string shareLook: Sharing.lookOn(monitorName)
     readonly property bool hasModes: (cfg?.entries ?? []).indexOf("modes") >= 0
@@ -288,8 +283,6 @@ Surface {
                         grouped: slot.place.grouped
                         popouts: body.popouts
                         indicators: body.shownIndicators
-                        bt: body.statusFake?.bt ?? Bt.view
-                        airplane: body.statusFake?.airplane ?? Radios.airplane
                     }
                 }
                 Component {

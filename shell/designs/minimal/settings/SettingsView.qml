@@ -1,6 +1,5 @@
 import QtQuick
 import "../../../core"
-import "../../../modules/bluetooth"
 import "../../../contracts" as Contracts
 import "../../../modules/settings"
 import ".."
@@ -25,6 +24,9 @@ FocusScope {
 
     Contracts.Network {
         id: network
+    }
+    Contracts.Bluetooth {
+        id: bt
     }
 
     Keys.onPressed: event => {
@@ -63,13 +65,13 @@ FocusScope {
                 return accounts;
             }
         }
-        switchShown: Settings.page === "wifi" || Settings.page === "bluetooth" && Bt.view.present
-        switchOn: Settings.page === "wifi" ? network.state.enabled : Bt.view.enabled
+        switchShown: Settings.page === "wifi" || Settings.page === "bluetooth" && bt.state.present
+        switchOn: Settings.page === "wifi" ? network.state.enabled : bt.state.enabled
         onSwitched: {
             if (Settings.page === "wifi")
                 network.setEnabled(!network.state.enabled);
             else
-                Bt.setEnabled(!Bt.view.enabled);
+                bt.setEnabled(!bt.state.enabled);
         }
         backShown: false
         skipShown: false

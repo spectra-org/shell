@@ -4,7 +4,6 @@ import "../shell/modules/settings"
 import "../shell/modules/vault"
 import "../shell/modules/music"
 import "../shell/modules/home"
-import "../shell/modules/bluetooth"
 import "../shell/modules/nextcloud" as NC
 import "../shell/modules/calendar" as Cal
 import "../shell/designs/minimal"
@@ -14,7 +13,7 @@ import "../shell/designs/minimal/settings"
 // The settings window (178, SE2 + SE1's search), its content at
 // PanelLook.window: the grouped rail with every page present (a reader,
 // the four apps and the vault: the fake services). Wi-Fi and Bluetooth on
-// the radios' fakes (Router.pinned, Bt.fake), Fingerprints on state.fingerprint;
+// the radios' fakes (Router.pinned), Fingerprints on state.fingerprint;
 // the accounts pages on FakeAccounts (cards; Calendar uses the shared
 // Nextcloud account: its reference row), Devices on FakeConnect ("ask": a
 // tablet asks to pair, devices-off: no connect app). Opened at the state's
@@ -240,10 +239,14 @@ Page {
             accounts: FakeAccounts.home(v)
         });
         Cal.CalendarAccounts.sharedFake = FakeAccounts.shared;
+        const bt = v === "bluetooth-pair" ? "type" : v === "bluetooth-sharing" ? "code" : "main";
         Router.pinned = {
-            "network@1": wifi(v)
+            "network@1": wifi(v),
+            "bluetooth@1": FakeRadios.bt(bt),
+            "pairing@1": {
+                pairing: FakeRadios.pair(bt)
+            }
         };
-        Bt.fake = FakeRadios.bt(v === "bluetooth-pair" ? "type" : v === "bluetooth-sharing" ? "code" : "main");
         NC.Nextcloud.fake = FakeServices.nextcloudInfo();
         Qt.callLater(() => {
             const at = v.startsWith("search") || v === "no-match" ? "bluetooth" : v === "no-reader" ? "wifi" : v.replace(/-.*/, "");
@@ -275,7 +278,6 @@ Page {
         Music.fakeInfo = null;
         Home.fake = null;
         Router.pinned = {};
-        Bt.fake = null;
         NC.Nextcloud.fake = null;
         Cal.CalendarAccounts.sharedFake = null;
     }

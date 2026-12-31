@@ -85,11 +85,7 @@ Page {
                             label: "Speakers",
                             active: false
                         }
-                    ], FakeRadios.net("connected")), FakeRadios.power)
-                    statusFake: ({
-                            bt: FakeRadios.bt("main"),
-                            airplane: false
-                        })
+                    ], FakeRadios.net("connected"), false, FakeRadios.bt("main")), FakeRadios.power)
                 }
             }
         }

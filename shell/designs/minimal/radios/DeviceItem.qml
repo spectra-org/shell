@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import ".."
 import "../../../core"
-import "../../../modules/bluetooth"
+import "glyphs.js" as G
 import "../blocks"
 
 // One Bluetooth device in the popout (BT1). Paired: its glyph (primary
@@ -50,7 +50,7 @@ Item {
             spacing: Look.space.md
 
             Icon {
-                name: Bt.glyph(root.device.icon ?? "")
+                name: G.device(root.device.icon ?? "")
                 size: Look.icon.md
                 filled: true
                 color: root.on ? Theme.primary : root.paired ? Theme.onSurfaceVariant : Theme.outline
@@ -138,7 +138,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: Look.space.md
                 Icon {
-                    name: Bt.glyph(root.device.icon ?? "")
+                    name: G.device(root.device.icon ?? "")
                     size: Look.icon.md
                     filled: true
                     color: root.on ? Theme.primary : Theme.onSurface

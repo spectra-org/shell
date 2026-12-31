@@ -4,26 +4,49 @@ import QtQuick
 import QtQuick.Layouts
 import ".."
 import "../../../core"
-import "../../../modules/bluetooth"
+import "../../../contracts" as Contracts
 import "../blocks"
 
 // Bluetooth's devices (166 BT1), for the popout and Settings › Bluetooth:
 // "Paired" (connected first; a row opens to Forget / Connect) and "Pair
-// new" (found devices, unnamed ones last; Pair goes through the daemon's
-// agent, its code shown large in a PairCard). Shown while Bluetooth is on.
-//   bt:       the Bluetooth state (Bt.view or the gallery's)
+// new" (found devices, unnamed ones last; Pair goes through pairing@1, the
+// daemon's agent, its question in a PairCard). Shown while Bluetooth is on.
+//   bt:       bluetooth@1's state (default: live)
+//   current:  pairing@1's `pairing` (default: live)
 //   opened:   a paired device's path opened
+//   typed:    text in the pairing's PIN field (gallery)
 //   hideNames: every name reads "Hidden while sharing" (Settings, 178)
-//   pairStarted(): Pair was clicked (the popout pins itself)
+//   pairStarted(): Pair was clicked or the pairing asks for a PIN (the
+//                popout pins itself)
 ColumnLayout {
     id: root
 
-    property var bt: Bt.view
+    property var bt: bluetooth.state
+    property var current: pairs.state.pairing ?? null
     property string opened: ""
+    property string typed: ""
     property bool hideNames: false
     signal pairStarted
 
-    readonly property var pairing: bt.pairing
+    Contracts.Bluetooth {
+        id: bluetooth
+    }
+    Contracts.Pairing {
+        id: pairs
+    }
+
+    // The pairing with its device's name and icon from bluetooth@1.
+    readonly property var pairing: {
+        const p = root.current;
+        if (!p)
+            return null;
+        const d = root.bt.found.concat(root.bt.paired).find(x => x.path === p.device);
+        return Object.assign({
+            path: p.device,
+            name: d?.name ?? "",
+            icon: d?.icon ?? ""
+        }, p);
+    }
     // The device being paired, when it is not among the found ones.
     readonly property bool pairingAlone: pairing !== null && !bt.found.some(d => d.path === pairing.path)
 
@@ -31,14 +54,14 @@ ColumnLayout {
 
     function act(d: var, what: string): void {
         if (what === "connect")
-            Bt.connect(d.path);
+            bluetooth.connect(d.path);
         else if (what === "disconnect")
-            Bt.disconnect(d.path);
+            bluetooth.disconnect(d.path);
         else if (what === "forget") {
-            Bt.forget(d.path);
+            bluetooth.forget(d.path);
             root.opened = "";
         } else if (what === "pair") {
-            Bt.pair(d.path);
+            pairs.pair(d.path);
             root.pairStarted();
         }
     }
@@ -69,14 +92,13 @@ ColumnLayout {
         glyph: "bluetooth_searching"
         busy: root.bt.discovering
         spin: false
-        onClicked: Bt.discover(true)
+        onClicked: bluetooth.discover(true)
     }
-    PairCard {
-        visible: root.pairingAlone
+    Loader {
+        active: root.pairingAlone
+        visible: active
         Layout.fillWidth: true
-        pairing: root.pairing ?? ({})
-        hideNames: root.hideNames
-        onAnswer: accept => Bt.answer(accept)
+        sourceComponent: pairCard
     }
     Repeater {
         model: root.bt.found
@@ -96,13 +118,18 @@ ColumnLayout {
                     onAct: what => root.act(slot.modelData, what)
                 }
             }
-            Component {
-                id: pairCard
-                PairCard {
-                    pairing: root.pairing
-                    hideNames: root.hideNames
-                    onAnswer: accept => Bt.answer(accept)
-                }
+        }
+    }
+    Component {
+        id: pairCard
+        PairCard {
+            pairing: root.pairing ?? ({})
+            hideNames: root.hideNames
+            typed: root.typed
+            onAnswer: (accept, pin) => pairs.answer(accept, pin)
+            onAsking: {
+                root.pairStarted();
+                Qt.callLater(focusField);
             }
         }
     }

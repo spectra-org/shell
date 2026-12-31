@@ -2,10 +2,11 @@ import Quickshell
 import QtQuick
 import "glyphs.js" as G
 import "item.js" as W
+import "btitem.js" as B
 
 // Tests for the status pill's radio glyphs (177 RA2). Run with run.sh (it
-// copies shell/designs/minimal/radios/glyphs.js and nodes/network/item.js
-// next to this file). Prints
+// copies shell/designs/minimal/radios/glyphs.js, nodes/network/item.js and
+// nodes/bluetooth/item.js (as btitem.js) next to this file). Prints
 // "RADIOS OK <n>" or "RADIOS FAIL ..." lines.
 ShellRoot {
     Component.onCompleted: {
@@ -60,38 +61,40 @@ ShellRoot {
                 speed: 1000
             }
         }))), ["lan", "status"]);
-        eq("bt connected", look(G.bluetooth(bt({}))), ["bluetooth_connected", "status"]);
-        eq("bt idle", look(G.bluetooth(bt({
+        eq("bt connected", look(B.look(bt({}))), ["bluetooth_connected", "active"]);
+        eq("bt idle", look(B.look(bt({
             paired: []
-        }))), ["bluetooth", "idle"]);
-        eq("bt off: dimmed, not gone", look(G.bluetooth(bt({
+        }))), ["bluetooth", "normal"]);
+        eq("bt off: dimmed, not gone", look(B.look(bt({
             enabled: false
-        }))), ["bluetooth_disabled", "quiet"]);
-        eq("bt without an adapter: gone", G.bluetooth(bt({
-            present: false
-        })), null);
-
-        eq("normal: every slot", G.shown(all, true, bt({}), true), all);
-        eq("airplane: both radios stay", G.shown(all, true, bt({
-            enabled: false
-        }), true), all);
-        eq("bt off by its switch: stays", G.shown(all, true, bt({
-            enabled: false
-        }), true), all);
-        eq("desktop: nothing", G.shown(all, false, bt({
+        }))), ["bluetooth_disabled", "off"]);
+        eq("bt without an adapter: gone", B.items(bt({
             present: false
         }), false), []);
-        eq("lone bluetooth entry while off", G.shown(["bluetooth"], true, bt({
+        eq("bt item: its popout", B.items(bt({}), false).map(i => [i.id, i.popout, i.actions.primary]), [["bluetooth", "Popout.qml", "popout"]]);
+        eq("bt device glyphs", ["audio-headphones", "input-keyboard", "phone", "audio-card", ""].map(G.device), ["headphones", "keyboard", "smartphone", "speaker", "bluetooth"]);
+
+        eq("normal: every slot", G.shown(all, true, true, true), all);
+        eq("airplane: both radios stay", G.shown(all, true, B.items(bt({
             enabled: false
-        }), false), ["bluetooth"]);
+        }), false).length > 0, true), all);
+        eq("bt off by its switch: stays", G.shown(all, true, B.items(bt({
+            enabled: false
+        }), false).length > 0, true), all);
+        eq("desktop: nothing", G.shown(all, false, B.items(bt({
+            present: false
+        }), false).length > 0, false), []);
+        eq("lone bluetooth entry while off", G.shown(["bluetooth"], true, B.items(bt({
+            enabled: false
+        }), false).length > 0, false), ["bluetooth"]);
 
         eq("labels: airplane", [W.label(net({
                 enabled: false,
                 current: null
-            }), true), G.bluetoothLabel(bt({
+            }), true), B.label(bt({
                 enabled: false
             }), true)], ["Wi-Fi, off by airplane mode", "Bluetooth, off by airplane mode"]);
-        eq("labels: normal", [W.label(net({}), false), G.bluetoothLabel(bt({}), false)], ["Wi-Fi, Home-5G 100 %", "Bluetooth, WH-1000 72 %"]);
+        eq("labels: normal", [W.label(net({}), false), B.label(bt({}), false)], ["Wi-Fi, Home-5G 100 %", "Bluetooth, WH-1000 72 %"]);
 
         eq("item: none without a device", W.items(net({
             present: false
