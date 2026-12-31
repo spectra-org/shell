@@ -19,7 +19,7 @@ pub const SETTINGS_PAGES: [&str; 11] = [
     "plugins",
 ];
 
-/// `state.settings`.
+/// `state.settings_window` (`state.settings` is the rules' resolved settings).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SettingsOpen {
     /// Bumped with every ask to open the window.
@@ -38,7 +38,7 @@ pub struct SettingsOpen {
     pub config: serde_json::Value,
 }
 
-crate::part!(SettingsOpen = "settings");
+crate::part!(SettingsOpen = "settings_window");
 
 impl SettingsOpen {
     /// An ask to open at `page`; an unknown page opens where it was.

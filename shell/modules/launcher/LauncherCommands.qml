@@ -207,7 +207,7 @@ Singleton {
         case "settings.devices":
         case "settings.accounts":
         case "settings.plugins":
-            // The daemon bumps state.settings.open; the window opens there.
+            // The daemon bumps state.settings_window.open; the window opens there.
             Daemon.send({
                 type: "settings",
                 page: id === "settings" ? null : id.slice(9)

@@ -1,5 +1,5 @@
 //! The settings window's opener (178): `spectra settings [page]` and the
-//! launcher rows ask, `state.settings` tells the shell. The window and its
+//! launcher rows ask, `state.settings_window` tells the shell. The window and its
 //! pages are the shell's; nothing else of it passes the daemon.
 
 use spectra_core::bus::{Bus, Event};

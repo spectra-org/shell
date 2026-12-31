@@ -18,7 +18,7 @@ import "../shell/designs/minimal/settings"
 // Nextcloud account: its reference row), Devices on FakeConnect ("ask": a
 // tablet asks to pair, devices-off: no connect app). Opened at the state's
 // page as `spectra settings <page>` would; the search states type into the
-// field (state.settings.config: what the config sets, for the read-only
+// field (state.settings_window.config: what the config sets, for the read-only
 // rows).
 //   (states) wifi, wifi-off, wifi-sharing (names hidden, a wrong password
 //   asked again), bluetooth, bluetooth-pair, bluetooth-sharing (names hidden,
@@ -80,7 +80,7 @@ Page {
             }),
             nextcloud: FakeServices.nextcloudPart("idle"),
             connect: FakeConnect.info("ask"),
-            settings: {
+            settings_window: {
                 open: 0,
                 page: null,
                 source: "nix",

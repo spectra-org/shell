@@ -9,7 +9,7 @@ import "pages.js" as Pages
 import "search.js" as Search
 
 // The settings window's data (178). Data only. Opened by `spectra settings
-// [page]` and the launcher rows (through the daemon's state.settings), and
+// [page]` and the launcher rows (through the daemon's state.settings_window), and
 // spectra:settings. The apps present are bound in by the design.
 //   open, page: shown, and on which page (one of `rows`)
 //   apps: {music, calendar, home, nextcloud, vault}: present
@@ -56,8 +56,8 @@ Singleton {
     readonly property var results: query.trim() === "" ? [] : Search.results(query, allRows, Search.items(sources), index, sharing)
     // The daemon's view of config.toml; its source decides how a row names
     // the option (Nix or TOML).
-    readonly property var configSet: Daemon.state?.settings?.config ?? null
-    readonly property string configSource: Daemon.state?.settings?.source ?? ""
+    readonly property var configSet: Daemon.state?.settings_window?.config ?? null
+    readonly property string configSource: Daemon.state?.settings_window?.source ?? ""
 
     function configRows(id: string): var {
         return Search.rows(id, index, configSet, configSource, sharing, hit);
@@ -101,7 +101,7 @@ Singleton {
             open = true;
     }
     // The way `spectra settings [page]` opens it: the daemon bumps
-    // state.settings.open (null: the page last open).
+    // state.settings_window.open (null: the page last open).
     function request(id: var): void {
         Daemon.send({
             type: "settings",
@@ -131,15 +131,15 @@ Singleton {
     Connections {
         target: Daemon
         function onStateChanged() {
-            const n = Daemon.state?.settings?.open;
+            const n = Daemon.state?.settings_window?.open;
             if (!Daemon.live || n === undefined)
                 return;
             if (root.seenOpen >= 0 && n !== root.seenOpen)
-                Qt.callLater(root.show, Daemon.state.settings.page ?? null);
+                Qt.callLater(root.show, Daemon.state.settings_window.page ?? null);
             root.seenOpen = n;
         }
         function onLiveChanged() {
-            root.seenOpen = Daemon.live ? (Daemon.state?.settings?.open ?? -1) : -1;
+            root.seenOpen = Daemon.live ? (Daemon.state?.settings_window?.open ?? -1) : -1;
         }
     }
 

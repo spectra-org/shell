@@ -25,3 +25,20 @@ fn default_state_is_the_golden_one() {
         serde_json::from_str(include_str!("fixtures/state-default.json")).unwrap();
     assert_eq!(got, want);
 }
+
+/// Each part is one key of the state: two parts under one key overwrite
+/// each other, whichever published last.
+#[test]
+fn no_two_parts_share_a_key() {
+    let mut seen = std::collections::BTreeSet::new();
+    for f in features::list(Default::default()).unwrap() {
+        for s in f.defaults() {
+            assert!(
+                seen.insert(s.key()),
+                "two parts are state.{} ({} has the second)",
+                s.key(),
+                f.name()
+            );
+        }
+    }
+}
