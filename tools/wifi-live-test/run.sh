@@ -11,6 +11,8 @@
 # land in the out dir.
 #   nix develop -c tools/wifi-live-test/run.sh [out dir under /tmp/claude-$UID]
 # WIFI_SHELL_DIR: another shell tree (default this one's shell/).
+# WIFI_STRESS=<rounds>: instead, picks the row that many times with varied
+# timing (scenario.sh, stress).
 # Needs: a built spectra and fake-radios (SPECTRA_BIN / FAKE_RADIOS, else
 # $CARGO_TARGET_DIR/debug/…), Hyprland 0.57+ (WIFI_HYPRLAND, else on PATH),
 # labwc, wlr-randr, wtype, grim, python3 with pywayland and the
@@ -146,8 +148,12 @@ read -r bx by _ _ <<<"$bar"
     echo "wifi-live: the bar is at $bx,$by, not on the left edge" >&2
     exit 1
 }
+# WIFI_LOAD=<n>: n busy loops beside the shell, so its frames come late.
+for _ in $(seq "${WIFI_LOAD:-0}"); do
+    while :; do :; done &
+done
 . "$here/scenario.sh"
-scenario
+if [ -n "${WIFI_STRESS:-}" ]; then stress "$WIFI_STRESS"; else scenario; fi
 
 logs
 if [ "$fail" = 0 ]; then echo "wifi-live: ok ($out)"; else echo "wifi-live: logs and shots in $out" >&2; fi

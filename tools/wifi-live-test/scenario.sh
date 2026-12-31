@@ -82,3 +82,94 @@ for c in json.load(sys.stdin):
     sleep 2
     [ "$(matches)" -gt "$before" ] || bad "settings: NetworkManager did not get the typed password"
 }
+
+# The row pick again and again (WIFI_STRESS=<rounds>), with the timings that
+# raced the focus grab: picked soon after a hover open, quickly, on a pinned
+# popout, by a double click, with the compositor stalled. Each round must
+# keep the popout open with the keyboard; then Esc (even rounds) or a click
+# outside (odd ones) closes it. First: a hover-opened one closes on leaving.
+#   stress <rounds>
+stress() {
+    local i v lost=0
+    # Hover alone: leaving closes it.
+    ptr_glide 24 25 200
+    sleep 1
+    popout_up || bad "stress: the popout did not open on hover"
+    ptr_away
+    sleep 1.2
+    popout_up && bad "stress: the hover-opened popout stayed after the pointer left"
+    for i in $(seq "$1"); do
+        v=$((i % 6))
+        case $v in
+        0) # hover, unhurried
+            ptr_glide 24 25 300
+            sleep 1.3
+            ptr_glide 146 146 300
+            sleep 0.5
+            ptr_click
+            ;;
+        1) # hover, quick
+            ptr_glide 24 25 150
+            sleep 0.5
+            ptr_glide 146 146 120
+            ptr_click
+            ;;
+        2) # pinned by a click on the entry
+            ptr_glide 24 25 200
+            sleep 0.4
+            ptr_click
+            sleep 0.6
+            ptr_glide 146 146 200
+            ptr_click
+            ;;
+        3) # hover, double click
+            ptr_glide 24 25 200
+            sleep 0.8
+            ptr_glide 146 146 200
+            ptr_dblclick
+            ;;
+        4) # hover, picked during the grow
+            ptr_glide 24 25 120
+            sleep 0.3
+            ptr_glide 146 146 80
+            ptr_click
+            ;;
+        5) # hover; the host compositor stalls the nested one's frames for
+            # 300 ms right after the click (a busy compositor): the
+            # popout's commit with its new keyboard mode comes late.
+            ptr_glide 24 25 200
+            sleep 1
+            ptr_glide 146 146 200
+            sleep 0.4
+            ptr_click
+            sleep 0.03
+            kill -STOP "$HOST_PID"
+            sleep 0.3
+            kill -CONT "$HOST_PID"
+            ;;
+        esac
+        sleep 1.2
+        if ! popout_up; then
+            bad "stress $i (variant $v): the popout closed when the row was picked"
+            lost=$((lost + 1))
+            shot "stress-$i-closed"
+        elif [ $((i % 2)) = 0 ]; then
+            wtype -k Escape
+            sleep 0.6
+            popout_up && bad "stress $i (variant $v): Esc did not close the popout (no keyboard)"
+        else
+            ptr_glide 960 600 200
+            sleep 0.3
+            ptr_click
+            sleep 0.6
+            popout_up && bad "stress $i (variant $v): a click outside did not close the popout"
+        fi
+        ptr_away
+        sleep 1
+        popout_up && {
+            ptr_click
+            sleep 0.5
+        }
+    done
+    echo "wifi-live: stress: $lost of $1 rounds lost the popout"
+}

@@ -97,6 +97,7 @@ host_up() {
     : >"$rt/labwc/autostart"
     env "${renderer[@]}" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 LABWC_FALLBACK_OUTPUT=HEADLESS-1 \
         WAYLAND_DISPLAY= labwc ${DEMO_LABWC_DEBUG:+-d} -C "$rt/labwc" >"$rt/labwc.log" 2>&1 &
+    HOST_PID=$!
     local _
     for _ in $(seq 100); do
         # A headless output starts at 1280x720.
