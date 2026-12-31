@@ -280,6 +280,7 @@ Router to client:
 - **Checks:** in debug builds every published state, command (held args excepted: they are not there) and event is validated against the contract's JSON Schema (`contracts/<name>/schema.json`); a bad state is refused with an `error`.
 - **Lifecycle:** `host` makes the connection the starter of `qs` nodes: it gets `start` (load `path`, then `register`) and `stop` (unregister, unload). `failed` reports a node that broke; its `restart` policy applies.
 - **config@1:** provided by the router itself: a node that subscribes gets its own section of config.toml (`{}` without one), again after every reload.
+- **views@1:** provided by the router itself: every view the node.toml files ship (`[[views]]`, view@1, 198), `{views: {<id>: {node, dir, file, reads, fits, extras, fallback}}}`; the same for every subscriber.
 
 ## Semantics
 
