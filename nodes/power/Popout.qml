@@ -19,7 +19,7 @@ ColumnLayout {
     property var popouts: null
     property var info: power.state
 
-    readonly property Power source: Power {
+    readonly property Power contract: Power {
         id: power
     }
 

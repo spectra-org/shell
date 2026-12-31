@@ -26,7 +26,7 @@ Loader {
     property bool empty: false
     readonly property var shown: batteries.shown
 
-    readonly property Contracts.Power source: Contracts.Power {
+    readonly property Contracts.Power contract: Contracts.Power {
         id: power
     }
 
