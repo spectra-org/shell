@@ -82,6 +82,32 @@ async fn mode_message_becomes_event() {
     );
 }
 
+/// A one-shot client (`spectra settings`) writes and exits; a state push
+/// that then fails to reach it must not drop the line it sent.
+#[spectra_core::rt::test]
+async fn a_closed_client_line_still_arrives() {
+    let (_d, p, bus) = start().await;
+    let mut sub = bus.subscribe();
+    let (mut r, mut w) = connect(&p).await;
+    next(&mut r).await;
+    next(&mut r).await;
+    w.write_all(b"{\"type\":\"settings\",\"page\":\"wifi\"}\n")
+        .await
+        .unwrap();
+    drop((r, w));
+    bus.publish(Event::ModesChanged(vec![Mode::Gaming]));
+    let got = timeout(Duration::from_secs(2), async {
+        loop {
+            if let Event::Client(ClientMsg::Settings { page }) = sub.recv().await.unwrap() {
+                return page;
+            }
+        }
+    })
+    .await
+    .expect("the settings line was dropped");
+    assert_eq!(got.as_deref(), Some("wifi"));
+}
+
 #[spectra_core::rt::test]
 async fn sharing_mode_message_becomes_event() {
     let (_d, p, bus) = start().await;

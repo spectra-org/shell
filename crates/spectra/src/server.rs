@@ -70,6 +70,9 @@ struct Snap {
 /// snapshot); this is only the cap when Hyprland does not answer.
 pub const STARTUP_GATE: std::time::Duration = std::time::Duration::from_millis(1500);
 
+/// How long a gone client's reader may still read what it sent.
+const DRAIN: std::time::Duration = std::time::Duration::from_secs(1);
+
 /// The state being rebuilt from the new modules' events after a reload,
 /// and which side channels they republished.
 struct Fresh {
@@ -365,7 +368,16 @@ async fn client(
             }
         }
     }
-    reader.abort();
+    // A client that wrote and left (`spectra settings`) fails the next push
+    // before its lines may have been read: the reader drains them to the
+    // end of the stream first.
+    let mut reader = reader;
+    if spectra_core::rt::time::timeout(DRAIN, &mut reader)
+        .await
+        .is_err()
+    {
+        reader.abort();
+    }
 }
 
 #[cfg(test)]
