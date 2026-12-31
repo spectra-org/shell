@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../modules/lock"
 import "../../modules/phone"
+import "../../contracts" as Contracts
 import "battery"
 
 // The lock's "battery" entry in its `[lock.battery] look` (176):
@@ -10,7 +11,7 @@ import "battery"
 // a Power card with a ring per device (LD1). LockView hides it when there
 // is nothing to show.
 //   privacy: "full" | "glance"
-//   devices: the batteries (LockBatteries; default: from UPower)
+//   devices: the batteries (LockBatteries; default: power@1's)
 //   connect: ConnectInfo (default: live)
 //   look:    "devices" | "power" (default: the config's)
 //   now:     the time "2 h ago" counts from (default: the clock)
@@ -18,15 +19,21 @@ Loader {
     id: root
 
     property string privacy: "full"
-    property var devices: Lock.upower ? batteries.fromUPower() : []
+    property var devices: batteries.fromPower(power.state)
     property var connect: Connect.info
     property string look: Lock.batteryLook
     property real now: clock.now
     property bool empty: false
     readonly property var shown: batteries.shown
 
+    readonly property Contracts.Power source: Contracts.Power {
+        id: power
+    }
+
     readonly property LockBatteries model: LockBatteries {
         id: batteries
+        low: power.state.low || 15
+        critical: power.state.upower ? power.state.critical : 5
         devices: root.devices
         privacy: root.privacy
         connect: root.connect

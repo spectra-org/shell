@@ -1,0 +1,7 @@
+# power@1 (batteries, power profile, power actions) and the bar's battery
+# item (indicator@1) over UPower, power-profiles-daemon and logind; Rust,
+# linked into the daemon (crates/power/src/node). The popout is Popout.qml.
+name = "power"
+provides = ["power@1", "indicator@1"]
+needs = ["config@1"]
+process = "daemon"

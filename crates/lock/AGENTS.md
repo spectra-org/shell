@@ -2,12 +2,12 @@
 Read the root AGENTS.md first; this file adds the rules for lock. Tier: stable.
 
 ## Rules
-- A feature module: depends on `spectra-core` and `spectra-fprintd` (the fprintd proxies, shared with the fingerprint window) among Spectra crates, plus `zbus` (logind, UPower), anyhow, serde, schemars.
+- A feature module: depends on `spectra-core` and `spectra-fprintd` (the fprintd proxies, shared with the fingerprint window) among Spectra crates, plus `zbus` (logind), anyhow, serde, schemars.
 - Never lock the session and never send `lock` to a daemon a real shell uses (the user's default socket). Checks use a temp `SPECTRA_SOCKET`, `SPECTRA_CONFIG`, `XDG_STATE_HOME`.
 - Never talk to the real fprintd or run pam_fprintd in a check: the system bus is shared even in tools/sandbox (its config sets `[lock] fingerprint = "off"`). The finger's logic is checked against stand-in PAM stacks (`tools/lock-fingerprint-test`), the daemon side with fakes (`fingerprint/tests.rs`). `SPECTRA_LOCK_PREVIEW=pam` runs the finger too when the daemon says a reader is there.
 - Shell load checks set `SPECTRA_LOCK_PREVIEW=1` (overlay windows, no PAM, any Enter/Esc closes); `=pam` runs real PAM in the preview (Esc closes). Never the real session lock in checks.
 - `at_start` may lock only on the daemon's first start, never on a config reload. The shell's own start lock (192) only on the first load of a qs process, never on a QML reload (`startChecked` is persisted).
-- A hung system bus must never stall the lock or the daemon's start: logind, UPower and fprintd are probed with timeouts in spawned tasks.
+- A hung system bus must never stall the lock or the daemon's start: logind and fprintd are probed with timeouts in spawned tasks.
 - Config types derive `schemars::JsonSchema`; after a change run `tools/nix-options/gen`.
 
 ## Gotchas
@@ -16,7 +16,7 @@ Read the root AGENTS.md first; this file adds the rules for lock. Tier: stable.
 - Without `XDG_RUNTIME_DIR` or `HYPRLAND_INSTANCE_SIGNATURE`, `at_start` has no marker and locks at every daemon start (logged).
 - A failed marker write is logged only; it never affects locking.
 - `spectra lock --wait` retries up to 60 s while the daemon is down, then errors and sends nothing; the daemon keeps a request until the shell locks.
-- UPower probe: absent sets `upower: false` (the battery card then shows only the phone and never touches UPower); a failing or hung bus counts as present (Quickshell would log "Could not start UPower" otherwise, 099).
+- The battery card reads `power@1` (the power node), never UPower itself.
 - Desktop snapshots are experimental (`SPECTRA_LOCK_SNAPSHOT=1`); the lock starts transparent over the live desktop.
 - A finger match within 1.5 s of the first prompt after a lock or wake is dropped (193, power-button readers); probes that permit at once set `freshAfter: 0`.
 - `locked` waits for every lock view's lock-in (`LockSettle`, 3 s cap): a sleep holds until then; `on_lock` runs ~0.6 s after the lock-in starts.

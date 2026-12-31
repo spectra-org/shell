@@ -1,11 +1,12 @@
 import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
-import "../shell/designs/minimal/battery"
 import "../shell/designs/minimal/blocks"
+import "../nodes/power"
+import "fakeItems.js" as Items
 
 // The battery entry (166 BB1) and its popout (BP, PP1) with fake power
-// states (no UPower): the entry at 80 % discharging, 15 % low, 5 %
+// states (no UPower): the bar's battery item at 80 % discharging, 15 % low, 5 %
 // critical, 64 % charging and 100 % full on AC; the popout at 80 %
 // (balanced), 5 % critical (power saver) and charging.
 Page {
@@ -17,9 +18,9 @@ Page {
             upower: true,
             percent: pc,
             charge: charge,
-            on_battery: onBattery,
-            time_left_s: time,
-            rate_w: rate,
+            onBattery: onBattery,
+            timeLeftS: time,
+            rateW: rate,
             profile: profile,
             profiles: ["performance", "balanced", "power-saver"],
             degraded: degraded,
@@ -36,37 +37,71 @@ Page {
     readonly property var entries: [
         {
             label: "80 %",
-            info: d80
+            info: d80,
+            item: {
+                icon: "battery_5_bar",
+                percent: 80,
+                words: "Battery 80%, 3 h 12 min left"
+            }
         },
         {
             label: "15 % low",
-            info: low
+            info: low,
+            item: {
+                icon: "battery_1_bar",
+                percent: 15,
+                words: "Battery 15%, 38 min left",
+                tone: "warn",
+                charge: "low"
+            }
         },
         {
             label: "5 % critical",
-            info: crit
+            info: crit,
+            item: {
+                icon: "battery_alert",
+                percent: 5,
+                words: "Battery 5%, 9 min left",
+                tone: "urgent",
+                charge: "critical"
+            }
         },
         {
             label: "64 % charging",
-            info: chg
+            info: chg,
+            item: {
+                icon: "battery_charging_60",
+                percent: 64,
+                words: "Battery 64%, charging",
+                tone: "active",
+                charge: "charging"
+            }
         },
         {
             label: "100 % on AC",
-            info: full
+            info: full,
+            item: {
+                icon: "power",
+                percent: 100,
+                words: "Battery 100%, plugged in"
+            }
         }
     ]
     readonly property var popouts: [
         {
             label: "80 %, balanced",
-            info: d80
+            info: d80,
+            item: page.entries[0].item
         },
         {
             label: "5 % critical, power saver",
-            info: crit
+            info: crit,
+            item: page.entries[2].item
         },
         {
             label: "charging, degraded",
-            info: chg
+            info: chg,
+            item: page.entries[3].item
         }
     ]
 
@@ -97,10 +132,10 @@ Page {
                         level: Look.barLevel
                         radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                        BatteryEntry {
+                        BarIndicator {
                             anchors.centerIn: parent
                             width: parent.width
-                            info: e.modelData.info
+                            item: Items.batteryItem(e.modelData.item)
                         }
                     }
                 }
@@ -139,12 +174,12 @@ Page {
                             level: Look.barLevel
                             radius: Look.barFloating ? Look.radiusFull : 0
 
-                            BatteryEntry {
+                            BarIndicator {
                                 id: entry
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 y: parent.height - 60
-                                info: c.modelData.info
+                                item: Items.batteryItem(c.modelData.item)
                             }
                         }
 
@@ -155,7 +190,7 @@ Page {
                             shown: true
                             anchorY: bar.y + entry.y + entry.height / 2
                             content: Component {
-                                BatteryCard {
+                                Popout {
                                     info: c.modelData.info
                                 }
                             }

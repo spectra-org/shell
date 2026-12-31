@@ -11,13 +11,13 @@ import "../../../modules/power"
 //   number: the percent: low and critical in their tone, else onSurface
 //   fill:   the level bar: charging primary, on AC green, low and critical
 //           their tone, else onSurfaceVariant
-//   info:   the power state (Power.info or a fake one)
+//   info:   a battery state in power@1's shape
 QtObject {
     property var info: null
 
-    readonly property string level: Power.levelOf(info)
-    readonly property bool charging: Power.charging(info)
-    readonly property bool onAc: !(info?.on_battery ?? false)
+    readonly property string level: Battery.levelOf(info)
+    readonly property bool charging: Battery.charging(info)
+    readonly property bool onAc: !(info?.onBattery ?? false)
     readonly property color warn: level === "critical" ? Theme.error : Theme.peach
 
     readonly property color glyph: charging ? Theme.primary : level !== "normal" ? warn : Look.barIconColor

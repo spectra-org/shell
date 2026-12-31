@@ -3,3 +3,5 @@ import qs.core auto
 import qs.designs.minimal auto
 import qs.designs.minimal.blocks auto
 import qs.designs.minimal.radios auto
+import qs.designs.minimal.battery auto
+import qs.modules.power auto

@@ -374,11 +374,6 @@ pub enum ClientMsg {
         stage: IdleStage,
         idle: bool,
     },
-    /// Switch the power profile (power-profiles-daemon's name).
-    #[serde(rename = "power_profile")]
-    PowerProfile {
-        profile: String,
-    },
     /// A brightness key on the focused monitor `focused`; the daemon's
     /// `[brightness] keys` picks the screens it changes.
     #[serde(rename = "brightness_key")]
@@ -1508,14 +1503,6 @@ mod tests {
             ClientMsg::Idle {
                 stage: IdleStage::Dim,
                 idle: true
-            }
-        );
-        let m: ClientMsg =
-            serde_json::from_str(r#"{"type":"power_profile","profile":"power-saver"}"#).unwrap();
-        assert_eq!(
-            m,
-            ClientMsg::PowerProfile {
-                profile: "power-saver".into()
             }
         );
     }

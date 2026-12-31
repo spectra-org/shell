@@ -7,7 +7,8 @@ import "blocks"
 
 // One bar item from indicator@1 (197), drawn the same way for every
 // provider. In a pill (`plain`): its glyph alone in a slot. On its own, a
-// look (`cfg.look`; default ring with a level, else the glyph):
+// look (`cfg.look`; default ring with a level, else the glyph in a
+// control-sized slot):
 //   output:  the glyph
 //   ring:    the glyph in a thin ring that fills with the level
 //   outputs: a pill with a glyph per choice, the active one filled
@@ -15,7 +16,9 @@ import "blocks"
 //   volume:  the level glyph over the label
 // Tones: active the status colour, normal the icon colour, warn yellow,
 // urgent error, off dimmed; on its own an active item with one choice
-// (nothing to switch to) takes the icon colour. Busy pulses.
+// (nothing to switch to) takes the icon colour. Busy pulses. A battery's
+// `charge` colours it instead: charging primary, low peach, critical error
+// on a disc of errorContainer.
 // Clicks (cfg.click, middle_click, right_click; default the item's
 // primary, secondary and "popout"; an accessibility press is a click) and
 // the wheel (cfg.scroll, default the item's scroll) run an action:
@@ -41,14 +44,16 @@ Item {
     readonly property var choices: JSON.parse(choicesKey)
     readonly property bool single: choices.length <= 1
     readonly property real level: it.level ?? 0
-    readonly property string look: cfg?.look ?? (it.level !== null && it.level !== undefined ? "ring" : "output")
+    readonly property string look: cfg?.look ?? (it.level !== null && it.level !== undefined ? "ring" : "glyph")
     readonly property bool urgent: it.tone === "urgent"
 
     function toneColor(tone) {
         return tone === "active" ? Look.barStatusColor : tone === "warn" ? Theme.yellow : tone === "urgent" ? Theme.error : tone === "off" ? Theme.outline : Look.barIconColor;
     }
-    readonly property color glyphColor: toneColor(it.tone)
-    readonly property color tint: it.tone === "active" && single ? Look.barIconColor : glyphColor
+    readonly property string charge: it.charge ?? "none"
+    readonly property var chargeColor: charge === "charging" ? Theme.primary : charge === "low" ? Theme.peach : charge === "critical" ? Theme.error : null
+    readonly property color glyphColor: chargeColor ?? toneColor(it.tone)
+    readonly property color tint: chargeColor ?? (it.tone === "active" && single ? Look.barIconColor : toneColor(it.tone))
     readonly property color levelColor: urgent ? Theme.error : Theme.primary
     // A filled outline glyph (a TV) would be a solid block.
     readonly property bool fill: Look.barIconFilled && !it.outline
@@ -130,11 +135,20 @@ Item {
         onWheel: wheel => root.wheelStep(wheel)
     }
 
+    Rectangle {
+        anchors.centerIn: parent
+        width: Look.control.sm
+        height: Look.control.sm
+        radius: Look.radiusFull
+        color: Theme.errorContainer
+        visible: root.charge === "critical"
+    }
+
     Loader {
         id: body
         anchors.centerIn: root.plain ? parent : undefined
         anchors.horizontalCenter: root.plain ? undefined : parent.horizontalCenter
-        sourceComponent: root.plain ? glyphOnly : root.look === "outputs" ? pill : root.look === "bar" ? line : root.look === "volume" ? number : root.look === "ring" ? ring : glyph
+        sourceComponent: root.plain ? glyphOnly : root.look === "outputs" ? pill : root.look === "bar" ? line : root.look === "volume" ? number : root.look === "ring" ? ring : root.look === "glyph" ? slot : glyph
     }
 
     Component {
@@ -161,6 +175,18 @@ Item {
                     duration: 600
                     easing.type: Easing.InOutSine
                 }
+            }
+        }
+    }
+
+    Component {
+        id: slot
+        Item {
+            implicitWidth: Look.control.sm
+            implicitHeight: Look.control.sm
+            Loader {
+                anchors.centerIn: parent
+                sourceComponent: glyphOnly
             }
         }
     }

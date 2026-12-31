@@ -31,8 +31,8 @@ function bluetooth(bt) {
 }
 
 // The pill's slots in `icons` order: a glyph without its hardware (no
-// Wi-Fi card, no adapter, no battery) takes no space; `hasWifi`: the
-// network node publishes a Wi-Fi item.
+// Wi-Fi card, no adapter, no battery) takes no space; `hasWifi`,
+// `hasBattery`: a node publishes that item.
 function shown(icons, hasWifi, bt, hasBattery) {
     return icons.filter(function (i) {
         return i === "wifi" ? hasWifi : i === "bluetooth" ? bluetooth(bt) !== null : i === "battery" ? hasBattery : false;

@@ -5,14 +5,12 @@ import QtQuick.Layouts
 import "../../core"
 import "../../modules/bluetooth"
 import "../../contracts" as Contracts
-import "../../modules/power"
 import "../../modules/radios"
 import "../../modules/plugins"
 import "../../modules/privacy"
 import "../../modules/sharing"
 import "../../modules/bar/statusGroup.js" as Group
 import "indicators.js" as Indicators
-import "battery"
 import "radios"
 import "blocks"
 import "apps"
@@ -55,7 +53,7 @@ Surface {
     // The privacy entry's {micApps, micBlocked, cameraApps, shareShown} shown instead of
     // the live ones (null = live; gallery).
     property var privacyFake: null
-    // The status pill's {bt, airplane, power} shown instead of the live
+    // The status pill's {bt, airplane} shown instead of the live
     // ones (null = live; gallery).
     property var statusFake: null
     property var modes: Daemon.state?.modes ?? []
@@ -168,7 +166,7 @@ Surface {
                         return tray;
                     if (modelData === "clock")
                         return clock;
-                    if (modelData === "audio")
+                    if (modelData === "audio" || modelData === "battery")
                         return indicatorEntry;
                     if (modelData === "modes")
                         return modes;
@@ -182,8 +180,6 @@ Surface {
                         return privacy;
                     if (modelData === "sharing")
                         return sharing;
-                    if (modelData === "battery")
-                        return battery;
                     if (modelData === "status" || modelData === "wifi" || modelData === "bluetooth")
                         return status;
                     if (modelData === "nextcloud")
@@ -294,13 +290,6 @@ Surface {
                         indicators: body.shownIndicators
                         bt: body.statusFake?.bt ?? Bt.view
                         airplane: body.statusFake?.airplane ?? Radios.airplane
-                        power: body.statusFake?.power ?? Power.info
-                    }
-                }
-                Component {
-                    id: battery
-                    BatteryEntry {
-                        popouts: body.popouts
                     }
                 }
                 Component {

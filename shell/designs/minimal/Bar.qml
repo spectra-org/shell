@@ -6,7 +6,6 @@ import "../../modules/launcher"
 import "../../modules/dock"
 import "../../modules/phone"
 import "../../modules/sharing"
-import "battery"
 import "radios"
 import "home"
 import "phone"
@@ -101,7 +100,7 @@ PanelWindow {
         controller: barPopouts
         barWindow: bar
         atRight: bar.atRight
-        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "battery" ? batteryCard : barPopouts.kind === "bluetooth" ? bluetoothCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
+        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "bluetooth" ? bluetoothCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -183,12 +182,6 @@ PanelWindow {
             cfg: bar.cfg.status ?? null
             popouts: barPopouts
         }
-    }
-
-    // The battery entry's popout.
-    Component {
-        id: batteryCard
-        BatteryCard {}
     }
 
     // The connect menu (175).

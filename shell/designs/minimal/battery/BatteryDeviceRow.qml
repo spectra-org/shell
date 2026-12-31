@@ -31,7 +31,7 @@ ColumnLayout {
         info: ({
                 percent: Math.round((row.device?.level ?? 0) * 100),
                 charge: row.device?.charging ? "charging" : "discharging",
-                on_battery: true
+                onBattery: true
             })
     }
 

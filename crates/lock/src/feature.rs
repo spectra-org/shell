@@ -1,7 +1,6 @@
 //! The lockscreen as a daemon feature: logind for the lock before sleep,
-//! UPower for the battery entry, the once-per-session lock at start.
+//! the once-per-session lock at start.
 
-use std::future::Future;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -11,7 +10,7 @@ use spectra_core::model::{FingerprintMode, LockAtOnce, LockFingerprint, LockInfo
 use spectra_core::reactions::{NoParams, Registry};
 use spectra_core::rt::time::timeout;
 
-use crate::{Config, Sleep, at_start_marker, fingerprint, logind, run_probed, upower};
+use crate::{Config, Sleep, at_start_marker, fingerprint, logind, run_with};
 
 pub struct LockFeature(pub Config);
 
@@ -43,7 +42,6 @@ impl Feature for LockFeature {
         let mut cfg = self.0;
         // Only the daemon's start may lock, never a config reload.
         cfg.first_start = ctx.first;
-        let upower = upower_probe(&cfg);
         if cfg.enable && cfg.at_start && cfg.first_start {
             let runtime = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
             let instance = std::env::var("HYPRLAND_INSTANCE_SIGNATURE").ok();
@@ -61,7 +59,7 @@ impl Feature for LockFeature {
             FingerprintMode::Off
         };
         Ok(vec![
-            Box::pin(run_probed(ctx.bus.clone(), cfg, sleep(), upower)),
+            Box::pin(run_with(ctx.bus.clone(), cfg, sleep())),
             Box::pin(fingerprint::run(
                 ctx.bus.clone(),
                 finger,
@@ -85,33 +83,6 @@ async fn sleep() -> Option<Sleep> {
         Err(_) => {
             eprintln!("lock: no logind (timed out); no lock before sleep");
             None
-        }
-    }
-}
-
-/// Whether UPower is there for the battery card: asked only when an entry
-/// list has "battery"; a bus that fails or hangs (3 s) counts as there.
-fn upower_probe(cfg: &Config) -> impl Future<Output = bool> + use<> {
-    let wanted = cfg.entries.iter().any(|e| e == "battery")
-        || cfg
-            .monitors
-            .iter()
-            .any(|o| o.entries.iter().flatten().any(|e| e == "battery"));
-    async move {
-        if !wanted {
-            return true;
-        }
-        match timeout(Duration::from_secs(3), upower::present()).await {
-            Ok(Ok(true)) => true,
-            Ok(Ok(false)) => {
-                eprintln!("lock: no UPower on the system bus; battery card shows only the phone");
-                false
-            }
-            Ok(Err(e)) => {
-                eprintln!("lock: UPower probe failed ({e}); UPower assumed");
-                true
-            }
-            Err(_) => true,
         }
     }
 }

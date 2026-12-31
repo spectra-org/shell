@@ -4,7 +4,7 @@ import QtQuick
 import "../shell/contracts" as Contracts
 
 // Fake Wi-Fi, Bluetooth and battery states in the shape the radio designs
-// read (network@1, Bt.view, state.power), from the LaptopNetwork mockup's
+// read (network@1, Bt.view, power@1), from the LaptopNetwork mockup's
 // boards (166 NW3, BT1, AP1). Wi-Fi is the contract's fakes. Gallery only.
 QtObject {
     readonly property var contract: Contracts.Network {}
@@ -123,15 +123,14 @@ QtObject {
             upower: true,
             percent: 64,
             charge: "discharging",
-            on_battery: true,
-            time_left_s: 9000,
-            rate_w: 8.2,
+            onBattery: true,
+            timeLeftS: 9000,
+            rateW: 8.2,
             profile: "balanced",
             profiles: ["performance", "balanced", "power-saver"],
             degraded: null,
             low: 15,
-            critical: 5,
-            lid_closed: false
+            critical: 5
         })
     readonly property var noBattery: ({
             present: false

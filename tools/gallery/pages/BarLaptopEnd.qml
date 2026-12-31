@@ -17,8 +17,7 @@ Page {
     function st(c: string): var {
         return {
             connect: FakeConnect.info(c),
-            nextcloud: FakeServices.nextcloudPart("syncing"),
-            power: FakeRadios.power
+            nextcloud: FakeServices.nextcloudPart("syncing")
         };
     }
     readonly property var galleryStates: ({
@@ -73,7 +72,7 @@ Page {
                         entries: ["spacer", "clock", "status", "audio", "nextcloud", "connect"]
                     })
                     monitorName: "eDP-1"
-                    indicators: Items.indicators(true, 0.54, c.modelData.muted, [
+                    indicators: Items.withBattery(Items.indicators(true, 0.54, c.modelData.muted, [
                         {
                             id: 1,
                             kind: c.modelData.kind,
@@ -86,11 +85,10 @@ Page {
                             label: "Speakers",
                             active: false
                         }
-                    ], FakeRadios.net("connected"))
+                    ], FakeRadios.net("connected")), FakeRadios.power)
                     statusFake: ({
                             bt: FakeRadios.bt("main"),
-                            airplane: false,
-                            power: FakeRadios.power
+                            airplane: false
                         })
                 }
             }

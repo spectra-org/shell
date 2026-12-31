@@ -85,3 +85,45 @@ function mixerState(volume, muted, outputs, inputs, mic, micMuted) {
     };
     return s;
 }
+
+// The power node's battery item as the bar gets it (the node is Rust, so
+// its rules are not run here); `b`: {icon, percent, words, tone, charge}.
+function batteryItem(b) {
+    return {
+        id: "battery",
+        node: "power",
+        icon: b.icon,
+        outline: false,
+        label: b.percent + "%",
+        tooltip: b.words,
+        badge: "",
+        tone: b.tone ?? "normal",
+        charge: b.charge ?? "none",
+        busy: false,
+        level: null,
+        levelIcon: "",
+        choices: [],
+        popout: "Popout.qml",
+        actions: {
+            primary: "popout",
+            secondary: "",
+            scroll: ""
+        }
+    };
+}
+
+// `state` (indicator@1) with the battery item of a power@1 state (none
+// without a battery).
+function withBattery(state, power) {
+    if (!(power?.present ?? false))
+        return state;
+    return Object.assign({
+        power: {
+            items: [batteryItem({
+                    icon: "battery_4_bar",
+                    percent: power.percent,
+                    words: "Battery " + power.percent + "%"
+                })]
+        }
+    }, state);
+}

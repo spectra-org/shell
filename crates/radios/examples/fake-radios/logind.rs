@@ -1,4 +1,5 @@
-//! The fake logind: the lid and the session's SetBrightness.
+//! The fake logind: the lid, the session's SetBrightness and the power
+//! actions, which only log.
 
 pub struct Login {
     pub lid: bool,
@@ -13,6 +14,18 @@ impl Login {
     #[zbus(property)]
     fn docked(&self) -> bool {
         false
+    }
+    fn suspend(&self, _interactive: bool) {
+        eprintln!("fake-radios: logind Suspend");
+    }
+    fn hibernate(&self, _interactive: bool) {
+        eprintln!("fake-radios: logind Hibernate");
+    }
+    fn power_off(&self, _interactive: bool) {
+        eprintln!("fake-radios: logind PowerOff");
+    }
+    fn reboot(&self, _interactive: bool) {
+        eprintln!("fake-radios: logind Reboot");
     }
 }
 

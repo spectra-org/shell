@@ -26,7 +26,6 @@ var info = {
         notifications: "glance",
         battery: "full"
     },
-    upower: true,
     at_start: false,
     fingerprint_fresh_ms: 1500
 };

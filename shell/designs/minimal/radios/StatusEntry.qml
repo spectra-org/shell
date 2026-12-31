@@ -3,9 +3,7 @@ import ".."
 import "../../../contracts" as Contracts
 import "../indicators.js" as Indicators
 import "../../../modules/bluetooth"
-import "../../../modules/power"
 import "../../../modules/radios"
-import "../battery"
 import "../blocks"
 import "glyphs.js" as G
 
@@ -19,8 +17,9 @@ import "glyphs.js" as G
 //   pill:     draw the pill (false: the lone `wifi` / `bluetooth` entries)
 //   grouped:  in the bar's status group, whose pill pads it (no own padding)
 //   popouts:  the bar's BarPopoutState (null: none, e.g. the gallery)
-//   indicators: indicator@1's state (the Wi-Fi item; default: live)
-//   bt, airplane, power: shown instead of the live ones (gallery)
+//   indicators: indicator@1's state (the Wi-Fi and battery items; default:
+//               live)
+//   bt, airplane: shown instead of the live ones (gallery)
 Item {
     id: root
 
@@ -31,14 +30,13 @@ Item {
     property var indicators: live.state
     property var bt: Bt.view
     property bool airplane: Radios.airplane
-    property var power: Power.info
 
     readonly property var wifi: Indicators.find(indicators, "wifi")
     readonly property var btLook: G.bluetooth(bt)
-    readonly property bool hasBattery: power?.present ?? false
+    readonly property var battery: Indicators.find(indicators, "battery")
     // A string, so the slots are rebuilt only when they change, not on every
     // Wi-Fi patch (a rebuilt slot under the pointer would close its popout).
-    readonly property string shownKey: G.shown(icons, wifi !== null, bt, hasBattery).join(",")
+    readonly property string shownKey: G.shown(icons, wifi !== null, bt, battery !== null).join(",")
     readonly property var shown: shownKey === "" ? [] : shownKey.split(",")
     readonly property bool empty: shown.length === 0
 
@@ -88,11 +86,11 @@ Item {
     }
     Component {
         id: batterySlot
-        BatteryEntry {
-            width: Look.barWsSlot
-            height: Look.barWsSlot
+        BarIndicator {
+            item: root.battery
+            cfg: null
             popouts: root.popouts
-            info: root.power
+            plain: true
         }
     }
 }

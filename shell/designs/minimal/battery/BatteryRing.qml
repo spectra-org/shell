@@ -27,7 +27,7 @@ Item {
         info: ({
                 percent: Math.round(root.level * 100),
                 charge: root.charging ? "charging" : "discharging",
-                on_battery: true
+                onBattery: true
             })
     }
 

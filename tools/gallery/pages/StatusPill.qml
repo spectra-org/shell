@@ -90,10 +90,9 @@ Page {
                         StatusEntry {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: Look.space.lg
-                            indicators: Items.wifi(s.modelData.net, s.modelData.airplane ?? false)
+                            indicators: Items.withBattery(Items.wifi(s.modelData.net, s.modelData.airplane ?? false), FakeRadios.power)
                             bt: s.modelData.bt
                             airplane: s.modelData.airplane ?? false
-                            power: FakeRadios.power
                         }
                     }
                     Label {
@@ -142,13 +141,12 @@ Page {
                             y: Look.space.lg
                             icons: e.modelData.icons
                             pill: !!e.modelData.desktop
-                            indicators: Items.wifi(e.modelData.desktop ? Object.assign(FakeRadios.net("none"), {
+                            indicators: Items.withBattery(Items.wifi(e.modelData.desktop ? Object.assign(FakeRadios.net("none"), {
                                 present: false
-                            }) : FakeRadios.net("connected"))
+                            }) : FakeRadios.net("connected")), e.modelData.desktop ? FakeRadios.noBattery : FakeRadios.power)
                             bt: e.modelData.desktop ? Object.assign(FakeRadios.bt("main"), {
                                 present: false
                             }) : FakeRadios.bt("main")
-                            power: e.modelData.desktop ? FakeRadios.noBattery : FakeRadios.power
                         }
                     }
                     Label {

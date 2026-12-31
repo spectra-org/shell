@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Services.UPower
 import "../../../modules/power"
 import "../../../modules/phone/connect.js" as P
 
@@ -10,11 +9,12 @@ import "../../../modules/phone/connect.js" as P
 // devices` order, at most `max_rows`; away ones with their last charge),
 // and at "full" also the wireless peripherals (mouse, keyboard, headset,
 // controller) that report a charge. Without UPower (a desktop) only the
-// devices; UPower is then never touched.
+// devices.
 //   privacy: "full" | "glance"
-//   devices: [{kind, name, level (0..1), charging, time}] (fromUPower()
-//            reads them; time: seconds to empty or to full, 0 unknown, the
-//            laptop only)
+//   devices: [{kind, name, level (0..1), charging, time}] (fromPower()
+//            maps power@1's batteries; time: seconds to empty or to full,
+//            0 unknown, the laptop only)
+//   low, critical: power@1's thresholds
 //   connect: ConnectInfo
 //   (read) laptop, laptopInfo (a power state for BatteryTone), others
 //          [{glyph, chargeGlyph, name, level, charging, away, seen}], shown
@@ -24,6 +24,8 @@ QtObject {
     property string privacy: "full"
     property var devices: []
     property var connect: null
+    property int low: 15
+    property int critical: 5
 
     readonly property var laptop: (devices ?? []).find(d => d.kind === "laptop") ?? null
     readonly property var others: (connect?.enable !== true ? [] : P.lockDevices(connect).map(d => ({
@@ -50,49 +52,25 @@ QtObject {
     readonly property var laptopInfo: laptop === null ? null : {
         percent: Math.round(laptop.level * 100),
         charge: laptop.charging ? "charging" : "discharging",
-        on_battery: !laptop.charging,
-        low: Power.info?.low ?? 15,
-        critical: Power.info?.critical ?? 5
+        onBattery: !laptop.charging,
+        low: root.low,
+        critical: root.critical
     }
 
-    function kindOf(d) {
-        if (d.isLaptopBattery)
-            return "laptop";
-        switch (d.type) {
-        case UPowerDeviceType.Mouse:
-            return "mouse";
-        case UPowerDeviceType.Keyboard:
-            return "keyboard";
-        case UPowerDeviceType.Headset:
-        case UPowerDeviceType.Headphones:
-            return "headset";
-        case UPowerDeviceType.GamingInput:
-            return "gamepad";
-        default:
-            return "";
-        }
-    }
-
-    function fromUPower() {
-        const out = [];
-        for (const d of UPower.devices.values) {
-            const kind = kindOf(d);
-            if (kind === "" || !d.ready)
-                continue;
-            out.push({
-                kind: kind,
-                name: d.model || "",
-                level: d.percentage,
-                charging: d.state === UPowerDeviceState.Charging,
-                time: kind !== "laptop" ? 0 : d.state === UPowerDeviceState.Charging ? d.timeToFull : d.state === UPowerDeviceState.Discharging ? d.timeToEmpty : 0
-            });
-        }
-        return out;
+    // power@1's batteries as this entry draws them.
+    function fromPower(state) {
+        return (state?.batteries ?? []).map(b => ({
+                    kind: b.device,
+                    name: b.name,
+                    level: b.percent / 100,
+                    charging: b.charge === "charging",
+                    time: b.device === "laptop" ? b.timeLeftS : 0
+                }));
     }
 
     // "3 h 12 min left", "1 h 05 min to full"; "" unknown.
     function timeText(d) {
-        const t = Power.formatTime(Math.round(d?.time ?? 0));
+        const t = Battery.formatTime(Math.round(d?.time ?? 0));
         return t === "" ? "" : t + (d.charging ? " to full" : " left");
     }
 

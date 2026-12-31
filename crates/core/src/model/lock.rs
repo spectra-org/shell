@@ -144,10 +144,6 @@ pub struct LockInfo {
     /// The battery entry's look (absent: `devices`).
     #[serde(default)]
     pub battery: LockBattery,
-    /// UPower is on the system bus; false: the battery card shows only the
-    /// phone, and the shell never starts its UPower service.
-    #[serde(default = "upower_default")]
-    pub upower: bool,
     /// `[lock] at_start` as configured: the shell locks at its own first
     /// start from the state cache, before the daemon answers.
     #[serde(default)]
@@ -160,10 +156,6 @@ pub struct LockInfo {
 
 fn fresh_default() -> u32 {
     1500
-}
-
-fn upower_default() -> bool {
-    true
 }
 
 impl Default for LockInfo {
@@ -184,7 +176,6 @@ impl Default for LockInfo {
             widgets: LockWidgets::Cards,
             privacy: lock_privacy_defaults(),
             battery: LockBattery::default(),
-            upower: true,
             at_start: false,
             fingerprint_fresh_ms: 1500,
         }

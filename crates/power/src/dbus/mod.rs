@@ -5,6 +5,7 @@
 //! the daemon. Needs a bus, so the decisions are tested in the loop and
 //! this adapter against `examples/fake-power.rs`.
 
+mod devices;
 mod logind;
 mod ppd;
 mod props;
@@ -16,7 +17,7 @@ use spectra_core::rt::BoxFuture;
 use spectra_core::rt::sync::mpsc::UnboundedSender;
 use spectra_core::rt::time::timeout;
 
-use crate::port::{Backend, Update};
+use crate::port::{Action, Backend, Device, Update};
 
 const TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -68,6 +69,24 @@ impl Backend for System {
             timeout(TIMEOUT, ppd::set(&conn, &profile))
                 .await
                 .map_err(|_| anyhow::anyhow!("power-profiles-daemon timed out"))?
+        })
+    }
+
+    fn watch_devices(&self, tx: UnboundedSender<Vec<Device>>) -> BoxFuture<'static, ()> {
+        Box::pin(async move {
+            match connect().await {
+                Ok(c) => devices::watch(c, tx).await,
+                Err(e) => eprintln!("power: no system bus ({e}); no batteries"),
+            }
+        })
+    }
+
+    fn act(&self, action: Action) -> BoxFuture<'static, anyhow::Result<()>> {
+        Box::pin(async move {
+            let conn = connect().await?;
+            timeout(TIMEOUT, logind::act(&conn, action))
+                .await
+                .map_err(|_| anyhow::anyhow!("logind timed out"))?
         })
     }
 }

@@ -15,8 +15,7 @@ Page {
 
     readonly property var galleryState: ({
             connect: FakeConnect.info("one"),
-            nextcloud: FakeServices.nextcloudPart("syncing"),
-            power: FakeRadios.noBattery
+            nextcloud: FakeServices.nextcloudPart("syncing")
         })
 
     Row {
@@ -60,8 +59,7 @@ Page {
                             bt: c.modelData === "bluetooth-on" ? FakeRadios.bt("main") : Object.assign({}, FakeRadios.bt("off"), {
                                 present: false
                             }),
-                            airplane: false,
-                            power: FakeRadios.noBattery
+                            airplane: false
                         })
                 }
             }

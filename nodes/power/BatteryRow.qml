@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import ".."
-import "../../../core"
-import "../blocks"
+import Spectra.Design
 
 // A row of the battery popout: a glyph, what (quiet) and its value.
 //   icon, key, value: the glyph, the name, the value ("" = none)

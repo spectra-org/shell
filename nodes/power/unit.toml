@@ -1,0 +1,9 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "power@1 and the bar's battery item (indicator@1) from UPower, power-profiles-daemon and logind: a Rust node linked into the daemon (crates/power/src/node), with the battery popout."
+decisions = [166, 197]
+live = [
+  "nix develop -c tools/router-test/load.sh: the power node runs, power@1 live, set_profile and act reach the fakes",
+  "nix develop -c tools/battery-live-test/run.sh /tmp/claude-$UID/<dir>: the real shell on a nested Hyprland with fake UPower, power-profiles-daemon and logind",
+]

@@ -15,12 +15,16 @@ pub struct Object {
 }
 
 impl Object {
-    pub async fn new(
+    pub async fn new<P>(
         conn: &zbus::Connection,
         service: &'static str,
-        path: &'static str,
+        path: P,
         iface: &'static str,
-    ) -> anyhow::Result<Object> {
+    ) -> anyhow::Result<Object>
+    where
+        P: TryInto<zbus::ObjectPath<'static>>,
+        P::Error: Into<zbus::Error>,
+    {
         let proxy = PropertiesProxy::builder(conn)
             .destination(service)
             .path(path)

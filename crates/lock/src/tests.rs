@@ -587,38 +587,6 @@ fn unknown_entries_are_dropped_with_warnings() {
     assert!(cfg("").drop_unknown_entries().is_empty());
 }
 
-async fn probed(upower: bool) -> LockInfo {
-    let bus = Bus::new();
-    let mut rx = bus.subscribe();
-    spectra_core::rt::spawn(run_probed(
-        bus.clone(),
-        cfg("entries = [\"clock\", \"battery\", \"password\"]"),
-        std::future::ready(None),
-        std::future::ready(upower),
-    ));
-    let got = drain(&mut rx).await;
-    let Some(i) = got.first().and_then(|e| e.part::<LockInfo>()) else {
-        panic!("{got:?}")
-    };
-    i.clone()
-}
-
-// Without UPower on the system bus (a desktop) the battery entry stays, so
-// the phone in reach still shows in it (170 PL2); `upower: false` tells the
-// shell never to start Quickshell's UPower service (it logs "Could not
-// start UPower" on every shell start).
-#[spectra_core::rt::test(paused)]
-async fn probed_without_upower_keeps_battery_and_says_so() {
-    let i = probed(false).await;
-    assert_eq!(i.default.entries, vec!["clock", "battery", "password"]);
-    assert!(!i.upower);
-}
-
-#[spectra_core::rt::test(paused)]
-async fn probed_with_upower_says_so() {
-    assert!(probed(true).await.upower);
-}
-
 #[test]
 fn fingerprint_key() {
     use spectra_core::model::FingerprintMode;

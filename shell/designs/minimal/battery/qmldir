@@ -1,6 +1,3 @@
-BatteryCard BatteryCard.qml
-BatteryEntry BatteryEntry.qml
-BatteryRow BatteryRow.qml
 BatteryTone BatteryTone.qml
 BatteryRing BatteryRing.qml
 BatteryPowerCard BatteryPowerCard.qml

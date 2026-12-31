@@ -1,13 +1,13 @@
 //! The power loop: the port's updates become `state.power`, the
-//! `PowerChanged` events the rules compare and the warnings; profile
-//! requests (the popout, rules) go back through the port.
+//! `PowerChanged` events the rules compare and the warnings; the rules'
+//! profile action goes back through the port (the popout's goes through
+//! the node).
 
 use std::future::Future;
 use std::sync::Arc;
 
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{Charge, PowerInfo};
-use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::JoinHandle;
 use spectra_core::rt::sync::broadcast::error::RecvError;
 use spectra_core::rt::sync::mpsc;
@@ -108,14 +108,11 @@ pub fn run(
                     }
                 }
                 ev = rx.recv() => match ev {
-                    Ok(Event::Client(ClientMsg::PowerProfile { profile })) => {
-                        set(&bus, &*backend, &info, profile, None);
-                    }
                     Ok(Event::Action { kind, params, cause }) if kind == "power.profile" => {
                         let rule = cause.last().cloned().unwrap_or_default();
                         match params.as_str() {
-                            Some(p) => set(&bus, &*backend, &info, p.to_string(), Some(rule)),
-                            None => failed(&bus, Some(rule), format!("power.profile: not a name: {params}")),
+                            Some(p) => set(&bus, &*backend, &info, p.to_string(), rule),
+                            None => failed(&bus, rule, format!("power.profile: not a name: {params}")),
                         }
                     }
                     Ok(_) => {}
@@ -127,16 +124,13 @@ pub fn run(
     }
 }
 
-fn failed(bus: &Bus, rule: Option<String>, error: String) {
+fn failed(bus: &Bus, rule: String, error: String) {
     eprintln!("power: {error}");
-    if let Some(rule) = rule {
-        bus.publish(Event::ActionFailed { rule, error });
-    }
+    bus.publish(Event::ActionFailed { rule, error });
 }
 
-/// Switches the profile off the loop; `rule`: a rule asked (its failure is
-/// reported to the engine).
-fn set(bus: &Bus, backend: &dyn Backend, info: &PowerInfo, profile: String, rule: Option<String>) {
+/// Switches the profile off the loop for `rule`, which hears why not.
+fn set(bus: &Bus, backend: &dyn Backend, info: &PowerInfo, profile: String, rule: String) {
     if !info.profiles.contains(&profile) {
         let why = if info.profiles.is_empty() {
             "no power-profiles-daemon".to_string()

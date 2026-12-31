@@ -4,7 +4,7 @@ use spectra_core::rt::stream::StreamExt;
 use spectra_core::rt::sync::mpsc::UnboundedSender;
 
 use super::props::{Object, bool_of};
-use crate::port::Update;
+use crate::port::{Action, Update};
 
 const NAME: &str = "org.freedesktop.login1";
 
@@ -13,6 +13,25 @@ pub async fn watch(conn: zbus::Connection, tx: UnboundedSender<Update>) {
         eprintln!("power: logind: {e}; no lid");
         let _ = tx.send(Update::Lid(None));
     }
+}
+
+/// `interactive`: polkit may ask, as `systemctl` does.
+pub async fn act(conn: &zbus::Connection, action: Action) -> anyhow::Result<()> {
+    let method = match action {
+        Action::Suspend => "Suspend",
+        Action::Hibernate => "Hibernate",
+        Action::PowerOff => "PowerOff",
+        Action::Reboot => "Reboot",
+    };
+    conn.call_method(
+        Some(NAME),
+        "/org/freedesktop/login1",
+        Some("org.freedesktop.login1.Manager"),
+        method,
+        &(true,),
+    )
+    .await?;
+    Ok(())
 }
 
 async fn follow(conn: &zbus::Connection, tx: &UnboundedSender<Update>) -> anyhow::Result<()> {

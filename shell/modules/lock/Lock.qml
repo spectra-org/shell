@@ -103,10 +103,6 @@ Singleton {
     }
     readonly property string pamDirectory: info.pam_dir ?? (Quickshell.shellDir + "/assets/pam.d")
 
-    // UPower is on the system bus (daemon probe); false: the battery card
-    // shows only the phone and never starts the UPower service.
-    readonly property bool upower: info.upower !== false
-
     // Entries: cards (default) or chips.
     readonly property string widgets: info.widgets === "chips" ? "chips" : "cards"
     // The battery entry: "devices" (default) or "power".

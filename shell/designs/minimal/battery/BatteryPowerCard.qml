@@ -71,7 +71,7 @@ LockCard {
         }
         Icon {
             Layout.alignment: Qt.AlignBottom
-            name: Power.glyphOf(card.model.laptopInfo)
+            name: Battery.glyphOf(card.model.laptopInfo)
             size: Look.icon.lg
             filled: true
             color: tone.icon

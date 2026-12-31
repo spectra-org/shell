@@ -10,7 +10,6 @@ pub mod fingerprint;
 pub mod keyring;
 pub mod logind;
 pub mod resolve;
-pub mod upower;
 
 pub use config::{Config, Override};
 
@@ -138,21 +137,9 @@ pub fn run_with(
     cfg: Config,
     sleep: impl Future<Output = Option<Sleep>>,
 ) -> impl Future<Output = anyhow::Result<()>> {
-    run_probed(bus, cfg, sleep, std::future::ready(true))
-}
-
-/// `run_with` plus the UPower probe: without UPower the shell is told so
-/// (the battery card then shows only the phone).
-pub fn run_probed(
-    bus: Bus,
-    mut cfg: Config,
-    sleep: impl Future<Output = Option<Sleep>>,
-    upower: impl Future<Output = bool>,
-) -> impl Future<Output = anyhow::Result<()>> {
     let mut rx = bus.subscribe();
     async move {
-        let (sleep, upower) = spectra_core::rt::future::zip(sleep, upower).await;
-        cfg.upower = upower;
+        let sleep = sleep.await;
         let commands = command_runner();
         let (mut signals, cmds) = match sleep {
             Some(s) => (Some(s.signals), Some(s.cmds)),

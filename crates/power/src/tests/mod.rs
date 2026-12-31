@@ -1,6 +1,8 @@
 //! The loop against a fake port.
 
+mod item;
 mod kinds;
+mod node;
 mod warn;
 
 use std::sync::{Arc, Mutex};
@@ -8,18 +10,19 @@ use std::time::Duration;
 
 use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{Charge, PowerInfo};
-use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::BoxFuture;
 use spectra_core::rt::sync::broadcast::Receiver;
 use spectra_core::rt::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
-use crate::port::{Backend, Battery, Profiles, Update};
+use crate::port::{Action, Backend, Battery, Device, Profiles, Update};
 use crate::run::apply;
 use crate::{Config, run};
 
 pub struct Fake {
     rx: Mutex<Option<UnboundedReceiver<Update>>>,
     pub sets: Arc<Mutex<Vec<String>>>,
+    pub devices: Vec<Device>,
+    pub acts: Arc<Mutex<Vec<Action>>>,
 }
 
 impl Backend for Fake {
@@ -34,6 +37,19 @@ impl Backend for Fake {
 
     fn set_profile(&self, profile: String) -> BoxFuture<'static, anyhow::Result<()>> {
         self.sets.lock().unwrap().push(profile);
+        Box::pin(async { Ok(()) })
+    }
+
+    fn watch_devices(&self, tx: UnboundedSender<Vec<Device>>) -> BoxFuture<'static, ()> {
+        let list = self.devices.clone();
+        Box::pin(async move {
+            let _ = tx.send(list);
+            std::future::pending().await
+        })
+    }
+
+    fn act(&self, action: Action) -> BoxFuture<'static, anyhow::Result<()>> {
+        self.acts.lock().unwrap().push(action);
         Box::pin(async { Ok(()) })
     }
 }
@@ -57,6 +73,8 @@ pub fn start(c: &str, first: bool) -> Run {
     let fake = Fake {
         rx: Mutex::new(Some(frx)),
         sets: sets.clone(),
+        devices: Vec::new(),
+        acts: Default::default(),
     };
     spectra_core::rt::spawn(run(bus.clone(), cfg(c), Arc::new(fake), first));
     Run {
@@ -191,19 +209,6 @@ async fn disabled_stays_quiet() {
     r.feed.send(discharging(10.0)).unwrap();
     let evs = drain(&mut r.rx).await;
     assert_eq!(infos(&evs), [PowerInfo::default()]);
-}
-
-#[spectra_core::rt::test]
-async fn the_popout_switches_the_profile() {
-    let mut r = start("", true);
-    r.feed.send(profiles("balanced")).unwrap();
-    drain(&mut r.rx).await;
-    for p in ["power-saver", "nope", "balanced"] {
-        r.bus
-            .publish(Event::Client(ClientMsg::PowerProfile { profile: p.into() }));
-    }
-    drain(&mut r.rx).await;
-    assert_eq!(*r.sets.lock().unwrap(), ["power-saver"]);
 }
 
 #[spectra_core::rt::test]

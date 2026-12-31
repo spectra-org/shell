@@ -7,6 +7,7 @@ pub mod config;
 pub mod dbus;
 pub mod feature;
 mod kinds;
+pub mod node;
 pub mod port;
 mod run;
 mod warn;

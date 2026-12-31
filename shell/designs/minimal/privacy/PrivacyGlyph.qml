@@ -70,7 +70,7 @@ Item {
         border.color: root.ring
 
         SequentialAnimation on opacity {
-            running: root.pulse && root.visible && !Power.batteryMode
+            running: root.pulse && root.visible && !Battery.batteryMode
             loops: Animation.Infinite
             // Held still in battery mode: back to fully shown.
             onRunningChanged: if (!running)

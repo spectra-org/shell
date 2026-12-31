@@ -45,10 +45,9 @@ Column {
                 id: entry
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Look.space.xl
-                indicators: Items.wifi(root.net, root.airplane)
+                indicators: Items.withBattery(Items.wifi(root.net, root.airplane), FakeRadios.power)
                 bt: root.bt
                 airplane: root.airplane
-                power: FakeRadios.power
             }
         }
 

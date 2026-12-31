@@ -2,28 +2,33 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import ".."
-import "../../../core"
-import "../../../modules/power"
-import "../blocks"
+import Spectra.Contracts
+import Spectra.Design
 
 // The battery popout (166 BP, PP1), inside BarPopout: the glyph, the
 // percent and what it means (time left or to full), a level bar, the power
 // source and the draw (when UPower knows it), why performance is limited,
 // then the power profile as segments (a click switches; left out without
 // power-profiles-daemon).
-//   info: the power state shown (default: live, Power.info)
+//   cfg, popouts: from the bar's host
+//   info: the state shown (default: power@1's)
 ColumnLayout {
     id: root
 
-    property var info: Power.info
+    property var cfg: null
+    property var popouts: null
+    property var info: power.state
+
+    readonly property Power source: Power {
+        id: power
+    }
 
     readonly property int percent: info?.percent ?? 0
-    readonly property string level: Power.levelOf(info)
-    readonly property bool charging: Power.charging(info)
-    readonly property bool onAc: !(info?.on_battery ?? false)
-    readonly property string time: Power.formatTime(info?.time_left_s ?? 0)
-    readonly property var rate: info?.rate_w ?? null
+    readonly property string level: Battery.levelOf(info)
+    readonly property bool charging: Battery.charging(info)
+    readonly property bool onAc: !(info?.onBattery ?? false)
+    readonly property string time: Battery.formatTime(info?.timeLeftS ?? 0)
+    readonly property var rate: info?.rateW ?? null
     readonly property var profiles: info?.profiles ?? []
     readonly property string profile: info?.profile ?? ""
     readonly property var degraded: info?.degraded ?? null
@@ -70,7 +75,7 @@ ColumnLayout {
         spacing: Look.space.md
 
         Icon {
-            name: Power.glyphOf(root.info)
+            name: Battery.glyphOf(root.info)
             size: Look.icon.lg
             filled: true
             color: tone.icon
@@ -150,7 +155,11 @@ ColumnLayout {
                     text: p === root.profile ? root.profileName(p) : ""
                 }))
         current: root.profiles.indexOf(root.profile)
-        onPicked: index => Power.setProfile(root.profiles[index])
+        onPicked: index => {
+            const p = root.profiles[index];
+            if (p !== root.profile)
+                power.setProfile(p);
+        }
     }
     // A kit without chosenWeight (before the density release): all alike.
     Component.onCompleted: if ("chosenWeight" in profileSwitch)

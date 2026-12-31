@@ -80,10 +80,6 @@ pub struct Config {
     pub before_sleep: bool,
     /// How long sleep waits for the whole lock, in ms (0-4500, default 4000).
     pub sleep_wait_ms: u64,
-    /// UPower is on the system bus, set by the probe (not a config key).
-    #[serde(skip)]
-    #[schemars(skip)]
-    pub upower: bool,
     /// This is the daemon's first start (not a config reload): only then
     /// may `at_start` lock. Set by the caller (not a config key).
     #[serde(skip)]
@@ -122,7 +118,6 @@ impl Default for Config {
             on_unlock: Vec::new(),
             before_sleep: true,
             sleep_wait_ms: 4000,
-            upower: i.upower,
             first_start: true,
             monitors: Vec::new(),
         }
