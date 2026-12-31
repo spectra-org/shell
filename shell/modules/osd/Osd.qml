@@ -30,7 +30,10 @@ Singleton {
     // brightness@1: the controllable monitors and the keyboard backlight.
     readonly property Contracts.Brightness light: Contracts.Brightness {}
     // Monitor name -> 0-100. {} while there is none.
-    readonly property var brightness: Object.fromEntries((light.state.monitors ?? []).map(m => [m.name, m.percent]))
+    readonly property var brightness: (light.state.monitors ?? []).reduce((map, m) => {
+        map[m.name] = m.percent;
+        return map;
+    }, {})
     // The keyboard backlight {level, max}; max 0 without one.
     readonly property var kbd: light.state.keyboard ?? ({
             level: 0,

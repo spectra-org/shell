@@ -3,9 +3,10 @@
 # a headless sway, a fake Hyprland, a private system bus with fake-radios
 # (fake NetworkManager and logind) and fake-power (fake UPower and
 # power-profiles-daemon), and `spectra shell` with this tree's nodes. Fails
-# unless `spectra graph` shows the network and audio nodes running in qs, network@1,
-# radios@1, audio@1, power@1 and indicator@1 live and commands reach the nodes
-# (the power actions reach the fake logind only), or on a
+# unless `spectra graph` shows the network and audio nodes running in qs and the
+# brightness node in the daemon (a fake keyboard backlight only), network@1,
+# radios@1, audio@1, power@1, brightness@1 and indicator@1 live and commands reach
+# the nodes (the power actions reach the fake logind only), or on a
 # QML error in the log (the bar's status and audio entries and
 # the Wi-Fi settings page are on screen), or if a password a QML node sends
 # to network@1 shows up on the daemon's socket.
@@ -59,12 +60,25 @@ export DBUS_SYSTEM_BUS_ADDRESS=unix:path=$rt/system_bus
 "$power" --percent 64 >"$rt/power.log" 2>&1 &
 sleep 1
 
+# Brightness on against fakes only: a temp sysfs with a keyboard backlight
+# (writes go to fake-radios' logind), and no real ddcutil or brightnessctl.
+kbd=$rt/sys/class/leds/tpacpi::kbd_backlight
+mkdir -p "$kbd" "$rt/fakebin"
+echo 1 >"$kbd/brightness"
+echo 2 >"$kbd/max_brightness"
+for c in ddcutil brightnessctl; do
+    printf '#!/bin/sh\necho "fake %s $*" >&2\nexit 1\n' "$c" >"$rt/fakebin/$c"
+    chmod +x "$rt/fakebin/$c"
+done
+export SPECTRA_SYSFS=$rt/sys PATH=$rt/fakebin:$PATH
+sed -i '/^\[brightness\]$/{n;s/enable = false/enable = true/}' "$SPECTRA_CONFIG"
+
 # A probe node (an own process over socat): network@1 commands through the
 # router to the QML node and back.
 mkdir -p "$rt/nodes/probe"
 cat >"$rt/nodes/probe/node.toml" <<TOML
 name = "probe"
-needs = ["network@1", "audio@1", "indicator@1", "power@1"]
+needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1"]
 process = "own"
 always = true
 exec = ["$rt/nodes/probe/probe.sh"]
@@ -88,6 +102,12 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
     echo '{"type":"command","node":"probe","contract":"power@1","id":7,"name":"set_profile","args":{"profile":"power-saver"}}'
     echo '{"type":"command","node":"probe","contract":"power@1","id":8,"name":"set_profile","args":{"profile":"turbo"}}'
     echo '{"type":"command","node":"probe","contract":"power@1","id":9,"name":"act","args":{"action":"suspend"}}'
+    # Apart from the Wi-Fi join: the v1 state a key step pushes would tear the
+    # tap's log of it (socat -v interleaves connections).
+    sleep 3
+    echo '{"type":"subscribe","node":"probe","contract":"brightness@1"}'
+    echo '{"type":"command","node":"probe","contract":"brightness@1","id":10,"name":"step_keyboard","args":{"steps":1}}'
+    echo '{"type":"command","node":"probe","contract":"brightness@1","id":11,"name":"key","args":{"focused":null,"steps":1}}'
     sleep 600
 } | socat - UNIX-CONNECT:"\$SPECTRA_SOCKET" >"$rt/probe.out"
 SH
@@ -164,6 +184,8 @@ check '.contracts[] | select(.id == "audio@1") | .live' "audio@1 is not live"
 check '.contracts[] | select(.id == "indicator@1") | .live' "indicator@1 is not live"
 check '.nodes[] | select(.name == "power") | .status == "running"' "the power node is not running"
 check '.contracts[] | select(.id == "power@1") | .live' "power@1 is not live"
+check '.nodes[] | select(.name == "brightness") | .status == "running"' "the brightness node is not running"
+check '.contracts[] | select(.id == "brightness@1") | .live' "brightness@1 is not live"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
@@ -197,6 +219,14 @@ grep -q "fake-radios: logind Suspend" "$rt/fake.log" || {
     fail=1
 }
 echo "power@1: $(timeout 2 "$bin" graph watch power@1 | head -1 | jq -c '.state | {percent, profile, batteries: [.batteries[].device]}' || true)"
+# brightness@1: the keyboard steps through logind, no monitor to control.
+probe '"type":"result","id":10,"ok":true'
+probe '"id":11,"ok":false,"error":"no controllable monitor"'
+grep -q "SetBrightness leds tpacpi::kbd_backlight 2" "$rt/fake.log" || {
+    echo "router-load: FAIL the keyboard step did not reach logind" >&2
+    fail=1
+}
+echo "brightness@1: $(timeout 2 "$bin" graph watch brightness@1 | head -1 | jq -c .state || true)"
 for f in audio/Mixer.qml network/Popout.qml power/Popout.qml; do
     grep -q "probeqml: popout $f ok" "$rt/shell.log" || {
         echo "router-load: FAIL the popout $f does not load" >&2
