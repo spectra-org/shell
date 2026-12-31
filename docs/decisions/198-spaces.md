@@ -39,3 +39,61 @@ Status: accepted (you, 2026-12-31: "go") · Source: you (2026-12-31: rebuild the
 - Whether `view@1` views run in the host's qs process only, or may come from another process.
 - Where the shared surface helpers live (`platform/` today; a `surfaces` backend node later?).
 - How a design overrides a view by id (a file in the design's folder with that id?).
+
+## Plan (inferred, 2026-12-31; overrule any)
+
+**Phase 1 (foundations, branch `spaces`):** `view@1`, `views@1`, `design@1` with its extras rule and check, the shared view host, and the clock as the first special node. **Phase 2:** the rest of the bar (below). **Phase 3:** the other hosts (order step 3).
+
+**`view@1`, a node's view, in node.toml:**
+```toml
+name = "clock"
+process = "none"          # nothing to run: the node only ships views
+[[views]]
+id = "clock"              # what a layout names; unique across nodes
+file = "Clock.qml"        # relative to the node's folder
+reads = []                # the contracts its QML reads (in needs or provides)
+fits = ["bar"]            # slot kinds: bar (a bar entry), popout, later osd, lock, panel
+extras = []               # design extras it uses ("minimal" = design.minimal.*)
+fallback = ""             # a file without extras, used under other designs
+```
+A view's root gets `cfg` (the layout's table for its id, e.g. `[bar.clock]`) and `popouts` (the host's popout state, or null) and declares both. It imports only `Spectra.Design` (design@1), `Spectra.Design.<Name>` for extras, `Spectra.Contracts` and `Spectra` (the shell's read-only api, 184: the time, modes, workspaces). Views run in the host's qs only: a node in another process ships data contracts plus view files the qs loads (198 Open 2).
+
+**`views@1`, the router's own contract (like config@1):** `{views: {<id>: {node, dir, file, reads, fits, extras, fallback}}}` from every node.toml; the shell needs it. The gallery pins the generated `shell/contracts/views.json` (shipped nodes, no `dir`).
+
+**The view host (`shell/core/ViewSlot.qml`, shared, not the design's):** `ViewSlot { view: id; slot: "bar"; cfg; popouts }` looks the id up in views@1, refuses a view that does not fit the slot, takes the fallback (or nothing) when the view's extras are not the running design's, and loads the file with `cfg` and `popouts`. `empty` while there is nothing to show (no layout space). The bar's entry slots and its node popouts both go through it; an indicator's `popout` names a view id (a `.qml` file still works for a node not moved yet).
+
+**`design@1`, the view API (`shell/designs/design@1.toml`, the list the check reads):** tokens `Look` (spacing, sizes, type, radii, motion), `Theme` (colour roles); blocks `Label`, `Icon`, `IconButton`, `Button`, `Switch` (toggle), `Slider`, `ListRow` (row), `StyledListView` (list), `StyledFlickable`, `Surface`, `Card`, `Chip`, `Pill`, `Ring`, `Segmented`, `Field` (minimal's `blocks/`, less its window and frame helpers). Minimal implements it as `Spectra.Design` (still re-exports of its folders: a subset would load second copies of the singletons). **Extras:** everything else of minimal a view may use (the radio rows: `NetItem`, `NetModel`, `WifiCurrent`, `RadioHeader`, `AirplaneRow`, `Sweep`, `SectionLabel`, `EmptyNote`, `SettingsLink`, `DeviceItem`, …; the bar's top-level pieces) is `design.minimal.*`, imported as `Spectra.Design.Minimal`. **The check** (graph test): a node's view and the node files it uses may name only design@1 types, its own files, Qt/Quickshell types and contracts; a minimal type outside design@1 needs `extras = ["minimal"]` and the `Spectra.Design.Minimal` import; a shell internal (`Daemon`, `Router`, `Paths`…) is never allowed; a fallback must use no extras. Additions to the list are design@1 minors; a reshaped block is `@2`.
+
+**How each bar part moves (phase 2 unless marked):**
+| Part | Becomes | Path |
+|---|---|---|
+| clock | node `clock`, view `clock` (bar), reads the wall clock via `Spectra.now` | **phase 1** |
+| workspaces | node `workspaces`: a QML adapter over Quickshell.Hyprland publishing `workspaces@1` (ids, monitors, active, special, window classes; never titles), view `workspaces` with minimal extras (its shapes) | view + contract |
+| tray | node `tray`: adapter over SystemTray publishing `tray@1` (items, menus as commands), view `tray`; `tray:<group>` = the view with `arg = "<group>"` (an id `view:arg`) | view + contract |
+| modes pill | node `modes`: the daemon's modes as `modes@1` (a Rust node over the mode state), view `modes` | view + contract |
+| weather | node `weather` (Rust, over the weather feature) as an `indicator@1` item | data |
+| audio, wifi, battery, brightness, bluetooth | indicators (197), the design draws them (`BarIndicator`) | data, done or building |
+| status pill, group pills | the design's: a group in the layout (`["wifi", "bluetooth", "battery"]` as one array item) is drawn as one pill; `status` stays an alias of that group | layout |
+| privacy, sharing chip | the privacy node (`privacy@1`, order step 4) with views | view |
+| home, connect, nextcloud | the apps as nodes (step 4) with views | view |
+| custom:, plugin: | user nodes (184 becomes nodes, step 4); until then the bar keeps them | later |
+| spacer | the design's layout keyword, not a node | layout |
+| popouts | the design's host (BarPopout over the shared popout helper, FocusGrab); content = views that fit `popout` | phase 1 for node popouts |
+
+**Layout config (phase 2):**
+```toml
+[designs.minimal.layout]
+bar = ["workspaces", "spacer", "privacy", ["wifi", "bluetooth", "battery"], "audio", "clock"]
+[[designs.minimal.layout.monitors]]
+match = "DP-1"
+bar = ["workspaces", "spacer", "clock"]
+```
+A design names its slots (minimal: `bar`; later `lock`, `osd`); ids are view or indicator ids, `spacer`, or a group array. **Migration:** nothing is rewritten. `[bar] entries` and `[[bar.monitors]] entries` stay minimal's `bar` slot when `[designs.minimal.layout] bar` is unset (the new key wins when both are set; `spectra config check` says so); another design starts from its default. Item tables stay `[bar.<id>]` (the host's `cfg` for that id, config@1 for nodes). The Rust check of entries (`known_entry`) accepts any id; the shell warns once for an id nothing fills.
+
+**198 Open, resolved:**
+- Layout shape and migration: above.
+- Views run in the host's qs only (above).
+- The shared surface helpers live in `shell/platform/` (FocusGrab today; the popout helper and layer windows per monitor move there in phase 2), not a node: they are QML a design calls, not data.
+- A design overrides a view by id with `designs/<name>/views/<id>.qml` (phase 2): the view host looks there first.
+
+**Next phase needs:** the layout config (Rust types, options, migration alias, the relaxed entry check); `workspaces@1`, `tray@1`, `modes@1` with fakes and nodes, their views moved out of minimal with the gallery's overrides as pinned states; BarContent's switch reduced to indicator → `BarIndicator`, view → `ViewSlot`, group, spacer; the design override folder; the popout helper in `platform/`; the battery, brightness and Bluetooth popouts as views.
