@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "bluetooth@1 and the bar's Bluetooth item (indicator@1) from BlueZ through Quickshell.Bluetooth, with the device popout: a QML adapter node in the shell's qs."
+decisions = [166, 197]
+live = [
+  "nix develop -c tools/bluetooth-live-test/run.sh /tmp/claude-$UID/<dir>: the bar item, device list, connect/disconnect, power, a confirmed code and a typed PIN against fake-radios, spectra graph",
+]

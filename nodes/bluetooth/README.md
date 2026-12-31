@@ -1,0 +1,10 @@
+# bluetooth node
+
+Provides `bluetooth@1` (docs/contracts/bluetooth.md) and the bar's Bluetooth item in `indicator@1`: the adapter and its devices from BlueZ through Quickshell.Bluetooth (166 BT1), as a QML adapter node (`process = "qs"`): the router starts it in the shell's qs (`shell/core/RouterHost.qml` loads `Node.qml`), it publishes the state and answers the commands. Pairing is the `pairing` node's (`pairing@1`, Spectra's BlueZ agent in the daemon): Quickshell has no agent API.
+
+## How it works now
+- State: `present` (an adapter, or rfkill still knows the radio: a blocked chip may leave BlueZ), `enabled` (powered and no rfkill soft block, from `radios@1`), `discovering`, `paired` (connected first) and `found` (named first), each device `{path, name, icon, connected, connecting, battery (-1 unknown), named}`.
+- Commands: `set_enabled` (on also lifts rfkill's Bluetooth block through `radios@1`'s `block`, then retries Powered until BlueZ takes it), `discover`, `connect`, `disconnect`, `forget` (by BlueZ path); no adapter or an unknown device answers an error.
+- **The bar item (`item.js`):** `bluetooth_connected` in the status colour while a device is connected, `bluetooth` otherwise, dimmed `bluetooth_disabled` (tone `off`) while off; none without an adapter. Its action is the popout (the host's). The bar's `status` pill and the lone `bluetooth` entry draw it with `BarIndicator`.
+- **Popout (`Popout.qml`):** the Bluetooth card the bar's popout host loads (with `[bar.status]` as `cfg`: `discover`), from bluetooth@1, pairing@1 and radios@1 (airplane mode; Wi-Fi "on" = present and not blocked), using the design's radio rows (`Spectra.Design`: `BluetoothDevices`, `DeviceItem`, `PairCard`). It searches while open. Pair pins the popout (`keep()`); a PIN or passkey question focuses the card's field, so the typed PIN reaches the agent without a click.
+- It is the only Quickshell.Bluetooth code in the shell: Settings › Bluetooth (`BluetoothPanel`), its header switch and the settings search draw `Bluetooth {}` / `Pairing {}` (`shell/designs/minimal/`).

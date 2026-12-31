@@ -74,3 +74,16 @@ Each leaf: contract + fakes + suite (`tools/contracts/gen`), node, consumers mov
 **Flaws (brightness):**
 - The values are in the daemon twice (v1's `state` and the contract) until v1's state goes.
 - A command answers ok once the module has it, not once the monitor was written (as before: failures are logged).
+
+**Bluetooth, the 4th leaf: built** on `bluetooth` (2026-12-31), not yet tried live by you: `contracts/bluetooth@1` and `pairing@1`, `nodes/bluetooth` (QML adapter, bar item, popout), `nodes/pairing` (Rust, the radios crate's agent), Settings › Bluetooth and the status pill on the contracts, `shell/modules/bluetooth` and `state.radios.pairing` (with the client messages `bluetooth_pair`, `bluetooth_pair_reply`) gone. Gallery renders unchanged (a new board: a PIN). `tools/bluetooth-live-test` drives it on a nested Hyprland against fake-radios.
+
+**Settled while building bluetooth (inferred, 2026-12-31; overrule any):**
+- **`bluetooth@1`:** today's view as the state (`present`, `enabled`, `discovering`, `paired`, `found`; a device `{path, name, icon, connected, connecting, battery (-1 unknown), named}`); the BlueZ path is the id; `icon` stays BlueZ's name and the design picks the glyph (`glyphs.js` `device()`). Commands `set_enabled` (lifts rfkill's block via `radios@1`, then retries Powered), `discover`, `connect`, `disconnect`, `forget`. No events.
+- **`pairing@1`:** the state holds the pairing (`{device, step, passkey, error}`, a failure for 6 s) so a popout opened later still shows it; the questions are also `asked` events and the end an `ended` event. Commands `pair {device}` and `answer {accept, pin}`.
+- **PIN and passkey entry (new):** the agent no longer refuses RequestPinCode / RequestPasskey: they are the steps `pin` and `passkey`, and the pair card gets a field (the Wi-Fi password field's look) that takes the keyboard (the card calls the popout's `keep()` first). Built without a mockup round: the board "Pair: enter a PIN" in `BluetoothPopout` is the look to judge. The PIN crosses the daemon's socket as a command argument (`spectra graph watch pairing@1` shows it); never logged or kept.
+- **The pairing node is its own daemon node** (`nodes/pairing`, `crates/radios/src/pairing/node.rs`, its own `System` and agent), not part of the radios node; the bluetooth node `needs` it because its popout asks it.
+- **The Bluetooth item** is the bluetooth node's `indicator@1` item (`popout = "Popout.qml"`), drawn by `BarIndicator` in the status pill and as the lone `bluetooth` entry; its popout gets `[bar.status]` like Wi-Fi's. `RadioSlot` is gone. The popout's Wi-Fi "on" (for the airplane note) is now `radios@1`'s Wi-Fi present and not blocked, as the Wi-Fi popout does for Bluetooth.
+
+**Flaws (bluetooth):**
+- Bluetooth power, devices and pairing now need the daemon (the router); before, all but pairing worked from qs alone.
+- A legacy PIN device pairs now; a wrong PIN fails with BlueZ's error and a new Pair is needed.

@@ -1,0 +1,3 @@
+# pairing node
+
+Provides `pairing@1` (docs/contracts/pairing.md): a Bluetooth pairing through Spectra's own BlueZ agent. Rust, linked into the daemon: `crates/radios/src/pairing/node.rs` (over the radios feature's `port::Backend`; its tests run the contract's provider suite and the pairing's steps against the fake port). `pair {device}` registers the agent on a connection of its own only while it pairs, then trusts and connects the device; the agent's questions (a code to confirm or type, a PIN or passkey to enter) are the state's `step` and an `asked` event; `answer {accept, pin}` goes back to the agent (declining cancels the pairing); `ended` reports the end, a failure stays in the state for 6 s.

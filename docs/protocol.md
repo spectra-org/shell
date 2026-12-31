@@ -120,8 +120,6 @@ In `sharing`, `monitors` is sorted and `indicator: null` means every monitor. Si
 {"type":"brightness","step":-1}
 {"type":"airplane","on":true}
 {"type":"radio_block","radio":"wifi","blocked":false}
-{"type":"bluetooth_pair","device":"/org/bluez/hci0/dev_02_00_00_00_00_0B"}
-{"type":"bluetooth_pair_reply","accept":true}
 {"type":"game_windows"}
 {"type":"game_marks"}
 {"type":"game_status"}
@@ -402,3 +400,4 @@ Router to client:
 - v1 — additive: state.lock_at_once, state.lock.at_start; `locked` waits for the lock-in (192)
 - v1 — breaking (197): client `power_profile` removed (`power@1` `set_profile`), `state.lock.upower` removed (the shell no longer reads UPower)
 - v1 — breaking (197): client `brightness_key` and `kbd_brightness` removed (the shell uses `brightness@1`)
+- v1 — removed (197): client `bluetooth_pair` and `bluetooth_pair_reply`, `state.radios.pairing`: pairing is the `pairing@1` contract (the pairing node; docs/contracts/pairing.md)
