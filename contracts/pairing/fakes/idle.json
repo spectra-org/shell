@@ -1,0 +1,26 @@
+{
+    "about": "No pairing. Pairing the speaker asks to confirm 482 915.",
+    "state": {
+        "pairing": null
+    },
+    "on": {
+        "pair": {
+            "patch": {
+                "pairing": {
+                    "device": "/org/bluez/hci0/dev_5",
+                    "step": "confirm",
+                    "passkey": 482915,
+                    "error": null
+                }
+            },
+            "event": {
+                "name": "asked",
+                "data": {
+                    "device": "/org/bluez/hci0/dev_5",
+                    "step": "confirm",
+                    "passkey": 482915
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "about": "Pairing the keyboard failed (shown for a few seconds).",
+    "state": {
+        "pairing": {
+            "device": "/org/bluez/hci0/dev_4",
+            "step": "failed",
+            "passkey": null,
+            "error": "AuthenticationFailed"
+        }
+    },
+    "on": {}
+}

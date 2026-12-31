@@ -1,0 +1,45 @@
+{
+    "about": "Bluetooth is off (its switch or airplane mode); turning it on brings it back.",
+    "state": {
+        "present": true,
+        "enabled": false,
+        "discovering": false,
+        "paired": [
+            {
+                "path": "/org/bluez/hci0/dev_1",
+                "name": "WH-1000 Headphones",
+                "icon": "audio-headphones",
+                "connected": true,
+                "connecting": false,
+                "battery": 72,
+                "named": true
+            },
+            {
+                "path": "/org/bluez/hci0/dev_2",
+                "name": "MX Anywhere Mouse",
+                "icon": "input-mouse",
+                "connected": true,
+                "connecting": false,
+                "battery": 40,
+                "named": true
+            },
+            {
+                "path": "/org/bluez/hci0/dev_3",
+                "name": "Pixel 8a",
+                "icon": "phone",
+                "connected": false,
+                "connecting": false,
+                "battery": -1,
+                "named": true
+            }
+        ],
+        "found": []
+    },
+    "on": {
+        "set_enabled": {
+            "patch": {
+                "enabled": true
+            }
+        }
+    }
+}

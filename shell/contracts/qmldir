@@ -1,12 +1,16 @@
 Config Config.qml
 Audio Audio.qml
 AudioProvider AudioProvider.qml
+Bluetooth Bluetooth.qml
+BluetoothProvider BluetoothProvider.qml
 Brightness Brightness.qml
 BrightnessProvider BrightnessProvider.qml
 Indicator Indicator.qml
 IndicatorProvider IndicatorProvider.qml
 Network Network.qml
 NetworkProvider NetworkProvider.qml
+Pairing Pairing.qml
+PairingProvider PairingProvider.qml
 Power Power.qml
 PowerProvider PowerProvider.qml
 Radios Radios.qml

@@ -1,0 +1,25 @@
+{
+    "about": "The keyboard is a legacy device: enter its PIN. An answer ends the pairing, paired.",
+    "state": {
+        "pairing": {
+            "device": "/org/bluez/hci0/dev_4",
+            "step": "pin",
+            "passkey": null,
+            "error": null
+        }
+    },
+    "on": {
+        "answer": {
+            "patch": {
+                "pairing": null
+            },
+            "event": {
+                "name": "ended",
+                "data": {
+                    "device": "/org/bluez/hci0/dev_4",
+                    "error": null
+                }
+            }
+        }
+    }
+}

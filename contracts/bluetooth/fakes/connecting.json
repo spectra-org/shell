@@ -1,0 +1,49 @@
+{
+    "about": "The headphones are connecting.",
+    "state": {
+        "present": true,
+        "enabled": true,
+        "discovering": true,
+        "paired": [
+            {
+                "path": "/org/bluez/hci0/dev_1",
+                "name": "WH-1000 Headphones",
+                "icon": "audio-headphones",
+                "connected": false,
+                "connecting": true,
+                "battery": 72,
+                "named": true
+            },
+            {
+                "path": "/org/bluez/hci0/dev_2",
+                "name": "MX Anywhere Mouse",
+                "icon": "input-mouse",
+                "connected": true,
+                "connecting": false,
+                "battery": 40,
+                "named": true
+            },
+            {
+                "path": "/org/bluez/hci0/dev_3",
+                "name": "Pixel 8a",
+                "icon": "phone",
+                "connected": false,
+                "connecting": false,
+                "battery": -1,
+                "named": true
+            }
+        ],
+        "found": [
+            {
+                "path": "/org/bluez/hci0/dev_4",
+                "name": "K380 Keyboard",
+                "icon": "input-keyboard",
+                "connected": false,
+                "connecting": false,
+                "battery": -1,
+                "named": true
+            }
+        ]
+    },
+    "on": {}
+}

@@ -1,0 +1,12 @@
+{
+    "about": "Type 731 204 on the keyboard, then Enter.",
+    "state": {
+        "pairing": {
+            "device": "/org/bluez/hci0/dev_4",
+            "step": "display",
+            "passkey": 731204,
+            "error": null
+        }
+    },
+    "on": {}
+}

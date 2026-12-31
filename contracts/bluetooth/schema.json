@@ -1,0 +1,228 @@
+{
+  "about": "The Bluetooth adapter and its devices: on or off, searching, paired and found devices; power, discovery, connect, disconnect, forget.",
+  "command": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "description": "Bluetooth on or off; on also lifts rfkill's Bluetooth block (airplane\nmode stays).",
+        "properties": {
+          "args": {
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "set_enabled",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Search for new devices while `on` (a popout or page is open).",
+        "properties": {
+          "args": {
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "discover",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Connect a paired device (`path`).",
+        "properties": {
+          "args": {
+            "properties": {
+              "device": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "device"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "connect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "args": {
+            "properties": {
+              "device": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "device"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "disconnect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Forget a paired device (BlueZ removes it).",
+        "properties": {
+          "args": {
+            "properties": {
+              "device": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "device"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "forget",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Command"
+  },
+  "event": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "No commands or no events.",
+    "not": {},
+    "title": "Never"
+  },
+  "id": "bluetooth@1",
+  "kind": "single",
+  "state": {
+    "$defs": {
+      "Device": {
+        "description": "One device.",
+        "properties": {
+          "battery": {
+            "description": "Its battery in percent, -1 when unknown.",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": -1,
+            "type": "integer"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "connecting": {
+            "type": "boolean"
+          },
+          "icon": {
+            "description": "BlueZ's icon name (`audio-headphones`, `input-keyboard`, …); the\ndesign picks a glyph for it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Its name, else its device name.",
+            "type": "string"
+          },
+          "named": {
+            "description": "It has a name of its own, not just its address.",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "Its BlueZ object path (`/org/bluez/hci0/dev_…`): the id commands take.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "name",
+          "icon",
+          "connected",
+          "connecting",
+          "battery",
+          "named"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Everything a Bluetooth item, popout or page draws.",
+    "properties": {
+      "discovering": {
+        "description": "The adapter searches for new devices.",
+        "type": "boolean"
+      },
+      "enabled": {
+        "description": "Powered and not soft-blocked by rfkill.",
+        "type": "boolean"
+      },
+      "found": {
+        "description": "Devices in reach that are not paired, named ones first.",
+        "items": {
+          "$ref": "#/$defs/Device"
+        },
+        "type": "array"
+      },
+      "paired": {
+        "description": "The paired devices, connected ones first.",
+        "items": {
+          "$ref": "#/$defs/Device"
+        },
+        "type": "array"
+      },
+      "present": {
+        "description": "An adapter exists, or rfkill still knows the radio (a blocked chip\nmay leave BlueZ).",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "present",
+      "enabled",
+      "discovering",
+      "paired",
+      "found"
+    ],
+    "title": "State",
+    "type": "object"
+  }
+}

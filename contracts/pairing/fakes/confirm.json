@@ -1,0 +1,25 @@
+{
+    "about": "The speaker asks: does it show 482 915? An answer ends the pairing, paired.",
+    "state": {
+        "pairing": {
+            "device": "/org/bluez/hci0/dev_5",
+            "step": "confirm",
+            "passkey": 482915,
+            "error": null
+        }
+    },
+    "on": {
+        "answer": {
+            "patch": {
+                "pairing": null
+            },
+            "event": {
+                "name": "ended",
+                "data": {
+                    "device": "/org/bluez/hci0/dev_5",
+                    "error": null
+                }
+            }
+        }
+    }
+}

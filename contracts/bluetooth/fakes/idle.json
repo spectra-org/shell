@@ -1,0 +1,21 @@
+{
+    "about": "On, not searching, only the phone paired and not connected; nothing new in reach.",
+    "state": {
+        "present": true,
+        "enabled": true,
+        "discovering": false,
+        "paired": [
+            {
+                "path": "/org/bluez/hci0/dev_3",
+                "name": "Pixel 8a",
+                "icon": "phone",
+                "connected": false,
+                "connecting": false,
+                "battery": -1,
+                "named": true
+            }
+        ],
+        "found": []
+    },
+    "on": {}
+}

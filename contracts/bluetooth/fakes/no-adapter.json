@@ -1,0 +1,42 @@
+{
+    "about": "No Bluetooth adapter: a desktop without it. Every command fails.",
+    "state": {
+        "present": false,
+        "enabled": false,
+        "discovering": false,
+        "paired": [],
+        "found": []
+    },
+    "on": {
+        "set_enabled": {
+            "result": {
+                "ok": false,
+                "error": "no Bluetooth adapter"
+            }
+        },
+        "discover": {
+            "result": {
+                "ok": false,
+                "error": "no Bluetooth adapter"
+            }
+        },
+        "connect": {
+            "result": {
+                "ok": false,
+                "error": "no Bluetooth adapter"
+            }
+        },
+        "disconnect": {
+            "result": {
+                "ok": false,
+                "error": "no Bluetooth adapter"
+            }
+        },
+        "forget": {
+            "result": {
+                "ok": false,
+                "error": "no Bluetooth adapter"
+            }
+        }
+    }
+}
