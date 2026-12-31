@@ -6,8 +6,8 @@
 # unless `spectra graph` shows the network, audio and bluetooth nodes running in
 # qs and the brightness (a fake keyboard backlight only), power and pairing nodes
 # in the daemon, network@1, radios@1, audio@1, power@1, brightness@1,
-# bluetooth@1, pairing@1 and indicator@1 live and commands reach every node (the
-# power actions reach the fake logind only), or on a
+# bluetooth@1, pairing@1, indicator@1 and views@1 (the clock's view) live and
+# commands reach every node (the power actions reach the fake logind only), or on a
 # QML error in the log (the bar's status and audio entries and
 # the Wi-Fi settings page are on screen), or if a password a QML node sends
 # to network@1 shows up on the daemon's socket.
@@ -196,6 +196,7 @@ check '.nodes[] | select(.name == "bluetooth") | .status == "running"' "the blue
 check '.nodes[] | select(.name == "pairing") | .status == "running"' "the pairing node is not running"
 check '.contracts[] | select(.id == "bluetooth@1") | .live' "bluetooth@1 is not live"
 check '.contracts[] | select(.id == "pairing@1") | .live' "pairing@1 is not live"
+check '.contracts[] | select(.id == "views@1") | .live' "views@1 is not live"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
@@ -250,6 +251,12 @@ for f in audio/Mixer.qml network/Popout.qml power/Popout.qml bluetooth/Popout.qm
         fail=1
     }
 done
+vw=$(timeout 2 "$bin" graph watch views@1 | head -1 || true)
+echo "views@1: $(jq -c "[.state.views | keys[]]" <<<"$vw" 2>&1 || echo "$vw")"
+jq -e '.state.views.clock.fits == ["bar"]' >/dev/null <<<"$vw" || {
+    echo "router-load: FAIL views@1 does not list the clock's view" >&2
+    fail=1
+}
 echo "indicator@1: $(timeout 2 "$bin" graph watch indicator@1 | head -1 | jq -c '[.state[].items[] | {id, icon, tone}]' || true)"
 grep -q '"name":"connect".*"args_held":true' "$rt/tap.log" || {
     echo "router-load: FAIL no held connect command went through the tap" >&2
