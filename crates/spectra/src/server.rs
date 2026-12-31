@@ -122,7 +122,7 @@ pub fn serve_gated(
     let (wall_tx, wall_rx) = watch::channel(Arc::new(WallpaperList::default()));
     // Seeded empty; the weather module publishes the real forecast.
     let (weather_tx, weather_rx) = watch::channel(Arc::new(WeatherForecast::default()));
-    let (router, hub) = crate::nodes::router();
+    let (router, hub) = crate::nodes::router(bus.clone());
     async move {
         // The router's task (and its nodes) end with the server.
         let _hub = Aborts(spectra_core::rt::spawn(hub));

@@ -7,6 +7,7 @@ use serde_json::Value;
 use spectra_router::{Contract, Spec};
 
 pub mod audio;
+pub mod brightness;
 pub mod codegen;
 pub mod fake;
 pub mod indicator;
@@ -47,6 +48,7 @@ fn entry<C: Contract>(folder: &'static str, qml: &'static str, fakes: &[(&str, &
 pub fn all() -> Vec<Entry> {
     vec![
         entry::<audio::Audio>("audio", "Audio", audio::FAKES),
+        entry::<brightness::Brightness>("brightness", "Brightness", brightness::FAKES),
         entry::<indicator::Indicator>("indicator", "Indicator", indicator::FAKES),
         entry::<network::Network>("network", "Network", network::FAKES),
         entry::<power::Power>("power", "Power", power::FAKES),

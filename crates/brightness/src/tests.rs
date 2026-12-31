@@ -712,3 +712,4 @@ async fn dim_lowers_only_the_panel_and_restores_it() {
 }
 
 mod lights;
+mod node;

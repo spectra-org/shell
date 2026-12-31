@@ -28,7 +28,9 @@ fn qml_files(dir: &Path, skip: &Path, out: &mut Vec<PathBuf>) {
 fn the_shipped_graph_is_sound() {
     let registry = Registry::load(&[repo().join("nodes")]);
     assert!(!registry.nodes.is_empty());
-    let linked: Vec<String> = spectra::nodes::factories().into_keys().collect();
+    let linked: Vec<String> = spectra::nodes::factories(&spectra_core::bus::Bus::new())
+        .into_keys()
+        .collect();
     let mut problems = spectra_router::plan::problems(&registry, spectra::nodes::specs(), &linked);
     let entries = spectra_contracts::all();
     for node in registry.nodes.values() {

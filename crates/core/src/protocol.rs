@@ -374,19 +374,6 @@ pub enum ClientMsg {
         stage: IdleStage,
         idle: bool,
     },
-    /// A brightness key on the focused monitor `focused`; the daemon's
-    /// `[brightness] keys` picks the screens it changes.
-    #[serde(rename = "brightness_key")]
-    BrightnessKey {
-        focused: Option<String>,
-        step: i32,
-    },
-    /// The keyboard backlight: exactly one of `value` (a level) or `step`.
-    #[serde(rename = "kbd_brightness")]
-    KbdBrightness {
-        value: Option<u8>,
-        step: Option<i32>,
-    },
     /// Airplane mode on, off or (`on` missing) toggled: rfkill blocks or
     /// unblocks every radio.
     Airplane {
@@ -590,20 +577,6 @@ mod tests {
         assert_eq!(
             p(r#"{"type":"bluetooth_pair_reply","accept":false}"#),
             ClientMsg::BluetoothPairReply { accept: false }
-        );
-        assert_eq!(
-            p(r#"{"type":"brightness_key","focused":"eDP-1","step":-1}"#),
-            ClientMsg::BrightnessKey {
-                focused: Some("eDP-1".into()),
-                step: -1
-            }
-        );
-        assert_eq!(
-            p(r#"{"type":"kbd_brightness","step":1}"#),
-            ClientMsg::KbdBrightness {
-                value: None,
-                step: Some(1)
-            }
         );
     }
     fn game() -> Game {

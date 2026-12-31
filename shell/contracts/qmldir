@@ -1,6 +1,8 @@
 Config Config.qml
 Audio Audio.qml
 AudioProvider AudioProvider.qml
+Brightness Brightness.qml
+BrightnessProvider BrightnessProvider.qml
 Indicator Indicator.qml
 IndicatorProvider IndicatorProvider.qml
 Network Network.qml

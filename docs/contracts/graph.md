@@ -6,11 +6,13 @@ An arrow goes from a node to what it needs, and from a contract to the node that
 ```mermaid
 flowchart LR
     n_audio["audio"]
+    n_brightness["brightness"]
     n_network["network"]
     n_power["power"]
     n_radios["radios"]
     n_shell["shell"]
     c_audio_1(["audio@1"])
+    c_brightness_1(["brightness@1"])
     c_config_1(["config@1"])
     c_indicator_1(["indicator@1"])
     c_network_1(["network@1"])
@@ -19,6 +21,7 @@ flowchart LR
     n_audio --> c_config_1
     c_audio_1 --> n_audio
     c_indicator_1 --> n_audio
+    c_brightness_1 --> n_brightness
     n_network --> c_radios_1
     c_network_1 --> n_network
     c_indicator_1 --> n_network
@@ -27,6 +30,7 @@ flowchart LR
     c_indicator_1 --> n_power
     c_radios_1 --> n_radios
     n_shell --> c_audio_1
+    n_shell --> c_brightness_1
     n_shell --> c_indicator_1
     n_shell --> c_network_1
     n_shell --> c_power_1
@@ -36,7 +40,8 @@ flowchart LR
 | Node | Runs in | Provides | Needs | Starts |
 |---|---|---|---|---|
 | audio | qs | audio@1, indicator@1 | config@1 | when needed |
+| brightness | the daemon | brightness@1 | - | when needed |
 | network | qs | network@1, indicator@1 | radios@1 | when needed |
 | power | the daemon | power@1, indicator@1 | config@1 | when needed |
 | radios | the daemon | radios@1 | - | when needed |
-| shell | qs | - | audio@1, indicator@1, network@1, power@1, radios@1 | always |
+| shell | qs | - | audio@1, brightness@1, indicator@1, network@1, power@1, radios@1 | always |

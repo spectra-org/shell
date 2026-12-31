@@ -1,0 +1,5 @@
+# brightness@1 over crates/brightness (ddcutil, the panel and keyboard in
+# sysfs); Rust, linked into the daemon (crates/brightness/src/node.rs).
+name = "brightness"
+provides = ["brightness@1"]
+process = "daemon"

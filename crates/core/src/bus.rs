@@ -83,6 +83,14 @@ pub enum Event {
         monitor: Option<String>,
         change: BrightnessChange,
     },
+    /// A brightness key with the pointer on `focused`: `[brightness] keys`
+    /// picks the screens it changes.
+    BrightnessKey {
+        focused: Option<String>,
+        step: i32,
+    },
+    /// The keyboard backlight to a level or by steps of its own.
+    KbdBrightnessSet(BrightnessChange),
     /// Screens on (true) or off (false).
     Dpms(bool),
     /// Something needs the screens seen (a finger on the lock's reader

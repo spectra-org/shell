@@ -12,6 +12,7 @@ pub mod detect;
 mod dim;
 mod kbd;
 mod keys;
+pub mod node;
 mod write;
 
 pub use write::Backend;
@@ -405,7 +406,8 @@ pub fn run_with(bus: Bus, cfg: Config, io: Io) -> impl Future<Output = anyhow::R
                     }
                     Ok(Event::BrightnessSet { monitor, change }) => s.set(monitor, change),
                     Ok(Event::Dim(p)) => s.dim(p),
-                    Ok(Event::Client(m)) => s.client(m),
+                    Ok(Event::BrightnessKey { focused, step }) => s.key(focused, step),
+                    Ok(Event::KbdBrightnessSet(change)) => s.kbd_set(change),
                     Ok(_) => {}
                     Err(RecvError::Lagged(n)) => eprintln!("brightness: bus lagged, skipped {n} events"),
                     Err(RecvError::Closed) => return Ok(()),

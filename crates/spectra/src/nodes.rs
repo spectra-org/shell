@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::future::Future;
 
 use serde_json::Value;
+use spectra_core::bus::Bus;
 use spectra_router::{Factory, Registry, Router, Setup, Spec};
 
 /// The contracts with a schema (the rest are only names in node.toml files).
@@ -13,10 +14,14 @@ pub fn specs() -> Vec<Spec> {
 }
 
 /// The `process = "daemon"` nodes this binary links, by name.
-pub fn factories() -> BTreeMap<String, Factory> {
+pub fn factories(bus: &Bus) -> BTreeMap<String, Factory> {
     BTreeMap::from([
         ("power".to_string(), spectra_power::node::factory()),
         ("radios".to_string(), spectra_radios::node::factory()),
+        (
+            "brightness".to_string(),
+            spectra_brightness::node::factory(bus.clone()),
+        ),
     ])
 }
 
@@ -41,11 +46,11 @@ pub fn config_json() -> Value {
 }
 
 /// The router and its task.
-pub fn router() -> (Router, impl Future<Output = ()> + Send) {
+pub fn router(bus: Bus) -> (Router, impl Future<Output = ()> + Send) {
     Router::start(Setup {
         specs: specs(),
         registry: registry(),
-        factories: factories(),
+        factories: factories(&bus),
         config: config_json(),
     })
 }

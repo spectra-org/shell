@@ -1,0 +1,12 @@
+{
+    "about": "Nothing controllable (brightness off, or no DDC and no panel).",
+    "state": { "monitors": [], "keyboard": { "level": 0, "max": 0 } },
+    "on": {
+        "set": {
+            "result": { "ok": false, "error": "no controllable monitor" }
+        },
+        "step": {
+            "result": { "ok": false, "error": "no controllable monitor" }
+        }
+    }
+}

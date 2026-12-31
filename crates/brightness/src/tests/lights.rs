@@ -3,7 +3,6 @@
 use super::*;
 use crate::backlight::Setter;
 use spectra_core::model::KbdBacklight;
-use spectra_core::protocol::ClientMsg;
 
 type Sets = Arc<Mutex<Vec<(String, String, u32)>>>;
 
@@ -34,10 +33,6 @@ fn no_ddc(a: &[String]) -> BoxFuture<'static, io::Result<String>> {
     }
 }
 
-fn client(bus: &Bus, m: ClientMsg) {
-    bus.publish(Event::Client(m));
-}
-
 #[spectra_core::rt::test]
 async fn the_panel_through_sysfs_and_logind_follows_other_tools() {
     let t = tempfile::tempdir().unwrap();
@@ -57,13 +52,10 @@ async fn the_panel_through_sysfs_and_logind_follows_other_tools() {
     assert_eq!(drain(&mut rx).await.last(), Some(&map(&[("eDP-1", 50)])));
 
     // keys = "panel": the panel, whichever monitor is focused.
-    client(
-        &bus,
-        ClientMsg::BrightnessKey {
-            focused: Some("DP-1".into()),
-            step: 1,
-        },
-    );
+    bus.publish(Event::BrightnessKey {
+        focused: Some("DP-1".into()),
+        step: 1,
+    });
     assert_eq!(drain(&mut rx).await.last(), Some(&map(&[("eDP-1", 55)])));
     assert_eq!(
         sets.lock().unwrap().as_slice(),
@@ -86,36 +78,27 @@ async fn the_panel_through_sysfs_and_logind_follows_other_tools() {
 async fn keys_follow_the_focused_monitor_or_all() {
     let (runner, _) = fake(standard);
     let (bus, mut rx, _) = started(cfg(""), runner).await;
-    client(
-        &bus,
-        ClientMsg::BrightnessKey {
-            focused: Some("DP-3".into()),
-            step: -1,
-        },
-    );
+    bus.publish(Event::BrightnessKey {
+        focused: Some("DP-3".into()),
+        step: -1,
+    });
     assert_eq!(
         drain(&mut rx).await.last(),
         Some(&map(&[("DP-1", 30), ("DP-3", 75)]))
     );
     // No focused monitor known: nothing, not every screen.
-    client(
-        &bus,
-        ClientMsg::BrightnessKey {
-            focused: None,
-            step: 1,
-        },
-    );
+    bus.publish(Event::BrightnessKey {
+        focused: None,
+        step: 1,
+    });
     assert!(drain(&mut rx).await.is_empty());
 
     let (runner, _) = fake(standard);
     let (bus, mut rx, _) = started(cfg("keys = \"all\""), runner).await;
-    client(
-        &bus,
-        ClientMsg::BrightnessKey {
-            focused: Some("DP-3".into()),
-            step: 1,
-        },
-    );
+    bus.publish(Event::BrightnessKey {
+        focused: Some("DP-3".into()),
+        step: 1,
+    });
     assert_eq!(
         drain(&mut rx).await.last(),
         Some(&map(&[("DP-1", 35), ("DP-3", 85)]))
@@ -149,13 +132,7 @@ async fn the_keyboard_steps_within_its_levels() {
     }
     assert_eq!(kbd(&all).last(), Some(&KbdBacklight { level: 1, max: 2 }));
     for _ in 0..2 {
-        client(
-            &bus,
-            ClientMsg::KbdBrightness {
-                value: None,
-                step: Some(1),
-            },
-        );
+        bus.publish(Event::KbdBrightnessSet(BrightnessChange::Step(1)));
     }
     let mut all = Vec::new();
     while let Ok(Ok(e)) =

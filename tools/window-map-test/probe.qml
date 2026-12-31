@@ -60,9 +60,6 @@ ShellRoot {
                 look: "drawer",
                 hide_delay_ms: 600000
             }),
-            brightness: {
-                [root.screenName]: 40
-            },
             media: Object.assign({}, Media.defaultInfo, {
                 widget: widget,
                 hidden: mediaHidden
@@ -403,5 +400,21 @@ ShellRoot {
         })
     }
 
-    Component.onCompleted: Daemon.state = stateWith(true)
+    Component.onCompleted: {
+        Router.pinned = {
+            "brightness@1": {
+                monitors: [
+                    {
+                        name: root.screenName,
+                        percent: 40
+                    }
+                ],
+                keyboard: {
+                    level: 0,
+                    max: 0
+                }
+            }
+        };
+        Daemon.state = stateWith(true);
+    }
 }

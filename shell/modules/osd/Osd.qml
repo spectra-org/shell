@@ -27,10 +27,12 @@ Singleton {
             hover: true
         })
     readonly property var info: Daemon.state?.osd ?? defaultInfo
-    // Monitor name -> 0-100, controllable monitors only. {} without a daemon.
-    readonly property var brightness: Daemon.state?.brightness ?? ({})
+    // brightness@1: the controllable monitors and the keyboard backlight.
+    readonly property Contracts.Brightness light: Contracts.Brightness {}
+    // Monitor name -> 0-100. {} while there is none.
+    readonly property var brightness: Object.fromEntries((light.state.monitors ?? []).map(m => [m.name, m.percent]))
     // The keyboard backlight {level, max}; max 0 without one.
-    readonly property var kbd: Daemon.state?.kbd_backlight ?? ({
+    readonly property var kbd: light.state.keyboard ?? ({
             level: 0,
             max: 0
         })
@@ -216,46 +218,28 @@ Singleton {
     function setBrightness(monitor, value) {
         if (!monitor)
             return;
-        Daemon.send({
-            type: "brightness",
-            monitor: monitor,
-            value: Math.max(0, Math.min(100, Math.round(value)))
-        });
+        light.set(Math.max(0, Math.min(100, Math.round(value))), monitor);
     }
 
     // `step` is +/-N steps of the daemon's `step_percent`.
     function stepBrightness(monitor, step) {
         if (!monitor)
             return;
-        Daemon.send({
-            type: "brightness",
-            monitor: monitor,
-            step: step
-        });
+        light.step(step, monitor);
     }
 
     // The keyboard backlight to a level.
     function setKbd(level) {
-        Daemon.send({
-            type: "kbd_brightness",
-            value: Math.max(0, Math.min(100, Math.round(level)))
-        });
+        light.setKeyboard(Math.max(0, Math.round(level)));
     }
 
     // A brightness key: the daemon's `[brightness] keys` picks the screens.
     function brightnessKey(step) {
-        Daemon.send({
-            type: "brightness_key",
-            focused: Hyprland.focusedMonitor?.name ?? null,
-            step: step
-        });
+        light.key(step, Hyprland.focusedMonitor?.name ?? null);
     }
 
     function stepKbd(step) {
-        Daemon.send({
-            type: "kbd_brightness",
-            step: step
-        });
+        light.stepKeyboard(step);
     }
 
     // --- Change detection -------------------------------------------------
