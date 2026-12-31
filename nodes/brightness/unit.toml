@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "brightness@1 from the brightness module: monitor and keyboard backlight values, set, step and the brightness keys; a Rust node in the daemon."
+decisions = [197]
+live = [
+  "nix develop -c tools/brightness-live-test/run.sh <out>: keys, keyboard, OSD and graph in a real shell on fake lights",
+]

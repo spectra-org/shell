@@ -63,3 +63,14 @@ Each leaf: contract + fakes + suite (`tools/contracts/gen`), node, consumers mov
 - Any node that needs `power@1` can power off the machine; there is no per-command permission.
 - The glyph rule is written twice (Rust for the bar, QML for the popout and the lock).
 - A look chosen for the battery item (`ring`, `bar`) has no level to fill.
+
+**Brightness, the 3rd leaf: built** on `brightness` (2026-12-31), not yet tried live: `contracts/brightness@1`, `nodes/brightness` (`crates/brightness/src/node.rs`), the OSD's brightness and keyboard rings, the brightness and keyboard keys and Caelestia's brightness globals on the contract. The OSD reads it directly (no `level@1` host). Gallery renders unchanged.
+
+**Settled while building brightness (inferred, 2026-12-31; overrule any):**
+- **The node sits beside the module** and does not replace it: it keeps the module's last state from the daemon's start (the bus does not replay) and turns commands into the module's bus events. The CLI, idle dim and `[brightness]` are as before.
+- **`brightness@1`:** `monitors` (`name`, `percent`; a list, so a removed monitor goes), `keyboard` (`level`, `max`; max 0 without one). Commands `set`, `step` (null monitor: all), `key` (`[brightness] keys` picks the screens), `set_keyboard`, `step_keyboard`; an error with nothing to control. No events.
+- **v1:** the shell-only client messages `brightness_key` and `kbd_brightness` are gone; `state.brightness`, `state.kbd_backlight` and the CLI's `brightness` message stay (the module still publishes them).
+
+**Flaws (brightness):**
+- The values are in the daemon twice (v1's `state` and the contract) until v1's state goes.
+- A command answers ok once the module has it, not once the monitor was written (as before: failures are logged).

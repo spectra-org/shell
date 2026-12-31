@@ -2,7 +2,7 @@
 Read the root AGENTS.md first; this file adds the rules for brightness. Tier: stable.
 
 ## Rules
-- A feature module: depends on `spectra-core` only (plus anyhow, serde, schemars, `rustix` for the sysfs watch, `zbus` for logind's SetBrightness); no other Spectra crate.
+- A feature module: depends on `spectra-core` and, for its node (197), `spectra-contracts` and `spectra-router` (plus anyhow, serde, serde_json, schemars, `rustix` for the sysfs watch, `zbus` for logind's SetBrightness); no other Spectra crate.
 - Never call logind's SetBrightness on the real system bus in checks: a check daemon has `[brightness] enable = false`, or a private `DBUS_SYSTEM_BUS_ADDRESS` with `fake-radios` (crates/radios) and `SPECTRA_SYSFS` on a temp tree.
 - Never run ddcutil or brightnessctl on real hardware, and never change real brightness, unless the user asks during a test. Live checks set `[brightness] enable = false`; tests use a fake `Runner`.
 - Commands are argv lists, never a shell string.
@@ -23,4 +23,5 @@ Read the root AGENTS.md first; this file adds the rules for brightness. Tier: st
 1. `nix develop -c cargo test -p spectra-brightness` (fake runner; real time and paused clock tests).
 2. Live daemon checks: temp socket/config/state with `[brightness] enable = false`; `spectra brightness set 50` there must log nothing controllable, not touch a monitor.
 3. `nix develop -c tools/gallery/render.sh <out> all Osd` for the brightness ring.
+4. After touching this crate, its node or the OSD: `nix develop -c tools/router-test/load.sh`, then `nix develop -c tools/brightness-live-test/run.sh /tmp/claude-$UID/<dir>` (a built spectra and fake-radios): the real shell on a nested Hyprland with fake lights only.
 Details: docs/running.md (osd/brightness).
