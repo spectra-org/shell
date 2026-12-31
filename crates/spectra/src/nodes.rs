@@ -17,6 +17,10 @@ pub fn specs() -> Vec<Spec> {
 pub fn factories(bus: &Bus) -> BTreeMap<String, Factory> {
     BTreeMap::from([
         ("power".to_string(), spectra_power::node::factory()),
+        (
+            "pairing".to_string(),
+            spectra_radios::pairing::node::factory(),
+        ),
         ("radios".to_string(), spectra_radios::node::factory()),
         (
             "brightness".to_string(),

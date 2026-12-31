@@ -1,5 +1,5 @@
-//! The port the radios loop reads and writes through: /dev/rfkill and
-//! BlueZ in `crate::system`, a fake in the tests.
+//! The port the radios loop and nodes read and write through: /dev/rfkill
+//! and BlueZ in `crate::system`, a fake in the tests.
 
 use spectra_core::rt::BoxFuture;
 use spectra_core::rt::sync::mpsc::UnboundedSender;
@@ -14,6 +14,10 @@ pub enum Ask {
     Confirm { device: String, passkey: u32 },
     /// Type this code on the device; nothing to answer.
     Display { device: String, passkey: u32 },
+    /// Enter the device's PIN (a legacy device): answered with the PIN.
+    Pin { device: String },
+    /// Enter the six-digit code the device shows: answered with it.
+    Passkey { device: String },
     /// BlueZ dropped its question (a timeout on the device's side).
     Cancel,
 }
@@ -24,6 +28,10 @@ pub enum Update {
     Rfkill(Option<Vec<Switch>>),
     Ask(Ask),
 }
+
+/// The answer to the agent's question: `None` declines; `Some` accepts,
+/// with the PIN or passkey entered (empty for a code to confirm).
+pub type Reply = Option<String>;
 
 pub trait Backend: Send + Sync + 'static {
     /// Watches rfkill until dropped, sending every change (the first reading too).
@@ -38,7 +46,7 @@ pub trait Backend: Send + Sync + 'static {
         tx: UnboundedSender<Update>,
     ) -> BoxFuture<'static, anyhow::Result<()>>;
     /// Answers the agent's open question.
-    fn answer(&self, accept: bool);
+    fn answer(&self, reply: Reply);
     /// Stops a pairing.
     fn cancel(&self, device: String) -> BoxFuture<'static, anyhow::Result<()>>;
 }

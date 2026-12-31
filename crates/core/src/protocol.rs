@@ -387,16 +387,6 @@ pub enum ClientMsg {
         radio: String,
         blocked: bool,
     },
-    /// Pair a Bluetooth device (its BlueZ object path) through Spectra's agent.
-    #[serde(rename = "bluetooth_pair")]
-    BluetoothPair {
-        device: String,
-    },
-    /// The answer to the pairing's question (`false` also cancels it).
-    #[serde(rename = "bluetooth_pair_reply")]
-    BluetoothPairReply {
-        accept: bool,
-    },
     /// Ask the connect app (170, 175): `device` an id or name (empty: the
     /// first paired one in reach in `[connect] devices`), `arg` the file or
     /// link to share, the command to run, or the window's page (`open`).
@@ -567,16 +557,6 @@ mod tests {
                 radio: "wifi".into(),
                 blocked: false
             }
-        );
-        assert_eq!(
-            p(r#"{"type":"bluetooth_pair","device":"/org/bluez/hci0/dev_X"}"#),
-            ClientMsg::BluetoothPair {
-                device: "/org/bluez/hci0/dev_X".into()
-            }
-        );
-        assert_eq!(
-            p(r#"{"type":"bluetooth_pair_reply","accept":false}"#),
-            ClientMsg::BluetoothPairReply { accept: false }
         );
     }
     fn game() -> Game {

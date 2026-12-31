@@ -59,9 +59,9 @@ impl Backend for System {
         Box::pin(bluez::pair(device, tx, self.answer.clone()))
     }
 
-    fn answer(&self, accept: bool) {
+    fn answer(&self, reply: crate::port::Reply) {
         if let Some(tx) = self.answer.lock().unwrap().take() {
-            let _ = tx.send(accept);
+            let _ = tx.send(reply);
         }
     }
 

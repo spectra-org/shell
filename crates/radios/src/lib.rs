@@ -1,12 +1,13 @@
-//! Radios module (166 AP1, BT1): airplane mode over rfkill and Bluetooth
-//! pairing through Spectra's own BlueZ agent, as `state.radios`. Networks
-//! and devices are the shell's (Quickshell's Networking and Bluetooth).
+//! Radios module (166 AP1): airplane mode over rfkill as `state.radios`,
+//! and two nodes: `radios@1` (rfkill, `node.rs`) and `pairing@1`
+//! (Spectra's own BlueZ agent, `pairing/node.rs`). Networks and devices
+//! are the shell's (Quickshell's Networking and Bluetooth).
 
 mod bluez;
 pub mod config;
 pub mod feature;
 pub mod node;
-mod pairing;
+pub mod pairing;
 pub mod port;
 pub mod rfkill;
 mod run;

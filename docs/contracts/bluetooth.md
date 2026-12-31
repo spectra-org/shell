@@ -42,7 +42,7 @@ Each gets one result (ok or an error).
 ## Fakes
 
 - `main`: On and searching: headphones and a mouse connected, a phone paired; a keyboard, a speaker and an unnamed device in reach. Turning it off stops the search.
-- `idle`: On, not searching, only the phone paired and not connected; nothing new in reach.
+- `idle`: On, not searching, only the phone paired and not connected.
 - `connecting`: The headphones are connecting.
 - `off`: Bluetooth is off (its switch or airplane mode); turning it on brings it back.
 - `no-adapter`: No Bluetooth adapter: a desktop without it. Every command fails.

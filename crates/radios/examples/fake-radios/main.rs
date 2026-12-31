@@ -7,7 +7,8 @@
 //!   NetworkManager: one Wi-Fi card, Home-5G (saved, connected), Café
 //!     Guest (open), Neighbour-5G (secured); WirelessEnabled writable.
 //!   BlueZ: hci0, WH-1000 Headphones (paired, connected, 72 %), K380
-//!     Keyboard (new; Pair() asks the caller's agent to confirm 482915).
+//!     Keyboard (new; Pair() asks the caller's agent to confirm 482915),
+//!     Car Kit (new; Pair() asks the agent for a PIN, 0000 pairs it).
 //!   logind: LidClosed (flipped every SECS with --flip-lid), the session
 //!     `auto` logs SetBrightness.
 
@@ -63,8 +64,10 @@ fn main() -> anyhow::Result<()> {
         }
         if !has("--no-bluetooth") {
             let agent: AgentSlot = Arc::default();
-            let dev = |name, icon, on| BtDevice {
+            let dev = |name, address, icon, on, asks| BtDevice {
                 name,
+                address,
+                asks,
                 icon,
                 paired: AtomicBool::new(on),
                 connected: AtomicBool::new(on),
@@ -81,9 +84,37 @@ fn main() -> anyhow::Result<()> {
                         discovering: false,
                     },
                 )
-                .serve_at(PHONES, dev("WH-1000 Headphones", "audio-headphones", true))
+                .serve_at(
+                    PHONES,
+                    dev(
+                        "WH-1000 Headphones",
+                        "02:00:00:00:00:0A",
+                        "audio-headphones",
+                        true,
+                        Asks::Confirm(482915),
+                    ),
+                )
                 .serve_at(PHONES, Battery(72))
-                .serve_at(KEYBOARD, dev("K380 Keyboard", "input-keyboard", false));
+                .serve_at(
+                    KEYBOARD,
+                    dev(
+                        "K380 Keyboard",
+                        "02:00:00:00:00:0B",
+                        "input-keyboard",
+                        false,
+                        Asks::Confirm(482915),
+                    ),
+                )
+                .serve_at(
+                    CARKIT,
+                    dev(
+                        "Car Kit",
+                        "02:00:00:00:00:0C",
+                        "audio-card",
+                        false,
+                        Asks::Pin,
+                    ),
+                );
         }
         let conn = b.build().await?;
         eprintln!("fake-radios: serving");

@@ -4,24 +4,25 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use spectra_core::bus::{Bus, Event};
-use spectra_core::model::{PairStep, RadiosInfo};
+use spectra_core::model::RadiosInfo;
 use spectra_core::protocol::ClientMsg;
 use spectra_core::rt::BoxFuture;
 use spectra_core::rt::sync::broadcast::Receiver;
 use spectra_core::rt::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
-use crate::port::{Ask, Backend, Kind, Switch, Update};
+use crate::port::{Backend, Kind, Reply, Switch, Update};
 use crate::{Config, run};
 
 #[derive(Default)]
 struct Calls {
     blocks: Vec<(Option<Kind>, bool)>,
     pairs: Vec<String>,
-    answers: Vec<bool>,
+    answers: Vec<Reply>,
     cancels: Vec<String>,
 }
 
-type PairEnd = Arc<Mutex<Option<spectra_core::rt::sync::oneshot::Receiver<Result<(), String>>>>>;
+pub(super) type PairEnd =
+    Arc<Mutex<Option<spectra_core::rt::sync::oneshot::Receiver<Result<(), String>>>>>;
 
 struct Fake {
     rx: Mutex<Option<UnboundedReceiver<Update>>>,
@@ -60,8 +61,8 @@ impl Backend for Fake {
             }
         })
     }
-    fn answer(&self, accept: bool) {
-        self.calls.lock().unwrap().answers.push(accept);
+    fn answer(&self, reply: Reply) {
+        self.calls.lock().unwrap().answers.push(reply);
     }
     fn cancel(&self, device: String) -> BoxFuture<'static, anyhow::Result<()>> {
         self.calls.lock().unwrap().cancels.push(device);
@@ -74,8 +75,6 @@ struct Run {
     rx: Receiver<Event>,
     feed: UnboundedSender<Update>,
     calls: Arc<Mutex<Calls>>,
-    pair_end: PairEnd,
-    asks: Arc<Mutex<Option<UnboundedSender<Update>>>>,
 }
 
 fn start() -> Run {
@@ -83,13 +82,11 @@ fn start() -> Run {
     let rx = bus.subscribe();
     let (feed, frx) = mpsc::unbounded_channel();
     let calls = Arc::new(Mutex::new(Calls::default()));
-    let pair_end = Arc::new(Mutex::new(None));
-    let asks = Arc::new(Mutex::new(None));
     let fake = Fake {
         rx: Mutex::new(Some(frx)),
         calls: calls.clone(),
-        pair_end: pair_end.clone(),
-        asks: asks.clone(),
+        pair_end: Arc::default(),
+        asks: Arc::default(),
     };
     spectra_core::rt::spawn(run(bus.clone(), Config::default(), Arc::new(fake)));
     Run {
@@ -97,8 +94,6 @@ fn start() -> Run {
         rx,
         feed,
         calls,
-        pair_end,
-        asks,
     }
 }
 
@@ -197,68 +192,5 @@ async fn all_blocked_at_the_start_is_airplane_mode_and_no_rfkill_ignores_it() {
     assert!(r.calls.lock().unwrap().blocks.is_empty());
 }
 
-const DEV: &str = "/org/bluez/hci0/dev_AA_BB";
-
-#[spectra_core::rt::test]
-async fn pairing_asks_then_ends() {
-    let mut r = start();
-    let (end, end_rx) = spectra_core::rt::sync::oneshot::channel();
-    *r.pair_end.lock().unwrap() = Some(end_rx);
-    client(&r, ClientMsg::BluetoothPair { device: DEV.into() });
-    let p = last(&mut r.rx).await.unwrap().pairing.unwrap();
-    assert_eq!(p.step, PairStep::Working);
-    let asks = r.asks.lock().unwrap().clone().unwrap();
-    asks.send(Update::Ask(Ask::Confirm {
-        device: DEV.into(),
-        passkey: 482915,
-    }))
-    .unwrap();
-    let p = last(&mut r.rx).await.unwrap().pairing.unwrap();
-    assert_eq!((p.step, p.passkey), (PairStep::Confirm, Some(482915)));
-    // A second pairing waits for this one.
-    client(
-        &r,
-        ClientMsg::BluetoothPair {
-            device: "/org/bluez/hci0/dev_CC".into(),
-        },
-    );
-    client(&r, ClientMsg::BluetoothPairReply { accept: true });
-    last(&mut r.rx).await;
-    assert_eq!(r.calls.lock().unwrap().answers, [true]);
-    assert_eq!(r.calls.lock().unwrap().pairs, [DEV]);
-    end.send(Ok(())).unwrap();
-    assert_eq!(last(&mut r.rx).await.unwrap().pairing, None);
-}
-
-#[spectra_core::rt::test]
-async fn declining_cancels_the_pairing() {
-    let mut r = start();
-    let (_end, end_rx) = spectra_core::rt::sync::oneshot::channel();
-    *r.pair_end.lock().unwrap() = Some(end_rx);
-    client(&r, ClientMsg::BluetoothPair { device: DEV.into() });
-    last(&mut r.rx).await;
-    client(&r, ClientMsg::BluetoothPairReply { accept: false });
-    assert_eq!(last(&mut r.rx).await.unwrap().pairing, None);
-    let c = r.calls.lock().unwrap();
-    assert_eq!(
-        (c.answers.as_slice(), c.cancels.as_slice()),
-        (&[false][..], &[DEV.to_string()][..])
-    );
-}
-
-#[spectra_core::rt::test(paused)]
-async fn a_failure_shows_then_clears() {
-    let mut r = start();
-    let (end, end_rx) = spectra_core::rt::sync::oneshot::channel();
-    *r.pair_end.lock().unwrap() = Some(end_rx);
-    client(&r, ClientMsg::BluetoothPair { device: DEV.into() });
-    last(&mut r.rx).await;
-    end.send(Err("org.bluez.Error.AuthenticationFailed".into()))
-        .unwrap();
-    let p = last(&mut r.rx).await.unwrap().pairing.unwrap();
-    assert_eq!(p.step, PairStep::Failed);
-    assert_eq!(p.error.as_deref(), Some("AuthenticationFailed"));
-    spectra_core::rt::time::advance(Duration::from_secs(7)).await;
-    assert_eq!(last(&mut r.rx).await.unwrap().pairing, None);
-}
 mod node;
+mod pairing;

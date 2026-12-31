@@ -1,5 +1,6 @@
 //! The fake BlueZ: hci0, paired headphones, a new keyboard whose Pair()
-//! asks the caller's agent.
+//! asks the caller's agent to confirm a code, a new car kit that asks it
+//! for a PIN (0000 pairs it).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -12,6 +13,9 @@ use super::path;
 pub const HCI: &str = "/org/bluez/hci0";
 pub const PHONES: &str = "/org/bluez/hci0/dev_02_00_00_00_00_0A";
 pub const KEYBOARD: &str = "/org/bluez/hci0/dev_02_00_00_00_00_0B";
+pub const CARKIT: &str = "/org/bluez/hci0/dev_02_00_00_00_00_0C";
+/// The car kit's PIN.
+pub const PIN: &str = "0000";
 
 pub type AgentSlot = Arc<Mutex<Option<(String, OwnedObjectPath)>>>;
 
@@ -41,11 +45,15 @@ pub struct Adapter {
 
 #[zbus::interface(name = "org.bluez.Adapter1")]
 impl Adapter {
-    fn start_discovery(&mut self) {
+    async fn start_discovery(&mut self, #[zbus(signal_emitter)] e: SignalEmitter<'_>) {
+        eprintln!("fake-radios: discovery on");
         self.discovering = true;
+        let _ = self.discovering_changed(&e).await;
     }
-    fn stop_discovery(&mut self) {
+    async fn stop_discovery(&mut self, #[zbus(signal_emitter)] e: SignalEmitter<'_>) {
+        eprintln!("fake-radios: discovery off");
         self.discovering = false;
+        let _ = self.discovering_changed(&e).await;
     }
     fn remove_device(&self, d: ObjectPath<'_>) {
         eprintln!("fake-radios: forget {d}");
@@ -93,8 +101,17 @@ impl Adapter {
     }
 }
 
+/// What a device's Pair() asks the agent.
+#[derive(Clone, Copy)]
+pub enum Asks {
+    Confirm(u32),
+    Pin,
+}
+
 pub struct BtDevice {
     pub name: &'static str,
+    pub address: &'static str,
+    pub asks: Asks,
     pub icon: &'static str,
     pub paired: AtomicBool,
     pub connected: AtomicBool,
@@ -115,15 +132,42 @@ impl BtDevice {
             return Err(zbus::fdo::Error::Failed("no agent of the caller".into()));
         };
         let me = h.path().map(|p| p.to_owned()).expect("a path");
-        conn.call_method(
-            Some(owner.as_str()),
-            &at,
-            Some("org.bluez.Agent1"),
-            "RequestConfirmation",
-            &(&me, 482915u32),
-        )
-        .await
-        .map_err(|e| zbus::fdo::Error::Failed(format!("AuthenticationRejected: {e}")))?;
+        let rejected =
+            |e: zbus::Error| zbus::fdo::Error::Failed(format!("AuthenticationRejected: {e}"));
+        match self.asks {
+            Asks::Confirm(code) => {
+                conn.call_method(
+                    Some(owner.as_str()),
+                    &at,
+                    Some("org.bluez.Agent1"),
+                    "RequestConfirmation",
+                    &(&me, code),
+                )
+                .await
+                .map_err(rejected)?;
+            }
+            Asks::Pin => {
+                let reply = conn
+                    .call_method(
+                        Some(owner.as_str()),
+                        &at,
+                        Some("org.bluez.Agent1"),
+                        "RequestPinCode",
+                        &(&me,),
+                    )
+                    .await
+                    .map_err(rejected)?;
+                let pin: String = reply.body().deserialize().map_err(rejected)?;
+                eprintln!(
+                    "fake-radios: PIN for {} {}",
+                    self.name,
+                    if pin == PIN { "right" } else { "wrong" }
+                );
+                if pin != PIN {
+                    return Err(zbus::fdo::Error::Failed("AuthenticationFailed".into()));
+                }
+            }
+        }
         self.paired.store(true, Ordering::SeqCst);
         self.paired_changed(&e).await?;
         eprintln!("fake-radios: paired {}", self.name);
@@ -133,6 +177,7 @@ impl BtDevice {
         eprintln!("fake-radios: pairing cancelled");
     }
     async fn connect(&self, #[zbus(signal_emitter)] e: SignalEmitter<'_>) -> zbus::fdo::Result<()> {
+        eprintln!("fake-radios: connect {}", self.name);
         self.connected.store(true, Ordering::SeqCst);
         self.connected_changed(&e).await?;
         Ok(())
@@ -141,13 +186,14 @@ impl BtDevice {
         &self,
         #[zbus(signal_emitter)] e: SignalEmitter<'_>,
     ) -> zbus::fdo::Result<()> {
+        eprintln!("fake-radios: disconnect {}", self.name);
         self.connected.store(false, Ordering::SeqCst);
         self.connected_changed(&e).await?;
         Ok(())
     }
     #[zbus(property)]
     fn address(&self) -> String {
-        "02:00:00:00:00:0A".into()
+        self.address.into()
     }
     #[zbus(property)]
     fn name(&self) -> String {

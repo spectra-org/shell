@@ -1,0 +1,5 @@
+# pairing@1 through Spectra's own BlueZ agent; Rust, linked into the daemon
+# (crates/radios/src/pairing/node.rs).
+name = "pairing"
+provides = ["pairing@1"]
+process = "daemon"

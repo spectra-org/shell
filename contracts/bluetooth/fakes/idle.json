@@ -1,5 +1,5 @@
 {
-    "about": "On, not searching, only the phone paired and not connected; nothing new in reach.",
+    "about": "On, not searching, only the phone paired and not connected.",
     "state": {
         "present": true,
         "enabled": true,
@@ -15,7 +15,35 @@
                 "named": true
             }
         ],
-        "found": []
+        "found": [
+            {
+                "path": "/org/bluez/hci0/dev_4",
+                "name": "K380 Keyboard",
+                "icon": "input-keyboard",
+                "connected": false,
+                "connecting": false,
+                "battery": -1,
+                "named": true
+            },
+            {
+                "path": "/org/bluez/hci0/dev_5",
+                "name": "JBL Flip 6",
+                "icon": "audio-card",
+                "connected": false,
+                "connecting": false,
+                "battery": -1,
+                "named": true
+            },
+            {
+                "path": "/org/bluez/hci0/dev_6",
+                "name": "6A:12:44:0C:9E:01",
+                "icon": "",
+                "connected": false,
+                "connecting": false,
+                "battery": -1,
+                "named": false
+            }
+        ]
     },
     "on": {}
 }

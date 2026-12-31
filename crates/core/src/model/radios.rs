@@ -11,34 +11,9 @@ pub struct RadioBlock {
     pub hard: bool,
 }
 
-/// A Bluetooth pairing through Spectra's BlueZ agent, step by step.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum PairStep {
-    /// BlueZ is pairing; no question yet.
-    Working,
-    /// Numeric comparison: does the device show `passkey`? (yes/no)
-    Confirm,
-    /// Type `passkey` on the device (a keyboard), then Enter.
-    Display,
-    /// It failed (`error`); cleared after a few seconds.
-    Failed,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Pairing {
-    /// The device's BlueZ object path (Quickshell's `dbusPath`).
-    pub device: String,
-    pub step: PairStep,
-    /// The six-digit code to compare or type.
-    pub passkey: Option<u32>,
-    pub error: Option<String>,
-}
-
-/// Airplane mode and the radios' rfkill state (`state.radios`, 166 AP1),
-/// and a Bluetooth pairing in progress (BT1). Wi-Fi and Bluetooth
-/// themselves (networks, devices) are the shell's, from NetworkManager and
-/// BlueZ through Quickshell.
+/// Airplane mode and the radios' rfkill state (`state.radios`, 166 AP1).
+/// Wi-Fi, Bluetooth and pairing are nodes (network@1, bluetooth@1,
+/// pairing@1).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RadiosInfo {
     /// /dev/rfkill is readable: airplane mode can be switched.
@@ -48,7 +23,6 @@ pub struct RadiosInfo {
     pub airplane: bool,
     pub wifi: RadioBlock,
     pub bluetooth: RadioBlock,
-    pub pairing: Option<Pairing>,
 }
 
 crate::part!(RadiosInfo = "radios");
