@@ -215,7 +215,7 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 195 | [Spectra as a graph of nodes over one router (backends, services, hosts, components; contracts; static Rust + own-process user nodes + QML), reached gradually](195-node-graph.md) | accepted (direction; first step 196 done) |
 | 196 | [Router v2: nodes, contracts and node.toml beside protocol v1; wifi as the pilot (network@1 over Quickshell, radios@1 in Rust)](196-router-v2.md) | done |
 | 197 | [The next leaves as nodes (audio, battery, brightness, bluetooth, one by one) and the bar's first `many` contract `indicator@1`; nodes ship their popouts](197-leaves-indicators.md) | accepted (audio building on `leaves`) |
-| 198 | [Rendering spaces: designs provide hosts, slots take contracts, one path for native and user components, `design@1`](198-spaces.md) | proposed |
+| 198 | [Rendering spaces: designs provide hosts, slots take contracts, one path for native and user components, `design@1`](198-spaces.md) | accepted |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 
