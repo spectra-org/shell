@@ -107,6 +107,7 @@ impl Hub {
         match m.process {
             Process::Daemon => self.start_daemon(&m, generation),
             Process::Own => self.start_own(&m, generation),
+            Process::None => {}
             Process::Qs => {
                 let host = self
                     .peers

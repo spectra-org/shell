@@ -459,3 +459,19 @@ async fn held_args_stay_with_a_provider_on_the_same_connection() {
     };
     assert_eq!((args, args_of), (json!({"on": true}), None));
 }
+
+#[spectra_core::rt::test]
+async fn views_list_every_nodes_views() {
+    let clock = "name = \"clock\"\nprocess = \"none\"\n[[views]]\nid = \"clock\"\nfile = \"Clock.qml\"\nfits = [\"bar\"]";
+    let shell = "name = \"shell\"\nneeds = [\"views@1\"]\nprocess = \"qs\"\nalways = true";
+    let r = start(&[clock, shell], BTreeMap::new(), json!({}));
+    let c = joined(&r, "shell").await;
+    subscribe(&c, Some("shell"), "views@1");
+    let m = recv(&c).await;
+    let Out::Snapshot { state, .. } = &m else {
+        panic!("{m:?}")
+    };
+    assert_eq!(state["views"]["clock"]["node"], "clock");
+    assert_eq!(state["views"]["clock"]["file"], "Clock.qml");
+    assert_eq!(state["views"]["clock"]["dir"], "/nodes/x");
+}

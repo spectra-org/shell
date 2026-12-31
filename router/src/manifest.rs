@@ -17,6 +17,8 @@ pub enum Process {
     Own,
     /// A QML node, loaded by the shell's qs from `qml`.
     Qs,
+    /// Nothing to run: the node only ships views (view@1, 198).
+    None,
 }
 
 /// What happens when a node fails.
@@ -30,6 +32,53 @@ pub enum Restart {
     Once,
     /// Started again after 1, 2, 4 … 60 s, without end.
     Backoff,
+}
+
+/// A QML view a node ships (view@1, 198): a host loads it into a slot that
+/// takes its kind.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct View {
+    /// What a layout names; unique across nodes.
+    pub id: String,
+    /// The QML file, relative to the node's folder.
+    pub file: PathBuf,
+    /// The contracts its QML reads (each in the node's needs or provides).
+    #[serde(default)]
+    pub reads: Vec<ContractId>,
+    /// The slot kinds it fits (`bar`, `popout`).
+    pub fits: Vec<String>,
+    /// The design extras it uses (`minimal`: `Spectra.Design.Minimal`).
+    #[serde(default)]
+    pub extras: Vec<String>,
+    /// A file without extras, used under the other designs.
+    #[serde(default)]
+    pub fallback: Option<PathBuf>,
+}
+
+/// Lowercase letters, digits and `-`, not empty.
+fn plain(s: &str) -> bool {
+    !s.is_empty()
+        && s.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+impl View {
+    fn check(&self, m: &Manifest) -> anyhow::Result<()> {
+        let id = &self.id;
+        anyhow::ensure!(plain(id), "view {id:?}: lowercase letters, digits, -");
+        anyhow::ensure!(!self.fits.is_empty(), "view {id}: fits names no slot kind");
+        for k in self.fits.iter().chain(&self.extras) {
+            anyhow::ensure!(plain(k), "view {id}: {k:?}: lowercase letters, digits, -");
+        }
+        for c in &self.reads {
+            anyhow::ensure!(
+                m.needs.contains(c) || m.provides.contains(c),
+                "view {id} reads {c}, which the node neither needs nor provides"
+            );
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -57,6 +106,9 @@ pub struct Manifest {
     /// (`bar.audio`); default: its own name.
     #[serde(default)]
     pub config: Option<String>,
+    /// The views it ships (view@1, 198).
+    #[serde(default)]
+    pub views: Vec<View>,
     /// The node's folder (filled in when loaded).
     #[serde(skip_deserializing)]
     pub dir: PathBuf,
@@ -66,15 +118,26 @@ impl Manifest {
     pub fn parse(text: &str, dir: &Path) -> anyhow::Result<Manifest> {
         let mut m: Manifest = toml::from_str(text)?;
         m.dir = dir.to_path_buf();
-        let valid = !m.name.is_empty()
-            && m.name
-                .chars()
-                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
-        anyhow::ensure!(valid, "name {:?}: lowercase letters, digits, -", m.name);
+        anyhow::ensure!(
+            plain(&m.name),
+            "name {:?}: lowercase letters, digits, -",
+            m.name
+        );
         match m.process {
             Process::Qs if m.qml.is_none() => m.qml = Some("Node.qml".into()),
             Process::Own if m.exec.is_empty() => anyhow::bail!("process = \"own\" needs exec"),
+            Process::None => {
+                anyhow::ensure!(
+                    m.provides.is_empty() && !m.always && m.qml.is_none() && m.exec.is_empty(),
+                    "process = \"none\" runs nothing: no provides, always, qml or exec"
+                );
+            }
             _ => {}
+        }
+        let mut ids = std::collections::BTreeSet::new();
+        for v in &m.views {
+            v.check(&m)?;
+            anyhow::ensure!(ids.insert(&v.id), "view {} twice", v.id);
         }
         Ok(m)
     }
@@ -185,6 +248,66 @@ process = "qs"
             )
             .is_err()
         );
+    }
+
+    const CLOCK: &str = r#"
+name = "clock"
+process = "none"
+needs = ["config@1"]
+[[views]]
+id = "clock"
+file = "Clock.qml"
+reads = ["config@1"]
+fits = ["bar"]
+"#;
+
+    #[test]
+    fn parses_views() {
+        let m = Manifest::parse(CLOCK, Path::new("/n/clock")).unwrap();
+        assert_eq!(m.process, Process::None);
+        assert_eq!(m.qml_path(), None);
+        let v = &m.views[0];
+        assert_eq!(
+            (v.id.as_str(), v.fits.as_slice()),
+            ("clock", ["bar".to_string()].as_slice())
+        );
+        assert_eq!(v.file, Path::new("Clock.qml"));
+        assert!(v.extras.is_empty() && v.fallback.is_none());
+    }
+
+    #[test]
+    fn rejects_bad_views() {
+        let bad = |from: &str, to: &str| {
+            let text = CLOCK.replace(from, to);
+            Manifest::parse(&text, Path::new("/"))
+                .err()
+                .map(|e| e.to_string())
+                .unwrap_or_else(|| panic!("accepted: {text}"))
+        };
+        assert!(bad("reads = [\"config@1\"]", "reads = [\"network@1\"]").contains("neither needs"));
+        assert!(bad("fits = [\"bar\"]", "fits = []").contains("no slot kind"));
+        assert!(bad("id = \"clock\"", "id = \"Clock\"").contains("lowercase"));
+        assert!(
+            bad("fits = [\"bar\"]", "fits = [\"bar\"]\nextras = [\"Min\"]").contains("lowercase")
+        );
+        assert!(
+            bad(
+                "fits = [\"bar\"]\n",
+                "fits = [\"bar\"]\n[[views]]\nid = \"clock\"\nfile = \"B.qml\"\nfits = [\"bar\"]\n"
+            )
+            .contains("twice")
+        );
+        assert!(
+            bad("process = \"none\"", "process = \"none\"\nalways = true").contains("runs nothing")
+        );
+        assert!(
+            bad(
+                "process = \"none\"",
+                "process = \"none\"\nprovides = [\"a@1\"]"
+            )
+            .contains("runs nothing")
+        );
+        assert!(bad("fits = [\"bar\"]", "fits = [\"bar\"]\nsize = 1").contains("unknown field"));
     }
 
     #[test]

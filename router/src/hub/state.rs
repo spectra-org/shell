@@ -75,6 +75,7 @@ impl Hub {
 
     pub(super) async fn run(mut self, mut rx: UnboundedReceiver<Req>) {
         self.publish_config();
+        self.publish_views();
         self.apply();
         loop {
             let wake = self.next_wake();
@@ -224,6 +225,11 @@ impl Hub {
         }
         p.outbox.close();
         self.apply();
+    }
+
+    pub(super) fn publish_views(&mut self) {
+        let key = (crate::views::views_id(), ROUTER_NODE.to_string());
+        self.states.insert(key, crate::views::state(&self.registry));
     }
 
     pub(super) fn publish_config(&mut self) {

@@ -10,6 +10,7 @@ pub mod manifest;
 pub mod outbox;
 pub mod patch;
 pub mod plan;
+pub mod views;
 pub mod wire;
 
 pub use contract::{Contract, ContractId, Kind, Spec};

@@ -120,5 +120,6 @@ fn proc_name(p: Process) -> &'static str {
         Process::Daemon => "daemon",
         Process::Own => "own",
         Process::Qs => "qs",
+        Process::None => "none",
     }
 }

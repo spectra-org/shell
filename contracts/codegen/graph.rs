@@ -49,8 +49,13 @@ pub fn page(registry: &Registry) -> String {
             Process::Daemon => "the daemon",
             Process::Own => "its own process",
             Process::Qs => "qs",
+            Process::None => "nothing (views only)",
         };
-        let starts = if n.always { "always" } else { "when needed" };
+        let starts = match (n.process, n.always) {
+            (Process::None, _) => "never",
+            (_, true) => "always",
+            _ => "when needed",
+        };
         let _ = writeln!(
             s,
             "| {} | {process} | {} | {} | {starts} |",

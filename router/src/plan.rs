@@ -13,11 +13,17 @@ use crate::manifest::{Process, Registry};
 /// The provider name config@1 is served under.
 pub const ROUTER_NODE: &str = "router";
 
+/// The router's own contracts: config@1 and views@1.
+pub fn is_own(c: &ContractId) -> bool {
+    *c == config_spec().id || *c == crate::views::views_id()
+}
+
 /// Every known contract, config@1 included.
 pub(crate) fn spec_map(specs: Vec<Spec>) -> BTreeMap<ContractId, Spec> {
     let mut map: BTreeMap<_, _> = specs.into_iter().map(|s| (s.id.clone(), s)).collect();
-    let cfg = config_spec();
-    map.insert(cfg.id.clone(), cfg);
+    for own in [config_spec(), crate::views::views_spec()] {
+        map.insert(own.id.clone(), own);
+    }
     map
 }
 
@@ -36,7 +42,7 @@ impl Plan<'_> {
     /// The provider a `single` contract uses: the one `[router] providers`
     /// picks, else the first by name.
     pub fn chosen(&self, c: &ContractId) -> Option<String> {
-        if *c == config_spec().id {
+        if is_own(c) {
             return Some(ROUTER_NODE.into());
         }
         let all = self.registry.providers(c);
@@ -116,7 +122,7 @@ impl Plan<'_> {
                     .iter()
                     .map(|p| p.to_string())
                     .collect();
-                if *c == config_spec().id {
+                if is_own(c) {
                     providers.push(ROUTER_NODE.into());
                 }
                 let kind = self.specs.get(c).map(|s| s.kind);
@@ -217,6 +223,7 @@ pub fn problems(registry: &Registry, specs: Vec<Spec>, linked: &[String]) -> Vec
         config: &Value::Null,
     };
     let mut out = registry.errors.clone();
+    out.extend(crate::views::problems(registry));
     for m in registry.nodes.values() {
         for c in m.provides.iter().chain(&m.needs) {
             if !specs.contains_key(c) {
