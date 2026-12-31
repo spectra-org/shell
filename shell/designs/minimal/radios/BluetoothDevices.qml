@@ -72,7 +72,12 @@ ColumnLayout {
         text: "Paired"
     }
     Repeater {
-        model: root.bt.paired
+        // Keyed rows (NetModel): a patch keeps an opened row and a pair card
+        // with its typed PIN and the keyboard.
+        model: NetModel {
+            networks: root.bt.paired
+            key: "path"
+        }
 
         DeviceItem {
             required property var modelData
@@ -101,7 +106,11 @@ ColumnLayout {
         sourceComponent: pairCard
     }
     Repeater {
-        model: root.bt.found
+        model: NetModel {
+            networks: root.bt.found
+            key: "path"
+            held: root.pairing !== null
+        }
 
         Loader {
             id: slot

@@ -8,7 +8,8 @@
 //!     Guest (open), Neighbour-5G (secured); WirelessEnabled writable.
 //!   BlueZ: hci0, WH-1000 Headphones (paired, connected, 72 %), K380
 //!     Keyboard (new; Pair() asks the caller's agent to confirm 482915),
-//!     Car Kit (new; Pair() asks the agent for a PIN, 0000 pairs it).
+//!     Car Kit (new; Pair() asks the agent for a PIN, 0000 pairs it; Flip
+//!     Speaker comes in reach 2 s after it asks).
 //!   logind: LidClosed (flipped every SECS with --flip-lid), the session
 //!     `auto` logs SetBrightness.
 

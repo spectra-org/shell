@@ -1,6 +1,6 @@
 //! The fake BlueZ: hci0, paired headphones, a new keyboard whose Pair()
 //! asks the caller's agent to confirm a code, a new car kit that asks it
-//! for a PIN (0000 pairs it).
+//! for a PIN (0000 pairs it; a speaker comes in reach 2 s after it asks).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -14,6 +14,8 @@ pub const HCI: &str = "/org/bluez/hci0";
 pub const PHONES: &str = "/org/bluez/hci0/dev_02_00_00_00_00_0A";
 pub const KEYBOARD: &str = "/org/bluez/hci0/dev_02_00_00_00_00_0B";
 pub const CARKIT: &str = "/org/bluez/hci0/dev_02_00_00_00_00_0C";
+/// Comes in reach 2 s after the car kit asks for its PIN.
+pub const SPEAKER: &str = "/org/bluez/hci0/dev_02_00_00_00_00_0D";
 /// The car kit's PIN.
 pub const PIN: &str = "0000";
 
@@ -147,6 +149,27 @@ impl BtDevice {
                 .map_err(rejected)?;
             }
             Asks::Pin => {
+                // A speaker comes in reach while the PIN is typed: the
+                // shell's device list changes under the open field, which
+                // must keep its text.
+                let c = conn.clone();
+                let agent = self.agent.clone();
+                spectra_core::rt::spawn(async move {
+                    spectra_core::rt::time::sleep(std::time::Duration::from_secs(2)).await;
+                    let speaker = BtDevice {
+                        name: "Flip Speaker",
+                        address: "02:00:00:00:00:0D",
+                        asks: Asks::Confirm(482915),
+                        icon: "audio-card",
+                        paired: AtomicBool::new(false),
+                        connected: AtomicBool::new(false),
+                        agent,
+                    };
+                    match c.object_server().at(SPEAKER, speaker).await {
+                        Ok(_) => eprintln!("fake-radios: a speaker came in reach"),
+                        Err(e) => eprintln!("fake-radios: no speaker: {e}"),
+                    }
+                });
                 let reply = conn
                     .call_method(
                         Some(owner.as_str()),

@@ -76,7 +76,8 @@ scenario() {
     expect "the pairing ended" pairing@1 '.pairing == null'
 
     # Pair the car kit: a PIN typed into the field, which has the keyboard
-    # without a click (the popout pinned itself).
+    # without a click (the popout pinned itself) and keeps its text while the
+    # device list changes (a speaker comes in reach mid-PIN).
     y=$(pair_y "Car Kit")
     ptr_glide 322 "$y" 300
     sleep 0.5
@@ -86,7 +87,11 @@ scenario() {
     ptr_away
     sleep 1
     popout_up || bad "pin: the popout closed when the pointer left"
-    wtype -d 40 0000
+    wtype -d 40 00
+    sleep 2.5
+    logged pin "a speaker came in reach"
+    expect "a device mid-PIN" bluetooth@1 '[.found[].name] | index("Flip Speaker") != null'
+    wtype -d 40 00
     sleep 0.5
     shot pin-typed
     wtype -k Return
