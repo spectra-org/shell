@@ -5,5 +5,7 @@ Indicator Indicator.qml
 IndicatorProvider IndicatorProvider.qml
 Network Network.qml
 NetworkProvider NetworkProvider.qml
+Power Power.qml
+PowerProvider PowerProvider.qml
 Radios Radios.qml
 RadiosProvider RadiosProvider.qml

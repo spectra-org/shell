@@ -1,0 +1,28 @@
+{
+    "about": "The battery item: 64 %, discharging.",
+    "state": {
+        "items": [
+            {
+                "id": "battery",
+                "icon": "battery_4_bar",
+                "outline": false,
+                "label": "64%",
+                "tooltip": "Battery 64%, 2 h 30 min left",
+                "badge": "",
+                "tone": "normal",
+                "charge": "none",
+                "busy": false,
+                "level": null,
+                "levelIcon": "",
+                "choices": [],
+                "popout": "Popout.qml",
+                "actions": {
+                    "primary": "popout",
+                    "secondary": "",
+                    "scroll": ""
+                }
+            }
+        ]
+    },
+    "on": {}
+}

@@ -1,0 +1,28 @@
+{
+    "about": "The battery item at 4 %.",
+    "state": {
+        "items": [
+            {
+                "id": "battery",
+                "icon": "battery_alert",
+                "outline": false,
+                "label": "4%",
+                "tooltip": "Battery 4%, 9 min left",
+                "badge": "",
+                "tone": "urgent",
+                "charge": "critical",
+                "busy": false,
+                "level": null,
+                "levelIcon": "",
+                "choices": [],
+                "popout": "Popout.qml",
+                "actions": {
+                    "primary": "popout",
+                    "secondary": "",
+                    "scroll": ""
+                }
+            }
+        ]
+    },
+    "on": {}
+}

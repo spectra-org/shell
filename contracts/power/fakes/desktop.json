@@ -1,0 +1,26 @@
+{
+    "about": "No battery, no power-profiles-daemon.",
+    "state": {
+        "upower": true,
+        "present": false,
+        "percent": 0,
+        "charge": "unknown",
+        "onBattery": false,
+        "timeLeftS": 0,
+        "rateW": null,
+        "low": 15,
+        "critical": 5,
+        "batteries": [],
+        "profile": "",
+        "profiles": [],
+        "degraded": null
+    },
+    "on": {
+        "set_profile": {
+            "result": {
+                "ok": false,
+                "error": "no power-profiles-daemon"
+            }
+        }
+    }
+}

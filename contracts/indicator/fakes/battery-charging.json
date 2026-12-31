@@ -1,0 +1,28 @@
+{
+    "about": "The battery item while charging.",
+    "state": {
+        "items": [
+            {
+                "id": "battery",
+                "icon": "battery_charging_30",
+                "outline": false,
+                "label": "41%",
+                "tooltip": "Battery 41%, charging",
+                "badge": "",
+                "tone": "active",
+                "charge": "charging",
+                "busy": false,
+                "level": null,
+                "levelIcon": "",
+                "choices": [],
+                "popout": "Popout.qml",
+                "actions": {
+                    "primary": "popout",
+                    "secondary": "",
+                    "scroll": ""
+                }
+            }
+        ]
+    },
+    "on": {}
+}

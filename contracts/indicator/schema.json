@@ -77,6 +77,32 @@
         ],
         "type": "object"
       },
+      "Charge": {
+        "description": "How a battery item reads.",
+        "oneOf": [
+          {
+            "enum": [
+              "charging"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "none",
+            "description": "Not a battery, or nothing to mark.",
+            "type": "string"
+          },
+          {
+            "const": "low",
+            "description": "Running low.",
+            "type": "string"
+          },
+          {
+            "const": "critical",
+            "description": "Nearly empty: marked strongly.",
+            "type": "string"
+          }
+        ]
+      },
       "Choice": {
         "properties": {
           "active": {
@@ -118,6 +144,11 @@
           "busy": {
             "description": "Something is under way (connecting): the glyph pulses.",
             "type": "boolean"
+          },
+          "charge": {
+            "$ref": "#/$defs/Charge",
+            "default": "none",
+            "description": "A battery's state, for a design that colours it beyond `tone`."
           },
           "choices": {
             "description": "What the item switches between (the outputs); one active.",

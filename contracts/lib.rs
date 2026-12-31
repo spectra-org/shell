@@ -11,6 +11,7 @@ pub mod codegen;
 pub mod fake;
 pub mod indicator;
 pub mod network;
+pub mod power;
 pub mod radios;
 pub mod suite;
 pub mod uses;
@@ -48,6 +49,7 @@ pub fn all() -> Vec<Entry> {
         entry::<audio::Audio>("audio", "Audio", audio::FAKES),
         entry::<indicator::Indicator>("indicator", "Indicator", indicator::FAKES),
         entry::<network::Network>("network", "Network", network::FAKES),
+        entry::<power::Power>("power", "Power", power::FAKES),
         entry::<radios::Radios>("radios", "Radios", radios::FAKES),
     ]
 }

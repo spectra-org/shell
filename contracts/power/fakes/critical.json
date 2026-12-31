@@ -1,0 +1,27 @@
+{
+    "about": "On the battery at 4 %.",
+    "state": {
+        "upower": true,
+        "present": true,
+        "percent": 4,
+        "charge": "discharging",
+        "onBattery": true,
+        "timeLeftS": 540,
+        "rateW": 7.6,
+        "low": 15,
+        "critical": 5,
+        "batteries": [
+            {
+                "device": "laptop",
+                "name": "Test battery",
+                "percent": 4,
+                "charge": "discharging",
+                "timeLeftS": 540
+            }
+        ],
+        "profile": "power-saver",
+        "profiles": ["power-saver", "balanced", "performance"],
+        "degraded": null
+    },
+    "on": {}
+}

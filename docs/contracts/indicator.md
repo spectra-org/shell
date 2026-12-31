@@ -21,6 +21,10 @@ The simple bar items: a glyph with its tone, label, level and choices, the popou
 | `scroll` | string | The wheel. |
 | `secondary` | string | A middle click. |
 
+### Charge
+
+"charging" | "none" | "low" | "critical"
+
 ### Choice
 
 | field | type | |
@@ -38,6 +42,7 @@ The simple bar items: a glyph with its tone, label, level and choices, the popou
 | `actions` | Actions | The default actions; a bar's own config may name others. |
 | `badge` | string | A small mark on the glyph (a count); empty for none. |
 | `busy` | boolean | Something is under way (connecting): the glyph pulses. |
+| `charge` | Charge | A battery's state, for a design that colours it beyond `tone`. |
 | `choices` | [Choice] | What the item switches between (the outputs); one active. |
 | `icon` | string | A Material Symbols name. |
 | `id` | string |  |
@@ -62,6 +67,9 @@ Each gets one result (ok or an error).
 ## Fakes
 
 - `audio`: The audio item: speakers at 54 %, a headset to switch to.
+- `battery`: The battery item: 64 %, discharging.
+- `battery-charging`: The battery item while charging.
+- `battery-critical`: The battery item at 4 %.
 - `audio-muted`: The audio item muted, one output.
 - `wifi`: The Wi-Fi item: connected at full signal.
 - `wifi-connecting`: The Wi-Fi item while it connects (pulses).

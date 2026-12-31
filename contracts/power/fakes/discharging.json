@@ -1,0 +1,40 @@
+{
+    "about": "On the battery at 64 %, balanced; a mouse.",
+    "state": {
+        "upower": true,
+        "present": true,
+        "percent": 64,
+        "charge": "discharging",
+        "onBattery": true,
+        "timeLeftS": 9000,
+        "rateW": 8.2,
+        "low": 15,
+        "critical": 5,
+        "batteries": [
+            {
+                "device": "laptop",
+                "name": "Test battery",
+                "percent": 64,
+                "charge": "discharging",
+                "timeLeftS": 9000
+            },
+            {
+                "device": "mouse",
+                "name": "MX Master",
+                "percent": 72,
+                "charge": "discharging",
+                "timeLeftS": 0
+            }
+        ],
+        "profile": "balanced",
+        "profiles": ["power-saver", "balanced", "performance"],
+        "degraded": null
+    },
+    "on": {
+        "set_profile": {
+            "patch": {
+                "profile": "power-saver"
+            }
+        }
+    }
+}

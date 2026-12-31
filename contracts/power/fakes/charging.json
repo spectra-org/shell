@@ -1,0 +1,27 @@
+{
+    "about": "Charging at 41 %, performance limited by heat.",
+    "state": {
+        "upower": true,
+        "present": true,
+        "percent": 41,
+        "charge": "charging",
+        "onBattery": false,
+        "timeLeftS": 3900,
+        "rateW": 38.2,
+        "low": 15,
+        "critical": 5,
+        "batteries": [
+            {
+                "device": "laptop",
+                "name": "Test battery",
+                "percent": 41,
+                "charge": "charging",
+                "timeLeftS": 3900
+            }
+        ],
+        "profile": "performance",
+        "profiles": ["power-saver", "balanced", "performance"],
+        "degraded": "high-operating-temperature"
+    },
+    "on": {}
+}

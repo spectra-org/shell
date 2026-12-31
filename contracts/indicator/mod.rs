@@ -39,6 +39,9 @@ pub struct Item {
     /// A small mark on the glyph (a count); empty for none.
     pub badge: String,
     pub tone: Tone,
+    /// A battery's state, for a design that colours it beyond `tone`.
+    #[serde(default)]
+    pub charge: Charge,
     /// Something is under way (connecting): the glyph pulses.
     pub busy: bool,
     /// A level from 0 to 1 a look may draw (a ring, a line); null for none.
@@ -74,6 +77,22 @@ pub enum Tone {
     Urgent,
     /// Switched off: dimmed, still there.
     Off,
+}
+
+/// How a battery item reads.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum Charge {
+    /// Not a battery, or nothing to mark.
+    #[default]
+    None,
+    Charging,
+    /// Running low.
+    Low,
+    /// Nearly empty: marked strongly.
+    Critical,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -114,6 +133,15 @@ pub enum Command {
 
 pub const FAKES: &[(&str, &str)] = &[
     ("audio", include_str!("fakes/audio.json")),
+    ("battery", include_str!("fakes/battery.json")),
+    (
+        "battery-charging",
+        include_str!("fakes/battery-charging.json"),
+    ),
+    (
+        "battery-critical",
+        include_str!("fakes/battery-critical.json"),
+    ),
     ("audio-muted", include_str!("fakes/audio-muted.json")),
     ("wifi", include_str!("fakes/wifi.json")),
     (
