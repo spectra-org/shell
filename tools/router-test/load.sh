@@ -103,9 +103,6 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
     echo '{"type":"command","node":"probe","contract":"power@1","id":7,"name":"set_profile","args":{"profile":"power-saver"}}'
     echo '{"type":"command","node":"probe","contract":"power@1","id":8,"name":"set_profile","args":{"profile":"turbo"}}'
     echo '{"type":"command","node":"probe","contract":"power@1","id":9,"name":"act","args":{"action":"suspend"}}'
-    # Apart from the Wi-Fi join: the v1 state a key step pushes would tear the
-    # tap's log of it (socat -v interleaves connections).
-    sleep 3
     echo '{"type":"subscribe","node":"probe","contract":"brightness@1"}'
     echo '{"type":"command","node":"probe","contract":"brightness@1","id":10,"name":"step_keyboard","args":{"steps":1}}'
     echo '{"type":"command","node":"probe","contract":"brightness@1","id":11,"name":"key","args":{"focused":null,"steps":1}}'
@@ -160,7 +157,14 @@ cat >"$rt/qs" <<SH
 SPECTRA_SOCKET=$rt/tap.sock exec $(command -v qs) "\$@"
 SH
 chmod +x "$rt/qs"
-socat -v UNIX-LISTEN:"$rt/tap.sock",fork UNIX-CONNECT:"$SPECTRA_SOCKET" 2>"$rt/tap.log" &
+# One log per connection (tap.<pid>.log): the children of one `socat -v`
+# would interleave their dumps in a shared log and tear a message.
+cat >"$rt/tap-one" <<SH
+#!/bin/sh
+exec socat -v - UNIX-CONNECT:"$SPECTRA_SOCKET" 2>"$rt/tap.\$\$.log"
+SH
+chmod +x "$rt/tap-one"
+socat UNIX-LISTEN:"$rt/tap.sock",fork EXEC:"$rt/tap-one" &
 
 # The bar's status entry and the Wi-Fi settings page: the consumers of network@1
 # (the status pill holds the battery item too).
@@ -258,11 +262,11 @@ jq -e '.state.views.clock.fits == ["bar"]' >/dev/null <<<"$vw" || {
     fail=1
 }
 echo "indicator@1: $(timeout 2 "$bin" graph watch indicator@1 | head -1 | jq -c '[.state[].items[] | {id, icon, tone}]' || true)"
-grep -q '"name":"connect".*"args_held":true' "$rt/tap.log" || {
+grep -q '"name":"connect".*"args_held":true' "$rt"/tap.*.log || {
     echo "router-load: FAIL no held connect command went through the tap" >&2
     fail=1
 }
-if grep -q "$psk" "$rt/tap.log" "$rt/shell.log"; then
+if grep -q "$psk" "$rt"/tap.*.log "$rt/shell.log"; then
     echo "router-load: FAIL the password reached the daemon's socket or a log" >&2
     fail=1
 fi
