@@ -73,6 +73,21 @@ var shipped = {
       "network@1",
       "radios@1"
     ]
+  },
+  "workspaces": {
+    "dir": "workspaces",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "WorkspacesBar.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "workspaces",
+    "reads": [
+      "workspaces@1"
+    ]
   }
 };
 

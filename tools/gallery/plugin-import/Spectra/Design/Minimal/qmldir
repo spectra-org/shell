@@ -2,3 +2,4 @@ module Spectra.Design.Minimal
 import qs.shell.designs.minimal.radios auto
 import qs.shell.designs.minimal.battery auto
 import qs.shell.modules.power auto
+import qs.shell.modules.sharing auto

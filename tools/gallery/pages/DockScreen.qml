@@ -24,6 +24,8 @@ import "../shell/modules/dock"
 Column {
     id: c
 
+    PinWorkspaces {}
+
     property string label: ""
     property int screenW: 760
     property int screenH: 760
@@ -95,8 +97,6 @@ Column {
                     active: true
                 }
             ], null)
-            workspaceSlots: Fake.workspaceSlots
-            workspaceSpecial: ""
             dockJoin: c.merged ? dock.join : ""
         }
 

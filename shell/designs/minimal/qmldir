@@ -1,9 +1,6 @@
 StatsPanel StatsPanel.qml
 LauncherPanel LauncherPanel.qml
 Bar Bar.qml
-BarWorkspaces BarWorkspaces.qml
-BarWsSlots BarWsSlots.qml
-BarWsSpecials BarWsSpecials.qml
 BarTray BarTray.qml
 TrayIconImage TrayIconImage.qml
 BarIndicator BarIndicator.qml

@@ -103,6 +103,19 @@ Singleton {
         return S.marks(root.share?.workspaces ?? [], workspaces, monitor);
     }
 
+    // {ids, specials, mark}: marksIn plus the mark, for the bar's
+    // workspaces view (given workspaces@1's workspaces). `fakeMarks`
+    // ({monitor: {ids, specials, mark}}) stands in per monitor (gallery).
+    property var fakeMarks: null
+    function marksFor(monitor: string, workspaces: var): var {
+        const fake = root.fakeMarks?.[monitor];
+        if (fake)
+            return fake;
+        return Object.assign({
+            mark: root.workspaceMark
+        }, root.marksIn(monitor, workspaces));
+    }
+
     // The look shown on monitor `name` while sharing: "chip", "tab", "bar" or "".
     function lookOn(name: string): string {
         return root.active ? S.lookOn(root.indicator, root._share, name) : "";

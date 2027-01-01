@@ -13,6 +13,8 @@ import "fakeItems.js" as Items
 Page {
     id: page
 
+    PinWorkspaces {}
+
     // The mode shown: game mode.
     readonly property var galleryState: FakeModes.gaming({})
     readonly property var cases: [
@@ -90,8 +92,6 @@ Page {
                         ], null)
                         // The weather node's item.
                         indicatorFake: "weather"
-                        workspaceSlots: Fake.workspaceSlots
-                        workspaceSpecial: ""
                     }
 
                     Repeater {

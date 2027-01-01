@@ -3,6 +3,8 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
+import "../nodes/workspaces" as WsNode
+import "fakeWorkspaces.js" as FakeWs
 
 // Bar workspaces: the four looks with fake workspaces (active 2;
 // windows on 1, 2, 4, 6), each at rest and mid-slide to 3 (the pill held
@@ -13,16 +15,13 @@ import "../shell/modules/bar"
 Page {
     id: page
 
-    function slot(n, symbols) {
-        return {
-            id: n,
-            label: String(n),
-            active: n === 2,
-            occupied: symbols.length > 0,
-            symbols: symbols
-        };
-    }
-    readonly property var slots: [slot(1, ["terminal"]), slot(2, ["language", "forum"]), slot(3, []), slot(4, ["music_note"]), slot(5, []), slot(6, ["sports_esports"])]
+    // workspaces@1: DP-1 on 2; windows on 1, 2, 4 and 6.
+    readonly property var slots: FakeWs.state({
+        1: ["terminal"],
+        2: ["language", "forum"],
+        4: ["music_note"],
+        6: ["sports_esports"]
+    }, 2)
     readonly property var looks: ["numbers", "dots", "numbers-merged", "dots-merged"]
 
     // Spectra's own windows, through the real AppSymbols: 1 a terminal
@@ -32,18 +31,21 @@ Page {
     function own(id, title) {
         return AppSymbols.symbolForWindow(id, title);
     }
-    readonly property var ownSlots: [slot(1, [own("kitty", "")]), slot(2, [own("spectra-music", "Spectra Music"), own("spectra", "Spectra Home")]), slot(3, [own("spectra", "Spectra Calendar"), own("spectra", "Something else")]), slot(4, [own("spectra", "Spectra Music"), own("spectra", "Spectra Settings")])]
+    readonly property var ownSlots: FakeWs.state({
+        1: [own("kitty", "")],
+        2: [own("spectra-music", "Spectra Music"), own("spectra", "Spectra Home")],
+        3: [own("spectra", "Spectra Calendar"), own("spectra", "Something else")],
+        4: [own("spectra", "Spectra Music"), own("spectra", "Spectra Settings")]
+    }, 2)
 
-    // The mockup's four workspaces: windows on 1, 2 (active) and 4.
-    readonly property var shortSlots: [slot(1, []), slot(2, ["language"]), slot(3, []),
-        {
-            id: 4,
-            label: "4",
-            active: false,
-            occupied: true,
-            symbols: []
-        }
-    ]
+    // The mockup's four workspaces: windows on 2 (active) and 4 (the
+    // mockup's 4 had no symbol; a real workspace with a window has one).
+    function shortSlots(specials, open) {
+        return FakeWs.state({
+            2: ["language"],
+            4: ["terminal"]
+        }, 2, {}, specials, open);
+    }
     readonly property var specials: [
         {
             name: "chat",
@@ -180,19 +182,17 @@ Page {
                                 level: Look.barLevel
                                 radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                                BarWorkspaces {
+                                WsNode.WorkspacesBar {
                                     y: Look.barPadding
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    monitorName: "DP-1"
+                                    monitor: "DP-1"
                                     cfg: ({
                                             shown: 6,
                                             per_monitor: 10,
                                             look: c.modelData
                                         })
-                                    slotsOverride: page.slots
-                                    specialOverride: ""
-                                    specialsOverride: []
-                                    spanOverride: bar.modelData
+                                    shown: page.slots
+                                    span: bar.modelData
                                 }
                             }
                         }
@@ -215,18 +215,16 @@ Page {
                 level: Look.barLevel
                 radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                BarWorkspaces {
+                WsNode.WorkspacesBar {
                     y: Look.barPadding
                     anchors.horizontalCenter: parent.horizontalCenter
-                    monitorName: "DP-1"
+                    monitor: "DP-1"
                     cfg: ({
                             shown: 4,
                             per_monitor: 10,
                             look: "numbers"
                         })
-                    slotsOverride: page.ownSlots
-                    specialOverride: ""
-                    specialsOverride: []
+                    shown: page.ownSlots
                 }
             }
         }
@@ -262,10 +260,10 @@ Page {
                                 level: Look.barLevel
                                 radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                                BarWorkspaces {
+                                WsNode.WorkspacesBar {
                                     y: Look.barPadding
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    monitorName: "DP-1"
+                                    monitor: "DP-1"
                                     cfg: ({
                                             shown: 4,
                                             per_monitor: 10,
@@ -274,9 +272,7 @@ Page {
                                                 icons: page.icons
                                             }, b.modelData.special)
                                         })
-                                    slotsOverride: page.shortSlots
-                                    specialOverride: sbar.modelData
-                                    specialsOverride: b.modelData.specials ?? page.specials
+                                    shown: page.shortSlots(b.modelData.specials ?? page.specials, sbar.modelData)
                                 }
                             }
                         }

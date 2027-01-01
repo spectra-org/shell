@@ -11,6 +11,7 @@ needs = [
   "power@1",
   "radios@1",
   "views@1",
+  "workspaces@1",
 ]
 process = "qs"
 always = true

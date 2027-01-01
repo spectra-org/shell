@@ -120,6 +120,13 @@ Page {
             micApps: ["Vesktop"]
         }), privacy("always", {})])
 
+    // One monitor per case, each with the desk's workspaces and the case's
+    // open special workspace.
+    readonly property var wsState: FakeWorkspaces.on(cases.map((c, k) => ({
+                name: "case-" + k,
+                special: c.special ?? ""
+            })))
+
     Grid {
         columns: 4
         spacing: Look.space.xl
@@ -130,16 +137,18 @@ Page {
             SceneCase {
                 id: c
                 required property var modelData
+                required property int index
                 label: modelData.label
                 crop: modelData.crop
 
                 SceneDesk {
+                    monitor: "case-" + c.index
+                    workspaces: page.wsState
                     bar: Object.assign({
                         entries: page.entries
                     }, c.modelData.bar)
                     trayItems: FakeTray.yours
                     privacyFake: c.modelData.fake ?? null
-                    workspaceSpecial: c.modelData.special ?? ""
                 }
             }
         }

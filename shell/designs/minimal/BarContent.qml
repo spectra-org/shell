@@ -24,15 +24,13 @@ import "plugins"
 // The vertical bar's body: its surface and the configured
 // entries top to bottom. Bar is the window around it (flush or floating).
 //   cfg:         the resolved Bar JSON for this screen
-//   monitorName: this screen's name (workspaces)
+//   monitorName: this screen's name (the views that declare `monitor`)
 //   popouts:     the bar's BarPopoutState (null: no popouts, e.g. gallery)
 //   indicators:  indicator@1 providers shown instead of the live ones ({<node>:
 //                {items}}; null = live), e.g. by the gallery
 //   indicatorFake: an indicator@1 fake scenario beside them ("weather"; the
 //                gallery)
 //   trayItems:   tray items shown instead of the live ones (null = live)
-//   workspaceSlots, workspaceSpecial: shown instead of the live workspaces
-//                when set (null = live), e.g. by the gallery
 //   modes:       the active modes (default: live)
 //   shareLook:   the share indicator on this bar: "chip" (in the modes
 //                entry, else at the bar's end), "bar" (the bar in
@@ -46,12 +44,6 @@ Surface {
     property var indicators: null
     property string indicatorFake: ""
     readonly property var shownIndicators: indicators ? Object.assign({}, indicator.state, indicators) : indicator.state
-    property var workspaceSlots: null
-    property var workspaceSpecial: null
-    // Shared workspaces ({ids, specials}) and their mark shown instead of the
-    // live ones (gallery).
-    property var workspaceMarks: null
-    property string workspaceMark: ""
     property var trayItems: null
     // The privacy entry's {micApps, micBlocked, cameraApps, shareShown} shown instead of
     // the live ones (null = live; gallery).
@@ -130,8 +122,6 @@ Surface {
     // the delegate's component, "" for the rest, which take the one path for
     // every node.
     function special(entry: string): string {
-        if (entry === "workspaces")
-            return "workspaces";
         if (entry === "tray" || entry.startsWith("tray:"))
             return "tray";
         if (entry === "modes")
@@ -220,7 +210,6 @@ Surface {
                 // ships for the bar (view@1), or nothing (warned); the
                 // design's own entries first, until they are nodes.
                 readonly property var specials: ({
-                        workspaces: workspaces,
                         tray: tray,
                         modes: modes,
                         home: home,
@@ -263,17 +252,6 @@ Surface {
                 Component {
                     id: spacer
                     Item {}
-                }
-                Component {
-                    id: workspaces
-                    BarWorkspaces {
-                        monitorName: body.monitorName
-                        slotsOverride: body.workspaceSlots
-                        specialOverride: body.workspaceSpecial
-                        marksOverride: body.workspaceMarks
-                        markOverride: body.workspaceMark
-                        cfg: body.cfg.workspaces
-                    }
                 }
                 Component {
                     id: tray

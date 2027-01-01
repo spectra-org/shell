@@ -6,7 +6,7 @@
 
 Ported (code taken over and changed):
 - `shell/designs/minimal/AreaPicker.qml` (modules/areapicker/Picker.qml, AreaPicker.qml)
-- `shell/designs/minimal/BarWorkspaces.qml` (the workspace layout and the active pill's slide)
+- `nodes/workspaces/WorkspacesBar.qml` (the workspace layout and the active pill's slide)
 - `shell/modules/bar/AppSymbols.qml` (the category table of utils/Icons.qml)
 - `shell/modules/launcher/fzf.js` (vendored from Caelestia, originally fzf-for-js, BSD-3-Clause: `THIRD_PARTY.md`)
 - `crates/theme/src/dynamic/score.rs` (caelestia-cli utils/material/score.py)

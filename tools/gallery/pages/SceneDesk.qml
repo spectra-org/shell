@@ -6,7 +6,6 @@ import "../shell/modules/bar"
 import "fakeItems.js" as Items
 import "../shell/modules/calendar"
 import "../shell/modules/music"
-import "../shell/modules/sharing"
 import "../shell/modules/stats"
 
 // A whole 1920 x 1080 desktop for the scene pages (the docs site's
@@ -21,8 +20,9 @@ import "../shell/modules/stats"
 // mode's side panel (Stats) with the dock gone or beside it, the music and
 // calendar as their services answer (FakeServices).
 //   dock (false: no widget dock), music (FakeMusic.use opts), bar,
-//   trayItems, privacyFake, volume, muted, workspaceSpecial (an open
-//   special workspace's name), sections (the dock's; a section's `props`
+//   trayItems, privacyFake, volume, muted, monitor (the bar's),
+//   workspaces (the workspaces@1 state pinned; default the desk fake; one
+//   state per page), sections (the dock's; a section's `props`
 //   set its widget's properties, e.g. {look: "cover"}), mediaPlayers,
 //   areaX, areaY, areaW, areaH (read): the work area
 Item {
@@ -35,7 +35,12 @@ Item {
     property var privacyFake: null
     property real volume: 0.54
     property bool muted: false
-    property string workspaceSpecial: ""
+    property string monitor: "DP-1"
+    property var workspaces: FakeWorkspaces.desk
+
+    PinWorkspaces {
+        state: desk.workspaces
+    }
     // Media first, so it is kept at 1080; the calendar fills between.
     property var sections: [
         {
@@ -120,7 +125,7 @@ Item {
         width: Look.barWidth
         height: parent.height - 2 * Look.barMargin
         cfg: desk.barCfg
-        monitorName: "DP-1"
+        monitorName: desk.monitor
         indicators: Items.indicators(true, desk.volume, desk.muted, [
             {
                 id: 1,
@@ -131,14 +136,6 @@ Item {
         ], null)
         trayItems: desk.trayItems
         privacyFake: desk.privacyFake
-        workspaceSlots: Fake.workspaceSlots
-        workspaceSpecial: desk.workspaceSpecial
-        // Hyprland's workspaces as the fake slots, all on this monitor.
-        workspaceMarks: Sharing.marksIn("DP-1", Fake.workspaceSlots.map(w => ({
-                    id: w.id,
-                    name: String(w.id),
-                    monitor: "DP-1"
-                })))
     }
 
     // Corners "all": the screen corners away from the bar (under the dock

@@ -46,6 +46,7 @@
 {"d":"At most this many window symbols per workspace, the rest as \"+N\" (the focused one stays in); 0: no cap. 0-30.","f":"spectra","k":"bar.workspaces.max_windows","t":"num","v":0},
 {"d":"Which workspaces the bar shows: every one (`all`), or only its monitor's active one, its number and its windows (`active`).","f":"spectra","k":"bar.workspaces.only","t":"enum","v":"all"},
 {"d":"Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the workspaces on the bar's monitor by name instead.","f":"spectra","k":"bar.workspaces.per_monitor","t":"num","v":10},
+{"d":"The wheel over the workspaces moves the bar's monitor to the next or previous workspace.","f":"spectra","k":"bar.workspaces.scroll","t":"bool","v":true},
 {"d":"At least this many workspace slots show (more while a higher one is active or used), 1-30.","f":"spectra","k":"bar.workspaces.shown","t":"num","v":5},
 {"d":"Special workspace name (without `special:`) -> Material Symbol glyph, over the built-in ones.","f":"spectra","k":"bar.workspaces.special.icons","t":"map","v":{}},
 {"d":"The open special workspace also shows its name (upright).","f":"spectra","k":"bar.workspaces.special.name","t":"bool","v":false},

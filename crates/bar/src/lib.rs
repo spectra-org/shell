@@ -780,6 +780,12 @@ mod tests {
     }
 
     #[test]
+    fn workspaces_scroll_is_on_unless_turned_off() {
+        assert!(cfg("").workspaces.scroll);
+        assert!(!cfg("[workspaces]\nscroll = false").workspaces.scroll);
+    }
+
+    #[test]
     fn workspaces_look_rejects_unknown() {
         for t in [
             "[workspaces]\nlook = \"pills\"",

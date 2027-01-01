@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "workspaces@1 from Hyprland through Quickshell.Hyprland, and the bar's workspaces view: a QML adapter node in the shell's qs."
+decisions = [64, 184, 198]
+live = [
+  "nix develop -c tools/workspaces-live-test/run.sh /tmp/claude-$UID/<dir>: hyprctl switches, the bar's click, wheel and special glyph, a window's app without its title, spectra graph, the router's delay",
+]

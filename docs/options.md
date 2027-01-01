@@ -12776,6 +12776,28 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 
 
+## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.scroll
+
+
+
+The wheel over the workspaces moves the bar’s monitor to the next or
+previous workspace\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.bar\.monitors\.\*\.workspaces\.shown
 
 
@@ -13515,7 +13537,7 @@ null or (submodule)
 
 
 *Default:*
-` null ` (unset: Spectra’s default, ` { focused = true; look = "dots"; max_windows = 0; only = "all"; per_monitor = 10; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; windows = true; } `)
+` null ` (unset: Spectra’s default, ` { focused = true; look = "dots"; max_windows = 0; only = "all"; per_monitor = 10; scroll = true; shown = 5; special = { icons = { }; name = false; place = "pill"; show = "all"; when = "open"; windows = false; }; windows = true; } `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -13590,8 +13612,6 @@ null or integer between 0 and 30 (both inclusive)
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.only
 
-
-
 Which workspaces the bar shows: every one (` all `), or only its
 monitor’s active one, its number and its windows (` active `)\.
 
@@ -13612,6 +13632,8 @@ null or one of “all”, “active”
 
 ## programs\.spectra\.shell\.settings\.bar\.workspaces\.per_monitor
 
+
+
 Workspaces per monitor block (ids 1-10, 11-20, …); 0 lists the
 workspaces on the bar’s monitor by name instead\.
 
@@ -13624,6 +13646,28 @@ null or 32 bit unsigned integer; between 0 and 4294967295 (both inclusive)
 
 *Default:*
 ` null ` (unset: Spectra’s default, ` 10 `)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.bar\.workspaces\.scroll
+
+
+
+The wheel over the workspaces moves the bar’s monitor to the next or
+previous workspace\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+` null ` (unset: Spectra’s default, ` true `)
 
 *Declared by:*
  - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
@@ -15742,8 +15786,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.dock\.open
 
-
-
 An opened retracting dock: “reserve” (default) takes its column back,
 the windows make room; “overlay” slides over the windows\.
 
@@ -15787,6 +15829,8 @@ null or one of “main”, “always”, “never”
 
 
 ## programs\.spectra\.shell\.settings\.dock\.separate
+
+
 
 How the sections of one dock are set apart: even padding and gaps on
 the dock’s surface (default), a full-width line in each gap, or a
@@ -17886,8 +17930,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.hibernate
 
-
-
 This option has no description\.
 
 
@@ -17927,6 +17969,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.logout
+
+
 
 This option has no description\.
 
@@ -20081,8 +20125,6 @@ null or one of “subsonic”, “audiobookshelf”, “jellyfin”, “local”
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.max_bit_rate
 
-
-
 Stream transcoding (Subsonic ` maxBitRate `, kbit/s; 0 = as stored)\.
 
 
@@ -20118,6 +20160,8 @@ string
 
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.password_command
+
+
 
 A shell command (` sh -c `) that prints the server password\.
 
@@ -22174,8 +22218,6 @@ null or (attribute set of (submodule))
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.enable
 
-
-
 Load it (default true)\.
 
 
@@ -22237,6 +22279,8 @@ null or (attribute set of string)
 
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.exec
+
+
 
 Its program’s command (` sh -c `), over the folder’s ` [program] exec `;
 without a folder, a program in ` running ` mode\.
@@ -24373,8 +24417,6 @@ null or string
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.rotation\.minutes
 
-
-
 Minutes between changes, 1-1440\.
 
 
@@ -24415,6 +24457,8 @@ null or (list of (submodule))
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.sets\.\*\.name
+
+
 
 The set’s name (` spectra wallpaper set --set <name> `)\.
 
@@ -26852,8 +26896,6 @@ pkgs.callPackage <spectra>/apps/vault/nix/package.nix { }
 
 ## programs\.spectra\.vault\.autofill\.enable
 
-
-
 Whether to enable the vault’s autofill (` [autofill] enable ` in vault\.toml): logins offered
 at the focused login field\. It needs the session’s accessibility on,
 so every app exposes its fields over the accessibility bus; off,
@@ -26927,6 +26969,8 @@ list of package
 
 
 ## programs\.spectra\.vault\.autofill\.qt
+
+
 
 Whether to enable QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 for the session, so Qt apps expose
 their fields too (off: Qt password fields were not recognisable in the

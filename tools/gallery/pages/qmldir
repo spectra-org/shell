@@ -49,3 +49,5 @@ DisplaysSettings DisplaysSettings.qml
 DisplaysPrompts DisplaysPrompts.qml
 singleton FakePlugins FakePlugins.qml
 singleton PluginExamples PluginExamples.qml
+singleton FakeWorkspaces FakeWorkspaces.qml
+PinWorkspaces PinWorkspaces.qml

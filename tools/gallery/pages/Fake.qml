@@ -857,44 +857,6 @@ Singleton {
         return out;
     }
 
-    readonly property var workspaceSlots: [
-        {
-            id: 1,
-            label: "1",
-            active: false,
-            occupied: true,
-            symbols: ["public"]
-        },
-        {
-            id: 2,
-            label: "2",
-            active: true,
-            occupied: true,
-            symbols: ["terminal", "code"]
-        },
-        {
-            id: 3,
-            label: "3",
-            active: false,
-            occupied: false,
-            symbols: []
-        },
-        {
-            id: 4,
-            label: "4",
-            active: false,
-            occupied: true,
-            symbols: ["sports_esports"]
-        },
-        {
-            id: 5,
-            label: "5",
-            active: false,
-            occupied: false,
-            symbols: []
-        }
-    ]
-
     // Calendar: Friday 20 November 2026, 13:40, as the mockups. Four
     // calendars in two accounts; personal's colour as #rrggbb (the others
     // palette role names). Shared: Family is Anna's, shared with you;

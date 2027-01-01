@@ -1,0 +1,14 @@
+# workspaces@1 over Hyprland through Quickshell.Hyprland, and the bar's
+# workspaces view; QML, loaded by the shell's qs.
+name = "workspaces"
+provides = ["workspaces@1"]
+process = "qs"
+
+[[views]]
+id = "workspaces"
+file = "WorkspacesBar.qml"
+reads = ["workspaces@1"]
+fits = ["bar"]
+# Minimal's pill shapes and motion; no fallback yet (a second design draws
+# its own, 198).
+extras = ["minimal"]

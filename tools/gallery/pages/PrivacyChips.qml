@@ -13,6 +13,8 @@ import "fakeItems.js" as Items
 Page {
     id: page
 
+    PinWorkspaces {}
+
     readonly property var entries: ["workspaces", "spacer", "privacy", "modes", "clock", "audio"]
     readonly property var cases: [
         {
@@ -104,8 +106,6 @@ Page {
                                     active: true
                                 }
                             ], null)
-                            workspaceSlots: Fake.workspaceSlots
-                            workspaceSpecial: ""
                             modes: c.modelData.modes ?? []
                             shareLook: "chip"
                             privacyFake: Object.assign({

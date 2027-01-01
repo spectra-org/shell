@@ -4,6 +4,7 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/sharing"
 import "../shell/modules/bar"
+import "../shell/modules/sharing"
 import "fakeItems.js" as Items
 
 // The share indicator, as in docs/designs/mockups/ShareIndicator:
@@ -89,6 +90,24 @@ Page {
         }
     ]
 
+    // One monitor per case with the desk's workspaces, and its shared
+    // workspaces and their mark (Sharing's fake per monitor).
+    PinWorkspaces {
+        state: FakeWorkspaces.on(page.cases.map((c, k) => ({
+                    name: "SI-" + k
+                })))
+    }
+    Component.onCompleted: {
+        const marks = {};
+        page.cases.forEach((c, k) => marks["SI-" + k] = {
+                ids: (c.marks?.ids ?? []).map(id => id + 10 * k),
+                specials: c.marks?.specials ?? [],
+                mark: c.mark ?? "encase"
+            });
+        Sharing.fakeMarks = marks;
+    }
+    Component.onDestruction: Sharing.fakeMarks = null
+
     Column {
         spacing: Look.space.xl
 
@@ -101,6 +120,7 @@ Page {
                 Column {
                     id: c
                     required property var modelData
+                    required property int index
                     spacing: Look.space.sm
 
                     Text {
@@ -125,7 +145,7 @@ Page {
                                 corners: "all",
                                 entries: c.modelData.entries
                             })
-                            monitorName: "DP-1"
+                            monitorName: "SI-" + c.index
                             indicators: Items.indicators(true, 0.54, false, [
                                 {
                                     id: 1,
@@ -134,15 +154,8 @@ Page {
                                     active: true
                                 }
                             ], null)
-                            workspaceSlots: Fake.workspaceSlots
-                            workspaceSpecial: ""
                             modes: ["sharing"]
                             shareLook: c.modelData.look
-                            workspaceMarks: c.modelData.marks ?? ({
-                                    ids: [],
-                                    specials: []
-                                })
-                            workspaceMark: c.modelData.mark ?? "encase"
                         }
                     }
                 }

@@ -4,37 +4,15 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 
-// The open special workspace per monitor (bare name, "" when closed), and
-// the glyph per special workspace name. The open one lives here, not
-// in Workspaces, so a rebuilt bar keeps it: Quickshell does not track
-// activespecial and `lastIpcObject` is not refreshed on it.
+// The open special workspace per monitor (bare name, "" when closed), for
+// the workspaces node and the OSD. A singleton, so a restarted node keeps
+// it: Quickshell does not track activespecial and `lastIpcObject` is not
+// refreshed on it.
 Singleton {
     id: root
 
     // {monitorName: name}
     property var byMonitor: ({})
-
-    // Built-in glyphs per bare special workspace name (like Caelestia's).
-    readonly property var builtinIcons: ({
-            special: "star",
-            magic: "auto_awesome",
-            communication: "forum",
-            chat: "forum",
-            music: "music_note",
-            todo: "checklist",
-            sysmon: "monitor_heart"
-        })
-
-    // {icon, letter}: the configured glyph, else a built-in one, else
-    // (icon "") the name's first letter in upper case.
-    function glyph(name, icons) {
-        const own = (map, key) => map && Object.prototype.hasOwnProperty.call(map, key) ? String(map[key]) : "";
-        const icon = own(icons, name) || own(builtinIcons, name);
-        return {
-            icon: icon,
-            letter: icon === "" ? (name ?? "").charAt(0).toUpperCase() : ""
-        };
-    }
 
     function bare(name) {
         return (name ?? "").replace(/^special:/, "");

@@ -50,6 +50,9 @@ pub struct BarWorkspaces {
     /// (the focused one stays in); 0: no cap. 0-30.
     #[schemars(range(max = 30))]
     pub max_windows: u32,
+    /// The wheel over the workspaces moves the bar's monitor to the next or
+    /// previous workspace.
+    pub scroll: bool,
 }
 
 impl Default for BarWorkspaces {
@@ -63,6 +66,7 @@ impl Default for BarWorkspaces {
             windows: true,
             focused: true,
             max_windows: 0,
+            scroll: true,
         }
     }
 }
