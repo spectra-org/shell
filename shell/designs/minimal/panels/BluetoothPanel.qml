@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import "../../../core"
 import "../../../contracts" as Contracts
-import "../../../modules/radios"
 import ".."
 import "../blocks"
 import "../radios"
@@ -21,8 +20,8 @@ ColumnLayout {
     id: root
 
     property var bt: bluetooth.state
-    property bool airplane: Radios.airplane
-    property bool airplaneAvailable: Radios.available
+    property bool airplane: radios.state.airplane ?? false
+    property bool airplaneAvailable: radios.state.rfkill ?? false
     property bool wifiOn: network.state.enabled
     property bool active: true
     property alias opened: devices.opened
@@ -40,6 +39,9 @@ ColumnLayout {
 
     Contracts.Network {
         id: network
+    }
+    Contracts.Radios {
+        id: radios
     }
     Contracts.Bluetooth {
         id: bluetooth
