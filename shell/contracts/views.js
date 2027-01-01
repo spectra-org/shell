@@ -151,6 +151,36 @@ var shipped = {
       "power@1"
     ]
   },
+  "privacy": {
+    "dir": "privacy",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "PrivacyBar.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "privacy",
+    "reads": [
+      "privacy@1"
+    ]
+  },
+  "sharing": {
+    "dir": "privacy",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "SharingBar.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "privacy",
+    "reads": [
+      "privacy@1"
+    ]
+  },
   "tray": {
     "dir": "tray",
     "extras": [
@@ -209,7 +239,8 @@ var shipped = {
     ],
     "node": "workspaces",
     "reads": [
-      "workspaces@1"
+      "workspaces@1",
+      "privacy@1"
     ]
   }
 };

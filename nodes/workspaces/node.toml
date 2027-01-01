@@ -2,12 +2,13 @@
 # workspaces view; QML, loaded by the shell's qs.
 name = "workspaces"
 provides = ["workspaces@1"]
+needs = ["privacy@1"]
 process = "qs"
 
 [[views]]
 id = "workspaces"
 file = "WorkspacesBar.qml"
-reads = ["workspaces@1"]
+reads = ["workspaces@1", "privacy@1"]
 fits = ["bar"]
 # Minimal's pill shapes and motion; no fallback yet (a second design draws
 # its own, 198).

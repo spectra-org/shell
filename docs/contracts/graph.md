@@ -16,6 +16,7 @@ flowchart LR
     n_nextcloud["nextcloud"]
     n_pairing["pairing"]
     n_power["power"]
+    n_privacy["privacy"]
     n_radios["radios"]
     n_shell["shell"]
     n_tray["tray"]
@@ -31,6 +32,7 @@ flowchart LR
     c_network_1(["network@1"])
     c_pairing_1(["pairing@1"])
     c_power_1(["power@1"])
+    c_privacy_1(["privacy@1"])
     c_radios_1(["radios@1"])
     c_tray_1(["tray@1"])
     c_views_1(["views@1"])
@@ -53,6 +55,7 @@ flowchart LR
     n_power --> c_config_1
     c_power_1 --> n_power
     c_indicator_1 --> n_power
+    c_privacy_1 --> n_privacy
     c_radios_1 --> n_radios
     n_shell --> c_audio_1
     n_shell --> c_bluetooth_1
@@ -63,12 +66,14 @@ flowchart LR
     n_shell --> c_network_1
     n_shell --> c_pairing_1
     n_shell --> c_power_1
+    n_shell --> c_privacy_1
     n_shell --> c_radios_1
     n_shell --> c_tray_1
     n_shell --> c_views_1
     n_shell --> c_workspaces_1
     c_tray_1 --> n_tray
     c_indicator_1 --> n_weather
+    n_workspaces --> c_privacy_1
     c_workspaces_1 --> n_workspaces
 ```
 
@@ -85,8 +90,9 @@ flowchart LR
 | nextcloud | nothing (views only) | - | - | never |
 | pairing | the daemon | pairing@1 | - | when needed |
 | power | the daemon | power@1, indicator@1 | config@1 | when needed |
+| privacy | qs | privacy@1 | - | when needed |
 | radios | the daemon | radios@1 | - | when needed |
-| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, level@1, modes@1, network@1, pairing@1, power@1, radios@1, tray@1, views@1, workspaces@1 | always |
+| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, level@1, modes@1, network@1, pairing@1, power@1, privacy@1, radios@1, tray@1, views@1, workspaces@1 | always |
 | tray | qs | tray@1 | - | when needed |
 | weather | the daemon | indicator@1 | - | when needed |
-| workspaces | qs | workspaces@1 | - | when needed |
+| workspaces | qs | workspaces@1 | privacy@1 | when needed |

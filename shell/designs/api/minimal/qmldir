@@ -22,6 +22,7 @@ SmallColorAnim ../../../designs/minimal/motion/SmallColorAnim.qml
 SpatialAnim ../../../designs/minimal/motion/SpatialAnim.qml
 ConnectBarEntry ../../../designs/minimal/phone/ConnectBarEntry.qml
 ConnectPopoutContent ../../../designs/minimal/phone/ConnectPopoutContent.qml
+PrivacyGlyph ../../../designs/minimal/privacy/PrivacyGlyph.qml
 AirplaneRow ../../../designs/minimal/radios/AirplaneRow.qml
 BluetoothDevices ../../../designs/minimal/radios/BluetoothDevices.qml
 DeviceItem ../../../designs/minimal/radios/DeviceItem.qml

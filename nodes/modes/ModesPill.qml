@@ -13,7 +13,8 @@ import Spectra.Design.Minimal
 //   popouts: the bar's popout state (the chip's card)
 //   host:    what the bar says about itself (null: nothing):
 //            shareLook   the share indicator's look on this bar ("" none)
-//            shareChip   another entry shows the chip: no second sign here
+//            shareAt     the entry showing the chip ("sharing", "privacy":
+//                        no second sign here)
 Item {
     id: root
 
@@ -29,7 +30,7 @@ Item {
     readonly property var shown: {
         // Without a provider the daemon's modes: a share never goes unseen.
         const names = daemon.absent && daemon.pinned === null ? Spectra.modes : (daemon.state.modes ?? []).filter(m => m.on).map(m => m.name);
-        return host?.shareChip && shareLook === "chip" ? names.filter(n => n !== "sharing") : names;
+        return (host?.shareAt === "sharing" || host?.shareAt === "privacy") ? names.filter(n => n !== "sharing") : names;
     }
     readonly property bool empty: shown.length === 0
 

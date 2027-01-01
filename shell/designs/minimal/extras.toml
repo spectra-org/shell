@@ -26,6 +26,7 @@ types = [
   "motion/SpatialAnim",
   "phone/ConnectBarEntry",
   "phone/ConnectPopoutContent",
+  "privacy/PrivacyGlyph",
   "radios/AirplaneRow",
   "radios/BluetoothDevices",
   "radios/DeviceItem",
@@ -50,5 +51,5 @@ types = [
   "sharing/SharingTab",
   "sharing/SharingTabContent",
 ]
-# Whole shell modules, until privacy@1 carries what the views need.
-modules = ["sharing"]
+# Whole shell modules: none, shell data reaches views through contracts (199).
+modules = []

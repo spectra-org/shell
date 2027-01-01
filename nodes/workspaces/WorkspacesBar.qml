@@ -11,6 +11,7 @@ import Spectra.Contracts
 import Spectra.Design
 import Spectra.Design.Minimal
 import "slots.js" as Slots
+import "geometry.js" as Geometry
 
 // The bar's workspaces (workspaces@1) in one pill: every slot
 // Look.barWsSlot, Look.barWsGap apart. The active workspace sits on a
@@ -44,7 +45,8 @@ import "slots.js" as Slots
 //   shown:   a workspaces@1 state drawn instead of the live one (gallery)
 //   span:    {from, to} slot indexes: the pill spans these slots and does
 //            not move (the gallery's mid-slide frame); null = live
-// Shared workspaces while sharing ([sharing.indicator] workspace_mark):
+//   fakes:   {contract: scenario} instead of the router (gallery)
+// Shared workspaces while sharing (privacy@1, [sharing.indicator] workspace_mark):
 // "encase" (a red outline round the whole slot), "tint" (the slot in
 // errorContainer), "dot" (a ring on its dot), "none".
 Item {
@@ -55,6 +57,7 @@ Item {
     property string monitor: ""
     property var shown: null
     property var span: null
+    property var fakes: null
 
     readonly property Workspaces ws: Workspaces {}
     readonly property var st: shown ?? ws.state
@@ -63,12 +66,15 @@ Item {
     readonly property bool onlyActive: cfg.only === "active"
     readonly property string special: Slots.openSpecial(st, monitor)
 
-    // {ids, specials, mark} on this monitor.
-    readonly property var marks: Sharing.marksFor(monitor, (st.workspaces ?? []).map(w => ({
-                id: w.id,
-                name: w.name,
-                monitor: w.monitor
-            })))
+    // {monitor, mark, ids, specials}: the shared workspaces here (privacy@1).
+    readonly property Privacy privacy: Privacy {
+        fake: root.fakes?.["privacy@1"] ?? ""
+    }
+    readonly property var marks: (privacy.state.marks ?? []).find(m => m.monitor === root.monitor) ?? ({
+            mark: "none",
+            ids: [],
+            specials: []
+        })
     readonly property string mark: marks.mark
     function isShared(slot: var): bool {
         return root.mark !== "none" && root.marks.ids.indexOf(slot.id) >= 0;
@@ -107,43 +113,15 @@ Item {
     readonly property bool numbers: onlyActive || look === "numbers" || look === "numbers-merged"
 
     // One {top, height} per slot, in the slot area's coordinates.
-    readonly property var layout: {
-        const out = [];
-        let y = 0;
-        for (const s of slots) {
-            const rows = merged ? 0 : (s.symbols ?? []).length + (s.more > 0 ? 1 : 0);
-            const h = Look.barWsSlot + rows * Look.barWsRow;
-            out.push({
-                top: y,
-                height: h
-            });
-            y += h + Look.barWsGap;
-        }
-        return out;
-    }
+    readonly property var layout: Geometry.layout(slots, merged, {
+        slot: Look.barWsSlot,
+        row: Look.barWsRow,
+        gap: Look.barWsGap
+    })
     readonly property real areaHeight: layout.length > 0 ? layout[layout.length - 1].top + layout[layout.length - 1].height : Look.barWsSlot
 
     // Merged looks: [{top, height}] for each run of workspaces with windows.
-    readonly property var runs: {
-        if (!merged)
-            return [];
-        const out = [];
-        let start = -1;
-        for (let i = 0; i <= slots.length; i++) {
-            const used = i < slots.length && slots[i].occupied;
-            if (used && start < 0)
-                start = i;
-            if (!used && start >= 0) {
-                const end = layout[i - 1];
-                out.push({
-                    top: layout[start].top,
-                    height: end.top + end.height - layout[start].top
-                });
-                start = -1;
-            }
-        }
-        return out;
-    }
+    readonly property var runs: merged ? Geometry.runs(slots, layout) : []
 
     readonly property int activeIndex: slots.findIndex(s => s.active)
 
@@ -213,184 +191,26 @@ Item {
                         }
                     }
 
-                    // "tint": a shared workspace's slot tinted red.
-                    Repeater {
-                        model: root.mark === "tint" ? root.slots : []
-
-                        Rectangle {
-                            required property var modelData
-                            required property int index
-                            visible: root.isShared(modelData)
-                            y: root.layout[index]?.top ?? 0
-                            width: Look.barWsSlot
-                            height: root.layout[index]?.height ?? Look.barWsSlot
-                            radius: Look.radiusFull
-                            color: Qt.alpha(Theme.error, Look.sharingTint)
-                        }
+                    WsMarks {
+                        bar: root
                     }
 
                     WsSlots {
                         bar: root
                     }
 
-                    // The active pill: start and end edges animate on their own.
-                    Item {
-                        id: pill
-
-                        property real start: 0
-                        property real end: 0
-                        property bool placed: false
-                        property real toStart: 0
-                        property real toEnd: 0
-
-                        readonly property var target: {
-                            const span = root.span;
-                            const a = span ? root.layout[span.from] : root.layout[root.activeIndex];
-                            const b = span ? root.layout[span.to] : a;
-                            return a && b ? {
-                                start: a.top,
-                                end: b.top + b.height
-                            } : null;
-                        }
-
-                        function slide() {
-                            const t = target;
-                            if (t === null)
-                                return;
-                            // A state push with the same layout keeps a running slide.
-                            if (placed && !root.span && t.start === toStart && t.end === toEnd)
-                                return;
-                            toStart = t.start;
-                            toEnd = t.end;
-                            leadAnim.stop();
-                            trailAnim.stop();
-                            if (!placed || root.span) {
-                                start = t.start;
-                                end = t.end;
-                                placed = true;
-                                return;
-                            }
-                            // Moving up, the start edge leads; down, the end edge.
-                            const up = t.start < start;
-                            leadAnim.property = up ? "start" : "end";
-                            leadAnim.to = up ? t.start : t.end;
-                            trailAnim.property = up ? "end" : "start";
-                            trailAnim.to = up ? t.end : t.start;
-                            leadAnim.start();
-                            trailAnim.start();
-                        }
-
-                        onTargetChanged: slide()
-                        Component.onCompleted: slide()
-
-                        visible: target !== null
-                        y: start
-                        width: Look.barWsSlot
-                        height: Math.max(0, end - start)
-                        clip: true
-
-                        SpatialAnim {
-                            id: leadAnim
-                            target: pill
-                        }
-                        SpatialAnim {
-                            id: trailAnim
-                            target: pill
-                            duration: leadAnim.duration * Look.barWsTrail
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: Look.radiusFull
-                            color: root.quiet ? Look.surfaceColor("highest") : Theme.primary
-
-                            Behavior on color {
-                                SmallColorAnim {}
-                            }
-                        }
-
-                        WsSlots {
-                            bar: root
-                            y: -pill.start
-                            inverted: true
-                        }
+                    WsActivePill {
+                        bar: root
                     }
 
-                    // "encase" / "dot", over the active pill too: a red
-                    // outline round the whole slot (its symbols included),
-                    // or a ring on its dot; "tint" over the active pill: an outline.
-                    Repeater {
-                        model: root.mark === "none" ? [] : root.slots
-
-                        Item {
-                            id: mk
-                            required property var modelData
-                            required property int index
-                            readonly property bool active: modelData.active
-                            visible: root.isShared(modelData) && (root.mark !== "tint" || active)
-                            y: root.layout[index]?.top ?? 0
-                            width: Look.barWsSlot
-                            height: root.layout[index]?.height ?? Look.barWsSlot
-
-                            Rectangle {
-                                visible: root.mark !== "dot"
-                                anchors.fill: parent
-                                radius: Look.radiusFull
-                                color: "transparent"
-                                border.width: Look.stroke.ring
-                                border.color: Theme.error
-                            }
-                            Rectangle {
-                                visible: root.mark === "dot"
-                                readonly property real size: Look.barWsSlot - 2 * Look.stroke.hairline
-                                x: (Look.barWsSlot - size) / 2
-                                y: (Look.barWsSlot - size) / 2
-                                width: size
-                                height: size
-                                radius: Look.radiusFull
-                                color: "transparent"
-                                border.width: Look.stroke.ring
-                                border.color: Theme.error
-                            }
-                        }
+                    WsMarks {
+                        bar: root
+                        over: true
                     }
                 }
 
-                // inline: a line, then the special workspaces; grows and
-                // fades in and out (its gap to the slots is inside it, so
-                // nothing jumps).
-                Item {
-                    readonly property bool shown: root.place === "inline" && root.reveal
-                    visible: height > 0
-                    width: Look.barWsSlot
-                    height: shown ? inlineColumn.implicitHeight : 0
-                    opacity: shown ? 1 : 0
-                    clip: true
-
-                    Behavior on height {
-                        SmallAnim {}
-                    }
-                    Behavior on opacity {
-                        SmallAnim {}
-                    }
-
-                    Column {
-                        id: inlineColumn
-                        width: parent.width
-                        topPadding: Look.barWsGap
-                        spacing: Look.barWsGap
-
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: Look.barWsDivider
-                            height: Look.stroke.hairline
-                            color: Theme.outline
-                        }
-
-                        WsSpecials {
-                            bar: root
-                        }
-                    }
+                WsInline {
+                    bar: root
                 }
 
                 // swap, none open (only with when = "always"): one dot per

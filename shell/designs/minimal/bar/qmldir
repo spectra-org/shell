@@ -1,3 +1,4 @@
 BarEntryLookup BarEntryLookup.qml
 BarIndicatorEntry BarIndicatorEntry.qml
+BarShape BarShape.qml
 BarUnfilledEntry BarUnfilledEntry.qml

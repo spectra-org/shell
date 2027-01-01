@@ -5,15 +5,14 @@ import QtQuick.Layouts
 import "../../core"
 import "../../contracts" as Contracts
 import "../../modules/plugins"
-import "../../modules/privacy"
 import "../../modules/sharing"
 import "../../platform"
 import "../../modules/bar/statusGroup.js" as Group
 import "indicators.js" as Indicators
+import "bar/barShare.js" as Share
 import "radios"
 import "bar"
 import "blocks"
-import "privacy"
 import "sharing"
 import "plugins"
 
@@ -40,18 +39,14 @@ Surface {
     property var indicators: null
     property string indicatorFake: ""
     readonly property var shownIndicators: indicators ? Object.assign({}, indicator.state, indicators) : indicator.state
-    // The privacy entry's {micApps, micBlocked, cameraApps, shareShown} shown instead of
-    // the live ones (null = live; gallery).
-    property var privacyFake: null
+    // {contract: scenario} the views run against instead of the router (the
+    // gallery: privacy@1 per bar).
+    property var viewFakes: null
     property var modes: Daemon.state?.modes ?? []
     property string shareLook: Sharing.lookOn(monitorName)
-    readonly property bool hasModes: (cfg?.entries ?? []).indexOf("modes") >= 0
-    // The "sharing" entry places the chip; without it the chip
-    // takes the modes glyph's place, else the bar's end.
-    readonly property bool hasSharing: (cfg?.entries ?? []).indexOf("sharing") >= 0
-    // The "privacy" entry holds the chip too, unless "sharing" places it.
-    readonly property bool hasPrivacy: (cfg?.entries ?? []).indexOf("privacy") >= 0
-    readonly property bool sharingChip: shareLook === "chip" && modes.indexOf("sharing") >= 0
+    // Which entry shows the share chip (barShare.js).
+    readonly property string shareAt: Share.at(cfg?.entries, shareLook, modes)
+    readonly property bool sharingChip: shareAt !== ""
     // "bar": the whole bar takes errorContainer while sharing.
     readonly property color fill: shareLook === "bar" ? Theme.errorContainer : Look.surfaceColor(level)
     // A dock on this edge takes over these fillets: "top", "bottom",
@@ -97,10 +92,6 @@ Surface {
     // the delegate's component, "" for the rest, which take the one path for
     // every node.
     function special(entry: string): string {
-        if (entry === "privacy")
-            return "privacy";
-        if (entry === "sharing")
-            return "sharing";
         if (entry === "status" || entry === "wifi" || entry === "bluetooth")
             return "status";
         if (entry.startsWith("custom:"))
@@ -112,21 +103,8 @@ Surface {
         return "";
     }
 
-    JoinedShape {
-        visible: body.rounded
-        x: body.atRight ? -Look.barFillet : 0
-        width: body.width + Look.barFillet
-        height: body.height
-        bx: body.atRight ? Look.barFillet : 0
-        by: 0
-        bw: body.width
-        bh: body.height
-        fillet: Look.barFillet
-        color: body.fill
-        tl: body.atRight && !body.joinTop ? "left" : "square"
-        bl: body.atRight && !body.joinBottom ? "left" : "square"
-        tr: body.atRight || body.joinTop ? "square" : "right"
-        br: body.atRight || body.joinBottom ? "square" : "right"
+    BarShape {
+        body: body
     }
 
     // The groups' pills, under the entries.
@@ -175,8 +153,6 @@ Surface {
                 // ships for the bar (view@1), or nothing (warned); the
                 // design's own entries first, until they are nodes.
                 readonly property var specials: ({
-                        privacy: privacy,
-                        sharing: sharing,
                         status: status,
                         custom: custom,
                         plugin: plugin
@@ -202,7 +178,6 @@ Surface {
                         lookup: lookup
                     }
                 }
-
                 Component {
                     id: spacer
                     Item {}
@@ -216,9 +191,10 @@ Surface {
                         popouts: body.popouts
                         monitor: body.monitorName
                         grouped: slot.place.grouped
+                        fakes: body.viewFakes
                         host: ({
                                 shareLook: body.shareLook,
-                                shareChip: body.sharingChip && (body.hasSharing || body.hasPrivacy)
+                                shareAt: body.shareAt
                             })
                     }
                 }
@@ -230,28 +206,6 @@ Surface {
                         cfg: body.cfg[slot.modelData] ?? null
                         popouts: body.popouts
                         plain: slot.place.grouped
-                    }
-                }
-                Component {
-                    id: sharing
-                    // The chip where the entries put it; empty (no
-                    // layout space) unless the chip shows on this bar.
-                    SharingChip {
-                        readonly property bool empty: !body.sharingChip
-                        popouts: body.popouts
-                    }
-                }
-                Component {
-                    id: privacy
-                    PrivacyEntry {
-                        show: body.cfg.privacy?.show ?? "used"
-                        share: body.sharingChip && !body.hasSharing
-                        popouts: body.popouts
-                        micApps: body.privacyFake?.micApps ?? Privacy.micApps
-                        micBlocked: body.privacyFake?.micBlocked ?? Privacy.micBlocked
-                        cameraApps: body.privacyFake?.cameraApps ?? Privacy.cameraApps
-                        shareShown: body.privacyFake?.shareShown
-                        pulse: body.privacyFake === null
                     }
                 }
                 Component {
@@ -287,7 +241,7 @@ Surface {
         // never goes unseen.
         SharingChip {
             Layout.alignment: Qt.AlignHCenter
-            visible: body.sharingChip && !body.hasModes && !body.hasSharing && !body.hasPrivacy
+            visible: body.shareAt === "end"
             popouts: body.popouts
         }
     }

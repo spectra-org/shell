@@ -1,0 +1,22 @@
+# privacy@1 bridged from the shell's sources (the daemon's sharing mode and
+# share privacy, the camera, the microphone through PipeWire), and the bar's
+# privacy and sharing entries; QML, loaded by the shell's qs.
+name = "privacy"
+provides = ["privacy@1"]
+process = "qs"
+
+# The share, microphone and camera glyphs in one pill.
+[[views]]
+id = "privacy"
+file = "PrivacyBar.qml"
+reads = ["privacy@1"]
+fits = ["bar"]
+extras = ["minimal"]
+
+# The share chip where the layout puts it.
+[[views]]
+id = "sharing"
+file = "SharingBar.qml"
+reads = ["privacy@1"]
+fits = ["bar"]
+extras = ["minimal"]

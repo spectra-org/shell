@@ -11,6 +11,7 @@ needs = [
   "network@1",
   "pairing@1",
   "power@1",
+  "privacy@1",
   "radios@1",
   "tray@1",
   "views@1",

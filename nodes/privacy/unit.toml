@@ -1,0 +1,9 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "privacy@1 bridged from the shell's sharing, share privacy, camera and microphone, and the bar's privacy and sharing entries as its views: a QML node in the shell's qs."
+decisions = [49, 101, 130, 195, 198]
+live = [
+  "nix develop -c tools/privacy-live-test/run.sh /tmp/claude-$UID/<dir>: spectra mode sharing on, a fake mic stream on a private PipeWire, the chips and marks, a group shown, spectra graph",
+  "nix develop -c tools/privacy-test/run.sh: mic.js, changes.js, the view in a hidden slot",
+]
