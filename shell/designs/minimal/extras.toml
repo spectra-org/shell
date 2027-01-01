@@ -3,6 +3,7 @@
 # the qmldirs (shell/designs/api, the imports) are generated from it
 # (tools/design/gen) and the graph check reads it.
 types = [
+  "apps/AppConnectEntry",
   "battery/BatteryDeviceRow",
   "battery/BatteryDevicesCard",
   "battery/BatteryGlow",
@@ -12,6 +13,10 @@ types = [
   "battery/BatteryTone",
   "battery/LockBatteries",
   "blocks/TintIcon",
+  "cloudsync/NextcloudCard",
+  "cloudsync/NextcloudEntry",
+  "home/bar/HomeBarEntry",
+  "home/popout/HomePopoutContent",
   "motion/EffectsAnim",
   "motion/EnterAnim",
   "motion/ExitAnim",
@@ -19,6 +24,8 @@ types = [
   "motion/SmallAnim",
   "motion/SmallColorAnim",
   "motion/SpatialAnim",
+  "phone/ConnectBarEntry",
+  "phone/ConnectPopoutContent",
   "radios/AirplaneRow",
   "radios/BluetoothDevices",
   "radios/DeviceItem",

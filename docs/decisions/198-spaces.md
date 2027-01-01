@@ -172,3 +172,14 @@ Built on `osd`, not yet tried live by you. Settles 197's open item: the OSD is a
 - **Keys:** the volume keys moved to the audio node (`VolumeKeys.qml`); the brightness node is Rust, so the light keys are `shell/modules/brightness/LightKeys.qml`, registered by `shell.qml` for any design.
 - **Flaws:** a screen's name and the wheel's optimistic 5 % for a screen's level are still the OSD's; an absent provider's level just takes no space, also for an id nothing fills (no warning).
 - **Open:** a per-monitor slot; another design's OSD host.
+
+## Phase 3: app entries (inferred, 2027-01-01; overrule any)
+Built on `appentries`, not yet tried live by you.
+- **`home`, `connect`, `nextcloud` are nodes with views**, `process = "none"`, no contract: each ships a bar view (`home`, `connect`, `nextcloud`) and a popout view (`<id>-popout`), all `extras = ["minimal"]`.
+- **Views, not `indicator@1` items:** an item would pass the router and the daemon. Home's temperature is Home Assistant data and Nextcloud's sync is read from its service in qs, so neither may; connect's glyph (two dots, count badge, two looks) is more than indicator@1 says, and indicator@1 grows for no second consumer.
+- **The views wrap the components that were there** (minimal's extras; home's stay in the home repo). `Spectra.Design.Minimal` also re-exports minimal's `apps`, `cloudsync`, `home` and `phone`.
+- **Popouts** are the generic `view` kind. Home's package entry still asks by kind, so its view hands it a stand-in popout state. The launcher's device row is heard by the connect entry itself (`monitor`), no longer by Bar.qml.
+- **View@1 gains `grouped`:** set on a view that declares it (inside a group's pill), not part of `host`, which would tie every view to the grouping.
+- **BarContent** is under 300 lines: the entry lookup, the indicator entry and the unfilled entry are in `designs/minimal/bar/`.
+- **Flaw:** both app views are minimal's only; another design needs its own views (no contract to draw them from).
+- **Flaw:** the home repo's entry keeps asking for the popout kind `home`; the stand-in goes once it names a view.

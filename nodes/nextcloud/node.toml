@@ -1,0 +1,17 @@
+# The Nextcloud app's bar entry and popout as views (198). Nothing to run and
+# no contract: folder names, the user and the server stay between the sync
+# service and this qs.
+name = "nextcloud"
+process = "none"
+
+[[views]]
+id = "nextcloud"
+file = "SyncEntry.qml"
+fits = ["bar"]
+extras = ["minimal"]
+
+[[views]]
+id = "nextcloud-popout"
+file = "SyncPopout.qml"
+fits = ["popout"]
+extras = ["minimal"]

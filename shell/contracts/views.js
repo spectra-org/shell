@@ -43,6 +43,58 @@ var shipped = {
     "node": "clock",
     "reads": []
   },
+  "connect": {
+    "dir": "connect",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "ConnectEntry.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "connect",
+    "reads": []
+  },
+  "connect-popout": {
+    "dir": "connect",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "ConnectMenu.qml",
+    "fits": [
+      "popout"
+    ],
+    "node": "connect",
+    "reads": []
+  },
+  "home": {
+    "dir": "home",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "HomeEntry.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "home",
+    "reads": []
+  },
+  "home-popout": {
+    "dir": "home",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "HomePopout.qml",
+    "fits": [
+      "popout"
+    ],
+    "node": "home",
+    "reads": []
+  },
   "modes": {
     "dir": "modes",
     "extras": [
@@ -57,6 +109,32 @@ var shipped = {
     "reads": [
       "modes@1"
     ]
+  },
+  "nextcloud": {
+    "dir": "nextcloud",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "SyncEntry.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "nextcloud",
+    "reads": []
+  },
+  "nextcloud-popout": {
+    "dir": "nextcloud",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "SyncPopout.qml",
+    "fits": [
+      "popout"
+    ],
+    "node": "nextcloud",
+    "reads": []
   },
   "power-popout": {
     "dir": "power",

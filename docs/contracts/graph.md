@@ -9,8 +9,11 @@ flowchart LR
     n_bluetooth["bluetooth"]
     n_brightness["brightness"]
     n_clock["clock"]
+    n_connect["connect"]
+    n_home["home"]
     n_modes["modes"]
     n_network["network"]
+    n_nextcloud["nextcloud"]
     n_pairing["pairing"]
     n_power["power"]
     n_radios["radios"]
@@ -75,8 +78,11 @@ flowchart LR
 | bluetooth | qs | bluetooth@1, indicator@1 | pairing@1, radios@1 | when needed |
 | brightness | the daemon | brightness@1, level@1 | - | when needed |
 | clock | nothing (views only) | - | - | never |
+| connect | nothing (views only) | - | - | never |
+| home | nothing (views only) | - | - | never |
 | modes | the daemon | modes@1 | - | when needed |
 | network | qs | network@1, indicator@1 | radios@1 | when needed |
+| nextcloud | nothing (views only) | - | - | never |
 | pairing | the daemon | pairing@1 | - | when needed |
 | power | the daemon | power@1, indicator@1 | config@1 | when needed |
 | radios | the daemon | radios@1 | - | when needed |

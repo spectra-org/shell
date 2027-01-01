@@ -1,0 +1,16 @@
+# The home app's bar entry and popout as views (198). Nothing to run and no
+# contract: HA data stays between the home service and this qs.
+name = "home"
+process = "none"
+
+[[views]]
+id = "home"
+file = "HomeEntry.qml"
+fits = ["bar"]
+extras = ["minimal"]
+
+[[views]]
+id = "home-popout"
+file = "HomePopout.qml"
+fits = ["popout"]
+extras = ["minimal"]

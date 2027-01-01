@@ -25,12 +25,16 @@ Item {
 
     implicitHeight: glyph.implicitHeight
 
+    readonly property var card: ({
+            view: "nextcloud-popout"
+        })
+
     function centre(): real {
         return root.mapToItem(null, 0, root.height / 2).y;
     }
     function pin(): void {
         if (root.popouts !== null)
-            root.popouts.pin("nextcloud", "nextcloud", null, root.centre());
+            root.popouts.pin("view", "nextcloud", root.card, root.centre());
     }
 
     Accessible.role: Accessible.Button
@@ -42,7 +46,7 @@ Item {
             if (root.popouts === null)
                 return;
             if (hovered)
-                root.popouts.hover("nextcloud", "nextcloud", null, root.centre());
+                root.popouts.hover("view", "nextcloud", root.card, root.centre());
             else
                 root.popouts.unhover("nextcloud");
         }

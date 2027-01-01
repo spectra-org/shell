@@ -1,0 +1,16 @@
+# The connect app's bar entry and menu as views (198). Nothing to run and no
+# contract: both read the shell's `Connect` (state.connect and its actions).
+name = "connect"
+process = "none"
+
+[[views]]
+id = "connect"
+file = "ConnectEntry.qml"
+fits = ["bar"]
+extras = ["minimal"]
+
+[[views]]
+id = "connect-popout"
+file = "ConnectMenu.qml"
+fits = ["popout"]
+extras = ["minimal"]

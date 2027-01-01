@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "The connect app's bar entry and menu as views."
+decisions = [198]
+live = [
+  "nix develop -c tools/router-test/load.sh: the views load, views@1 lists them, spectra graph",
+]

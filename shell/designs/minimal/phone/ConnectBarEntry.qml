@@ -18,6 +18,7 @@ import "../blocks"
 //   popouts: the bar's BarPopoutState (null: no popout, e.g. the gallery)
 //   ground:  the colour behind it (the dots' and the badge's rim)
 //   box:     the glyph's square (a slot of the status pill when grouped)
+//   monitor: the bar's screen (the launcher's device row pins the menu there)
 Item {
     id: root
 
@@ -25,6 +26,7 @@ Item {
     property var popouts: null
     property color ground: Look.surfaceColor(Look.barLevel)
     property real box: Look.barPillWidth
+    property string monitor: ""
 
     readonly property bool main: info?.look === "main"
     readonly property int reach: P.inReach(info).length
@@ -36,12 +38,16 @@ Item {
 
     implicitHeight: box
 
+    readonly property var menu: ({
+            view: "connect-popout"
+        })
+
     function centre(): real {
         return root.mapToItem(null, 0, root.height / 2).y;
     }
     function pin(): void {
         if (root.popouts !== null)
-            root.popouts.pin("connect", "connect", null, root.centre());
+            root.popouts.pin("view", "connect", root.menu, root.centre());
     }
 
     Accessible.role: Accessible.Button
@@ -49,9 +55,9 @@ Item {
     Accessible.onPressAction: root.pin()
 
     Connections {
-        target: root.popouts
-        function onKeyOpen(kind: string) {
-            if (kind === "connect" && !root.empty)
+        target: Connect
+        function onPopoutRequested(monitor: string) {
+            if (!root.empty && (monitor === "" || monitor === root.monitor))
                 root.pin();
         }
     }
@@ -61,7 +67,7 @@ Item {
             if (root.popouts === null)
                 return;
             if (hovered)
-                root.popouts.hover("connect", "connect", null, root.centre());
+                root.popouts.hover("view", "connect", root.menu, root.centre());
             else
                 root.popouts.unhover("connect");
         }

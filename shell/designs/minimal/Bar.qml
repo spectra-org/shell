@@ -4,14 +4,10 @@ import QtQuick
 import "../../core"
 import "../../modules/launcher"
 import "../../modules/dock"
-import "../../modules/phone"
 import "../../modules/sharing"
 import "../../platform"
 import "radios"
-import "home"
-import "phone"
 import "privacy"
-import "cloudsync"
 import "sharing"
 import "plugins"
 
@@ -101,7 +97,7 @@ PanelWindow {
         controller: barPopouts
         barWindow: bar
         atRight: bar.atRight
-        content: barPopouts.kind === "view" ? viewPopout : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
+        content: barPopouts.kind === "view" ? viewPopout : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -165,24 +161,6 @@ PanelWindow {
         }
     }
 
-    // The connect menu (175).
-    Component {
-        id: connectMenu
-        ConnectPopoutContent {
-            controller: barPopouts
-            pinned: barPopouts.pinned
-        }
-    }
-
-    // The launcher's device row on this bar's screen: the entry pins its popout.
-    Connections {
-        target: Connect
-        function onPopoutRequested(monitor: string) {
-            if (monitor === "" || monitor === (bar.screen?.name ?? ""))
-                barPopouts.keyOpen("connect");
-        }
-    }
-
     // A command module's popout (its name in `data`).
     Component {
         id: customMenu
@@ -199,20 +177,6 @@ PanelWindow {
             monitor: bar.screen?.name ?? ""
             popouts: barPopouts
         }
-    }
-
-    // The Nextcloud entry's popout.
-    Component {
-        id: nextcloudCard
-        NextcloudCard {
-            popouts: barPopouts
-        }
-    }
-
-    // The home popout, from the home package.
-    Component {
-        id: homeMenu
-        HomePopoutContent {}
     }
 
     // A view an entry asks for (`data`: {view, arg, cfg}), e.g. a tray

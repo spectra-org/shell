@@ -8,15 +8,11 @@ import "../../modules/plugins"
 import "../../modules/privacy"
 import "../../modules/sharing"
 import "../../platform"
-import "../../contracts/views.js" as Shipped
 import "../../modules/bar/statusGroup.js" as Group
 import "indicators.js" as Indicators
 import "radios"
+import "bar"
 import "blocks"
-import "apps"
-import "home"
-import "phone"
-import "cloudsync"
 import "privacy"
 import "sharing"
 import "plugins"
@@ -93,46 +89,20 @@ Surface {
         fake: body.indicatorFake
     }
 
-    // The views the nodes ship (views@1; the shipped ones while the router
-    // is absent): an entry naming one that fits the bar loads it.
-    Contracts.Views {
-        id: views
-    }
-    // An entry `<view>:<arg>` is that view with an argument (`tray:chat`).
-    function viewId(entry: string): string {
-        return entry.split(":")[0];
-    }
-    function barView(entry: string): bool {
-        const id = viewId(entry);
-        const e = views.absent ? Shipped.shipped[id] : views.state.views?.[id];
-        return (e?.fits ?? []).indexOf("bar") >= 0;
-    }
-    // An entry nothing fills (no node ships it, a typo): said once, after the
-    // providers had time to publish.
-    property var warned: ({})
-    function unfilled(entry: string): void {
-        if (warned[entry])
-            return;
-        warned[entry] = true;
-        console.warn("bar: nothing fills the entry \"" + entry + "\" (no indicator or view with that id)");
+    BarEntryLookup {
+        id: lookup
     }
 
     // The design's own entries, until they are nodes too (198): the name of
     // the delegate's component, "" for the rest, which take the one path for
     // every node.
     function special(entry: string): string {
-        if (entry === "home")
-            return AppAccounts.connects("home") ? "homeConnect" : "home";
-        if (entry === "connect")
-            return "connect";
         if (entry === "privacy")
             return "privacy";
         if (entry === "sharing")
             return "sharing";
         if (entry === "status" || entry === "wifi" || entry === "bluetooth")
             return "status";
-        if (entry === "nextcloud")
-            return "nextcloud";
         if (entry.startsWith("custom:"))
             return "custom";
         // plugin:<name>: its look's bar slot, else its program's value in
@@ -205,13 +175,9 @@ Surface {
                 // ships for the bar (view@1), or nothing (warned); the
                 // design's own entries first, until they are nodes.
                 readonly property var specials: ({
-                        home: home,
-                        homeConnect: homeConnect,
-                        connect: connect,
                         privacy: privacy,
                         sharing: sharing,
                         status: status,
-                        nextcloud: nextcloud,
                         custom: custom,
                         plugin: plugin
                     })
@@ -224,21 +190,16 @@ Surface {
                     // Data before views: an id both names shows the item.
                     if (Indicators.find(body.shownIndicators, modelData) !== null)
                         return indicatorEntry;
-                    if (body.barView(modelData))
+                    if (lookup.barView(modelData))
                         return viewEntry;
                     return unfilled;
                 }
 
                 Component {
                     id: unfilled
-                    // No layout space; said once if it stays unfilled.
-                    Item {
-                        readonly property bool empty: true
-                        Timer {
-                            interval: 5000
-                            running: true
-                            onTriggered: body.unfilled(slot.modelData)
-                        }
+                    BarUnfilledEntry {
+                        entry: slot.modelData
+                        lookup: lookup
                     }
                 }
 
@@ -251,9 +212,10 @@ Surface {
                     ViewSlot {
                         view: slot.modelData
                         slot: "bar"
-                        cfg: body.cfg[body.viewId(slot.modelData)] ?? null
+                        cfg: body.cfg[lookup.viewId(slot.modelData)] ?? null
                         popouts: body.popouts
                         monitor: body.monitorName
+                        grouped: slot.place.grouped
                         host: ({
                                 shareLook: body.shareLook,
                                 shareChip: body.sharingChip && (body.hasSharing || body.hasPrivacy)
@@ -262,23 +224,12 @@ Surface {
                 }
                 Component {
                     id: indicatorEntry
-                    // Empty (no layout space) until its provider publishes it.
-                    Item {
-                        readonly property var it: Indicators.find(body.shownIndicators, slot.modelData)
-                        readonly property bool empty: it === null
-                        implicitHeight: shown.item?.implicitHeight ?? 0
-
-                        Loader {
-                            id: shown
-                            width: parent.width
-                            active: parent.it !== null
-                            sourceComponent: BarIndicator {
-                                item: shown.parent.it
-                                cfg: body.cfg[slot.modelData] ?? null
-                                popouts: body.popouts
-                                plain: slot.place.grouped
-                            }
-                        }
+                    BarIndicatorEntry {
+                        entry: slot.modelData
+                        items: body.shownIndicators
+                        cfg: body.cfg[slot.modelData] ?? null
+                        popouts: body.popouts
+                        plain: slot.place.grouped
                     }
                 }
                 Component {
@@ -315,26 +266,6 @@ Surface {
                     }
                 }
                 Component {
-                    id: home
-                    HomeBarEntry {
-                        popouts: body.popouts
-                    }
-                }
-                Component {
-                    id: connect
-                    ConnectBarEntry {
-                        popouts: body.popouts
-                        ground: slot.place.grouped ? Look.surfaceColor("high") : Look.surfaceColor(body.level)
-                        box: slot.place.grouped ? Look.barWsSlot : Look.barPillWidth
-                    }
-                }
-                Component {
-                    id: homeConnect
-                    AppConnectEntry {
-                        app: "home"
-                    }
-                }
-                Component {
                     id: custom
                     CustomEntry {
                         name: slot.modelData.slice(7)
@@ -347,14 +278,6 @@ Surface {
                         name: slot.modelData.slice(7)
                         monitor: body.monitorName
                         popouts: body.popouts
-                    }
-                }
-                Component {
-                    id: nextcloud
-                    NextcloudEntry {
-                        show: body.cfg.nextcloud?.show ?? "active"
-                        popouts: body.popouts
-                        plain: slot.place.grouped
                     }
                 }
             }
