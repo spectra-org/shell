@@ -85,8 +85,7 @@ impl Changes {
 
 /// The module's event for a command.
 pub fn command(state: &State, name: &str, args: serde_json::Value) -> Result<Event, String> {
-    let cmd = serde_json::json!({"name": name, "args": args});
-    let cmd: Command = serde_json::from_value(cmd).map_err(|e| format!("{name}: {e}"))?;
+    let cmd: Command = spectra_router::parse_command(name, args)?;
     let (Command::Set { id, .. } | Command::Step { id, .. } | Command::Toggle { id }) = &cmd;
     let max = state.keyboard.max;
     let monitor = match id.strip_prefix("brightness:") {

@@ -6,7 +6,7 @@ mod item;
 
 use std::sync::Arc;
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use spectra_contracts::indicator;
 use spectra_contracts::power::{Action, Battery, Charge, Command, Device, State};
 use spectra_core::model::{Charge as CoreCharge, PowerInfo};
@@ -229,8 +229,7 @@ fn command(
     name: &str,
     args: Value,
 ) -> Result<BoxFuture<'static, anyhow::Result<()>>, Outcome> {
-    let cmd = json!({"name": name, "args": args});
-    match serde_json::from_value::<Command>(cmd) {
+    match spectra_router::parse_command::<Command>(name, args) {
         Ok(Command::SetProfile { profile }) => {
             if !info.profiles.contains(&profile) {
                 return Err(Outcome::err(if info.profiles.is_empty() {
@@ -250,6 +249,6 @@ fn command(
             Action::PowerOff => port::Action::PowerOff,
             Action::Reboot => port::Action::Reboot,
         })),
-        Err(e) => Err(Outcome::err(format!("{name}: {e}"))),
+        Err(e) => Err(Outcome::err(e)),
     }
 }

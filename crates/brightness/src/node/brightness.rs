@@ -6,8 +6,7 @@ use spectra_core::model::BrightnessChange;
 
 /// The module's event for a command, refused while there is nothing to control.
 pub fn command(state: &State, name: &str, args: serde_json::Value) -> Result<Event, String> {
-    let cmd = serde_json::json!({"name": name, "args": args});
-    let cmd: Command = serde_json::from_value(cmd).map_err(|e| format!("{name}: {e}"))?;
+    let cmd: Command = spectra_router::parse_command(name, args)?;
     let screen = |monitor: &Option<String>| match monitor {
         _ if state.monitors.is_empty() => Err("no controllable monitor".to_string()),
         Some(m) if state.monitors.iter().all(|s| s.name != *m) => {

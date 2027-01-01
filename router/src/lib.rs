@@ -7,6 +7,7 @@ pub mod contract;
 pub mod graph;
 mod hub;
 pub mod manifest;
+pub mod node;
 pub mod outbox;
 pub mod patch;
 pub mod plan;
@@ -17,6 +18,7 @@ pub use contract::{Contract, ContractId, Kind, Spec};
 pub use graph::Graph;
 pub use hub::{Conn, Factory, NodeHandle, Router, Setup, Task};
 pub use manifest::{Manifest, Process, Registry, Restart};
+pub use node::{Mirror, mirror, parse_command};
 pub use wire::{In, Out, Outcome};
 
 /// config.toml (TOML) as the JSON config@1 carries.

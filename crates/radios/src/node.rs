@@ -74,8 +74,7 @@ pub async fn run(h: NodeHandle, backend: Arc<dyn Backend>) -> anyhow::Result<()>
 }
 
 async fn command(backend: &dyn Backend, name: &str, args: serde_json::Value) -> Outcome {
-    let cmd = serde_json::json!({"name": name, "args": args});
-    match serde_json::from_value::<Command>(cmd) {
+    match spectra_router::parse_command::<Command>(name, args) {
         Ok(Command::Block { radio, blocked }) => {
             let kind = match radio {
                 Which::Wifi => Kind::Wlan,
@@ -86,7 +85,7 @@ async fn command(backend: &dyn Backend, name: &str, args: serde_json::Value) -> 
                 Err(e) => Outcome::err(format!("{e:#}")),
             }
         }
-        Err(e) => Outcome::err(format!("{name}: {e}")),
+        Err(e) => Outcome::err(e),
     }
 }
 
