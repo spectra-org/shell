@@ -3,48 +3,6 @@
 // Gallery and probes only: the shell never imports it.
 
 var scenarios = {
-  "airplane": {
-    "on": {
-      "block": {
-        "event": null,
-        "patch": {
-          "wifi": {
-            "soft": false
-          }
-        },
-        "result": null
-      }
-    },
-    "state": {
-      "airplane": true,
-      "bluetooth": {
-        "hard": false,
-        "present": true,
-        "soft": true
-      },
-      "rfkill": true,
-      "wifi": {
-        "hard": false,
-        "present": true,
-        "soft": true
-      }
-    }
-  },
-  "on": {
-    "on": {},
-    "state": {
-      "airplane": false,
-      "bluetooth": {
-        "hard": false,
-        "present": true,
-        "soft": false
-      },
-      "rfkill": true,
-      "wifi": {
-        "hard": false,
-        "present": true,
-        "soft": false
-      }
-    }
-  }
+    "on": {"on":{},"state":{"airplane":false,"bluetooth":{"hard":false,"present":true,"soft":false},"rfkill":true,"wifi":{"hard":false,"present":true,"soft":false}}},
+    "airplane": {"on":{"block":{"event":null,"patch":{"wifi":{"soft":false}},"result":null}},"state":{"airplane":true,"bluetooth":{"hard":false,"present":true,"soft":true},"rfkill":true,"wifi":{"hard":false,"present":true,"soft":true}}}
 };
