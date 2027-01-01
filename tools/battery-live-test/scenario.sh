@@ -71,8 +71,15 @@ scenario() {
     ptr_glide $SAVER 300
     sleep 0.3
     ptr_click
-    sleep 1.5
-    expect "popout: power saver" "$(profile)" power-saver
+    # The switch goes node → D-Bus → the fake → back as state: slower under
+    # load than a fixed wait.
+    v=
+    for _ in $(seq 20); do
+        v=$(profile)
+        [ "$v" = power-saver ] && break
+        sleep 0.25
+    done
+    expect "popout: power saver" "$v" power-saver
     grep -q "fake-power: profile power-saver" "$rt/power.log" && ok "power-profiles-daemon got it" || bad "the profile did not reach the fake daemon"
     popout_up || bad "pinned: the popout closed on the switch"
     shot popout-saver
