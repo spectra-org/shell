@@ -16,15 +16,6 @@ struct Check<'a> {
 }
 
 impl<'a> Check<'a> {
-    fn resolve(&self, r: &str) -> Option<&'a Value> {
-        let path = r.strip_prefix("#/")?;
-        let mut v = self.root;
-        for part in path.split('/') {
-            v = v.get(part)?;
-        }
-        Some(v)
-    }
-
     fn at(&self, s: &'a Value, v: &Value, path: &str) -> Result<(), String> {
         let obj = match s {
             Value::Bool(true) => return Ok(()),
@@ -33,8 +24,7 @@ impl<'a> Check<'a> {
             _ => return Ok(()),
         };
         if let Some(r) = obj.get("$ref").and_then(Value::as_str) {
-            let t = self
-                .resolve(r)
+            let t = crate::contract::deref(self.root, r)
                 .ok_or_else(|| format!("{path}: unknown $ref {r}"))?;
             self.at(t, v, path)?;
         }

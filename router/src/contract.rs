@@ -139,6 +139,21 @@ pub fn schema_of<T: schemars::JsonSchema>() -> Value {
     serde_json::to_value(schemars::schema_for!(T)).expect("a schema serializes")
 }
 
+/// The schema a `$ref` (`#/$defs/Name`) points to inside `root`.
+pub fn deref<'a>(root: &'a Value, r: &str) -> Option<&'a Value> {
+    r.strip_prefix("#/")?
+        .split('/')
+        .try_fold(root, |v, k| v.get(k))
+}
+
+/// `s`, or what its `$ref` points to (`s` itself if that is unknown).
+pub fn resolve<'a>(root: &'a Value, s: &'a Value) -> &'a Value {
+    s.get("$ref")
+        .and_then(Value::as_str)
+        .and_then(|r| deref(root, r))
+        .unwrap_or(s)
+}
+
 /// The variants of a tagged enum's schema: their `tag` constants.
 pub fn tags(schema: &Value, tag: &str) -> BTreeSet<String> {
     variants(schema)

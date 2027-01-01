@@ -6,6 +6,7 @@ mod commands;
 mod deliver;
 mod life;
 mod report;
+mod spawn;
 mod state;
 
 use std::collections::BTreeMap;
