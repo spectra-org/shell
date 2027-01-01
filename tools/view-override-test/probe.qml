@@ -49,7 +49,7 @@ ShellRoot {
                     console.log("VIEWOVERRIDE FAIL " + name + ": got " + JSON.stringify(got) + " want " + JSON.stringify(want));
                 }
             }
-            eq("the node's view loads", node.url.endsWith("/nodes/clock/Clock.qml") && node.item !== null, true);
+            eq("the node's view loads", node.url.endsWith("/nodes/clock/ClockBar.qml") && node.item !== null, true);
             eq("the design's view wins", own.url.endsWith("/designs/probe/views/clock.qml"), true);
             eq("it is loaded", own.item?.mark ?? "", "override");
             eq("arg reaches a view that declares it", own.item?.arg ?? "", "chat");

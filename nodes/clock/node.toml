@@ -5,5 +5,5 @@ process = "none"
 
 [[views]]
 id = "clock"
-file = "Clock.qml"
+file = "ClockBar.qml"
 fits = ["bar"]

@@ -169,7 +169,7 @@ Page {
                             level: Look.barLevel
                             radius: Look.barFloating ? Look.radiusFull : 0
 
-                            TrayEntry {
+                            TrayBar {
                                 id: tray
                                 y: 140
                                 fake: c.modelData.yours ? "yours" : "icons"
@@ -194,7 +194,7 @@ Page {
                             atRight: false
                             anchorY: 140 + Look.barMargin + Look.space.xs + 1.5 * (Look.barIconSize + Look.barTrayGap)
                             content: Component {
-                                TrayMenu {
+                                TrayPopout {
                                     item: page.item
                                     menu: page.menu
                                     items: FakeTray.state(c.modelData.yours ? "yours" : "icons").items

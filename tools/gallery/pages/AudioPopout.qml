@@ -173,7 +173,7 @@ Page {
                         pinned: c.modelData.pinned ?? false
                         anchorY: bar.y + entry.y + entry.height / 2
                         content: Component {
-                            AudioNode.Mixer {
+                            AudioNode.AudioPopout {
                                 cfg: c.cfg
                                 shown: Items.mixerState(c.modelData.volume, c.modelData.muted, c.modelData.outputs, c.modelData.inputs, c.modelData.mic, c.modelData.micMuted)
                             }

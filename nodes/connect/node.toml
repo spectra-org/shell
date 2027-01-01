@@ -5,12 +5,12 @@ process = "none"
 
 [[views]]
 id = "connect"
-file = "ConnectEntry.qml"
+file = "ConnectBar.qml"
 fits = ["bar"]
 extras = ["minimal"]
 
 [[views]]
 id = "connect-popout"
-file = "ConnectMenu.qml"
+file = "ConnectPopout.qml"
 fits = ["popout"]
 extras = ["minimal"]

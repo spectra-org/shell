@@ -6,12 +6,12 @@ process = "none"
 
 [[views]]
 id = "nextcloud"
-file = "SyncEntry.qml"
+file = "NextcloudBar.qml"
 fits = ["bar"]
 extras = ["minimal"]
 
 [[views]]
 id = "nextcloud-popout"
-file = "SyncPopout.qml"
+file = "NextcloudPopout.qml"
 fits = ["popout"]
 extras = ["minimal"]

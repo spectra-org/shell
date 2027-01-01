@@ -9,7 +9,7 @@ config = "bar.audio"
 process = "qs"
 
 [[views]]
-id = "audio-mixer"
-file = "Mixer.qml"
+id = "audio-popout"
+file = "AudioPopout.qml"
 reads = ["audio@1"]
 fits = ["popout"]

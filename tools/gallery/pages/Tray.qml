@@ -66,7 +66,7 @@ Page {
                     level: Look.barLevel
                     radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                    TrayEntry {
+                    TrayBar {
                         y: Look.barPadding
                         fake: "groups"
                         cfg: ({

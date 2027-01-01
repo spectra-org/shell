@@ -8,8 +8,8 @@ process = "qs"
 
 # The Wi-Fi popout, built on minimal's radio rows (its extras).
 [[views]]
-id = "wifi-popout"
-file = "Popout.qml"
+id = "network-popout"
+file = "NetworkPopout.qml"
 reads = ["network@1", "radios@1"]
 fits = ["popout"]
 extras = ["minimal"]

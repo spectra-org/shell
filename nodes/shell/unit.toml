@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "The shell's QML as one consumer node (no QML file): a root of the graph, so what it needs starts."
+decisions = [196, 198]
+live = [
+  "nix develop -c tools/router-test/load.sh: the shell node is registered and every contract it needs is live",
+]

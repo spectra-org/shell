@@ -9,7 +9,7 @@ process = "qs"
 # The Bluetooth popout, built on minimal's radio rows (its extras).
 [[views]]
 id = "bluetooth-popout"
-file = "Popout.qml"
+file = "BluetoothPopout.qml"
 reads = ["bluetooth@1", "pairing@1", "radios@1"]
 fits = ["popout"]
 extras = ["minimal"]

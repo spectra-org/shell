@@ -232,7 +232,7 @@ Page {
                         level: Look.barLevel
                         radius: Look.barFloating ? Look.radiusFull : 0
 
-                        TrayEntry {
+                        TrayBar {
                             id: tray
                             y: 140
                             cfg: ({
@@ -252,7 +252,7 @@ Page {
                         atRight: c.modelData.right
                         anchorY: tray.y + Look.barMargin + Look.space.xs + 1.5 * (Look.barIconSize + Look.barTrayGap)
                         content: Component {
-                            TrayMenu {
+                            TrayPopout {
                                 item: page.trayItem(c.modelData.m)
                                 pinned: c.modelData.pinned
                                 menu: c.modelData.m

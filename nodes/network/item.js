@@ -78,7 +78,7 @@ function items(net, airplane) {
             level: null,
             levelIcon: "",
             choices: [],
-            popout: "wifi-popout",
+            popout: "network-popout",
             actions: {
                 primary: "popout",
                 secondary: "",

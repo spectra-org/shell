@@ -10,7 +10,7 @@ process = "daemon"
 # helpers (its extras).
 [[views]]
 id = "power-popout"
-file = "Popout.qml"
+file = "PowerPopout.qml"
 reads = ["power@1"]
 fits = ["popout"]
 extras = ["minimal"]

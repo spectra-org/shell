@@ -5,7 +5,7 @@ process = "none"
 
 [[views]]
 id = "home"
-file = "HomeEntry.qml"
+file = "HomeBar.qml"
 fits = ["bar"]
 extras = ["minimal"]
 

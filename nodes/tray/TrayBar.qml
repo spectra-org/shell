@@ -198,7 +198,7 @@ Column {
         // The popout: this node's menu view, for this item.
         function menu(): var {
             return {
-                view: "tray-menu",
+                view: "tray-popout",
                 arg: icon.modelData,
                 cfg: root.cfg
             };

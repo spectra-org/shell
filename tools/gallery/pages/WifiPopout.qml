@@ -29,7 +29,7 @@ Page {
                 bt: FakeRadios.bt(modelData[4] ?? "main")
                 airplane: modelData[5] ?? false
                 card: Component {
-                    NetworkNode.Popout {
+                    NetworkNode.NetworkPopout {
                         net: f.net
                         airplane: f.airplane
                         airplaneAvailable: true

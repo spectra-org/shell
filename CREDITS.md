@@ -14,7 +14,7 @@ Ported (code taken over and changed):
 
 Adapted (after Caelestia's behaviour or structure):
 - `shell/designs/minimal/BarPopoutState.qml` (Bar.checkPopout hover logic)
-- `nodes/tray/TrayMenu*.qml` (the tray menu)
+- `nodes/tray/TrayPopout.qml`, `nodes/tray/TrayMenu*.qml` (the tray menu)
 - `shell/designs/minimal/LauncherPanelContent.qml` and `shell/designs/minimal/launcher/LauncherList.qml`, `LauncherEmpty.qml` (the launcher)
 - `shell/designs/minimal/OsdHoverStrip.qml` (the OSD hover spot)
 - `shell/designs/minimal/wallpaper/WallpaperStrip.qml` (the wallpaper picker strip)

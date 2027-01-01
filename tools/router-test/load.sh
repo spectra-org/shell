@@ -153,7 +153,7 @@ Network {
     }
     // The popouts the nodes ship load in this qs (Spectra.Design resolves).
     Component.onCompleted: {
-        for (const f of ["audio/Mixer.qml", "network/Popout.qml", "power/Popout.qml", "bluetooth/Popout.qml", "tray/TrayEntry.qml", "tray/TrayMenu.qml"]) {
+        for (const f of ["audio/AudioPopout.qml", "network/NetworkPopout.qml", "power/PowerPopout.qml", "bluetooth/BluetoothPopout.qml", "tray/TrayBar.qml", "tray/TrayPopout.qml"]) {
             const c = Qt.createComponent("file://$repo/nodes/" + f, Component.PreferSynchronous);
             const o = c.status === Component.Ready ? c.createObject(null, {
                 cfg: {}
@@ -292,7 +292,7 @@ probe '"id":16,"ok":false,"error":"not a regular workspace: 0"'
 probe '"id":17,"ok":false,"error":"no monitor nope"'
 probe '"id":18,"ok":false,"error":"no special workspace open on nope"'
 probe '"monitors":\[\],"workspaces":\[\]'
-for f in audio/Mixer.qml network/Popout.qml power/Popout.qml bluetooth/Popout.qml; do
+for f in audio/AudioPopout.qml network/NetworkPopout.qml power/PowerPopout.qml bluetooth/BluetoothPopout.qml; do
     grep -q "probeqml: popout $f ok" "$rt/shell.log" || {
         echo "router-load: FAIL the popout $f does not load" >&2
         fail=1

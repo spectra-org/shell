@@ -1,0 +1,9 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "radios@1: rfkill's Wi-Fi and Bluetooth switches and airplane mode; a Rust node in the daemon (crates/radios/src/node.rs)."
+decisions = [196, 197]
+live = [
+  "nix develop -c tools/wifi-live-test/run.sh <out>: the airplane switch and Wi-Fi's block in a real shell on fake-radios",
+  "nix develop -c tools/router-test/load.sh: the radios node runs, radios@1 live",
+]

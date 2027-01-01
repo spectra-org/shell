@@ -32,6 +32,7 @@ Status: accepted (you, 2027-01-01) · Source: you (2027-01-01: "its hard to just
 
 **Open:**
 - Whether a node skeleton gets a generator (`spectra new node`) with the user-nodes work.
+- Whether `power@1` rates each battery too (a minor), so the lock's peripheral rows drop `BatteryTone`'s threshold fallback; connect phones would still need one.
 
 **Settled in the cleanup (inferred, 2027-01-01; overrule any):**
 - **The crates sit at the repo root beside `contracts/`:** `contracts-gen` (typed QML, QML fakes, docs, graph docs), `contracts-check` (the uses, design@1 and override checks) and `contracts-test` (the suite, a fake as a provider; a dev-dependency only).
@@ -41,3 +42,8 @@ Status: accepted (you, 2027-01-01) · Source: you (2027-01-01: "its hard to just
 - **`spectra_contracts::get("<id>")`** finds a contract (tests), in place of hand-written `all().find(…)`.
 - **`shell/designs/minimal/extras.toml`** is the one list of minimal's extras (types by path, and whole shell modules, now none); `tools/design/gen` writes the `Spectra.Design` and `Spectra.Design.Minimal` qmldirs from it and `design@1.toml`, and the graph check reads it.
 - **A shell type outside design@1 and the extras counts as internal** for the design check: a view naming one fails, however it got imported.
+- **The daemon-node skeleton lives in the router** (`router/src/node.rs`: `Mirror`, `mirror()`, `parse_command()`), not a node-kit crate: the router already owns `NodeHandle` and `Factory` and depends on `spectra-core`'s bus; a crate for about 100 lines would cost a member and a dependency line per node. Brightness, modes and weather are mirrors; power, radios and pairing talk to their own ports and keep their loops (only the command parsing is shared): their loops differ (jobs, config@1, timers).
+- **A QML node's root is its main contract's provider**, the others are properties (audio changed; network, bluetooth, tray, workspaces, privacy were already). `ContractProvider.need(value, reply, error)` is "find it or fail the reply".
+- **View ids and files:** a bar view's id is its bar entry, a popout's `<node>-popout`; the file is `<Node>Bar.qml` / `<Node>Popout.qml` (unique across nodes, since gallery pages import several node folders). Renamed: the ids `audio-mixer`, `wifi-popout`, `tray-menu` (now `audio-popout`, `network-popout`, `tray-popout`) and 13 view files. `keys.js` became `volumeSteps.js` (audio) and `itemKeys.js` (tray).
+- **`power@1` carries `glyph` and `level`** (a minor) (`normal`/`low`/`critical`, the laptop battery's), from `crates/power/src/node/battery.rs`, the rule the bar item uses. Minimal's `BatteryRules` keeps `charging()` and `formatTime()`; `BatteryTone` uses power@1's `level` and keeps a threshold fallback only for batteries power@1 does not rate (a lock row's peripherals and connect phones). The lock's laptop takes power@1's glyph and level through `LockBatteries.fromPower`.
+- **`radios@1` has `set_airplane { on }`** (a minor) (blocks or lifts every radio; refused without rfkill). `AirplaneRow` uses it and `shell/modules/radios` is gone. The v1 `airplane` message stays: `spectra airplane` sends it (its `toggle` needs the state), so the radios feature and `state.radios` stay for the CLI alone; no QML reads `state.radios` now.

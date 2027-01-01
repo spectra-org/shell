@@ -22,7 +22,7 @@
                         "active": true
                     }
                 ],
-                "popout": "audio-mixer",
+                "popout": "audio-popout",
                 "actions": {
                     "primary": "next-output",
                     "secondary": "mute",

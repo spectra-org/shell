@@ -7,15 +7,15 @@ process = "qs"
 # The bar's entry: `tray`, or `tray:<group>` for one named group.
 [[views]]
 id = "tray"
-file = "TrayEntry.qml"
+file = "TrayBar.qml"
 reads = ["tray@1"]
 fits = ["bar"]
 extras = ["minimal"]
 
 # An item's menu; the menu itself is read from the item in this qs.
 [[views]]
-id = "tray-menu"
-file = "TrayMenu.qml"
+id = "tray-popout"
+file = "TrayPopout.qml"
 reads = ["tray@1"]
 fits = ["popout"]
 extras = ["minimal"]

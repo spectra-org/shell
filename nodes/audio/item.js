@@ -104,7 +104,7 @@ function item(state, settings) {
                 active: d.id === def
             };
         }) : [],
-        popout: "audio-mixer",
+        popout: "audio-popout",
         actions: {
             primary: "next-output",
             secondary: "mute",

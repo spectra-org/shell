@@ -193,7 +193,7 @@ Page {
                             shown: true
                             anchorY: bar.y + entry.y + entry.height / 2
                             content: Component {
-                                Popout {
+                                PowerPopout {
                                     info: c.modelData.info
                                 }
                             }

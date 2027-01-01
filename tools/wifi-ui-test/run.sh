@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Wi-Fi popout (the network node's Popout.qml) and the Wi-Fi page in qs,
+# The Wi-Fi popout (the network node's NetworkPopout.qml) and the Wi-Fi page in qs,
 # off-screen and isolated (no Wayland, Hyprland, session bus or daemon): a
 # secured row keeps the popout, its row, the typed text and the focus across
 # network@1 patches. nix develop -c tools/wifi-ui-test/run.sh [shell dir]

@@ -4,7 +4,7 @@ import "../nodes/tray"
 
 // A tray item's menu open beside the bar on the hero desk, close up (the
 // docs site, 147): one per [bar.tray] menu_icons value, the same fake menu
-// (TrayMenu's shapes in saturated app colours, away from the scheme's, so
+// (TrayPopout's shapes in saturated app colours, away from the scheme's, so
 // the tint shows), 16:9, grabbed 1280 px wide (SceneCase crop): the whole tray
 // and the menu, no window cut at the edge. No SystemTray, no real menu.
 Page {
@@ -72,7 +72,7 @@ Page {
                         shown: true
                         anchorY: 700
                         content: Component {
-                            TrayMenu {
+                            TrayPopout {
                                 item: page.item
                                 menu: page.item.menu
                                 cfg: ({
