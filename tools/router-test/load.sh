@@ -6,7 +6,8 @@
 # unless `spectra graph` shows the network, audio and bluetooth nodes running in
 # qs and the brightness (a fake keyboard backlight only), power and pairing nodes
 # in the daemon, network@1, radios@1, audio@1, power@1, brightness@1,
-# bluetooth@1, pairing@1, indicator@1 and views@1 (the clock's view) live and
+# bluetooth@1, pairing@1, indicator@1, workspaces@1 and views@1 (the clock's
+# and the workspaces' views) live and
 # commands reach every node (the power actions reach the fake logind only), or on a
 # QML error in the log (the bar's status and audio entries and
 # the Wi-Fi settings page are on screen; the weather node runs; a layout
@@ -80,7 +81,7 @@ sed -i '/^\[brightness\]$/{n;s/enable = false/enable = true/}' "$SPECTRA_CONFIG"
 mkdir -p "$rt/nodes/probe"
 cat >"$rt/nodes/probe/node.toml" <<TOML
 name = "probe"
-needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1", "bluetooth@1", "pairing@1"]
+needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1", "bluetooth@1", "pairing@1", "workspaces@1"]
 process = "own"
 always = true
 exec = ["$rt/nodes/probe/probe.sh"]
@@ -112,6 +113,10 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
     echo '{"type":"command","node":"probe","contract":"bluetooth@1","id":13,"name":"connect","args":{"device":"/org/bluez/hci0/nope"}}'
     echo '{"type":"command","node":"probe","contract":"pairing@1","id":14,"name":"pair","args":{"device":"/not/bluez"}}'
     echo '{"type":"command","node":"probe","contract":"pairing@1","id":15,"name":"answer","args":{"accept":true,"pin":""}}'
+    echo '{"type":"subscribe","node":"probe","contract":"workspaces@1"}'
+    echo '{"type":"command","node":"probe","contract":"workspaces@1","id":16,"name":"focus","args":{"monitor":"nope","id":0}}'
+    echo '{"type":"command","node":"probe","contract":"workspaces@1","id":17,"name":"scroll","args":{"monitor":"nope","steps":1}}'
+    echo '{"type":"command","node":"probe","contract":"workspaces@1","id":18,"name":"toggle_special","args":{"monitor":"nope","name":""}}'
     sleep 600
 } | socat - UNIX-CONNECT:"\$SPECTRA_SOCKET" >"$rt/probe.out"
 SH
@@ -192,6 +197,8 @@ check() {
 check '.nodes[] | select(.name == "network") | .status == "running"' "the network node is not running"
 check '.nodes[] | select(.name == "shell") | .status == "running"' "the shell node is not registered"
 check '.contracts[] | select(.id == "network@1") | .live' "network@1 is not live"
+check '.nodes[] | select(.name == "workspaces") | .status == "running"' "the workspaces node is not running"
+check '.contracts[] | select(.id == "workspaces@1") | .live' "workspaces@1 is not live"
 check '.contracts[] | select(.id == "radios@1") | .live' "radios@1 is not live"
 check '.nodes[] | select(.name == "audio") | .status == "running"' "the audio node is not running"
 check '.contracts[] | select(.id == "audio@1") | .live' "audio@1 is not live"
@@ -254,6 +261,11 @@ probe '"id":14,"ok":false,"error":"\\"/not/bluez\\" is not a BlueZ device"'
 probe '"id":15,"ok":false,"error":"no pairing"'
 probe '"id":"bluetooth"'
 probe '"name":"WH-1000 Headphones"'
+# workspaces@1 reaches the QML node (the fake Hyprland has no monitors).
+probe '"id":16,"ok":false,"error":"not a regular workspace: 0"'
+probe '"id":17,"ok":false,"error":"no monitor nope"'
+probe '"id":18,"ok":false,"error":"no special workspace open on nope"'
+probe '"monitors":\[\],"workspaces":\[\]'
 for f in audio/Mixer.qml network/Popout.qml power/Popout.qml bluetooth/Popout.qml; do
     grep -q "probeqml: popout $f ok" "$rt/shell.log" || {
         echo "router-load: FAIL the popout $f does not load" >&2
@@ -264,6 +276,10 @@ vw=$(timeout 2 "$bin" graph watch views@1 | head -1 || true)
 echo "views@1: $(jq -c "[.state.views | keys[]]" <<<"$vw" 2>&1 || echo "$vw")"
 jq -e '.state.views.clock.fits == ["bar"]' >/dev/null <<<"$vw" || {
     echo "router-load: FAIL views@1 does not list the clock's view" >&2
+    fail=1
+}
+jq -e '.state.views.workspaces.fits == ["bar"]' >/dev/null <<<"$vw" || {
+    echo "router-load: FAIL views@1 does not list the workspaces view" >&2
     fail=1
 }
 echo "indicator@1: $(timeout 2 "$bin" graph watch indicator@1 | head -1 | jq -c '[.state[].items[] | {id, icon, tone}]' || true)"

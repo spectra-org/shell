@@ -72,10 +72,8 @@ open() { # open <workspace> <monitor>
     done
 }
 
-mkdir -p "$rt/barprobe"
-cp -r "$repo/shell/modules/bar" "$rt/barprobe/bar"
-cp "$here/bar-windows.qml" "$rt/barprobe/shell.qml"
-qs -p "$rt/barprobe/shell.qml" >"$rt/bar.log" 2>&1 &
+. "$here/barprobe.sh"
+barprobe "$here/bar-windows.qml"
 H output create headless PROBE-1 >/dev/null
 H eval 'hl.monitor({ output = "PROBE-1", mode = "1280x720", position = "1280x0", scale = 1 })' >/dev/null
 sleep 1
