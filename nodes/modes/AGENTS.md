@@ -5,6 +5,7 @@ Read the root AGENTS.md and crates/rules/AGENTS.md first. Tier: experimental.
 - The node only follows the engine (`ModeStatesChanged`) and sends the client's `mode` message; mode logic stays in `crates/rules/src/engine/`.
 - A reason never carries data from a feature (a window class, a file name): the words and a rule's name only.
 - The bar's share chip must stay visible while sharing (101): change the pill or `host` only with `ShareIndicator` and `PrivacyChips` rendered.
+- The extras import list exists twice: `shell/designs/import/Spectra/Design/Minimal/qmldir` (the shell) and `tools/gallery/plugin-import/...` (the gallery). A folder added to one only loads in the shell and not in the gallery.
 
 ## Live test
 1. `nix develop -c cargo test -p spectra-rules` and `-p spectra --test all graph`.
