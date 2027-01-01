@@ -177,7 +177,7 @@ Built on `osd`, not yet tried live by you. Settles 197's open item: the OSD is a
 Built on `appentries`, not yet tried live by you.
 - **`home`, `connect`, `nextcloud` are nodes with views**, `process = "none"`, no contract: each ships a bar view (`home`, `connect`, `nextcloud`) and a popout view (`<id>-popout`), all `extras = ["minimal"]`.
 - **Views, not `indicator@1` items:** an item would pass the router and the daemon. Home's temperature is Home Assistant data and Nextcloud's sync is read from its service in qs, so neither may; connect's glyph (two dots, count badge, two looks) is more than indicator@1 says, and indicator@1 grows for no second consumer.
-- **The views wrap the components that were there** (minimal's extras; home's stay in the home repo). `Spectra.Design.Minimal` also re-exports minimal's `apps`, `cloudsync`, `home` and `phone`.
+- **The views wrap the components that were there** (minimal's extras; home's stay in the home repo). `shell/designs/minimal/extras.toml` lists the seven they use (`AppConnectEntry`, `HomeBarEntry`, `HomePopoutContent`, `ConnectBarEntry`, `ConnectPopoutContent`, `NextcloudEntry`, `NextcloudCard`), not whole folders (199).
 - **Popouts** are the generic `view` kind. Home's package entry still asks by kind, so its view hands it a stand-in popout state. The launcher's device row is heard by the connect entry itself (`monitor`), no longer by Bar.qml.
 - **View@1 gains `grouped`:** set on a view that declares it (inside a group's pill), not part of `host`, which would tie every view to the grouping.
 - **BarContent** is under 300 lines: the entry lookup, the indicator entry and the unfilled entry are in `designs/minimal/bar/`.
