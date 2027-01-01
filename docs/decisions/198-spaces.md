@@ -135,7 +135,7 @@ Built on `workspaces`, not yet tried live by you (the nested live test passes).
 - **Gallery:** overrides gone. `Workspaces`/`WorkspacesActive` draw the view with contract states (`shown`, `span` for the held slide); bar pages pin `workspaces@1` (`PinWorkspaces`, the `desk` fake); pages whose cases differ give each case its own monitor in one pinned state (`FakeWorkspaces.on`), and ShareIndicator's marks per case come from `Sharing.fakeMarks` (per monitor). **Changed render:** the Workspaces page's special-workspace boards had a workspace 4 marked used without a window; a state cannot say that, so it has a terminal now (one symbol row more). Everything else pixel-identical.
 - **Removed:** `BarWorkspaces`, `BarWsSlots`, `BarWsSpecials`, `modules/bar/Workspaces.qml`, `wsShape.js` (now `slots.js`), `Specials.glyph` (now `slots.js`). The displays-test probes run the node and `slots.js`.
 - **Open:** a second design needs its own workspaces view or a fallback (none yet: the view uses minimal's pills); the OSD still reads `Specials` directly instead of workspaces@1.
-## Phase 2: tray (inferred, 2026-01-01; overrule any)
+## Phase 2: tray (inferred, 2027-01-01; overrule any)
 
 **Built:** `tray@1` and `nodes/tray` (a QML adapter over SystemTray) with two views, `tray` (the bar entry) and `tray-menu` (the item's menu, a popout); BarTray, BarTrayMenu, BarTrayFooter, TrayIconImage and `modules/bar`'s Tray, TrayPlacement and MenuSymbols are gone from minimal and the shell.
 
@@ -160,3 +160,5 @@ Built on `modes`: `modes@1`, the `modes` node (`crates/rules/src/node.rs` beside
 - **The share chip** is a minimal extra (`Spectra.Design.Minimal` re-exports `designs/minimal/sharing`), so the view is minimal's only; no fallback file yet.
 - **Without a provider the pill shows the daemon's modes** (`Spectra.modes`): the bar's end chip is off whenever the layout has `modes`, so a node that failed would otherwise hide a share.
 - **Flaw:** the chip itself and the decision whether the bar needs one elsewhere still read v1 state in `BarContent`.
+
+**Phase 2 stacked (inferred, 2027-01-01; overrule any):** the four parts sit in the order layout, workspaces, tray, modes. BarContent's `special()` keeps only minimal's own entries (status/wifi/bluetooth, privacy, sharing, home, connect, nextcloud, `custom:`, `plugin:`); workspaces, tray and modes take the one path for views. `ViewSlot` passes `arg` (from `<id>:<arg>`), `monitor` and `host`, each only to a view that declares it. The design check counts minimal's `motion` and both `sharing` folders as extras; minimal's motion types reach views through `Spectra.Design` (minimal's qmldir), so `Spectra.Design.Minimal` has no motion import. The gallery's pins (`FakeTray`, `FakeWorkspaces`, modes@1) merge into `Router.pinned`.
