@@ -3,23 +3,13 @@
 # ["privacy", "workspaces", "spacer", "clock"]: the privacy pill first (its
 # one glyph, the mic, at 24,25 while nothing else shows).
 
-layer_up() { hc layers -j | grep -q "\"$1\""; }
 # privacy@1 as the shell gets it, one line:
 # "sharing=<b> shown=<b> mic=<apps> blocked=<b> hidden=<names> marks=<monitor:mark:ids>"
 state() {
-    timeout 1 "$bin" graph watch privacy@1 >"$rt/privacy.jsonl" 2>/dev/null || true
-    head -1 "$rt/privacy.jsonl" | jq -r '.state | "sharing=\(.sharing) shown=\(.shown) mic=\(.micApps | join(",")) blocked=\(.micBlocked) hidden=\(.hidden | join(",")) marks=\([.marks[] | "\(.monitor):\(.mark):\(.ids | join(","))"] | join(" "))"'
+    contract_state privacy@1 | jq -r '"sharing=\(.sharing) shown=\(.shown) mic=\(.micApps | join(",")) blocked=\(.micBlocked) hidden=\(.hidden | join(",")) marks=\([.marks[] | "\(.monitor):\(.mark):\(.ids | join(","))"] | join(" "))"'
 }
 # The microphone's mute on the private PipeWire: "muted" or "open".
 mic() { pw wpctl get-volume "$mic_id" 2>/dev/null | awk '{ print $3 == "[MUTED]" ? "muted" : "open" }'; }
-# expect <what> <got> <wanted>
-expect() {
-    if [ "$2" = "$3" ]; then ok "$1: $2"; else bad "$1: got '$2', wanted '$3'"; fi
-}
-# expect_in <what> <got> <wanted part>
-expect_in() {
-    case $2 in *"$3"*) ok "$1: $2" ;; *) bad "$1: got '$2', wanted '$3' in it" ;; esac
-}
 
 scenario() {
     local v rec ev ch
@@ -99,12 +89,5 @@ scenario() {
     done
 
     # 5. The graph.
-    "$bin" graph >"$out/graph-end.txt" 2>&1
-    v=$(awk '$1 == "privacy" { print $1 "=" $3 }' "$out/graph-end.txt")
-    expect "graph: privacy node" "$v" "privacy=running"
-    if grep -qi 'absent\|unserved\|nobody' "$out/graph-end.txt"; then
-        bad "graph: $(grep -i 'absent\|unserved\|nobody' "$out/graph-end.txt" | head -3)"
-    else
-        ok "graph: every contract live, no need unserved"
-    fi
+    expect_graph privacy privacy@1
 }

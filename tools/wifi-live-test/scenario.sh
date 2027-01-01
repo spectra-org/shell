@@ -3,7 +3,6 @@
 # entries = ["status", "spacer"] (Wi-Fi glyph at 24,25; the popout's
 # Neighbour-5G row at 146,146).
 
-popout_up() { hc layers -j | grep -q '"spectra-bar-popout"'; }
 matches() { grep -c 'a secret was given, it matches' "$rt/fake.log" || true; }
 
 # Picks Neighbour-5G in the open popout, types the password (no click in the

@@ -4,20 +4,10 @@
 # The keyboard backlight starts at 1 of 2, the monitor at 60 %, the panel at
 # 50 %; a step is 5 %.
 
-layer_up() { hc layers -j | grep -q "\"$1\""; }
 # brightness@1's state: "DP-1=60 eDP-1=50 kbd=1/2".
 state() {
-    timeout 1 "$bin" graph watch brightness@1 >"$rt/brightness.jsonl" 2>/dev/null || true
-    head -1 "$rt/brightness.jsonl" | python3 -c '
-import json, sys
-s = json.loads(sys.stdin.readline())["state"]
-k = s["keyboard"]
-print(" ".join("%s=%d" % (m["name"], m["percent"]) for m in s["monitors"]), "kbd=%d/%d" % (k["level"], k["max"]))
-'
-}
-# expect <what> <got> <wanted>
-expect() {
-    if [ "$2" = "$3" ]; then ok "$1: $2"; else bad "$1: got '$2', wanted '$3'"; fi
+    contract_state brightness@1 |
+        jq -r '([.monitors[] | "\(.name)=\(.percent | floor)"] + ["kbd=\(.keyboard.level)/\(.keyboard.max)"]) | join(" ")'
 }
 key() { hc dispatch "hl.dsp.global(\"$1\")" >/dev/null; }
 # What logind was last asked to write.
@@ -107,27 +97,7 @@ scenario() {
     expect "another tool's write" "$(state)" "WAYLAND-1=40 eDP-1=25 kbd=1/2"
 
     # 5. The graph.
-    "$bin" graph >"$out/graph-end.txt" 2>&1
-    if grep -qE '^ *brightness +daemon +running' "$out/graph-end.txt"; then
-        ok "graph: the brightness node runs"
-    else
-        bad "graph: the brightness node is not running"
-    fi
-    if grep -E '^ *brightness@1 ' "$out/graph-end.txt" | grep -q live; then
-        ok "graph: brightness@1 live"
-    else
-        bad "graph: brightness@1 is not live"
-    fi
-    if grep -E '^ *level@1 ' "$out/graph-end.txt" | grep -q live; then
-        ok "graph: level@1 live"
-    else
-        bad "graph: level@1 is not live"
-    fi
-    if grep -qi 'absent\|unserved\|nobody' "$out/graph-end.txt"; then
-        bad "graph: $(grep -i 'absent\|unserved\|nobody' "$out/graph-end.txt" | head -3)"
-    else
-        ok "graph: no need unserved"
-    fi
+    expect_graph brightness brightness@1 level@1
     grep -q brightnessctl "$rt/ddc.log" && bad "brightnessctl was run: logind was refused"
     true
 }

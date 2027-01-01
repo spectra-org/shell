@@ -6,28 +6,17 @@
 # the mic mute button at 84,244). [bar.audio] step = 0.05 (sound_config);
 # the private PipeWire starts with Speakers at 45 %.
 
-layer_up() { hc layers -j | grep -q "\"$1\""; }
-popout_up() { layer_up spectra-bar-popout; }
 # The sink's volume and mute: "0.45" or "0.45 MUTED".
 #   vol <node: @DEFAULT_AUDIO_SINK@ | id>
 vol() { pw wpctl get-volume "$1" 2>/dev/null | awk '{ print $2 ($3 == "[MUTED]" ? " MUTED" : "") }'; }
 default_sink() { pw pw-metadata -n default 0 default.audio.sink 2>/dev/null | tr -d " " | sed -n 's/.*"name":"\([^"]*\)".*/\1/p'; }
 # The audio item as the bar gets it (indicator@1's snapshot).
 item() {
-    timeout 1 "$bin" graph watch indicator@1 >"$rt/indicator.jsonl" 2>/dev/null || true
-    head -1 "$rt/indicator.jsonl" | python3 -c '
-import json, sys
-it = json.loads(sys.stdin.readline())["state"]["audio"]["items"][0]
-print(it["icon"], it["tone"], it["label"], ",".join(c["label"] + ("*" if c["active"] else "") for c in it["choices"]))
-'
-}
-# expect <what> <got> <wanted>
-expect() {
-    if [ "$2" = "$3" ]; then ok "$1: $2"; else bad "$1: got '$2', wanted '$3'"; fi
+    contract_state indicator@1 |
+        jq -r '.audio.items[0] | "\(.icon) \(.tone) \(.label) \([.choices[] | .label + (if .active then "*" else "" end)] | join(","))"'
 }
 
 scenario() {
-    local v
     shot start
     "$bin" graph >"$out/graph.txt" 2>&1
     pw wpctl status >"$out/wpctl-start.txt" 2>&1
@@ -142,16 +131,7 @@ scenario() {
     popout_up && bad "pinned: Esc did not close the mixer"
 
     # 5. The graph.
-    "$bin" graph >"$out/graph-end.txt" 2>&1
-    v=$(awk '$2 ~ /^(qs|daemon)$/ { print $1 "=" $3 }' "$out/graph-end.txt" | sort | tr '\n' ' ')
-    expect "graph nodes" "$v" "audio=running bluetooth=running brightness=running modes=running network=running pairing=running power=running privacy=running radios=running shell=running tray=running weather=running workspaces=running "
-    if grep -qi 'absent\|unserved\|nobody' "$out/graph-end.txt"; then
-        bad "graph: $(grep -i 'absent\|unserved\|nobody' "$out/graph-end.txt" | head -3)"
-    else
-        ok "graph: every contract live, no need unserved"
-    fi
-    grep -E '^ *level@1 ' "$out/graph-end.txt" | grep -q live && ok "graph: level@1 live" || bad "graph: level@1 is not live"
-    grep -E '^  (audio|indicator|level|network|radios)@1' "$out/graph-end.txt" || true
+    expect_graph audio audio@1 level@1 indicator@1
 }
 
 #   mixer <name of the run>

@@ -4,10 +4,8 @@
 # centre at 24,28+32(n-1); with 5 slots and a special workspace open, its
 # glyph in the pill below at 24,202).
 
-# workspaces@1 as the daemon has it (the first snapshot of a watch).
-ws_state() {
-    timeout 1 "$bin" graph watch workspaces@1 2>/dev/null | head -1 | jq -c .state || true
-}
+# workspaces@1 as the daemon has it.
+ws_state() { contract_state workspaces@1; }
 # What the state shows: "<active> <open special>" of the first monitor.
 shown() { ws_state | jq -r '.monitors[0] | "\(.active) \(.special)"'; }
 # The apps on workspace 1, comma-separated.
@@ -15,10 +13,6 @@ apps_on_1() { ws_state | jq -r '[.workspaces[] | select(.id == 1) | .windows[].a
 hypr_active() { hc activeworkspace -j | jq -r .id; }
 hypr_special() { hc monitors -j | jq -r '.[0].specialWorkspace.name'; }
 go() { hc dispatch "hl.dsp.focus({ workspace = \"$1\" })" >/dev/null; }
-# expect <what> <got> <wanted>
-expect() {
-    if [ "$2" = "$3" ]; then ok "$1: $2"; else bad "$1: got '$2', wanted '$3'"; fi
-}
 # wait_for <wanted> <cmd…>: up to 3 s for the command to print it.
 wait_for() {
     local want=$1 got=
@@ -33,12 +27,7 @@ wait_for() {
 
 scenario() {
     shot start
-    "$bin" graph >"$out/graph.txt" 2>&1
-    local g
-    g=$("$bin" graph --json)
-    expect "node running" "$(jq -r '.nodes[] | select(.name == "workspaces") | .status' <<<"$g")" running
-    expect "contract live" "$(jq -r '.contracts[] | select(.id == "workspaces@1") | .live' <<<"$g")" true
-    expect "nothing unserved" "$(jq -c .absent <<<"$g")" "[]"
+    expect_graph workspaces workspaces@1
     expect "state at start" "$(shown)" "1 "
     expect "monitor" "$(ws_state | jq -r '.monitors[0].name')" WAYLAND-1
 
@@ -115,10 +104,5 @@ scenario() {
     ptr_away
     sleep 0.5
     shot end
-    "$bin" graph >"$out/graph-end.txt" 2>&1
-
-    local log qbad
-    log=$(sed 's/\x1b\[[0-9;]*m//g' "$rt/shell.log")
-    qbad=$(grep -E '\.(qml|js)(:[0-9]+(:[0-9]+)?:|\[[0-9]+:)|is not a type|is not installed|Type [^ ]+ unavailable|Failed to load|ReferenceError|TypeError|SyntaxError|router: ' <<<"$log" | grep -v 'fonts\|FontLoader' || true)
-    if [ -n "$qbad" ]; then bad "QML or router errors: $qbad"; else ok "no QML errors"; fi
+    expect_no_qml_errors
 }

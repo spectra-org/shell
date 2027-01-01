@@ -4,25 +4,14 @@
 # the config's order) at y 28 and 60, the rest pill (clipjar, cloudlet,
 # tunnel, linkup, lumen, in the tray's order) from y 112, 32 apart, x 24.
 
-popout_up() { hc layers -j | grep -q '"spectra-bar-popout"'; }
-# expect <what> <got> <wanted>
-expect() {
-    if [ "$2" = "$3" ]; then ok "$1: $2"; else bad "$1: got '$2', wanted '$3'"; fi
-}
 # The fake items' last log line matching $1.
 said() { grep "$1" "$rt/tray.log" | tail -1 || true; }
-state() {
-    timeout 1 "$bin" graph watch tray@1 >"$rt/tray.jsonl" 2>/dev/null || true
-    head -1 "$rt/tray.jsonl"
-}
+state() { snapshot tray@1; }
 
 scenario() {
     local s
     shot start
-    "$bin" graph >"$out/graph.txt" 2>&1 || bad "spectra graph fails"
-    grep -q 'tray .*qs .*running' "$out/graph.txt" || bad "the tray node is not running"
-    grep -q 'tray@1 .*live' "$out/graph.txt" || bad "tray@1 is not live"
-    grep -qi 'absent\|unserved' "$out/graph.txt" && bad "spectra graph: something absent"
+    expect_graph tray tray@1
     s=$(state)
     expect "items" "$(jq -r '[.state.items[].id] | sort | join(" ")' <<<"$s")" "clipjar cloudlet huddle linkup lumen parley tunnel"
     expect "parley has a menu" "$(jq -r '.state.items[] | select(.id == "parley") | .hasMenu' <<<"$s")" true

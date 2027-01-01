@@ -2,25 +2,12 @@
 # The steps of run.sh; coordinates for 1920x1080, the bar on the left with
 # entries = ["battery", "status", "spacer"].
 
-layer_up() { hc layers -j | grep -q "\"$1\""; }
-popout_up() { layer_up spectra-bar-popout; }
 # The battery item as the bar gets it (indicator@1's snapshot).
 item() {
-    timeout 1 "$bin" graph watch indicator@1 >"$rt/indicator.jsonl" 2>/dev/null || true
-    head -1 "$rt/indicator.jsonl" | python3 -c '
-import json, sys
-items = json.loads(sys.stdin.readline())["state"]["power"]["items"]
-print(*[" ".join((i["icon"], i["tone"], i["charge"], i["label"])) for i in items] or ["none"])
-'
+    contract_state indicator@1 |
+        jq -r '[.power.items[] | "\(.icon) \(.tone) \(.charge) \(.label)"] | if . == [] then "none" else join(" ") end'
 }
-profile() {
-    timeout 1 "$bin" graph watch power@1 >"$rt/power.jsonl" 2>/dev/null || true
-    head -1 "$rt/power.jsonl" | python3 -c 'import json, sys; print(json.loads(sys.stdin.readline())["state"]["profile"])'
-}
-# expect <what> <got> <wanted>
-expect() {
-    if [ "$2" = "$3" ]; then ok "$1: $2"; else bad "$1: got '$2', wanted '$3'"; fi
-}
+profile() { contract_state power@1 | jq -r .profile; }
 # Sets the fake battery: <percent> <state>.
 battery() {
     echo "$1 $2" >"$rt/battery"
@@ -31,7 +18,6 @@ battery() {
 # first, power saver.
 SAVER="100 208"
 scenario() {
-    local v
     "$bin" graph >"$out/graph.txt" 2>&1
 
     # 1. Low and critical: the item and one notice each. Before any
@@ -94,13 +80,5 @@ scenario() {
     shot lock
 
     # 5. The graph.
-    "$bin" graph >"$out/graph-end.txt" 2>&1
-    v=$(awk '$2 ~ /^(qs|daemon)$/ { print $1 "=" $3 }' "$out/graph-end.txt" | sort | tr '\n' ' ')
-    expect "graph nodes" "$v" "audio=running bluetooth=running brightness=running modes=running network=running pairing=running power=running privacy=running radios=running shell=running tray=running weather=running workspaces=running "
-    if grep -qi 'absent\|unserved\|nobody' "$out/graph-end.txt"; then
-        bad "graph: $(grep -i 'absent\|unserved\|nobody' "$out/graph-end.txt" | head -3)"
-    else
-        ok "graph: every contract live, no need unserved"
-    fi
-    grep -E '^  (indicator|power)@1' "$out/graph-end.txt" || true
+    expect_graph power indicator@1 power@1
 }
