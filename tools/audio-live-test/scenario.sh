@@ -144,7 +144,7 @@ scenario() {
     # 5. The graph.
     "$bin" graph >"$out/graph-end.txt" 2>&1
     v=$(awk '$2 ~ /^(qs|daemon)$/ { print $1 "=" $3 }' "$out/graph-end.txt" | sort | tr '\n' ' ')
-    expect "graph nodes" "$v" "audio=running bluetooth=running brightness=running modes=running network=running pairing=running power=running radios=running shell=running tray=running weather=running workspaces=running "
+    expect "graph nodes" "$v" "audio=running bluetooth=running brightness=running modes=running network=running pairing=running power=running privacy=running radios=running shell=running tray=running weather=running workspaces=running "
     if grep -qi 'absent\|unserved\|nobody' "$out/graph-end.txt"; then
         bad "graph: $(grep -i 'absent\|unserved\|nobody' "$out/graph-end.txt" | head -3)"
     else

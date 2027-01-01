@@ -183,8 +183,9 @@ socat UNIX-LISTEN:"$rt/tap.sock",fork EXEC:"$rt/tap-one" &
 # (the status pill holds the battery item too).
 printf '\n[bar]\nentries = ["workspaces", "spacer", "tray", "status", "audio", "modes"]\n' >>"$SPECTRA_CONFIG"
 # Minimal's layout wins over it (198): a group, the clock's view, the
-# weather item (off here: no space) and an id nothing fills (warned once).
-printf '\n[designs.minimal.layout]\nbar = ["workspaces", "spacer", "tray", "status", ["wifi", "battery"], "audio", "weather", "nothing-here", "clock", "modes"]\n' >>"$SPECTRA_CONFIG"
+# weather item (off here: no space), the privacy node's views and an id
+# nothing fills (warned once).
+printf '\n[designs.minimal.layout]\nbar = ["workspaces", "privacy", "sharing", "spacer", "tray", "status", ["wifi", "battery"], "audio", "weather", "nothing-here", "clock", "modes"]\n' >>"$SPECTRA_CONFIG"
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_NODES=$repo/nodes:$rt/nodes \
     HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$rt/qs" --shell-dir "$repo/shell" \
     >"$rt/shell.log" 2>&1 &
@@ -224,6 +225,8 @@ check '.nodes[] | select(.name == "tray") | .status == "running"' "the tray node
 check '.contracts[] | select(.id == "tray@1") | .live' "tray@1 is not live"
 check '.nodes[] | select(.name == "modes") | .status == "running"' "the modes node is not running"
 check '.contracts[] | select(.id == "modes@1") | .live' "modes@1 is not live"
+check '.nodes[] | select(.name == "privacy") | .status == "running"' "the privacy node is not running"
+check '.contracts[] | select(.id == "privacy@1") | .live' "privacy@1 is not live"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
