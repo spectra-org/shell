@@ -10,6 +10,7 @@ needs = [
   "pairing@1",
   "power@1",
   "radios@1",
+  "tray@1",
   "views@1",
   "workspaces@1",
 ]

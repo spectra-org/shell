@@ -8,10 +8,10 @@ import QtQuick
 // the entry and the popout, unless pinned. A click on an entry pins (TP1,
 // 166: every hover has a click and tap form): a left click where the entry
 // has no other left-click action, a right click on all.
-//   kind:    what the popout shows ("tray"); "" before the first open
+//   kind:    what the popout shows ("view", "indicator" …); "" before the first open
 //   key:     the open entry's key (e.g. "tray:<id>"); kept after closing,
 //            so the popout can shrink with its last content
-//   data:    the entry's object (a tray item); kept after closing
+//   data:    the entry's object ({view, arg, cfg}); kept after closing
 //   anchorY: centre of the entry, in the host window's coordinates
 //   shown:   open now
 //   pinned:  opened by a click: stays when the pointer leaves, takes

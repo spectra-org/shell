@@ -1,12 +1,25 @@
 pragma Singleton
 
 import QtQuick
-import Quickshell.Services.SystemTray
+import "../shell/core"
+import "../shell/contracts" as Contracts
 
-// Fake tray items for the gallery (no SystemTray, no D-Bus): app icons as SVG
-// data URLs and items in the shape BarTray reads. `items`: icons that test
-// the tinting; `yours`: a typical tray. Gallery only.
+// Fake tray input for the gallery (no SystemTray, no D-Bus): app icons as SVG
+// data URLs (fake menus, tint strips), and tray@1 pinned to a state (the
+// items are the contract's scenarios). Gallery only.
 QtObject {
+    readonly property Contracts.Tray contract: Contracts.Tray {}
+    // A scenario's state: "groups", "icons" (test the tinting), "yours".
+    function state(name) {
+        return contract.scenarios[name].state;
+    }
+    // Every tray@1 client shows `state`; null: back to none.
+    function pin(state) {
+        Router.pinned = state ? {
+            "tray@1": state
+        } : {};
+    }
+
     function svg(body) {
         return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">' + body + '</svg>');
     }
@@ -35,22 +48,4 @@ QtObject {
     function dot(c) {
         return svg('<circle cx="16" cy="16" r="10" fill="' + c + '"/>');
     }
-
-    function fake(id, icon) {
-        return {
-            id: id,
-            title: id,
-            tooltipTitle: "",
-            icon: icon,
-            status: Status.Active,
-            hasMenu: true,
-            onlyMenu: false,
-            activate: () => {},
-            secondaryActivate: () => {},
-            scroll: () => {},
-            display: () => {}
-        };
-    }
-    readonly property var items: [fake("bitwarden", shieldIcon), fake("whatsapp", greenIcon), fake("teams", teamsIcon), fake("vpn", redBlueIcon), fake("check", checkIcon), fake("discord", chatIcon), fake("chrome", multiIcon), fake("nextcloud", cloudIcon), fake("display", lineIcon), fake("status", dot("#e01b24"))]
-    readonly property var yours: [fake("signal", signalIcon), fake("element", elementIcon), fake("vesktop", vesktopIcon), fake("zapzap", greenIcon), fake("teams", teamsIcon), fake("bitwarden", shieldIcon), fake("nextcloud", cloudIcon), fake("steam", steamIcon)]
 }

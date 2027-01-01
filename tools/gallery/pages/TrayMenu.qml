@@ -1,8 +1,8 @@
 import QtQuick
-import Quickshell.Services.SystemTray
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../nodes/tray"
 
 // The tray popout with a fake menu (no SystemTray, no D-Bus, no real
 // menu is opened): the bar edge with fake tray items and the popout's shape
@@ -98,33 +98,31 @@ Page {
                     enabled: false
                 }), entry("Online", dot("#a6da95")), entry("Away", dot("#eed49f")), sep, entry("Open main dialog", ""), apps, entry("Settings…", ""), entry("Pause sync", ""), sep, entry("Quit Nextcloud", "")]
         })
-    // The tooltip is multi-line status text (as Nextcloud's): the header
-    // must show the title only.
     function trayItem(m) {
         return {
             id: "Nextcloud",
             title: "Nextcloud",
-            tooltipTitle: "Documents: Last sync was successful.\nMusic: Last sync was successful.\nPictures: Last sync was successful.\nVideos: Last sync was successful.",
             menu: m
         };
     }
 
     function fake(id, c) {
         return {
+            key: id,
             id: id,
             title: id,
-            tooltipTitle: "",
             icon: square(c),
-            status: Status.Active,
+            status: "active",
             hasMenu: true,
             onlyMenu: false,
-            activate: () => {},
-            secondaryActivate: () => {},
-            scroll: () => {},
-            display: () => {}
+            categories: []
         };
     }
-    readonly property var items: [fake("discord", "#8aadf4"), fake("nextcloud", "#eed49f"), fake("kdeconnect", "#a6da95")]
+    Component.onCompleted: FakeTray.pin({
+        items: [fake("discord", "#8aadf4"), fake("nextcloud", "#eed49f"), fake("kdeconnect", "#a6da95")],
+        placed: []
+    })
+    Component.onDestruction: FakeTray.pin(null)
 
     // Named groups for the footer's "Move to group" (TM1).
     readonly property var trayCfg: ({
@@ -237,17 +235,15 @@ Page {
                         level: Look.barLevel
                         radius: Look.barFloating ? Look.radiusFull : 0
 
-                        BarTray {
+                        TrayEntry {
                             id: tray
                             y: 140
-                            entry: "tray"
                             cfg: ({
                                     groups: [],
                                     rest_collapsed: false,
                                     look: "pills",
                                     submenu: c.modelData.submenu
                                 })
-                            items: page.items
                         }
                     }
 
@@ -259,11 +255,13 @@ Page {
                         atRight: c.modelData.right
                         anchorY: tray.y + Look.barMargin + Look.space.xs + 1.5 * (Look.barIconSize + Look.barTrayGap)
                         content: Component {
-                            BarTrayMenu {
+                            TrayMenu {
                                 item: page.trayItem(c.modelData.m)
                                 pinned: c.modelData.pinned
-                                trayCfg: c.modelData.groups ? page.trayCfg : null
-                                submenu: c.modelData.submenu
+                                menu: c.modelData.m
+                                cfg: Object.assign({
+                                    submenu: c.modelData.submenu
+                                }, c.modelData.groups ? page.trayCfg : {})
                                 initialPath: c.modelData.path
                             }
                         }

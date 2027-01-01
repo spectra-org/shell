@@ -6,8 +6,8 @@
 # unless `spectra graph` shows the network, audio and bluetooth nodes running in
 # qs and the brightness (a fake keyboard backlight only), power and pairing nodes
 # in the daemon, network@1, radios@1, audio@1, power@1, brightness@1,
-# bluetooth@1, pairing@1, indicator@1, workspaces@1 and views@1 (the clock's
-# and the workspaces' views) live and
+# bluetooth@1, pairing@1, tray@1 (no items), indicator@1, workspaces@1 and views@1
+# (the clock's and the workspaces' views) live and
 # commands reach every node (the power actions reach the fake logind only), or on a
 # QML error in the log (the bar's status and audio entries and
 # the Wi-Fi settings page are on screen; the weather node runs; a layout
@@ -81,7 +81,7 @@ sed -i '/^\[brightness\]$/{n;s/enable = false/enable = true/}' "$SPECTRA_CONFIG"
 mkdir -p "$rt/nodes/probe"
 cat >"$rt/nodes/probe/node.toml" <<TOML
 name = "probe"
-needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1", "bluetooth@1", "pairing@1", "workspaces@1"]
+needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1", "bluetooth@1", "pairing@1", "workspaces@1", "tray@1"]
 process = "own"
 always = true
 exec = ["$rt/nodes/probe/probe.sh"]
@@ -117,6 +117,10 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
     echo '{"type":"command","node":"probe","contract":"workspaces@1","id":16,"name":"focus","args":{"monitor":"nope","id":0}}'
     echo '{"type":"command","node":"probe","contract":"workspaces@1","id":17,"name":"scroll","args":{"monitor":"nope","steps":1}}'
     echo '{"type":"command","node":"probe","contract":"workspaces@1","id":18,"name":"toggle_special","args":{"monitor":"nope","name":""}}'
+    echo '{"type":"subscribe","node":"probe","contract":"tray@1"}'
+    sleep 1
+    echo '{"type":"command","node":"probe","contract":"tray@1","id":19,"name":"activate","args":{"item":"nope"}}'
+    echo '{"type":"command","node":"probe","contract":"tray@1","id":20,"name":"place","args":{"id":"Signal_status_icon_1","group":"chat"}}'
     sleep 600
 } | socat - UNIX-CONNECT:"\$SPECTRA_SOCKET" >"$rt/probe.out"
 SH
@@ -146,7 +150,7 @@ Network {
     }
     // The popouts the nodes ship load in this qs (Spectra.Design resolves).
     Component.onCompleted: {
-        for (const f of ["audio/Mixer.qml", "network/Popout.qml", "power/Popout.qml", "bluetooth/Popout.qml"]) {
+        for (const f of ["audio/Mixer.qml", "network/Popout.qml", "power/Popout.qml", "bluetooth/Popout.qml", "tray/TrayEntry.qml", "tray/TrayMenu.qml"]) {
             const c = Qt.createComponent("file://$repo/nodes/" + f, Component.PreferSynchronous);
             const o = c.status === Component.Ready ? c.createObject(null, {
                 cfg: {}
@@ -174,10 +178,10 @@ socat UNIX-LISTEN:"$rt/tap.sock",fork EXEC:"$rt/tap-one" &
 
 # The bar's status entry and the Wi-Fi settings page: the consumers of network@1
 # (the status pill holds the battery item too).
-printf '\n[bar]\nentries = ["workspaces", "spacer", "status", "audio"]\n' >>"$SPECTRA_CONFIG"
+printf '\n[bar]\nentries = ["workspaces", "spacer", "tray", "status", "audio"]\n' >>"$SPECTRA_CONFIG"
 # Minimal's layout wins over it (198): a group, the clock's view, the
 # weather item (off here: no space) and an id nothing fills (warned once).
-printf '\n[designs.minimal.layout]\nbar = ["workspaces", "spacer", "status", ["wifi", "battery"], "audio", "weather", "nothing-here", "clock"]\n' >>"$SPECTRA_CONFIG"
+printf '\n[designs.minimal.layout]\nbar = ["workspaces", "spacer", "tray", "status", ["wifi", "battery"], "audio", "weather", "nothing-here", "clock"]\n' >>"$SPECTRA_CONFIG"
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_NODES=$repo/nodes:$rt/nodes \
     HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$rt/qs" --shell-dir "$repo/shell" \
     >"$rt/shell.log" 2>&1 &
@@ -213,6 +217,8 @@ check '.contracts[] | select(.id == "bluetooth@1") | .live' "bluetooth@1 is not 
 check '.contracts[] | select(.id == "pairing@1") | .live' "pairing@1 is not live"
 check '.contracts[] | select(.id == "views@1") | .live' "views@1 is not live"
 check '.nodes[] | select(.name == "weather") | .status == "running"' "the weather node is not running"
+check '.nodes[] | select(.name == "tray") | .status == "running"' "the tray node is not running"
+check '.contracts[] | select(.id == "tray@1") | .live' "tray@1 is not live"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
@@ -260,6 +266,10 @@ probe '"id":13,"ok":false,"error":"no device /org/bluez/hci0/nope"'
 probe '"id":14,"ok":false,"error":"\\"/not/bluez\\" is not a BlueZ device"'
 probe '"id":15,"ok":false,"error":"no pairing"'
 probe '"id":"bluetooth"'
+# tray@1 reaches the QML node; a placement lands in the (temp) state dir.
+probe '"id":19,"ok":false,"error":"no tray item nope"'
+probe '"id":20,"ok":true'
+probe '"placed":\[{"app":"signal","group":"chat"}\]'
 probe '"name":"WH-1000 Headphones"'
 # workspaces@1 reaches the QML node (the fake Hyprland has no monitors).
 probe '"id":16,"ok":false,"error":"not a regular workspace: 0"'

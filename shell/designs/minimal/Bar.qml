@@ -19,7 +19,7 @@ import "plugins"
 // width. Flush to the edge, or (Look.barFloating) a rounded island
 // Look.barMargin off the edges: the window stays anchored and its exclusive
 // zone covers the margin too. Beside it: the bar popout, its own
-// window, opened by the entries through `popouts` (tray, audio).
+// window, opened by the entries through `popouts` (the views' menus, audio).
 PanelWindow {
     id: bar
 
@@ -87,7 +87,7 @@ PanelWindow {
     }
 
     // The launcher at `bar` or `corner` takes the popout's place:
-    // opening it closes a tray popout on this screen.
+    // opening it closes a popout on this screen.
     Connections {
         target: Launcher
         function onShownChanged() {
@@ -101,7 +101,7 @@ PanelWindow {
         controller: barPopouts
         barWindow: bar
         atRight: bar.atRight
-        content: barPopouts.kind === "tray" ? trayMenu : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
+        content: barPopouts.kind === "view" ? viewPopout : barPopouts.kind === "indicator" ? indicatorPopout : barPopouts.kind === "home" ? homeMenu : barPopouts.kind === "connect" ? connectMenu : barPopouts.kind === "sharing" ? shareCard : barPopouts.kind === "privacy" ? privacyCard : barPopouts.kind === "nextcloud" ? nextcloudCard : barPopouts.kind === "custom" ? customMenu : barPopouts.kind === "plugin" ? pluginPopout : null
     }
 
     // The share card goes with its chip: otherwise a share ending while
@@ -215,18 +215,18 @@ PanelWindow {
         HomePopoutContent {}
     }
 
+    // A view an entry asks for (`data`: {view, arg, cfg}), e.g. a tray
+    // item's menu.
     Component {
-        id: trayMenu
-        BarTrayMenu {
-            item: barPopouts.data
-            pinned: barPopouts.pinned
-            trayCfg: bar.cfg.tray ?? null
-            submenu: bar.cfg.tray?.submenu ?? "title"
-            menuIcons: bar.cfg.tray?.menu_icons ?? "glyphs"
-            tint: bar.cfg.tray?.tint ?? "spread"
-            tintStrength: bar.cfg.tray?.tint_strength ?? 0.6
-            serial: barPopouts.serial
-            onCloseRequested: barPopouts.close()
+        id: viewPopout
+        ViewSlot {
+            readonly property real naturalWidth: item?.naturalWidth ?? implicitWidth
+            readonly property var shows: barPopouts.kind === "view" ? (barPopouts.data ?? {}) : ({})
+            view: shows.view ?? ""
+            arg: shows.arg ?? ""
+            slot: "popout"
+            cfg: shows.cfg ?? null
+            popouts: barPopouts
         }
     }
 }

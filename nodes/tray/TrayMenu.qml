@@ -1,12 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
+import Quickshell.Services.SystemTray
 import QtQuick
-import "../../core"
-import "../../modules/bar"
-import "blocks"
-import "motion"
-import "traymenu"
+import Spectra.Contracts as Contracts
+import Spectra.Design
+import Spectra.Design.Minimal
+import "groups.js" as Groups
+import "keys.js" as TrayKeys
 
 // A tray item's menu in its bar popout (after Caelestia's
 // modules/bar/popouts/TrayMenu.qml, GPL-3.0): no header, just the app's
@@ -18,45 +19,52 @@ import "traymenu"
 //            and the submenu's name (click: back)
 //   "inline": the row unfolds its entries underneath, indented on a
 //            guide line, and its chevron turns down
-// Pinned by right-click, BarTrayFooter follows (move to group, tray id). A menu without
+// Pinned by right-click, TrayMenuFooter follows (move to group, tray id). A menu without
 // entries shows the app's name (one muted line). The width fits the
-// content (BarPopoutBody clamps it): naturalWidth is the widest line.
-//   item:        the tray item (`menu`, `id`, `title`); a fake one (gallery) has
-//                `menu: {fakeChildren: [...]}` with plain entry objects (text, icon,
-//                enabled, isSeparator, hasChildren, fakeChildren, buttonType,
+// content (the popout's frame clamps it): naturalWidth is the widest line.
+// The menu is the item's own DBusMenu, read here in the shell's qs from
+// Quickshell's tray (found by tray@1's key): no entry passes the router.
+//   cfg:         the bar's tray config (submenu, menu_icons, tint, the
+//                footer's groups, spread_by)
+//   popouts:     the bar's popout state (pinned, serial, close())
+//   arg:         the item's key
+//   item, items: tray@1's item and all of them
+//   menu:        its menu handle; a fake one (gallery) is `{fakeChildren:
+//                [...]}` with plain entry objects (text, icon, enabled,
+//                isSeparator, hasChildren, fakeChildren, buttonType,
 //                checkState, triggered()), so no real menu is ever opened
-//   pinned:      show the footer (BarTrayFooter)
-//   trayCfg:     the bar's tray config (the footer's groups, spread_by)
-//   submenu:     "title" | "inline"
-//   menuIcons:   "glyphs" | "tint" | "app": entry icons as a theme
-//                glyph (MenuSymbols; no match: the tinted app icon), the
-//                app's icon in the theme's colours, or as sent
-//   tint:        "accent" | "primary" | "spread" | "shade" | "none" (TrayIconImage)
-//   tintStrength: 0-1: how much of the accent tinted icons get
-//   serial:      a change resets the open submenus (a new open)
 //   initialPath: entry texts to open at start or reset (gallery; "Move to
 //                group" opens the footer's list)
-//   closeRequested(): an entry ran
+//   fake:        a tray@1 scenario shown instead of the live state
 Column {
     id: root
 
-    property var item: null
-    property bool pinned: false
-    property var trayCfg: null
-    property string submenu: "title"
-    property string menuIcons: "glyphs"
-    property string tint: "spread"
-    property real tintStrength: 0.6
-    property int serial: 0
+    property var cfg: null
+    property var popouts: null
+    property string arg: ""
+    property string fake: ""
+    property var items: tray.state.items ?? []
+    property var item: items.find(i => i.key === arg) ?? null
+    property var menu: TrayKeys.find(SystemTray.items.values, arg)?.menu ?? null
+    property bool pinned: popouts?.pinned ?? false
     property var initialPath: []
 
-    signal closeRequested
+    readonly property string submenu: cfg?.submenu ?? "title"
+    readonly property string menuIcons: cfg?.menu_icons ?? "glyphs"
+    readonly property string tint: cfg?.tint ?? "spread"
+    readonly property real tintStrength: cfg?.tint_strength ?? 0.6
+    readonly property int serial: popouts?.serial ?? 0
+
+    Contracts.Tray {
+        id: tray
+        fake: root.fake
+    }
 
     readonly property bool inline: submenu === "inline"
-    readonly property bool fakeMenu: item?.menu?.fakeChildren !== undefined
+    readonly property bool fakeMenu: menu?.fakeChildren !== undefined
     // Title mode: the opened submenu entries, innermost last.
     property var stack: []
-    readonly property var current: stack.length > 0 ? stack[stack.length - 1] : (item?.menu ?? null)
+    readonly property var current: stack.length > 0 ? stack[stack.length - 1] : (menu ?? null)
     // Bumped on reset, so the inline rows close.
     property int generation: 0
 
@@ -69,24 +77,28 @@ Column {
     }
 
     spacing: 0
-    // The widest line (BarPopoutBody fits the popout to it).
+    // The widest line (the popout fits itself to it).
     readonly property real naturalWidth: Math.max(_extraNatural, list.natural)
 
     function reset(): void {
         generation++;
-        stack = [];
+        // Only when set: a new [] while `current` is being read is a loop.
+        if (stack.length > 0)
+            stack = [];
         footer.open = initialPath.indexOf("Move to group") >= 0;
         if (!inline)
             _openPath();
     }
     onSerialChanged: reset()
-    onItemChanged: reset()
+    // By key and menu: the item object is a new one on every state.
+    onArgChanged: reset()
+    onMenuChanged: reset()
     onSubmenuChanged: reset()
     Component.onCompleted: reset()
 
     // Title mode: follow initialPath from the root menu.
     function _openPath(): void {
-        let handle = item?.menu ?? null;
+        let handle = root.menu;
         const next = [];
         for (const text of initialPath) {
             const e = (handle?.fakeChildren ?? []).find(x => x.text === text && x.hasChildren);
@@ -110,7 +122,7 @@ Column {
     }
     function run(entry: var): void {
         entry.triggered();
-        root.closeRequested();
+        root.popouts?.close();
     }
 
     // Real menus: `keep` holds the root menu open the whole time, so moving
@@ -123,7 +135,7 @@ Column {
     // layout (DBusMenuHandle::refHandle). Read-only; nothing is triggered.
     QsMenuOpener {
         id: keep
-        menu: root.fakeMenu ? null : (root.item?.menu ?? null)
+        menu: root.fakeMenu ? null : root.menu
     }
     QsMenuOpener {
         id: refresher
@@ -254,13 +266,15 @@ Column {
     }
 
     // Pinned by right-click only; nothing on hover.
-    BarTrayFooter {
+    TrayMenuFooter {
         id: footer
         visible: root.pinned && (root.item?.id ?? "") !== ""
         width: root.width
         item: root.item
-        trayCfg: root.trayCfg
-        onMoved: root.closeRequested()
+        cfg: root.cfg
+        tray: tray
+        placements: tray.state.placed ?? []
+        onMoved: root.popouts?.close()
     }
 
     // An inline submenu's level (TrayMenuEntry loads it).

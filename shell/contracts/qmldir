@@ -16,5 +16,7 @@ Power Power.qml
 PowerProvider PowerProvider.qml
 Radios Radios.qml
 RadiosProvider RadiosProvider.qml
+Tray Tray.qml
+TrayProvider TrayProvider.qml
 Workspaces Workspaces.qml
 WorkspacesProvider WorkspacesProvider.qml

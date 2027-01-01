@@ -58,6 +58,36 @@ var shipped = {
       "power@1"
     ]
   },
+  "tray": {
+    "dir": "tray",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "TrayEntry.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "tray",
+    "reads": [
+      "tray@1"
+    ]
+  },
+  "tray-menu": {
+    "dir": "tray",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "TrayMenu.qml",
+    "fits": [
+      "popout"
+    ],
+    "node": "tray",
+    "reads": [
+      "tray@1"
+    ]
+  },
   "wifi-popout": {
     "dir": "network",
     "extras": [

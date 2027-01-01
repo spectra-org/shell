@@ -1,0 +1,88 @@
+{
+    "about": "Plain coloured squares, one of them passive (hidden).",
+    "state": {
+        "items": [
+            {
+                "key": "discord",
+                "id": "discord",
+                "title": "discord",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%238aadf4%22%2F%3E%3C%2Fsvg%3E",
+                "status": "active",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            },
+            {
+                "key": "teams",
+                "id": "teams",
+                "title": "teams",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%237dc4e4%22%2F%3E%3C%2Fsvg%3E",
+                "status": "active",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            },
+            {
+                "key": "nextcloud",
+                "id": "nextcloud",
+                "title": "nextcloud",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23eed49f%22%2F%3E%3C%2Fsvg%3E",
+                "status": "active",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            },
+            {
+                "key": "kdeconnect",
+                "id": "kdeconnect",
+                "title": "kdeconnect",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23a6da95%22%2F%3E%3C%2Fsvg%3E",
+                "status": "active",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            },
+            {
+                "key": "idle-app",
+                "id": "idle-app",
+                "title": "idle-app",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23ed8796%22%2F%3E%3C%2Fsvg%3E",
+                "status": "passive",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            },
+            {
+                "key": "vpn",
+                "id": "vpn",
+                "title": "vpn",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23c6a0f6%22%2F%3E%3C%2Fsvg%3E",
+                "status": "active",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            },
+            {
+                "key": "syncthing",
+                "id": "syncthing",
+                "title": "syncthing",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%238bd5ca%22%2F%3E%3C%2Fsvg%3E",
+                "status": "active",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            },
+            {
+                "key": "power",
+                "id": "power",
+                "title": "power",
+                "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23f5a97f%22%2F%3E%3C%2Fsvg%3E",
+                "status": "active",
+                "hasMenu": false,
+                "onlyMenu": false,
+                "categories": []
+            }
+        ],
+        "placed": []
+    }
+}

@@ -4,8 +4,11 @@
 # its own connection, registered with the shell's StatusNotifierWatcher once
 # it is there. Icons are Papirus panel icons by name; Parley has a
 # com.canonical.dbusmenu menu (entries, a radio submenu, separators).
-# Clicks on the menu are logged to stderr, nothing else happens.
+# Activate, secondary activate, scroll and menu events are logged to stderr,
+# nothing else happens. TRAY_TOOLTIP: every item's tooltip description (a
+# check that it goes nowhere).
 #   tray.py
+import os
 import sys
 
 import dbus
@@ -133,7 +136,7 @@ class Item(dbus.service.Object):
             "IconName": dbus.String(icon, variant_level=1),
             "IconThemePath": dbus.String("", variant_level=1),
             "ItemIsMenu": dbus.Boolean(False, variant_level=1),
-            "ToolTip": dbus.Struct(("", dbus.Array([], signature="(iiay)"), title, ""),
+            "ToolTip": dbus.Struct(("", dbus.Array([], signature="(iiay)"), title, os.environ.get("TRAY_TOOLTIP", "")),
                                    signature="sa(iiay)ss", variant_level=1),
         }
         if menu:
@@ -156,7 +159,7 @@ class Item(dbus.service.Object):
 
     @dbus.service.method(SNI, in_signature="ii", out_signature="")
     def SecondaryActivate(self, x, y):
-        pass
+        print(f"tray: secondary {self.props['Id']}", file=sys.stderr, flush=True)
 
     @dbus.service.method(SNI, in_signature="ii", out_signature="")
     def ContextMenu(self, x, y):
@@ -164,7 +167,7 @@ class Item(dbus.service.Object):
 
     @dbus.service.method(SNI, in_signature="is", out_signature="")
     def Scroll(self, delta, orientation):
-        pass
+        print(f"tray: scroll {self.props['Id']} {int(delta)} {orientation}", file=sys.stderr, flush=True)
 
     @dbus.service.signal(SNI, signature="")
     def NewIcon(self):

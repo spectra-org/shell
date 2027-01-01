@@ -1,30 +1,50 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../core"
-import "../../modules/bar"
-import "blocks"
-import "motion"
+import Spectra.Contracts as Contracts
+import Spectra.Design
+import Spectra.Design.Minimal
+import "groups.js" as Groups
 
-// Tray: every item's own icon (recolour: in the theme's colours), grouped
-// per the tray config. `look` "pills": each group its own pill, a gap
-// between; "divider": one pill, a thin line between groups. A
+// The bar's tray entry: every item's own icon (recolour: in the theme's
+// colours), grouped per the tray config. `look` "pills": each group its own
+// pill, a gap between; "divider": one pill, a thin line between groups. A
 // collapsed group ends in a chevron that opens it in place and turns.
+//   cfg:     the bar's tray config ([bar.tray])
+//   popouts: the bar's popout state (null: no popouts)
+//   arg:     a named group (`tray:<arg>`), "" for the rest
+//   fake:    a tray@1 scenario shown instead of the live state (gallery)
 Column {
     id: root
 
-    // "tray" or "tray:<name>".
-    required property string entry
-    required property var cfg
-    // The bar's BarPopoutState (null: no popouts, e.g. the gallery).
+    property var cfg: null
     property var popouts: null
-    // Tray items to show instead of the live ones (null = live), e.g. fakes
-    // in the gallery.
-    property var items: null
+    property string arg: ""
+    property string fake: ""
 
     // Groups opened by hand, by key. Kept here so a tray change doesn't reset them.
     property var expanded: ({})
-    readonly property var groups: Tray.groupsFor(entry, cfg, items)
+
+    Contracts.Tray {
+        id: tray
+        fake: root.fake
+    }
+    readonly property var items: tray.state.items ?? []
+    readonly property var byKey: {
+        const out = {};
+        for (const i of items)
+            out[i.key] = i;
+        return out;
+    }
+    // Which icons go where, as text: the delegates are rebuilt only when this
+    // changes, not when an icon or a title does (an app that animates its
+    // icon would drop the hover under the pointer).
+    readonly property string shape: JSON.stringify(Groups.groupsFor(arg, cfg, items, tray.state.placed).map(g => ({
+                name: g.name,
+                collapsed: g.collapsed,
+                keys: g.items.map(i => i.key)
+            })))
+    readonly property var groups: JSON.parse(shape)
     readonly property bool divider: cfg?.look === "divider"
     // No shown items: the bar hides this entry, so it takes no spacing.
     readonly property bool empty: groups.length === 0
@@ -118,7 +138,7 @@ Column {
                 width: parent.width
 
                 Repeater {
-                    model: body.group.items
+                    model: body.group.keys
 
                     TrayIcon {}
                 }
@@ -131,7 +151,7 @@ Column {
             height: Look.barTrayToggleClosed
 
             Accessible.role: Accessible.Button
-            Accessible.name: body.open ? "Collapse tray group" : "Show " + body.group.items.length + " more tray items"
+            Accessible.name: body.open ? "Collapse tray group" : "Show " + body.group.keys.length + " more tray items"
             Accessible.onPressAction: root.toggle(body.key)
 
             MouseArea {
@@ -159,23 +179,32 @@ Column {
     // popout pinned, scroll scrolls. Hover opens the popout.
     component TrayIcon: Item {
         id: icon
-        required property var modelData
+        required property string modelData
 
-        readonly property string key: "tray:" + (modelData.id ?? "")
+        readonly property var item: root.byKey[modelData] ?? null
+        readonly property string key: "tray:" + modelData
 
         width: Look.barWidth
         height: Look.barIconSize + Look.barTrayGap
 
         Accessible.role: Accessible.Button
-        Accessible.name: icon.modelData.title || icon.modelData.id
-        Accessible.onPressAction: icon.modelData.onlyMenu ? icon.pin() : icon.modelData.activate()
+        Accessible.name: icon.item?.title || icon.item?.id || ""
+        Accessible.onPressAction: icon.item?.onlyMenu ? icon.pin() : tray.activate(icon.modelData)
 
         // Centre in the bar window's coordinates.
         function centre(): real {
             return icon.mapToItem(null, 0, icon.height / 2).y;
         }
+        // The popout: this node's menu view, for this item.
+        function menu(): var {
+            return {
+                view: "tray-menu",
+                arg: icon.modelData,
+                cfg: root.cfg
+            };
+        }
         function pin(): void {
-            root.popouts?.pin("tray", icon.key, icon.modelData, icon.centre());
+            root.popouts?.pin("view", icon.key, icon.menu(), icon.centre());
         }
 
         // recolour: the theme's colours instead of the app's own.
@@ -184,12 +213,12 @@ Column {
             x: Math.round((parent.width - width) / 2)
             y: Math.round((parent.height - height) / 2)
             size: Look.barIconSize
-            source: icon.modelData.icon
+            source: icon.item?.icon ?? ""
             tinted: root.cfg?.recolour ?? true
             tint: root.cfg?.tint ?? "spread"
             strength: root.cfg?.tint_strength ?? 0.6
             spreadBy: root.cfg?.spread_by ?? "hue"
-            trayItem: icon.modelData
+            trayItem: icon.item
             trayItems: root.items
         }
 
@@ -200,27 +229,27 @@ Column {
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
             onContainsMouseChanged: {
                 if (containsMouse)
-                    root.popouts?.hover("tray", icon.key, icon.modelData, icon.centre());
+                    root.popouts?.hover("view", icon.key, icon.menu(), icon.centre());
                 else
                     root.popouts?.unhover(icon.key);
             }
             onClicked: event => {
                 if (event.button === Qt.LeftButton) {
-                    if (icon.modelData.onlyMenu)
+                    if (icon.item?.onlyMenu)
                         icon.pin();
                     else
-                        icon.modelData.activate();
+                        tray.activate(icon.modelData);
                 } else if (event.button === Qt.MiddleButton) {
-                    icon.modelData.secondaryActivate();
+                    tray.secondary(icon.modelData);
                 } else {
                     icon.pin();
                 }
             }
             onWheel: event => {
                 if (event.angleDelta.y !== 0)
-                    icon.modelData.scroll(event.angleDelta.y, false);
+                    tray.scroll(icon.modelData, event.angleDelta.y, false);
                 else if (event.angleDelta.x !== 0)
-                    icon.modelData.scroll(event.angleDelta.x, true);
+                    tray.scroll(icon.modelData, event.angleDelta.x, true);
             }
         }
 

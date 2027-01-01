@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Widgets
 import "../shell/core"
 import "../shell/designs/minimal"
+import "../nodes/tray"
 
 // Tray icon tint crispness: on a transparent background (the PNG
 // keeps alpha), per icon one row: an untinted IconImage, then

@@ -1,16 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../../core"
-import "../../../modules/bar"
-import ".."
-import "../blocks"
-import "../motion"
+import Spectra.Design
+import Spectra.Design.Minimal
+import "menuSymbols.js" as MenuSymbols
 
-// One entry of a tray menu level (BarTrayMenu): a separator, a section
+// One entry of a tray menu level (TrayMenu): a separator, a section
 // heading, or a row with its icon, label and trailing check or chevron; in
 // inline mode its submenu unfolds underneath.
-//   tray: the BarTrayMenu (its config, path, push/run and `subMenu`)
+//   tray: the TrayMenu (its config, path, push/run and `subMenu`)
 //   list: the TrayMenuList this entry is in
 Column {
     id: entry
@@ -133,7 +131,8 @@ Column {
             tint: entry.tray.tint
             strength: entry.tray.tintStrength
             trayItem: entry.tray.item
-            spreadBy: entry.tray.trayCfg?.spread_by ?? "hue"
+            trayItems: entry.tray.items
+            spreadBy: entry.tray.cfg?.spread_by ?? "hue"
             opacity: entry.usable ? 1 : Look.stateLayer.disabled
         }
 

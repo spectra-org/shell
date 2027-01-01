@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "tray@1 from Quickshell's SystemTray, with the bar's tray entry and the item menu as views: a QML adapter node in the shell's qs."
+decisions = [198]
+live = [
+  "nix develop -c tools/tray-live-test/run.sh /tmp/claude-$UID/<dir>: a fake SNI item on the private session bus appears, activate, secondary, scroll, the menu, a group, spectra graph",
+]

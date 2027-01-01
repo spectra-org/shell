@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "../nodes/tray"
 
 // Tray icon theming with a fake menu (no SystemTray, no D-Bus, no real
 // menu is opened): menu_icons "glyphs" | "tint" | "app", tint "accent" | "shade" |
@@ -60,16 +61,11 @@ Page {
                     checkState: Qt.Checked
                 }), sep, entry("Quit", page.named("application-exit-symbolic"))]
         })
-    function trayItem(m, items) {
-        return {
+    readonly property var item: ({
             id: "Nextcloud",
             title: "Nextcloud",
-            tooltipTitle: "",
-            icon: FakeTray.cloudIcon,
-            menu: m,
-            fakeTray: items
-        };
-    }
+            icon: FakeTray.cloudIcon
+        })
 
     readonly property var cases: [
         {
@@ -173,10 +169,10 @@ Page {
                             level: Look.barLevel
                             radius: Look.barFloating ? Look.radiusFull : 0
 
-                            BarTray {
+                            TrayEntry {
                                 id: tray
                                 y: 140
-                                entry: "tray"
+                                fake: c.modelData.yours ? "yours" : "icons"
                                 cfg: ({
                                         groups: [],
                                         rest_collapsed: false,
@@ -187,7 +183,6 @@ Page {
                                         tint: c.modelData.tint,
                                         spread_by: c.modelData.spreadBy ?? "hue"
                                     })
-                                items: c.modelData.yours ? FakeTray.yours : FakeTray.items
                             }
                         }
 
@@ -199,16 +194,18 @@ Page {
                             atRight: false
                             anchorY: 140 + Look.barMargin + Look.space.xs + 1.5 * (Look.barIconSize + Look.barTrayGap)
                             content: Component {
-                                BarTrayMenu {
-                                    item: page.trayItem(page.menu, c.modelData.yours ? FakeTray.yours : FakeTray.items)
-                                    trayCfg: ({
-                                            spread_by: c.modelData.spreadBy ?? "hue"
+                                TrayMenu {
+                                    item: page.item
+                                    menu: page.menu
+                                    items: FakeTray.state(c.modelData.yours ? "yours" : "icons").items
+                                    cfg: ({
+                                            spread_by: c.modelData.spreadBy ?? "hue",
+                                            submenu: c.modelData.submenu ?? "title",
+                                            menu_icons: c.modelData.icons,
+                                            tint: c.modelData.tint
                                         })
                                     pinned: false
-                                    submenu: c.modelData.submenu ?? "title"
                                     initialPath: c.modelData.path ?? []
-                                    menuIcons: c.modelData.icons
-                                    tint: c.modelData.tint
                                 }
                             }
                         }

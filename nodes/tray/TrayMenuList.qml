@@ -5,7 +5,7 @@ import QtQuick
 
 // A tray menu level: its entries in order. A fake menu lists fakeChildren;
 // a real one opens through QsMenuOpener (only when shown).
-//   tray: the BarTrayMenu
+//   tray: the TrayMenu
 Column {
     id: level
 

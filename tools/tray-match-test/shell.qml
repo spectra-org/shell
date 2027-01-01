@@ -1,10 +1,13 @@
 import Quickshell
 import QtQuick
 import "trayMatch.js" as M
+import "groups.js" as G
+import "keys.js" as K
 
 // Tests for tray groups by desktop category (137) against fake desktop
-// entries. Run with run.sh (it copies shell/modules/bar/trayMatch.js next
-// to this file). Prints "TRAYMATCH OK <n>" or "TRAYMATCH FAIL ..." lines.
+// entries, and for the tray view's groups and keys. Run with run.sh (it
+// copies nodes/tray's scripts next to this file). Prints
+// "TRAYMATCH OK <n>" or "TRAYMATCH FAIL ..." lines.
 ShellRoot {
     Component.onCompleted: {
         let n = 0;
@@ -123,6 +126,47 @@ ShellRoot {
                 items: []
             }
         ], {}, apps), [-1, -1, -1, -1]);
+
+        // The tray view's groups over tray@1's items (groups.js) and the
+        // items' keys (keys.js).
+        eq("keys number equal ids", K.keys([item("a"), item("b"), item("a")]), ["a", "b", "a#2"]);
+        eq("find by key", K.find([item("a"), item("a")], "a#2") !== null, true);
+        const t = (id, extra) => Object.assign({
+                id: id,
+                title: "",
+                status: "active",
+                categories: []
+            }, extra ?? {});
+        const live = [t("vpn"), t("zapzap", {
+                categories: ["InstantMessaging"]
+            }), t("idle", {
+                status: "passive"
+            })];
+        const cfg = {
+            rest_collapsed: true,
+            groups: [
+                {
+                    name: "chat",
+                    categories: ["InstantMessaging"]
+                }
+            ]
+        };
+        const ids = g => g.map(x => [x.name, x.collapsed, x.items.map(i => i.id)]);
+        eq("rest without the named group", ids(G.groupsFor("", cfg, live, [])), [[null, true, ["vpn"]]]);
+        eq("named group by category", ids(G.groupsFor("chat", cfg, live, [])), [["chat", false, ["zapzap"]]]);
+        eq("unknown group is empty", G.groupsFor("nope", cfg, live, []), []);
+        const moved = [
+            {
+                app: "vpn",
+                group: "chat"
+            }
+        ];
+        eq("placed ignored while move_menu is off", G.groupOf(live[0], cfg, moved), "");
+        const on = Object.assign({
+            move_menu: true
+        }, cfg);
+        eq("placed while move_menu is on", G.groupOf(live[0], on, moved), "chat");
+        eq("targets", G.targets(on), ["chat"]);
 
         console.log(fails === 0 ? "TRAYMATCH OK " + n : "TRAYMATCH FAIL count " + fails);
         Qt.quit();

@@ -22,6 +22,9 @@ Page {
         }
     ]
 
+    Component.onCompleted: FakeTray.pin(FakeTray.state("yours"))
+    Component.onDestruction: FakeTray.pin(null)
+
     Grid {
         columns: 2
         spacing: Look.space.xl
@@ -39,7 +42,6 @@ Page {
                     bar: Object.assign({
                         entries: page.entries
                     }, c.modelData.bar)
-                    trayItems: FakeTray.yours
                 }
             }
         }

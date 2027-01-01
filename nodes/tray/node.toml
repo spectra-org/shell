@@ -1,0 +1,21 @@
+# tray@1 over Quickshell's SystemTray (StatusNotifierItem), with the bar's
+# tray entry and the item menu as views; QML, loaded by the shell's qs.
+name = "tray"
+provides = ["tray@1"]
+process = "qs"
+
+# The bar's entry: `tray`, or `tray:<group>` for one named group.
+[[views]]
+id = "tray"
+file = "TrayEntry.qml"
+reads = ["tray@1"]
+fits = ["bar"]
+extras = ["minimal"]
+
+# An item's menu; the menu itself is read from the item in this qs.
+[[views]]
+id = "tray-menu"
+file = "TrayMenu.qml"
+reads = ["tray@1"]
+fits = ["popout"]
+extras = ["minimal"]

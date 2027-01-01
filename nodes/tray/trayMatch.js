@@ -72,7 +72,7 @@ function entryFor(item, apps) {
 function categoryGroup(item, groups, apps) {
     if (!groups.some(g => (g.categories ?? []).length > 0))
         return -1;
-    const have = entryFor(item, apps)?.categories ?? [];
+    const have = item?.categories ?? entryFor(item, apps)?.categories ?? [];
     return groups.findIndex(g => (g.categories ?? []).some(c => have.includes(c)));
 }
 

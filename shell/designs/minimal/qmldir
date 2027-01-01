@@ -1,8 +1,6 @@
 StatsPanel StatsPanel.qml
 LauncherPanel LauncherPanel.qml
 Bar Bar.qml
-BarTray BarTray.qml
-TrayIconImage TrayIconImage.qml
 BarIndicator BarIndicator.qml
 BarIndicatorChoices BarIndicatorChoices.qml
 BarModes BarModes.qml
@@ -68,8 +66,6 @@ WeatherWidgetContent WeatherWidgetContent.qml
 BarPopout BarPopout.qml
 BarPopoutBody BarPopoutBody.qml
 BarPopoutState BarPopoutState.qml
-BarTrayMenu BarTrayMenu.qml
-BarTrayFooter BarTrayFooter.qml
 LauncherFrame LauncherFrame.qml
 JoinedShape JoinedShape.qml
 SelectionRing SelectionRing.qml

@@ -135,3 +135,20 @@ Built on `workspaces`, not yet tried live by you (the nested live test passes).
 - **Gallery:** overrides gone. `Workspaces`/`WorkspacesActive` draw the view with contract states (`shown`, `span` for the held slide); bar pages pin `workspaces@1` (`PinWorkspaces`, the `desk` fake); pages whose cases differ give each case its own monitor in one pinned state (`FakeWorkspaces.on`), and ShareIndicator's marks per case come from `Sharing.fakeMarks` (per monitor). **Changed render:** the Workspaces page's special-workspace boards had a workspace 4 marked used without a window; a state cannot say that, so it has a terminal now (one symbol row more). Everything else pixel-identical.
 - **Removed:** `BarWorkspaces`, `BarWsSlots`, `BarWsSpecials`, `modules/bar/Workspaces.qml`, `wsShape.js` (now `slots.js`), `Specials.glyph` (now `slots.js`). The displays-test probes run the node and `slots.js`.
 - **Open:** a second design needs its own workspaces view or a fallback (none yet: the view uses minimal's pills); the OSD still reads `Specials` directly instead of workspaces@1.
+## Phase 2: tray (inferred, 2026-01-01; overrule any)
+
+**Built:** `tray@1` and `nodes/tray` (a QML adapter over SystemTray) with two views, `tray` (the bar entry) and `tray-menu` (the item's menu, a popout); BarTray, BarTrayMenu, BarTrayFooter, TrayIconImage and `modules/bar`'s Tray, TrayPlacement and MenuSymbols are gone from minimal and the shell.
+
+- **`tray@1`:** items (`key`, `id`, `title`, `icon`, `status`, `hasMenu`, `onlyMenu`, `categories`) and `placed` (groups set by hand); commands `activate`, `secondary`, `scroll`, `place`, `forget`. The node owns `tray-groups.json`.
+- **Grouping is the view's**, from the contract's data and its `cfg`: the config is per monitor, so one published grouping could not serve every bar.
+- **No tooltip** (the Plan's list had one): nothing draws it, and apps put track titles, file and account names there, which would then pass the daemon. The title is published (the app's name by the SNI spec, used for names and group matching).
+- **Menus stay in qs:** the `tray-menu` view reads the item's DBusMenu from Quickshell's tray item (same qs as the node, found by `key`). Through the contract a menu would mean opening every item's menu to publish a tree, sending it (and its file and account names) through the daemon, and rebuilding Quickshell's submenu loading. So there is no "open menu" command: opening is the host's popout.
+- **An argument for views:** a view id `<id>:<arg>`; `ViewSlot` gives the view `arg` (a host may set it too). `cfg` is the id's table. For the `layout` agent: an entry's table and fit are looked up by the part before `:`.
+- **A popout any view can ask for:** `popouts.hover/pin("view", key, {view, arg, cfg}, y)`; the bar's popout loads it through `ViewSlot`.
+- **Extras:** both views use minimal's tinted icon and motion (`extras = ["minimal"]`).
+
+**Flaws:**
+- The tray now needs the router: none while the daemon is down.
+- The menu view reads Quickshell directly, so a Rust tray backend would have to give it menus another way (`tray@2`, or a menu contract).
+- A popout's `cfg` is the one at the time it opened.
+- `title` still reaches the daemon; an app that puts something private there would leak it into the router's state.

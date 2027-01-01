@@ -1,5 +1,6 @@
 import QtQuick
 import "../shell/designs/minimal"
+import "../nodes/tray"
 
 // A tray item's menu open beside the bar on the hero desk, close up (the
 // docs site, 147): one per [bar.tray] menu_icons value, the same fake menu
@@ -35,11 +36,13 @@ Page {
     readonly property var item: ({
             id: "Nextcloud",
             title: "Nextcloud",
-            tooltipTitle: "",
             menu: {
                 fakeChildren: [entry("Open folder", "folder"), entry("Open in browser", "globe"), entry("Sync now", "sync"), entry("Settings", "gear"), entry("Quit Nextcloud", "quit")]
             }
         })
+
+    Component.onCompleted: FakeTray.pin(FakeTray.state("yours"))
+    Component.onDestruction: FakeTray.pin(null)
 
     Grid {
         columns: 3
@@ -64,7 +67,6 @@ Page {
                     bar: ({
                             entries: ["workspaces", "spacer", "tray", "weather", "clock", "audio", "modes"]
                         })
-                    trayItems: FakeTray.yours
 
                     overlay: BarPopoutBody {
                         x: desk.barReserve
@@ -73,10 +75,13 @@ Page {
                         shown: true
                         anchorY: 700
                         content: Component {
-                            BarTrayMenu {
+                            TrayMenu {
                                 item: page.item
-                                submenu: "title"
-                                menuIcons: c.modelData
+                                menu: page.item.menu
+                                cfg: ({
+                                        submenu: "title",
+                                        menu_icons: c.modelData
+                                    })
                             }
                         }
                     }

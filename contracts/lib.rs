@@ -19,6 +19,7 @@ pub mod pairing;
 pub mod power;
 pub mod radios;
 pub mod suite;
+pub mod tray;
 pub mod uses;
 pub mod workspaces;
 
@@ -60,6 +61,7 @@ pub fn all() -> Vec<Entry> {
         entry::<pairing::Pairing>("pairing", "Pairing", pairing::FAKES),
         entry::<power::Power>("power", "Power", power::FAKES),
         entry::<radios::Radios>("radios", "Radios", radios::FAKES),
+        entry::<tray::Tray>("tray", "Tray", tray::FAKES),
         entry::<workspaces::Workspaces>("workspaces", "Workspaces", workspaces::FAKES),
     ]
 }

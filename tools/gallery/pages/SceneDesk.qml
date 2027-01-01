@@ -20,7 +20,7 @@ import "../shell/modules/stats"
 // mode's side panel (Stats) with the dock gone or beside it, the music and
 // calendar as their services answer (FakeServices).
 //   dock (false: no widget dock), music (FakeMusic.use opts), bar,
-//   trayItems, privacyFake, volume, muted, monitor (the bar's),
+//   privacyFake, volume, muted, monitor (the bar's),
 //   workspaces (the workspaces@1 state pinned; default the desk fake; one
 //   state per page), sections (the dock's; a section's `props`
 //   set its widget's properties, e.g. {look: "cover"}), mediaPlayers,
@@ -31,7 +31,6 @@ Item {
     property bool dock: true
     property var music: ({})
     property var bar: ({})
-    property var trayItems: null
     property var privacyFake: null
     property real volume: 0.54
     property bool muted: false
@@ -134,7 +133,6 @@ Item {
                 active: true
             }
         ], null)
-        trayItems: desk.trayItems
         privacyFake: desk.privacyFake
     }
 

@@ -14,6 +14,7 @@ flowchart LR
     n_power["power"]
     n_radios["radios"]
     n_shell["shell"]
+    n_tray["tray"]
     n_weather["weather"]
     n_workspaces["workspaces"]
     c_audio_1(["audio@1"])
@@ -25,6 +26,7 @@ flowchart LR
     c_pairing_1(["pairing@1"])
     c_power_1(["power@1"])
     c_radios_1(["radios@1"])
+    c_tray_1(["tray@1"])
     c_views_1(["views@1"])
     c_workspaces_1(["workspaces@1"])
     n_audio --> c_config_1
@@ -51,8 +53,10 @@ flowchart LR
     n_shell --> c_pairing_1
     n_shell --> c_power_1
     n_shell --> c_radios_1
+    n_shell --> c_tray_1
     n_shell --> c_views_1
     n_shell --> c_workspaces_1
+    c_tray_1 --> n_tray
     c_indicator_1 --> n_weather
     c_workspaces_1 --> n_workspaces
 ```
@@ -67,6 +71,7 @@ flowchart LR
 | pairing | the daemon | pairing@1 | - | when needed |
 | power | the daemon | power@1, indicator@1 | config@1 | when needed |
 | radios | the daemon | radios@1 | - | when needed |
-| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, network@1, pairing@1, power@1, radios@1, views@1, workspaces@1 | always |
+| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, network@1, pairing@1, power@1, radios@1, tray@1, views@1, workspaces@1 | always |
+| tray | qs | tray@1 | - | when needed |
 | weather | the daemon | indicator@1 | - | when needed |
 | workspaces | qs | workspaces@1 | - | when needed |

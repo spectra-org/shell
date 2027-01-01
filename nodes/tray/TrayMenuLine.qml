@@ -1,6 +1,5 @@
 import QtQuick
-import "../../../core"
-import ".."
+import Spectra.Design
 
 // A tray menu's thin divider line (separators, under a submenu's title).
 Item {

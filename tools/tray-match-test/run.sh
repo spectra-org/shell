@@ -12,7 +12,7 @@ qs=${QS:-$(command -v qs || true)}
 rt=$(mktemp -d "${TMPDIR:-/tmp}/spectra-traymatch.XXXXXX")
 trap 'rm -r "$rt"' EXIT
 mkdir "$rt/cfg"
-cp "$here/shell.qml" "$here/../../shell/modules/bar/trayMatch.js" "$rt/cfg/"
+cp "$here/shell.qml" "$here"/../../nodes/tray/{trayMatch,groups,keys}.js "$rt/cfg/"
 log=$(env -i HOME="$HOME" PATH="$PATH" XDG_RUNTIME_DIR="$rt" QT_QPA_PLATFORM=offscreen \
     timeout 30 "$qs" -p "$rt/cfg/shell.qml" 2>&1) || true
 grep -E "TRAYMATCH|ERROR|TypeError|ReferenceError|SyntaxError" <<<"$log" | sed 's/.*TRAYMATCH/TRAYMATCH/'

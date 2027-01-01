@@ -126,6 +126,8 @@ Page {
                 name: "case-" + k,
                 special: c.special ?? ""
             })))
+    Component.onCompleted: FakeTray.pin(FakeTray.state("yours"))
+    Component.onDestruction: FakeTray.pin(null)
 
     Grid {
         columns: 4
@@ -147,7 +149,6 @@ Page {
                     bar: Object.assign({
                         entries: page.entries
                     }, c.modelData.bar)
-                    trayItems: FakeTray.yours
                     privacyFake: c.modelData.fake ?? null
                 }
             }
