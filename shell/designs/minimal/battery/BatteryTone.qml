@@ -1,7 +1,6 @@
 import QtQuick
 import ".."
 import "../../../core"
-import "../../../modules/power"
 
 // The battery's colours for a power state (166, the mockup's tone()):
 //   glyph:  charging primary, on AC the bar icon colour, critical error,
@@ -15,8 +14,8 @@ import "../../../modules/power"
 QtObject {
     property var info: null
 
-    readonly property string level: Battery.levelOf(info)
-    readonly property bool charging: Battery.charging(info)
+    readonly property string level: BatteryRules.levelOf(info)
+    readonly property bool charging: BatteryRules.charging(info)
     readonly property bool onAc: !(info?.onBattery ?? false)
     readonly property color warn: level === "critical" ? Theme.error : Theme.peach
 

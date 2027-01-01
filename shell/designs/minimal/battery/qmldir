@@ -1,3 +1,4 @@
+singleton BatteryRules BatteryRules.qml
 BatteryTone BatteryTone.qml
 BatteryRing BatteryRing.qml
 BatteryPowerCard BatteryPowerCard.qml

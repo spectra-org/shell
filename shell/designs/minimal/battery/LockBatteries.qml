@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../../modules/power"
 import "../../../modules/phone/connect.js" as P
 
 // What the lock's battery entry shows, for both looks (176): the laptop,
@@ -70,7 +69,7 @@ QtObject {
 
     // "3 h 12 min left", "1 h 05 min to full"; "" unknown.
     function timeText(d) {
-        const t = Battery.formatTime(Math.round(d?.time ?? 0));
+        const t = BatteryRules.formatTime(Math.round(d?.time ?? 0));
         return t === "" ? "" : t + (d.charging ? " to full" : " left");
     }
 

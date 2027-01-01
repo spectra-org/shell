@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import ".."
 import "../../../core"
-import "../../../modules/power"
 import "../blocks"
 
 // The lock's battery entry as a Devices card like weather and media
@@ -85,7 +84,7 @@ LockCard {
         }
         Icon {
             id: heroGlyph
-            name: Battery.glyphOf(card.model.laptopInfo)
+            name: BatteryRules.glyphOf(card.model.laptopInfo)
             size: Look.icon.xl
             filled: true
             rotation: 90

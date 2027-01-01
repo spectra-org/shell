@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import ".."
 import "../../../core"
-import "../../../modules/power"
 import "../blocks"
 
 // The lock's battery entry as one Power card (LD1, `[lock.battery] look =
@@ -71,7 +70,7 @@ LockCard {
         }
         Icon {
             Layout.alignment: Qt.AlignBottom
-            name: Battery.glyphOf(card.model.laptopInfo)
+            name: BatteryRules.glyphOf(card.model.laptopInfo)
             size: Look.icon.lg
             filled: true
             color: tone.icon
