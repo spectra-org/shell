@@ -4,7 +4,8 @@
 # device jail) with a virtual pointer (tools/demo/pointer.py) on the nested
 # Hyprland only. Checks that `spectra mode gaming on|off|auto` and `sharing
 # on|off` show in modes@1 and change the bar's pill, that the share chip in the
-# pill opens its card, and `spectra graph`. Screenshots and logs land in the
+# pill opens its card, that a privacy entry's chip is not repeated, and
+# `spectra graph`. Screenshots and logs land in the
 # out dir.
 #   nix develop -c tools/modes-live-test/run.sh [out dir under /tmp/claude-$UID]
 # Needs what tools/wifi-live-test needs. No flake check (a render node, user
@@ -146,6 +147,22 @@ ptr_away
 expect sharing "false off set by hand"
 "$bin" mode sharing auto
 expect sharing "false auto "
+
+# With a privacy entry the chip is there and the pill adds no second sign:
+# the bar looks the same with and without "modes".
+entries() {
+    sed -i "s/^entries = \[\"spacer\".*/entries = [$1]/" "$SPECTRA_CONFIG"
+    sleep 5
+}
+entries '"spacer", "privacy"'
+"$bin" mode sharing on
+alone=$(pill privacy-alone)
+# A config reload restarts the engine: manual settings are gone.
+entries '"spacer", "privacy", "modes"'
+"$bin" mode sharing on
+both=$(pill privacy-modes)
+[ "$alone" != "$rest" ] && [ "$alone" = "$both" ] && ok "one share sign with a privacy entry" || bad "the pill changes a bar whose privacy entry shows the chip"
+"$bin" mode sharing auto
 
 "$bin" graph >"$out/graph.txt" || bad "spectra graph fails"
 g=$("$bin" graph --json)
