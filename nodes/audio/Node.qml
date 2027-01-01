@@ -3,14 +3,16 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import Spectra.Contracts
 import "item.js" as Item
-import "keys.js" as Keys
+import "volumeSteps.js" as Steps
 
 // audio@1 from PipeWire through Quickshell.Services.Pipewire, the bar's
 // audio item (indicator@1) from that state and [bar.audio] (config@1), the
 // OSD's levels (Levels.qml) and the volume keys (VolumeKeys.qml).
 // Streams carry the app's name only: a media name can be a track title.
-QtObject {
+AudioProvider {
     id: root
+
+    node: "audio"
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
@@ -55,55 +57,50 @@ QtObject {
         node: "audio"
     }
 
-    readonly property AudioProvider audio: AudioProvider {
-        id: audio
-        node: "audio"
-        state: ({
-                sinks: root.sinks.map(root.device),
-                sources: root.sources.map(root.device),
-                defaultSink: root.sink?.id ?? null,
-                defaultSource: root.source?.id ?? null,
-                output: root.level(root.sink, root.sinkReady),
-                input: root.level(root.source, root.sourceReady),
-                streams: root.streams.map(root.stream)
-            })
+    state: ({
+            sinks: root.sinks.map(root.device),
+            sources: root.sources.map(root.device),
+            defaultSink: root.sink?.id ?? null,
+            defaultSource: root.source?.id ?? null,
+            output: root.level(root.sink, root.sinkReady),
+            input: root.level(root.source, root.sourceReady),
+            streams: root.streams.map(root.stream)
+        })
 
-        onSetVolumeRequested: (input, volume, reply) => {
-            const n = root.ready(input, audio, reply);
-            if (n)
-                n.audio.volume = Math.max(0, volume);
-        }
-        onChangeVolumeRequested: (input, delta, max, unmute, reply) => {
-            const n = root.ready(input, audio, reply);
-            if (!n)
-                return;
-            if (unmute)
-                n.audio.muted = false;
-            n.audio.volume = Keys.moved(n.audio.volume, delta, max);
-        }
-        onSetMutedRequested: (input, muted, reply) => {
-            const n = root.ready(input, audio, reply);
-            if (n)
-                n.audio.muted = muted;
-        }
-        onSetDefaultRequested: (input, id, reply) => {
-            const n = (input ? root.sources : root.sinks).find(d => d.id === id);
-            if (!n)
-                return audio.fail(reply, "no device " + id);
+    onSetVolumeRequested: (input, volume, reply) => {
+        const n = root.ready(input, root, reply);
+        if (n)
+            n.audio.volume = Math.max(0, volume);
+    }
+    onChangeVolumeRequested: (input, delta, max, unmute, reply) => {
+        const n = root.ready(input, root, reply);
+        if (!n)
+            return;
+        if (unmute)
+            n.audio.muted = false;
+        n.audio.volume = Steps.moved(n.audio.volume, delta, max);
+    }
+    onSetMutedRequested: (input, muted, reply) => {
+        const n = root.ready(input, root, reply);
+        if (n)
+            n.audio.muted = muted;
+    }
+    onSetDefaultRequested: (input, id, reply) => {
+        const n = root.need((input ? root.sources : root.sinks).find(d => d.id === id), reply, "no device " + id);
+        if (n)
             root.setDefault(input, n);
-        }
     }
 
     readonly property IndicatorProvider indicator: IndicatorProvider {
         id: indicator
         node: "audio"
         state: ({
-                items: [Item.item(audio.state, root.settings)]
+                items: [Item.item(root.state, root.settings)]
             })
 
         onActRequested: (id, action, dir, choice, reply) => {
             const s = root.settings;
-            const st = audio.state;
+            const st = root.state;
             if (action === "next-output" || action === "output") {
                 const d = Item.nextTarget(st.sinks, st.defaultSink, s.skip, action === "output" ? -dir : 1);
                 const n = d ? root.sinks.find(x => x.id === d.id) : null;
@@ -118,7 +115,7 @@ QtObject {
                     root.sink.audio.muted = !root.sink.audio.muted;
             } else if (action === "volume") {
                 if (root.sinkReady && dir !== 0)
-                    root.sink.audio.volume = Keys.moved(root.sink.audio.volume, dir * (s.step ?? 0.05), s.max ?? 1);
+                    root.sink.audio.volume = Steps.moved(root.sink.audio.volume, dir * (s.step ?? 0.05), s.max ?? 1);
             } else {
                 indicator.fail(reply, "no action " + action);
             }
@@ -128,10 +125,8 @@ QtObject {
     // The default device (input: the source), or null after failing
     // `provider`'s `reply`.
     function ready(input: bool, provider: var, reply: int): var {
-        if (input ? sourceReady : sinkReady)
-            return input ? source : sink;
-        provider.fail(reply, input ? "no input" : "no output");
-        return null;
+        const n = (input ? sourceReady : sinkReady) ? (input ? source : sink) : null;
+        return provider.need(n, reply, input ? "no input" : "no output");
     }
 
     // A volume key: the output unmuted and moved by `delta` up to `max`.
@@ -139,7 +134,7 @@ QtObject {
         if (!sinkReady)
             return;
         sink.audio.muted = false;
-        sink.audio.volume = Keys.moved(sink.audio.volume, delta, max);
+        sink.audio.volume = Steps.moved(sink.audio.volume, delta, max);
     }
 
     // The default output's (input's) mute.

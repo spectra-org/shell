@@ -35,6 +35,16 @@ QtObject {
         Router.answer(reply, false, null, error);
     }
 
+    // What a command acts on, or null after failing `reply` with `error`
+    // when it is missing (null or undefined):
+    // `const d = need(byPath(path), reply, "no device " + path); if (d) …`.
+    function need(value: var, reply: int, error: string): var {
+        if (value !== null && value !== undefined)
+            return value;
+        fail(reply, error);
+        return null;
+    }
+
     function hold(reply: int): void {
         Router.held[reply] = true;
     }

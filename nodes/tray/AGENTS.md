@@ -4,7 +4,7 @@ Read the root AGENTS.md first; this file adds the rules for the tray node. Tier:
 ## Rules
 - Only this node imports `Quickshell.Services.SystemTray` (`Node.qml`, and `TrayMenu.qml` for the item's menu handle).
 - Never publish tooltips or menu entries in `tray@1`: they carry track titles, file and account names.
-- `groups.js`, `keys.js`, `trayMatch.js`, `traySpread.js`, `menuSymbols.js` stay pure (no Quickshell): tools/tray-match-test runs the first three.
+- `groups.js`, `itemKeys.js`, `trayMatch.js`, `traySpread.js`, `menuSymbols.js` stay pure (no Quickshell): tools/tray-match-test runs the first three.
 - Never click a real tray item in a check: fake items on a private session bus only (`tools/demo/tray.py`).
 
 ## Gotchas

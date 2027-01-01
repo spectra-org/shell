@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import "trayMatch.js" as M
 import "groups.js" as G
-import "keys.js" as K
+import "itemKeys.js" as K
 
 // Tests for tray groups by desktop category (137) against fake desktop
 // entries, and for the tray view's groups and keys. Run with run.sh (it
@@ -128,7 +128,7 @@ ShellRoot {
         ], {}, apps), [-1, -1, -1, -1]);
 
         // The tray view's groups over tray@1's items (groups.js) and the
-        // items' keys (keys.js).
+        // items' keys (itemKeys.js).
         eq("keys number equal ids", K.keys([item("a"), item("b"), item("a")]), ["a", "b", "a#2"]);
         eq("find by key", K.find([item("a"), item("a")], "a#2") !== null, true);
         const t = (id, extra) => Object.assign({

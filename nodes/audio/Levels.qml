@@ -1,6 +1,6 @@
 import QtQuick
 import Spectra.Contracts
-import "keys.js" as Keys
+import "volumeSteps.js" as Steps
 import "level.js" as Level
 
 // level@1: the default output (`volume`) and input (`mic`); `show` when one
@@ -10,7 +10,7 @@ LevelProvider {
 
     // The audio node (Node.qml).
     required property var adapter
-    readonly property var source: adapter.audio.state
+    readonly property var source: adapter.state
     property var seen: ({})
 
     node: "audio"
@@ -47,7 +47,7 @@ LevelProvider {
     onStepRequested: (id, dir, reply) => {
         const n = root.device(id, reply);
         if (n)
-            n.audio.volume = Keys.moved(n.audio.volume, dir * 0.05, id === "volume" ? Math.max(1, n.audio.volume) : 1);
+            n.audio.volume = Steps.moved(n.audio.volume, dir * 0.05, id === "volume" ? Math.max(1, n.audio.volume) : 1);
     }
     onToggleRequested: (id, reply) => {
         const n = root.device(id, reply);

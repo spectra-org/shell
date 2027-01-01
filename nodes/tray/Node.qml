@@ -3,7 +3,7 @@ import Quickshell.Io
 import Quickshell.Services.SystemTray
 import QtQuick
 import Spectra.Contracts
-import "keys.js" as Keys
+import "itemKeys.js" as ItemKeys
 import "trayMatch.js" as Match
 
 // tray@1 from Quickshell's SystemTray (the StatusNotifierItem host), plus the
@@ -29,7 +29,7 @@ TrayProvider {
             }))
 
     state: {
-        const keys = Keys.keys(root.items);
+        const keys = ItemKeys.keys(root.items);
         return {
             items: root.items.map((i, n) => ({
                         key: keys[n],
@@ -45,15 +45,12 @@ TrayProvider {
         };
     }
 
-    function withItem(key: string, reply: var, f: var): void {
-        const i = Keys.find(root.items, key);
-        if (!i)
-            return root.fail(reply, "no tray item " + key);
-        f(i);
+    function item(key: string, reply: int): var {
+        return root.need(ItemKeys.find(root.items, key), reply, "no tray item " + key);
     }
-    onActivateRequested: (item, reply) => withItem(item, reply, i => i.activate())
-    onSecondaryRequested: (item, reply) => withItem(item, reply, i => i.secondaryActivate())
-    onScrollRequested: (item, delta, horizontal, reply) => withItem(item, reply, i => i.scroll(delta, horizontal))
+    onActivateRequested: (item, reply) => root.item(item, reply)?.activate()
+    onSecondaryRequested: (item, reply) => root.item(item, reply)?.secondaryActivate()
+    onScrollRequested: (item, delta, horizontal, reply) => root.item(item, reply)?.scroll(delta, horizontal)
     onPlaceRequested: (id, group, reply) => {
         const app = Match.appKey(id);
         root.write(root.placed.filter(p => p.app !== app).concat([

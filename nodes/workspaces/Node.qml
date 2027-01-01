@@ -68,10 +68,7 @@ WorkspacesProvider {
     }
 
     function known(monitor: string, reply: int): bool {
-        if (Hyprland.monitors.values.some(m => m.name === monitor))
-            return true;
-        fail(reply, "no monitor " + monitor);
-        return false;
+        return need(Hyprland.monitors.values.find(m => m.name === monitor), reply, "no monitor " + monitor) !== null;
     }
 
     onFocusRequested: (monitor, id, reply) => {

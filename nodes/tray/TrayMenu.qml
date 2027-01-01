@@ -7,7 +7,7 @@ import Spectra.Contracts as Contracts
 import Spectra.Design
 import Spectra.Design.Minimal
 import "groups.js" as Groups
-import "keys.js" as TrayKeys
+import "itemKeys.js" as ItemKeys
 
 // A tray item's menu in its bar popout (after Caelestia's
 // modules/bar/popouts/TrayMenu.qml, GPL-3.0): no header, just the app's
@@ -45,7 +45,7 @@ Column {
     property string fake: ""
     property var items: tray.state.items ?? []
     property var item: items.find(i => i.key === arg) ?? null
-    property var menu: TrayKeys.find(SystemTray.items.values, arg)?.menu ?? null
+    property var menu: ItemKeys.find(SystemTray.items.values, arg)?.menu ?? null
     property bool pinned: popouts?.pinned ?? false
     property var initialPath: []
 

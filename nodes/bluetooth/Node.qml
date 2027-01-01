@@ -58,10 +58,6 @@ BluetoothProvider {
         };
     }
 
-    function byPath(path: string): var {
-        return root.devices.find(d => d.dbusPath === path) ?? null;
-    }
-
     // Powered fails while rfkill blocks: on lifts the block first, then
     // retries until BlueZ takes it (the adapter may come back meanwhile).
     property bool wantOn: false
@@ -99,19 +95,15 @@ BluetoothProvider {
 
     // BlueZ stops a search when qs's connection goes too.
     onDiscoverRequested: (on, reply) => {
-        if (!root.adapter)
-            return root.fail(reply, "no Bluetooth adapter");
-        if (root.adapter.enabled && root.adapter.discovering !== on)
-            root.adapter.discovering = on;
+        const a = root.need(root.adapter, reply, "no Bluetooth adapter");
+        if (a?.enabled && a.discovering !== on)
+            a.discovering = on;
     }
 
-    function withDevice(path: string, reply: var, f: var): void {
-        const d = root.byPath(path);
-        if (!d)
-            return root.fail(reply, "no device " + path);
-        f(d);
+    function device(path: string, reply: int): var {
+        return root.need(root.devices.find(d => d.dbusPath === path), reply, "no device " + path);
     }
-    onConnectRequested: (device, reply) => withDevice(device, reply, d => d.connect())
-    onDisconnectRequested: (device, reply) => withDevice(device, reply, d => d.disconnect())
-    onForgetRequested: (device, reply) => withDevice(device, reply, d => d.forget())
+    onConnectRequested: (device, reply) => root.device(device, reply)?.connect()
+    onDisconnectRequested: (device, reply) => root.device(device, reply)?.disconnect()
+    onForgetRequested: (device, reply) => root.device(device, reply)?.forget()
 }

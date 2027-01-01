@@ -96,11 +96,9 @@ NetworkProvider {
         return out;
     }
 
-    function byName(name: string): var {
-        for (const n of wifiDevice?.networks?.values ?? [])
-            if (n.name === name)
-                return n;
-        return null;
+    function network(name: string, reply: int): var {
+        const all = root.wifiDevice?.networks?.values ?? [];
+        return root.need(all.find(n => n.name === name), reply, "no network " + name);
     }
 
     onSetEnabledRequested: (on, reply) => {
@@ -110,15 +108,15 @@ NetworkProvider {
     }
 
     onScanRequested: (on, reply) => {
-        if (!root.wifiDevice)
-            return root.fail(reply, "no Wi-Fi device");
-        root.wifiDevice.scannerEnabled = on;
+        const d = root.need(root.wifiDevice, reply, "no Wi-Fi device");
+        if (d)
+            d.scannerEnabled = on;
     }
 
     onConnectRequested: (name, psk, reply) => {
-        const n = root.byName(name);
+        const n = root.network(name, reply);
         if (!n)
-            return root.fail(reply, "no network " + name);
+            return;
         root.failed = null;
         if (psk !== "")
             n.connectWithPsk(psk);
@@ -126,19 +124,9 @@ NetworkProvider {
             n.connect();
     }
 
-    onDisconnectRequested: (name, reply) => {
-        const n = root.byName(name);
-        if (!n)
-            return root.fail(reply, "no network " + name);
-        n.disconnect();
-    }
+    onDisconnectRequested: (name, reply) => root.network(name, reply)?.disconnect()
 
-    onForgetRequested: (name, reply) => {
-        const n = root.byName(name);
-        if (!n)
-            return root.fail(reply, "no network " + name);
-        n.forget();
-    }
+    onForgetRequested: (name, reply) => root.network(name, reply)?.forget()
 
     readonly property Instantiator failures: Instantiator {
         model: root.wifiDevice?.networks ?? null
