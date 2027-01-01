@@ -23,6 +23,7 @@ zbus = { version = "6.1.0", default-features = false, features = [
 ] }
 
 [dev-dependencies]
+spectra-contracts-test = { path = "../../contracts-test" }
 toml = "1.1.8"
 # The fake BlueZ serves its objects through an ObjectManager.
 zbus = { version = "6.1.0", default-features = false, features = [

@@ -1,0 +1,6 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "kit"
+tier = "experimental"
+what = "Static checks of the shipped QML against the contracts and design@1 (uses, design, overrides), run by crates/spectra's graph test."
+decisions = [196, 199]
+live = ["nix develop -c cargo test -p spectra-contracts-check"]

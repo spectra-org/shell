@@ -16,25 +16,22 @@ Page {
     id: page
 
     // Simple shapes as entry and item icons (gallery only).
-    function svg(body) {
-        return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">' + body + '</svg>');
-    }
     function square(c) {
-        return svg('<rect width="32" height="32" rx="9" fill="' + c + '"/>');
+        return FakeTray.svg('<rect width="32" height="32" rx="9" fill="' + c + '"/>');
     }
     function glyph(kind) {
         const c = "#a5adcb";
         if (kind === "folder")
-            return svg('<path d="M3 8h10l3 3h13v15H3z" fill="' + c + '"/>');
+            return FakeTray.svg('<path d="M3 8h10l3 3h13v15H3z" fill="' + c + '"/>');
         if (kind === "globe")
-            return svg('<circle cx="16" cy="16" r="12" fill="none" stroke="' + c + '" stroke-width="3"/><path d="M4 16h24M16 4v24" stroke="' + c + '" stroke-width="2"/>');
+            return FakeTray.svg('<circle cx="16" cy="16" r="12" fill="none" stroke="' + c + '" stroke-width="3"/><path d="M4 16h24M16 4v24" stroke="' + c + '" stroke-width="2"/>');
         if (kind === "sync")
-            return svg('<circle cx="16" cy="16" r="10" fill="none" stroke="' + c + '" stroke-width="3" stroke-dasharray="20 6"/>');
+            return FakeTray.svg('<circle cx="16" cy="16" r="10" fill="none" stroke="' + c + '" stroke-width="3" stroke-dasharray="20 6"/>');
         if (kind === "gear")
-            return svg('<circle cx="16" cy="16" r="7" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="4 3"/><circle cx="16" cy="16" r="4" fill="' + c + '"/>');
+            return FakeTray.svg('<circle cx="16" cy="16" r="7" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="4 3"/><circle cx="16" cy="16" r="4" fill="' + c + '"/>');
         if (kind === "quit")
-            return svg('<path d="M18 6H6v20h12M13 16h15M23 11l5 5-5 5" fill="none" stroke="' + c + '" stroke-width="3"/>');
-        return svg('<circle cx="16" cy="16" r="9" fill="' + c + '"/>');
+            return FakeTray.svg('<path d="M18 6H6v20h12M13 16h15M23 11l5 5-5 5" fill="none" stroke="' + c + '" stroke-width="3"/>');
+        return FakeTray.svg('<circle cx="16" cy="16" r="9" fill="' + c + '"/>');
     }
 
     function entry(text, icon, extra) {
@@ -83,7 +80,7 @@ Page {
     // and a submenu, a disabled "User status" heading, entries with app
     // icons, an "Apps" submenu.
     function dot(c) {
-        return svg('<circle cx="16" cy="16" r="10" fill="' + c + '"/>');
+        return FakeTray.svg('<circle cx="16" cy="16" r="10" fill="' + c + '"/>');
     }
     readonly property var account: entry("Alice (cloud.example-hosting.dev)", dot("#8aadf4"), {
         hasChildren: true,

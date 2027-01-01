@@ -11,7 +11,6 @@ ContractClient {
 
     contract: "brightness@1"
     empty: ({"keyboard":{"level":0,"max":0},"monitors":[]})
-    scenarios: ({"desktop":{"on":{"set_keyboard":{"event":null,"patch":null,"result":{"error":"no keyboard backlight","ok":false}},"step_keyboard":{"event":null,"patch":null,"result":{"error":"no keyboard backlight","ok":false}}},"state":{"keyboard":{"level":0,"max":0},"monitors":[{"name":"DP-1","percent":70},{"name":"DP-2","percent":40}]}},"laptop":{"on":{"step_keyboard":{"event":null,"patch":{"keyboard":{"level":2}},"result":null}},"state":{"keyboard":{"level":1,"max":2},"monitors":[{"name":"eDP-1","percent":50}]}},"none":{"on":{"set":{"event":null,"patch":null,"result":{"error":"no controllable monitor","ok":false}},"step":{"event":null,"patch":null,"result":{"error":"no controllable monitor","ok":false}}},"state":{"keyboard":{"level":0,"max":0},"monitors":[]}}})
 
     // A monitor's (null: every controllable monitor's) brightness.
     function set(percent: int, monitor: var): var {

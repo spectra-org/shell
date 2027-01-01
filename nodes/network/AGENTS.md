@@ -8,5 +8,5 @@ Read the root AGENTS.md first; this file adds the rules for the network node. Ti
 - Never touch the real NetworkManager in checks: tools/sandbox with a private system bus and `fake-radios` (crates/radios/examples), as in docs/running.md (radios).
 
 ## Live test
-1. `nix develop -c cargo test -p spectra-contracts` (the contract and its fakes).
+1. `nix develop -c cargo test -p spectra-contracts -p spectra-contracts-test` (the contract and its fakes).
 2. tools/sandbox, `SPECTRA_NODES=<repo>/nodes`, a private system bus with `cargo run -p spectra-radios --example fake-radios`: `spectra shell` with `SPECTRA_LOCK_PREVIEW=1`; `spectra graph` shows `network` running and `network@1` live; `spectra graph watch network@1` shows the fake networks.

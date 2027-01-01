@@ -18,4 +18,4 @@ Router v2 (decisions 195, 196): the hub every node talks to. Nodes register, pub
 
 ## Files
 - `src/contract.rs` (ids, `Spec`, the `Contract` trait), `src/manifest.rs` (node.toml, `Registry`, node dirs), `src/wire.rs` (messages), `src/patch.rs`, `src/check.rs`, `src/outbox.rs`, `src/graph.rs` (the report and its text), `src/plan.rs` (who provides, who is wanted, the static graph and its problems; the hub uses the same rules).
-- `src/hub/`: `mod.rs` (`Router`, `Conn`, `NodeHandle`), `state.rs` (the loop, peers), `deliver.rs` (snapshots, patches, absent), `commands.rs`, `life.rs` (lifecycle), `report.rs` (the graph), `tests.rs`.
+- `src/hub/`: `mod.rs` (`Router`, `Conn`, `NodeHandle`), `state.rs` (the loop, peers), `deliver.rs` (snapshots, patches, absent), `commands.rs`, `life.rs` (lifecycle), `spawn.rs` (a daemon node's task, an own node's process), `report.rs` (the graph), `tests/` (by concern: `deliver.rs`, `commands.rs`, `life.rs`).

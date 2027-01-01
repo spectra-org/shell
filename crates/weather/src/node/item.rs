@@ -65,12 +65,10 @@ mod tests {
     /// The `weather` fake is what the node says for the gallery's weather.
     #[test]
     fn the_fake_is_the_nodes_item() {
-        let fake: serde_json::Value = serde_json::from_str(include_str!(
-            "../../../../contracts/indicator/fakes/weather.json"
-        ))
-        .unwrap();
+        let indicator = spectra_contracts::get("indicator@1");
+        let fake = &indicator.fake("weather").state;
         let items = serde_json::to_value(items(&info(8.4, false))).unwrap();
-        assert_eq!(fake["state"]["items"], items);
+        assert_eq!(fake["items"], items);
     }
 
     #[test]

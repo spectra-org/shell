@@ -1,8 +1,8 @@
 #!/bin/sh
-# Regenerate every contract's JSON Schema (contracts/<name>/schema.json),
-# typed QML (shell/contracts/) and docs (docs/contracts/) from the Rust
-# contracts (196). Run after changing one, then commit them.
+# Regenerate every contract's typed QML (shell/contracts/), QML fakes
+# (shell/contracts/fakes/) and docs (docs/contracts/) from the Rust contracts
+# (196). Run after changing one, then commit them.
 set -eu
 cd "$(dirname "$0")/../.."
-SPECTRA_BLESS=1 nix develop -c cargo test -q -p spectra-contracts --test generated
-echo "updated contracts/*/schema.json, shell/contracts/ and docs/contracts/"
+SPECTRA_BLESS=1 nix develop -c cargo test -q -p spectra-contracts-gen --test generated
+echo "updated shell/contracts/ and docs/contracts/"

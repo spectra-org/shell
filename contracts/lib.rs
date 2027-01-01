@@ -1,7 +1,8 @@
-//! The contracts (196): one folder each with its Rust types (`mod.rs`),
-//! its fakes (`fakes/<scenario>.json`) and its generated `schema.json`.
-//! `codegen` writes the schema, the typed QML (`shell/contracts/`) and the docs
-//! (`docs/contracts/`); `tests/generated.rs` keeps them in sync.
+//! The contracts (196), as data: one folder each with its Rust types
+//! (`mod.rs`) and its fakes (`fakes/<scenario>.json`, their assets in
+//! `fakes/icons/`). The tooling lives beside it: `spectra-contracts-gen`
+//! (typed QML, QML fakes, docs), `spectra-contracts-check` (static QML checks)
+//! and `spectra-contracts-test` (the provider suite, fake providers).
 
 use serde_json::Value;
 use spectra_router::{Contract, Spec};
@@ -9,19 +10,14 @@ use spectra_router::{Contract, Spec};
 pub mod audio;
 pub mod bluetooth;
 pub mod brightness;
-pub mod codegen;
-pub mod design;
 pub mod fake;
 pub mod indicator;
 pub mod modes;
 pub mod network;
-pub mod overrides;
 pub mod pairing;
 pub mod power;
 pub mod radios;
-pub mod suite;
 pub mod tray;
-pub mod uses;
 pub mod workspaces;
 
 /// One contract with what the generator and the fakes need.
@@ -37,7 +33,27 @@ pub struct Entry {
     pub fakes: Vec<fake::Scenario>,
 }
 
+impl Entry {
+    /// Fake scenario `name`; panics if there is none (tests).
+    pub fn fake(&self, name: &str) -> &fake::Scenario {
+        self.fakes
+            .iter()
+            .find(|f| f.name == name)
+            .unwrap_or_else(|| panic!("{}: no fake {name}", self.spec.id))
+    }
+}
+
 fn entry<C: Contract>(folder: &'static str, qml: &'static str, fakes: &[(&str, &str)]) -> Entry {
+    with_assets::<C>(folder, qml, fakes, &[])
+}
+
+/// `entry` for fakes that name files (`"asset:<file>"`, fake::Scenario::parse).
+fn with_assets<C: Contract>(
+    folder: &'static str,
+    qml: &'static str,
+    fakes: &[(&str, &str)],
+    assets: &[(&str, &str)],
+) -> Entry {
     Entry {
         spec: C::spec(),
         about: C::ABOUT,
@@ -46,7 +62,7 @@ fn entry<C: Contract>(folder: &'static str, qml: &'static str, fakes: &[(&str, &
         empty: serde_json::to_value(C::State::default()).expect("a state serializes"),
         fakes: fakes
             .iter()
-            .map(|(name, json)| fake::Scenario::parse(name, json).expect("a valid fake"))
+            .map(|(name, json)| fake::Scenario::parse(name, json, assets).expect("a valid fake"))
             .collect(),
     }
 }
@@ -63,9 +79,17 @@ pub fn all() -> Vec<Entry> {
         entry::<pairing::Pairing>("pairing", "Pairing", pairing::FAKES),
         entry::<power::Power>("power", "Power", power::FAKES),
         entry::<radios::Radios>("radios", "Radios", radios::FAKES),
-        entry::<tray::Tray>("tray", "Tray", tray::FAKES),
+        with_assets::<tray::Tray>("tray", "Tray", tray::FAKES, tray::FAKE_ASSETS),
         entry::<workspaces::Workspaces>("workspaces", "Workspaces", workspaces::FAKES),
     ]
+}
+
+/// The contract `id` (`power@1`); panics if there is none (tests).
+pub fn get(id: &str) -> Entry {
+    all()
+        .into_iter()
+        .find(|e| e.spec.id.to_string() == id)
+        .unwrap_or_else(|| panic!("no contract {id}"))
 }
 
 /// The router's view of them.

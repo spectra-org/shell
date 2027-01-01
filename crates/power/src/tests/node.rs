@@ -45,24 +45,17 @@ fn fake(updates: Vec<Update>) -> (Factory, Calls) {
     (f, calls)
 }
 
-fn entry(id: &str) -> spectra_contracts::Entry {
-    spectra_contracts::all()
-        .into_iter()
-        .find(|e| e.spec.id.to_string() == id)
-        .unwrap()
-}
-
 #[spectra_core::rt::test]
 async fn passes_the_power_and_indicator_suites() {
     let (f, (sets, acts)) = fake(vec![discharging(64.0), profiles("balanced")]);
-    spectra_contracts::suite::check(&entry("power@1"), f)
+    spectra_contracts_test::suite::check(&spectra_contracts::get("power@1"), f)
         .await
         .unwrap();
     // The suite's sample profile is not one on offer; its action reaches the port only.
     assert!(sets.lock().unwrap().is_empty());
     assert_eq!(acts.lock().unwrap().len(), 1);
     let (f, _) = fake(vec![discharging(64.0)]);
-    spectra_contracts::suite::check(&entry("indicator@1"), f)
+    spectra_contracts_test::suite::check(&spectra_contracts::get("indicator@1"), f)
         .await
         .unwrap();
 }
@@ -70,7 +63,7 @@ async fn passes_the_power_and_indicator_suites() {
 #[spectra_core::rt::test]
 async fn a_machine_without_anything_is_a_valid_state() {
     let (f, _) = fake(vec![Update::Battery(None), Update::Profiles(None)]);
-    spectra_contracts::suite::check(&entry("power@1"), f)
+    spectra_contracts_test::suite::check(&spectra_contracts::get("power@1"), f)
         .await
         .unwrap();
 }

@@ -11,7 +11,6 @@ ContractClient {
 
     contract: "modes@1"
     empty: ({"modes":[]})
-    scenarios: ({"gaming":{"on":{"set":{"event":null,"patch":null,"result":{"error":"mode locked cannot be switched","ok":false}}},"state":{"modes":[{"name":"gaming","on":true,"reason":"its condition holds","setting":"auto","switchable":true},{"name":"sharing","on":false,"reason":"set by hand","setting":"off","switchable":true},{"name":"locked","on":false,"reason":"","setting":"auto","switchable":false}]}},"quiet":{"on":{},"state":{"modes":[{"name":"gaming","on":false,"reason":"","setting":"auto","switchable":true},{"name":"sharing","on":false,"reason":"","setting":"auto","switchable":true},{"name":"locked","on":false,"reason":"","setting":"auto","switchable":false}]}},"sharing":{"on":{},"state":{"modes":[{"name":"gaming","on":false,"reason":"","setting":"auto","switchable":true},{"name":"sharing","on":true,"reason":"set by hand","setting":"on","switchable":true},{"name":"locked","on":false,"reason":"","setting":"auto","switchable":false},{"name":"meeting","on":true,"reason":"set by rule call","setting":"on","switchable":true}]}}})
 
     // Forces a mode on or off, or hands it back to its condition (`auto`), like `spectra mode <name> on|off|auto`.
     function set(mode: string, setting: var): var {

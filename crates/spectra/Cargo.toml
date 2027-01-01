@@ -77,5 +77,6 @@ serde_json = "1.0.154"
 toml = "1.1.8"
 
 [dev-dependencies]
+spectra-contracts-check = { path = "../../contracts-check" }
 tempfile = "3.27.0"
 spectra-lint = { git = "https://github.com/spectra-org/kit", branch = "master" }

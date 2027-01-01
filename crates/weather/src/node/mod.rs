@@ -85,13 +85,6 @@ mod tests {
     use super::*;
     use spectra_core::bus::Event;
 
-    fn indicator() -> spectra_contracts::Entry {
-        spectra_contracts::all()
-            .into_iter()
-            .find(|e| e.spec.id.to_string() == INDICATOR)
-            .unwrap()
-    }
-
     #[spectra_core::rt::test]
     async fn passes_the_suite_and_follows_the_bus() {
         let bus = Bus::new();
@@ -106,7 +99,7 @@ mod tests {
         };
         bus.publish(Event::slice(w));
         spectra_core::rt::time::sleep(std::time::Duration::from_millis(50)).await;
-        spectra_contracts::suite::check(&indicator(), f)
+        spectra_contracts_test::suite::check(&spectra_contracts::get(INDICATOR), f)
             .await
             .unwrap();
     }

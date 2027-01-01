@@ -45,13 +45,6 @@ fn fake() -> (Factory, Arc<Mutex<Calls>>, PairEnd, Asks) {
     (f, calls, pair_end, asks)
 }
 
-fn pairing() -> spectra_contracts::Entry {
-    spectra_contracts::all()
-        .into_iter()
-        .find(|e| e.spec.id.to_string() == "pairing@1")
-        .unwrap()
-}
-
 async fn start() -> T {
     let (f, calls, pair_end, asks) = fake();
     let m = |toml: &str| Manifest::parse(toml, std::path::Path::new("/t")).unwrap();
@@ -156,7 +149,7 @@ impl T {
 #[spectra_core::rt::test]
 async fn passes_the_pairing_suite() {
     let (f, ..) = fake();
-    spectra_contracts::suite::check(&pairing(), f)
+    spectra_contracts_test::suite::check(&spectra_contracts::get("pairing@1"), f)
         .await
         .unwrap();
 }

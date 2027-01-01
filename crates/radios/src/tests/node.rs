@@ -29,20 +29,15 @@ fn fake(updates: Vec<Update>) -> (Factory, Arc<Mutex<Calls>>) {
     (f, calls)
 }
 
-fn radios() -> spectra_contracts::Entry {
-    spectra_contracts::all()
-        .into_iter()
-        .find(|e| e.spec.id.to_string() == "radios@1")
-        .unwrap()
-}
-
 #[spectra_core::rt::test]
 async fn passes_the_radios_suite() {
     let (f, calls) = fake(vec![Update::Rfkill(Some(vec![
         sw(0, Kind::Wlan, true),
         sw(1, Kind::Bluetooth, false),
     ]))]);
-    spectra_contracts::suite::check(&radios(), f).await.unwrap();
+    spectra_contracts_test::suite::check(&spectra_contracts::get("radios@1"), f)
+        .await
+        .unwrap();
     // The suite's sample `block` reaches rfkill.
     assert_eq!(calls.lock().unwrap().blocks, [(Some(Kind::Wlan), false)]);
 }
@@ -50,7 +45,9 @@ async fn passes_the_radios_suite() {
 #[spectra_core::rt::test]
 async fn no_rfkill_is_a_valid_state_too() {
     let (f, _) = fake(vec![Update::Rfkill(None)]);
-    spectra_contracts::suite::check(&radios(), f).await.unwrap();
+    spectra_contracts_test::suite::check(&spectra_contracts::get("radios@1"), f)
+        .await
+        .unwrap();
 }
 
 #[test]

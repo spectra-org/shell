@@ -11,15 +11,12 @@ Page {
     id: page
 
     // Simple shapes as an app's menu icons (gallery only).
-    function svg(body) {
-        return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">' + body + '</svg>');
-    }
     readonly property var icons: ({
-            folder: svg('<path d="M3 8h10l3 3h13v15H3z" fill="#ffb300"/>'),
-            globe: svg('<circle cx="16" cy="16" r="12" fill="none" stroke="#0a84ff" stroke-width="3"/><path d="M4 16h24M16 4v24" stroke="#0a84ff" stroke-width="2"/>'),
-            sync: svg('<circle cx="16" cy="16" r="10" fill="none" stroke="#2ecc40" stroke-width="3" stroke-dasharray="20 6"/>'),
-            gear: svg('<circle cx="16" cy="16" r="7" fill="none" stroke="#9b30ff" stroke-width="5" stroke-dasharray="4 3"/><circle cx="16" cy="16" r="4" fill="#9b30ff"/>'),
-            quit: svg('<path d="M18 6H6v20h12M13 16h15M23 11l5 5-5 5" fill="none" stroke="#ff3b30" stroke-width="3"/>')
+            folder: FakeTray.svg('<path d="M3 8h10l3 3h13v15H3z" fill="#ffb300"/>'),
+            globe: FakeTray.svg('<circle cx="16" cy="16" r="12" fill="none" stroke="#0a84ff" stroke-width="3"/><path d="M4 16h24M16 4v24" stroke="#0a84ff" stroke-width="2"/>'),
+            sync: FakeTray.svg('<circle cx="16" cy="16" r="10" fill="none" stroke="#2ecc40" stroke-width="3" stroke-dasharray="20 6"/>'),
+            gear: FakeTray.svg('<circle cx="16" cy="16" r="7" fill="none" stroke="#9b30ff" stroke-width="5" stroke-dasharray="4 3"/><circle cx="16" cy="16" r="4" fill="#9b30ff"/>'),
+            quit: FakeTray.svg('<path d="M18 6H6v20h12M13 16h15M23 11l5 5-5 5" fill="none" stroke="#ff3b30" stroke-width="3"/>')
         })
     function entry(text, icon) {
         return {

@@ -9,6 +9,7 @@ import "shell/modules/calendar"
 import "shell/modules/cloudsync"
 import "shell/modules/weather"
 import "pages"
+import "shell/contracts/fakes/all.js" as AllFakes
 
 // Off-screen gallery (consistency pass, not shipped): renders each page in
 // pages/ to <GALLERY_OUT>/<page>-<style>.png and quits. Run it through
@@ -204,6 +205,7 @@ ShellRoot {
     }
 
     Component.onCompleted: {
+        ContractFakes.scenarios = AllFakes.byContract;
         Calendar.fixedNow = Fake.calendarNow;
         Clock.fixed = Fake.calendarNow;
         Nextcloud.syncDelayMs = 0;

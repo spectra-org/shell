@@ -17,4 +17,5 @@ spectra-router = { path = "../../router" }
 toml = "1.1.8"
 
 [dev-dependencies]
+spectra-contracts-test = { path = "../../contracts-test" }
 tempfile = "3.27.0"

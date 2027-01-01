@@ -145,16 +145,13 @@ mod tests {
 
     #[spectra_core::rt::test]
     async fn the_node_passes_the_contracts_suite() {
-        let entry = spectra_contracts::all()
-            .into_iter()
-            .find(|e| e.spec.id.to_string() == ID)
-            .unwrap();
+        let entry = spectra_contracts::get(ID);
         let bus = Bus::new();
         let factory = factory(bus.clone());
         bus.publish(Event::ModeStatesChanged(Arc::new(vec![status(
             "gaming", false, true,
         )])));
-        spectra_contracts::suite::check(&entry, factory)
+        spectra_contracts_test::suite::check(&entry, factory)
             .await
             .unwrap();
     }

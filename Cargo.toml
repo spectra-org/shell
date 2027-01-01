@@ -38,6 +38,9 @@ members = [
   "crates/welcome",
   "router",
   "contracts",
+  "contracts-check",
+  "contracts-gen",
+  "contracts-test",
 ]
 
 [workspace.package]

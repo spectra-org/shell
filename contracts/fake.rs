@@ -1,13 +1,17 @@
-//! A contract's fake provider: a named scenario's state, and per command
-//! what it answers, how the state changes and which event it sends. The
-//! same files feed the Rust fake (tests, VM checks) and the generated QML
-//! (`Network { fake: "connected" }` in the gallery and probes).
+//! A contract's fakes: a named scenario's state, and per command what it
+//! answers, how the state changes and which event it sends. The same files
+//! feed the Rust fake provider (`spectra-contracts-test`) and the generated
+//! QML fakes (`shell/contracts/fakes/`, the gallery's `fake:` scenarios).
 
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
 use serde_json::Value;
-use spectra_router::{NodeHandle, Out, Outcome};
+use spectra_router::Outcome;
+
+/// A string `"asset:<file>"` in a fake is that file of the contract's
+/// `fakes/` assets (e.g. an icon), as a data URL.
+const ASSET: &str = "asset:";
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -41,8 +45,11 @@ pub struct FakeEvent {
 }
 
 impl Scenario {
-    pub fn parse(name: &str, json: &str) -> anyhow::Result<Scenario> {
-        let mut s: Scenario = serde_json::from_str(json)?;
+    /// `assets`: `(file, svg text)`, what `"asset:<file>"` strings name.
+    pub fn parse(name: &str, json: &str, assets: &[(&str, &str)]) -> anyhow::Result<Scenario> {
+        let mut v: Value = serde_json::from_str(json)?;
+        inline_assets(&mut v, assets)?;
+        let mut s: Scenario = serde_json::from_value(v)?;
         s.name = name.into();
         Ok(s)
     }
@@ -53,25 +60,52 @@ impl Scenario {
     }
 }
 
-/// Runs `scenario` as the provider of `contract` (a daemon node's body).
-pub async fn run(h: NodeHandle, contract: &str, scenario: Scenario) -> anyhow::Result<()> {
-    h.publish(contract, scenario.state.clone());
-    while let Some(m) = h.next().await {
-        if let Out::Command { id, name, .. } = m {
-            let r = scenario.react(&name);
-            h.reply(id, r.result.unwrap_or_else(Outcome::ok));
-            if let Some(p) = r.patch {
-                h.publish(contract, p);
-            }
-            if let Some(e) = r.event {
-                h.event(contract, &e.name, e.data);
+fn inline_assets(v: &mut Value, assets: &[(&str, &str)]) -> anyhow::Result<()> {
+    match v {
+        Value::String(s) => {
+            if let Some(file) = s.strip_prefix(ASSET) {
+                let (_, svg) = assets
+                    .iter()
+                    .find(|(f, _)| *f == file)
+                    .ok_or_else(|| anyhow::anyhow!("no fake asset {file}"))?;
+                *s = svg_url(svg.trim_end());
             }
         }
+        Value::Array(a) => a.iter_mut().try_for_each(|v| inline_assets(v, assets))?,
+        Value::Object(m) => m.values_mut().try_for_each(|v| inline_assets(v, assets))?,
+        _ => {}
     }
     Ok(())
 }
 
-/// `run` as a router factory, for tests and fake daemons.
-pub fn factory(contract: &'static str, scenario: Scenario) -> spectra_router::Factory {
-    std::sync::Arc::new(move |h| Box::pin(run(h, contract, scenario.clone())))
+/// `data:image/svg+xml;utf8,` and `svg` escaped as JavaScript's
+/// `encodeURIComponent` does (what QML's Image reads).
+fn svg_url(svg: &str) -> String {
+    let mut out = String::from("data:image/svg+xml;utf8,");
+    for b in svg.bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_asset_becomes_a_data_url() {
+        let json = r#"{"about": "", "state": {"icons": ["asset:dot.svg", "x"]}}"#;
+        let svg = "<svg a=\"1\"/>\n";
+        let s = Scenario::parse("t", json, &[("dot.svg", svg)]).unwrap();
+        assert_eq!(
+            s.state["icons"][0],
+            "data:image/svg+xml;utf8,%3Csvg%20a%3D%221%22%2F%3E"
+        );
+        assert_eq!(s.state["icons"][1], "x");
+        assert!(Scenario::parse("t", json, &[]).is_err());
+    }
 }

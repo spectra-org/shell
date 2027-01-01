@@ -1554,6 +1554,7 @@ dependencies = [
  "spectra-connect-client",
  "spectra-connect-core",
  "spectra-contracts",
+ "spectra-contracts-check",
  "spectra-core",
  "spectra-files-core",
  "spectra-fingerprint",
@@ -1637,6 +1638,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-contracts",
+ "spectra-contracts-test",
  "spectra-core",
  "spectra-router",
  "tempfile",
@@ -1736,6 +1738,35 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+ "spectra-router",
+]
+
+[[package]]
+name = "spectra-contracts-check"
+version = "0.10.0"
+dependencies = [
+ "serde",
+ "spectra-contracts",
+ "spectra-router",
+]
+
+[[package]]
+name = "spectra-contracts-gen"
+version = "0.10.0"
+dependencies = [
+ "serde_json",
+ "spectra-contracts",
+ "spectra-contracts-check",
+ "spectra-router",
+]
+
+[[package]]
+name = "spectra-contracts-test"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "serde_json",
+ "spectra-contracts",
  "spectra-core",
  "spectra-router",
 ]
@@ -2017,6 +2048,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-contracts",
+ "spectra-contracts-test",
  "spectra-core",
  "spectra-router",
  "toml",
@@ -2045,6 +2077,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-contracts",
+ "spectra-contracts-test",
  "spectra-core",
  "spectra-router",
  "toml",
@@ -2086,6 +2119,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-contracts",
+ "spectra-contracts-test",
  "spectra-core",
  "spectra-router",
  "tempfile",
@@ -2241,6 +2275,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-contracts",
+ "spectra-contracts-test",
  "spectra-core",
  "spectra-router",
  "tempfile",

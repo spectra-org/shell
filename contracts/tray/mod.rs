@@ -96,3 +96,44 @@ pub const FAKES: &[(&str, &str)] = &[
     ("icons", include_str!("fakes/icons.json")),
     ("yours", include_str!("fakes/yours.json")),
 ];
+
+/// The files the fakes name as `"asset:<file>"` (their icons).
+pub const FAKE_ASSETS: &[(&str, &str)] = &[
+    ("bitwarden.svg", include_str!("fakes/icons/bitwarden.svg")),
+    ("check.svg", include_str!("fakes/icons/check.svg")),
+    ("chrome.svg", include_str!("fakes/icons/chrome.svg")),
+    ("discord.svg", include_str!("fakes/icons/discord.svg")),
+    ("display.svg", include_str!("fakes/icons/display.svg")),
+    ("element.svg", include_str!("fakes/icons/element.svg")),
+    ("nextcloud.svg", include_str!("fakes/icons/nextcloud.svg")),
+    ("signal.svg", include_str!("fakes/icons/signal.svg")),
+    ("status.svg", include_str!("fakes/icons/status.svg")),
+    ("steam.svg", include_str!("fakes/icons/steam.svg")),
+    ("teams.svg", include_str!("fakes/icons/teams.svg")),
+    (
+        "tile-discord.svg",
+        include_str!("fakes/icons/tile-discord.svg"),
+    ),
+    (
+        "tile-idle-app.svg",
+        include_str!("fakes/icons/tile-idle-app.svg"),
+    ),
+    (
+        "tile-kdeconnect.svg",
+        include_str!("fakes/icons/tile-kdeconnect.svg"),
+    ),
+    (
+        "tile-nextcloud.svg",
+        include_str!("fakes/icons/tile-nextcloud.svg"),
+    ),
+    ("tile-power.svg", include_str!("fakes/icons/tile-power.svg")),
+    (
+        "tile-syncthing.svg",
+        include_str!("fakes/icons/tile-syncthing.svg"),
+    ),
+    ("tile-teams.svg", include_str!("fakes/icons/tile-teams.svg")),
+    ("tile-vpn.svg", include_str!("fakes/icons/tile-vpn.svg")),
+    ("vesktop.svg", include_str!("fakes/icons/vesktop.svg")),
+    ("vpn.svg", include_str!("fakes/icons/vpn.svg")),
+    ("whatsapp.svg", include_str!("fakes/icons/whatsapp.svg")),
+];

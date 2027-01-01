@@ -1,0 +1,6 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "kit"
+tier = "experimental"
+what = "The contracts' generator: typed QML objects, QML fakes (gallery and probes only), views.js and docs, written by tools/contracts/gen."
+decisions = [196, 199]
+live = ["nix develop -c cargo test -p spectra-contracts-gen"]

@@ -1,16 +1,17 @@
 pragma Singleton
 
 import QtQuick
-import "../shell/contracts" as Contracts
+import "../shell/contracts/fakes/network.js" as NetworkFakes
+import "../shell/contracts/fakes/bluetooth.js" as BluetoothFakes
+import "../shell/contracts/fakes/pairing.js" as PairingFakes
 
 // Fake Wi-Fi, Bluetooth and battery states in the shape the radio designs
 // read (network@1, bluetooth@1, pairing@1, power@1), from the LaptopNetwork mockup's
 // boards (166 NW3, BT1, AP1). Wi-Fi and Bluetooth are the contracts' fakes. Gallery only.
 QtObject {
-    readonly property var contract: Contracts.Network {}
     // A copy of a scenario's state (contracts/network/fakes).
     function scenario(name) {
-        return JSON.parse(JSON.stringify(contract.scenarios[name].state));
+        return JSON.parse(JSON.stringify(NetworkFakes.scenarios[name].state));
     }
     readonly property var home: scenario("connected").current
     readonly property var nearby: scenario("connected").networks
@@ -39,10 +40,8 @@ QtObject {
     }
 
     // Bluetooth: the contracts' fakes (contracts/bluetooth, contracts/pairing).
-    readonly property var btContract: Contracts.Bluetooth {}
-    readonly property var pairContract: Contracts.Pairing {}
     function btScenario(name) {
-        return JSON.parse(JSON.stringify(btContract.scenarios[name].state));
+        return JSON.parse(JSON.stringify(BluetoothFakes.scenarios[name].state));
     }
     readonly property var btMain: btScenario("main")
     readonly property var phones: btMain.paired[0]
@@ -90,7 +89,7 @@ QtObject {
             failed: "failed"
         };
         const n = names[st];
-        return n ? JSON.parse(JSON.stringify(pairContract.scenarios[n].state.pairing)) : null;
+        return n ? JSON.parse(JSON.stringify(PairingFakes.scenarios[n].state.pairing)) : null;
     }
 
     readonly property var power: ({

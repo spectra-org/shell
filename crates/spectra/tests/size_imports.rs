@@ -41,6 +41,7 @@ const SHARED_CRATES: &[&str] = &[
     "fprintd",
     "router",
     "contracts",
+    "contracts-test",
 ];
 
 #[test]

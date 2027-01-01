@@ -10,13 +10,6 @@ use spectra_core::bus::{Bus, Event};
 use spectra_core::model::{BrightnessChange, BrightnessMap, KbdBacklight};
 use spectra_router::{Conn, In, Manifest, Out, Registry, Router, Setup, patch};
 
-fn contract() -> spectra_contracts::Entry {
-    spectra_contracts::all()
-        .into_iter()
-        .find(|e| e.spec.id.to_string() == "brightness@1")
-        .unwrap()
-}
-
 fn map(entries: &[(&str, u8)]) -> BrightnessMap {
     entries.iter().map(|(k, v)| (k.to_string(), *v)).collect()
 }
@@ -56,7 +49,7 @@ impl Rig {
         c.send(In::Register { node: "ui".into() });
         c.send(In::Subscribe {
             node: Some("ui".into()),
-            contract: contract().spec.id,
+            contract: spectra_contracts::get("brightness@1").spec.id,
         });
         let mut rig = Rig {
             c,
@@ -86,7 +79,7 @@ impl Rig {
         self.id += 1;
         self.c.send(In::Command {
             node: "ui".into(),
-            contract: contract().spec.id,
+            contract: spectra_contracts::get("brightness@1").spec.id,
             id: self.id,
             name: name.into(),
             args,
@@ -135,13 +128,16 @@ async fn passes_the_brightness_suite() {
     let bus = Bus::new();
     let factory = crate::node::factory(bus.clone());
     publish(&bus, &[("eDP-1", 50)], 1, 2);
-    spectra_contracts::suite::check(&contract(), factory)
+    spectra_contracts_test::suite::check(&spectra_contracts::get("brightness@1"), factory)
         .await
         .unwrap();
     // With nothing to control it is a valid provider too.
-    spectra_contracts::suite::check(&contract(), crate::node::factory(Bus::new()))
-        .await
-        .unwrap();
+    spectra_contracts_test::suite::check(
+        &spectra_contracts::get("brightness@1"),
+        crate::node::factory(Bus::new()),
+    )
+    .await
+    .unwrap();
 }
 
 #[spectra_core::rt::test]

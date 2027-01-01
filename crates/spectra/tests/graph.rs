@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use spectra_contracts::design;
+use spectra_contracts_check::design;
 use spectra_router::Registry;
 
 fn repo() -> PathBuf {
@@ -50,7 +50,7 @@ fn the_shipped_graph_is_sound() {
                 continue;
             };
             let name = f.strip_prefix(&dir).unwrap().display().to_string();
-            problems.extend(spectra_contracts::uses::problems(
+            problems.extend(spectra_contracts_check::uses::problems(
                 node, &entries, &name, &text,
             ));
         }
@@ -137,14 +137,14 @@ fn design_views_replace_real_views() {
     let rules = design_rules();
     let designs = repo().join("shell/designs");
     let mut problems = Vec::new();
-    for (design, ids) in spectra_contracts::overrides::list(&designs) {
+    for (design, ids) in spectra_contracts_check::overrides::list(&designs) {
         for id in ids {
             let p = designs
                 .join(&design)
                 .join("views")
                 .join(format!("{id}.qml"));
             let text = std::fs::read_to_string(p).unwrap();
-            problems.extend(spectra_contracts::overrides::problems(
+            problems.extend(spectra_contracts_check::overrides::problems(
                 &design, &id, &text, &views, &rules,
             ));
         }

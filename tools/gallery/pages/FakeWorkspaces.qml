@@ -3,16 +3,15 @@ pragma Singleton
 import Quickshell
 import QtQuick
 import "../shell/core"
-import "../shell/contracts" as Contracts
+import "../shell/contracts/fakes/workspaces.js" as WorkspacesFakes
 
 // workspaces@1 for the gallery: the contract's fakes and states built from
 // them, pinned (Router.pinned) while a page shows them (PinWorkspaces).
 Singleton {
     id: root
 
-    readonly property Contracts.Workspaces fakes: Contracts.Workspaces {}
     // DP-1 on 2; windows on 1, 2 and 4 (contracts/workspaces/fakes/desk.json).
-    readonly property var desk: fakes.scenarios.desk.state
+    readonly property var desk: WorkspacesFakes.scenarios.desk.state
 
     // The desk's workspaces on each of `monitors` ([{name, special}]), the
     // k-th one's ids moved on by 10 k: each bar shows 1-5 (per_monitor 10).

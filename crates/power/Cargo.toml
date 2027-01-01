@@ -22,4 +22,5 @@ zbus = { version = "6.1.0", default-features = false, features = [
 ] }
 
 [dev-dependencies]
+spectra-contracts-test = { path = "../../contracts-test" }
 toml = "1.1.8"

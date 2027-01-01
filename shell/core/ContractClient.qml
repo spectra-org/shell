@@ -3,7 +3,8 @@ import QtQuick
 // A consumer of one contract through the router (196); the generated
 // `shell/contracts/<Name>.qml` adds the typed commands and events. With
 // `fake` set (a scenario name) it never talks to the router: the state,
-// the answers and the events come from that scenario. A pinned contract
+// the answers and the events come from that scenario (ContractFakes, filled
+// by the gallery and probes only). A pinned contract
 // (Router.pinned) is a fixed state for every client of it.
 QtObject {
     id: root
@@ -12,9 +13,9 @@ QtObject {
     // The node consuming it; the shell's modules are the node "shell".
     property string node: Router.shellNode
     property string fake: ""
-    // Set by the generated type: the state while absent, the fakes.
+    // Set by the generated type: the state while absent.
     property var empty: ({})
-    property var scenarios: ({})
+    readonly property var scenarios: ContractFakes.scenarios[contract] ?? ({})
     // A `many` contract: the state is {<node>: <its state>} (a scenario shows
     // as the node "fake") and commands name their provider.
     property bool many: false

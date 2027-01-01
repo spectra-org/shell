@@ -12,6 +12,7 @@ singleton ThemeFile ThemeFile.qml
 StateCache StateCache.qml
 singleton WallClock WallClock.qml
 singleton Router Router.qml
+singleton ContractFakes ContractFakes.qml
 RouterHost RouterHost.qml
 ContractClient ContractClient.qml
 ContractProvider ContractProvider.qml

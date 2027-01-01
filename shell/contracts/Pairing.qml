@@ -11,7 +11,6 @@ ContractClient {
 
     contract: "pairing@1"
     empty: ({"pairing":null})
-    scenarios: ({"confirm":{"on":{"answer":{"event":{"data":{"device":"/org/bluez/hci0/dev_5","error":null},"name":"ended"},"patch":{"pairing":null},"result":null}},"state":{"pairing":{"device":"/org/bluez/hci0/dev_5","error":null,"passkey":482915,"step":"confirm"}}},"display":{"on":{},"state":{"pairing":{"device":"/org/bluez/hci0/dev_4","error":null,"passkey":731204,"step":"display"}}},"failed":{"on":{},"state":{"pairing":{"device":"/org/bluez/hci0/dev_4","error":"AuthenticationFailed","passkey":null,"step":"failed"}}},"idle":{"on":{"pair":{"event":{"data":{"device":"/org/bluez/hci0/dev_5","passkey":482915,"step":"confirm"},"name":"asked"},"patch":{"pairing":{"device":"/org/bluez/hci0/dev_5","error":null,"passkey":482915,"step":"confirm"}},"result":null}},"state":{"pairing":null}},"pin":{"on":{"answer":{"event":{"data":{"device":"/org/bluez/hci0/dev_4","error":null},"name":"ended"},"patch":{"pairing":null},"result":null}},"state":{"pairing":{"device":"/org/bluez/hci0/dev_4","error":null,"passkey":null,"step":"pin"}}}})
 
     // Pair `device` (a BlueZ object path), then trust and connect it; an error while another pairing runs.
     function pair(device: string): var {
