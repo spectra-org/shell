@@ -215,8 +215,8 @@ One decision per file. Short. If it needs more than a screen, split it.
 | 195 | [Spectra as a graph of nodes over one router (backends, services, hosts, components; contracts; static Rust + own-process user nodes + QML), reached gradually](195-node-graph.md) | accepted (direction; first step 196 done) |
 | 196 | [Router v2: nodes, contracts and node.toml beside protocol v1; wifi as the pilot (network@1 over Quickshell, radios@1 in Rust)](196-router-v2.md) | done |
 | 197 | [The next leaves as nodes (audio, battery, brightness, bluetooth, one by one) and the bar's first `many` contract `indicator@1`; nodes ship their popouts](197-leaves-indicators.md) | done |
-| 198 | [Rendering spaces: designs provide hosts, slots take contracts, one path for native and user components, `design@1`](198-spaces.md) | accepted (phase 1 and 2 done: view@1, design@1, the layout config, the bar on contracts; clock, weather, workspaces, tray, modes as nodes) |
-| 199 | [Code standards for the node architecture: 300 lines hard, node skeletons, one live-test lib, design@1 enforced, gallery pins only, contracts crate data only, no committed schemas](199-dag-code-standards.md) | accepted (cleanup pass pending) |
+| 198 | [Rendering spaces: designs provide hosts, slots take contracts, one path for native and user components, `design@1`](198-spaces.md) | accepted (phases 1–3 done: view@1, design@1, the layout config, the bar on contracts; clock, weather, workspaces, tray, modes as nodes; the OSD, app entries, privacy@1. Open: lock cards, launcher, panels, overlays) |
+| 199 | [Code standards for the node architecture: 300 lines hard, node skeletons, one live-test lib, design@1 enforced, gallery pins only, contracts crate data only, no committed schemas](199-dag-code-standards.md) | done |
 
 Gaps not yet covered by any decision: [gaps.md](gaps.md)
 

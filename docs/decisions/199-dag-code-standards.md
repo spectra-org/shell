@@ -1,5 +1,5 @@
 # 199 Code standards for the node architecture
-Status: accepted (you, 2027-01-01) · Source: you (2027-01-01: "its hard to justify 300 - 500 loc. mostly happens only when coding bad"; "dont split stuff that doesnt make sense to split, but if it is okay you could do dir and multiple files"; "lets first just focus on the DAG refactor and make it good from now on so we dont need to refactor that as well"; picked the rules below from a review; `badge`: keep it) + inferred (the review's details)
+Status: done (accepted you, 2027-01-01; cleanup merged, you 2027-01-02: "works all") · Source: you (2027-01-01: "its hard to justify 300 - 500 loc. mostly happens only when coding bad"; "dont split stuff that doesnt make sense to split, but if it is okay you could do dir and multiple files"; "lets first just focus on the DAG refactor and make it good from now on so we dont need to refactor that as well"; picked the rules below from a review; `badge`: keep it) + inferred (the review's details)
 
 **Decision:** the node architecture (195–198) follows these rules from now on. The code merged so far gets one cleanup pass to meet them. It starts once 198 phase 3 is merged, or earlier for the parts that clash with nothing running.
 
