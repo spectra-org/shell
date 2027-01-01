@@ -15,9 +15,12 @@ QtObject {
     }
     // Every tray@1 client shows `state`; null: back to none.
     function pin(state) {
-        Router.pinned = state ? {
-            "tray@1": state
-        } : {};
+        const next = Object.assign({}, Router.pinned);
+        if (state)
+            next["tray@1"] = state;
+        else
+            delete next["tray@1"];
+        Router.pinned = next;
     }
 
     function svg(body) {
