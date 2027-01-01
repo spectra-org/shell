@@ -10,9 +10,9 @@ import "../../../modules/phone/connect.js" as P
 // controller) that report a charge. Without UPower (a desktop) only the
 // devices.
 //   privacy: "full" | "glance"
-//   devices: [{kind, name, level (0..1), charging, time}] (fromPower()
-//            maps power@1's batteries; time: seconds to empty or to full,
-//            0 unknown, the laptop only)
+//   devices: [{kind, name, level (0..1), charging, time, glyph, mark}]
+//            (fromPower() maps power@1's batteries; time: seconds to empty or to full,
+//            0 unknown; glyph and mark: power@1's, the laptop only)
 //   low, critical: power@1's thresholds
 //   connect: ConnectInfo
 //   (read) laptop, laptopInfo (a power state for BatteryTone), others
@@ -52,19 +52,27 @@ QtObject {
         percent: Math.round(laptop.level * 100),
         charge: laptop.charging ? "charging" : "discharging",
         onBattery: !laptop.charging,
+        glyph: laptop.glyph ?? "",
+        level: laptop.mark,
         low: root.low,
         critical: root.critical
     }
 
-    // power@1's batteries as this entry draws them.
+    // power@1's batteries as this entry draws them; the laptop's glyph and
+    // mark (low, critical) are power@1's own.
     function fromPower(state) {
-        return (state?.batteries ?? []).map(b => ({
-                    kind: b.device,
-                    name: b.name,
-                    level: b.percent / 100,
-                    charging: b.charge === "charging",
-                    time: b.device === "laptop" ? b.timeLeftS : 0
-                }));
+        return (state?.batteries ?? []).map(b => {
+            const laptop = b.device === "laptop";
+            return {
+                kind: b.device,
+                name: b.name,
+                level: b.percent / 100,
+                charging: b.charge === "charging",
+                time: laptop ? b.timeLeftS : 0,
+                glyph: laptop ? state.glyph : undefined,
+                mark: laptop ? state.level : undefined
+            };
+        });
     }
 
     // "3 h 12 min left", "1 h 05 min to full"; "" unknown.

@@ -25,7 +25,7 @@ ColumnLayout {
     }
 
     readonly property int percent: info?.percent ?? 0
-    readonly property string level: BatteryRules.levelOf(info)
+    readonly property string level: tone.level
     readonly property bool charging: BatteryRules.charging(info)
     readonly property bool onAc: !(info?.onBattery ?? false)
     readonly property string time: BatteryRules.formatTime(info?.timeLeftS ?? 0)
@@ -76,7 +76,7 @@ ColumnLayout {
         spacing: Look.space.md
 
         Icon {
-            name: BatteryRules.glyphOf(root.info)
+            name: root.info?.glyph ?? ""
             size: Look.icon.lg
             filled: true
             color: tone.icon

@@ -10,7 +10,7 @@ ContractClient {
     id: root
 
     contract: "power@1"
-    empty: ({"batteries":[],"charge":"unknown","critical":0,"degraded":null,"low":0,"onBattery":false,"percent":0,"present":false,"profile":"","profiles":[],"rateW":null,"timeLeftS":0,"upower":false})
+    empty: ({"batteries":[],"charge":"unknown","critical":0,"degraded":null,"glyph":"","level":"normal","low":0,"onBattery":false,"percent":0,"present":false,"profile":"","profiles":[],"rateW":null,"timeLeftS":0,"upower":false})
 
     // Switches the power profile (one of `profiles`).
     function setProfile(profile: string): var {

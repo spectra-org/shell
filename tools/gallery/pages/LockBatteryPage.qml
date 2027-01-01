@@ -25,13 +25,15 @@ Page {
             })
         })
 
-    function laptop(level: real, time: int): var {
+    // glyph: the power node's for this level.
+    function laptop(level: real, time: int, glyph: string): var {
         return {
             kind: "laptop",
             name: "",
             level: level,
             charging: false,
-            time: time
+            time: time,
+            glyph: glyph
         };
     }
     readonly property var mouse: ({
@@ -49,13 +51,13 @@ Page {
         {
             label: "A one device",
             privacy: "full",
-            devices: [laptop(0.82, 11520)],
+            devices: [laptop(0.82, 11520, "battery_5_bar")],
             connect: connect([FakeConnect.pixel()])
         },
         {
             label: "B three, one charging, one away",
             privacy: "full",
-            devices: [laptop(0.82, 11520), mouse],
+            devices: [laptop(0.82, 11520, "battery_5_bar"), mouse],
             connect: connect([FakeConnect.pixel({
                     charge: 41,
                     charging: true
@@ -68,7 +70,7 @@ Page {
         {
             label: "C laptop low",
             privacy: "full",
-            devices: [laptop(0.09, 2280)],
+            devices: [laptop(0.09, 2280, "battery_0_bar")],
             connect: connect([FakeConnect.pixel(), FakeConnect.tab({
                     charge: 12
                 }), FakeConnect.work({
@@ -78,7 +80,7 @@ Page {
         {
             label: "B at glance",
             privacy: "glance",
-            devices: [laptop(0.82, 11520), mouse],
+            devices: [laptop(0.82, 11520, "battery_5_bar"), mouse],
             connect: connect([FakeConnect.pixel({
                     charge: 41,
                     charging: true

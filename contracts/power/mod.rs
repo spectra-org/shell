@@ -41,6 +41,13 @@ pub struct State {
     /// `[power] low` and `critical` (percent), for the colours.
     pub low: u8,
     pub critical: u8,
+    /// The laptop battery's Material Symbols glyph, the same as the bar
+    /// item's; empty without a battery.
+    #[serde(default)]
+    pub glyph: String,
+    /// Low or critical (only while on the battery).
+    #[serde(default)]
+    pub level: Level,
     /// Every battery UPower lists: the laptop's and the wireless
     /// peripherals'.
     pub batteries: Vec<Battery>,
@@ -66,6 +73,18 @@ pub enum Charge {
     Pending,
     #[default]
     Unknown,
+}
+
+/// How low the laptop battery is, by `low` and `critical`.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum Level {
+    #[default]
+    Normal,
+    Low,
+    Critical,
 }
 
 /// What a battery belongs to.

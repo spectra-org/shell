@@ -10,6 +10,8 @@
         "rateW": 7.6,
         "low": 15,
         "critical": 5,
+        "glyph": "battery_alert",
+        "level": "critical",
         "batteries": [
             {
                 "device": "laptop",

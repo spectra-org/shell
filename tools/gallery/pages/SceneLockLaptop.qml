@@ -81,6 +81,7 @@ Item {
                         name: "",
                         level: 0.82,
                         charging: false,
+                        glyph: "battery_5_bar",
                         time: 11520
                     },
                     {

@@ -10,6 +10,8 @@
         "rateW": 8.2,
         "low": 15,
         "critical": 5,
+        "glyph": "battery_4_bar",
+        "level": "normal",
         "batteries": [
             {
                 "device": "laptop",

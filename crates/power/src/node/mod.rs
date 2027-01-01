@@ -2,6 +2,7 @@
 //! (197), over the same port as the feature. `[power]` comes through
 //! config@1: `enable = false` publishes an empty state and reads nothing.
 
+mod battery;
 mod item;
 
 use std::sync::Arc;
@@ -64,7 +65,7 @@ fn battery(d: &port::Device) -> Battery {
 
 /// The contract's state from what the port said so far.
 pub fn state(info: &PowerInfo, devices: &[port::Device]) -> State {
-    State {
+    let mut s = State {
         upower: info.upower,
         present: info.present,
         percent: info.percent,
@@ -78,7 +79,13 @@ pub fn state(info: &PowerInfo, devices: &[port::Device]) -> State {
         profile: info.profile.clone(),
         profiles: info.profiles.clone(),
         degraded: info.degraded.clone(),
+        ..State::default()
+    };
+    if s.present {
+        s.glyph = battery::glyph(&s).into();
+        s.level = battery::level(&s);
     }
+    s
 }
 
 fn empty(cfg: &Config) -> PowerInfo {

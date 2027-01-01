@@ -10,6 +10,8 @@
         "rateW": 38.2,
         "low": 15,
         "critical": 5,
+        "glyph": "battery_charging_30",
+        "level": "normal",
         "batteries": [
             {
                 "device": "laptop",

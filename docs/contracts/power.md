@@ -15,6 +15,8 @@ The laptop battery (charge, time left, on AC), the other batteries, the power pr
 | `charge` | Charge | What a battery does now. |
 | `critical` | integer |  |
 | `degraded` | string or null | Why performance is limited (lap, heat); null when it is not. |
+| `glyph` | string | The laptop battery's Material Symbols glyph, the same as the bar item's; empty without a battery. |
+| `level` | Level | Low or critical (only while on the battery). |
 | `low` | integer | `[power] low` and `critical` (percent), for the colours. |
 | `onBattery` | boolean | Running on the battery, not on AC. |
 | `percent` | integer | 0-100. |
@@ -42,6 +44,10 @@ The laptop battery (charge, time left, on AC), the other batteries, the power pr
 ### Device
 
 "laptop" | "mouse" | "keyboard" | "headset" | "gamepad"
+
+### Level
+
+"normal" | "low" | "critical"
 
 ## Commands
 

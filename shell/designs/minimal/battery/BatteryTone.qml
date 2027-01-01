@@ -10,13 +10,15 @@ import "../../../core"
 //   number: the percent: low and critical in their tone, else onSurface
 //   fill:   the level bar: charging primary, on AC green, low and critical
 //           their tone, else onSurfaceVariant
-//   info:   a battery state in power@1's shape
+//   info:   a battery state in power@1's shape (its `level` is used as is)
 QtObject {
     property var info: null
 
-    readonly property string level: BatteryRules.levelOf(info)
     readonly property bool charging: BatteryRules.charging(info)
     readonly property bool onAc: !(info?.onBattery ?? false)
+    // power@1's level; a battery it does not rate (a lock row's peripheral
+    // or phone) is low and critical by the thresholds, only on its battery.
+    readonly property string level: info?.level ?? (onAc ? "normal" : (info?.percent ?? 0) <= (info?.critical ?? 5) ? "critical" : (info?.percent ?? 0) <= (info?.low ?? 15) ? "low" : "normal")
     readonly property color warn: level === "critical" ? Theme.error : Theme.peach
 
     readonly property color glyph: charging ? Theme.primary : level !== "normal" ? warn : Look.barIconColor

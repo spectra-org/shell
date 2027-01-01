@@ -84,7 +84,7 @@ LockCard {
         }
         Icon {
             id: heroGlyph
-            name: BatteryRules.glyphOf(card.model.laptopInfo)
+            name: card.model.laptopInfo?.glyph ?? ""
             size: Look.icon.xl
             filled: true
             rotation: 90

@@ -15,7 +15,8 @@ Page {
             kind: "laptop",
             name: "",
             level: 0.80,
-            charging: false
+            charging: false,
+            glyph: "battery_5_bar"
         },
         {
             kind: "mouse",

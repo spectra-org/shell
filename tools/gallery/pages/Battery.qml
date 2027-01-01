@@ -12,8 +12,11 @@ import "fakeItems.js" as Items
 Page {
     id: page
 
-    function st(pc, charge, onBattery, time, rate, profile, degraded) {
+    // glyph and level: what the power node computes for this state.
+    function st(pc, charge, onBattery, time, rate, profile, degraded, glyph, level) {
         return {
+            glyph: glyph,
+            level: level,
             present: true,
             upower: true,
             percent: pc,
@@ -28,11 +31,11 @@ Page {
             critical: 5
         };
     }
-    readonly property var d80: st(80, "discharging", true, 11520, 9.4, "balanced", null)
-    readonly property var low: st(15, "discharging", true, 2280, 8.1, "balanced", null)
-    readonly property var crit: st(5, "discharging", true, 540, 7.6, "power-saver", null)
-    readonly property var chg: st(64, "charging", false, 3900, 38.2, "performance", "high-operating-temperature")
-    readonly property var full: st(100, "full", false, 0, null, "balanced", null)
+    readonly property var d80: st(80, "discharging", true, 11520, 9.4, "balanced", null, "battery_5_bar", "normal")
+    readonly property var low: st(15, "discharging", true, 2280, 8.1, "balanced", null, "battery_1_bar", "low")
+    readonly property var crit: st(5, "discharging", true, 540, 7.6, "power-saver", null, "battery_alert", "critical")
+    readonly property var chg: st(64, "charging", false, 3900, 38.2, "performance", "high-operating-temperature", "battery_charging_60", "normal")
+    readonly property var full: st(100, "full", false, 0, null, "balanced", null, "power", "normal")
 
     readonly property var entries: [
         {

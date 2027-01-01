@@ -10,6 +10,8 @@
         "rateW": null,
         "low": 15,
         "critical": 5,
+        "glyph": "",
+        "level": "normal",
         "batteries": [],
         "profile": "",
         "profiles": [],

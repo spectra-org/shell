@@ -2,55 +2,20 @@
 //! glyph alone, no item without a laptop battery.
 
 use spectra_contracts::indicator::{Actions, Charge as Mark, Item, Tone};
-use spectra_contracts::power::{Charge, State};
+use spectra_contracts::power::{Charge, Level, State};
 
-/// "critical" or "low", only while on the battery.
-fn level(s: &State) -> Mark {
-    if s.charge == Charge::Charging {
-        Mark::Charging
-    } else if !s.on_battery {
-        Mark::None
-    } else if s.percent <= s.critical {
-        Mark::Critical
-    } else if s.percent <= s.low {
-        Mark::Low
-    } else {
-        Mark::None
-    }
-}
+use super::battery::{glyph, level};
 
-/// The Material Symbols glyph: the fill level in seven steps, the charging
-/// ones while charging, `power` on AC when not charging.
-fn glyph(s: &State) -> &'static str {
-    let p = s.percent;
+/// The item's mark: charging first, then low or critical.
+fn mark(s: &State) -> Mark {
     if s.charge == Charge::Charging {
-        return match p {
-            95.. => "battery_charging_full",
-            80.. => "battery_charging_80",
-            60.. => "battery_charging_60",
-            50.. => "battery_charging_50",
-            30.. => "battery_charging_30",
-            _ => "battery_charging_20",
-        };
+        return Mark::Charging;
     }
-    if !s.on_battery {
-        return "power";
+    match level(s) {
+        Level::Critical => Mark::Critical,
+        Level::Low => Mark::Low,
+        Level::Normal => Mark::None,
     }
-    if p <= s.critical {
-        return "battery_alert";
-    }
-    if p >= 95 {
-        return "battery_full";
-    }
-    [
-        "battery_0_bar",
-        "battery_1_bar",
-        "battery_2_bar",
-        "battery_3_bar",
-        "battery_4_bar",
-        "battery_5_bar",
-        "battery_6_bar",
-    ][usize::from(p) * 7 / 100]
 }
 
 /// "3 h 12 min", "1 h 05 min", "38 min"; empty for 0 (unknown).
@@ -85,7 +50,7 @@ pub fn items(s: &State) -> Vec<Item> {
     if !s.present {
         return Vec::new();
     }
-    let mark = level(s);
+    let mark = mark(s);
     vec![Item {
         id: "battery".into(),
         icon: glyph(s).into(),
