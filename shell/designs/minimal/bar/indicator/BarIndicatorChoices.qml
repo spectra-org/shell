@@ -1,8 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../core"
-import "blocks"
+import "../../../../core"
+import "../../blocks"
+import "../.."
 
 // BarIndicator's outputs look: a pill with a glyph per choice, the active
 // one filled (urgent: in error); with one choice or none, just the glyph.

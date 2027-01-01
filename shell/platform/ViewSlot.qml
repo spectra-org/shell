@@ -56,9 +56,8 @@ Item {
             return e;
         // A shipped view's `dir` is its folder's name: in the first
         // SPECTRA_NODES dir, else the package's nodes beside the shell.
-        const nodes = (Quickshell.env("SPECTRA_NODES") || "").split(":")[0] || Quickshell.shellDir + "/../nodes";
         return Object.assign({}, e, {
-            dir: nodes + "/" + e.dir
+            dir: Router.nodesDir() + "/" + e.dir
         });
     }
     readonly property string url: {

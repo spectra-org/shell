@@ -1,21 +1,16 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../core"
-import "../../contracts" as Contracts
-import "blocks"
+import "../../../../core"
+import "../../../../contracts" as Contracts
+import "../.."
 
 // One bar item from indicator@1 (197), drawn the same way for every
 // provider. In a pill (`plain`): its glyph alone in a slot. On its own, a
 // look (`cfg.look`; default ring with a level, else the glyph in a
-// control-sized slot):
-//   output:  the glyph
-//   ring:    the glyph in a thin ring that fills with the level
-//   outputs: a pill with a glyph per choice, the active one filled
-//   bar:     the glyph over a short line that fills with the level
-//   volume:  the level glyph over the label
-//   value:   a reading: the glyph (tertiary) over the label in a pill
-//            (the item's suggested `look`, the weather)
+// control-sized slot), one file each: output (IndicatorGlyph), ring
+// (IndicatorRing), outputs (BarIndicatorChoices), bar (IndicatorLine),
+// volume (IndicatorVolume), value (IndicatorValue), glyph (IndicatorSlot).
 // Tones: active the status colour, normal the icon colour, warn yellow,
 // urgent error, off dimmed; on its own an active item with one choice
 // (nothing to switch to) takes the icon colour. Busy pulses. A battery's
@@ -155,98 +150,36 @@ Item {
 
     Component {
         id: glyphOnly
-        Icon {
-            id: icon
-            name: root.it.icon
-            size: Look.barIconSize
-            filled: !root.it.outline
-            color: root.glyphColor
-
-            SequentialAnimation on opacity {
-                running: root.it.busy ?? false
-                loops: Animation.Infinite
-                onRunningChanged: if (!running)
-                    icon.opacity = 1
-                NumberAnimation {
-                    to: 0.35
-                    duration: 600
-                    easing.type: Easing.InOutSine
-                }
-                NumberAnimation {
-                    to: 1
-                    duration: 600
-                    easing.type: Easing.InOutSine
-                }
-            }
+        IndicatorPulse {
+            indicator: root
         }
     }
 
     Component {
         id: slot
-        Item {
-            implicitWidth: Look.control.sm
-            implicitHeight: Look.control.sm
-            Loader {
-                anchors.centerIn: parent
-                sourceComponent: glyphOnly
-            }
+        IndicatorSlot {
+            indicator: root
         }
     }
 
     Component {
         id: glyph
-        Icon {
-            name: root.it.icon
-            size: Look.barIconSize
-            filled: root.fill
-            color: root.tint
+        IndicatorGlyph {
+            indicator: root
         }
     }
 
     Component {
         id: ring
-        Ring {
-            size: Look.barAudioRingSize
-            thickness: Look.barAudioRingThickness
-            value: root.level
-            accent: root.levelColor
-
-            Icon {
-                anchors.centerIn: parent
-                name: root.it.icon
-                size: Look.barIconSize
-                filled: root.fill
-                color: root.tint
-            }
+        IndicatorRing {
+            indicator: root
         }
     }
 
     Component {
         id: line
-        Column {
-            spacing: Look.space.xs
-
-            Icon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                name: root.it.icon
-                size: Look.barIconSize
-                filled: root.fill
-                color: root.tint
-            }
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Look.barAudioLineWidth
-                height: Look.barAudioLineHeight
-                radius: height / 2
-                color: Theme.surfaceContainerHighest
-
-                Rectangle {
-                    width: parent.width * root.level
-                    height: parent.height
-                    radius: parent.radius
-                    color: root.levelColor
-                }
-            }
+        IndicatorLine {
+            indicator: root
         }
     }
 
@@ -259,47 +192,15 @@ Item {
 
     Component {
         id: number
-        Column {
-            spacing: 0
-
-            Icon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                name: root.it.levelIcon || root.it.icon
-                size: Look.barIconSize
-                filled: Look.barIconFilled
-                color: root.urgent ? Theme.error : Look.barStatusColor
-            }
-            Label {
-                anchors.horizontalCenter: parent.horizontalCenter
-                role: "caption"
-                tabular: true
-                color: Look.barIconColor
-                text: root.it.label
-            }
+        IndicatorVolume {
+            indicator: root
         }
     }
 
     Component {
         id: reading
-        Pill {
-            id: chip
-            readonly property bool off: root.it.tone === "off"
-            thickness: Look.barPillWidth
-            spacing: 0
-
-            Icon {
-                visible: name !== ""
-                name: root.it.icon
-                size: Look.barIconSize
-                filled: true
-                color: chip.off ? Theme.outline : Theme.tertiary
-            }
-            Label {
-                role: "caption"
-                tabular: true
-                color: chip.off ? Theme.outline : Theme.onSurface
-                text: root.it.label
-            }
+        IndicatorValue {
+            indicator: root
         }
     }
 }

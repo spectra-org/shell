@@ -1,0 +1,8 @@
+BarIndicatorChoices BarIndicatorChoices.qml
+IndicatorPulse IndicatorPulse.qml
+IndicatorSlot IndicatorSlot.qml
+IndicatorGlyph IndicatorGlyph.qml
+IndicatorRing IndicatorRing.qml
+IndicatorLine IndicatorLine.qml
+IndicatorVolume IndicatorVolume.qml
+IndicatorValue IndicatorValue.qml

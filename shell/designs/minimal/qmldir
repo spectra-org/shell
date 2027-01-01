@@ -1,8 +1,7 @@
 StatsPanel StatsPanel.qml
 LauncherPanel LauncherPanel.qml
 Bar Bar.qml
-BarIndicator BarIndicator.qml
-BarIndicatorChoices BarIndicatorChoices.qml
+BarIndicator bar/indicator/BarIndicator.qml
 Background Background.qml
 LockView LockView.qml
 LockSurface LockSurface.qml
