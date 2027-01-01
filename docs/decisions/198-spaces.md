@@ -162,3 +162,13 @@ Built on `modes`: `modes@1`, the `modes` node (`crates/rules/src/node.rs` beside
 - **Flaw:** the chip itself and the decision whether the bar needs one elsewhere still read v1 state in `BarContent`.
 
 **Phase 2 stacked (inferred, 2027-01-01; overrule any):** the four parts sit in the order layout, workspaces, tray, modes. BarContent's `special()` keeps only minimal's own entries (status/wifi/bluetooth, privacy, sharing, home, connect, nextcloud, `custom:`, `plugin:`); workspaces, tray and modes take the one path for views. `ViewSlot` passes `arg` (from `<id>:<arg>`), `monitor` and `host`, each only to a view that declares it. The design check counts minimal's `motion` and both `sharing` folders as extras; minimal's motion types reach views through `Spectra.Design` (minimal's qmldir), so `Spectra.Design.Minimal` has no motion import. The gallery's pins (`FakeTray`, `FakeWorkspaces`, modes@1) merge into `Router.pinned`.
+
+## Phase 3: OSD (inferred, 2027-01-01; overrule any)
+Built on `osd`, not yet tried live by you. Settles 197's open item: the OSD is a host with a `level@1` slot.
+- **`level@1`** (`many`): `{levels: [{id, icon, value, off, toggles, label, monitor, steps, tone}]}`; commands `set {id, value}`, `step {id, dir}` (one wheel notch), `toggle {id}`; event `show {id}`. `value` is 0 to 1 (a volume above 100 % goes above 1); `monitor` is the screen a level belongs to; `steps` marks a level in steps (no percentage on the ring); `tone` is `primary`, `secondary` or `tertiary`.
+- **Providers:** the audio node (`volume`, `mic`; only while ready) and the brightness node (`brightness:<port>` per monitor, `keyboard`); `audio@1` and `brightness@1` are unchanged.
+- **Who says `show`:** the provider, when a value changes (also by another tool), not for one that just appeared or became the default (1 s), and for a volume key that cannot move the value. The state goes out before the event.
+- **The slot:** `[designs.minimal.layout] osd`, else `[osd] entries` (both set: a config warning). The new key takes any id; `[osd] entries` stays checked against the four. An entry takes the levels `x` and `x:<arg>`; of several screens it shows the one changed last, else this screen's. No per-monitor `osd` slot.
+- **Keys:** the volume keys moved to the audio node (`VolumeKeys.qml`); the brightness node is Rust, so the light keys are `shell/modules/brightness/LightKeys.qml`, registered by `shell.qml` for any design.
+- **Flaws:** a screen's name and the wheel's optimistic 5 % for a screen's level are still the OSD's; an absent provider's level just takes no space, also for an id nothing fills (no warning).
+- **Open:** a per-monitor slot; another design's OSD host.

@@ -4,8 +4,8 @@ The brightness module: controls monitor brightness, external monitors via ddcuti
 
 ## How it works now
 - On `WindowsChanged`/`RolesChanged` it detects the controllable monitors (Hyprland's monitors minus `ignore`) in a spawned task: `ddcutil detect --brief` maps DRM connectors to I2C buses, brightnessctl finds backlights. A detection that missed an external monitor retries once after 2.5 s (fresh monitors are often not DDC-ready).
-- Publishes a `BrightnessMap` (monitor → percent) as `state.brightness` and the keyboard as `state.kbd_backlight`; the node below turns them into `brightness@1`, which the OSD (crates/osd, `shell/modules/osd`) shows.
-- Node (197, `src/node.rs`, `nodes/brightness`): `brightness@1` (docs/contracts/brightness.md), Rust, linked into the daemon. It keeps the module's last state from the start of the daemon (the bus does not replay) and turns commands (`set`, `step`, `key`, `set_keyboard`, `step_keyboard`) into the module's bus events, so there is one writer per light; with nothing to control, or a monitor name it does not have, a command answers an error. `set`'s `monitor` is a port name (specs are the CLI's).
+- Publishes a `BrightnessMap` (monitor → percent) as `state.brightness` and the keyboard as `state.kbd_backlight`; the node below turns them into `brightness@1` and the `level@1` levels the OSD shows.
+- Node (197, `src/node/`, `nodes/brightness`): `brightness@1` (docs/contracts/brightness.md), Rust, linked into the daemon. It keeps the module's last state from the start of the daemon (the bus does not replay) and turns commands (`set`, `step`, `key`, `set_keyboard`, `step_keyboard`) into the module's bus events, so there is one writer per light; with nothing to control, or a monitor name it does not have, a command answers an error. `set`'s `monitor` is a port name (specs are the CLI's).
 - Changes come as `BrightnessSet { monitor, change }` from `spectra brightness up|down|set <0-100> [--monitor <spec>]` (no `--monitor`: all controllable monitors) and the node's `set` and `step`.
 - Idle dim (166): `Event::Dim(Some(p))` writes p % of the current value to the backlight (panel) monitors only, `Dim(None)` writes the value back; `state.brightness` is not touched (no OSD, and a key press while dimmed undims first).
 - Laptop panel (166): found in sysfs (`/sys/class/backlight`, `SPECTRA_SYSFS` moves the root; a platform backlight before `acpi_video*`), else brightnessctl; written with logind's `Session.SetBrightness("backlight", dev, raw)` (no udev rule or root needed), brightnessctl after logind refuses once; watched with inotify, so another tool's change updates `state.brightness` (and the OSD).
@@ -21,5 +21,5 @@ The brightness module: controls monitor brightness, external monitors via ddcuti
 - `src/lib.rs`: `Config`, `Backend`, the runner, writers, the run loop.
 - `src/detect.rs`: ddcutil and brightnessctl output parsers, one detection pass.
 - `src/write.rs`: the per-light writers; `src/backlight/`: sysfs (`sysfs.rs`, the watch) and logind (`logind.rs`); `src/kbd.rs`: the keyboard and the sysfs watches; `src/keys.rs`: `[brightness] keys`.
-- `src/dim.rs`: the idle dim; `src/feature.rs`: `BrightnessFeature`; `src/node.rs`: the `brightness@1` node; `src/tests.rs`, `src/tests/`.
+- `src/dim.rs`: the idle dim; `src/feature.rs`: `BrightnessFeature`; `src/node/`: the `brightness@1` node; `src/tests.rs`, `src/tests/`.
 - `crates/spectra/src/cli/brightness.rs`: the CLI; `nix/modules/nixos/brightness.nix`: `programs.spectra.brightness` (i2c access).

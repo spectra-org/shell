@@ -28,7 +28,7 @@ Each leaf: contract + fakes + suite (`tools/contracts/gen`), node, consumers mov
 
 **Open:**
 - Indicator ordering and grouping in the bar (today's config order, or a `group` field).
-- Whether the OSD becomes a host with a `level@1` contract (later) or keeps reading `audio@1`/`brightness@1` directly (now).
+- Whether the OSD becomes a host with a `level@1` contract (later) or keeps reading `audio@1`/`brightness@1` directly (now). Settled by 198 (Phase 3: OSD): a host with `level@1`.
 - Battery-less machines: settled with the battery leaf (present, no batteries).
 - v1 leftover (199): `radios@1` has no airplane command, so the airplane switch (`AirplaneRow`) still sends the v1 `airplane` message (`shell/modules/radios`). It goes once `radios@1` gets `set_airplane`.
 - The battery level and glyph rules are still in two places (`crates/power/src/node/item.rs`, minimal's `BatteryRules`); `power@1` carrying them would leave one.

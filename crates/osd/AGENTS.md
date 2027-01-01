@@ -3,7 +3,7 @@ Read the root AGENTS.md first; this file adds the rules for osd. Tier: stable.
 
 ## Rules
 - A feature module: depends on `spectra-core` only (plus anyhow, serde, schemars); no other Spectra crate. Brightness values come over the bus from crates/brightness, volume from the shell.
-- The daemon only resolves where and when; reading and changing volume/mic stays in the shell (`shell/modules/audio`).
+- The daemon only resolves where and when; values reach the OSD as `level@1` from their nodes (nodes/audio, nodes/brightness), never read here or by the OSD module.
 - Never change real volume, mute, brightness or the default audio output in checks; never run ddcutil/brightnessctl on real hardware (`[brightness] enable = false` in check configs).
 - Config types derive `schemars::JsonSchema`; after a change run `tools/nix-options/gen`.
 

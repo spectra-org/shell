@@ -1,5 +1,5 @@
 # brightness node: notes for agents
-Read the root AGENTS.md first, then `crates/brightness/AGENTS.md` (the node's code lives there, `src/node.rs`, and its rules hold). Tier: experimental.
+Read the root AGENTS.md first, then `crates/brightness/AGENTS.md` (the node's code lives there, `src/node/`, and its rules hold). Tier: experimental.
 
 ## Rules
 - Consumers use `Brightness {}` (`shell/contracts/`). QML parameter order is the required fields first: `set(percent, monitor)`, `step(steps, monitor)`, `key(steps, focused)`.
