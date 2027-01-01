@@ -1,0 +1,19 @@
+{
+    "about": "Sharing, music shown; Vesktop and zoom record.",
+    "state": {
+        "sharing": true,
+        "shown": true,
+        "hidden": [
+            "notifications",
+            "calendar",
+            "wallpaper",
+            "lock",
+            "passwords"
+        ],
+        "micApps": ["Vesktop"],
+        "micBlocked": false,
+        "cameraApps": ["zoom"],
+        "marks": []
+    },
+    "on": { "set_mic_blocked": { "patch": { "micBlocked": true } } }
+}

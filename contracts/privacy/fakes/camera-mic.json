@@ -1,0 +1,13 @@
+{
+    "about": "Vesktop records, zoom has the camera.",
+    "state": {
+        "sharing": false,
+        "shown": false,
+        "hidden": [],
+        "micApps": ["Vesktop"],
+        "micBlocked": false,
+        "cameraApps": ["zoom"],
+        "marks": []
+    },
+    "on": { "set_mic_blocked": { "patch": { "micBlocked": true } } }
+}

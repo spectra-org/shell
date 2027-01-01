@@ -1,0 +1,13 @@
+{
+    "about": "The microphone is blocked.",
+    "state": {
+        "sharing": false,
+        "shown": false,
+        "hidden": [],
+        "micApps": [],
+        "micBlocked": true,
+        "cameraApps": [],
+        "marks": []
+    },
+    "on": { "set_mic_blocked": { "patch": { "micBlocked": false } } }
+}

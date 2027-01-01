@@ -18,6 +18,8 @@ Pairing Pairing.qml
 PairingProvider PairingProvider.qml
 Power Power.qml
 PowerProvider PowerProvider.qml
+Privacy Privacy.qml
+PrivacyProvider PrivacyProvider.qml
 Radios Radios.qml
 RadiosProvider RadiosProvider.qml
 Tray Tray.qml

@@ -9,6 +9,7 @@
 .import "network.js" as Network
 .import "pairing.js" as Pairing
 .import "power.js" as Power
+.import "privacy.js" as Privacy
 .import "radios.js" as Radios
 .import "tray.js" as Tray
 .import "workspaces.js" as Workspaces
@@ -23,6 +24,7 @@ var byContract = {
     "network@1": Network.scenarios,
     "pairing@1": Pairing.scenarios,
     "power@1": Power.scenarios,
+    "privacy@1": Privacy.scenarios,
     "radios@1": Radios.scenarios,
     "tray@1": Tray.scenarios,
     "workspaces@1": Workspaces.scenarios

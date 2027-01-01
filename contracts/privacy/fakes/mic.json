@@ -1,0 +1,13 @@
+{
+    "about": "Vesktop records the microphone.",
+    "state": {
+        "sharing": false,
+        "shown": false,
+        "hidden": [],
+        "micApps": ["Vesktop"],
+        "micBlocked": false,
+        "cameraApps": [],
+        "marks": []
+    },
+    "on": { "set_mic_blocked": { "patch": { "micBlocked": true } } }
+}

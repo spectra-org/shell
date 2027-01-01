@@ -1,0 +1,13 @@
+{
+    "about": "Blocked while Vesktop has the microphone.",
+    "state": {
+        "sharing": false,
+        "shown": false,
+        "hidden": [],
+        "micApps": ["Vesktop"],
+        "micBlocked": true,
+        "cameraApps": [],
+        "marks": []
+    },
+    "on": { "set_mic_blocked": { "patch": { "micBlocked": false } } }
+}

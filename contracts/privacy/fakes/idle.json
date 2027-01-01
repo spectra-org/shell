@@ -1,0 +1,13 @@
+{
+    "about": "Nothing shared or recorded.",
+    "state": {
+        "sharing": false,
+        "shown": false,
+        "hidden": [],
+        "micApps": [],
+        "micBlocked": false,
+        "cameraApps": [],
+        "marks": []
+    },
+    "on": { "set_mic_blocked": { "patch": { "micBlocked": true } } }
+}

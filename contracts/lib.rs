@@ -17,6 +17,7 @@ pub mod modes;
 pub mod network;
 pub mod pairing;
 pub mod power;
+pub mod privacy;
 pub mod radios;
 pub mod tray;
 pub mod workspaces;
@@ -80,6 +81,7 @@ pub fn all() -> Vec<Entry> {
         entry::<network::Network>("network", "Network", network::FAKES),
         entry::<pairing::Pairing>("pairing", "Pairing", pairing::FAKES),
         entry::<power::Power>("power", "Power", power::FAKES),
+        entry::<privacy::Privacy>("privacy", "Privacy", privacy::FAKES),
         entry::<radios::Radios>("radios", "Radios", radios::FAKES),
         with_assets::<tray::Tray>("tray", "Tray", tray::FAKES, tray::FAKE_ASSETS),
         entry::<workspaces::Workspaces>("workspaces", "Workspaces", workspaces::FAKES),
