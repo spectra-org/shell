@@ -1,5 +1,5 @@
 # 197 The next leaves as nodes (audio, battery, brightness, bluetooth) and the bar's first `many` contract, `indicator@1`
-Status: accepted (you, 2026-12-26: "yes"; audio first, building on `leaves`) · Source: you (2026-12-26: indicator@1 now; one decision, leaves one by one; power and brightness in Rust; bluetooth a QML adapter plus a Rust pairing node; audio a Quickshell adapter; a node ships its popout; audio first) + inferred (shapes, names)
+Status: done (you, 2027-01-01: "works, merge it"; all four leaves merged) · Source: you (2026-12-26: indicator@1 now; one decision, leaves one by one; power and brightness in Rust; bluetooth a QML adapter plus a Rust pairing node; audio a Quickshell adapter; a node ships its popout; audio first) + inferred (shapes, names)
 
 **Decision:** the second step of 195 after 196. Four leaves become nodes, built, tested by you and merged **one at a time**, in this order: **audio, battery, brightness, bluetooth**. With the first one comes `indicator@1`, the first `many` contract: every simple bar item is an indicator the design draws; wifi moves onto it too.
 
