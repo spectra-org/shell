@@ -1,5 +1,6 @@
 //! `spectra graph` (196): the router's nodes, contracts and absent needs;
-//! `spectra graph watch <contract>` follows one contract's messages.
+//! `spectra graph watch <contract>` follows one contract's messages,
+//! `spectra graph schema <contract>` prints its JSON Schema.
 
 use std::path::Path;
 
@@ -12,9 +13,15 @@ pub enum GraphCmd {
     /// come (JSON lines), until interrupted. Starts nothing: a contract
     /// nobody needs shows absent.
     Watch { contract: String },
+    /// Print one contract's JSON Schema (state, command, event) as the router
+    /// checks messages against it. Needs no daemon.
+    Schema { contract: String },
 }
 
 pub async fn run(path: &Path, cmd: Option<GraphCmd>, json: bool) -> anyhow::Result<()> {
+    if let Some(GraphCmd::Schema { contract }) = &cmd {
+        return schema(contract);
+    }
     let (mut lines, mut w) = super::connect(path).await?;
     let first = match &cmd {
         None => serde_json::json!({"type": "graph"}),
@@ -22,6 +29,7 @@ pub async fn run(path: &Path, cmd: Option<GraphCmd>, json: bool) -> anyhow::Resu
             spectra_router::ContractId::parse(contract)?;
             serde_json::json!({"type": "subscribe", "contract": contract})
         }
+        Some(GraphCmd::Schema { .. }) => unreachable!("answered above"),
     };
     w.write_all(format!("{{\"type\":\"router\"}}\n{first}\n").as_bytes())
         .await?;
@@ -46,4 +54,22 @@ pub async fn run(path: &Path, cmd: Option<GraphCmd>, json: bool) -> anyhow::Resu
         }
     }
     anyhow::bail!("daemon closed connection")
+}
+
+/// The schema the router builds from the contract's Rust types.
+fn schema(contract: &str) -> anyhow::Result<()> {
+    let id = spectra_router::ContractId::parse(contract)?;
+    let spec = crate::nodes::specs()
+        .into_iter()
+        .find(|s| s.id == id)
+        .ok_or_else(|| anyhow::anyhow!("no schema for {contract}"))?;
+    let v = serde_json::json!({
+        "id": contract,
+        "kind": spec.kind,
+        "state": spec.state,
+        "command": spec.command,
+        "event": spec.event,
+    });
+    println!("{}", serde_json::to_string_pretty(&v)?);
+    Ok(())
 }

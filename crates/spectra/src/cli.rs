@@ -184,7 +184,7 @@ enum Cmd {
         cmd: Vec<String>,
     },
     /// The router (196): nodes, contracts, providers and absent needs;
-    /// `watch <contract>` follows one contract.
+    /// `watch <contract>` follows one contract, `schema <contract>` prints its schema.
     Graph {
         #[command(subcommand)]
         cmd: Option<graph::GraphCmd>,
