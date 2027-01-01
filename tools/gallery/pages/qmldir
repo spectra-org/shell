@@ -65,3 +65,5 @@ Case Case.qml
 Pin Pin.qml
 singleton Pins Pins.qml
 singleton FakeIndicators FakeIndicators.qml
+TrayTintStrips TrayTintStrips.qml
+WorkspaceSpecials WorkspaceSpecials.qml
