@@ -32,3 +32,12 @@ Status: accepted (you, 2027-01-01) · Source: you (2027-01-01: "its hard to just
 
 **Open:**
 - Whether a node skeleton gets a generator (`spectra new node`) with the user-nodes work.
+
+**Settled in the cleanup (inferred, 2027-01-01; overrule any):**
+- **The crates sit at the repo root beside `contracts/`:** `contracts-gen` (typed QML, QML fakes, docs, graph docs), `contracts-check` (the uses, design@1 and override checks) and `contracts-test` (the suite, a fake as a provider; a dev-dependency only).
+- **`spectra graph schema <id>`** prints the JSON Schema the router checks against, in place of the committed `schema.json`.
+- **Fakes reach QML through the `ContractFakes` singleton** (`shell/core/`): empty in the shell; the gallery and probes fill it from the generated `shell/contracts/fakes/all.js`. A page may also import one contract's `fakes/<name>.js`. A generated test checks the shell and the nodes never import the fakes.
+- **One fake scenario per line** in the generated fakes, so a file stays short and a diff shows the scenario that changed.
+- **`spectra_contracts::get("<id>")`** finds a contract (tests), in place of hand-written `all().find(…)`.
+- **`shell/designs/minimal/extras.toml`** is the one list of minimal's extras (types by path, and whole shell modules, now none); `tools/design/gen` writes the `Spectra.Design` and `Spectra.Design.Minimal` qmldirs from it and `design@1.toml`, and the graph check reads it.
+- **A shell type outside design@1 and the extras counts as internal** for the design check: a view naming one fails, however it got imported.

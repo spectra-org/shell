@@ -104,7 +104,7 @@ A design names its slots (minimal: `bar`; later `lock`, `osd`); ids are view or 
 - **The time for views is `Spectra.now`** (the plugin api, 184), not a design@1 token: it is the shell's data, already the bar's time (wall clock every second, the gallery's fixed time). A view may import `Spectra` besides `Spectra.Design` and `Spectra.Contracts`.
 - **Shipped views stand in while the router is absent** (`shell/contracts/views.js`, generated): the clock stays through a daemon restart and the gallery needs no pinning; a user's node's views need the router.
 - **Data before views:** a bar entry that is both an indicator id and a view id shows the indicator.
-- **`Spectra.Design` stays re-exports** of minimal's folders (a subset would load second singletons), so the check, not the import, enforces design@1; the radio rows moved out to `Spectra.Design.Minimal`. A node popout the battery, brightness or Bluetooth branches add that uses them needs the import and `extras = ["minimal"]` when it becomes a view.
+- ~~**`Spectra.Design` stays re-exports** of minimal's folders (a subset would load second singletons), so the check, not the import, enforces design@1; the radio rows moved out to `Spectra.Design.Minimal`. A node popout the battery, brightness or Bluetooth branches add that uses them needs the import and `extras = ["minimal"]` when it becomes a view.~~ **Superseded by 199:** `Spectra.Design` exports exactly design@1, from generated qmldirs that point at the shell's own files (no second singletons).
 - **The running design is a constant (`minimal`)** in ViewSlot until a second design exists.
 - **`popout` may still name a `.qml` file** of its node, so the leaves building now keep working; a node file loaded that way is not checked against design@1.
 
