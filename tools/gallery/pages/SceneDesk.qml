@@ -113,6 +113,8 @@ Item {
     }
 
     BarContent {
+        // The weather node's item (indicator@1's fake).
+        indicatorFake: "weather"
         x: desk.barRight ? parent.width - width - Look.barMargin : Look.barMargin
         y: Look.barMargin
         width: Look.barWidth

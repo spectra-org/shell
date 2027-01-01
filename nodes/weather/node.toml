@@ -1,0 +1,5 @@
+# The bar's weather item (indicator@1) over the weather module; Rust,
+# linked into the daemon (crates/weather/src/node).
+name = "weather"
+provides = ["indicator@1"]
+process = "daemon"

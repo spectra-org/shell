@@ -49,6 +49,7 @@ The simple bar items: a glyph with its tone, label, level and choices, the popou
 | `label` | string | A short value (a volume, a count); empty for none. |
 | `level` | number or null | A level from 0 to 1 a look may draw (a ring, a line); null for none. |
 | `levelIcon` | string | The glyph for a look that shows `label` as the value (a speaker by volume); empty: `icon`. |
+| `look` | string | The look the provider suggests; a design or the bar's config may draw another. `value`: a reading, its glyph over `label` (the weather). Empty: the design's choice. |
 | `outline` | boolean | Never draw the glyph filled (a filled one is a solid block). |
 | `popout` | string | The popout: the id of a view the node ships (view@1, fits `popout`), or a QML file relative to its folder (ends in `.qml`); empty for none. The bar loads it with `cfg` (its table for the item) and `popouts` (its popout state, for keeping the popout open). |
 | `tone` | Tone | How the glyph reads. |
@@ -73,4 +74,5 @@ Each gets one result (ok or an error).
 - `audio-muted`: The audio item muted, one output.
 - `wifi`: The Wi-Fi item: connected at full signal.
 - `wifi-connecting`: The Wi-Fi item while it connects (pulses).
+- `weather`: The weather item: cloudy, 8°.
 - `empty`: A provider with nothing to show (no Wi-Fi card).

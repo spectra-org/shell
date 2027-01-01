@@ -14,6 +14,8 @@ import "blocks"
 //   outputs: a pill with a glyph per choice, the active one filled
 //   bar:     the glyph over a short line that fills with the level
 //   volume:  the level glyph over the label
+//   value:   a reading: the glyph (tertiary) over the label in a pill
+//            (the item's suggested `look`, the weather)
 // Tones: active the status colour, normal the icon colour, warn yellow,
 // urgent error, off dimmed; on its own an active item with one choice
 // (nothing to switch to) takes the icon colour. Busy pulses. A battery's
@@ -44,7 +46,7 @@ Item {
     readonly property var choices: JSON.parse(choicesKey)
     readonly property bool single: choices.length <= 1
     readonly property real level: it.level ?? 0
-    readonly property string look: cfg?.look ?? (it.level !== null && it.level !== undefined ? "ring" : "glyph")
+    readonly property string look: cfg?.look ?? (it.look || (it.level !== null && it.level !== undefined ? "ring" : "glyph"))
     readonly property bool urgent: it.tone === "urgent"
 
     function toneColor(tone) {
@@ -148,7 +150,7 @@ Item {
         id: body
         anchors.centerIn: root.plain ? parent : undefined
         anchors.horizontalCenter: root.plain ? undefined : parent.horizontalCenter
-        sourceComponent: root.plain ? glyphOnly : root.look === "outputs" ? pill : root.look === "bar" ? line : root.look === "volume" ? number : root.look === "ring" ? ring : root.look === "glyph" ? slot : glyph
+        sourceComponent: root.plain ? glyphOnly : root.look === "outputs" ? pill : root.look === "bar" ? line : root.look === "volume" ? number : root.look === "value" ? reading : root.look === "ring" ? ring : root.look === "glyph" ? slot : glyph
     }
 
     Component {
@@ -272,6 +274,30 @@ Item {
                 role: "caption"
                 tabular: true
                 color: Look.barIconColor
+                text: root.it.label
+            }
+        }
+    }
+
+    Component {
+        id: reading
+        Pill {
+            id: chip
+            readonly property bool off: root.it.tone === "off"
+            thickness: Look.barPillWidth
+            spacing: 0
+
+            Icon {
+                visible: name !== ""
+                name: root.it.icon
+                size: Look.barIconSize
+                filled: true
+                color: chip.off ? Theme.outline : Theme.tertiary
+            }
+            Label {
+                role: "caption"
+                tabular: true
+                color: chip.off ? Theme.outline : Theme.onSurface
                 text: root.it.label
             }
         }

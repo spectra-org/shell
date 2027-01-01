@@ -14,6 +14,7 @@ flowchart LR
     n_power["power"]
     n_radios["radios"]
     n_shell["shell"]
+    n_weather["weather"]
     c_audio_1(["audio@1"])
     c_bluetooth_1(["bluetooth@1"])
     c_brightness_1(["brightness@1"])
@@ -49,6 +50,7 @@ flowchart LR
     n_shell --> c_power_1
     n_shell --> c_radios_1
     n_shell --> c_views_1
+    c_indicator_1 --> n_weather
 ```
 
 | Node | Runs in | Provides | Needs | Starts |
@@ -62,3 +64,4 @@ flowchart LR
 | power | the daemon | power@1, indicator@1 | config@1 | when needed |
 | radios | the daemon | radios@1 | - | when needed |
 | shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, network@1, pairing@1, power@1, radios@1, views@1 | always |
+| weather | the daemon | indicator@1 | - | when needed |

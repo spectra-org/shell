@@ -1,0 +1,8 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "The bar's weather item (indicator@1) from the weather module's state: a Rust node in the daemon; the design draws it."
+decisions = [198]
+live = [
+  "nix develop -c tools/router-test/load.sh: the weather node runs and publishes its item",
+]

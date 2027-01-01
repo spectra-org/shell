@@ -10,6 +10,7 @@ pub mod cache;
 pub mod config;
 pub mod http;
 pub mod model;
+pub mod node;
 pub mod provider;
 pub mod resolve;
 pub mod run;

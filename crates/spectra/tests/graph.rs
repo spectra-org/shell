@@ -120,3 +120,31 @@ fn views_keep_to_design_1() {
     }
     assert!(problems.is_empty(), "{problems:#?}");
 }
+
+/// A design's own views (`designs/<name>/views/<id>.qml`, 198) replace a
+/// view that exists and keep to design@1 plus that design's extras.
+#[test]
+fn design_views_replace_real_views() {
+    let registry = Registry::load(&[repo().join("nodes")]);
+    let views: BTreeSet<String> = registry
+        .nodes
+        .values()
+        .flat_map(|n| n.views.iter().map(|v| v.id.clone()))
+        .collect();
+    let rules = design_rules();
+    let designs = repo().join("shell/designs");
+    let mut problems = Vec::new();
+    for (design, ids) in spectra_contracts::overrides::list(&designs) {
+        for id in ids {
+            let p = designs
+                .join(&design)
+                .join("views")
+                .join(format!("{id}.qml"));
+            let text = std::fs::read_to_string(p).unwrap();
+            problems.extend(spectra_contracts::overrides::problems(
+                &design, &id, &text, &views, &rules,
+            ));
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}

@@ -26,6 +26,10 @@ pub fn factories(bus: &Bus) -> BTreeMap<String, Factory> {
             "brightness".to_string(),
             spectra_brightness::node::factory(bus.clone()),
         ),
+        (
+            "weather".to_string(),
+            spectra_weather::node::factory(bus.clone()),
+        ),
     ])
 }
 

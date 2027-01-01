@@ -18,5 +18,5 @@ The weather module: finds the location, fetches and caches the report from Open-
 - `src/provider.rs`: the ports; `src/adapters/`: Open-Meteo, ip-api, the kinds; `src/http.rs`: the HTTP port and `system_http()`.
 - `src/run.rs`: the loop, backoff; `src/cache.rs`: weather.json; `src/model.rs`, `src/view.rs`: the report and its shown units.
 - `src/feature.rs`: `WeatherFeature`; `src/tests.rs`.
-- `shell/modules/weather/Weather.qml`: data; `shell/designs/minimal/weather/`, `Weather*.qml`, `BarWeather.qml`, `LockWeather*.qml`: visuals.
+- `shell/modules/weather/Weather.qml`: data; `shell/designs/minimal/weather/`, `Weather*.qml`, `LockWeather*.qml`: visuals. The bar's weather entry is the `weather` node's indicator@1 item (`src/node/`, nodes/weather), drawn by the design.
 - Gallery pages WeatherLooks, WeatherHours, WeatherWidget, DockWidgets.

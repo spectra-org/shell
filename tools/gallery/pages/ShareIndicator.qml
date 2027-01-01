@@ -114,6 +114,8 @@ Page {
                         color: Theme.tertiaryContainer
 
                         BarContent {
+                            // The weather node's item (indicator@1's fake).
+                            indicatorFake: "weather"
                             x: Look.barMargin
                             y: Look.barMargin
                             width: Look.barWidth

@@ -59,6 +59,11 @@ pub struct Item {
     pub popout: String,
     /// The default actions; a bar's own config may name others.
     pub actions: Actions,
+    /// The look the provider suggests; a design or the bar's config may draw
+    /// another. `value`: a reading, its glyph over `label` (the weather).
+    /// Empty: the design's choice.
+    #[serde(default)]
+    pub look: String,
 }
 
 /// How the glyph reads.
@@ -149,5 +154,6 @@ pub const FAKES: &[(&str, &str)] = &[
         "wifi-connecting",
         include_str!("fakes/wifi-connecting.json"),
     ),
+    ("weather", include_str!("fakes/weather.json")),
     ("empty", include_str!("fakes/empty.json")),
 ];

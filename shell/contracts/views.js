@@ -75,3 +75,6 @@ var shipped = {
     ]
   }
 };
+
+// Each design's own views (designs/<name>/views/<id>.qml), by design.
+var overrides = {};

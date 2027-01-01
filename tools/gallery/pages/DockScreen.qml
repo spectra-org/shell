@@ -74,6 +74,8 @@ Column {
         }
 
         BarContent {
+            // The weather node's item (indicator@1's fake).
+            indicatorFake: "weather"
             visible: c.bar !== ""
             x: c.bar === "right" ? parent.width - width - Look.barMargin : Look.barMargin
             y: Look.barMargin

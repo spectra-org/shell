@@ -1,0 +1,29 @@
+{
+    "about": "The weather item: cloudy, 8°.",
+    "state": {
+        "items": [
+            {
+                "id": "weather",
+                "icon": "cloud",
+                "outline": false,
+                "label": "8°",
+                "tooltip": "Weather 8°",
+                "badge": "",
+                "tone": "normal",
+                "charge": "none",
+                "busy": false,
+                "level": null,
+                "levelIcon": "",
+                "choices": [],
+                "popout": "",
+                "actions": {
+                    "primary": "",
+                    "secondary": "",
+                    "scroll": ""
+                },
+                "look": "value"
+            }
+        ]
+    },
+    "on": {}
+}

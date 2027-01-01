@@ -88,6 +88,8 @@ Page {
                                 active: false
                             }
                         ], null)
+                        // The weather node's item.
+                        indicatorFake: "weather"
                         workspaceSlots: Fake.workspaceSlots
                         workspaceSpecial: ""
                     }

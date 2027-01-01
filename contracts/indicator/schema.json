@@ -182,6 +182,11 @@
             "description": "The glyph for a look that shows `label` as the value (a speaker by\nvolume); empty: `icon`.",
             "type": "string"
           },
+          "look": {
+            "default": "",
+            "description": "The look the provider suggests; a design or the bar's config may draw\nanother. `value`: a reading, its glyph over `label` (the weather).\nEmpty: the design's choice.",
+            "type": "string"
+          },
           "outline": {
             "description": "Never draw the glyph filled (a filled one is a solid block).",
             "type": "boolean"

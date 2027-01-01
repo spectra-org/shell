@@ -9,7 +9,8 @@
 # bluetooth@1, pairing@1, indicator@1 and views@1 (the clock's view) live and
 # commands reach every node (the power actions reach the fake logind only), or on a
 # QML error in the log (the bar's status and audio entries and
-# the Wi-Fi settings page are on screen), or if a password a QML node sends
+# the Wi-Fi settings page are on screen; the weather node runs; a layout
+# group and an id nothing fills, warned), or if a password a QML node sends
 # to network@1 shows up on the daemon's socket.
 #   nix develop -c tools/router-test/load.sh [seconds]   (a built spectra,
 #   fake-radios and fake-power: SPECTRA_BIN / FAKE_RADIOS / FAKE_POWER, else
@@ -169,6 +170,9 @@ socat UNIX-LISTEN:"$rt/tap.sock",fork EXEC:"$rt/tap-one" &
 # The bar's status entry and the Wi-Fi settings page: the consumers of network@1
 # (the status pill holds the battery item too).
 printf '\n[bar]\nentries = ["workspaces", "spacer", "status", "audio"]\n' >>"$SPECTRA_CONFIG"
+# Minimal's layout wins over it (198): a group, the clock's view, the
+# weather item (off here: no space) and an id nothing fills (warned once).
+printf '\n[designs.minimal.layout]\nbar = ["workspaces", "spacer", "status", ["wifi", "battery"], "audio", "weather", "nothing-here", "clock"]\n' >>"$SPECTRA_CONFIG"
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_NODES=$repo/nodes:$rt/nodes \
     HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$rt/qs" --shell-dir "$repo/shell" \
     >"$rt/shell.log" 2>&1 &
@@ -201,6 +205,7 @@ check '.nodes[] | select(.name == "pairing") | .status == "running"' "the pairin
 check '.contracts[] | select(.id == "bluetooth@1") | .live' "bluetooth@1 is not live"
 check '.contracts[] | select(.id == "pairing@1") | .live' "pairing@1 is not live"
 check '.contracts[] | select(.id == "views@1") | .live' "views@1 is not live"
+check '.nodes[] | select(.name == "weather") | .status == "running"' "the weather node is not running"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
@@ -275,7 +280,15 @@ grep -q "a secret was given" "$rt/fake.log" && grep -q "probeqml: connect true" 
     fail=1
 }
 log=$(sed 's/\x1b\[[0-9;]*m//g' "$rt/shell.log")
-bad=$(grep -E '\.(qml|js)(:[0-9]+(:[0-9]+)?:|\[[0-9]+:)|is not a type|is not installed|Type [^ ]+ unavailable|Failed to load|ReferenceError|TypeError|SyntaxError|router: ' <<<"$log" | grep -v 'fonts\|FontLoader' || true)
+grep -q 'bar: nothing fills the entry "nothing-here"' <<<"$log" || {
+    echo "router-load: FAIL no warning for the bar entry nothing fills" >&2
+    fail=1
+}
+grep -q "designs.minimal.layout.bar replaces bar.entries" <<<"$log" || {
+    echo "router-load: FAIL no config warning for the layout over bar.entries" >&2
+    fail=1
+}
+bad=$(grep -E '\.(qml|js)(:[0-9]+(:[0-9]+)?:|\[[0-9]+:)|is not a type|is not installed|Type [^ ]+ unavailable|Failed to load|ReferenceError|TypeError|SyntaxError|router: ' <<<"$log" | grep -v 'fonts\|FontLoader\|nothing fills the entry "nothing-here"' || true)
 if [ -n "$bad" ]; then
     echo "router-load: FAIL QML or router errors:" >&2
     printf '%s\n' "$bad" >&2

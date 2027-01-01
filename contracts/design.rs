@@ -25,7 +25,7 @@ pub struct Rules {
 }
 
 impl Rules {
-    fn in_api(&self, t: &str) -> bool {
+    pub(crate) fn in_api(&self, t: &str) -> bool {
         self.api
             .tokens
             .iter()
@@ -33,7 +33,7 @@ impl Rules {
             .any(|a| a == t)
     }
 
-    fn design_of(&self, t: &str) -> Option<&str> {
+    pub(crate) fn design_of(&self, t: &str) -> Option<&str> {
         self.extras
             .iter()
             .find(|(_, types)| types.contains(t))
@@ -57,7 +57,7 @@ fn code(text: &str) -> impl Iterator<Item = &str> {
 
 /// The capitalised names `text` uses as a type (`Name {`) or a singleton
 /// (`Name.x`), unqualified; inline components are its own.
-fn types(text: &str) -> BTreeSet<String> {
+pub(crate) fn types(text: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     let mut inline = BTreeSet::new();
     for line in code(text) {
@@ -94,7 +94,7 @@ fn types(text: &str) -> BTreeSet<String> {
     out
 }
 
-fn imports(text: &str) -> Vec<&str> {
+pub(crate) fn imports(text: &str) -> Vec<&str> {
     code(text)
         .filter_map(|l| l.trim_start().strip_prefix("import "))
         .map(|r| r.split_whitespace().next().unwrap_or(""))

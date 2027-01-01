@@ -2,7 +2,7 @@
 Read the root AGENTS.md first; this file adds the rules for weather. Tier: stable.
 
 ## Rules
-- A feature module: depends on `spectra-core` plus `serde`, `serde_json`, `anyhow`, `ureq`, `percent-encoding` (and schemars); no other Spectra crate.
+- A feature module: depends on `spectra-core` (and `spectra-contracts`, `spectra-router` for its node, `src/node/`) plus `serde`, `serde_json`, `anyhow`, `ureq`, `percent-encoding` (and schemars); no other Spectra crate.
 - Never contact ip-api.com or Open-Meteo in checks or tests: tests pass a fake `Http`; live checks set `[weather] enable = false`.
 - Providers stay behind the `WeatherProvider` / `IpLocator` ports; only `adapters/mod.rs` names a provider.
 - HTTP errors never carry the URL (it holds the location); redirects are refused so a tampered plain-http reply can't send us elsewhere.

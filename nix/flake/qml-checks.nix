@@ -22,6 +22,7 @@
             "drift-test"
             "connect-menu-test"
             "wallclock-test"
+            "view-override-test"
         ];
         src =
             pkgs.callPackage ../linked.nix {

@@ -26,8 +26,10 @@ import "plugins"
 //   cfg:         the resolved Bar JSON for this screen
 //   monitorName: this screen's name (workspaces)
 //   popouts:     the bar's BarPopoutState (null: no popouts, e.g. gallery)
-//   indicators:  indicator@1's state shown instead of the live one ({<node>:
+//   indicators:  indicator@1 providers shown instead of the live ones ({<node>:
 //                {items}}; null = live), e.g. by the gallery
+//   indicatorFake: an indicator@1 fake scenario beside them ("weather"; the
+//                gallery)
 //   trayItems:   tray items shown instead of the live ones (null = live)
 //   workspaceSlots, workspaceSpecial: shown instead of the live workspaces
 //                when set (null = live), e.g. by the gallery
@@ -42,7 +44,8 @@ Surface {
     property string monitorName: ""
     property var popouts: null
     property var indicators: null
-    readonly property var shownIndicators: indicators ?? indicator.state
+    property string indicatorFake: ""
+    readonly property var shownIndicators: indicators ? Object.assign({}, indicator.state, indicators) : indicator.state
     property var workspaceSlots: null
     property var workspaceSpecial: null
     // Shared workspaces ({ids, specials}) and their mark shown instead of the
@@ -82,8 +85,8 @@ Surface {
     readonly property bool screenCorners: !Look.barFloating && (cfg.corners ?? "all") === "all"
     color: rounded ? "transparent" : fill
 
-    // The status group (statusGroup.js): the shown entries next to
-    // `status` share its pill.
+    // The groups (statusGroup.js): a layout group's shown entries, and the
+    // shown entries next to `status`, share a pill.
     // Bumped when a slot's item comes, goes or hides (Repeater.itemAt isn't a binding).
     property int slotsRev: 0
     readonly property var grouping: {
@@ -91,11 +94,12 @@ Surface {
         const shown = [];
         for (let i = 0; i < slots.count; i++)
             shown.push(slots.itemAt(i)?.visible ?? false);
-        return Group.groups(body.cfg.entries ?? [], shown);
+        return Group.groups(body.cfg.entries ?? [], shown, body.cfg.groups ?? []);
     }
 
     Contracts.Indicator {
         id: indicator
+        fake: body.indicatorFake
     }
 
     // The views the nodes ship (views@1; the shipped ones while the router
@@ -103,9 +107,54 @@ Surface {
     Contracts.Views {
         id: views
     }
-    function barView(id: string): bool {
+    // An entry `<view>:<arg>` is that view with an argument (`tray:chat`).
+    function viewId(entry: string): string {
+        return entry.split(":")[0];
+    }
+    function barView(entry: string): bool {
+        const id = viewId(entry);
         const e = views.absent ? Shipped.shipped[id] : views.state.views?.[id];
         return (e?.fits ?? []).indexOf("bar") >= 0;
+    }
+    // An entry nothing fills (no node ships it, a typo): said once, after the
+    // providers had time to publish.
+    property var warned: ({})
+    function unfilled(entry: string): void {
+        if (warned[entry])
+            return;
+        warned[entry] = true;
+        console.warn("bar: nothing fills the entry \"" + entry + "\" (no indicator or view with that id)");
+    }
+
+    // The design's own entries, until they are nodes too (198): the name of
+    // the delegate's component, "" for the rest, which take the one path for
+    // every node.
+    function special(entry: string): string {
+        if (entry === "workspaces")
+            return "workspaces";
+        if (entry === "tray" || entry.startsWith("tray:"))
+            return "tray";
+        if (entry === "modes")
+            return "modes";
+        if (entry === "home")
+            return AppAccounts.connects("home") ? "homeConnect" : "home";
+        if (entry === "connect")
+            return "connect";
+        if (entry === "privacy")
+            return "privacy";
+        if (entry === "sharing")
+            return "sharing";
+        if (entry === "status" || entry === "wifi" || entry === "bluetooth")
+            return "status";
+        if (entry === "nextcloud")
+            return "nextcloud";
+        if (entry.startsWith("custom:"))
+            return "custom";
+        // plugin:<name>: its look's bar slot, else its program's value in
+        // the standard entry.
+        if (entry.startsWith("plugin:"))
+            return Plugins.ownBar(entry.slice(7)) ? "plugin" : "custom";
+        return "";
     }
 
     JoinedShape {
@@ -166,42 +215,49 @@ Surface {
                 // Hidden entries (an empty tray, no modes) take no layout space.
                 visible: !(item?.empty ?? false)
                 onVisibleChanged: body.slotsRev++
+                // Four ways in: the spacer keyword, an item an indicator
+                // provider publishes (the design draws it), a view a node
+                // ships for the bar (view@1), or nothing (warned); the
+                // design's own entries first, until they are nodes.
+                readonly property var specials: ({
+                        workspaces: workspaces,
+                        tray: tray,
+                        modes: modes,
+                        home: home,
+                        homeConnect: homeConnect,
+                        connect: connect,
+                        privacy: privacy,
+                        sharing: sharing,
+                        status: status,
+                        nextcloud: nextcloud,
+                        custom: custom,
+                        plugin: plugin
+                    })
                 sourceComponent: {
-                    if (modelData === "workspaces")
-                        return workspaces;
-                    if (modelData === "tray" || modelData.startsWith("tray:"))
-                        return tray;
-                    if (modelData === "audio" || modelData === "battery")
-                        return indicatorEntry;
-                    if (modelData === "modes")
-                        return modes;
-                    if (modelData === "weather")
-                        return weather;
-                    if (modelData === "home")
-                        return AppAccounts.connects("home") ? homeConnect : home;
-                    if (modelData === "connect")
-                        return connect;
-                    if (modelData === "privacy")
-                        return privacy;
-                    if (modelData === "sharing")
-                        return sharing;
-                    if (modelData === "status" || modelData === "wifi" || modelData === "bluetooth")
-                        return status;
-                    if (modelData === "nextcloud")
-                        return nextcloud;
-                    if (modelData.startsWith("custom:"))
-                        return custom;
-                    // plugin:<name>: its look's bar slot, else its
-                    // program's value in the standard entry.
-                    if (modelData.startsWith("plugin:"))
-                        return Plugins.ownBar(modelData.slice(7)) ? plugin : custom;
-                    // Any other item an indicator provider publishes, then
-                    // any view a node ships for the bar (view@1: the clock).
+                    if (modelData === "spacer")
+                        return spacer;
+                    const own = body.special(modelData);
+                    if (own !== "")
+                        return specials[own];
+                    // Data before views: an id both names shows the item.
                     if (Indicators.find(body.shownIndicators, modelData) !== null)
                         return indicatorEntry;
                     if (body.barView(modelData))
                         return viewEntry;
-                    return spacer;
+                    return unfilled;
+                }
+
+                Component {
+                    id: unfilled
+                    // No layout space; said once if it stays unfilled.
+                    Item {
+                        readonly property bool empty: true
+                        Timer {
+                            interval: 5000
+                            running: true
+                            onTriggered: body.unfilled(slot.modelData)
+                        }
+                    }
                 }
 
                 Component {
@@ -233,8 +289,9 @@ Surface {
                     ViewSlot {
                         view: slot.modelData
                         slot: "bar"
-                        cfg: body.cfg[slot.modelData] ?? null
+                        cfg: body.cfg[body.viewId(slot.modelData)] ?? null
                         popouts: body.popouts
+                        monitor: body.monitorName
                     }
                 }
                 Component {
@@ -300,10 +357,6 @@ Surface {
                         popouts: body.popouts
                         indicators: body.shownIndicators
                     }
-                }
-                Component {
-                    id: weather
-                    BarWeather {}
                 }
                 Component {
                     id: home

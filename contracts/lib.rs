@@ -14,6 +14,7 @@ pub mod design;
 pub mod fake;
 pub mod indicator;
 pub mod network;
+pub mod overrides;
 pub mod pairing;
 pub mod power;
 pub mod radios;

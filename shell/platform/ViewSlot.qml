@@ -9,13 +9,18 @@ import "../contracts/views.js" as Shipped
 // A host's slot for a node's view (view@1, 198): looks `view` up in
 // views@1, shows it only if it fits `slot`, takes its fallback (or nothing)
 // when it uses extras of another design, and loads it with `cfg` and
-// `popouts`, kept bound. While the router is absent (no daemon yet, the
-// gallery) the shipped nodes' views stand in.
+// `popouts`, kept bound. A design replaces a view by shipping
+// `designs/<design>/views/<id>.qml` (listed in views.js by the generator).
+// While the router is absent (no daemon yet, the gallery) the shipped nodes'
+// views stand in.
 //   view:    the view's id (the layout's entry, an indicator's popout),
-//            or a QML file of `node`
+//            `<id>:<arg>`, or a QML file of `node`
 //   slot:    the slot's kind: "bar", "popout"
 //   cfg:     the layout's table for the id
 //   popouts: the host's popout state (null: none)
+//   arg:     the view's argument (its `arg` property; from `view` unless
+//            the host sets it); only a view that takes one declares it
+//   monitor: the host's screen name; set only on a view that declares it
 //   design:  the running design (its extras load)
 //   empty:   nothing shown (no layout space)
 Item {
@@ -27,13 +32,21 @@ Item {
     property string node: ""
     property var cfg: null
     property var popouts: null
+    readonly property bool isFile: view.endsWith(".qml")
+    readonly property string viewId: isFile ? view : view.split(":")[0]
+    property string arg: isFile || view.indexOf(":") < 0 ? "" : view.slice(view.indexOf(":") + 1)
+    property string monitor: ""
     property string design: "minimal"
+    // Each design's own views by design, and the designs' folder (a probe
+    // sets its own).
+    property var overrides: Shipped.overrides
+    property string designs: Qt.resolvedUrl("../designs")
     readonly property alias item: shown.item
     readonly property bool empty: shown.status !== Loader.Ready || (shown.item?.empty ?? false)
 
     // The view's entry: {node, dir, file, reads, fits, extras, fallback}.
     readonly property var entry: {
-        const e = views.absent ? Shipped.shipped[view] : views.state.views?.[view];
+        const e = views.absent ? Shipped.shipped[viewId] : views.state.views?.[viewId];
         if (!e)
             return null;
         if (!views.absent)
@@ -47,11 +60,13 @@ Item {
     }
     readonly property string url: {
         // A file of `node` (an indicator's popout not yet a view).
-        if (view.endsWith(".qml"))
+        if (isFile)
             return node !== "" ? Router.nodeFile(node, view) : "";
         const e = entry;
         if (!e || e.fits.indexOf(slot) < 0)
             return "";
+        if ((overrides[design] ?? []).indexOf(viewId) >= 0)
+            return designs + "/" + design + "/views/" + viewId + ".qml";
         const own = e.extras.every(x => x === design);
         const f = own ? e.file : (e.fallback ?? "");
         return f ? "file://" + e.dir + "/" + f : "";
@@ -72,10 +87,13 @@ Item {
             shown.source = "";
             return;
         }
-        shown.setSource(url, {
+        const props = {
             cfg: root.cfg,
             popouts: root.popouts
-        });
+        };
+        if (arg !== "")
+            props.arg = arg;
+        shown.setSource(url, props);
     }
 
     Loader {
@@ -94,5 +112,17 @@ Item {
         property: "popouts"
         value: root.popouts
         when: shown.item !== null
+    }
+    Binding {
+        target: shown.item
+        property: "arg"
+        value: root.arg
+        when: shown.item !== null && root.arg !== ""
+    }
+    Binding {
+        target: shown.item
+        property: "monitor"
+        value: root.monitor
+        when: shown.item !== null && "monitor" in shown.item
     }
 }

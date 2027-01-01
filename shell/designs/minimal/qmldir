@@ -41,7 +41,6 @@ WeatherHours WeatherHours.qml
 WeatherWidget WeatherWidget.qml
 BigClockWidget BigClockWidget.qml
 BigClockFace BigClockFace.qml
-BarWeather BarWeather.qml
 AreaPicker AreaPicker.qml
 singleton Look Look.qml
 SpatialAnim motion/SpatialAnim.qml
