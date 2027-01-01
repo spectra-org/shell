@@ -1,0 +1,226 @@
+{
+  "about": "The monitors (the workspace each shows, the open special workspace), every workspace and its windows by app and glyph; focus or scroll a monitor's workspace, toggle a special workspace.",
+  "command": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "description": "Shows the regular workspace `id` on `monitor` (made if it does not\nexist) and focuses that monitor.",
+        "properties": {
+          "args": {
+            "properties": {
+              "id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "monitor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "monitor",
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "focus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Moves `monitor` `steps` workspaces on (negative: back), empty ones\nincluded, and focuses it.",
+        "properties": {
+          "args": {
+            "properties": {
+              "monitor": {
+                "type": "string"
+              },
+              "steps": {
+                "format": "int32",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "monitor",
+              "steps"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "scroll",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      },
+      {
+        "description": "Opens or closes the special workspace `name` on `monitor` (\"\": the\none open there).",
+        "properties": {
+          "args": {
+            "properties": {
+              "monitor": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "monitor",
+              "name"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "const": "toggle_special",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "args"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Command"
+  },
+  "event": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "No commands or no events.",
+    "not": {},
+    "title": "Never"
+  },
+  "id": "workspaces@1",
+  "kind": "single",
+  "state": {
+    "$defs": {
+      "Monitor": {
+        "properties": {
+          "active": {
+            "description": "The id of the regular workspace it shows; 0 none.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "focused": {
+            "description": "It has the keyboard focus.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Its connector (`DP-1`, `eDP-1`).",
+            "type": "string"
+          },
+          "special": {
+            "description": "The special workspace open on it, without `special:`; \"\" none.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "active",
+          "special",
+          "focused"
+        ],
+        "type": "object"
+      },
+      "Window": {
+        "description": "A window by its app only: the title never leaves the provider (009).",
+        "properties": {
+          "app": {
+            "description": "The app id (Wayland), else the compositor's class.",
+            "type": "string"
+          },
+          "focused": {
+            "description": "It has the keyboard focus.",
+            "type": "boolean"
+          },
+          "icon": {
+            "description": "A Material Symbols glyph for the app (its desktop entry's category;\nSpectra's own windows by what they show).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "icon",
+          "focused"
+        ],
+        "type": "object"
+      },
+      "Workspace": {
+        "properties": {
+          "id": {
+            "description": "The compositor's id; regular ones are positive, a special one's is\nnegative and not unique (Hyprland gives them none): match specials by\nname.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "monitor": {
+            "description": "The monitor it is on; \"\" none.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Its name: a regular one's is usually its number, a special one's is\n`special:<name>`.",
+            "type": "string"
+          },
+          "special": {
+            "description": "A special workspace (a scratchpad shown over a monitor).",
+            "type": "boolean"
+          },
+          "urgent": {
+            "description": "A window on it asks for attention.",
+            "type": "boolean"
+          },
+          "windows": {
+            "description": "Its windows, in the order they opened.",
+            "items": {
+              "$ref": "#/$defs/Window"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "monitor",
+          "special",
+          "urgent",
+          "windows"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Empty while no compositor answers.",
+    "properties": {
+      "monitors": {
+        "description": "The monitors, by name.",
+        "items": {
+          "$ref": "#/$defs/Monitor"
+        },
+        "type": "array"
+      },
+      "workspaces": {
+        "description": "Every workspace, regular and special, by id.",
+        "items": {
+          "$ref": "#/$defs/Workspace"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "monitors",
+      "workspaces"
+    ],
+    "title": "State",
+    "type": "object"
+  }
+}

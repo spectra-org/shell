@@ -1,0 +1,59 @@
+{
+    "about": "One monitor (DP-1) on workspace 2; windows on 1 (a browser), 2 (a terminal and an editor) and 4 (a game); no special workspace.",
+    "state": {
+        "monitors": [
+            { "name": "DP-1", "active": 2, "special": "", "focused": true }
+        ],
+        "workspaces": [
+            {
+                "id": 1,
+                "name": "1",
+                "monitor": "DP-1",
+                "special": false,
+                "urgent": false,
+                "windows": [
+                    { "app": "firefox", "icon": "public", "focused": false }
+                ]
+            },
+            {
+                "id": 2,
+                "name": "2",
+                "monitor": "DP-1",
+                "special": false,
+                "urgent": false,
+                "windows": [
+                    { "app": "kitty", "icon": "terminal", "focused": false },
+                    { "app": "code", "icon": "code", "focused": false }
+                ]
+            },
+            {
+                "id": 4,
+                "name": "4",
+                "monitor": "DP-1",
+                "special": false,
+                "urgent": false,
+                "windows": [
+                    {
+                        "app": "steam_app_0",
+                        "icon": "sports_esports",
+                        "focused": false
+                    }
+                ]
+            }
+        ]
+    },
+    "on": {
+        "focus": {
+            "patch": {
+                "monitors": [
+                    {
+                        "name": "DP-1",
+                        "active": 1,
+                        "special": "",
+                        "focused": true
+                    }
+                ]
+            }
+        }
+    }
+}

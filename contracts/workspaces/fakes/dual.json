@@ -1,0 +1,88 @@
+{
+    "about": "Two monitors: DP-1 on 1 with the special workspace chat open over it, HDMI-A-1 on 11 (hyprsplit-style blocks); a focused terminal on 1, music on the special workspace music.",
+    "state": {
+        "monitors": [
+            { "name": "DP-1", "active": 1, "special": "chat", "focused": true },
+            {
+                "name": "HDMI-A-1",
+                "active": 11,
+                "special": "",
+                "focused": false
+            }
+        ],
+        "workspaces": [
+            {
+                "id": 1,
+                "name": "1",
+                "monitor": "DP-1",
+                "special": false,
+                "urgent": false,
+                "windows": [
+                    { "app": "kitty", "icon": "terminal", "focused": true }
+                ]
+            },
+            {
+                "id": 3,
+                "name": "3",
+                "monitor": "DP-1",
+                "special": false,
+                "urgent": true,
+                "windows": [
+                    { "app": "firefox", "icon": "public", "focused": false }
+                ]
+            },
+            {
+                "id": 11,
+                "name": "11",
+                "monitor": "HDMI-A-1",
+                "special": false,
+                "urgent": false,
+                "windows": []
+            },
+            {
+                "id": -98,
+                "name": "special:chat",
+                "monitor": "DP-1",
+                "special": true,
+                "urgent": false,
+                "windows": [
+                    { "app": "vesktop", "icon": "chat", "focused": false }
+                ]
+            },
+            {
+                "id": -97,
+                "name": "special:music",
+                "monitor": "",
+                "special": true,
+                "urgent": false,
+                "windows": [
+                    {
+                        "app": "spectra-music",
+                        "icon": "music_note",
+                        "focused": false
+                    }
+                ]
+            }
+        ]
+    },
+    "on": {
+        "toggle_special": {
+            "patch": {
+                "monitors": [
+                    {
+                        "name": "DP-1",
+                        "active": 1,
+                        "special": "",
+                        "focused": true
+                    },
+                    {
+                        "name": "HDMI-A-1",
+                        "active": 11,
+                        "special": "",
+                        "focused": false
+                    }
+                ]
+            }
+        }
+    }
+}

@@ -20,6 +20,7 @@ pub mod power;
 pub mod radios;
 pub mod suite;
 pub mod uses;
+pub mod workspaces;
 
 /// One contract with what the generator and the fakes need.
 pub struct Entry {
@@ -59,6 +60,7 @@ pub fn all() -> Vec<Entry> {
         entry::<pairing::Pairing>("pairing", "Pairing", pairing::FAKES),
         entry::<power::Power>("power", "Power", power::FAKES),
         entry::<radios::Radios>("radios", "Radios", radios::FAKES),
+        entry::<workspaces::Workspaces>("workspaces", "Workspaces", workspaces::FAKES),
     ]
 }
 

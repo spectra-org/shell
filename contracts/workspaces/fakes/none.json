@@ -1,0 +1,11 @@
+{
+    "about": "No compositor answers: no monitors, no workspaces; commands fail.",
+    "state": { "monitors": [], "workspaces": [] },
+    "on": {
+        "focus": { "result": { "ok": false, "error": "no compositor" } },
+        "scroll": { "result": { "ok": false, "error": "no compositor" } },
+        "toggle_special": {
+            "result": { "ok": false, "error": "no compositor" }
+        }
+    }
+}
