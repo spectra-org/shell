@@ -1,2 +1,4 @@
 FocusGrab FocusGrab.qml
 ViewSlot ViewSlot.qml
+PopoutState PopoutState.qml
+AnchoredPopout AnchoredPopout.qml
