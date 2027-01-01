@@ -1,0 +1,33 @@
+{
+    "about": "A game on screen, sharing forced off.",
+    "state": {
+        "modes": [
+            {
+                "name": "gaming",
+                "on": true,
+                "setting": "auto",
+                "switchable": true,
+                "reason": "its condition holds"
+            },
+            {
+                "name": "sharing",
+                "on": false,
+                "setting": "off",
+                "switchable": true,
+                "reason": "set by hand"
+            },
+            {
+                "name": "locked",
+                "on": false,
+                "setting": "auto",
+                "switchable": false,
+                "reason": ""
+            }
+        ]
+    },
+    "on": {
+        "set": {
+            "result": { "ok": false, "error": "mode locked cannot be switched" }
+        }
+    }
+}

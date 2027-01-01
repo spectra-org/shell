@@ -3,7 +3,6 @@ LauncherPanel LauncherPanel.qml
 Bar Bar.qml
 BarIndicator BarIndicator.qml
 BarIndicatorChoices BarIndicatorChoices.qml
-BarModes BarModes.qml
 Background Background.qml
 LockView LockView.qml
 LockSurface LockSurface.qml

@@ -152,3 +152,11 @@ Built on `workspaces`, not yet tried live by you (the nested live test passes).
 - The menu view reads Quickshell directly, so a Rust tray backend would have to give it menus another way (`tray@2`, or a menu contract).
 - A popout's `cfg` is the one at the time it opened.
 - `title` still reaches the daemon; an app that puts something private there would leak it into the router's state.
+## Phase 2: modes (inferred, 2027-01-01; overrule any)
+Built on `modes`: `modes@1`, the `modes` node (`crates/rules/src/node.rs` beside the engine; the engine is in `crates/rules`, not `crates/core`) and its view `modes` (`ModesPill.qml`), in place of minimal's `BarModes`.
+- **`modes@1`:** every mode but the hidden helpers: `name`, `on`, `setting` (`auto`/`on`/`off`), `switchable`, `reason` (words, with the rule's name when a rule forced it); `set { mode, setting }` is `spectra mode`, refused for an unknown mode or `locked`. Label and icon are left out until something draws them (a minor).
+- **The engine publishes `ModeStatesChanged`** when any of that changes; `state.modes` (v1) is unchanged and everything else still reads it.
+- **`host`:** a view that declares `property var host` gets what the host says about itself (`ViewSlot.host`). The bar gives `shareLook` and `shareChip` (a `sharing` or `privacy` entry shows the chip). Not `cfg`: that is the user's layout table.
+- **The share chip** is a minimal extra (`Spectra.Design.Minimal` re-exports `designs/minimal/sharing`), so the view is minimal's only; no fallback file yet.
+- **Without a provider the pill shows the daemon's modes** (`Spectra.modes`): the bar's end chip is off whenever the layout has `modes`, so a node that failed would otherwise hide a share.
+- **Flaw:** the chip itself and the decision whether the bar needs one elsewhere still read v1 state in `BarContent`.

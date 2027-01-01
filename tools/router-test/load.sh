@@ -6,8 +6,8 @@
 # unless `spectra graph` shows the network, audio and bluetooth nodes running in
 # qs and the brightness (a fake keyboard backlight only), power and pairing nodes
 # in the daemon, network@1, radios@1, audio@1, power@1, brightness@1,
-# bluetooth@1, pairing@1, tray@1 (no items), indicator@1, workspaces@1 and views@1
-# (the clock's and the workspaces' views) live and
+# bluetooth@1, pairing@1, tray@1 (no items), indicator@1, workspaces@1, views@1
+# (the clock's and the workspaces' views) and modes@1 (the modes node, daemon) live and
 # commands reach every node (the power actions reach the fake logind only), or on a
 # QML error in the log (the bar's status and audio entries and
 # the Wi-Fi settings page are on screen; the weather node runs; a layout
@@ -81,7 +81,7 @@ sed -i '/^\[brightness\]$/{n;s/enable = false/enable = true/}' "$SPECTRA_CONFIG"
 mkdir -p "$rt/nodes/probe"
 cat >"$rt/nodes/probe/node.toml" <<TOML
 name = "probe"
-needs = ["network@1", "audio@1", "indicator@1", "power@1", "brightness@1", "bluetooth@1", "pairing@1", "workspaces@1", "tray@1"]
+needs = ["modes@1", "network@1", "audio@1", "indicator@1", "power@1", "brightness@1", "bluetooth@1", "pairing@1", "workspaces@1", "tray@1"]
 process = "own"
 always = true
 exec = ["$rt/nodes/probe/probe.sh"]
@@ -121,6 +121,9 @@ cat >"$rt/nodes/probe/probe.sh" <<SH
     sleep 1
     echo '{"type":"command","node":"probe","contract":"tray@1","id":19,"name":"activate","args":{"item":"nope"}}'
     echo '{"type":"command","node":"probe","contract":"tray@1","id":20,"name":"place","args":{"id":"Signal_status_icon_1","group":"chat"}}'
+    echo '{"type":"subscribe","node":"probe","contract":"modes@1"}'
+    echo '{"type":"command","node":"probe","contract":"modes@1","id":21,"name":"set","args":{"mode":"locked","setting":"on"}}'
+    echo '{"type":"command","node":"probe","contract":"modes@1","id":22,"name":"set","args":{"mode":"gaming","setting":"on"}}'
     sleep 600
 } | socat - UNIX-CONNECT:"\$SPECTRA_SOCKET" >"$rt/probe.out"
 SH
@@ -178,10 +181,10 @@ socat UNIX-LISTEN:"$rt/tap.sock",fork EXEC:"$rt/tap-one" &
 
 # The bar's status entry and the Wi-Fi settings page: the consumers of network@1
 # (the status pill holds the battery item too).
-printf '\n[bar]\nentries = ["workspaces", "spacer", "tray", "status", "audio"]\n' >>"$SPECTRA_CONFIG"
+printf '\n[bar]\nentries = ["workspaces", "spacer", "tray", "status", "audio", "modes"]\n' >>"$SPECTRA_CONFIG"
 # Minimal's layout wins over it (198): a group, the clock's view, the
 # weather item (off here: no space) and an id nothing fills (warned once).
-printf '\n[designs.minimal.layout]\nbar = ["workspaces", "spacer", "tray", "status", ["wifi", "battery"], "audio", "weather", "nothing-here", "clock"]\n' >>"$SPECTRA_CONFIG"
+printf '\n[designs.minimal.layout]\nbar = ["workspaces", "spacer", "tray", "status", ["wifi", "battery"], "audio", "weather", "nothing-here", "clock", "modes"]\n' >>"$SPECTRA_CONFIG"
 WAYLAND_DISPLAY=$sock QT_QUICK_BACKEND=software SPECTRA_LOCK_PREVIEW=1 SPECTRA_NODES=$repo/nodes:$rt/nodes \
     HYPRLAND_INSTANCE_SIGNATURE=$sig "$bin" shell --qs "$rt/qs" --shell-dir "$repo/shell" \
     >"$rt/shell.log" 2>&1 &
@@ -219,6 +222,8 @@ check '.contracts[] | select(.id == "views@1") | .live' "views@1 is not live"
 check '.nodes[] | select(.name == "weather") | .status == "running"' "the weather node is not running"
 check '.nodes[] | select(.name == "tray") | .status == "running"' "the tray node is not running"
 check '.contracts[] | select(.id == "tray@1") | .live' "tray@1 is not live"
+check '.nodes[] | select(.name == "modes") | .status == "running"' "the modes node is not running"
+check '.contracts[] | select(.id == "modes@1") | .live' "modes@1 is not live"
 check '.absent == []' "a need is absent"
 check '.nodes[] | select(.name == "probe") | .status == "running"' "the probe node is not running"
 echo "network@1: $(timeout 2 "$bin" graph watch network@1 | head -1 | jq -c '.state | {present, enabled, scanning, current: .current.name, networks: [.networks[].name]}' || true)"
@@ -227,6 +232,14 @@ probe() {
         echo "router-load: FAIL probe: no $1" >&2
         fail=1
     }
+}
+probe '"id":21,"ok":false,"error":"mode locked cannot be switched"'
+probe '"type":"result","id":22,"ok":true'
+md=$(timeout 2 "$bin" graph watch modes@1 | head -1 || true)
+echo "modes@1: $(jq -c '[.state.modes[] | select(.on)]' <<<"$md" 2>&1 || echo "$md")"
+jq -e '.state.modes[] | select(.name == "gaming") | .on and .setting == "on"' >/dev/null <<<"$md" || {
+    echo "router-load: FAIL modes@1's set did not reach the engine" >&2
+    fail=1
 }
 probe '"type":"result","id":1,"ok":true'
 probe '"id":2,"ok":false,"error":"no network nope"'

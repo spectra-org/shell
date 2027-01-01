@@ -3,5 +3,6 @@ module Spectra.Design.Minimal
 # extras = ["minimal"] in its node.toml.
 import qs.designs.minimal.radios auto
 import qs.designs.minimal.battery auto
+import qs.designs.minimal.sharing auto
 import qs.modules.power auto
 import qs.modules.sharing auto

@@ -8,6 +8,8 @@ Brightness Brightness.qml
 BrightnessProvider BrightnessProvider.qml
 Indicator Indicator.qml
 IndicatorProvider IndicatorProvider.qml
+Modes Modes.qml
+ModesProvider ModesProvider.qml
 Network Network.qml
 NetworkProvider NetworkProvider.qml
 Pairing Pairing.qml

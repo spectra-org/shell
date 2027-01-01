@@ -93,6 +93,21 @@ ShellRoot {
                 daily: Fake.weatherDaily
             };
         }
+        // modes@1 as the daemon's node would say it for the state's modes.
+        const on = Daemon.state?.modes ?? [];
+        const modes = {
+            modes: on.map(name => ({
+                        name: name,
+                        on: true,
+                        setting: "auto",
+                        switchable: name !== "locked",
+                        reason: "its condition holds"
+                    }))
+        };
+        if (JSON.stringify(Router.pinned["modes@1"]) !== JSON.stringify(modes))
+            Router.pinned = Object.assign({}, Router.pinned, {
+                "modes@1": modes
+            });
         // The calendar service (090): CalendarLink drops its state on every
         // failed connect too; it answers for the mode (FakeServices).
         if (CalendarLink.info === null || (CalendarLink.info.private ?? "none") !== FakeServices.calendarPrivate || (CalendarLink.info.accounts ?? []).length !== FakeServices.calendarInfo().accounts.length) {

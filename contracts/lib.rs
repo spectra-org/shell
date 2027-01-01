@@ -13,6 +13,7 @@ pub mod codegen;
 pub mod design;
 pub mod fake;
 pub mod indicator;
+pub mod modes;
 pub mod network;
 pub mod overrides;
 pub mod pairing;
@@ -57,6 +58,7 @@ pub fn all() -> Vec<Entry> {
         entry::<bluetooth::Bluetooth>("bluetooth", "Bluetooth", bluetooth::FAKES),
         entry::<brightness::Brightness>("brightness", "Brightness", brightness::FAKES),
         entry::<indicator::Indicator>("indicator", "Indicator", indicator::FAKES),
+        entry::<modes::Modes>("modes", "Modes", modes::FAKES),
         entry::<network::Network>("network", "Network", network::FAKES),
         entry::<pairing::Pairing>("pairing", "Pairing", pairing::FAKES),
         entry::<power::Power>("power", "Power", power::FAKES),

@@ -19,10 +19,11 @@ mod share_tests;
 mod tests;
 
 use std::collections::{BTreeMap, VecDeque};
+use std::sync::Arc;
 
 use serde_json::Value;
 use spectra_core::bus::Event;
-use spectra_core::model::{Manual, Mode};
+use spectra_core::model::{Manual, Mode, ModeStatus};
 use spectra_core::protocol::ClientMsg;
 use spectra_core::reactions::Settings;
 use spectra_core::rt::time::Instant;
@@ -76,6 +77,8 @@ struct ModeState {
     active: bool,
     /// The flip waiting for its hysteresis: (to, when).
     pending: Option<(bool, Instant)>,
+    /// The rule that set `manual`; `None`: by hand.
+    by: Option<String>,
 }
 
 #[derive(Default)]
@@ -112,6 +115,8 @@ pub struct Engine {
     rolls: random::Rolls,
     published: BTreeMap<String, Settings>,
     part: Option<SettingsInfo>,
+    /// The mode states last published.
+    states: Option<Arc<Vec<ModeStatus>>>,
     history: VecDeque<Fired>,
     /// This share's changes to what it hides (130).
     overrides: BTreeMap<crate::model::ShareItem, Override>,
@@ -147,6 +152,7 @@ impl Engine {
                     manual: Manual::Auto,
                     active: false,
                     pending: None,
+                    by: None,
                 })
                 .collect(),
             rules: c.rules.iter().map(|_| RuleState::default()).collect(),
@@ -156,6 +162,7 @@ impl Engine {
             uses_time,
             time_tick: None,
             published: BTreeMap::new(),
+            states: None,
             part: None,
             history: VecDeque::new(),
         }
@@ -277,6 +284,7 @@ impl Engine {
             return Vec::new();
         }
         self.modes[i].manual = to;
+        self.modes[i].by = cause.last().cloned();
         self.recompute(now, cause)
     }
 

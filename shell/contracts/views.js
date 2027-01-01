@@ -43,6 +43,21 @@ var shipped = {
     "node": "clock",
     "reads": []
   },
+  "modes": {
+    "dir": "modes",
+    "extras": [
+      "minimal"
+    ],
+    "fallback": null,
+    "file": "ModesPill.qml",
+    "fits": [
+      "bar"
+    ],
+    "node": "modes",
+    "reads": [
+      "modes@1"
+    ]
+  },
   "power-popout": {
     "dir": "power",
     "extras": [

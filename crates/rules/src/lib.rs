@@ -6,6 +6,7 @@ pub mod command;
 pub mod compile;
 pub mod engine;
 pub mod model;
+pub mod node;
 pub mod presets;
 pub mod sun;
 pub mod task;

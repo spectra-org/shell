@@ -401,3 +401,79 @@ fn explain_shows_each_condition_part_now() {
         "all(not(mode gaming = false), time 08:00-17:00 = true, days mon = true)"
     );
 }
+
+/// (name, on, setting, switchable, reason).
+type Row = (String, bool, Manual, bool, String);
+
+fn states(out: &[Out]) -> Option<Vec<Row>> {
+    out.iter().find_map(|o| match o {
+        Out::Publish(Event::ModeStatesChanged(s)) => Some(
+            s.iter()
+                .map(|s| {
+                    let name = s.mode.name().to_string();
+                    (name, s.on, s.setting, s.switchable, s.reason.clone())
+                })
+                .collect(),
+        ),
+        _ => None,
+    })
+}
+
+fn state_of(out: &[Out], name: &str) -> (bool, Manual, bool, String) {
+    let s = states(out).expect("a ModeStatesChanged");
+    let (_, on, setting, switchable, reason) = s.into_iter().find(|s| s.0 == name).unwrap();
+    (on, setting, switchable, reason)
+}
+
+#[test]
+fn mode_states_say_who_holds_each_mode() {
+    use Manual::{Auto, Off, On};
+    let (mut e, _) = engine("[modes.meeting]\n");
+    let t = Instant::now();
+    let first = e.start(t);
+    let names: Vec<String> = states(&first).unwrap().into_iter().map(|s| s.0).collect();
+    assert_eq!(
+        names,
+        ["gaming", "sharing", "locked", "meeting"],
+        "no hidden"
+    );
+    assert_eq!(state_of(&first, "gaming"), (false, Auto, true, "".into()));
+    assert_eq!(state_of(&first, "locked"), (false, Auto, false, "".into()));
+    let on = e.on_event(&game(true), t);
+    let holds = "its condition holds".to_string();
+    assert_eq!(state_of(&on, "gaming"), (true, Auto, true, holds));
+    let hand = |s| {
+        Event::Client(ClientMsg::Mode {
+            mode: mode("gaming"),
+            setting: s,
+        })
+    };
+    // Forced on while already on: nothing flips, the state still changes.
+    let forced = e.on_event(&hand(On), t);
+    assert_eq!(modes(&forced), None);
+    let by_hand = "set by hand".to_string();
+    assert_eq!(
+        state_of(&forced, "gaming"),
+        (true, On, true, by_hand.clone())
+    );
+    let off = e.on_event(&hand(Off), t);
+    assert_eq!(state_of(&off, "gaming"), (false, Off, true, by_hand));
+    assert!(states(&e.on_event(&hand(Off), t)).is_none(), "no change");
+}
+
+#[test]
+fn a_rule_forcing_a_mode_is_named_as_the_reason() {
+    let (mut e, _) = engine("[modes.meeting]\n");
+    let t = Instant::now();
+    e.start(t);
+    let out = e.on_internal(
+        Internal::ModeSet {
+            mode: mode("meeting"),
+            to: Manual::On,
+            cause: vec!["call".into()],
+        },
+        t,
+    );
+    let (on, _, _, reason) = state_of(&out, "meeting");
+    assert_eq!((on, reason.as_str()), (true, "set by rule call"));
+}

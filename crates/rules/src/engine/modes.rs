@@ -2,11 +2,12 @@
 //! settings the active modes hold, resolved by priority.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::Value;
 use spectra_core::bus::Event;
-use spectra_core::model::{Manual, Mode};
+use spectra_core::model::{Manual, Mode, ModeStatus};
 use spectra_core::reactions::Settings;
 use spectra_core::rt::time::Instant;
 
@@ -94,6 +95,7 @@ impl Engine {
                 }
             }
         }
+        out.extend(self.states());
         out.extend(self.roll(now));
         out.extend(self.settings());
         out
@@ -106,6 +108,45 @@ impl Engine {
             .filter(|m| !self.c.modes.iter().any(|c| &c.mode == *m && c.def.hidden))
             .cloned()
             .collect()
+    }
+
+    /// The listed modes' states, when they differ from the last ones.
+    fn states(&mut self) -> Option<Out> {
+        let mut states: Vec<ModeStatus> = self
+            .c
+            .modes
+            .iter()
+            .zip(&self.modes)
+            .filter(|(m, _)| !m.def.hidden)
+            .map(|(m, s)| {
+                let pending = s.pending.map(|p| p.0);
+                let reason = match (s.manual, s.active, pending) {
+                    (Manual::On | Manual::Off, ..) => match &s.by {
+                        Some(rule) => format!("set by rule {rule}"),
+                        None => "set by hand".into(),
+                    },
+                    (Manual::Auto, true, Some(false)) => "its condition ended".into(),
+                    (Manual::Auto, true, _) | (Manual::Auto, false, Some(true)) => {
+                        "its condition holds".into()
+                    }
+                    (Manual::Auto, false, _) => String::new(),
+                };
+                ModeStatus {
+                    mode: m.mode.clone(),
+                    on: s.active,
+                    setting: s.manual,
+                    switchable: m.def.manual,
+                    reason,
+                }
+            })
+            .collect();
+        states.sort_by(|a, b| a.mode.cmp(&b.mode));
+        if self.states.as_deref() == Some(&states) {
+            return None;
+        }
+        let states = Arc::new(states);
+        self.states = Some(states.clone());
+        Some(Out::Publish(Event::ModeStatesChanged(states)))
     }
 
     fn mode_actions(&self, mode: &Mode, start: bool, cause: &[String]) -> Option<Out> {

@@ -81,6 +81,7 @@ fn design_rules() -> design::Rules {
         minimal.join("radios"),
         minimal.join("battery"),
         minimal.join("motion"),
+        minimal.join("sharing"),
         repo().join("shell/modules/power"),
         repo().join("shell/modules/sharing"),
     ] {

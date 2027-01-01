@@ -1,0 +1,13 @@
+# modes@1 over the daemon's mode engine (crates/rules/src/node.rs), and the
+# bar's modes pill.
+name = "modes"
+provides = ["modes@1"]
+process = "daemon"
+
+# One symbol per mode that is on, with minimal's share chip (its extra).
+[[views]]
+id = "modes"
+file = "ModesPill.qml"
+reads = ["modes@1"]
+fits = ["bar"]
+extras = ["minimal"]

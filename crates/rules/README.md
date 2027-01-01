@@ -35,5 +35,6 @@ then = [{ run = { program = "obs-cmd", args = ["scene", "switch", "Camera"], tim
 - `src/compile.rs`: config + presets + registry → `Compiled` with warnings and check notes.
 - `src/engine/`: the state machine (`eval` conditions, `modes` + settings, `fire` rules, `schedule` the clock: sun, next boundary, next change, `random` the picks); `src/task.rs` the task around it (writes `rules.json`); `src/command.rs` `run`; `src/sun.rs` sunrise/sunset; `src/model/time.rs` window ends.
 - CLI (crates/spectra/src/cli/rules.rs): `spectra rules list [--json] [--kinds]`, `check [file]`, `explain [name] [--json]` (the daemon answers `rules_explain` from the engine).
+- `src/node.rs`: the `modes` node ([nodes/modes](../../nodes/modes/README.md), `modes@1`): follows `ModeStatesChanged`, sends the client's `mode` message.
 - `src/user.rs`: the user's `rules.d/*.toml` (load, fingerprint for the watcher); config names are locked against it.
 - Not yet: home `[react]` as rules (needs home.call/home.restore in the home protocol), typed Nix options for conditions, triggers and actions.

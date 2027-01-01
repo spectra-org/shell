@@ -6,6 +6,7 @@ needs = [
   "bluetooth@1",
   "brightness@1",
   "indicator@1",
+  "modes@1",
   "network@1",
   "pairing@1",
   "power@1",

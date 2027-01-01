@@ -16,6 +16,7 @@ import "fakeItems.js" as Items
 Page {
     id: page
 
+    readonly property var galleryState: FakeModes.sharing({}, {})
     readonly property var withModes: ["workspaces", "spacer", "weather", "clock", "audio", "modes"]
     readonly property var cases: [
         {
@@ -154,7 +155,6 @@ Page {
                                     active: true
                                 }
                             ], null)
-                            modes: ["sharing"]
                             shareLook: c.modelData.look
                         }
                     }

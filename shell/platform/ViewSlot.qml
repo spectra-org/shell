@@ -21,6 +21,8 @@ import "../contracts/views.js" as Shipped
 //   arg:     the view's argument (its `arg` property; from `view` unless
 //            the host sets it); only a view that takes one declares it
 //   monitor: the host's screen name; set only on a view that declares it
+//   host:    what the host says about itself, for the views that declare
+//            `host` (the bar: {shareLook, shareChip}; null: nothing)
 //   design:  the running design (its extras load)
 //   empty:   nothing shown (no layout space)
 Item {
@@ -36,6 +38,7 @@ Item {
     readonly property string viewId: isFile ? view : view.split(":")[0]
     property string arg: isFile || view.indexOf(":") < 0 ? "" : view.slice(view.indexOf(":") + 1)
     property string monitor: ""
+    property var host: null
     property string design: "minimal"
     // Each design's own views by design, and the designs' folder (a probe
     // sets its own).
@@ -106,6 +109,12 @@ Item {
         property: "cfg"
         value: root.cfg
         when: shown.item !== null
+    }
+    Binding {
+        target: shown.item
+        property: "host"
+        value: root.host
+        when: shown.item !== null && "host" in shown.item
     }
     Binding {
         target: shown.item

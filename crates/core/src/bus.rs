@@ -6,8 +6,8 @@ use crate::protocol::ClientMsg;
 
 use crate::model::{
     BrightnessChange, CastKind, Exposure, FocusRequest, Game, GameQuery, GameReply, GameSession,
-    LauncherInfo, Mode, Notif, Roles, Sharing, Snapshot, WallpaperList, WeatherForecast,
-    WindowLook,
+    LauncherInfo, Mode, ModeStatus, Notif, Roles, Sharing, Snapshot, WallpaperList,
+    WeatherForecast, WindowLook,
 };
 use crate::slice::Slice;
 
@@ -26,6 +26,9 @@ pub enum Event {
     /// grace after it left; `None` once it ended.
     GameSessionChanged(Option<GameSession>),
     ModesChanged(Vec<Mode>),
+    /// Every listed mode with its setting and reason, when any of it changed
+    /// (`modes@1`, 198).
+    ModeStatesChanged(Arc<Vec<ModeStatus>>),
     /// One `screencastv2` line: the monitor (monitor and region shares), the
     /// workspace name (workspace shares) or the window's address (window
     /// shares, when the title matched exactly one window; never the title).

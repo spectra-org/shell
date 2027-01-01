@@ -97,6 +97,20 @@ pub enum Manual {
     Off,
 }
 
+/// A mode as the engine holds it now (`modes@1`, 198); hidden helper modes
+/// are not listed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModeStatus {
+    pub mode: Mode,
+    pub on: bool,
+    /// `auto`, or forced on or off.
+    pub setting: Manual,
+    /// `spectra mode <name> on|off|auto` may switch it.
+    pub switchable: bool,
+    /// Why it is on or off, in words; empty for a mode at rest.
+    pub reason: String,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

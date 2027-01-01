@@ -1,0 +1,36 @@
+{
+    "about": "Sharing forced on by hand, a user mode on by a rule.",
+    "state": {
+        "modes": [
+            {
+                "name": "gaming",
+                "on": false,
+                "setting": "auto",
+                "switchable": true,
+                "reason": ""
+            },
+            {
+                "name": "sharing",
+                "on": true,
+                "setting": "on",
+                "switchable": true,
+                "reason": "set by hand"
+            },
+            {
+                "name": "locked",
+                "on": false,
+                "setting": "auto",
+                "switchable": false,
+                "reason": ""
+            },
+            {
+                "name": "meeting",
+                "on": true,
+                "setting": "on",
+                "switchable": true,
+                "reason": "set by rule call"
+            }
+        ]
+    },
+    "on": {}
+}

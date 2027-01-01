@@ -30,7 +30,8 @@ import "plugins"
 //                {items}}; null = live), e.g. by the gallery
 //   indicatorFake: an indicator@1 fake scenario beside them ("weather"; the
 //                gallery)
-//   modes:       the active modes (default: live)
+//   modes:       the active modes, for the share chip (default: live; the
+//                modes pill is the modes node's view)
 //   shareLook:   the share indicator on this bar: "chip" (in the modes
 //                entry, else at the bar's end), "bar" (the bar in
 //                errorContainer), "tab" or "" (default: live)
@@ -120,8 +121,6 @@ Surface {
     // the delegate's component, "" for the rest, which take the one path for
     // every node.
     function special(entry: string): string {
-        if (entry === "modes")
-            return "modes";
         if (entry === "home")
             return AppAccounts.connects("home") ? "homeConnect" : "home";
         if (entry === "connect")
@@ -206,7 +205,6 @@ Surface {
                 // ships for the bar (view@1), or nothing (warned); the
                 // design's own entries first, until they are nodes.
                 readonly property var specials: ({
-                        modes: modes,
                         home: home,
                         homeConnect: homeConnect,
                         connect: connect,
@@ -256,6 +254,10 @@ Surface {
                         cfg: body.cfg[body.viewId(slot.modelData)] ?? null
                         popouts: body.popouts
                         monitor: body.monitorName
+                        host: ({
+                                shareLook: body.shareLook,
+                                shareChip: body.sharingChip && (body.hasSharing || body.hasPrivacy)
+                            })
                     }
                 }
                 Component {
@@ -277,16 +279,6 @@ Surface {
                                 plain: slot.place.grouped
                             }
                         }
-                    }
-                }
-                Component {
-                    id: modes
-                    BarModes {
-                        // A "sharing" entry has the chip: no second sign here.
-                        // A "sharing" or "privacy" entry has the chip: no second sign here.
-                        modes: (body.hasSharing || body.hasPrivacy) && body.sharingChip ? body.modes.filter(m => m !== "sharing") : body.modes
-                        shareLook: body.shareLook
-                        popouts: body.popouts
                     }
                 }
                 Component {

@@ -1,0 +1,29 @@
+{
+    "about": "No mode on.",
+    "state": {
+        "modes": [
+            {
+                "name": "gaming",
+                "on": false,
+                "setting": "auto",
+                "switchable": true,
+                "reason": ""
+            },
+            {
+                "name": "sharing",
+                "on": false,
+                "setting": "auto",
+                "switchable": true,
+                "reason": ""
+            },
+            {
+                "name": "locked",
+                "on": false,
+                "setting": "auto",
+                "switchable": false,
+                "reason": ""
+            }
+        ]
+    },
+    "on": {}
+}

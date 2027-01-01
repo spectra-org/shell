@@ -1,0 +1,9 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "node"
+tier = "experimental"
+what = "modes@1 from the daemon's mode engine (a Rust node, crates/rules/src/node.rs) and the bar's modes pill as its view."
+decisions = [127, 198]
+live = [
+  "nix develop -c tools/modes-live-test/run.sh /tmp/claude-$UID/<dir>: spectra mode and modes@1's set change the pill in a real shell",
+  "nix develop -c tools/router-test/load.sh: the modes node runs, modes@1 live, set reaches the engine",
+]
