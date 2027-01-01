@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Spectra.Design
+import Spectra.Design.Minimal
 
 Column {
     id: list
