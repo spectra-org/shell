@@ -109,6 +109,8 @@ QtObject {
 
     readonly property var power: ({
             present: true,
+            glyph: "battery_4_bar",
+            level: "normal",
             upower: true,
             percent: 64,
             charge: "discharging",
