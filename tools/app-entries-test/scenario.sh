@@ -18,6 +18,12 @@ check() { # name, y
     sleep 1.5
     shot "$1-hover"
     if popout_up; then ok "$1 opens its popout on hover"; else bad "$1: no popout on hover"; fi
+    # Esc with the pointer still on the entry, as right after a click.
+    ptr_click
+    sleep 0.8
+    wtype -k Escape
+    sleep 1.5
+    if popout_up; then bad "$1: Esc does not close the pinned popout"; else ok "$1: Esc closes the pinned popout"; fi
     ptr_click
     sleep 0.5
     ptr_away
