@@ -46,6 +46,14 @@ PanelWindow {
 
     readonly property bool grabbing: controller.shown && controller.pinned
 
+    // The grab gives the keyboard to the window under the pointer: after a
+    // click on the entry that is the host's, so Esc must close from there too.
+    Item {
+        parent: win.anchorWindow?.contentItem ?? null
+        focus: win.grabbing
+        Keys.onEscapePressed: win.controller.close()
+    }
+
     FocusGrab {
         want: win.grabbing && win.up
         windows: [win, win.anchorWindow]
