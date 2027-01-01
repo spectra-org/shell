@@ -516,6 +516,7 @@ let
   d.Layout = t.submodule { options = {
     bar = o.opt { type = (t.listOf d.Entry); description = "The bar, top to bottom: indicator and view ids (`workspaces`, `clock`,\n`audio`, a user node's id …), `spacer` (takes the free space), and\ngroups: an array of ids drawn as one pill (`[\"wifi\", \"bluetooth\",\n\"battery\"]`). Unset: `[bar] entries`, which it replaces when both are set."; rust = null; };
     monitors = o.opt { type = (t.listOf d.MonitorLayout); description = "`[[designs.<name>.layout.monitors]]`: a monitor's own slots; the first\nwhose `match` fits applies (over `[[bar.monitors]] entries`)."; };
+    osd = o.opt { type = (t.listOf t.str); description = "The OSD, in order: level ids (`volume`, `mic`, `brightness`,\n`keyboard`, a user node's id …). Unset: `[osd] entries`, which it\nreplaces when both are set."; rust = null; };
   }; };
   d.Layout2 = t.submodule { options = {
     discs = o.opt { type = d.Discs; description = "Albums with two or more discs: a header row per disc, or \"1-01\"\nnumbers with a divider."; rust = "headers"; };

@@ -7,7 +7,7 @@ import "../../core"
 import "../launcher"
 import "../lock"
 import "../capture"
-import "../osd"
+import "../brightness"
 
 // Caelestia's Hyprland globals as a second name. Data only. Each one
 // calls what the matching spectra global calls. Registered only while the
@@ -47,14 +47,14 @@ Singleton {
                 appid: "caelestia"
                 name: "brightnessUp"
                 description: "Raise the focused monitor's brightness"
-                onPressed: Osd.stepBrightness(Hyprland.focusedMonitor?.name, 1)
+                onPressed: LightKeys.stepFocused(1)
             }
 
             GlobalShortcut {
                 appid: "caelestia"
                 name: "brightnessDown"
                 description: "Lower the focused monitor's brightness"
-                onPressed: Osd.stepBrightness(Hyprland.focusedMonitor?.name, -1)
+                onPressed: LightKeys.stepFocused(-1)
             }
 
             // Caelestia's SUPER-tap cancel; cancels spectra's tap the same way.

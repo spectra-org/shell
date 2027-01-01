@@ -1,0 +1,51 @@
+{
+    "about": "A laptop panel, a monitor and a keyboard backlight at 2 of 3.",
+    "state": {
+        "levels": [
+            {
+                "id": "volume",
+                "icon": "volume_up",
+                "value": 0.54,
+                "off": false,
+                "toggles": true,
+                "label": "",
+                "monitor": null,
+                "steps": null,
+                "tone": "primary"
+            },
+            {
+                "id": "brightness:DP-1",
+                "icon": "light_mode",
+                "value": 0.8,
+                "off": false,
+                "toggles": false,
+                "label": "",
+                "monitor": "DP-1",
+                "steps": null,
+                "tone": "secondary"
+            },
+            {
+                "id": "brightness:eDP-1",
+                "icon": "light_mode",
+                "value": 0.6,
+                "off": false,
+                "toggles": false,
+                "label": "",
+                "monitor": "eDP-1",
+                "steps": null,
+                "tone": "secondary"
+            },
+            {
+                "id": "keyboard",
+                "icon": "keyboard",
+                "value": 0.6666666666666666,
+                "off": false,
+                "toggles": false,
+                "label": "Keyboard",
+                "monitor": null,
+                "steps": 3,
+                "tone": "tertiary"
+            }
+        ]
+    }
+}

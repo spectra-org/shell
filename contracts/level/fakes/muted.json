@@ -1,0 +1,29 @@
+{
+    "about": "Volume and mic muted.",
+    "state": {
+        "levels": [
+            {
+                "id": "volume",
+                "icon": "volume_off",
+                "value": 0.3,
+                "off": true,
+                "toggles": true,
+                "label": "",
+                "monitor": null,
+                "steps": null,
+                "tone": "primary"
+            },
+            {
+                "id": "mic",
+                "icon": "mic_off",
+                "value": 0.5,
+                "off": true,
+                "toggles": true,
+                "label": "",
+                "monitor": null,
+                "steps": null,
+                "tone": "tertiary"
+            }
+        ]
+    }
+}

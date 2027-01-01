@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "../../modules/osd"
+import "../../modules/osd/levels.js" as Levels
 
 // OSD, one per screen: OsdPanelContent in its look; the drawer
 // look in an EdgeDrawer. The window is the content plus room for its
@@ -19,10 +20,10 @@ PanelWindow {
     // bindings below made a binding loop on `visible` when the window mapped.
     required property string screenName
 
-    // Entries this screen can show right now, in config order, joined. A
-    // string, so it only changes when the content does (the daemon pushes a
-    // new state object on every brightness write).
-    readonly property string rowsKey: (Osd.info.entries ?? []).filter(e => e === "volume" ? Osd.sinkReady : e === "mic" ? Osd.sourceReady : e === "brightness" ? (Osd.brightness[panel.screenName] !== undefined || Osd.brightness[Osd.brightnessTarget] !== undefined) : e === "keyboard" ? Osd.kbd.max > 0 : false).join(",")
+    // Entries this screen can show right now, in slot order, joined. A
+    // string, so it only changes when the content does (a level's provider
+    // pushes a new state on every change).
+    readonly property string rowsKey: Levels.rows(Osd.levels, Osd.info.entries, Osd.lastShown, screenName).join(",")
     // The Repeater's model: reassigned only when rowsKey changes, so the
     // sliders aren't rebuilt mid-drag.
     property var rows: []

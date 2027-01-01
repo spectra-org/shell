@@ -11,13 +11,19 @@
 import Quickshell
 import QtQuick
 import "core"
+// The brightness keys: every design has them.
+import "modules/brightness"
 // Imported so Quickshell scans it: QML nodes import it as Spectra.Contracts
 // (qs.contracts), sharing the shell's types and Router.
 import "contracts" as Contracts
 
 ShellRoot {
     // The router link (196): hosts the QML nodes, serves the contract objects.
-    Component.onCompleted: Router.start()
+    Component.onCompleted: {
+        Router.start();
+        // Referencing the singleton registers its shortcuts.
+        LightKeys.light;
+    }
 
     // LazyLoader, not Loader: only a Reloadable passes a reload on to the
     // design, so reloadable objects (the session lock above all) take over

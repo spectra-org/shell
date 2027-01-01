@@ -30,7 +30,7 @@ Item {
         const m = Hyprland.monitors.values.find(x => x.name === screenName);
         return m?.activeWorkspace?.lastIpcObject?.hasfullscreen !== undefined;
     }
-    readonly property bool fullscreen: screenName !== "" && Osd.fullscreenOn(screenName)
+    readonly property bool fullscreen: screenName !== "" && Screens.fullscreenOn(screenName)
 
     // Called when the window (re)maps: on show and on a screen change.
     function mapped(): void {

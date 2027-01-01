@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "fakeLevels.js" as Fake
 
 // The OSD: the four looks, each as a column and as a row, with
 // volume, mic and brightness, and with volume and mic muted. Each look on a
@@ -11,6 +12,8 @@ Page {
     id: page
 
     readonly property var looks: ["discs", "card", "bare", "sliders"]
+    readonly property var normal: Fake.state(Fake.audio(0.54, false, 0.8, false), [Fake.screen("DP-1", 70)])
+    readonly property var muted: Fake.state(Fake.audio(0.3, true, 0.5, true))
 
     Row {
         spacing: Look.space.xl
@@ -58,20 +61,14 @@ Page {
                             look: c.modelData
                             vertical: true
                             rows: ["volume", "mic", "brightness"]
-                            volume: 0.54
-                            muted: false
-                            micVolume: 0.8
-                            micMuted: false
-                            brightness: 70
+                            levels: page.normal
+                            monitor: "DP-1"
                         }
                         OsdPanelContent {
                             look: c.modelData
                             vertical: true
                             rows: ["volume", "mic"]
-                            volume: 0.3
-                            muted: true
-                            micVolume: 0.5
-                            micMuted: true
+                            levels: page.muted
                         }
                     }
 
@@ -79,20 +76,14 @@ Page {
                         look: c.modelData
                         vertical: false
                         rows: ["volume", "mic", "brightness"]
-                        volume: 0.54
-                        muted: false
-                        micVolume: 0.8
-                        micMuted: false
-                        brightness: 70
+                        levels: page.normal
+                        monitor: "DP-1"
                     }
                     OsdPanelContent {
                         look: c.modelData
                         vertical: false
                         rows: ["volume", "mic"]
-                        volume: 0.3
-                        muted: true
-                        micVolume: 0.5
-                        micMuted: true
+                        levels: page.muted
                     }
                 }
             }

@@ -118,6 +118,11 @@ scenario() {
     else
         bad "graph: brightness@1 is not live"
     fi
+    if grep -E '^ *level@1 ' "$out/graph-end.txt" | grep -q live; then
+        ok "graph: level@1 live"
+    else
+        bad "graph: level@1 is not live"
+    fi
     if grep -qi 'absent\|unserved\|nobody' "$out/graph-end.txt"; then
         bad "graph: $(grep -i 'absent\|unserved\|nobody' "$out/graph-end.txt" | head -3)"
     else

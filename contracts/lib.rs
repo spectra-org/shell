@@ -12,6 +12,7 @@ pub mod bluetooth;
 pub mod brightness;
 pub mod fake;
 pub mod indicator;
+pub mod level;
 pub mod modes;
 pub mod network;
 pub mod pairing;
@@ -74,6 +75,7 @@ pub fn all() -> Vec<Entry> {
         entry::<bluetooth::Bluetooth>("bluetooth", "Bluetooth", bluetooth::FAKES),
         entry::<brightness::Brightness>("brightness", "Brightness", brightness::FAKES),
         entry::<indicator::Indicator>("indicator", "Indicator", indicator::FAKES),
+        entry::<level::Level>("level", "Level", level::FAKES),
         entry::<modes::Modes>("modes", "Modes", modes::FAKES),
         entry::<network::Network>("network", "Network", network::FAKES),
         entry::<pairing::Pairing>("pairing", "Pairing", pairing::FAKES),

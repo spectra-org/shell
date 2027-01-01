@@ -5,8 +5,9 @@ import Spectra.Contracts
 import "item.js" as Item
 import "keys.js" as Keys
 
-// audio@1 from PipeWire through Quickshell.Services.Pipewire, and the bar's
-// audio item (indicator@1) from that state and [bar.audio] (config@1).
+// audio@1 from PipeWire through Quickshell.Services.Pipewire, the bar's
+// audio item (indicator@1) from that state and [bar.audio] (config@1), the
+// OSD's levels (Levels.qml) and the volume keys (VolumeKeys.qml).
 // Streams carry the app's name only: a media name can be a track title.
 QtObject {
     id: root
@@ -68,12 +69,12 @@ QtObject {
             })
 
         onSetVolumeRequested: (input, volume, reply) => {
-            const n = root.ready(input, reply);
+            const n = root.ready(input, audio, reply);
             if (n)
                 n.audio.volume = Math.max(0, volume);
         }
         onChangeVolumeRequested: (input, delta, max, unmute, reply) => {
-            const n = root.ready(input, reply);
+            const n = root.ready(input, audio, reply);
             if (!n)
                 return;
             if (unmute)
@@ -81,7 +82,7 @@ QtObject {
             n.audio.volume = Keys.moved(n.audio.volume, delta, max);
         }
         onSetMutedRequested: (input, muted, reply) => {
-            const n = root.ready(input, reply);
+            const n = root.ready(input, audio, reply);
             if (n)
                 n.audio.muted = muted;
         }
@@ -124,12 +125,38 @@ QtObject {
         }
     }
 
-    // The default device (input: the source), or null after failing `reply`.
-    function ready(input: bool, reply: int): var {
+    // The default device (input: the source), or null after failing
+    // `provider`'s `reply`.
+    function ready(input: bool, provider: var, reply: int): var {
         if (input ? sourceReady : sinkReady)
             return input ? source : sink;
-        audio.fail(reply, input ? "no input" : "no output");
+        provider.fail(reply, input ? "no input" : "no output");
         return null;
+    }
+
+    // A volume key: the output unmuted and moved by `delta` up to `max`.
+    function change(delta: real, max: real): void {
+        if (!sinkReady)
+            return;
+        sink.audio.muted = false;
+        sink.audio.volume = Keys.moved(sink.audio.volume, delta, max);
+    }
+
+    // The default output's (input's) mute.
+    function toggle(input: bool): void {
+        if (input ? sourceReady : sinkReady) {
+            const n = input ? source : sink;
+            n.audio.muted = !n.audio.muted;
+        }
+    }
+
+    readonly property Levels levels: Levels {
+        adapter: root
+    }
+
+    readonly property VolumeKeys keys: VolumeKeys {
+        adapter: root
+        levels: root.levels
     }
 
     // PipeWire moves the streams as far as it does by itself.

@@ -3,10 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../core"
 import "../../modules/osd"
+import "../../modules/osd/levels.js" as Levels
 import "blocks"
 import "osd"
 
-// The OSD: one value per entry, in a column or a row.
+// The OSD: one level per slot entry, in a column or a row.
 //   drawer:  the rings on one surface joined to the screen edge (the
 //            surface and its motion are OsdPanel's EdgeDrawer; here
 //            only the rings with the drawer's padding)
@@ -18,27 +19,22 @@ import "osd"
 // Slider: drag or wheel on the track, a click on the icon toggles mute.
 // Muted: the off symbol, ring/slider in the quiet colour (outline).
 // OsdPanel is the window around it.
-//   rows:        entries to show, in order ("volume", "mic", "brightness",
-//                "keyboard")
-//   monitor:     this screen's name (brightness)
-//   look:        "drawer" | "discs" | "card" | "bare" | "sliders" (default:
-//                state.osd)
-//   vertical:    a column (true) or a row
-//   active:      track the pointer (the window is shown)
-//   numbers:     show every ring's number (gallery)
-//   hoverNow:    (read) the pointer is over the OSD
-//   volume, muted, micVolume, micMuted, brightness: values shown (default:
-//                live; brightness 0-100 for `target`)
-//   target:      the screen whose brightness shows (default: the one that
-//                changed last, else `monitor`)
-//   named:       name the screen beside the brightness ring (166 BO1;
-//                default: more than one screen has a brightness)
-//   kbd:         the keyboard backlight {level, max} (166 KB: its levels as
-//                ring segments up to 10, labelled)
+//   rows:     slot entries to show, in order ("volume", "brightness" …)
+//   levels:   level@1's state (default: live)
+//   shown:    entry -> the level last shown for it (default: live)
+//   monitor:  this screen's name
+//   look:     "drawer" | "discs" | "card" | "bare" | "sliders" (default:
+//             state.osd)
+//   vertical: a column (true) or a row
+//   active:   track the pointer (the window is shown)
+//   numbers:  show every ring's number (gallery)
+//   hoverNow: (read) the pointer is over the OSD
 Item {
     id: panel
 
     property var rows: []
+    property var levels: Osd.levels
+    property var shown: Osd.lastShown
     property string monitor: ""
     property string look: {
         const l = Osd.info.look;
@@ -47,18 +43,22 @@ Item {
     property bool vertical: true
     property bool active: false
     property bool numbers: false
-    property real volume: Osd.volume
-    property bool muted: Osd.muted
-    property real micVolume: Osd.micVolume
-    property bool micMuted: Osd.micMuted
-    property string target: Osd.brightness[Osd.brightnessTarget] !== undefined ? Osd.brightnessTarget : monitor
-    property int brightness: Osd.brightness[target] ?? 0
-    property bool named: Osd.brightnessNamed
-    property string screenLabel: Osd.screenLabel(target)
-    property var kbd: Osd.kbd
 
     // Set by the HoverHandler in hoverLoader, reset when it is destroyed.
     property bool hoverNow: false
+
+    function level(entry: string): var {
+        return Levels.pick(levels, entry, shown[entry], monitor);
+    }
+
+    // The name beside a ring: a screen's level has one while the entry has
+    // several screens (166 BO1), another level its own label.
+    function nameOf(entry: string): string {
+        const l = level(entry);
+        if (!l || !l.monitor)
+            return l?.label ?? "";
+        return Levels.screens(levels, entry) > 1 ? l.label || Screens.label(l.monitor) : "";
+    }
 
     readonly property bool _rings: look !== "sliders"
     readonly property bool _card: look === "card" || look === "sliders"
@@ -67,7 +67,7 @@ Item {
     readonly property int _pad: _framed ? Look.osdCardPad : 0
     readonly property int _gap: _framed ? Look.osdCardGap : Look.osdRingGap
     // A name beside the ring (BO1, KB): rings in a column only.
-    readonly property bool _labelled: _rings && vertical && (rows.indexOf("keyboard") >= 0 || (named && rows.indexOf("brightness") >= 0))
+    readonly property bool _labelled: _rings && vertical && rows.some(e => nameOf(e) !== "")
     readonly property int _labelW: _labelled ? 3 * Look.control.sm : 0
 
     // The size is worked out from the tokens, not from the Grid: a hidden
@@ -121,234 +121,17 @@ Item {
         Repeater {
             model: panel.rows
 
-            Item {
-                id: entry
-
+            OsdEntry {
                 required property string modelData
-                readonly property bool isVolume: modelData === "volume"
-                readonly property bool isMic: modelData === "mic"
-                readonly property bool isKbd: modelData === "keyboard"
-                readonly property bool canMute: isVolume || isMic
-                readonly property bool off: isVolume ? panel.muted : isMic ? panel.micMuted : isKbd ? (panel.kbd.level ?? 0) === 0 : false
-                readonly property string symbol: isVolume ? (off ? "volume_off" : "volume_up") : isMic ? (off ? "mic_off" : "mic") : isKbd ? "keyboard" : "light_mode"
-                readonly property color accent: off ? Theme.outline : isVolume ? Theme.primary : isMic || isKbd ? Theme.tertiary : Theme.secondary
 
-                // Brightness: the last wheel target not yet reported back;
-                // -1 when none. Fast wheel ticks step from it instead of the
-                // stale `current`.
-                readonly property int current: panel.brightness
-                property int pending: -1
-                onCurrentChanged: {
-                    if (current === pending)
-                        pending = -1;
-                }
-
-                readonly property real value: isVolume ? panel.volume : isMic ? panel.micVolume : isKbd ? (panel.kbd.max > 0 ? panel.kbd.level / panel.kbd.max : 0) : (pending >= 0 ? pending : current) / 100
-                // The label beside the ring: {name, value} or null.
-                readonly property var label: isKbd ? {
-                    name: "Keyboard",
-                    value: off ? "Off" : panel.kbd.max > 10 ? Math.round(value * 100) + " %" : panel.kbd.level + " of " + panel.kbd.max
-                } : (!isVolume && !isMic && panel.named) ? {
-                    name: panel.screenLabel,
-                    value: Math.round(value * 100) + " %"
-                } : null
-
-                // Rings: while the value changes, the symbol in the middle
-                // fades to the percentage, and back after `numberMs`.
-                property bool showNumber: false
-                onValueChanged: {
-                    if (panel.active) {
-                        showNumber = true;
-                        numberTimer.restart();
-                    }
-                }
-                Timer {
-                    id: numberTimer
-                    interval: Look.osdNumberMs
-                    onTriggered: entry.showNumber = false
-                }
-
-                function set(v: real): void {
-                    if (isVolume) {
-                        Osd.setVolume(false, v);
-                    } else if (isMic) {
-                        Osd.setVolume(true, v);
-                    } else if (isKbd) {
-                        Osd.setKbd(Math.round(v * panel.kbd.max));
-                    } else {
-                        pending = -1;
-                        Osd.setBrightness(panel.target, v * 100);
-                    }
-                }
-                function step(dir: int): void {
-                    if (isVolume) {
-                        Osd.changeVolume(false, dir * 0.05, Math.max(1, Osd.volume));
-                    } else if (isMic) {
-                        Osd.changeVolume(true, dir * 0.05, 1);
-                    } else if (isKbd) {
-                        Osd.stepKbd(dir);
-                    } else {
-                        const base = pending >= 0 ? pending : current;
-                        pending = Math.max(0, Math.min(100, base + dir * 5));
-                        pendingReset.restart();
-                        Osd.setBrightness(panel.target, pending);
-                    }
-                }
-                function toggle(): void {
-                    if (isVolume)
-                        Osd.toggleMute(false);
-                    else if (isMic)
-                        Osd.toggleMute(true);
-                }
-
-                implicitWidth: view.item?.width ?? 0
-                implicitHeight: view.item?.height ?? 0
-                width: implicitWidth
-                height: implicitHeight
-
-                // The monitor may round or ignore a write: give up on the
-                // pending value after a while and follow `current` again.
-                Timer {
-                    id: pendingReset
-                    interval: 1500
-                    onTriggered: entry.pending = -1
-                }
-
-                Loader {
-                    id: view
-                    sourceComponent: panel._rings ? ringView : sliderView
-                }
-
-                // A ring, its symbol in the middle; on a disc for `discs`.
-                // Labelled (BO1, KB): the name and value to its left. The
-                // keyboard's ring is split into its levels (up to 10).
-                Component {
-                    id: ringView
-
-                    Item {
-                        id: cell
-                        readonly property int box: panel.vertical ? Look.osdRing : Look.osdRingRow
-                        readonly property int inset: panel.vertical ? Look.osdRingInset : Look.osdRingInsetRow
-                        readonly property int side: panel._labelled ? panel._labelW + Look.space.sm : 0
-                        readonly property bool segments: entry.isKbd && panel.kbd.max > 0 && panel.kbd.max <= 10
-                        implicitWidth: box + side
-                        implicitHeight: box
-
-                        Column {
-                            visible: entry.label !== null
-                            anchors.right: disc.left
-                            anchors.rightMargin: Look.space.sm
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: panel._labelW
-
-                            Label {
-                                width: parent.width
-                                horizontalAlignment: Text.AlignRight
-                                role: "bodyStrong"
-                                elide: Text.ElideRight
-                                text: entry.label?.name ?? ""
-                            }
-                            Label {
-                                width: parent.width
-                                horizontalAlignment: Text.AlignRight
-                                role: "bodySmall"
-                                tabular: true
-                                color: Theme.onSurfaceVariant
-                                text: entry.label?.value ?? ""
-                            }
-                        }
-
-                        Item {
-                            id: disc
-                            anchors.right: parent.right
-                            width: cell.box
-                            height: cell.box
-
-                            Surface {
-                                anchors.fill: parent
-                                visible: panel.look === "discs"
-                                radius: Look.radiusFull
-                                floating: true
-                            }
-
-                            Ring {
-                                anchors.centerIn: parent
-                                visible: !cell.segments
-                                size: cell.box - 2 * cell.inset
-                                thickness: Look.osdRingThickness
-                                value: entry.value
-                                accent: entry.accent
-                            }
-                            SegmentRing {
-                                anchors.centerIn: parent
-                                visible: cell.segments
-                                size: cell.box - 2 * cell.inset
-                                thickness: Look.osdRingThickness
-                                steps: panel.kbd.max
-                                lit: panel.kbd.level
-                                accent: entry.accent
-                            }
-
-                            Icon {
-                                anchors.centerIn: parent
-                                name: entry.symbol
-                                size: panel.vertical ? Look.osdRingIcon : Look.osdRingIconRow
-                                filled: !entry.isKbd || !entry.off
-                                color: entry.accent
-                                // A step is not a percent: the keyboard keeps its symbol.
-                                opacity: (entry.showNumber || panel.numbers) && !entry.isKbd ? 0 : 1
-
-                                Behavior on opacity {
-                                    EffectsAnim {}
-                                }
-                            }
-
-                            Label {
-                                anchors.centerIn: parent
-                                role: panel.vertical ? Look.osdNumberRole : Look.osdNumberRoleRow
-                                tabular: true
-                                color: entry.accent
-                                text: String(Math.round(entry.value * 100))
-                                opacity: (entry.showNumber || panel.numbers) && !entry.isKbd ? 1 : 0
-
-                                Behavior on opacity {
-                                    EffectsAnim {}
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: entry.canMute ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                onClicked: entry.toggle()
-                                onWheel: w => {
-                                    const dir = Math.sign(w.angleDelta.y);
-                                    if (dir !== 0)
-                                        entry.step(dir);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // A thick slider: icon under it (column) or before it (row).
-                Component {
-                    id: sliderView
-
-                    Slider {
-                        orientation: panel.vertical ? Qt.Vertical : Qt.Horizontal
-                        interactive: true
-                        thickness: panel.vertical ? Look.osdTrack : Look.osdTrackRow
-                        width: panel.vertical ? implicitWidth : Look.osdSliderRowLength
-                        height: panel.vertical ? Look.osdSliderHeight : implicitHeight
-                        icon: entry.symbol
-                        accent: entry.accent
-                        value: entry.value
-                        onMoved: v => entry.set(v)
-                        onStepped: dir => entry.step(dir)
-                        iconInteractive: entry.canMute
-                        onIconClicked: entry.toggle()
-                    }
-                }
+                level: panel.level(modelData)
+                name: panel.nameOf(modelData)
+                labelWidth: panel._labelW
+                look: panel.look
+                rings: panel._rings
+                vertical: panel.vertical
+                active: panel.active
+                numbers: panel.numbers
             }
         }
     }

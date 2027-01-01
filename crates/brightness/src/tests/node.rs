@@ -14,7 +14,7 @@ fn map(entries: &[(&str, u8)]) -> BrightnessMap {
     entries.iter().map(|(k, v)| (k.to_string(), *v)).collect()
 }
 
-async fn next(c: &Conn) -> Out {
+pub(super) async fn next(c: &Conn) -> Out {
     spectra_core::rt::time::timeout(Duration::from_secs(2), c.next())
         .await
         .expect("an answer in time")

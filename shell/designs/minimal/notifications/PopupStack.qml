@@ -30,7 +30,7 @@ PanelWindow {
     }
     implicitWidth: Look.notifWidth - 2 * Look.spacing + 2 * room
     implicitHeight: Math.max(1, content.implicitHeight + 2 * room)
-    readonly property bool fullscreen: Osd.fullscreenOn(screen?.name ?? "")
+    readonly property bool fullscreen: Screens.fullscreenOn(screen?.name ?? "")
     exclusiveZone: fullscreen ? -1 : 0
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "spectra-notifications"

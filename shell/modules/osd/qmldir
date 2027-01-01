@@ -1,2 +1,2 @@
 singleton Osd Osd.qml
-LightKeys LightKeys.qml
+singleton Screens Screens.qml

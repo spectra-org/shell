@@ -42,6 +42,10 @@ pub struct Config {
     pub orientation: OsdOrientation,
     /// A 1 px strip on every monitor's free right edge shows the OSD on hover.
     pub hover: bool,
+    /// The design's `osd` slot (`[designs.<name>.layout]`, set by the config
+    /// loader): it replaces `entries`.
+    #[serde(skip)]
+    pub slot: Option<Vec<String>>,
 }
 
 impl Default for Config {
@@ -56,6 +60,7 @@ impl Default for Config {
             look: i.look,
             orientation: i.orientation,
             hover: i.hover,
+            slot: None,
         }
     }
 }

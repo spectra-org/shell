@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "fakeLevels.js" as Fake
 
 // The laptop's OSD (166): BO1, the brightness ring named when more than
 // one screen has a brightness ("Built-in" for the panel, a monitor by its
@@ -11,82 +12,43 @@ import "../shell/designs/minimal/blocks"
 Page {
     id: page
 
+    // The laptop's panel, and a monitor beside it (both named), or alone.
+    readonly property var panel: Fake.screen("eDP-1", 60, "Built-in")
+    readonly property var both: [panel, Fake.screen("DP-1", 80, "U2723QE")]
+
+    function keys(label, level, max) {
+        return {
+            label: label,
+            rows: ["keyboard"],
+            levels: Fake.state(null, [Fake.keyboard(level, max)])
+        };
+    }
+
     readonly property var states: [
         {
             label: "BO1 Built-in",
             rows: ["brightness"],
-            target: "eDP-1",
-            name: "Built-in",
-            b: 60,
-            named: true
+            monitor: "eDP-1",
+            levels: Fake.state(null, both)
         },
         {
             label: "BO1 the DELL",
             rows: ["brightness"],
-            target: "DP-1",
-            name: "U2723QE",
-            b: 80,
-            named: true
+            monitor: "DP-1",
+            levels: Fake.state(null, both)
         },
         {
             label: "alone on the laptop",
             rows: ["brightness"],
-            target: "eDP-1",
-            name: "Built-in",
-            b: 60,
-            named: false
+            monitor: "eDP-1",
+            levels: Fake.state(null, [panel])
         },
-        {
-            label: "KB off",
-            rows: ["keyboard"],
-            kbd: {
-                level: 0,
-                max: 3
-            }
-        },
-        {
-            label: "KB 1 of 3",
-            rows: ["keyboard"],
-            kbd: {
-                level: 1,
-                max: 3
-            }
-        },
-        {
-            label: "KB 2 of 3",
-            rows: ["keyboard"],
-            kbd: {
-                level: 2,
-                max: 3
-            }
-        },
-        {
-            label: "KB 3 of 3",
-            rows: ["keyboard"],
-            kbd: {
-                level: 3,
-                max: 3
-            }
-        },
-        {
-            label: "KB 100 steps",
-            rows: ["keyboard"],
-            kbd: {
-                level: 40,
-                max: 100
-            }
-        },
+        keys("KB off", 0, 3), keys("KB 1 of 3", 1, 3), keys("KB 2 of 3", 2, 3), keys("KB 3 of 3", 3, 3), keys("KB 100 steps", 40, 100),
         {
             label: "volume, brightness, keyboard",
             rows: ["volume", "brightness", "keyboard"],
-            target: "eDP-1",
-            name: "Built-in",
-            b: 60,
-            named: true,
-            kbd: {
-                level: 2,
-                max: 2
-            }
+            monitor: "eDP-1",
+            levels: Fake.state(Fake.audio(0.54, false), both.concat([Fake.keyboard(2, 2)]))
         }
     ]
 
@@ -128,15 +90,8 @@ Page {
                         look: "drawer"
                         vertical: true
                         rows: scr.modelData.rows
-                        volume: 0.54
-                        target: scr.modelData.target ?? ""
-                        brightness: scr.modelData.b ?? 0
-                        named: scr.modelData.named ?? false
-                        screenLabel: scr.modelData.name ?? ""
-                        kbd: scr.modelData.kbd ?? ({
-                                level: 0,
-                                max: 0
-                            })
+                        levels: scr.modelData.levels
+                        monitor: scr.modelData.monitor ?? ""
                     }
                 }
             }

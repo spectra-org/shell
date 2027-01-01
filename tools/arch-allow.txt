@@ -15,10 +15,10 @@ hyprland shell/designs/minimal/notifications/HistoryPanel.qml
 hyprland shell/designs/minimal/sharing/SharingFrame.qml
 
 # module-import <module file> <module>: a module importing another.
+module-import shell/modules/compat/CaelestiaShortcuts.qml ../brightness
 module-import shell/modules/compat/CaelestiaShortcuts.qml ../capture
 module-import shell/modules/compat/CaelestiaShortcuts.qml ../launcher
 module-import shell/modules/compat/CaelestiaShortcuts.qml ../lock
-module-import shell/modules/compat/CaelestiaShortcuts.qml ../osd
 module-import shell/modules/dock/Dock.qml ../calendar
 module-import shell/modules/dock/Dock.qml ../home
 module-import shell/modules/dock/Dock.qml ../media
@@ -29,7 +29,7 @@ module-import shell/modules/launcher/LauncherCommands.qml ../lock
 module-import shell/modules/launcher/LauncherCommands.qml ../notifications
 module-import shell/modules/launcher/LauncherWallpapers.qml ../wallpaper
 module-import shell/modules/lock/LockShots.qml ../capture
-module-import shell/modules/osd/Osd.qml ../bar
+module-import shell/modules/osd/Screens.qml ../bar
 module-import shell/modules/plugins/PluginData.qml ../bar
 module-import shell/modules/stats/GameAudio.qml ../media
 module-import shell/modules/wallpaper/Wallpaper.qml ../launcher

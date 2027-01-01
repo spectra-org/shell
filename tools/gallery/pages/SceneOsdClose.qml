@@ -1,6 +1,7 @@
 import QtQuick
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "fakeLevels.js" as Fake
 
 // The OSD on the hero desk, one close-up per look and one laid out
 // horizontally (the drawer; the docs site, 147), and the drawer as a
@@ -84,10 +85,7 @@ Page {
     component Osd: OsdPanelContent {
         vertical: true
         rows: ["volume", "mic", "brightness"]
-        volume: 0.54
-        muted: false
-        micVolume: 0.8
-        micMuted: false
-        brightness: 70
+        levels: Fake.state(Fake.audio(0.54, false, 0.8, false), [Fake.screen("DP-1", 70)])
+        monitor: "DP-1"
     }
 }

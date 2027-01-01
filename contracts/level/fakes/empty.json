@@ -1,0 +1,14 @@
+{
+    "about": "Nothing to show.",
+    "state": {
+        "levels": []
+    },
+    "on": {
+        "set": {
+            "result": {
+                "ok": false,
+                "error": "no such level"
+            }
+        }
+    }
+}

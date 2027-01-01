@@ -4,6 +4,7 @@
 .import "bluetooth.js" as Bluetooth
 .import "brightness.js" as Brightness
 .import "indicator.js" as Indicator
+.import "level.js" as Level
 .import "modes.js" as Modes
 .import "network.js" as Network
 .import "pairing.js" as Pairing
@@ -17,6 +18,7 @@ var byContract = {
     "bluetooth@1": Bluetooth.scenarios,
     "brightness@1": Brightness.scenarios,
     "indicator@1": Indicator.scenarios,
+    "level@1": Level.scenarios,
     "modes@1": Modes.scenarios,
     "network@1": Network.scenarios,
     "pairing@1": Pairing.scenarios,

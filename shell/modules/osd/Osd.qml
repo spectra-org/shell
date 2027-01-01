@@ -5,12 +5,12 @@ import Quickshell.Hyprland
 import QtQuick
 import "../../core"
 import "../../contracts" as Contracts
-import "../bar"
+import "levels.js" as Levels
 
-// On-screen display state. Data only, no visuals. Pops up on a change
-// of the sink volume/mute, the mic volume/mute or a monitor's brightness and
-// hides after `hide_delay_ms` unless the pointer is on it (`hovered`, reported by
-// the design).
+// On-screen display state. Data only, no visuals. Pops up when a level@1
+// provider says `show` for a level in the slot (`entries`) and hides after
+// `hide_delay_ms` unless the pointer is on it (`hovered`, reported by the
+// design).
 Singleton {
     id: root
 
@@ -27,32 +27,33 @@ Singleton {
             hover: true
         })
     readonly property var info: Daemon.state?.osd ?? defaultInfo
-    // brightness@1: the controllable monitors and the keyboard backlight.
-    readonly property Contracts.Brightness light: Contracts.Brightness {}
-    // Monitor name -> 0-100. {} while there is none.
-    readonly property var brightness: (light.state.monitors ?? []).reduce((map, m) => {
-        map[m.name] = m.percent;
-        return map;
-    }, {})
-    // The keyboard backlight {level, max}; max 0 without one.
-    readonly property var kbd: light.state.keyboard ?? ({
-            level: 0,
-            max: 0
-        })
-    // The monitor whose brightness changed last ("" none yet): the OSD shows
-    // its value and, with more than one, its name (166 BO1).
-    property string brightnessTarget: ""
-    readonly property bool brightnessNamed: Object.keys(brightness).length > 1
+    // level@1, {<node>: {levels}}.
+    readonly property Contracts.Level level: Contracts.Level {
+        onShow: id => root.showLevel(id)
+    }
+    readonly property var levels: level.state
+    // Slot entry -> the level id last shown for it (which screen's).
+    property var lastShown: ({})
 
-    // A screen's name for the OSD: "Built-in" for a laptop panel, else
-    // the monitor's model (its EDID), else its port.
-    function screenLabel(name: string): string {
-        if (/^(eDP|LVDS|DSI)/.test(name))
-            return "Built-in";
-        for (const m of Hyprland.monitors.values)
-            if (m.name === name)
-                return m.lastIpcObject?.model || name;
-        return name;
+    function showLevel(id: string): void {
+        const entry = (info.entries ?? []).find(e => Levels.fits(e, id));
+        if (entry === undefined)
+            return;
+        lastShown = Object.assign({}, lastShown, {
+            [entry]: id
+        });
+        show(entry);
+    }
+
+    // The commands, on a level as Levels.pick gives it.
+    function set(l: var, value: real): void {
+        level.set(l.node, l.id, value);
+    }
+    function step(l: var, dir: int): void {
+        level.step(l.node, l.id, dir);
+    }
+    function toggle(l: var): void {
+        level.toggle(l.node, l.id);
     }
 
     property bool shown: false
@@ -100,54 +101,6 @@ Singleton {
         return next;
     }
 
-    // Whether a fullscreen window has this monitor: on its special
-    // workspace while one is open (bar Specials), else on its active one.
-    function fullscreenOn(name) {
-        const m = Hyprland.monitors.values.find(x => x.name === name);
-        if (!m)
-            return false;
-        const special = Specials.byMonitor[name] ?? "";
-        if (special !== "") {
-            const ws = Hyprland.workspaces.values.find(w => w.name === "special:" + special);
-            return ws?.hasFullscreen ?? false;
-        }
-        return m.activeWorkspace?.hasFullscreen ?? false;
-    }
-
-    // Whether another monitor touches this monitor's `edge` ("left" |
-    // "right" | "top" | "bottom"): the pointer crosses that edge to change
-    // monitors, so a hover strip there would fire on every crossing.
-    function edgeShared(name, edge) {
-        const all = Hyprland.monitors.values;
-        const m = all.find(x => x.name === name);
-        if (!m)
-            return false;
-        // Logical size: Hyprland reports pixels; scale and a 90/270 turn change it.
-        const size = x => {
-            const turned = (x.lastIpcObject?.transform ?? 0) % 2 === 1;
-            const s = x.scale > 0 ? x.scale : 1;
-            return {
-                w: (turned ? x.height : x.width) / s,
-                h: (turned ? x.width : x.height) / s
-            };
-        };
-        const a = size(m);
-        return all.some(o => {
-            if (o === m)
-                return false;
-            const b = size(o);
-            const overlapY = o.y < m.y + a.h && m.y < o.y + b.h;
-            const overlapX = o.x < m.x + a.w && m.x < o.x + b.w;
-            if (edge === "right")
-                return overlapY && Math.abs(o.x - (m.x + a.w)) <= 1;
-            if (edge === "left")
-                return overlapY && Math.abs(o.x + b.w - m.x) <= 1;
-            if (edge === "bottom")
-                return overlapX && Math.abs(o.y - (m.y + a.h)) <= 1;
-            return overlapX && Math.abs(o.y + b.h - m.y) <= 1;
-        });
-    }
-
     // Whether this monitor gets the edge strip: hover on, the OSD
     // enabled and not hidden, the monitor one of its strip monitors and no
     // fullscreen window on it. Strip monitors: every monitor for "focused"
@@ -159,7 +112,7 @@ Singleton {
             return false;
         const list = info.monitors ?? [];
         const any = info.monitor === "focused" || info.monitor === "all" || list.length === 0;
-        return (any || list.includes(name)) && !fullscreenOn(name);
+        return (any || list.includes(name)) && !Screens.fullscreenOn(name);
     }
 
     // Drop entries of screens that are gone (a panel can vanish without a
@@ -218,166 +171,6 @@ Singleton {
         hideTimer.restart();
     }
 
-    function setBrightness(monitor, value) {
-        if (!monitor)
-            return;
-        light.set(Math.max(0, Math.min(100, Math.round(value))), monitor);
-    }
-
-    // `step` is +/-N steps of the daemon's `step_percent`.
-    function stepBrightness(monitor, step) {
-        if (!monitor)
-            return;
-        light.step(step, monitor);
-    }
-
-    // The keyboard backlight to a level.
-    function setKbd(level) {
-        light.setKeyboard(Math.max(0, Math.round(level)));
-    }
-
-    // A brightness key: the daemon's `[brightness] keys` picks the screens.
-    function brightnessKey(step) {
-        light.key(step, Hyprland.focusedMonitor?.name ?? null);
-    }
-
-    function stepKbd(step) {
-        light.stepKeyboard(step);
-    }
-
-    // --- Change detection -------------------------------------------------
-    //
-    // No pop-up at start, on a daemon (re)connect or a default-node switch: a
-    // change counts only 1 s after its value first became known, after
-    // `Daemon.connected` turned true and after the node id changed. Checks are
-    // deferred (Qt.callLater) and compare snapshots, so the order in which
-    // the Audio bindings update during a switch doesn't matter.
-
-    readonly property int quietMs: 1000
-    // Until when every change is ignored (daemon connect, singleton start).
-    property real quietUntil: 0
-    // Last seen values: {id, v, m} or null while not ready; brightness map.
-    property var lastSink: null
-    property real sinkQuietUntil: 0
-    property var lastSource: null
-    property real sourceQuietUntil: 0
-    property var lastBrightness: ({})
-    // Monitor name -> time until which its brightness changes are ignored.
-    property var brightnessQuietUntil: ({})
-    property var lastKbd: null
-
-    function quietNow(until) {
-        return Date.now() < Math.max(until, quietUntil);
-    }
-
-    // Returns [snapshot, whether a counted change happened].
-    function diffNode(ready, id, v, m, last, quietField) {
-        if (!ready)
-            return [null, false];
-        const snap = {
-            id: id,
-            v: v,
-            m: m
-        };
-        if (last === null || last.id !== id) {
-            root[quietField] = Date.now() + quietMs;
-            return [snap, false];
-        }
-        const changed = last.v !== v || last.m !== m;
-        return [snap, changed && !quietNow(root[quietField])];
-    }
-
-    // audio@1: the default output and input, for the designs and the keys.
-    readonly property Contracts.Audio audio: Contracts.Audio {}
-    readonly property bool sinkReady: audio.state.output?.ready ?? false
-    readonly property int sinkId: audio.state.defaultSink ?? -1
-    readonly property real volume: sinkReady ? audio.state.output.volume : 0
-    readonly property bool muted: sinkReady && audio.state.output.muted
-    readonly property bool sourceReady: audio.state.input?.ready ?? false
-    readonly property int sourceId: audio.state.defaultSource ?? -1
-    readonly property real micVolume: sourceReady ? audio.state.input.volume : 0
-    readonly property bool micMuted: sourceReady && audio.state.input.muted
-
-    // Clamped to [0, 1] (the OSD's rings and sliders).
-    function setVolume(input: bool, v: real): void {
-        audio.setVolume(input, Math.max(0, Math.min(1, v)));
-    }
-    function changeVolume(input: bool, delta: real, max: real): void {
-        audio.changeVolume(input, delta, max, false);
-    }
-    function toggleMute(input: bool): void {
-        audio.setMuted(input, !(input ? micMuted : muted));
-    }
-
-    function check() {
-        const sink = diffNode(sinkReady, sinkId, volume, muted, lastSink, "sinkQuietUntil");
-        lastSink = sink[0];
-        const source = diffNode(sourceReady, sourceId, micVolume, micMuted, lastSource, "sourceQuietUntil");
-        lastSource = source[0];
-
-        const now = Date.now();
-        const cur = brightness;
-        const quiet = Object.assign({}, brightnessQuietUntil);
-        let bright = false;
-        for (const name of Object.keys(cur)) {
-            if (lastBrightness[name] === undefined) {
-                quiet[name] = now + quietMs;
-            } else if (lastBrightness[name] !== cur[name] && !quietNow(quiet[name] ?? 0)) {
-                // Any screen's change shows (on the focused one, named), so
-                // keys = "panel" or "all" still show what changed.
-                bright = true;
-                brightnessTarget = name;
-            }
-        }
-        for (const name of Object.keys(quiet)) {
-            if (cur[name] === undefined)
-                delete quiet[name];
-        }
-        brightnessQuietUntil = quiet;
-        lastBrightness = Object.assign({}, cur);
-        const k = kbd.max > 0 ? kbd.level : null;
-        const kbdChanged = lastKbd !== null && k !== null && k !== lastKbd && !quietNow(0);
-        lastKbd = k;
-
-        if (sink[1] && has("volume"))
-            show("volume");
-        else if (source[1] && has("mic"))
-            show("mic");
-        else if (bright && has("brightness"))
-            show("brightness");
-        else if (kbdChanged && has("keyboard"))
-            show("keyboard");
-    }
-
-    function queueCheck() {
-        Qt.callLater(root.check);
-    }
-
-    Connections {
-        target: root.audio
-
-        function onStateChanged() {
-            root.queueCheck();
-        }
-    }
-
-    onBrightnessChanged: queueCheck()
-    onKbdChanged: queueCheck()
-
-    Connections {
-        target: Daemon
-
-        function onConnectedChanged() {
-            if (Daemon.connected)
-                root.quietUntil = Date.now() + root.quietMs;
-        }
-    }
-
-    Component.onCompleted: {
-        quietUntil = Date.now() + quietMs;
-        check();
-    }
-
     // --- Hiding ------------------------------------------------------------
 
     Timer {
@@ -410,57 +203,6 @@ Singleton {
         if (!shown) {
             hoveredPanels = {};
             hoverScreen = "";
-        }
-    }
-
-    LightKeys {
-        osd: root
-    }
-
-    // Volume keys: the default output by the focused monitor's
-    // `[bar.audio] step` up to its `max`; the OSD shows even when the value
-    // can't move (at 0 or max). No daemon needed (the built-in bar default).
-    function stepVolume(dir) {
-        const a = BarConfig.forScreen(Hyprland.focusedMonitor?.name ?? "").audio ?? {};
-        const step = Number(a.step) > 0 ? Number(a.step) : 0.05;
-        audio.changeVolume(false, dir * step, a.max ?? 1, true);
-        if (has("volume"))
-            show("volume");
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "volume_up"
-        description: "Raise the output volume by [bar.audio] step"
-        onPressed: root.stepVolume(1)
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "volume_down"
-        description: "Lower the output volume by [bar.audio] step"
-        onPressed: root.stepVolume(-1)
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "volume_mute"
-        description: "Mute or unmute the output"
-        onPressed: {
-            root.toggleMute(false);
-            if (root.has("volume"))
-                root.show("volume");
-        }
-    }
-
-    GlobalShortcut {
-        appid: "spectra"
-        name: "mic_mute"
-        description: "Mute or unmute the microphone"
-        onPressed: {
-            root.toggleMute(true);
-            if (root.has("mic"))
-                root.show("mic");
         }
     }
 }

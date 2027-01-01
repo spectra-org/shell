@@ -1,0 +1,50 @@
+{
+    "about": "Volume, mic and one monitor's brightness.",
+    "state": {
+        "levels": [
+            {
+                "id": "volume",
+                "icon": "volume_up",
+                "value": 0.54,
+                "off": false,
+                "toggles": true,
+                "label": "",
+                "monitor": null,
+                "steps": null,
+                "tone": "primary"
+            },
+            {
+                "id": "mic",
+                "icon": "mic",
+                "value": 0.8,
+                "off": false,
+                "toggles": true,
+                "label": "",
+                "monitor": null,
+                "steps": null,
+                "tone": "tertiary"
+            },
+            {
+                "id": "brightness:DP-1",
+                "icon": "light_mode",
+                "value": 0.7,
+                "off": false,
+                "toggles": false,
+                "label": "",
+                "monitor": "DP-1",
+                "steps": null,
+                "tone": "secondary"
+            }
+        ]
+    },
+    "on": {
+        "toggle": {
+            "event": {
+                "name": "show",
+                "data": {
+                    "id": "volume"
+                }
+            }
+        }
+    }
+}

@@ -1,5 +1,6 @@
 //! `[designs.<name>.layout]` (198): each design's slots and the ids in them.
-//! Minimal has one slot, `bar`; unset, `[bar] entries` fill it.
+//! Minimal's slots are `bar` and `osd`; unset, `[bar] entries` and
+//! `[osd] entries` fill them.
 
 use anyhow::bail;
 use serde::{Deserialize, Serialize};
@@ -97,6 +98,10 @@ pub struct Layout {
     /// groups: an array of ids drawn as one pill (`["wifi", "bluetooth",
     /// "battery"]`). Unset: `[bar] entries`, which it replaces when both are set.
     pub bar: Option<Vec<Entry>>,
+    /// The OSD, in order: level ids (`volume`, `mic`, `brightness`,
+    /// `keyboard`, a user node's id …). Unset: `[osd] entries`, which it
+    /// replaces when both are set.
+    pub osd: Option<Vec<String>>,
     /// `[[designs.<name>.layout.monitors]]`: a monitor's own slots; the first
     /// whose `match` fits applies (over `[[bar.monitors]] entries`).
     pub monitors: Vec<MonitorLayout>,
@@ -117,6 +122,9 @@ impl Layout {
     pub fn validate(&self) -> anyhow::Result<()> {
         if let Some(bar) = &self.bar {
             check(bar).map_err(|e| anyhow::anyhow!("designs.minimal.layout.bar: {e}"))?;
+        }
+        if self.osd.iter().flatten().any(String::is_empty) {
+            bail!("designs.minimal.layout.osd: an entry is empty");
         }
         for (i, m) in self.monitors.iter().enumerate() {
             let at = format!("designs.minimal.layout.monitors[{i}]");
@@ -174,6 +182,10 @@ mod tests {
             (
                 "bar = [[\"a\", \"spacer\"]]",
                 "designs.minimal.layout.bar: a group can't hold \"spacer\"",
+            ),
+            (
+                "osd = [\"\"]",
+                "designs.minimal.layout.osd: an entry is empty",
             ),
             (
                 "[[monitors]]\nmatch = \"\"\nbar = []",

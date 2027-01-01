@@ -24,7 +24,7 @@ PanelWindow {
     // On an edge another monitor touches the pointer crosses on its way
     // over: there the strip is wider (no screen edge stops the pointer) and
     // the OSD shows only after the pointer rests on it (Look.osdDwellMs).
-    readonly property bool shared: Osd.edgeShared(screenName, osd.edge)
+    readonly property bool shared: Screens.edgeShared(screenName, osd.edge)
     readonly property int thickness: shared ? Look.osdStripShared : 1
 
     Timer {

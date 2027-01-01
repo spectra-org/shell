@@ -177,3 +177,14 @@ fn hidden(on: bool) -> Event {
         values: [("hidden".to_string(), on.into())].into(),
     }
 }
+
+#[test]
+fn the_designs_slot_replaces_entries() {
+    let mut c = cfg("entries = [\"mic\"]");
+    assert_eq!(compute(&c, &[], &None, false).entries, ["mic"]);
+    c.slot = Some(vec!["my-level".into(), "volume".into()]);
+    assert_eq!(
+        compute(&c, &[], &None, false).entries,
+        ["my-level", "volume"]
+    );
+}

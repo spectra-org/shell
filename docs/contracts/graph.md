@@ -23,6 +23,7 @@ flowchart LR
     c_brightness_1(["brightness@1"])
     c_config_1(["config@1"])
     c_indicator_1(["indicator@1"])
+    c_level_1(["level@1"])
     c_modes_1(["modes@1"])
     c_network_1(["network@1"])
     c_pairing_1(["pairing@1"])
@@ -34,11 +35,13 @@ flowchart LR
     n_audio --> c_config_1
     c_audio_1 --> n_audio
     c_indicator_1 --> n_audio
+    c_level_1 --> n_audio
     n_bluetooth --> c_pairing_1
     n_bluetooth --> c_radios_1
     c_bluetooth_1 --> n_bluetooth
     c_indicator_1 --> n_bluetooth
     c_brightness_1 --> n_brightness
+    c_level_1 --> n_brightness
     c_modes_1 --> n_modes
     n_network --> c_radios_1
     c_network_1 --> n_network
@@ -52,6 +55,7 @@ flowchart LR
     n_shell --> c_bluetooth_1
     n_shell --> c_brightness_1
     n_shell --> c_indicator_1
+    n_shell --> c_level_1
     n_shell --> c_modes_1
     n_shell --> c_network_1
     n_shell --> c_pairing_1
@@ -67,16 +71,16 @@ flowchart LR
 
 | Node | Runs in | Provides | Needs | Starts |
 |---|---|---|---|---|
-| audio | qs | audio@1, indicator@1 | config@1 | when needed |
+| audio | qs | audio@1, indicator@1, level@1 | config@1 | when needed |
 | bluetooth | qs | bluetooth@1, indicator@1 | pairing@1, radios@1 | when needed |
-| brightness | the daemon | brightness@1 | - | when needed |
+| brightness | the daemon | brightness@1, level@1 | - | when needed |
 | clock | nothing (views only) | - | - | never |
 | modes | the daemon | modes@1 | - | when needed |
 | network | qs | network@1, indicator@1 | radios@1 | when needed |
 | pairing | the daemon | pairing@1 | - | when needed |
 | power | the daemon | power@1, indicator@1 | config@1 | when needed |
 | radios | the daemon | radios@1 | - | when needed |
-| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, modes@1, network@1, pairing@1, power@1, radios@1, tray@1, views@1, workspaces@1 | always |
+| shell | qs | - | audio@1, bluetooth@1, brightness@1, indicator@1, level@1, modes@1, network@1, pairing@1, power@1, radios@1, tray@1, views@1, workspaces@1 | always |
 | tray | qs | tray@1 | - | when needed |
 | weather | the daemon | indicator@1 | - | when needed |
 | workspaces | qs | workspaces@1 | - | when needed |

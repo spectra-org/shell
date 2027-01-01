@@ -15653,6 +15653,29 @@ string
 
 
 
+## programs\.spectra\.shell\.settings\.designs\.minimal\.layout\.osd
+
+
+
+The OSD, in order: level ids (` volume `, ` mic `, ` brightness `,
+` keyboard `, a user node’s id …)\. Unset: ` [osd] entries `, which it
+replaces when both are set\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.displays
 
 
@@ -15765,8 +15788,6 @@ null or one of “auto”, “workspaces”, “windows”, “off” or boolean
 
 ## programs\.spectra\.shell\.settings\.dock
 
-
-
 ` [dock] `: settings for every dock\.
 
 
@@ -15785,6 +15806,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.dock\.open
+
+
 
 An opened retracting dock: “reserve” (default) takes its column back,
 the windows make room; “overlay” slides over the windows\.
@@ -17909,8 +17932,6 @@ null or (submodule)
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.firmware
 
-
-
 This option has no description\.
 
 
@@ -17929,6 +17950,8 @@ null or (list of string)
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.hibernate
+
+
 
 This option has no description\.
 
@@ -20103,8 +20126,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.kind
 
-
-
 The server type: only Subsonic/OpenSubsonic is built; the
 others parse so the error can say “not yet” instead of “unknown”\.
 
@@ -20124,6 +20145,8 @@ null or one of “subsonic”, “audiobookshelf”, “jellyfin”, “local”
 
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.max_bit_rate
+
+
 
 Stream transcoding (Subsonic ` maxBitRate `, kbit/s; 0 = as stored)\.
 
@@ -22218,6 +22241,8 @@ null or (attribute set of (submodule))
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.enable
 
+
+
 Load it (default true)\.
 
 
@@ -22236,8 +22261,6 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.args
-
-
 
 Words added to ` exec ` (each quoted for the shell; a leading ` ~/ ` is
 still the home)\.
@@ -24395,8 +24418,6 @@ null or boolean
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.rotation\.folder
 
-
-
 A subfolder of ` dir ` to pick from; empty: all of ` dir `\. Never the
 current or a private one\.
 
@@ -24416,6 +24437,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.rotation\.minutes
+
+
 
 Minutes between changes, 1-1440\.
 
@@ -26805,8 +26828,6 @@ function that evaluates to a(n) function that evaluates to a(n) package *(read o
 
 ## programs\.spectra\.theming\.zen\.withLoader
 
-
-
 Adds Spectra’s Zen loader to an unwrapped Zen package (it
 follows ` zen.css `, ` zen-web.css ` and ` vimium.css ` live and drops each
 when its file is gone); returns the package unchanged while none of
@@ -26895,6 +26916,8 @@ pkgs.callPackage <spectra>/apps/vault/nix/package.nix { }
 
 
 ## programs\.spectra\.vault\.autofill\.enable
+
+
 
 Whether to enable the vault’s autofill (` [autofill] enable ` in vault\.toml): logins offered
 at the focused login field\. It needs the session’s accessibility on,

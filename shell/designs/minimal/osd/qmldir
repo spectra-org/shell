@@ -1,1 +1,4 @@
 SegmentRing SegmentRing.qml
+OsdEntry OsdEntry.qml
+OsdRing OsdRing.qml
+OsdSlider OsdSlider.qml

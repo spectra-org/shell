@@ -17,7 +17,7 @@ pub fn osd_info(cfg: &Config, monitors: &[Monitor], roles: &Roles, hidden: bool)
     };
     OsdInfo {
         enable: cfg.enable,
-        entries: cfg.entries.clone(),
+        entries: cfg.slot.as_ref().unwrap_or(&cfg.entries).clone(),
         hide_delay_ms: cfg.hide_delay_ms,
         monitor: cfg.monitor.clone(),
         monitors: targets,

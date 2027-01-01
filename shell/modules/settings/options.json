@@ -107,6 +107,7 @@
 {"d":"The window's title bar and buttons (`auto`: its own buttons on a floating desktop, none on a tiling one).","f":"spectra","k":"connect.window.decorations","t":"enum","v":"auto"},
 {"d":"The bar, top to bottom: indicator and view ids (`workspaces`, `clock`, `audio`, a user node's id …), `spacer` (takes the free space), and groups: an array of ids drawn as one pill (`[\"wifi\", \"bluetooth\", \"battery\"]`). Unset: `[bar] entries`, which it replaces when both are set.","f":"spectra","k":"designs.minimal.layout.bar","t":"list","v":null},
 {"d":"`[[designs.<name>.layout.monitors]]`: a monitor's own slots; the first whose `match` fits applies (over `[[bar.monitors]] entries`).","f":"spectra","k":"designs.minimal.layout.monitors","t":"list","v":null},
+{"d":"The OSD, in order: level ids (`volume`, `mic`, `brightness`, `keyboard`, a user node's id …). Unset: `[osd] entries`, which it replaces when both are set.","f":"spectra","k":"designs.minimal.layout.osd","t":"list","v":null},
 {"d":"Seconds a tried layout waits for Keep before it goes back.","f":"spectra","k":"displays.confirm_s","t":"num","v":15},
 {"d":"Changing displays from Spectra (the page, Super+P, `spectra displays`); off: Spectra only reads them.","f":"spectra","k":"displays.enable","t":"bool","v":true},
 {"d":"Apply a kept layout again whenever its set of monitors is connected (hotplug, login).","f":"spectra","k":"displays.profiles","t":"bool","v":true},

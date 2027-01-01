@@ -92,6 +92,34 @@ scenario() {
     hc dispatch 'hl.dsp.global("spectra:mic_mute")' >/dev/null
     sleep 3
 
+    # The OSD's volume ring (level@1), brought up by a key: wheel and click.
+    hc dispatch 'hl.dsp.global("spectra:volume_up")' >/dev/null
+    sleep 0.6
+    ptr_glide 1880 540 200
+    sleep 0.5
+    ptr_scroll -1
+    sleep 1
+    expect "OSD wheel up" "$(vol 29)" "0.60"
+    ptr_click
+    sleep 1
+    expect "OSD click mutes" "$(vol 29)" "0.60 MUTED"
+    ptr_click
+    sleep 1
+    ptr_scroll 1
+    sleep 1
+    expect "OSD unmute and wheel down" "$(vol 29)" "0.55"
+    # Back to the volume the next steps expect.
+    hc dispatch 'hl.dsp.global("spectra:volume_down")' >/dev/null
+    ptr_away
+    sleep 3.5
+    layer_up spectra-osd && bad "the OSD stays after the pointer left"
+    # A change from outside (another tool) shows it too.
+    pw wpctl set-volume 29 0.45
+    sleep 0.6
+    layer_up spectra-osd && ok "another tool's change: the OSD shows" || bad "another tool's change: no OSD"
+    pw wpctl set-volume 29 0.50
+    sleep 3.5
+
     # 4. The mixer, opened by hover: pick Headphones, mute, a slider click,
     # the mic's mute; it must stay open throughout.
     mixer hover
@@ -122,7 +150,8 @@ scenario() {
     else
         ok "graph: every contract live, no need unserved"
     fi
-    grep -E '^  (audio|indicator|network|radios)@1' "$out/graph-end.txt" || true
+    grep -E '^ *level@1 ' "$out/graph-end.txt" | grep -q live && ok "graph: level@1 live" || bad "graph: level@1 is not live"
+    grep -E '^  (audio|indicator|level|network|radios)@1' "$out/graph-end.txt" || true
 }
 
 #   mixer <name of the run>

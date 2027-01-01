@@ -2,6 +2,7 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
+import "fakeLevels.js" as Fake
 
 // The OSD drawer (default): out of the right edge as a column and out
 // of the top edge as a row, in fake screens; normal, muted, and with the
@@ -63,11 +64,8 @@ Page {
                 look: "drawer"
                 vertical: scr.edge === "right"
                 rows: ["volume", "mic", "brightness"]
-                volume: 0.54
-                muted: scr.st.muted ?? false
-                micVolume: 0.8
-                micMuted: scr.st.muted ?? false
-                brightness: 70
+                levels: Fake.state(Fake.audio(0.54, scr.st.muted ?? false, 0.8, scr.st.muted ?? false), [Fake.screen("DP-1", 70)])
+                monitor: "DP-1"
                 numbers: scr.st.numbers ?? false
             }
         }
