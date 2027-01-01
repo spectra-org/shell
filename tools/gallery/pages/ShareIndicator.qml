@@ -4,7 +4,6 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/sharing"
 import "../shell/modules/bar"
-import "fakeItems.js" as Items
 
 // The share indicator, as in docs/designs/mockups/ShareIndicator:
 // bars while sharing (chip in the modes entry, chip at the end of a bar
@@ -102,9 +101,15 @@ Page {
                         monitor: "SI-" + k,
                         mark: c.mark ?? "encase",
                         ids: (c.marks?.ids ?? []).map(id => id + 10 * k),
-                        specials: c.marks?.specials ?? []
+                        specials: c.marks?.specials ?? [],
+                        look: c.look
                     }))
         })
+    }
+
+    Pin {
+        contract: "indicator@1"
+        state: FakeIndicators.withWeather(0.54, false)
     }
 
     Column {
@@ -133,8 +138,6 @@ Page {
                         color: Theme.tertiaryContainer
 
                         BarContent {
-                            // The weather node's item (indicator@1's fake).
-                            indicatorFake: "weather"
                             x: Look.barMargin
                             y: Look.barMargin
                             width: Look.barWidth
@@ -145,15 +148,6 @@ Page {
                                 entries: c.modelData.entries
                             })
                             monitorName: "SI-" + c.index
-                            indicators: Items.indicators(true, 0.54, false, [
-                                {
-                                    id: 1,
-                                    kind: "speaker",
-                                    label: "Speakers",
-                                    active: true
-                                }
-                            ], null)
-                            shareLook: c.modelData.look
                         }
                     }
                 }

@@ -7,7 +7,7 @@ import "../shell/modules/calendar"
 
 // The lock screen's calendar entry beside the weather chip: line+count
 // (default), line, two, count, and nothing left today (`empty = "text"`).
-// Fake.calendarNow: 13:40, four events left.
+// FakeCalendar.calendarNow: 13:40, four events left.
 Page {
     Grid {
         columns: 2

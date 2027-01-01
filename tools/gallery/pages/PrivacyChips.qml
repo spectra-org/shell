@@ -4,7 +4,6 @@ import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/privacy"
 import "../shell/modules/bar"
-import "fakeItems.js" as Items
 
 // The privacy entry (049 PC2, docs/designs/mockups/PrivacyChips2): bars with
 // the "privacy" entry in the board's six states (idle with show = "always",
@@ -14,6 +13,10 @@ Page {
     id: page
 
     PinWorkspaces {}
+    Pin {
+        contract: "indicator@1"
+        state: FakeIndicators.audioState(0.54, false)
+    }
 
     readonly property var entries: ["workspaces", "spacer", "privacy", "modes", "clock", "audio"]
     readonly property var cases: [
@@ -40,7 +43,6 @@ Page {
         },
         {
             label: "share + both",
-            modes: ["sharing"],
             fake: "share"
         }
     ]
@@ -70,33 +72,25 @@ Page {
                         height: 560
                         color: Theme.tertiaryContainer
 
-                        BarContent {
-                            x: Look.barMargin
-                            y: Look.barMargin
-                            width: Look.barWidth
-                            height: parent.height - 2 * Look.barMargin
-                            cfg: Object.assign({}, BarConfig.builtinDefault, {
-                                position: "left",
-                                corners: "all",
-                                entries: page.entries,
-                                privacy: {
-                                    show: c.modelData.show ?? "used"
-                                }
-                            })
-                            monitorName: "DP-1"
-                            indicators: Items.indicators(true, 0.54, false, [
-                                {
-                                    id: 1,
-                                    kind: "speaker",
-                                    label: "Speakers",
-                                    active: true
-                                }
-                            ], null)
-                            modes: c.modelData.modes ?? []
-                            shareLook: "chip"
-                            viewFakes: ({
+                        Case {
+                            states: ({
                                     "privacy@1": c.modelData.fake
                                 })
+                            BarContent {
+                                x: Look.barMargin
+                                y: Look.barMargin
+                                width: Look.barWidth
+                                height: parent.height - 2 * Look.barMargin
+                                cfg: Object.assign({}, BarConfig.builtinDefault, {
+                                    position: "left",
+                                    corners: "all",
+                                    entries: page.entries,
+                                    privacy: {
+                                        show: c.modelData.show ?? "used"
+                                    }
+                                })
+                                monitorName: "DP-1"
+                            }
                         }
                     }
                 }

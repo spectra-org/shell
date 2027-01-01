@@ -24,9 +24,6 @@ import "../contracts/views.js" as Shipped
 //   grouped: inside a host's group (the bar's pill); set the same way
 //   host:    what the host says about itself, for the views that declare
 //            `host` (the bar: {shareLook, shareAt}; null: nothing)
-//   fakes:   {contract: scenario} a view runs its consumers against instead
-//            of the router (gallery, probes); a view that reads one of
-//            these contracts declares `fakes`
 //   design:  the running design (its extras load)
 //   empty:   nothing shown (no layout space)
 Item {
@@ -44,7 +41,6 @@ Item {
     property string monitor: ""
     property bool grouped: false
     property var host: null
-    property var fakes: null
     property string design: "minimal"
     // Each design's own views by design, and the designs' folder (a probe
     // sets its own).
@@ -101,9 +97,6 @@ Item {
         };
         if (arg !== "")
             props.arg = arg;
-        // At creation, so the first frame already shows the fake state.
-        if (fakes !== null && (entry?.reads ?? []).some(c => c in fakes))
-            props.fakes = fakes;
         shown.setSource(url, props);
     }
 
@@ -135,12 +128,6 @@ Item {
         property: "arg"
         value: root.arg
         when: shown.item !== null && root.arg !== ""
-    }
-    Binding {
-        target: shown.item
-        property: "fakes"
-        value: root.fakes
-        when: shown.item !== null && root.fakes !== null && "fakes" in shown.item
     }
     Binding {
         target: shown.item

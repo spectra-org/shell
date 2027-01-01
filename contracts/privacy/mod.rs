@@ -42,6 +42,9 @@ pub struct Marks {
     pub ids: Vec<i64>,
     /// Without `special:`.
     pub specials: Vec<String>,
+    /// The share indicator there: `chip`, `tab`, `bar`, empty for none.
+    #[serde(default)]
+    pub look: String,
 }
 
 #[derive(

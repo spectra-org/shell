@@ -35,16 +35,14 @@ import "itemKeys.js" as ItemKeys
 //                checkState, triggered()), so no real menu is ever opened
 //   initialPath: entry texts to open at start or reset (gallery; "Move to
 //                group" opens the footer's list)
-//   fake:        a tray@1 scenario shown instead of the live state
 Column {
     id: root
 
     property var cfg: null
     property var popouts: null
     property string arg: ""
-    property string fake: ""
-    property var items: tray.state.items ?? []
-    property var item: items.find(i => i.key === arg) ?? null
+    readonly property var items: tray.state.items ?? []
+    readonly property var item: items.find(i => i.key === arg) ?? null
     property var menu: ItemKeys.find(SystemTray.items.values, arg)?.menu ?? null
     property bool pinned: popouts?.pinned ?? false
     property var initialPath: []
@@ -57,7 +55,6 @@ Column {
 
     Contracts.Tray {
         id: tray
-        fake: root.fake
     }
 
     readonly property bool inline: submenu === "inline"

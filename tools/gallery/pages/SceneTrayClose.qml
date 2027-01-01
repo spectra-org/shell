@@ -30,12 +30,8 @@ Page {
             triggered: () => {}
         };
     }
-    readonly property var item: ({
-            id: "Nextcloud",
-            title: "Nextcloud",
-            menu: {
-                fakeChildren: [entry("Open folder", "folder"), entry("Open in browser", "globe"), entry("Sync now", "sync"), entry("Settings", "gear"), entry("Quit Nextcloud", "quit")]
-            }
+    readonly property var menu: ({
+            fakeChildren: [entry("Open folder", "folder"), entry("Open in browser", "globe"), entry("Sync now", "sync"), entry("Settings", "gear"), entry("Quit Nextcloud", "quit")]
         })
 
     Component.onCompleted: FakeTray.pin(FakeTray.state("yours"))
@@ -73,8 +69,8 @@ Page {
                         anchorY: 700
                         content: Component {
                             TrayPopout {
-                                item: page.item
-                                menu: page.item.menu
+                                arg: "nextcloud"
+                                menu: page.menu
                                 cfg: ({
                                         submenu: "title",
                                         menu_icons: c.modelData

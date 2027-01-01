@@ -20,14 +20,14 @@ Page {
         Repeater {
             model: [
                 {
-                    history: Fake.history3,
+                    history: FakeStacks.history3,
                     open: {},
                     opened: -1,
                     dnd: false,
                     h: 860
                 },
                 {
-                    history: Fake.history3,
+                    history: FakeStacks.history3,
                     open: {
                         Vesktop: true
                     },
@@ -43,7 +43,7 @@ Page {
                     h: 420
                 },
                 {
-                    history: Fake.history3.filter(n => [117, 112, 113].includes(n.id)),
+                    history: FakeStacks.history3.filter(n => [117, 112, 113].includes(n.id)),
                     open: {},
                     opened: -1,
                     dnd: true,

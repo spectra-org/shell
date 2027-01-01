@@ -28,6 +28,7 @@ What is shared or recorded now and what the share hides; block the microphone.
 | field | type | |
 |---|---|---|
 | `ids` | [integer] |  |
+| `look` | string | The share indicator there: `chip`, `tab`, `bar`, empty for none. |
 | `mark` | Mark |  |
 | `monitor` | string |  |
 | `specials` | [string] | Without `special:`. |

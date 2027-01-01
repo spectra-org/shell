@@ -13,19 +13,16 @@ import Spectra.Design.Minimal
 // saved in range first, then by signal; a click opens a row (NetItem).
 // NetworkManager scans while it is open. Opening a password card pins
 // the popout, so it takes the keyboard. A foot row opens Settings › Wi-Fi.
-//   net:      the Wi-Fi state (default: network@1's state)
-//   airplane, airplaneAvailable, btOn: shown instead of radios@1's (gallery;
-//             btOn: Bluetooth present and not blocked)
 //   cfg:      the bar's [bar.status] (portal_url)
 //   popouts:  the bar's BarPopoutState (null: the gallery)
-//   opened, typed, reveal: a row opened with typed text (gallery)
+//   opened, typed, reveal: the opened row, what is typed in it, shown or not
 ColumnLayout {
     id: root
 
-    property var net: network.state
-    property bool airplane: radios.state.airplane ?? false
-    property bool airplaneAvailable: radios.state.rfkill ?? false
-    property bool btOn: (radios.state.bluetooth?.present ?? false) && !(radios.state.bluetooth?.soft ?? false)
+    readonly property var net: network.state
+    readonly property bool airplane: radios.state.airplane ?? false
+    readonly property bool airplaneAvailable: radios.state.rfkill ?? false
+    readonly property bool btOn: (radios.state.bluetooth?.present ?? false) && !(radios.state.bluetooth?.soft ?? false)
     property var cfg: null
     property var popouts: null
     property string opened: ""

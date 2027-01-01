@@ -12,13 +12,13 @@ Page {
 
         PopupStackContent {
             width: Look.notifWidth - 2 * Look.spacing
-            popups: [Fake.phoneMessage]
+            popups: [FakeNotifications.phoneMessage]
             replyPlace: "gallery:closed"
         }
 
         PopupStackContent {
             width: Look.notifWidth - 2 * Look.spacing
-            popups: [Fake.phoneMessage]
+            popups: [FakeNotifications.phoneMessage]
             replyPlace: "gallery:open"
         }
     }
@@ -27,7 +27,7 @@ Page {
     Component.onCompleted: {
         Notifications.replyDraft = "Yes! Bring it";
         Notifications.replyPlace = "gallery:open";
-        Notifications.replyId = Fake.phoneMessage.id;
+        Notifications.replyId = FakeNotifications.phoneMessage.id;
     }
     Component.onDestruction: Notifications.endReply()
 }

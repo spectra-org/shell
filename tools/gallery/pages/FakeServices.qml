@@ -17,7 +17,7 @@ Singleton {
 
     // calendar-core Config::privacy: [calendar.modes] sharing busy | hidden | shown.
     readonly property string calendarPrivate: {
-        const s = Fake.calendarInfo.sharing;
+        const s = FakeCalendar.calendarInfo.sharing;
         return sharing && (s === "busy" || s === "hidden") ? s : "none";
     }
     // music-core: [music.modes] sharing = "hidden" (the default).
@@ -28,8 +28,8 @@ Singleton {
     // The accounts as the page's state has them (`calendar.accounts`; none: a
     // fresh install).
     function calendarInfo(): var {
-        return Object.assign({}, Fake.calendarInfo, {
-            accounts: Daemon.state?.calendar?.accounts ?? Fake.calendarInfo.accounts,
+        return Object.assign({}, FakeCalendar.calendarInfo, {
+            accounts: Daemon.state?.calendar?.accounts ?? FakeCalendar.calendarInfo.accounts,
             private: root.calendarPrivate
         });
     }
@@ -37,7 +37,7 @@ Singleton {
     // calendar-service view::apply: busy keeps the times only, hidden nothing.
     function calendarReply(): var {
         const p = root.calendarPrivate;
-        const events = p === "hidden" ? [] : p === "busy" ? Fake.calendarEvents.map(e => Object.assign({}, e, {
+        const events = p === "hidden" ? [] : p === "busy" ? FakeCalendar.calendarEvents.map(e => Object.assign({}, e, {
                 account: "",
                 calendar: "",
                 title: "",
@@ -45,7 +45,7 @@ Singleton {
                 notes: "",
                 color: "",
                 editable: false
-            })) : Fake.calendarEvents;
+            })) : FakeCalendar.calendarEvents;
         return {
             from: "2026-10-26",
             to: "2026-12-07",
@@ -161,11 +161,11 @@ Singleton {
             if (typeof s === "string" && s.length >= 4)
                 out.add(s);
         };
-        for (const e of Fake.calendarEvents) {
+        for (const e of FakeCalendar.calendarEvents) {
             add(e.title);
             add(e.location);
         }
-        for (const n of Fake.notifications) {
+        for (const n of FakeNotifications.notifications) {
             add(n.summary);
             add(n.body);
         }

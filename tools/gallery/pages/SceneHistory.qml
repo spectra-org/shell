@@ -55,7 +55,7 @@ Page {
     }
 
     component History: HistoryPanelContent {
-        history: Fake.history3
+        history: FakeStacks.history3
         serving: true
         dnd: false
     }

@@ -25,7 +25,9 @@ PrivacyProvider {
             micApps: Privacy.micApps,
             micBlocked: Privacy.micBlocked,
             cameraApps: Privacy.cameraApps,
-            marks: Derive.marks(Sharing.active, Hyprland.monitors.values.map(m => m.name), Sharing.workspaceMark, Sharing.marksOn)
+            marks: Derive.marks(Sharing.active, Hyprland.monitors.values.map(m => m.name), Sharing.workspaceMark, m => Object.assign({
+                    look: Sharing.lookOn(m)
+                }, Sharing.marksOn(m)))
         })
 
     onSetMicBlockedRequested: (blocked, reply) => {

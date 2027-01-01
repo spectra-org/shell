@@ -13,21 +13,18 @@ import "groups.js" as Groups
 //   cfg:     the bar's tray config ([bar.tray])
 //   popouts: the bar's popout state (null: no popouts)
 //   arg:     a named group (`tray:<arg>`), "" for the rest
-//   fake:    a tray@1 scenario shown instead of the live state (gallery)
 Column {
     id: root
 
     property var cfg: null
     property var popouts: null
     property string arg: ""
-    property string fake: ""
 
     // Groups opened by hand, by key. Kept here so a tray change doesn't reset them.
     property var expanded: ({})
 
     Contracts.Tray {
         id: tray
-        fake: root.fake
     }
     readonly property var items: tray.state.items ?? []
     readonly property var byKey: {

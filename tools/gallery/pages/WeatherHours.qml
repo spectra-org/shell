@@ -34,9 +34,9 @@ Page {
                             width: CalendarLook.width.m
                             hours: hoursRow.modelData
                             look: "hero"
-                            current: Fake.weatherRain
-                            hourly: Fake.weatherHourly
-                            daily: Fake.weatherDaily
+                            current: FakeWeather.weatherRain
+                            hourly: FakeWeather.weatherHourly
+                            daily: FakeWeather.weatherDaily
                             name: "Vienna"
                             stale: false
                             color: "transparent"
@@ -49,9 +49,9 @@ Page {
                         width: 360
                         hours: hoursRow.modelData
                         look: "hero"
-                        current: Fake.weatherNight
-                        hourly: Fake.weatherNightHourly
-                        daily: Fake.weatherNightDaily
+                        current: FakeWeather.weatherNight
+                        hourly: FakeWeather.weatherNightHourly
+                        daily: FakeWeather.weatherNightDaily
                         name: "Berlin"
                         stale: false
                     }
@@ -61,9 +61,9 @@ Page {
                         width: 360
                         hours: "toggle"
                         look: "hero"
-                        current: Fake.weatherNight
-                        hourly: Fake.weatherNightHourly
-                        daily: Fake.weatherNightDaily
+                        current: FakeWeather.weatherNight
+                        hourly: FakeWeather.weatherNightHourly
+                        daily: FakeWeather.weatherNightDaily
                         name: "Berlin"
                         stale: false
                         showDays: true

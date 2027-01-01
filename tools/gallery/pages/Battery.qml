@@ -3,7 +3,6 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../nodes/power"
-import "fakeItems.js" as Items
 
 // The battery entry (166 BB1) and its popout (BP, PP1) with fake power
 // states (no UPower): the bar's battery item at 80 % discharging, 15 % low, 5 %
@@ -30,6 +29,16 @@ Page {
             low: 15,
             critical: 5
         };
+    }
+    // The bar's battery item in this case.
+    function item(b) {
+        return FakeIndicators.batteryItem({
+            icon: b.icon,
+            label: b.percent + "%",
+            tooltip: b.words,
+            tone: b.tone ?? "normal",
+            charge: b.charge ?? "none"
+        });
     }
     readonly property var d80: st(80, "discharging", true, 11520, 9.4, "balanced", null, "battery_5_bar", "normal")
     readonly property var low: st(15, "discharging", true, 2280, 8.1, "balanced", null, "battery_1_bar", "low")
@@ -138,7 +147,7 @@ Page {
                         BarIndicator {
                             anchors.centerIn: parent
                             width: parent.width
-                            item: Items.batteryItem(e.modelData.item)
+                            item: page.item(e.modelData.item)
                         }
                     }
                 }
@@ -182,19 +191,22 @@ Page {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 y: parent.height - 60
-                                item: Items.batteryItem(c.modelData.item)
+                                item: page.item(c.modelData.item)
                             }
                         }
 
-                        BarPopoutBody {
-                            x: Look.barWidth + 2 * Look.barMargin
-                            width: parent.width - Look.barWidth - 2 * Look.barMargin
-                            height: parent.height
-                            shown: true
-                            anchorY: bar.y + entry.y + entry.height / 2
-                            content: Component {
-                                PowerPopout {
-                                    info: c.modelData.info
+                        Case {
+                            states: ({
+                                    "power@1": c.modelData.info
+                                })
+                            BarPopoutBody {
+                                x: Look.barWidth + 2 * Look.barMargin
+                                width: parent.width - Look.barWidth - 2 * Look.barMargin
+                                height: parent.height
+                                shown: true
+                                anchorY: bar.y + entry.y + entry.height / 2
+                                content: Component {
+                                    PowerPopout {}
                                 }
                             }
                         }

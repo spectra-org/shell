@@ -2,7 +2,6 @@ import QtQuick
 import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
-import "fakeItems.js" as Items
 
 // Bar audio: the five looks, each in five states with fake outputs:
 // speakers (54 %), headset (65 %), muted (speakers, headset), a TV of three
@@ -133,7 +132,7 @@ Page {
                                             icons: {},
                                             skip: []
                                         })
-                                    item: Items.audioItem(s.modelData.ready, s.modelData.volume, s.modelData.muted, s.modelData.outputs)
+                                    item: FakeIndicators.audioItem(s.modelData.volume, s.modelData.muted, s.modelData.outputs, s.modelData.ready)
                                 }
                             }
                         }

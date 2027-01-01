@@ -144,6 +144,17 @@ Page {
         }
     ]
 
+    // The mid-slide frame: the active pill (it has `toStart`) spanning the
+    // slots `from` to `to`, as no state can say it.
+    function hold(view: Item, span: var): void {
+        const find = it => "toStart" in it ? it : it.children.reduce((found, c) => found ?? find(c), null);
+        const pill = find(view);
+        const a = view.layout[span.from];
+        const b = view.layout[span.to];
+        pill.start = a.top;
+        pill.end = b.top + b.height;
+    }
+
     Column {
         spacing: Look.space.xxl
 
@@ -182,17 +193,22 @@ Page {
                                 level: Look.barLevel
                                 radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                                WsNode.WorkspacesBar {
-                                    y: Look.barPadding
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    monitor: "DP-1"
-                                    cfg: ({
-                                            shown: 6,
-                                            per_monitor: 10,
-                                            look: c.modelData
+                                Case {
+                                    states: ({
+                                            "workspaces@1": page.slots
                                         })
-                                    shown: page.slots
-                                    span: bar.modelData
+                                    onItemChanged: if (bar.modelData)
+                                        page.hold(item, bar.modelData)
+                                    WsNode.WorkspacesBar {
+                                        y: Look.barPadding
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        monitor: "DP-1"
+                                        cfg: ({
+                                                shown: 6,
+                                                per_monitor: 10,
+                                                look: c.modelData
+                                            })
+                                    }
                                 }
                             }
                         }
@@ -215,16 +231,20 @@ Page {
                 level: Look.barLevel
                 radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                WsNode.WorkspacesBar {
-                    y: Look.barPadding
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    monitor: "DP-1"
-                    cfg: ({
-                            shown: 4,
-                            per_monitor: 10,
-                            look: "numbers"
+                Case {
+                    states: ({
+                            "workspaces@1": page.ownSlots
                         })
-                    shown: page.ownSlots
+                    WsNode.WorkspacesBar {
+                        y: Look.barPadding
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        monitor: "DP-1"
+                        cfg: ({
+                                shown: 4,
+                                per_monitor: 10,
+                                look: "numbers"
+                            })
+                    }
                 }
             }
         }
@@ -260,19 +280,23 @@ Page {
                                 level: Look.barLevel
                                 radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                                WsNode.WorkspacesBar {
-                                    y: Look.barPadding
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    monitor: "DP-1"
-                                    cfg: ({
-                                            shown: 4,
-                                            per_monitor: 10,
-                                            look: "dots",
-                                            special: Object.assign({
-                                                icons: page.icons
-                                            }, b.modelData.special)
+                                Case {
+                                    states: ({
+                                            "workspaces@1": page.shortSlots(b.modelData.specials ?? page.specials, sbar.modelData)
                                         })
-                                    shown: page.shortSlots(b.modelData.specials ?? page.specials, sbar.modelData)
+                                    WsNode.WorkspacesBar {
+                                        y: Look.barPadding
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        monitor: "DP-1"
+                                        cfg: ({
+                                                shown: 4,
+                                                per_monitor: 10,
+                                                look: "dots",
+                                                special: Object.assign({
+                                                    icons: page.icons
+                                                }, b.modelData.special)
+                                            })
+                                    }
                                 }
                             }
                         }

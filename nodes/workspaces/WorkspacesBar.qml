@@ -42,10 +42,6 @@ import "geometry.js" as Geometry
 //     special.icons: {name: glyph} over the built-in ones (slots.js)
 //   monitor: the bar's monitor
 //   popouts: the bar's popout state (unused)
-//   shown:   a workspaces@1 state drawn instead of the live one (gallery)
-//   span:    {from, to} slot indexes: the pill spans these slots and does
-//            not move (the gallery's mid-slide frame); null = live
-//   fakes:   {contract: scenario} instead of the router (gallery)
 // Shared workspaces while sharing (privacy@1, [sharing.indicator] workspace_mark):
 // "encase" (a red outline round the whole slot), "tint" (the slot in
 // errorContainer), "dot" (a ring on its dot), "none".
@@ -55,21 +51,16 @@ Item {
     required property var cfg
     property var popouts: null
     property string monitor: ""
-    property var shown: null
-    property var span: null
-    property var fakes: null
 
     readonly property Workspaces ws: Workspaces {}
-    readonly property var st: shown ?? ws.state
+    readonly property var st: ws.state
 
     readonly property var slots: Slots.shape(Slots.slots(st, monitor, cfg.shown ?? 5, cfg.per_monitor ?? 10), cfg)
     readonly property bool onlyActive: cfg.only === "active"
     readonly property string special: Slots.openSpecial(st, monitor)
 
     // {monitor, mark, ids, specials}: the shared workspaces here (privacy@1).
-    readonly property Privacy privacy: Privacy {
-        fake: root.fakes?.["privacy@1"] ?? ""
-    }
+    readonly property Privacy privacy: Privacy {}
     readonly property var marks: (privacy.state.marks ?? []).find(m => m.monitor === root.monitor) ?? ({
             mark: "none",
             ids: [],

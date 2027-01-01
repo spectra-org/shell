@@ -92,6 +92,21 @@ QtObject {
         return n ? JSON.parse(JSON.stringify(PairingFakes.scenarios[n].state.pairing)) : null;
     }
 
+    // radios@1 as a frame has it: a radio is blocked while it is off.
+    function radios(airplane: bool, net: var, bt: var): var {
+        const radio = on => ({
+                    present: true,
+                    soft: !on,
+                    hard: false
+                });
+        return {
+            rfkill: true,
+            wifi: radio(net.enabled),
+            bluetooth: radio(bt.enabled),
+            airplane: airplane
+        };
+    }
+
     readonly property var power: ({
             present: true,
             upower: true,

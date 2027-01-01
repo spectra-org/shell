@@ -66,18 +66,22 @@ Page {
                     level: Look.barLevel
                     radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                    TrayBar {
-                        y: Look.barPadding
-                        fake: "groups"
-                        cfg: ({
-                                groups: page.groupsCfg,
-                                rest_collapsed: true,
-                                look: c.modelData.look,
-                                submenu: "title"
+                    Case {
+                        states: ({
+                                "tray@1": "groups"
                             })
-                        expanded: c.modelData.open ? {
-                            "#2": true
-                        } : {}
+                        TrayBar {
+                            y: Look.barPadding
+                            cfg: ({
+                                    groups: page.groupsCfg,
+                                    rest_collapsed: true,
+                                    look: c.modelData.look,
+                                    submenu: "title"
+                                })
+                            expanded: c.modelData.open ? {
+                                "#2": true
+                            } : {}
+                        }
                     }
                 }
             }

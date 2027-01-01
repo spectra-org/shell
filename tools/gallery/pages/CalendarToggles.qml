@@ -17,21 +17,21 @@ Page {
             font: "rubik"
         };
         Daemon.state = Fake.state(l.style, l.font);
-        CalendarLink.info = Fake.calendarInfo;
+        CalendarLink.info = FakeCalendar.calendarInfo;
         CalendarLink.reply = {
             from: "2026-10-26",
             to: "2026-12-07",
             hidden: false,
-            events: Fake.calendarEvents
+            events: FakeCalendar.calendarEvents
         };
     }
 
     Component.onCompleted: {
-        Fake.calendarHidden = ["work"];
+        FakeCalendar.calendarHidden = ["work"];
         refresh();
     }
     Component.onDestruction: {
-        Fake.calendarHidden = [];
+        FakeCalendar.calendarHidden = [];
         refresh();
     }
 

@@ -13,7 +13,7 @@ SceneDesk {
     property string look: "tint"
     property string position: "bottom"
     property string mode: "apps"
-    property var results: Fake.launcherResults
+    property var results: FakeLauncher.launcherResults
     property var targets: []
     property string target: ""
     property string query: "f"
@@ -47,7 +47,7 @@ SceneDesk {
         mode: desk.mode
         targets: desk.targets
         target: desk.target
-        favourites: Fake.launcherFavourites
+        favourites: FakeLauncher.launcherFavourites
         reserve: desk.barReserve
         shown: true
     }

@@ -34,6 +34,6 @@ SceneDesk {
         x: desk.width - Look.spacing - width
         y: Look.spacing
         width: Look.notifWidth - 2 * Look.spacing
-        popups: Fake.notifications.slice(0, 3)
+        popups: FakeNotifications.notifications.slice(0, 3)
     }
 }

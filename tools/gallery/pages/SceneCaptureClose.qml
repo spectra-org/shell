@@ -52,11 +52,11 @@ Page {
                         app: "spectra",
                         summary: "Screenshot taken",
                         body: "Copied to clipboard",
-                        time: Fake.nowSec,
+                        time: FakeNotifications.nowSec,
                         urgency: "normal",
                         category: "",
                         desktop_entry: "",
-                        image: Fake.pics + "screenshot.png",
+                        image: FakeStacks.pics + "screenshot.png",
                         icon: "",
                         actions: [
                             {

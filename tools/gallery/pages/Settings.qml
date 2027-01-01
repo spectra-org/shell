@@ -75,7 +75,7 @@ Page {
     function st(fp: var, more: var): var {
         return Object.assign({
             fingerprint: Object.assign({}, fingers, fp ?? {}),
-            calendar: Object.assign({}, Fake.calendarInfo, {
+            calendar: Object.assign({}, FakeCalendar.calendarInfo, {
                 accounts: FakeAccounts.calendar("")
             }),
             nextcloud: FakeServices.nextcloudPart("idle"),
@@ -154,7 +154,7 @@ Page {
                 nextcloud: FakeServices.nextcloudPart("signin")
             }),
             "calendar-unused": st(null, {
-                calendar: Object.assign({}, Fake.calendarInfo, {
+                calendar: Object.assign({}, FakeCalendar.calendarInfo, {
                     accounts: FakeAccounts.calendar("calendar-unused")
                 })
             }),

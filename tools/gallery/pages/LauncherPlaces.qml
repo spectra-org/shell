@@ -25,7 +25,7 @@ Page {
         LauncherScreen {
             label: "LP3 center"
             position: "center"
-            results: Fake.launcherResults.slice(0, 3)
+            results: FakeLauncher.launcherResults.slice(0, 3)
         }
         LauncherScreen {
             label: "LP4 bar"

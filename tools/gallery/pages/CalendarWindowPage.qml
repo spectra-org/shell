@@ -40,7 +40,7 @@ Page {
 
     Component.onCompleted: {
         if (privacy !== "none")
-            CalendarLink.info = Object.assign({}, Fake.calendarInfo, {
+            CalendarLink.info = Object.assign({}, FakeCalendar.calendarInfo, {
                 private: privacy
             });
         CalendarDesk.view = view;
@@ -68,7 +68,7 @@ Page {
         CalendarDesk.query = "";
         CalendarDesk.found = null;
         if (privacy !== "none")
-            CalendarLink.info = Fake.calendarInfo;
+            CalendarLink.info = FakeCalendar.calendarInfo;
     }
 
     Column {

@@ -30,10 +30,6 @@ Page {
                 airplane: modelData[5] ?? false
                 card: Component {
                     NetworkNode.NetworkPopout {
-                        net: f.net
-                        airplane: f.airplane
-                        airplaneAvailable: true
-                        btOn: f.bt.enabled
                         opened: f.modelData[2]
                         typed: f.modelData[2] === "" ? "" : f.modelData[3] ? "sunflower42" : "sunflower42!"
                         reveal: f.modelData[3]

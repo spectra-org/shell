@@ -13,7 +13,15 @@
         "micApps": ["Vesktop"],
         "micBlocked": false,
         "cameraApps": ["zoom"],
-        "marks": []
+        "marks": [
+            {
+                "monitor": "DP-1",
+                "mark": "encase",
+                "ids": [],
+                "specials": [],
+                "look": "chip"
+            }
+        ]
     },
     "on": { "set_mic_blocked": { "patch": { "micBlocked": true } } }
 }

@@ -14,8 +14,8 @@ import "../shell/modules/calendar"
 Page {
     id: page
 
-    readonly property real nowS: Fake.calendarNow.getTime() / 1000
-    readonly property var accounts: [Object.assign({}, Fake.calendarInfo.accounts[0], {
+    readonly property real nowS: FakeCalendar.calendarNow.getTime() / 1000
+    readonly property var accounts: [Object.assign({}, FakeCalendar.calendarInfo.accounts[0], {
             kind: "nextcloud",
             url: "https://cloud.example.invalid/remote.php/dav",
             host: "cloud.example.invalid",
@@ -44,7 +44,7 @@ Page {
             login: "needed",
             auth: "password"
         },
-        Object.assign({}, Fake.calendarInfo.accounts[1], {
+        Object.assign({}, FakeCalendar.calendarInfo.accounts[1], {
             kind: "caldav",
             url: "https://holidays.example.invalid/dav/",
             host: "holidays.example.invalid",
@@ -58,7 +58,7 @@ Page {
         })]
 
     Component.onCompleted: {
-        CalendarLink.info = Object.assign({}, Fake.calendarInfo, {
+        CalendarLink.info = Object.assign({}, FakeCalendar.calendarInfo, {
             accounts: page.accounts,
             signin: {
                 account: "",
@@ -77,7 +77,7 @@ Page {
     }
     Component.onDestruction: {
         CalendarDesk.page = "";
-        CalendarLink.info = Fake.calendarInfo;
+        CalendarLink.info = FakeCalendar.calendarInfo;
     }
 
     Column {

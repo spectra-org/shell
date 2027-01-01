@@ -8,5 +8,5 @@ var scenarios = {
     "blocked": {"on":{"set_mic_blocked":{"event":null,"patch":{"micBlocked":false},"result":null}},"state":{"cameraApps":[],"hidden":[],"marks":[],"micApps":[],"micBlocked":true,"sharing":false,"shown":false}},
     "blocked-used": {"on":{"set_mic_blocked":{"event":null,"patch":{"micBlocked":false},"result":null}},"state":{"cameraApps":[],"hidden":[],"marks":[],"micApps":["Vesktop"],"micBlocked":true,"sharing":false,"shown":false}},
     "camera-mic": {"on":{"set_mic_blocked":{"event":null,"patch":{"micBlocked":true},"result":null}},"state":{"cameraApps":["zoom"],"hidden":[],"marks":[],"micApps":["Vesktop"],"micBlocked":false,"sharing":false,"shown":false}},
-    "share": {"on":{"set_mic_blocked":{"event":null,"patch":{"micBlocked":true},"result":null}},"state":{"cameraApps":["zoom"],"hidden":["notifications","calendar","wallpaper","lock","passwords"],"marks":[],"micApps":["Vesktop"],"micBlocked":false,"sharing":true,"shown":true}}
+    "share": {"on":{"set_mic_blocked":{"event":null,"patch":{"micBlocked":true},"result":null}},"state":{"cameraApps":["zoom"],"hidden":["notifications","calendar","wallpaper","lock","passwords"],"marks":[{"ids":[],"look":"chip","mark":"encase","monitor":"DP-1","specials":[]}],"micApps":["Vesktop"],"micBlocked":false,"sharing":true,"shown":true}}
 };

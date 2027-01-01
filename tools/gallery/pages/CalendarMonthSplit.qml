@@ -5,7 +5,7 @@ import "../shell/designs/minimal/calendar"
 import "../shell/designs/minimal/blocks"
 
 // The month, split (default): the compact month with dots, the selected day's list under it at S and M; beside it at L.
-// Now is Fake.calendarNow; today selected.
+// Now is FakeCalendar.calendarNow; today selected.
 Page {
     Column {
         spacing: Look.space.xl

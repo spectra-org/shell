@@ -26,13 +26,13 @@ Page {
             Repeater {
                 model: [
                     {
-                        history: Fake.history,
+                        history: FakeHistory.history,
                         opened: -1,
                         all: {},
                         dnd: false
                     },
                     {
-                        history: Fake.history,
+                        history: FakeHistory.history,
                         opened: 20,
                         all: {
                             Vesktop: true
@@ -99,7 +99,7 @@ Page {
                             framed: false
                             look: screen.modelData.look
                             dnd: screen.modelData.dnd
-                            history: Fake.history
+                            history: FakeHistory.history
                             serving: true
                         }
                     }
@@ -114,7 +114,7 @@ Page {
                 width: Look.historyWidth
                 height: 440
                 look: "cards"
-                history: Fake.history
+                history: FakeHistory.history
                 serving: true
                 dnd: false
             }
@@ -123,7 +123,7 @@ Page {
                 width: Look.historyWidth
                 height: 440
                 look: "stacks"
-                history: Fake.history3
+                history: FakeStacks.history3
                 serving: true
                 dnd: false
             }
@@ -133,7 +133,7 @@ Page {
                 height: 440
                 look: "timeline"
                 query: "al"
-                history: Fake.history
+                history: FakeHistory.history
                 serving: true
                 dnd: false
             }

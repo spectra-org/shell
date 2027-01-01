@@ -1,6 +1,13 @@
 Page Page.qml
 FakePlayer FakePlayer.qml
-singleton Fake Fake.qml
+singleton Fake fake/Fake.qml
+singleton FakeNotifications fake/FakeNotifications.qml
+singleton FakeHistory fake/FakeHistory.qml
+singleton FakeStacks fake/FakeStacks.qml
+singleton FakeWeather fake/FakeWeather.qml
+singleton FakeLauncher fake/FakeLauncher.qml
+singleton FakeDesk fake/FakeDesk.qml
+singleton FakeCalendar fake/FakeCalendar.qml
 LauncherScreen LauncherScreen.qml
 WallpaperBox WallpaperBox.qml
 DockScreen DockScreen.qml
@@ -54,3 +61,7 @@ PinWorkspaces PinWorkspaces.qml
 singleton FakePrivacy FakePrivacy.qml
 PinPrivacy PinPrivacy.qml
 ShareWindowFrames ShareWindowFrames.qml
+Case Case.qml
+Pin Pin.qml
+singleton Pins Pins.qml
+singleton FakeIndicators FakeIndicators.qml

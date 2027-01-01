@@ -9,15 +9,15 @@ Page {
         spacing: Look.space.xl
         WeatherWidgetContent {
             width: 360
-            current: Fake.weatherCurrent
-            hourly: Fake.weatherHourly
+            current: FakeWeather.weatherCurrent
+            hourly: FakeWeather.weatherHourly
             name: "Vienna"
             stale: false
         }
         WeatherWidgetContent {
             width: 360
-            current: Fake.weatherCurrent
-            hourly: Fake.weatherHourly
+            current: FakeWeather.weatherCurrent
+            hourly: FakeWeather.weatherHourly
             name: "Vienna"
             stale: true
         }

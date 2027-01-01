@@ -8,7 +8,7 @@ import "../shell/modules/notifications"
 // the stacks look (default) with its Reply chip, the stacks and caelestia
 // looks with the field open and a draft typed.
 Page {
-    readonly property var history: [Fake.phoneMessage].concat(Fake.history3.filter(n => [117, 112, 113].includes(n.id)))
+    readonly property var history: [FakeNotifications.phoneMessage].concat(FakeStacks.history3.filter(n => [117, 112, 113].includes(n.id)))
 
     component Screen: Rectangle {
         width: Look.historyWidth + Look.barFillet + Look.space.xl
@@ -30,7 +30,7 @@ Page {
                 HistoryStacks {
                     anchors.fill: parent
                     framed: false
-                    history: [Object.assign({}, Fake.phoneMessage, {
+                    history: [Object.assign({}, FakeNotifications.phoneMessage, {
                             id: 141
                         })]
                     openedId: 141
@@ -49,7 +49,7 @@ Page {
                     anchors.fill: parent
                     framed: false
                     history: Notifications.history
-                    openedId: Fake.phoneMessage.id
+                    openedId: FakeNotifications.phoneMessage.id
                     serving: true
                 }
             }
@@ -68,7 +68,7 @@ Page {
                     open: ({
                             "KDE Connect": true
                         })
-                    openedId: Fake.phoneMessage.id
+                    openedId: FakeNotifications.phoneMessage.id
                     serving: true
                 }
             }
@@ -82,7 +82,7 @@ Page {
         Notifications.panelOpen = true;
         Notifications.replyDraft = "Yes! Bring it";
         Notifications.replyPlace = "history";
-        Notifications.replyId = Fake.phoneMessage.id;
+        Notifications.replyId = FakeNotifications.phoneMessage.id;
     }
     Component.onDestruction: {
         Notifications.endReply();

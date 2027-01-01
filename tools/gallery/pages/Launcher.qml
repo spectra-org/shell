@@ -22,7 +22,7 @@ Page {
             label: "LS2 filled, bottom"
             look: "filled"
             bar: false
-            results: Fake.launcherResults.slice(0, 4)
+            results: FakeLauncher.launcherResults.slice(0, 4)
         }
         LauncherScreen {
             label: "no results"
@@ -34,7 +34,7 @@ Page {
             position: "top"
             look: "filled"
             bar: false
-            results: Fake.launcherResults.slice(0, 5)
+            results: FakeLauncher.launcherResults.slice(0, 5)
         }
     }
 }

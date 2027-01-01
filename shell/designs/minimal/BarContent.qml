@@ -21,31 +21,18 @@ import "plugins"
 //   cfg:         the resolved Bar JSON for this screen
 //   monitorName: this screen's name (the views that declare `monitor`)
 //   popouts:     the bar's BarPopoutState (null: no popouts, e.g. gallery)
-//   indicators:  indicator@1 providers shown instead of the live ones ({<node>:
-//                {items}}; null = live), e.g. by the gallery
-//   indicatorFake: an indicator@1 fake scenario beside them ("weather"; the
-//                gallery)
-//   modes:       the active modes, for the share chip (default: live; the
-//                modes pill is the modes node's view)
-//   shareLook:   the share indicator on this bar: "chip" (in the modes
-//                entry, else at the bar's end), "bar" (the bar in
-//                errorContainer), "tab" or "" (default: live)
 Surface {
     id: body
 
     required property var cfg
     property string monitorName: ""
     property var popouts: null
-    property var indicators: null
-    property string indicatorFake: ""
-    readonly property var shownIndicators: indicators ? Object.assign({}, indicator.state, indicators) : indicator.state
-    // {contract: scenario} the views run against instead of the router (the
-    // gallery: privacy@1 per bar).
-    property var viewFakes: null
-    property var modes: Daemon.state?.modes ?? []
-    property string shareLook: Sharing.lookOn(monitorName)
+    // The share indicator on this bar (privacy@1): "chip" (in the modes
+    // entry, else at the bar's end), "bar" (the bar in errorContainer), "tab"
+    // or "". A share never goes unseen: without the node, the shell's own.
+    readonly property string shareLook: (privacy.state.marks ?? []).find(m => m.monitor === monitorName)?.look ?? Sharing.lookOn(monitorName)
     // Which entry shows the share chip (barShare.js).
-    readonly property string shareAt: Share.at(cfg?.entries, shareLook, modes)
+    readonly property string shareAt: Share.at(cfg?.entries, shareLook)
     readonly property bool sharingChip: shareAt !== ""
     // "bar": the whole bar takes errorContainer while sharing.
     readonly property color fill: shareLook === "bar" ? Theme.errorContainer : Look.surfaceColor(level)
@@ -81,7 +68,9 @@ Surface {
 
     Contracts.Indicator {
         id: indicator
-        fake: body.indicatorFake
+    }
+    Contracts.Privacy {
+        id: privacy
     }
 
     BarEntryLookup {
@@ -164,7 +153,7 @@ Surface {
                     if (own !== "")
                         return specials[own];
                     // Data before views: an id both names shows the item.
-                    if (Indicators.find(body.shownIndicators, modelData) !== null)
+                    if (Indicators.find(indicator.state, modelData) !== null)
                         return indicatorEntry;
                     if (lookup.barView(modelData))
                         return viewEntry;
@@ -191,7 +180,6 @@ Surface {
                         popouts: body.popouts
                         monitor: body.monitorName
                         grouped: slot.place.grouped
-                        fakes: body.viewFakes
                         host: ({
                                 shareLook: body.shareLook,
                                 shareAt: body.shareAt
@@ -202,7 +190,7 @@ Surface {
                     id: indicatorEntry
                     BarIndicatorEntry {
                         entry: slot.modelData
-                        items: body.shownIndicators
+                        items: indicator.state
                         cfg: body.cfg[slot.modelData] ?? null
                         popouts: body.popouts
                         plain: slot.place.grouped
@@ -216,7 +204,7 @@ Surface {
                         pill: slot.modelData === "status" && !slot.place.grouped
                         grouped: slot.place.grouped
                         popouts: body.popouts
-                        indicators: body.shownIndicators
+                        indicators: indicator.state
                     }
                 }
                 Component {

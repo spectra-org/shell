@@ -3,7 +3,6 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/designs/minimal/radios"
-import "fakeItems.js" as Items
 
 // The bar's status pill (166 NW3, 177 RA2: an off radio stays, dimmed) in every state of the mockup's bar
 // board, then the lone `wifi` and `bluetooth` entries and a desktop with
@@ -87,10 +86,14 @@ Page {
                         level: Look.barLevel
                         radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                        StatusEntry {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: Look.space.lg
-                            indicators: Items.withBattery(Items.wifi(s.modelData.net, s.modelData.airplane ?? false, s.modelData.bt), FakeRadios.power)
+                        Case {
+                            states: ({
+                                    "indicator@1": Object.assign(FakeIndicators.radios(s.modelData.net, s.modelData.airplane ?? false, s.modelData.bt), FakeIndicators.battery(FakeRadios.power))
+                                })
+                            StatusEntry {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: Look.space.lg
+                            }
                         }
                     }
                     Label {
@@ -134,16 +137,20 @@ Page {
                         level: Look.barLevel
                         radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                        StatusEntry {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: Look.space.lg
-                            icons: e.modelData.icons
-                            pill: !!e.modelData.desktop
-                            indicators: Items.withBattery(Items.wifi(e.modelData.desktop ? Object.assign(FakeRadios.net("none"), {
-                                present: false
-                            }) : FakeRadios.net("connected"), false, e.modelData.desktop ? Object.assign(FakeRadios.bt("main"), {
-                                present: false
-                            }) : FakeRadios.bt("main")), e.modelData.desktop ? FakeRadios.noBattery : FakeRadios.power)
+                        Case {
+                            states: ({
+                                    "indicator@1": Object.assign(FakeIndicators.radios(e.modelData.desktop ? Object.assign(FakeRadios.net("none"), {
+                                        present: false
+                                    }) : FakeRadios.net("connected"), false, e.modelData.desktop ? Object.assign(FakeRadios.bt("main"), {
+                                        present: false
+                                    }) : FakeRadios.bt("main")), FakeIndicators.battery(e.modelData.desktop ? FakeRadios.noBattery : FakeRadios.power))
+                                })
+                            StatusEntry {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: Look.space.lg
+                                icons: e.modelData.icons
+                                pill: !!e.modelData.desktop
+                            }
                         }
                     }
                     Label {

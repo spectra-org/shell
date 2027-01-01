@@ -6,7 +6,7 @@ import "../shell/designs/minimal/blocks"
 
 // The calendar widget in its sizes with the default view (no view set):
 // Agenda at every size. Month: CalendarViews, CalendarMonthSplit.
-// Now is Fake.calendarNow.
+// Now is FakeCalendar.calendarNow.
 Page {
     Column {
         spacing: Look.space.xl

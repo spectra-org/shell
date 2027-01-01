@@ -3,7 +3,6 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
-import "fakeItems.js" as Items
 
 // The end of a wired desktop's bar: status without Wi-Fi
 // (`status.icons = ["bluetooth", "battery"]`) and no battery, so the pill
@@ -33,30 +32,27 @@ Page {
                 height: 360
                 color: Theme.tertiaryContainer
 
-                BarContent {
-                    x: Look.barMargin
-                    y: Look.barMargin
-                    width: Look.barWidth
-                    height: parent.height - 2 * Look.barMargin
-                    cfg: Object.assign({}, BarConfig.builtinDefault, {
-                        position: "left",
-                        corners: "round",
-                        entries: ["spacer", "status", "audio", "nextcloud", "connect", "clock"],
-                        status: {
-                            icons: ["bluetooth", "battery"]
-                        }
-                    })
-                    monitorName: "DP-1"
-                    indicators: Items.indicators(true, 0.54, false, [
-                        {
-                            id: 1,
-                            kind: "speaker",
-                            label: "Speakers",
-                            active: true
-                        }
-                    ], FakeRadios.net("eth"), false, c.modelData === "bluetooth-on" ? FakeRadios.bt("main") : Object.assign({}, FakeRadios.bt("off"), {
-                        present: false
-                    }))
+                Case {
+                    states: ({
+                            "indicator@1": Object.assign(FakeIndicators.audioState(0.54, false), FakeIndicators.radios(FakeRadios.net("eth"), false, c.modelData === "bluetooth-on" ? FakeRadios.bt("main") : Object.assign({}, FakeRadios.bt("off"), {
+                                present: false
+                            })))
+                        })
+                    BarContent {
+                        x: Look.barMargin
+                        y: Look.barMargin
+                        width: Look.barWidth
+                        height: parent.height - 2 * Look.barMargin
+                        cfg: Object.assign({}, BarConfig.builtinDefault, {
+                            position: "left",
+                            corners: "round",
+                            entries: ["spacer", "status", "audio", "nextcloud", "connect", "clock"],
+                            status: {
+                                icons: ["bluetooth", "battery"]
+                            }
+                        })
+                        monitorName: "DP-1"
+                    }
                 }
             }
         }

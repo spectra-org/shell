@@ -4,9 +4,9 @@
 // "privacy" (its pill holds it), "modes" (in the pill), "end" (the bar's
 // end: a share never goes unseen) or "" (no chip: not sharing, or another
 // look).
-//   entries: the bar's entries; look: its share look; modes: the modes on
-function at(entries, look, modes) {
-    if (look !== "chip" || (modes ?? []).indexOf("sharing") < 0)
+//   entries: the bar's entries; look: its share look ("" unless sharing)
+function at(entries, look) {
+    if (look !== "chip")
         return "";
     const e = entries ?? [];
     for (const id of ["sharing", "privacy", "modes"])

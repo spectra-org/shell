@@ -11,18 +11,16 @@ import "../radios"
 // (BluetoothDevices: paired, pair new with the agent's code). BlueZ
 // searches while `active`. The switch is the frame's header's; while
 // Bluetooth is off the main button turns it on.
-//   bt: bluetooth@1's state (default: live)
-//   airplane, airplaneAvailable, wifiOn: shown instead of the live ones (gallery)
 //   active: shown (searches); opened: a paired device opened (gallery)
 //   hideNames: device names hidden (Settings while sharing)
 //   hasMain, mainText, mainIcon, mainEnabled, main()
 ColumnLayout {
     id: root
 
-    property var bt: bluetooth.state
-    property bool airplane: radios.state.airplane ?? false
-    property bool airplaneAvailable: radios.state.rfkill ?? false
-    property bool wifiOn: network.state.enabled
+    readonly property var bt: bluetooth.state
+    readonly property bool airplane: radios.state.airplane ?? false
+    readonly property bool airplaneAvailable: radios.state.rfkill ?? false
+    readonly property bool wifiOn: network.state.enabled
     property bool active: true
     property alias opened: devices.opened
     property bool hideNames: false

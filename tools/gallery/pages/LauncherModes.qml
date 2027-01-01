@@ -75,7 +75,7 @@ Page {
             id: "calculator",
             name: "Calculator",
             comment: "Perform arithmetic, scientific or financial calculations",
-            icon: Fake.appIcon("#eed49f")
+            icon: FakeLauncher.appIcon("#eed49f")
         }
     ]
     readonly property var pictures: [

@@ -3,7 +3,6 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
-import "fakeItems.js" as Items
 import "../shell/modules/calendar"
 import "../shell/modules/dock"
 
@@ -25,6 +24,10 @@ Column {
     id: c
 
     PinWorkspaces {}
+    Pin {
+        contract: "indicator@1"
+        state: FakeIndicators.withWeather(0.54, false)
+    }
 
     property string label: ""
     property int screenW: 760
@@ -76,8 +79,6 @@ Column {
         }
 
         BarContent {
-            // The weather node's item (indicator@1's fake).
-            indicatorFake: "weather"
             visible: c.bar !== ""
             x: c.bar === "right" ? parent.width - width - Look.barMargin : Look.barMargin
             y: Look.barMargin
@@ -89,14 +90,6 @@ Column {
                 entries: ["workspaces", "spacer", "weather", "clock", "audio", "modes"]
             })
             monitorName: "DP-1"
-            indicators: Items.indicators(true, 0.54, false, [
-                {
-                    id: 1,
-                    kind: "speaker",
-                    label: "Speakers",
-                    active: true
-                }
-            ], null)
             dockJoin: c.merged ? dock.join : ""
         }
 

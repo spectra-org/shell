@@ -5,7 +5,8 @@ import QtQuick
 // `fake` set (a scenario name) it never talks to the router: the state,
 // the answers and the events come from that scenario (ContractFakes, filled
 // by the gallery and probes only). A pinned contract (Router.pinned) is a
-// fixed state for every client of it without a fake.
+// fixed state for every client of it without a fake; one created for a
+// case (ContractFakes.creating) has its own.
 QtObject {
     id: root
 
@@ -26,7 +27,9 @@ QtObject {
     property string reason: "not connected"
 
     property var fakeState: null
-    readonly property var pinned: Router.pinned[contract] ?? null
+    // Read once, as it is created: `creating` never signals a change.
+    readonly property var casePin: ContractFakes.creating[contract] ?? null
+    readonly property var pinned: casePin ?? Router.pinned[contract] ?? null
     readonly property var fakeView: fakeState ?? scenarios[fake]?.state ?? empty
     // Its own fake wins over a pin (a gallery bar with its own case).
     readonly property var state: fake !== "" ? (many ? {

@@ -28,13 +28,9 @@ Page {
                 bt: FakeRadios.bt(modelData[1])
                 airplane: modelData[4] ?? false
                 net: FakeRadios.net(modelData[3] ?? "connected")
+                pair: FakeRadios.pair(modelData[1])
                 card: Component {
                     BluetoothNode.BluetoothPopout {
-                        bt: f.bt
-                        current: FakeRadios.pair(f.modelData[1])
-                        airplane: f.airplane
-                        airplaneAvailable: true
-                        wifiOn: f.net.enabled
                         opened: f.modelData[2]
                     }
                 }

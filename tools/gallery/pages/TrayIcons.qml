@@ -61,12 +61,6 @@ Page {
                     checkState: Qt.Checked
                 }), sep, entry("Quit", page.named("application-exit-symbolic"))]
         })
-    readonly property var item: ({
-            id: "Nextcloud",
-            title: "Nextcloud",
-            icon: FakeTray.cloudIcon
-        })
-
     readonly property var cases: [
         {
             label: "glyphs, tint primary, recolour on",
@@ -153,6 +147,10 @@ Page {
                         text: c.modelData.label
                     }
 
+                    readonly property var states: ({
+                            "tray@1": c.modelData.yours ? "yours" : "icons"
+                        })
+
                     Rectangle {
                         Component.onCompleted: Cells.add(c.modelData.label, this)
                         width: page.boxWidth
@@ -169,43 +167,46 @@ Page {
                             level: Look.barLevel
                             radius: Look.barFloating ? Look.radiusFull : 0
 
-                            TrayBar {
-                                id: tray
-                                y: 140
-                                fake: c.modelData.yours ? "yours" : "icons"
-                                cfg: ({
-                                        groups: [],
-                                        rest_collapsed: false,
-                                        look: "pills",
-                                        submenu: "title",
-                                        menu_icons: c.modelData.icons,
-                                        recolour: c.modelData.recolour,
-                                        tint: c.modelData.tint,
-                                        spread_by: c.modelData.spreadBy ?? "hue"
-                                    })
+                            Case {
+                                states: c.states
+                                TrayBar {
+                                    y: 140
+                                    cfg: ({
+                                            groups: [],
+                                            rest_collapsed: false,
+                                            look: "pills",
+                                            submenu: "title",
+                                            menu_icons: c.modelData.icons,
+                                            recolour: c.modelData.recolour,
+                                            tint: c.modelData.tint,
+                                            spread_by: c.modelData.spreadBy ?? "hue"
+                                        })
+                                }
                             }
                         }
 
-                        BarPopoutBody {
-                            x: Look.barWidth + 2 * Look.barMargin
-                            width: parent.width - Look.barWidth - 2 * Look.barMargin
-                            height: parent.height
-                            shown: true
-                            atRight: false
-                            anchorY: 140 + Look.barMargin + Look.space.xs + 1.5 * (Look.barIconSize + Look.barTrayGap)
-                            content: Component {
-                                TrayPopout {
-                                    item: page.item
-                                    menu: page.menu
-                                    items: FakeTray.state(c.modelData.yours ? "yours" : "icons").items
-                                    cfg: ({
-                                            spread_by: c.modelData.spreadBy ?? "hue",
-                                            submenu: c.modelData.submenu ?? "title",
-                                            menu_icons: c.modelData.icons,
-                                            tint: c.modelData.tint
-                                        })
-                                    pinned: false
-                                    initialPath: c.modelData.path ?? []
+                        Case {
+                            states: c.states
+                            BarPopoutBody {
+                                x: Look.barWidth + 2 * Look.barMargin
+                                width: parent.width - Look.barWidth - 2 * Look.barMargin
+                                height: parent.height
+                                shown: true
+                                atRight: false
+                                anchorY: 140 + Look.barMargin + Look.space.xs + 1.5 * (Look.barIconSize + Look.barTrayGap)
+                                content: Component {
+                                    TrayPopout {
+                                        arg: "nextcloud"
+                                        menu: page.menu
+                                        cfg: ({
+                                                spread_by: c.modelData.spreadBy ?? "hue",
+                                                submenu: c.modelData.submenu ?? "title",
+                                                menu_icons: c.modelData.icons,
+                                                tint: c.modelData.tint
+                                            })
+                                        pinned: false
+                                        initialPath: c.modelData.path ?? []
+                                    }
                                 }
                             }
                         }

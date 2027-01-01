@@ -24,7 +24,7 @@ SceneDesk {
     function apply(): void {
         const keys = Object.keys(desk.info);
         if (keys.some(k => CalendarLink.info?.[k] !== desk.info[k]))
-            CalendarLink.info = Object.assign({}, Fake.calendarInfo, desk.info);
+            CalendarLink.info = Object.assign({}, FakeCalendar.calendarInfo, desk.info);
     }
 
     Component.onCompleted: apply()
@@ -34,7 +34,7 @@ SceneDesk {
             desk.apply();
         }
     }
-    Component.onDestruction: CalendarLink.info = Fake.calendarInfo
+    Component.onDestruction: CalendarLink.info = FakeCalendar.calendarInfo
 
     SceneWindow {
         width: desk.winW

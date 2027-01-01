@@ -48,7 +48,7 @@ Page {
             }));
     }
     function from(rel) {
-        const all = marked(Fake.wallpapers);
+        const all = marked(FakeDesk.wallpapers);
         const i = all.findIndex(x => x.rel === rel);
         return all.slice(i).concat(all.slice(0, i));
     }
@@ -65,7 +65,7 @@ Page {
         });
         Wallpaper.list = {
             dir: "/nonexistent",
-            items: marked(Fake.wallpapers),
+            items: marked(FakeDesk.wallpapers),
             modes: {
                 sharing: "/nonexistent/forest.jpg"
             },

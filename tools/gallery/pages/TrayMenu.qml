@@ -95,14 +95,6 @@ Page {
                     enabled: false
                 }), entry("Online", dot("#a6da95")), entry("Away", dot("#eed49f")), sep, entry("Open main dialog", ""), apps, entry("Settings…", ""), entry("Pause sync", ""), sep, entry("Quit Nextcloud", "")]
         })
-    function trayItem(m) {
-        return {
-            id: "Nextcloud",
-            title: "Nextcloud",
-            menu: m
-        };
-    }
-
     function fake(id, c) {
         return {
             key: id,
@@ -116,7 +108,11 @@ Page {
         };
     }
     Component.onCompleted: FakeTray.pin({
-        items: [fake("discord", "#8aadf4"), fake("nextcloud", "#eed49f"), fake("kdeconnect", "#a6da95")],
+        // The menus are Nextcloud's: its item's id and title as it sends them.
+        items: [fake("discord", "#8aadf4"), Object.assign(fake("nextcloud", "#eed49f"), {
+                id: "Nextcloud",
+                title: "Nextcloud"
+            }), fake("kdeconnect", "#a6da95")],
         placed: []
     })
     Component.onDestruction: FakeTray.pin(null)
@@ -253,7 +249,7 @@ Page {
                         anchorY: tray.y + Look.barMargin + Look.space.xs + 1.5 * (Look.barIconSize + Look.barTrayGap)
                         content: Component {
                             TrayPopout {
-                                item: page.trayItem(c.modelData.m)
+                                arg: "nextcloud"
                                 pinned: c.modelData.pinned
                                 menu: c.modelData.m
                                 cfg: Object.assign({

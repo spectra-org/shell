@@ -15,7 +15,7 @@ Column {
     property string label: ""
     property string position: "bottom"
     property string look: "tint"
-    property var results: Fake.launcherResults
+    property var results: FakeLauncher.launcherResults
     property bool bar: true
     property bool atRight: false
     property string mode: Launcher.mode
@@ -59,7 +59,7 @@ Column {
             position: root.position
             look: root.look
             results: root.results
-            favourites: Fake.launcherFavourites
+            favourites: FakeLauncher.launcherFavourites
             atRight: root.atRight
             mode: root.mode
             pendingId: root.pendingId

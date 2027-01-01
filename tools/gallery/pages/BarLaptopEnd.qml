@@ -3,7 +3,6 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
-import "fakeItems.js" as Items
 
 // The end of a laptop's bar as whole entries draw it: clock, then the
 // status group (one pill: Wi-Fi, Bluetooth, battery, audio, nextcloud
@@ -61,31 +60,35 @@ Page {
                 height: 420
                 color: Theme.tertiaryContainer
 
-                BarContent {
-                    x: Look.barMargin
-                    y: Look.barMargin
-                    width: Look.barWidth
-                    height: parent.height - 2 * Look.barMargin
-                    cfg: Object.assign({}, BarConfig.builtinDefault, {
-                        position: "left",
-                        corners: "round",
-                        entries: ["spacer", "clock", "status", "audio", "nextcloud", "connect"]
-                    })
-                    monitorName: "eDP-1"
-                    indicators: Items.withBattery(Items.indicators(true, 0.54, c.modelData.muted, [
-                        {
-                            id: 1,
-                            kind: c.modelData.kind,
-                            label: "Output",
-                            active: true
-                        },
-                        {
-                            id: 2,
-                            kind: "speaker",
-                            label: "Speakers",
-                            active: false
-                        }
-                    ], FakeRadios.net("connected"), false, FakeRadios.bt("main")), FakeRadios.power)
+                Case {
+                    states: ({
+                            "indicator@1": Object.assign(FakeIndicators.audioState(0.54, c.modelData.muted, [
+                                {
+                                    id: 1,
+                                    kind: c.modelData.kind,
+                                    label: "Output",
+                                    active: true
+                                },
+                                {
+                                    id: 2,
+                                    kind: "speaker",
+                                    label: "Speakers",
+                                    active: false
+                                }
+                            ]), FakeIndicators.radios(FakeRadios.net("connected"), false, FakeRadios.bt("main")), FakeIndicators.battery(FakeRadios.power))
+                        })
+                    BarContent {
+                        x: Look.barMargin
+                        y: Look.barMargin
+                        width: Look.barWidth
+                        height: parent.height - 2 * Look.barMargin
+                        cfg: Object.assign({}, BarConfig.builtinDefault, {
+                            position: "left",
+                            corners: "round",
+                            entries: ["spacer", "clock", "status", "audio", "nextcloud", "connect"]
+                        })
+                        monitorName: "eDP-1"
+                    }
                 }
             }
         }

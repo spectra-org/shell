@@ -3,7 +3,6 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
-import "fakeItems.js" as Items
 
 // The bar body at a short screen height, with workspaces, weather, clock,
 // volume and a mode (no tray items: the tray needs D-Bus). Four cases on a
@@ -14,6 +13,23 @@ Page {
     id: page
 
     PinWorkspaces {}
+    Pin {
+        contract: "indicator@1"
+        state: Object.assign(FakeIndicators.withWeather(0.54, false), FakeIndicators.audioState(0.54, false, [
+            {
+                id: 1,
+                kind: "speaker",
+                label: "Speakers",
+                active: true
+            },
+            {
+                id: 2,
+                kind: "headphones",
+                label: "Headset",
+                active: false
+            }
+        ]))
+    }
 
     // The mode shown: game mode.
     readonly property var galleryState: FakeModes.gaming({})
@@ -76,22 +92,6 @@ Page {
                             entries: ["workspaces", "spacer", "tray", "weather", "clock", "audio", "modes"]
                         })
                         monitorName: "DP-1"
-                        indicators: Items.indicators(true, 0.54, false, [
-                            {
-                                id: 1,
-                                kind: "speaker",
-                                label: "Speakers",
-                                active: true
-                            },
-                            {
-                                id: 2,
-                                kind: "headphones",
-                                label: "Headset",
-                                active: false
-                            }
-                        ], null)
-                        // The weather node's item.
-                        indicatorFake: "weather"
                     }
 
                     Repeater {

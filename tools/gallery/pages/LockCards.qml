@@ -6,7 +6,7 @@ import "../shell/designs/minimal/blocks"
 import "../shell/modules/calendar"
 
 // Lock entry cards at "full" and "glance": now playing, weather,
-// today (Fake.calendarNow: four events left), notifications since the lock
+// today (FakeCalendar.calendarNow: four events left), notifications since the lock
 // (three apps) and batteries (a laptop and two peripherals). Fake data only.
 Page {
     id: page

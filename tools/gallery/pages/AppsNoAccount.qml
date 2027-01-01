@@ -26,7 +26,7 @@ Page {
                 calendar: one,
                 home: one
             },
-            calendar: Object.assign({}, Fake.calendarInfo, {
+            calendar: Object.assign({}, FakeCalendar.calendarInfo, {
                 accounts: []
             })
         };

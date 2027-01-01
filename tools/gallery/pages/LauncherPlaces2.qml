@@ -22,19 +22,19 @@ Page {
             position: "corner"
             look: "filled"
             atRight: true
-            results: Fake.launcherResults.slice(0, 4)
+            results: FakeLauncher.launcherResults.slice(0, 4)
         }
         LauncherScreen {
             label: "bar, right bar"
             position: "bar"
             atRight: true
-            results: Fake.launcherResults.slice(0, 4)
+            results: FakeLauncher.launcherResults.slice(0, 4)
         }
         LauncherScreen {
             label: "bottom, no bar, two results"
             position: "bottom"
             bar: false
-            results: Fake.launcherResults.slice(0, 2)
+            results: FakeLauncher.launcherResults.slice(0, 2)
         }
     }
 }

@@ -24,19 +24,8 @@ Singleton {
             micApps: [],
             micBlocked: false,
             cameraApps: [],
-            marks: Derive.marks(Sharing.active, root.ws.monitors.map(m => m.name), Sharing.workspaceMark, m => Sharing.marksIn(m, root.ws.workspaces))
+            marks: Derive.marks(Sharing.active, root.ws.monitors.map(m => m.name), Sharing.workspaceMark, m => Object.assign({
+                    look: Sharing.lookOn(m)
+                }, Sharing.marksIn(m, root.ws.workspaces)))
         })
-
-    function pin(state: var): void {
-        if (JSON.stringify(Router.pinned["privacy@1"] ?? null) === JSON.stringify(state))
-            return;
-        Router.pinned = Object.assign({}, Router.pinned, {
-            "privacy@1": state
-        });
-    }
-    function unpin(): void {
-        const next = Object.assign({}, Router.pinned);
-        delete next["privacy@1"];
-        Router.pinned = next;
-    }
 }

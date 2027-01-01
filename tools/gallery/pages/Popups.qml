@@ -8,6 +8,6 @@ import "../shell/designs/minimal/blocks"
 Page {
     PopupStackContent {
         width: Look.notifWidth - 2 * Look.spacing
-        popups: Fake.notifications.slice(0, 3)
+        popups: FakeNotifications.notifications.slice(0, 3)
     }
 }

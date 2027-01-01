@@ -43,8 +43,8 @@ GameOverlayContent {
         })
     cpu: 42
     ram: 63
-    cpuHistory: Fake.samples(40, 15, 0)
-    ramHistory: Fake.samples(60, 3, 2)
+    cpuHistory: FakeDesk.samples(40, 15, 0)
+    ramHistory: FakeDesk.samples(60, 3, 2)
     historySize: 60
     clips: ({
             enable: true,

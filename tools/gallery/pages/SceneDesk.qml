@@ -3,7 +3,6 @@ import "../shell/core"
 import "../shell/designs/minimal"
 import "../shell/designs/minimal/blocks"
 import "../shell/modules/bar"
-import "fakeItems.js" as Items
 import "../shell/modules/calendar"
 import "../shell/modules/music"
 import "../shell/modules/stats"
@@ -118,26 +117,20 @@ Item {
         anchors.fill: parent
     }
 
-    BarContent {
-        // The weather node's item (indicator@1's fake).
-        indicatorFake: "weather"
-        x: desk.barRight ? parent.width - width - Look.barMargin : Look.barMargin
-        y: Look.barMargin
-        width: Look.barWidth
-        height: parent.height - 2 * Look.barMargin
-        cfg: desk.barCfg
-        monitorName: desk.monitor
-        indicators: Items.indicators(true, desk.volume, desk.muted, [
-            {
-                id: 1,
-                kind: "speaker",
-                label: "Speakers",
-                active: true
-            }
-        ], null)
-        viewFakes: desk.privacy !== "" ? {
+    Case {
+        states: Object.assign({
+            "indicator@1": FakeIndicators.withWeather(desk.volume, desk.muted)
+        }, desk.privacy !== "" ? {
             "privacy@1": desk.privacy
-        } : null
+        } : {})
+        BarContent {
+            x: desk.barRight ? parent.width - width - Look.barMargin : Look.barMargin
+            y: Look.barMargin
+            width: Look.barWidth
+            height: parent.height - 2 * Look.barMargin
+            cfg: desk.barCfg
+            monitorName: desk.monitor
+        }
     }
 
     // Corners "all": the screen corners away from the bar (under the dock

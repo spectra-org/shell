@@ -79,7 +79,7 @@ Page {
                 enroll: o.enroll ?? null,
                 error: o.error ?? null
             },
-            calendar: Object.assign({}, Fake.calendarInfo, {
+            calendar: Object.assign({}, FakeCalendar.calendarInfo, {
                 accounts: [
                     {
                         name: "nextcloud",

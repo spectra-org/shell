@@ -15,14 +15,12 @@ import Spectra.Design.Minimal
 //   cfg:     [bar.privacy] (show)
 //   popouts: the bar's popout state (null: no cards)
 //   host:    the bar: the share glyph shows here when shareAt is "privacy"
-//   fakes:   {contract: scenario} instead of the live state (gallery)
 Item {
     id: root
 
     required property var cfg
     property var popouts: null
     property var host: null
-    property var fakes: null
 
     readonly property var st: privacy.state
     readonly property bool share: host?.shareAt === "privacy"
@@ -47,7 +45,6 @@ Item {
 
     Privacy {
         id: privacy
-        fake: root.fakes?.["privacy@1"] ?? ""
     }
 
     function centre(item: Item): real {

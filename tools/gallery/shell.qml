@@ -90,8 +90,8 @@ ShellRoot {
                 _gallery: key
             });
             Weather.forecast = {
-                hourly: Fake.weatherHourly,
-                daily: Fake.weatherDaily
+                hourly: FakeWeather.weatherHourly,
+                daily: FakeWeather.weatherDaily
             };
         }
         // modes@1 as the daemon's node would say it for the state's modes.
@@ -206,8 +206,8 @@ ShellRoot {
 
     Component.onCompleted: {
         ContractFakes.scenarios = AllFakes.byContract;
-        Calendar.fixedNow = Fake.calendarNow;
-        Clock.fixed = Fake.calendarNow;
+        Calendar.fixedNow = FakeCalendar.calendarNow;
+        Clock.fixed = FakeCalendar.calendarNow;
         Nextcloud.syncDelayMs = 0;
         fakeState();
         Qt.callLater(next);

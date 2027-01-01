@@ -12,13 +12,12 @@ import Spectra.Design.Minimal
 // then the power profile as segments (a click switches; left out without
 // power-profiles-daemon).
 //   cfg, popouts: from the bar's host
-//   info: the state shown (default: power@1's)
 ColumnLayout {
     id: root
 
     property var cfg: null
     property var popouts: null
-    property var info: power.state
+    readonly property var info: power.state
 
     readonly property Power contract: Power {
         id: power

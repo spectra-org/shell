@@ -102,8 +102,8 @@ Page {
             gpuDetail: page.detail
             cpu: 42
             ram: 63
-            cpuHistory: Fake.samples(40, 15, 0)
-            ramHistory: Fake.samples(60, 3, 2)
+            cpuHistory: FakeDesk.samples(40, 15, 0)
+            ramHistory: FakeDesk.samples(60, 3, 2)
             historySize: 60
             clips: ({
                     enable: true,
@@ -131,8 +131,8 @@ Page {
             gpuDetail: null
             cpu: 12
             ram: 48
-            cpuHistory: Fake.samples(12, 5, 1)
-            ramHistory: Fake.samples(48, 2, 3)
+            cpuHistory: FakeDesk.samples(12, 5, 1)
+            ramHistory: FakeDesk.samples(48, 2, 3)
             historySize: 60
             clips: ({
                     enable: false,
@@ -168,8 +168,8 @@ Page {
                     gpuDetail: page.detail
                     cpu: 42
                     ram: 63
-                    cpuHistory: Fake.samples(40, 15, 0)
-                    ramHistory: Fake.samples(60, 3, 2)
+                    cpuHistory: FakeDesk.samples(40, 15, 0)
+                    ramHistory: FakeDesk.samples(60, 3, 2)
                     historySize: 60
                     clips: ({
                             enable: true,

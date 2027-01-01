@@ -94,17 +94,21 @@ Page {
                     level: Look.barLevel
                     radius: Look.barFloating ? Look.radiusFull : Look.radiusSmall
 
-                    WsNode.WorkspacesBar {
-                        y: Look.barPadding
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        monitor: "DP-1"
-                        cfg: Object.assign({
-                            shown: 4,
-                            per_monitor: 10,
-                            look: "dots",
-                            only: "active"
-                        }, b.modelData.cfg)
-                        shown: b.modelData.state
+                    Case {
+                        states: ({
+                                "workspaces@1": b.modelData.state
+                            })
+                        WsNode.WorkspacesBar {
+                            y: Look.barPadding
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            monitor: "DP-1"
+                            cfg: Object.assign({
+                                shown: 4,
+                                per_monitor: 10,
+                                look: "dots",
+                                only: "active"
+                            }, b.modelData.cfg)
+                        }
                     }
                 }
             }

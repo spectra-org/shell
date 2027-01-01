@@ -5,7 +5,7 @@ import "../shell/designs/minimal/calendar"
 import "../shell/designs/minimal/blocks"
 
 // The month, heat: days tinted by how busy they are; at L the day list beside it.
-// Now is Fake.calendarNow; today selected.
+// Now is FakeCalendar.calendarNow; today selected.
 Page {
     Column {
         spacing: Look.space.xl

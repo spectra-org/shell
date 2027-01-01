@@ -36,20 +36,4 @@ Singleton {
             workspaces: ws
         };
     }
-
-    property int pins: 0
-    function pin(state: var): void {
-        pins++;
-        Router.pinned = Object.assign({}, Router.pinned, {
-            "workspaces@1": state
-        });
-    }
-    function unpin(): void {
-        pins = Math.max(0, pins - 1);
-        if (pins > 0)
-            return;
-        const next = Object.assign({}, Router.pinned);
-        delete next["workspaces@1"];
-        Router.pinned = next;
-    }
 }

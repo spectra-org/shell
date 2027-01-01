@@ -11,21 +11,17 @@ import Spectra.Design.Minimal
 // devices (BluetoothDevices: paired, pair new), a foot row into Settings ›
 // Bluetooth. Discovery runs while it is open (`[bar.status] discover`).
 // Pairing pins the popout, so a PIN field takes the keyboard.
-//   bt:       bluetooth@1's state (default: live)
-//   current:  pairing@1's `pairing` (default: live)
-//   airplane, airplaneAvailable, wifiOn: shown instead of radios@1's
-//             (gallery; wifiOn: Wi-Fi present and not blocked)
 //   cfg:      the bar's [bar.status]
 //   popouts:  the bar's BarPopoutState (null: the gallery)
-//   opened:   a paired device's path opened; typed: a PIN typed (gallery)
+//   opened:   a paired device's path opened; typed: a PIN typed
 ColumnLayout {
     id: root
 
-    property var bt: bluetooth.state
-    property var current: pairs.state.pairing ?? null
-    property bool airplane: radios.state.airplane ?? false
-    property bool airplaneAvailable: radios.state.rfkill ?? false
-    property bool wifiOn: (radios.state.wifi?.present ?? false) && !(radios.state.wifi?.soft ?? false)
+    readonly property var bt: bluetooth.state
+    readonly property var current: pairs.state.pairing ?? null
+    readonly property bool airplane: radios.state.airplane ?? false
+    readonly property bool airplaneAvailable: radios.state.rfkill ?? false
+    readonly property bool wifiOn: (radios.state.wifi?.present ?? false) && !(radios.state.wifi?.soft ?? false)
     property var cfg: null
     property var popouts: null
     property alias opened: devices.opened

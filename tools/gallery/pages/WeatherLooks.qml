@@ -33,9 +33,9 @@ Page {
                         WeatherWidgetContent {
                             width: CalendarLook.width.m
                             look: lookRow.modelData
-                            current: Fake.weatherNight
-                            hourly: Fake.weatherNightHourly
-                            daily: Fake.weatherNightDaily
+                            current: FakeWeather.weatherNight
+                            hourly: FakeWeather.weatherNightHourly
+                            daily: FakeWeather.weatherNightDaily
                             name: "Berlin"
                             stale: false
                             color: "transparent"
@@ -47,29 +47,29 @@ Page {
                     WeatherWidgetContent {
                         width: 360
                         look: lookRow.modelData
-                        current: Object.assign({}, Fake.weatherNight, {
+                        current: Object.assign({}, FakeWeather.weatherNight, {
                             is_day: true
                         })
-                        hourly: Fake.weatherNightHourly
-                        daily: Fake.weatherNightDaily
+                        hourly: FakeWeather.weatherNightHourly
+                        daily: FakeWeather.weatherNightDaily
                         name: "Berlin"
                         stale: false
                     }
                     WeatherWidgetContent {
                         width: 360
                         look: lookRow.modelData
-                        current: Fake.weatherRain
-                        hourly: Fake.weatherHourly
-                        daily: Fake.weatherDaily
+                        current: FakeWeather.weatherRain
+                        hourly: FakeWeather.weatherHourly
+                        daily: FakeWeather.weatherDaily
                         name: "Vienna"
                         stale: false
                     }
                     WeatherWidgetContent {
                         width: 360
                         look: lookRow.modelData
-                        current: Fake.weatherStale
-                        hourly: Fake.weatherNightHourly
-                        daily: Fake.weatherNightDaily
+                        current: FakeWeather.weatherStale
+                        hourly: FakeWeather.weatherNightHourly
+                        daily: FakeWeather.weatherNightDaily
                         name: "Berlin"
                         stale: true
                     }

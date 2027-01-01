@@ -20,12 +20,10 @@ Item {
     property real toEnd: 0
 
     readonly property var target: {
-        const span = pill.bar.span;
-        const a = span ? pill.bar.layout[span.from] : pill.bar.layout[pill.bar.activeIndex];
-        const b = span ? pill.bar.layout[span.to] : a;
-        return a && b ? {
+        const a = pill.bar.layout[pill.bar.activeIndex];
+        return a ? {
             start: a.top,
-            end: b.top + b.height
+            end: a.top + a.height
         } : null;
     }
 
@@ -34,13 +32,13 @@ Item {
         if (t === null)
             return;
         // A state push with the same layout keeps a running slide.
-        if (placed && !pill.bar.span && t.start === toStart && t.end === toEnd)
+        if (placed && t.start === toStart && t.end === toEnd)
             return;
         toStart = t.start;
         toEnd = t.end;
         leadAnim.stop();
         trailAnim.stop();
-        if (!placed || pill.bar.span) {
+        if (!placed) {
             start = t.start;
             end = t.end;
             placed = true;

@@ -9,14 +9,12 @@ import Spectra.Design.Minimal
 //   cfg:     [bar.sharing] (unused)
 //   popouts: the bar's popout state (the chip's card)
 //   host:    the bar: the chip shows here when shareAt is "sharing"
-//   fakes:   {contract: scenario} instead of the live state (gallery)
 Item {
     id: root
 
     required property var cfg
     property var popouts: null
     property var host: null
-    property var fakes: null
 
     readonly property bool empty: host?.shareAt !== "sharing"
 
@@ -25,7 +23,6 @@ Item {
 
     Privacy {
         id: privacy
-        fake: root.fakes?.["privacy@1"] ?? ""
     }
 
     SharingChip {
@@ -33,6 +30,5 @@ Item {
         anchors.fill: parent
         popouts: root.popouts
         shown: privacy.state.shown
-        pulse: root.fakes === null
     }
 }
