@@ -51,3 +51,6 @@ singleton FakePlugins FakePlugins.qml
 singleton PluginExamples PluginExamples.qml
 singleton FakeWorkspaces FakeWorkspaces.qml
 PinWorkspaces PinWorkspaces.qml
+singleton FakePrivacy FakePrivacy.qml
+PinPrivacy PinPrivacy.qml
+ShareWindowFrames ShareWindowFrames.qml

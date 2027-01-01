@@ -20,42 +20,28 @@ Page {
         {
             label: "idle, show = always",
             show: "always",
-            fake: {}
+            fake: "idle"
         },
         {
             label: "mic in use",
-            fake: {
-                micApps: ["Vesktop"]
-            }
+            fake: "mic"
         },
         {
             label: "mic blocked",
-            fake: {
-                micBlocked: true
-            }
+            fake: "blocked"
         },
         {
             label: "blocked, app has it",
-            fake: {
-                micApps: ["Vesktop"],
-                micBlocked: true
-            }
+            fake: "blocked-used"
         },
         {
             label: "camera + mic",
-            fake: {
-                micApps: ["Vesktop"],
-                cameraApps: ["zoom"]
-            }
+            fake: "camera-mic"
         },
         {
             label: "share + both",
             modes: ["sharing"],
-            fake: {
-                micApps: ["Vesktop"],
-                cameraApps: ["zoom"],
-                shareShown: true
-            }
+            fake: "share"
         }
     ]
 
@@ -108,12 +94,9 @@ Page {
                             ], null)
                             modes: c.modelData.modes ?? []
                             shareLook: "chip"
-                            privacyFake: Object.assign({
-                                micApps: [],
-                                micBlocked: false,
-                                cameraApps: [],
-                                shareShown: false
-                            }, c.modelData.fake)
+                            viewFakes: ({
+                                    "privacy@1": c.modelData.fake
+                                })
                         }
                     }
                 }

@@ -34,12 +34,6 @@ Page {
     readonly property var entries: ["workspaces", "spacer", "tray", "weather", "clock", "audio", "modes"]
     // The lower close-ups without the tray: it would stand cut at their top.
     readonly property var lowerEntries: ["workspaces", "spacer", "weather", "clock", "audio", "modes"]
-    readonly property var idle: ({
-            micApps: [],
-            micBlocked: false,
-            cameraApps: [],
-            shareShown: false
-        })
 
     function part(key, over) {
         const o = {};
@@ -102,11 +96,12 @@ Page {
             }))
         };
     }
+    // A privacy@1 fake scenario per case.
     function privacy(v, fake) {
         return {
             label: "privacy " + v,
             crop: lower,
-            fake: Object.assign({}, idle, fake),
+            fake: fake,
             bar: {
                 entries: ["workspaces", "spacer", "privacy", "clock", "audio", "modes"],
                 privacy: {
@@ -116,9 +111,7 @@ Page {
         };
     }
 
-    readonly property var cases: ["spread", "accent", "primary", "shade", "none"].map(tint).concat(["pills", "divider"].map(trayLook), ["dots", "numbers", "dots-merged", "numbers-merged"].map(workspaces), ["pill", "inline", "swap"].map(special), ["ring", "output", "outputs", "bar", "volume"].map(audio), [privacy("used", {
-            micApps: ["Vesktop"]
-        }), privacy("always", {})])
+    readonly property var cases: ["spread", "accent", "primary", "shade", "none"].map(tint).concat(["pills", "divider"].map(trayLook), ["dots", "numbers", "dots-merged", "numbers-merged"].map(workspaces), ["pill", "inline", "swap"].map(special), ["ring", "output", "outputs", "bar", "volume"].map(audio), [privacy("used", "mic"), privacy("always", "idle")])
 
     // One monitor per case, each with the desk's workspaces and the case's
     // open special workspace.
@@ -149,7 +142,7 @@ Page {
                     bar: Object.assign({
                         entries: page.entries
                     }, c.modelData.bar)
-                    privacyFake: c.modelData.fake ?? null
+                    privacy: c.modelData.fake ?? ""
                 }
             }
         }
