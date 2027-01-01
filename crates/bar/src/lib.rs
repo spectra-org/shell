@@ -4,7 +4,10 @@ pub mod camera;
 pub mod feature;
 pub use feature::BarFeature;
 
+pub mod layout;
 pub mod resolve;
+
+pub use layout::{Entry, Layout};
 
 use std::collections::HashSet;
 use std::future::Future;
@@ -28,8 +31,9 @@ pub struct Config {
     pub corners: BarCorners,
     /// What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,
     /// `clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `plugin:<name>` (a `[plugins.<name>]` or a `[[bar.custom]]`; `custom:<name>` names a `[[bar.custom]]` too), `status` (Wi-Fi, Bluetooth and battery in one
-    /// pill), `wifi`, `bluetooth`; unknown ones are left out.
-    pub entries: Vec<String>,
+    /// pill), `wifi`, `bluetooth`, any indicator or view id a node ships, and groups (an array of
+    /// ids drawn as one pill). `[designs.minimal.layout] bar` replaces it when set.
+    pub entries: Vec<Entry>,
     /// `[bar.workspaces]`: the workspace indicator.
     pub workspaces: BarWorkspaces,
     /// `[bar.tray]`: the system tray, its groups and icon tint.
@@ -51,11 +55,11 @@ pub struct Config {
     /// Waybar's `custom` modules), placed by a `plugin:<name>` or
     /// `custom:<name>` entry.
     pub custom: Vec<spectra_core::model::CustomModule>,
-    /// The `[plugins.<name>]` names (the daemon's config loader sets them),
-    /// placed by a `plugin:<name>` entry.
+    /// `[designs.minimal.layout]` (the daemon's config loader sets it): its
+    /// lists win over `entries` and the monitors' `entries`.
     #[serde(skip)]
     #[schemars(skip)]
-    pub plugins: Vec<String>,
+    pub layout: Layout,
 }
 
 impl Default for Config {
@@ -65,7 +69,7 @@ impl Default for Config {
             enable: b.enable,
             position: b.position,
             corners: b.corners,
-            entries: b.entries,
+            entries: b.entries.into_iter().map(Entry::Id).collect(),
             workspaces: b.workspaces,
             tray: b.tray,
             clock: b.clock,
@@ -75,7 +79,7 @@ impl Default for Config {
             nextcloud: b.nextcloud,
             monitors: Vec::new(),
             custom: Vec::new(),
-            plugins: Vec::new(),
+            layout: Layout::default(),
         }
     }
 }
@@ -92,7 +96,7 @@ pub struct Override {
     pub position: Option<BarPosition>,
     pub corners: Option<BarCorners>,
     /// This monitor's entries (replaces `[bar] entries` whole).
-    pub entries: Option<Vec<String>>,
+    pub entries: Option<Vec<Entry>>,
     /// This monitor's workspace indicator (replaces `[bar.workspaces]` whole).
     pub workspaces: Option<BarWorkspaces>,
     /// This monitor's tray (replaces `[bar.tray]` whole).
@@ -112,11 +116,16 @@ pub struct Override {
 impl Override {
     /// Base with every `Some` field replacing the base's.
     pub fn apply(&self, base: &Bar) -> Bar {
+        let (entries, groups) = match &self.entries {
+            Some(e) => layout::flatten(e),
+            None => (base.entries.clone(), base.groups.clone()),
+        };
         Bar {
             enable: self.enable.unwrap_or(base.enable),
             position: self.position.unwrap_or(base.position),
             corners: self.corners.unwrap_or(base.corners),
-            entries: self.entries.clone().unwrap_or_else(|| base.entries.clone()),
+            entries,
+            groups,
             workspaces: self
                 .workspaces
                 .clone()
@@ -134,7 +143,7 @@ impl Override {
     }
 }
 
-fn validate_bar(bar: &Bar, custom: &HashSet<&str>) -> anyhow::Result<()> {
+fn validate_bar(bar: &Bar) -> anyhow::Result<()> {
     for i in &bar.status.icons {
         if !["wifi", "bluetooth", "battery"].contains(&i.as_str()) {
             bail!("status.icons: {i:?} is not wifi, bluetooth or battery");
@@ -222,62 +231,19 @@ fn validate_bar(bar: &Bar, custom: &HashSet<&str>) -> anyhow::Result<()> {
             }
         }
     }
-    for e in &bar.entries {
-        if !known_entry(e, &names, custom) {
-            bail!("unknown entry {e:?}");
-        }
-    }
     Ok(())
 }
 
-/// A built-in entry, `tray:<name>` for a named tray group, or
-/// `custom:<name>` for a `[[bar.custom]]`, `plugin:<name>` for a `[plugins.<name>]`.
-fn known_entry(e: &str, groups: &HashSet<&str>, custom: &HashSet<&str>) -> bool {
-    match e {
-        "workspaces" | "spacer" | "tray" | "clock" | "audio" | "modes" | "weather" | "home"
-        | "sharing" | "privacy" | "nextcloud" | "battery" | "connect" | "status" | "wifi"
-        | "bluetooth" => true,
-        other => {
-            other
-                .strip_prefix("tray:")
-                .is_some_and(|n| groups.contains(n))
-                || ((other.starts_with("custom:") || other.starts_with("plugin:"))
-                    && custom.contains(other))
-        }
-    }
-}
-
-/// Removes unknown entries from `entries`; one warning per removed entry.
-fn drop_unknown(
-    entries: &mut Vec<String>,
-    tray: &BarTray,
-    custom: &HashSet<&str>,
-    at: &str,
-) -> Vec<String> {
-    let groups: HashSet<&str> = tray
-        .groups
-        .iter()
-        .filter_map(|g| g.name.as_deref())
-        .collect();
-    let mut warnings = Vec::new();
-    entries.retain(|e| {
-        let ok = known_entry(e, &groups, custom);
-        if !ok {
-            warnings.push(format!("{at}: unknown entry {e:?} (left out)"));
-        }
-        ok
-    });
-    warnings
-}
-
 impl Config {
-    /// The global bar.
+    /// The global bar: the layout's `bar`, else `entries`.
     pub fn base(&self) -> Bar {
+        let (entries, groups) = layout::flatten(self.layout.bar.as_ref().unwrap_or(&self.entries));
         Bar {
             enable: self.enable,
             position: self.position,
             corners: self.corners,
-            entries: self.entries.clone(),
+            entries,
+            groups,
             workspaces: self.workspaces.clone(),
             tray: self.tray.clone(),
             clock: self.clock.clone(),
@@ -288,54 +254,51 @@ impl Config {
         }
     }
 
-    /// The `custom:<name>` and `plugin:<name>` entries that name something
-    /// (a `[[bar.custom]]` is a plugin too: both name it).
-    fn custom_names(&self) -> HashSet<String> {
-        let custom = self
-            .custom
-            .iter()
-            .flat_map(|c| [format!("custom:{}", c.name), format!("plugin:{}", c.name)]);
-        let plugins = self.plugins.iter().map(|n| format!("plugin:{n}"));
-        custom.chain(plugins).collect()
-    }
-
-    /// Every entry some bar lists (`custom:<name>` places a module).
+    /// Every id some bar lists (`custom:<name>` places a module).
     pub fn placed(&self) -> HashSet<String> {
-        let mut all: HashSet<String> = self.entries.iter().cloned().collect();
+        let mut all: HashSet<String> = layout::ids(&self.entries).cloned().collect();
         for o in &self.monitors {
-            all.extend(o.entries.iter().flatten().cloned());
+            all.extend(o.entries.iter().flat_map(|e| layout::ids(e)).cloned());
+        }
+        all.extend(self.layout.bar.iter().flat_map(|e| layout::ids(e)).cloned());
+        for m in &self.layout.monitors {
+            all.extend(layout::ids(&m.bar).cloned());
         }
         all
     }
 
-    /// Unknown entries (an app not in this build, a typo) are left out
-    /// instead of failing the config; returns a warning for each.
-    pub fn drop_unknown_entries(&mut self) -> Vec<String> {
-        let names = self.custom_names();
-        let custom: HashSet<&str> = names.iter().map(String::as_str).collect();
-        let mut warnings = drop_unknown(&mut self.entries, &self.tray, &custom, "bar");
-        for (i, o) in self.monitors.iter_mut().enumerate() {
-            let tray = o.tray.clone().unwrap_or_else(|| self.tray.clone());
-            if let Some(entries) = &mut o.entries {
-                let at = format!("bar.monitors[{i}]");
-                warnings.extend(drop_unknown(entries, &tray, &custom, &at));
-            }
+    /// Where the layout replaces old keys the file also sets (`entries_set`:
+    /// the file sets `[bar] entries`); ids are never left out (any node may
+    /// fill one; the shell warns for one nothing fills).
+    pub fn layout_warnings(&self, entries_set: bool) -> Vec<String> {
+        let mut w = Vec::new();
+        if entries_set && self.layout.bar.is_some() {
+            w.push("designs.minimal.layout.bar replaces bar.entries (both set)".to_string());
         }
-        warnings
+        let old = self.monitors.iter().any(|o| o.entries.is_some());
+        if old && (self.layout.bar.is_some() || !self.layout.monitors.is_empty()) {
+            w.push(
+                "designs.minimal.layout replaces the bar.monitors entries (both set)".to_string(),
+            );
+        }
+        w
     }
 
     pub fn validate(&self) -> anyhow::Result<()> {
         spectra_core::model::validate_custom(&self.custom).map_err(|e| anyhow!("bar: {e}"))?;
-        let names = self.custom_names();
-        let custom: HashSet<&str> = names.iter().map(String::as_str).collect();
+        self.layout.validate()?;
+        layout::check(&self.entries).map_err(|e| anyhow!("bar: {e}"))?;
         let base = self.base();
-        validate_bar(&base, &custom).map_err(|e| anyhow!("bar: {e}"))?;
+        validate_bar(&base).map_err(|e| anyhow!("bar: {e}"))?;
         for (i, o) in self.monitors.iter().enumerate() {
             let at = format!("bar.monitors[{i}]");
             if o.matcher.is_empty() || o.matcher == "desc:" {
                 bail!("{at}: match {:?} is not a valid monitor spec", o.matcher);
             }
-            validate_bar(&o.apply(&base), &custom).map_err(|e| anyhow!("{at}: {e}"))?;
+            if let Some(e) = &o.entries {
+                layout::check(e).map_err(|e| anyhow!("{at}: {e}"))?;
+            }
+            validate_bar(&o.apply(&base)).map_err(|e| anyhow!("{at}: {e}"))?;
         }
         Ok(())
     }
@@ -400,11 +363,6 @@ mod tests {
     #[test]
     fn validate_rejects() {
         let cases: &[(&str, &str)] = &[
-            ("entries = [\"clokc\"]", "bar: unknown entry \"clokc\""),
-            (
-                "entries = [\"tray:missing\"]",
-                "bar: unknown entry \"tray:missing\"",
-            ),
             (
                 "[[tray.groups]]\nname = \"a\"\n[[tray.groups]]\nname = \"a\"",
                 "bar: duplicate tray group name \"a\"",
@@ -433,10 +391,6 @@ mod tests {
             ("clock = { format = \"\" }", "bar: clock.format"),
             ("[[monitors]]\nmatch = \"desc:\"", "bar.monitors[0]: match"),
             ("[[monitors]]\nmatch = \"\"", "bar.monitors[0]: match"),
-            (
-                "[[monitors]]\nmatch = \"DP-1\"\nentries = [\"nope\"]",
-                "bar.monitors[0]: unknown entry \"nope\"",
-            ),
         ];
         for (t, want) in cases {
             let e = err(t);
@@ -445,42 +399,25 @@ mod tests {
     }
 
     #[test]
-    fn error_display_has_prefix_without_alternate() {
-        let e = cfg("entries = [\"clokc\"]").validate().unwrap_err();
-        assert_eq!(e.to_string(), "bar: unknown entry \"clokc\"");
-        let e = cfg("[[monitors]]\nmatch = \"DP-1\"\nentries = [\"nope\"]")
-            .validate()
-            .unwrap_err();
-        assert_eq!(e.to_string(), "bar.monitors[0]: unknown entry \"nope\"");
-    }
-
-    #[test]
-    fn custom_entries_need_their_module() {
-        let mut c = cfg("entries = [\"custom:vpn\", \"custom:mail\", \"clock\"]\n\
-             [[custom]]\nname = \"vpn\"\nexec = \"vpn-ctl status\"\n\
-             [[monitors]]\nmatch = \"DP-1\"\nentries = [\"custom:vpn\"]\n");
-        assert_eq!(
-            c.drop_unknown_entries(),
-            ["bar: unknown entry \"custom:mail\" (left out)"]
+    fn any_entry_id_goes() {
+        // A user's node, an app not in this build, a typo: the shell warns.
+        let c = cfg(
+            "entries = [\"clokc\", \"tray:missing\", \"custom:mail\", \"plugin:nope\"]\n\
+             [[monitors]]\nmatch = \"DP-1\"\nentries = [\"nope\", [\"wifi\", \"battery\"]]\n",
         );
         c.validate().unwrap();
-        assert!(c.placed().contains("custom:vpn"));
-        let mut both =
-            cfg("entries = [\"plugin:vpn\"]\n[[custom]]\nname = \"vpn\"\nexec = \"x\"\n");
-        assert!(
-            both.drop_unknown_entries().is_empty(),
-            "plugin: names a [[bar.custom]]"
-        );
-        let mut p = cfg("entries = [\"plugin:vpnd\", \"plugin:nope\", \"custom:vpnd\"]\n");
-        p.plugins = vec!["vpnd".into()];
         assert_eq!(
-            p.drop_unknown_entries(),
-            [
-                "bar: unknown entry \"plugin:nope\" (left out)",
-                "bar: unknown entry \"custom:vpnd\" (left out)"
-            ]
+            c.base().entries,
+            ["clokc", "tray:missing", "custom:mail", "plugin:nope"]
         );
-        assert!(p.placed().contains("plugin:vpnd"));
+        assert!(c.placed().contains("custom:mail"));
+        assert!(c.placed().contains("battery"));
+        let e = cfg("entries = [\"\"]").validate().unwrap_err();
+        assert_eq!(e.to_string(), "bar: an entry is empty");
+        let e = cfg("[[monitors]]\nmatch = \"DP-1\"\nentries = [[]]")
+            .validate()
+            .unwrap_err();
+        assert_eq!(e.to_string(), "bar.monitors[0]: a group is empty");
         let e =
             cfg("[[custom]]\nname = \"a\"\nexec = \"x\"\n[[custom]]\nname = \"a\"\nexec = \"y\"")
                 .validate()
@@ -489,39 +426,29 @@ mod tests {
     }
 
     #[test]
-    fn plugin_entries_need_their_plugin() {
-        let mut c = cfg("entries = [\"plugin:ws\", \"plugin:gone\", \"clock\"]\n");
-        c.plugins = vec!["ws".into()];
-        assert_eq!(
-            c.drop_unknown_entries(),
-            ["bar: unknown entry \"plugin:gone\" (left out)"]
-        );
+    fn the_layout_replaces_entries_and_says_so() {
+        let mut c =
+            cfg("entries = [\"clock\"]\n[[monitors]]\nmatch = \"DP-1\"\nentries = [\"audio\"]");
+        assert!(c.layout_warnings(true).is_empty());
+        c.layout = toml::from_str("bar = [\"workspaces\", [\"wifi\", \"battery\"]]").unwrap();
         c.validate().unwrap();
-        assert!(c.placed().contains("plugin:ws"));
-    }
-
-    #[test]
-    fn unknown_entries_are_dropped_with_warnings() {
-        let mut c = cfg(concat!(
-            "entries = [\"clock\", \"homee\", \"tray:a\", \"tray:x\"]\n",
-            "[[tray.groups]]\nname = \"a\"\n",
-            "[[monitors]]\nmatch = \"DP-1\"\nentries = [\"nope\", \"audio\"]\n",
-            "[[monitors]]\nmatch = \"DP-2\"\n",
-        ));
-        let w = c.drop_unknown_entries();
+        assert_eq!(c.base().entries, ["workspaces", "wifi", "battery"]);
+        assert_eq!(c.base().groups, [[1, 2]]);
+        assert!(c.placed().contains("wifi"));
         assert_eq!(
-            w,
+            c.layout_warnings(true),
             [
-                "bar: unknown entry \"homee\" (left out)",
-                "bar: unknown entry \"tray:x\" (left out)",
-                "bar.monitors[0]: unknown entry \"nope\" (left out)",
+                "designs.minimal.layout.bar replaces bar.entries (both set)",
+                "designs.minimal.layout replaces the bar.monitors entries (both set)"
             ]
         );
-        assert_eq!(c.entries, ["clock", "tray:a"]);
-        assert_eq!(c.monitors[0].entries, Some(vec!["audio".to_string()]));
-        assert_eq!(c.monitors[1].entries, None);
-        c.validate().unwrap();
-        assert!(cfg("").drop_unknown_entries().is_empty());
+        assert_eq!(c.layout_warnings(false).len(), 1);
+        c.layout = toml::from_str("bar = [\"\"]").unwrap();
+        let e = c.validate().unwrap_err();
+        assert_eq!(
+            e.to_string(),
+            "designs.minimal.layout.bar: an entry is empty"
+        );
     }
 
     #[test]
@@ -530,29 +457,27 @@ mod tests {
         cfg("[[monitors]]\nmatch = \"DP-1\"\nentries = [\"weather\", \"clock\"]")
             .validate()
             .unwrap();
-        assert!(!cfg("").entries.contains(&"weather".to_string()));
+        assert!(!cfg("").entries.contains(&Entry::from("weather")));
     }
 
     #[test]
     fn status_entries_and_icons() {
-        let mut c = cfg(
+        let c = cfg(
             "entries = [\"status\", \"wifi\", \"bluetooth\"]\nstatus = { icons = [\"battery\", \"wifi\"] }",
         );
         c.validate().unwrap();
-        assert!(c.drop_unknown_entries().is_empty());
         assert_eq!(c.base().status.icons, ["battery", "wifi"]);
         assert_eq!(cfg("").status.icons, ["wifi", "bluetooth", "battery"]);
-        assert!(!cfg("").entries.contains(&"status".to_string()));
+        assert!(!cfg("").entries.contains(&Entry::from("status")));
         assert!(cfg("status = { icons = [\"vpn\"] }").validate().is_err());
     }
 
     #[test]
     fn battery_entry_is_known_but_not_default() {
-        let mut c = cfg("entries = [\"battery\", \"clock\"]");
+        let c = cfg("entries = [\"battery\", \"clock\"]");
         c.validate().unwrap();
-        assert!(c.drop_unknown_entries().is_empty());
-        assert_eq!(c.entries, ["battery", "clock"]);
-        assert!(!cfg("").entries.contains(&"battery".to_string()));
+        assert_eq!(c.base().entries, ["battery", "clock"]);
+        assert!(!cfg("").entries.contains(&Entry::from("battery")));
     }
 
     #[test]
@@ -564,15 +489,13 @@ mod tests {
             .validate()
             .unwrap();
         // Not a default: without it the chip takes the modes glyph's place.
-        assert!(!cfg("").entries.contains(&"sharing".to_string()));
-        let mut c = cfg("entries = [\"sharing\", \"clock\"]");
-        assert!(c.drop_unknown_entries().is_empty());
+        assert!(!cfg("").entries.contains(&Entry::from("sharing")));
     }
 
     #[test]
     fn validate_accepts_home_entry() {
         cfg("entries = [\"home\", \"clock\"]").validate().unwrap();
-        assert!(!cfg("").entries.contains(&"home".to_string()));
+        assert!(!cfg("").entries.contains(&Entry::from("home")));
     }
 
     #[test]
@@ -580,7 +503,7 @@ mod tests {
         cfg("entries = [\"clock\", \"connect\"]")
             .validate()
             .unwrap();
-        assert!(!cfg("").entries.contains(&"connect".to_string()));
+        assert!(!cfg("").entries.contains(&Entry::from("connect")));
     }
 
     #[test]

@@ -238,7 +238,11 @@ pub struct Bar {
     pub enable: bool,
     pub position: BarPosition,
     pub corners: BarCorners,
+    /// The entries top to bottom, groups flattened.
     pub entries: Vec<String>,
+    /// The layout's groups as `[first, last]` indices into `entries`, each
+    /// drawn as one pill.
+    pub groups: Vec<[usize; 2]>,
     pub workspaces: BarWorkspaces,
     pub tray: BarTray,
     pub clock: BarClock,
@@ -257,6 +261,7 @@ impl Default for Bar {
             entries: ["workspaces", "spacer", "tray", "clock", "audio", "modes"]
                 .map(String::from)
                 .to_vec(),
+            groups: Vec::new(),
             workspaces: BarWorkspaces::default(),
             tray: BarTray::default(),
             clock: BarClock::default(),

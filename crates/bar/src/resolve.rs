@@ -2,12 +2,13 @@
 
 use spectra_core::model::{BarInfo, Monitor, Roles};
 
-use crate::{Config, Override};
+use crate::Config;
+use crate::layout::flatten;
 
-fn applies(o: &Override, m: &Monitor, roles: &Roles) -> bool {
-    match roles.slot(&o.matcher) {
+fn applies(matcher: &str, m: &Monitor, roles: &Roles) -> bool {
+    match roles.slot(matcher) {
         Some(slot) => slot == Some(m.name.as_str()),
-        None => m.matches(&o.matcher),
+        None => m.matches(matcher),
     }
 }
 pub fn bar_info(cfg: &Config, monitors: &[Monitor], roles: &Roles) -> BarInfo {
@@ -15,10 +16,19 @@ pub fn bar_info(cfg: &Config, monitors: &[Monitor], roles: &Roles) -> BarInfo {
     let map = monitors
         .iter()
         .map(|m| {
-            let bar = match cfg.monitors.iter().find(|o| applies(o, m, roles)) {
+            let mut bar = match cfg.monitors.iter().find(|o| applies(&o.matcher, m, roles)) {
                 Some(o) => o.apply(&base),
                 None => base.clone(),
             };
+            // The layout wins over the old keys: its monitor's list, else its `bar`.
+            let own = cfg
+                .layout
+                .monitors
+                .iter()
+                .find(|l| applies(&l.matcher, m, roles));
+            if let Some(entries) = own.map(|l| &l.bar).or(cfg.layout.bar.as_ref()) {
+                (bar.entries, bar.groups) = flatten(entries);
+            }
             (m.name.clone(), bar)
         })
         .collect();
@@ -144,5 +154,55 @@ mod tests {
                 ..BarWorkspaces::default()
             }
         );
+    }
+
+    fn with_layout(t: &str, l: &str) -> Config {
+        let mut c = cfg(t);
+        c.layout = toml::from_str(l).unwrap();
+        c
+    }
+
+    #[test]
+    fn old_entries_fill_the_bar_slot_without_a_layout() {
+        let c = cfg("entries = [\"clock\", [\"wifi\", \"battery\"]]\n\
+             [[monitors]]\nmatch = \"DP-2\"\nentries = [\"audio\"]");
+        let i = bar_info(&c, &[mon("DP-1", "a"), mon("DP-2", "b")], &Roles::default());
+        assert_eq!(i.monitors["DP-1"].entries, ["clock", "wifi", "battery"]);
+        assert_eq!(i.monitors["DP-1"].groups, [[1, 2]]);
+        assert_eq!(i.monitors["DP-2"].entries, ["audio"]);
+        assert!(i.monitors["DP-2"].groups.is_empty());
+    }
+
+    #[test]
+    fn the_layout_wins_over_the_old_keys() {
+        let old = "entries = [\"clock\"]\n\
+             [[monitors]]\nmatch = \"DP-2\"\nentries = [\"audio\"]\nposition = \"right\"";
+        let c = with_layout(old, "bar = [\"workspaces\", \"spacer\", \"my-node\"]");
+        let ms = [mon("DP-1", "a"), mon("DP-2", "b"), mon("DP-3", "c")];
+        let i = bar_info(&c, &ms, &Roles::default());
+        assert_eq!(i.default.entries, ["workspaces", "spacer", "my-node"]);
+        assert_eq!(
+            i.monitors["DP-1"].entries,
+            ["workspaces", "spacer", "my-node"]
+        );
+        assert_eq!(
+            i.monitors["DP-2"].entries,
+            ["workspaces", "spacer", "my-node"]
+        );
+        // The rest of an old monitor table still applies.
+        assert_eq!(
+            i.monitors["DP-2"].position,
+            spectra_core::model::BarPosition::Right
+        );
+        let c = with_layout(
+            old,
+            "[[monitors]]\nmatch = \"comms\"\nbar = [[\"wifi\", \"bluetooth\"], \"clock\"]",
+        );
+        let i = bar_info(&c, &ms, &roles("DP-1", "DP-3"));
+        assert_eq!(i.monitors["DP-3"].entries, ["wifi", "bluetooth", "clock"]);
+        assert_eq!(i.monitors["DP-3"].groups, [[0, 1]]);
+        // No layout `bar`: the old keys for the rest.
+        assert_eq!(i.monitors["DP-1"].entries, ["clock"]);
+        assert_eq!(i.monitors["DP-2"].entries, ["audio"]);
     }
 }

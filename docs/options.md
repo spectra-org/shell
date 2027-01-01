@@ -11617,12 +11617,13 @@ null or boolean
 
 What the bar shows, in order: ` workspaces `, ` spacer `, ` tray `, ` tray:<group name> `,
 ` clock `, ` audio `, ` modes `, ` weather `, ` home `, ` sharing `, ` privacy `, ` nextcloud `, ` battery `, ` connect `, ` plugin:<name> ` (a ` [plugins.<name>] ` or a ` [[bar.custom]] `; ` custom:<name> ` names a ` [[bar.custom]] ` too), ` status ` (Wi-Fi, Bluetooth and battery in one
-pill), ` wifi `, ` bluetooth `; unknown ones are left out\.
+pill), ` wifi `, ` bluetooth `, any indicator or view id a node ships, and groups (an array of
+ids drawn as one pill)\. ` [designs.minimal.layout] bar ` replaces it when set\.
 
 
 
 *Type:*
-null or (list of string)
+null or (list of (string or list of string))
 
 
 
@@ -12087,7 +12088,7 @@ This monitor’s entries (replaces ` [bar] entries ` whole)\.
 
 
 *Type:*
-null or (list of string)
+null or (list of (string or list of string))
 
 
 
@@ -15458,6 +15459,156 @@ null or one of “auto”, “app”, “system”, “none”
 
 
 
+## programs\.spectra\.shell\.settings\.designs
+
+
+
+` [designs.<name>] `: each design’s own settings: its layout, the ids
+in its slots (198)\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.designs\.minimal
+
+
+
+` [designs.minimal] `: the minimal design\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.designs\.minimal\.layout
+
+
+
+` [designs.<name>.layout] `: what goes into the design’s slots\.
+
+
+
+*Type:*
+null or (submodule)
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.designs\.minimal\.layout\.bar
+
+
+
+The bar, top to bottom: indicator and view ids (` workspaces `, ` clock `,
+` audio `, a user node’s id …), ` spacer ` (takes the free space), and
+groups: an array of ids drawn as one pill (` ["wifi", "bluetooth", "battery"] `)\. Unset: ` [bar] entries `, which it replaces when both are set\.
+
+
+
+*Type:*
+null or (list of (string or list of string))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.designs\.minimal\.layout\.monitors
+
+
+
+` [[designs.<name>.layout.monitors]] `: a monitor’s own slots; the first
+whose ` match ` fits applies (over ` [[bar.monitors]] entries `)\.
+
+
+
+*Type:*
+null or (list of (submodule))
+
+
+
+*Default:*
+` null ` (unset)
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.designs\.minimal\.layout\.monitors\.\*\.bar
+
+
+
+This monitor’s bar (replaces the layout’s ` bar ` whole)\.
+
+
+
+*Type:*
+list of (string or list of string)
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
+## programs\.spectra\.shell\.settings\.designs\.minimal\.layout\.monitors\.\*\.match
+
+
+
+The monitor: a role (` main `, ` comms `, ` media `), a port name (` DP-3 `) or
+` desc:<description prefix> `\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [nix/modules/home/shell/core\.nix](../nix/modules/home/shell/core.nix)
+
+
+
 ## programs\.spectra\.shell\.settings\.displays
 
 
@@ -15637,8 +15788,6 @@ null or one of “main”, “always”, “never”
 
 ## programs\.spectra\.shell\.settings\.dock\.separate
 
-
-
 How the sections of one dock are set apart: even padding and gaps on
 the dock’s surface (default), a full-width line in each gap, or a
 lighter card per section\.
@@ -15768,6 +15917,8 @@ null or (submodule)
 
 
 ## programs\.spectra\.shell\.settings\.gaming\.clips\.enable
+
+
 
 Keep a replay buffer of the game’s monitor while a game session lives\.
 
@@ -17777,8 +17928,6 @@ null or (list of string)
 
 ## programs\.spectra\.shell\.settings\.launcher\.power\.commands\.logout
 
-
-
 This option has no description\.
 
 
@@ -17923,6 +18072,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.launcher\.super_tap
+
+
 
 SUPER pressed and released alone toggles the launcher\.
 
@@ -19968,8 +20119,6 @@ string
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.password_command
 
-
-
 A shell command (` sh -c `) that prints the server password\.
 
 
@@ -20116,6 +20265,8 @@ null or string
 
 
 ## programs\.spectra\.shell\.settings\.music\.accounts\.\*\.separate_libraries
+
+
 
 Audiobookshelf libraries (names or ids) kept apart: their own
 sidebar entry and page, left out of the merged pages and Home\.
@@ -22087,8 +22238,6 @@ null or (attribute set of string)
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.exec
 
-
-
 Its program’s command (` sh -c `), over the folder’s ` [program] exec `;
 without a folder, a program in ` running ` mode\.
 
@@ -22245,6 +22394,8 @@ null or one of “covered”, “busy”, “off”
 
 
 ## programs\.spectra\.shell\.settings\.plugins\.\<name>\.widget\.monitor
+
+
 
 The connector, e\.g\. ` DP-1 ` (no role or ` desc: ` selector yet);
 empty: the first monitor\.
@@ -24265,8 +24416,6 @@ null or (list of (submodule))
 
 ## programs\.spectra\.shell\.settings\.wallpaper\.sets\.\*\.name
 
-
-
 The set’s name (` spectra wallpaper set --set <name> `)\.
 
 
@@ -24415,6 +24564,8 @@ null or boolean
 
 
 ## programs\.spectra\.shell\.settings\.weather\.ip_lookup
+
+
 
 ` "ip-api" ` (a lookup over plain http) or ` false ` (none)\.
 
@@ -26777,8 +26928,6 @@ list of package
 
 ## programs\.spectra\.vault\.autofill\.qt
 
-
-
 Whether to enable QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 for the session, so Qt apps expose
 their fields too (off: Qt password fields were not recognisable in the
 probes so far)\.
@@ -27017,6 +27166,8 @@ pkgs.callPackage ./browser/nix/package.nix { }
 
 
 ## programs\.spectra\.vault\.browser\.extension
+
+
 
 The extension as an add-on package, for your browser profiles:
 ` programs.zen-browser.profiles.<p>.extensions.packages = [ config.programs.spectra.vault.browser.extension ]; `

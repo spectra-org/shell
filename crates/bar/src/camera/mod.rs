@@ -23,12 +23,7 @@ pub const SETTLE: Duration = Duration::from_millis(150);
 
 /// A bar (the global one or a monitor's) lists the `privacy` entry.
 pub fn wanted(cfg: &Config) -> bool {
-    let has = |e: &[String]| e.iter().any(|e| e == "privacy");
-    has(&cfg.entries)
-        || cfg
-            .monitors
-            .iter()
-            .any(|o| o.entries.as_deref().is_some_and(has))
+    cfg.placed().contains("privacy")
 }
 
 /// Publishes `Camera` on every change; idle (the default part) unless

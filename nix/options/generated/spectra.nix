@@ -297,7 +297,7 @@ let
     explicit = o.opt { type = d.Explicit; description = "Explicit podcasts, episodes and books: `hide` (default) or `show`."; rust = "hide"; };
     home = o.opt { type = (t.listOf d.Shelf); description = "Home's shelves (`[[music.layout.home]]` wins when set)."; rust = [ "recent" "newest" "starred" "random" ]; };
     home_look = o.opt { type = d.HomeLook; description = "How the `home` shelves look: `shelves` or `grid` (see `layout`)."; rust = "shelves"; };
-    layout = o.opt { type = d.Layout; description = "`[music.layout]`: the app's starting layout."; };
+    layout = o.opt { type = d.Layout2; description = "`[music.layout]`: the app's starting layout."; };
     look = o.opt { type = d.AppLook; description = "The app's own style and font, only while Spectra writes no\ntheme.json."; };
     lyrics = o.opt { type = d.Lyrics; description = "`[music.lyrics]`."; };
     modes = o.opt { type = d.Modes2; description = "`[music.modes]`: what each mode shows."; };
@@ -385,7 +385,7 @@ let
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; rust = "all"; };
     custom = o.opt { type = (t.listOf d.CustomModule); description = "`[[bar.custom]]`: small plugins defined here, a program each (like\nWaybar's `custom` modules), placed by a `plugin:<name>` or\n`custom:<name>` entry."; rust = [ ]; };
     enable = o.opt { type = t.bool; description = "Show the bar (on every monitor unless a `[[bar.monitors]]` entry says otherwise)."; rust = true; };
-    entries = o.opt { type = (t.listOf t.str); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `plugin:<name>` (a `[plugins.<name>]` or a `[[bar.custom]]`; `custom:<name>` names a `[[bar.custom]]` too), `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`; unknown ones are left out."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
+    entries = o.opt { type = (t.listOf d.Entry); description = "What the bar shows, in order: `workspaces`, `spacer`, `tray`, `tray:<group name>`,\n`clock`, `audio`, `modes`, `weather`, `home`, `sharing`, `privacy`, `nextcloud`, `battery`, `connect`, `plugin:<name>` (a `[plugins.<name>]` or a `[[bar.custom]]`; `custom:<name>` names a `[[bar.custom]]` too), `status` (Wi-Fi, Bluetooth and battery in one\npill), `wifi`, `bluetooth`, any indicator or view id a node ships, and groups (an array of\nids drawn as one pill). `[designs.minimal.layout] bar` replaces it when set."; rust = [ "workspaces" "spacer" "tray" "clock" "audio" "modes" ]; };
     monitors = o.opt { type = (t.listOf d.Override); description = "`[[bar.monitors]]`: per-monitor overrides; the first whose `match` fits a monitor applies."; };
     nextcloud = o.opt { type = d.BarNextcloud; description = "`[bar.nextcloud]`: the Nextcloud entry (folder sync, its popout)."; rust = { show = "active"; }; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; rust = "left"; };
@@ -441,6 +441,12 @@ let
   d.Decorations2 = t.enum [ "auto" "app" "system" "none" ];
   d.Decorations3 = t.enum [ "auto" "app" "system" "none" ];
   d.Decorations4 = t.enum [ "auto" "app" "system" "none" ];
+  d.Design = t.submodule { options = {
+    layout = o.opt { type = d.Layout; description = "`[designs.<name>.layout]`: what goes into the design's slots."; };
+  }; };
+  d.Designs = t.submodule { options = {
+    minimal = o.opt { type = d.Design; description = "`[designs.minimal]`: the minimal design."; };
+  }; };
   d.Discs = t.enum [ "headers" "compact" ];
   d.Dock = t.submodule { options = {
     open = o.opt { type = d.DockOpen; description = "An opened retracting dock: \"reserve\" (default) takes its column back,\nthe windows make room; \"overlay\" slides over the windows."; rust = "reserve"; };
@@ -464,6 +470,7 @@ let
     rename = o.opt { type = (t.attrsOf t.str); description = "Names by entity id, instead of HA's."; rust = { }; };
     show_unavailable = o.opt { type = t.bool; description = "Also show entities HA reports as `unavailable` or `unknown`."; rust = false; };
   }; };
+  d.Entry = (t.oneOf [ t.str (t.listOf t.str) ]);
   d.Explicit = t.enum [ "hide" "show" ];
   d.Extra = t.submodule { options = {
     check = o.req { type = (t.listOf t.str); description = "The command, as an argv list (no shell): exit 0 is OK. Runs with a\n5 s timeout, no input; it should only read."; };
@@ -506,6 +513,10 @@ let
   d.LauncherLook = t.enum [ "tint" "filled" ];
   d.LauncherPosition = t.enum [ "bottom" "top" "center" "bar" "corner" ];
   d.Layout = t.submodule { options = {
+    bar = o.opt { type = (t.listOf d.Entry); description = "The bar, top to bottom: indicator and view ids (`workspaces`, `clock`,\n`audio`, a user node's id …), `spacer` (takes the free space), and\ngroups: an array of ids drawn as one pill (`[\"wifi\", \"bluetooth\",\n\"battery\"]`). Unset: `[bar] entries`, which it replaces when both are set."; rust = null; };
+    monitors = o.opt { type = (t.listOf d.MonitorLayout); description = "`[[designs.<name>.layout.monitors]]`: a monitor's own slots; the first\nwhose `match` fits applies (over `[[bar.monitors]] entries`)."; };
+  }; };
+  d.Layout2 = t.submodule { options = {
     discs = o.opt { type = d.Discs; description = "Albums with two or more discs: a header row per disc, or \"1-01\"\nnumbers with a divider."; rust = "headers"; };
     edit = o.opt { type = d.Edit; description = "Edit `inplace` or in a `sheet`."; rust = "inplace"; };
     home = o.opt { type = (t.listOf d.Section2); description = "Home's sections; empty: `[music] home` / `home_look`."; };
@@ -588,6 +599,10 @@ let
     gaming = o.opt { type = d.Privacy3; description = "While game mode is on."; rust = "shown"; };
     sharing = o.opt { type = d.Privacy3; description = "While a screen share is on."; rust = "shown"; };
   }; };
+  d.MonitorLayout = t.submodule { options = {
+    bar = o.req { type = (t.listOf d.Entry); description = "This monitor's bar (replaces the layout's `bar` whole)."; };
+    match = o.req { type = t.str; description = "The monitor: a role (`main`, `comms`, `media`), a port name (`DP-3`) or\n`desc:<description prefix>`."; };
+  }; };
   d.Month = t.enum [ "split" "bars" "heat" ];
   d.Nav = t.enum [ "sidebar" "rail" "tabs" "bottom" ];
   d.NextcloudShow = t.enum [ "active" "always" ];
@@ -605,7 +620,7 @@ let
     clock = o.opt { type = d.BarClock; description = "This monitor's clock (replaces `[bar.clock]` whole)."; };
     corners = o.opt { type = d.BarCorners; description = "How a flush bar meets the screen edges it touches: `all` also rounds\nthe two screen corners away from it, `round` only its own two."; };
     enable = o.opt { type = t.bool; description = "Show the bar on this monitor (replaces `[bar] enable`)."; };
-    entries = o.opt { type = (t.listOf t.str); description = "This monitor's entries (replaces `[bar] entries` whole)."; };
+    entries = o.opt { type = (t.listOf d.Entry); description = "This monitor's entries (replaces `[bar] entries` whole)."; };
     match = o.req { type = t.str; description = "The monitor: a role (`main`, `comms`, `media`), a port name (`DP-3`) or\n`desc:<description prefix>`."; };
     nextcloud = o.opt { type = d.BarNextcloud; description = "This monitor's Nextcloud entry (replaces `[bar.nextcloud]` whole)."; };
     position = o.opt { type = d.BarPosition; description = "Which screen edge the bar sits on."; };
@@ -953,6 +968,7 @@ in
   clock = o.opt { type = d.Config19; description = "`[clock]`: the big clock, the lock's clock on the desktop."; };
   compat = o.opt { type = d.Compat; description = "`[compat]`: switches for working with other shells' setups."; };
   connect = o.opt { type = d.Config24; description = "`[connect]`: the connect app (170); validated here, the connect service\nand the daemon's connect client read it (or connect.toml)."; rust = { bar = { look = "devices"; }; devices = [ "*" ]; enable = false; menu = { away = "show"; max_rows = 6; }; sms = { messages = 30; }; window = { decorations = "auto"; }; }; };
+  designs = o.opt { type = d.Designs; description = "`[designs.<name>]`: each design's own settings: its layout, the ids\nin its slots (198)."; };
   displays = o.opt { type = d.Config4; description = "`[displays]`: the Displays page, profiles per set of monitors and the\nwindow rescue (182)."; };
   dock = o.opt { type = d.Dock; description = "`[dock]`: settings for every dock."; };
   fingerprint = o.opt { type = d.Config11; description = "`[fingerprint]`: the window to add and remove fingers (fprintd)."; };

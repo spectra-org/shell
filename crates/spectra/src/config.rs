@@ -43,6 +43,9 @@ pub struct Config {
     pub theme: spectra_theme::ThemeConfig,
     /// `[look]`: style and font of the minimal design.
     pub look: spectra_theme::LookConfig,
+    /// `[designs.<name>]`: each design's own settings: its layout, the ids
+    /// in its slots (198).
+    pub designs: spectra_bar::layout::Designs,
     /// `[media]`: the MPRIS player and the media widget.
     pub media: spectra_media::Config,
     /// `[brightness]`: monitor brightness via ddcutil/brightnessctl.
@@ -238,9 +241,10 @@ pub fn load_from(path: &std::path::Path) -> anyhow::Result<Config> {
         &mut cfg.plugins,
         path.parent().unwrap_or(std::path::Path::new(".")),
     );
-    // An unknown entry (an app not in this build, a typo) is left out.
-    cfg.bar.plugins = cfg.plugins.keys().cloned().collect();
-    cfg.warnings = cfg.bar.drop_unknown_entries();
+    // Minimal's layout fills its bar; unset, `[bar] entries` do.
+    cfg.bar.layout = cfg.designs.minimal.layout.clone();
+    let entries_set = cfg.set.get("bar").and_then(|b| b.get("entries")).is_some();
+    cfg.warnings = cfg.bar.layout_warnings(entries_set);
     cfg.warnings.extend(plugin_warnings);
     let (user, w) = spectra_rules::user::load(&spectra_rules::user::dir(path));
     cfg.user_rules = user;
@@ -333,7 +337,7 @@ mod tests {
     }
 
     #[test]
-    fn unknown_entries_warn_instead_of_failing() {
+    fn bar_ids_stay_and_the_layout_wins() {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("c.toml");
         std::fs::write(
@@ -342,14 +346,20 @@ mod tests {
         )
         .unwrap();
         let c = load_from(&p).unwrap();
-        assert_eq!(c.bar.entries, ["clock", "home"]);
+        assert_eq!(c.bar.base().entries, ["clock", "home", "clokc"]);
         assert_eq!(c.lock.entries, ["clock"]);
+        assert_eq!(c.warnings, ["lock: unknown entry \"home\" (left out)"]);
+        std::fs::write(
+            &p,
+            "[bar]\nentries = [\"clock\"]\n[designs.minimal.layout]\nbar = [\"workspaces\", [\"wifi\", \"battery\"]]\n",
+        )
+        .unwrap();
+        let c = load_from(&p).unwrap();
+        assert_eq!(c.bar.base().entries, ["workspaces", "wifi", "battery"]);
+        assert_eq!(c.bar.base().groups, [[1, 2]]);
         assert_eq!(
             c.warnings,
-            [
-                "bar: unknown entry \"clokc\" (left out)",
-                "lock: unknown entry \"home\" (left out)",
-            ]
+            ["designs.minimal.layout.bar replaces bar.entries (both set)"]
         );
         assert!(
             load_from(&dir.path().join("nope.toml"))

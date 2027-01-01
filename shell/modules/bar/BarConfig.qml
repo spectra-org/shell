@@ -15,6 +15,7 @@ Singleton {
             position: "left",
             corners: "all",
             entries: ["workspaces", "spacer", "tray", "clock", "audio", "modes"],
+            groups: [],
             workspaces: {
                 shown: 5,
                 per_monitor: 10,
