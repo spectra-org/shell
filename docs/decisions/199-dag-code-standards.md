@@ -1,0 +1,34 @@
+# 199 Code standards for the node architecture
+Status: accepted (you, 2027-01-01) · Source: you (2027-01-01: "its hard to justify 300 - 500 loc. mostly happens only when coding bad"; "dont split stuff that doesnt make sense to split, but if it is okay you could do dir and multiple files"; "lets first just focus on the DAG refactor and make it good from now on so we dont need to refactor that as well"; picked the rules below from a review; `badge`: keep it) + inferred (the review's details)
+
+**Decision:** the node architecture (195–198) follows these rules from now on. The code merged so far gets one cleanup pass to meet them. It starts once 198 phase 3 is merged, or earlier for the parts that clash with nothing running.
+
+- **300 lines per file, hard** (Rust tests aside). Over that, split by concern into a folder with several files. Never split mechanically where the pieces don't stand alone. (The kit lint change to 300 for every repo waits on branch `lint-300`; you: "not yet".)
+- **Node skeletons:** one shape per node kind, documented in `nodes/README.md`.
+  - Rust daemon nodes use a shared helper (follow the bus, publish, run commands) instead of copying the loop.
+  - QML nodes have one root pattern and a `need()` helper for "find it or fail the reply".
+  - Every node folder has `node.toml`, `unit.toml`, `README.md` and `AGENTS.md`.
+  - Users copy exactly this.
+- **One live-test lib:** `tools/lib/live.sh` holds the bootstrap, the sandbox, the nested Hyprland, the pointer, the fake system bus and the shell start. Every `tools/*-live-test` uses it, and new ones must.
+- **design@1 enforced by the module, not by text:**
+  - `Spectra.Design` exports exactly the design@1 list, generated from `designs/design@1.toml`.
+  - A design's extras are explicit in its own module, with one source of truth for the extras list (the check reads it, nothing is hand-kept).
+  - No `qs.modules.*` in any extras module. Shell data that views need goes through a contract (e.g. sharing through `privacy@1`, battery rules in `power@1`).
+- **Gallery pins only:** the gallery feeds components through pinned contract states and contract fakes. Production components carry no gallery override props.
+- **Contracts crate is data only:** the contracts and their fakes. Codegen, the design and override checks, and the test kit (suite, helpers) move to their own crates.
+- **Generated files:**
+  - `contracts/*/schema.json` is no longer committed; nothing reads it, because the router builds schemas from the Rust types.
+  - Fake scenarios leave the production consumer QML and go to generated files the gallery imports.
+  - Fake icons are small files, not inline data URIs.
+- **v1 leftovers listed:** every piece of protocol v1 state still sent for an old consumer is named in the owning decision's Open, with that consumer, so it gets removed: `state.radios`, `state.modes` in BarContent, `state.brightness`/`kbd_backlight` for the CLI, `state.power` for the rules.
+- **`indicator@1` `badge` stays** (you: "why drop it when i could still need it"). It is for a count or dot on a bar icon: unread mail, waiting notifications, calendar, updates, a low device battery. It gets drawn with its first real use, probably the mail unread count, with a mockup first. Until then providers leave it empty.
+
+**Why:** the architecture is meant to be the reference for users' own nodes. Copied loops, god files and design internals leaking into nodes would be copied too.
+
+**Flaws:**
+- The cleanup pass touches almost every node; it has to stay behaviour-identical (gallery, live tests).
+- Moving codegen and the checks out of the contracts crate adds crates.
+- An enforced design@1 may break a node view that quietly used a minimal type; each such use becomes an explicit extra or a design@1 block.
+
+**Open:**
+- Whether a node skeleton gets a generator (`spectra new node`) with the user-nodes work.
