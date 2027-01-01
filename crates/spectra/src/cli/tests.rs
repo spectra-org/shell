@@ -1,5 +1,9 @@
 //! The command line parses as before.
 
+use std::path::PathBuf;
+
+use clap::Parser;
+
 use super::brightness::BrightnessCmd;
 use super::game::GameCmd;
 use super::notifications::DndArg;

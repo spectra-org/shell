@@ -11,7 +11,7 @@ The `spectra` binary: the daemon that starts every feature and serves the shell 
 - Schema (`src/schema/`): the JSON Schema of each config file from the Rust config types and the Nix options made from it (`spectra config schema|nix|check`); generated files in `nix/options/generated/` and `docs/options.md`.
 - Shell (`src/shell/`): `spectra shell [-d]` runs the daemon and supervises `qs` (`--qs`, else `SPECTRA_QS`, else PATH; `--shell-dir`, else `SPECTRA_SHELL_DIR`, else the package's share dir, else `./shell`), "shell: " log prefix. `shell/env.rs` (148): qs alone gets `mesa_glthread=false` and, with `[shell] renderer = "vulkan"` (read at every qs start), `QSG_RHI_BACKEND=vulkan`, each unless already set; `SPECTRA_SHELL_ENV` names them so the shell unsets them for the apps it starts.
 - State cache (`src/state_cache.rs`): the desktop's look in `$XDG_STATE_HOME/spectra/state-cache.json`, so the shell draws from its first frame (096). `src/startup.rs`: `SPECTRA_STARTUP_DEBUG=1` timing lines.
-- CLI (`src/cli.rs` + `src/cli/`): the commands, one file per command group; `spectra music|home|calendar ...` forward to the apps' binaries.
+- CLI (`src/cli.rs` + `src/cli/`): the commands (`args.rs`), the daemon connection (`client.rs`), one file per command group; `spectra music|home|calendar ...` forward to the apps' binaries.
 - `src/legacy.rs`: points at data from before the rename (lcars), never moves it.
 - History: decisions 007 (automations in a Rust daemon + CLI), 017 (socket + JSON lines), 058 (one command), 059 (hot reload), 096 (fast start), 107 (typed Nix options from the Rust config), 118 (features register themselves, the CLI split) (docs/decisions/).
 
@@ -21,6 +21,6 @@ The `spectra` binary: the daemon that starts every feature and serves the shell 
 - `src/daemon.rs`, `src/server.rs`, `src/server/`: daemon and socket
 - `src/config.rs`, `src/watch.rs`: config and hot reload
 - `src/schema/`: JSON Schema and Nix options
-- `src/cli.rs`, `src/cli/`: commands by group (apps, brightness, capture, config, daemon, game, notifications, wallpaper)
+- `src/cli.rs`, `src/cli/`: dispatch; the commands (`args`), the connection (`client`), then by group (apps, brightness, capture, config, daemon, game, notifications, wallpaper)
 - `src/shell/` (supervisor, qs environment), `src/state_cache.rs`, `src/startup.rs`, `src/legacy.rs`
 - `tests/all.rs`: the one integration test binary; `tests/architecture.rs` (app boundaries), `tests/units.rs` (unit rules), `tests/size_imports.rs` (file sizes, imports; allow-list `tools/arch-allow.txt`), `tests/scroll_views.rs`, `tests/nix_options.rs`, `tests/themed_icons.rs`, plus daemon, server, reload, startup, state cache tests
