@@ -38,16 +38,21 @@ async fn passes_the_radios_suite() {
     spectra_contracts_test::suite::check(&spectra_contracts::get("radios@1"), f)
         .await
         .unwrap();
-    // The suite's sample `block` reaches rfkill.
-    assert_eq!(calls.lock().unwrap().blocks, [(Some(Kind::Wlan), false)]);
+    // The suite's sample `block` and `set_airplane` reach rfkill.
+    assert_eq!(
+        calls.lock().unwrap().blocks,
+        [(Some(Kind::Wlan), false), (None, false)]
+    );
 }
 
 #[spectra_core::rt::test]
 async fn no_rfkill_is_a_valid_state_too() {
-    let (f, _) = fake(vec![Update::Rfkill(None)]);
+    let (f, calls) = fake(vec![Update::Rfkill(None)]);
     spectra_contracts_test::suite::check(&spectra_contracts::get("radios@1"), f)
         .await
         .unwrap();
+    // Airplane mode is refused without rfkill: nothing to block.
+    assert!(calls.lock().unwrap().blocks.iter().all(|b| b.0.is_some()));
 }
 
 #[test]

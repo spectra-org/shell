@@ -2,7 +2,7 @@
 import QtQuick
 import "../core"
 
-// The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lift or set one radio's block.
+// The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lift or set one radio's block, or all of them (airplane mode).
 // `state` is the provider's (docs/contracts/radios.md), `empty` while absent, a
 // scenario's with `fake` set. Commands return a Promise of
 // {ok, value, error}; it never rejects.
@@ -17,6 +17,13 @@ ContractClient {
         return call("block", {
             radio: radio,
             blocked: blocked
+        });
+    }
+
+    // Airplane mode on (every radio soft-blocked) or off (every one unblocked); refused without rfkill.
+    function setAirplane(on: bool): var {
+        return call("set_airplane", {
+            on: on
         });
     }
 }

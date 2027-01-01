@@ -1,7 +1,7 @@
 //! `radios@1` (196) as a daemon node: the rfkill switches through the same
 //! port as the feature (`port::Backend`), Wi-Fi's or Bluetooth's block
 //! lifted or set on command; airplane mode by the feature's rule
-//! (`run::apply`), read-only here.
+//! (`run::apply`), switched by blocking or lifting every radio.
 
 use std::sync::Arc;
 
@@ -47,12 +47,14 @@ pub async fn run(h: NodeHandle, backend: Arc<dyn Backend>) -> anyhow::Result<()>
     let watch = Aborts(spectra_core::rt::spawn(backend.watch(tx)));
     let mut watching = true;
     let mut airplane = false;
+    let mut rfkill = false;
     loop {
         spectra_core::select! {
             u = rx.recv(), if watching => match u {
                 Some(Update::Rfkill(list)) => {
                     let s = state(list.as_deref(), airplane);
                     airplane = s.airplane;
+                    rfkill = s.rfkill;
                     h.publish(ID, serde_json::to_value(s)?);
                 }
                 Some(Update::Ask(_)) => {}
@@ -61,7 +63,7 @@ pub async fn run(h: NodeHandle, backend: Arc<dyn Backend>) -> anyhow::Result<()>
             },
             m = h.next() => match m {
                 Some(Out::Command { id, name, args, .. }) => {
-                    let outcome = command(&*backend, &name, args).await;
+                    let outcome = command(&*backend, rfkill, &name, args).await;
                     h.reply(id, outcome);
                 }
                 Some(_) => {}
@@ -73,19 +75,28 @@ pub async fn run(h: NodeHandle, backend: Arc<dyn Backend>) -> anyhow::Result<()>
     Ok(())
 }
 
-async fn command(backend: &dyn Backend, name: &str, args: serde_json::Value) -> Outcome {
-    match spectra_router::parse_command::<Command>(name, args) {
-        Ok(Command::Block { radio, blocked }) => {
-            let kind = match radio {
+/// `rfkill`: /dev/rfkill is there (airplane mode needs it).
+async fn command(
+    backend: &dyn Backend,
+    rfkill: bool,
+    name: &str,
+    args: serde_json::Value,
+) -> Outcome {
+    let (kind, blocked) = match spectra_router::parse_command::<Command>(name, args) {
+        Ok(Command::Block { radio, blocked }) => (
+            Some(match radio {
                 Which::Wifi => Kind::Wlan,
                 Which::Bluetooth => Kind::Bluetooth,
-            };
-            match backend.block(Some(kind), blocked).await {
-                Ok(()) => Outcome::ok(),
-                Err(e) => Outcome::err(format!("{e:#}")),
-            }
-        }
-        Err(e) => Outcome::err(e),
+            }),
+            blocked,
+        ),
+        Ok(Command::SetAirplane { .. }) if !rfkill => return Outcome::err("no rfkill"),
+        Ok(Command::SetAirplane { on }) => (None, on),
+        Err(e) => return Outcome::err(e),
+    };
+    match backend.block(kind, blocked).await {
+        Ok(()) => Outcome::ok(),
+        Err(e) => Outcome::err(format!("{e:#}")),
     }
 }
 

@@ -9,7 +9,7 @@ pub struct Radios;
 impl Contract for Radios {
     const ID: &'static str = "radios@1";
     const KIND: Kind = Kind::Single;
-    const ABOUT: &'static str = "The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lift or set one radio's block.";
+    const ABOUT: &'static str = "The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lift or set one radio's block, or all of them (airplane mode).";
     type State = State;
     type Command = Command;
     type Event = Never;
@@ -53,6 +53,9 @@ pub enum Which {
 pub enum Command {
     /// Soft-block (or unblock) every switch of one radio.
     Block { radio: Which, blocked: bool },
+    /// Airplane mode on (every radio soft-blocked) or off (every one
+    /// unblocked); refused without rfkill.
+    SetAirplane { on: bool },
 }
 
 pub const FAKES: &[(&str, &str)] = &[

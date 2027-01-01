@@ -30,8 +30,8 @@ Each leaf: contract + fakes + suite (`tools/contracts/gen`), node, consumers mov
 - Indicator ordering and grouping in the bar (today's config order, or a `group` field).
 - Whether the OSD becomes a host with a `level@1` contract (later) or keeps reading `audio@1`/`brightness@1` directly (now). Settled by 198 (Phase 3: OSD): a host with `level@1`.
 - Battery-less machines: settled with the battery leaf (present, no batteries).
-- v1 leftover (199): `radios@1` has no airplane command, so the airplane switch (`AirplaneRow`) still sends the v1 `airplane` message (`shell/modules/radios`). It goes once `radios@1` gets `set_airplane`.
-- The battery level and glyph rules are still in two places (`crates/power/src/node/item.rs`, minimal's `BatteryRules`); `power@1` carrying them would leave one.
+- Done (199, branch `skeletons`): the airplane switch (`AirplaneRow`) uses `radios@1`'s `set_airplane` (a minor); `shell/modules/radios` is gone. The v1 `airplane` message stays for `spectra airplane` (the CLI).
+- Done (199, branch `skeletons`): the battery glyph and level are `power@1`'s `glyph` and `level` (a minor, `crates/power/src/node/battery.rs`); minimal's `BatteryRules` keeps only its words (`formatTime`) and `BatteryTone` a fallback for batteries power@1 does not rate (a lock row's peripherals and phones).
 
 **Audio, the 1st leaf: built** on `leaves` (2026-12-26), not yet tried live: `contracts/audio@1`, `contracts/indicator@1`, `nodes/audio` (adapter, bar item, mixer), wifi moved onto `indicator@1` with its popout in `nodes/network`, the bar, OSD, volume keys and the game overlay's mic on the contracts, `shell/modules/audio` gone. There are no settings audio parts to move. Gallery renders unchanged.
 

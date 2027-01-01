@@ -2,7 +2,7 @@
 import QtQuick
 import "../core"
 
-// Provides radios@1: The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lift or set one radio's block.
+// Provides radios@1: The rfkill switches of Wi-Fi and Bluetooth: present, soft- and hard-blocked; lift or set one radio's block, or all of them (airplane mode).
 // The node sets `node` and binds `state` (the whole state; changes go out as
 // patches). A command arrives as `<name>Requested(args…, reply)`: answer
 // with fail(reply, error), or hold(reply) and ok(reply, value) later;
@@ -15,8 +15,13 @@ ContractProvider {
     // Soft-block (or unblock) every switch of one radio.
     signal blockRequested(string radio, bool blocked, int reply)
 
+    // Airplane mode on (every radio soft-blocked) or off (every one unblocked); refused without rfkill.
+    signal setAirplaneRequested(bool on, int reply)
+
     onCommand: (name, data, reply) => {
         if (name === "block")
             root.blockRequested(data.radio, data.blocked, reply);
+        if (name === "set_airplane")
+            root.setAirplaneRequested(data.on, reply);
     }
 }

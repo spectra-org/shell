@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import ".."
 import "../../../core"
 import "../../../contracts" as Contracts
-import "../../../modules/radios"
 import "../blocks"
 import "glyphs.js" as G
 
@@ -40,6 +39,6 @@ Rectangle {
         subtitleColor: root.on ? Theme.primary : Theme.onSurfaceVariant
         quiet: true
         checked: root.on
-        onToggled: Radios.setAirplane(!root.on)
+        onToggled: radios.setAirplane(!root.on)
     }
 }
