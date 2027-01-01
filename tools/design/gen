@@ -1,0 +1,8 @@
+#!/bin/sh
+# Regenerate the design modules' qmldirs (what `import Spectra.Design` and
+# `Spectra.Design.Minimal` export) from shell/designs/design@1.toml and
+# shell/designs/minimal/extras.toml. Run after changing one, then commit them.
+set -eu
+cd "$(dirname "$0")/../.."
+SPECTRA_BLESS=1 nix develop -c cargo test -q -p spectra --test all design_api
+echo "updated shell/designs/api/, shell/designs/import/ and tools/gallery/plugin-import/"

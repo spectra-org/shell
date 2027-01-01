@@ -1,0 +1,47 @@
+# minimal's extras (design.minimal.*, 198): what `import
+# Spectra.Design.Minimal` gives a node's view besides design@1. The one list:
+# the qmldirs (shell/designs/api, the imports) are generated from it
+# (tools/design/gen) and the graph check reads it.
+types = [
+  "battery/BatteryDeviceRow",
+  "battery/BatteryDevicesCard",
+  "battery/BatteryGlow",
+  "battery/BatteryPowerCard",
+  "battery/BatteryRing",
+  "battery/BatteryRules",
+  "battery/BatteryTone",
+  "battery/LockBatteries",
+  "blocks/TintIcon",
+  "motion/EffectsAnim",
+  "motion/EnterAnim",
+  "motion/ExitAnim",
+  "motion/LargeAnim",
+  "motion/SmallAnim",
+  "motion/SmallColorAnim",
+  "motion/SpatialAnim",
+  "radios/AirplaneRow",
+  "radios/BluetoothDevices",
+  "radios/DeviceItem",
+  "radios/EmptyNote",
+  "radios/NetItem",
+  "radios/NetModel",
+  "radios/PairCard",
+  "radios/RadioHeader",
+  "radios/SectionLabel",
+  "radios/SettingsLink",
+  "radios/StatusEntry",
+  "radios/Sweep",
+  "radios/WifiCurrent",
+  "sharing/SharingCard",
+  "sharing/SharingChip",
+  "sharing/SharingFrame",
+  "sharing/SharingFrameLine",
+  "sharing/SharingFramePath",
+  "sharing/SharingFrames",
+  "sharing/SharingPrivacy",
+  "sharing/SharingPrivacyRow",
+  "sharing/SharingTab",
+  "sharing/SharingTabContent",
+]
+# Whole shell modules, until privacy@1 carries what the views need.
+modules = ["sharing"]

@@ -2,6 +2,7 @@
 //! file, and their tests run in parallel. Each file in tests/ is a module.
 
 mod daemon;
+mod design_api;
 mod graph;
 mod monitor_options;
 mod nix_options;

@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use spectra_contracts_check::design;
 use spectra_router::Registry;
 
+use crate::design_api;
+
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
@@ -70,31 +72,40 @@ fn type_names(dir: &Path) -> BTreeSet<String> {
         .collect()
 }
 
+/// Every QML type in `dir` and below, but for the plugin api (`Spectra`).
+fn types_below(dir: &Path, out: &mut BTreeSet<String>) {
+    let mut files = Vec::new();
+    qml_files(dir, &repo().join("shell/modules/plugins/api"), &mut files);
+    out.extend(
+        files
+            .iter()
+            .filter_map(|p| p.file_stem()?.to_str().map(String::from)),
+    );
+}
+
+/// design@1, minimal's listed extras, and every other type of the shell as
+/// an internal: the design modules export none of those.
 fn design_rules() -> design::Rules {
-    let text = std::fs::read_to_string(repo().join("shell/designs/design@1.toml")).unwrap();
-    let api: design::Api = toml::from_str(&text).unwrap();
-    let minimal = repo().join("shell/designs/minimal");
-    let mut extras = BTreeSet::new();
-    for d in [
-        minimal.clone(),
-        minimal.join("blocks"),
-        minimal.join("radios"),
-        minimal.join("battery"),
-        minimal.join("motion"),
-        minimal.join("sharing"),
-        repo().join("shell/modules/power"),
-        repo().join("shell/modules/sharing"),
-    ] {
-        extras.extend(type_names(&d));
-    }
-    let mut internals = type_names(&repo().join("shell/core"));
+    let api = design_api::api();
     let listed: BTreeSet<String> = api.tokens.iter().chain(&api.blocks).cloned().collect();
-    for t in &listed {
-        let found = extras.contains(t) || internals.contains(t);
-        assert!(found, "design@1's {t} is neither minimal's nor the shell's");
+    let list = design_api::extras();
+    let mut extras: BTreeSet<String> = list
+        .types
+        .iter()
+        .filter_map(|t| t.rsplit('/').next().map(String::from))
+        .collect();
+    for m in &list.modules {
+        extras.extend(type_names(&repo().join("shell/modules").join(m)));
     }
-    extras.retain(|t| !listed.contains(t));
-    internals.retain(|t| !listed.contains(t));
+    let mut internals = BTreeSet::new();
+    for d in ["shell/core", "shell/modules", "shell/designs/minimal"] {
+        types_below(&repo().join(d), &mut internals);
+    }
+    // A contract object (`Radios {}`) is Spectra.Contracts', whatever module
+    // of the shell shares its name.
+    let contracts: BTreeSet<&str> = spectra_contracts::all().iter().map(|e| e.qml).collect();
+    internals
+        .retain(|t| !listed.contains(t) && !extras.contains(t) && !contracts.contains(t.as_str()));
     design::Rules {
         api,
         extras: [("minimal".to_string(), extras)].into(),
